@@ -3,7 +3,7 @@
 import { execSync, spawn } from 'node:child_process';
 import pg from 'pg';
 
-const env = {
+const env: NodeJS.ProcessEnv = {
   ...process.env,
   DATABASE_URL: 'postgresql://clube:clube@localhost:5433/clube_web_test',
   PORT: '3100',
@@ -28,5 +28,8 @@ await db.query(
 await db.end();
 
 const server = spawn('node', ['dist/main.js'], { stdio: 'inherit', env });
-for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.kill(signal));
+for (const signal of ['SIGINT', 'SIGTERM'] as const)
+  process.on(signal, () => {
+    server.kill(signal);
+  });
 server.on('exit', (code) => process.exit(code ?? 0));

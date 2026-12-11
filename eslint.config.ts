@@ -24,8 +24,18 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
+    // the project is TypeScript only (see the "No JavaScript" step in CI)
+    files: ['**/*.{js,mjs,cjs,jsx}'],
+    rules: {
+      'no-restricted-syntax': ['error', { selector: 'Program', message: 'Use TypeScript (.ts/.tsx), not JavaScript.' }],
+    },
+  },
+  {
     languageOptions: {
-      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+      parserOptions: {
+        projectService: { allowDefaultProject: ['eslint.config.ts'] },
+        tsconfigRootDir: import.meta.dirname,
+      },
     },
     rules: {
       // a promise without await or .catch hides errors
@@ -36,11 +46,6 @@ export default tseslint.config(
       eqeqeq: ['error', 'always'],
       'no-console': ['warn', { allow: ['warn', 'error'] }],
     },
-  },
-  {
-    files: ['**/*.{js,mjs}'],
-    extends: [tseslint.configs.disableTypeChecked],
-    languageOptions: { globals: globals.node },
   },
   {
     // API (NestJS): classes injected by the framework need their imports at runtime

@@ -44,6 +44,11 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
 
+      - name: No JavaScript (TypeScript only)
+        run: |
+          files=$(git ls-files '*.js' '*.mjs' '*.cjs' '*.jsx')
+          if [ -n "$files" ]; then echo "Use TypeScript instead of:"; echo "$files"; exit 1; fi
+
       - name: Install
         run: pnpm install --frozen-lockfile
 

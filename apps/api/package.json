@@ -5,8 +5,8 @@
   "description": "API do Clube da Harmonia: regras, cálculos e dados. Swagger em /docs.",
   "type": "module",
   "scripts": {
-    "build": "prisma generate && nest build",
-    "dev": "nest start --watch",
+    "build": "prisma generate && nest build --path tsconfig.build.json",
+    "dev": "nest start --watch --path tsconfig.build.json",
     "start": "node dist/main.js",
     "test": "prisma generate && vitest run",
     "typecheck": "prisma generate && tsc -p tsconfig.json --noEmit",
@@ -15,8 +15,8 @@
     "db:studio": "prisma studio",
     "test:unit": "vitest run --project unit",
     "test:e2e": "prisma generate && vitest run --project e2e",
-    "openapi": "nest build && node dist/scripts/export-openapi.js",
-    "serve:web-e2e": "node scripts/e2e-server.mjs"
+    "openapi": "nest build --path tsconfig.build.json && node dist/scripts/export-openapi.js",
+    "serve:web-e2e": "node scripts/e2e-server.ts"
   },
   "dependencies": {
     "@clube/theory": "workspace:*",

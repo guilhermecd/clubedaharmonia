@@ -34,3 +34,10 @@ apps/web/playwright-report/
 
 # Cliente da API gerado pelo orval (pnpm generate:api)
 apps/web/src/api/generated.ts
+
+# Projeto só em TypeScript: nenhum JavaScript entra no git (o CI também confere)
+*.js
+*.mjs
+*.cjs
+*.jsx
+*.js.map

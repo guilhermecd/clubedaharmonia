@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { api, createTestApp } from './support/test-app.js';
@@ -30,5 +31,10 @@ describe('health and docs', () => {
     );
     expect(body.components.schemas).toHaveProperty('AuthResponseDto');
     expect(body.components.schemas).toHaveProperty('ClassroomDto');
+  });
+
+  it('openapi.json (used by the frontend client) is up to date: run `pnpm openapi` after changing routes', async () => {
+    const { body } = await api(app).get('/docs-json').expect(200);
+    expect(JSON.parse(readFileSync('openapi.json', 'utf8'))).toEqual(body);
   });
 });

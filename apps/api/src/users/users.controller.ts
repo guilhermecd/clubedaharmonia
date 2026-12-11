@@ -15,7 +15,7 @@ export class UsersController {
   @ApiOperation({ summary: 'The logged-in user' })
   @ApiOkResponse({ type: UserDto })
   @ApiUnauthorizedResponse({ description: 'Missing or invalid access token' })
-  async me(@CurrentUser() current: AuthUser): Promise<UserDto> {
+  async getMe(@CurrentUser() current: AuthUser): Promise<UserDto> {
     const user = await this.prisma.user.findFirst({ where: { id: current.id, deletedAt: null } });
     if (!user) throw new NotFoundException('user not found');
     return UserDto.from(user);

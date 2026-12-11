@@ -25,14 +25,14 @@ export class ClassroomsController {
   @ApiCreatedResponse({ type: ClassroomDto })
   @ApiForbiddenResponse({ description: 'Only teachers' })
   @ApiNotFoundResponse({ description: 'School not found (or the teacher does not work there)' })
-  create(@CurrentUser() user: AuthUser, @Body() dto: CreateClassroomDto): Promise<ClassroomDto> {
+  createClassroom(@CurrentUser() user: AuthUser, @Body() dto: CreateClassroomDto): Promise<ClassroomDto> {
     return this.classrooms.create(user, dto);
   }
 
   @Get()
   @ApiOperation({ summary: 'Teachers: classrooms they manage. Students: classrooms they are in' })
   @ApiOkResponse({ type: ClassroomDto, isArray: true })
-  listMine(@CurrentUser() user: AuthUser): Promise<ClassroomDto[]> {
+  listMyClassrooms(@CurrentUser() user: AuthUser): Promise<ClassroomDto[]> {
     return this.classrooms.listMine(user);
   }
 
@@ -41,7 +41,7 @@ export class ClassroomsController {
   @ApiOperation({ summary: 'Students of a classroom the teacher manages' })
   @ApiOkResponse({ type: ClassroomStudentDto, isArray: true })
   @ApiNotFoundResponse({ description: 'Classroom not found (or not managed by this teacher)' })
-  listStudents(
+  listClassroomStudents(
     @CurrentUser() user: AuthUser,
     @Param('classroomId', ParseUUIDPipe) classroomId: string,
   ): Promise<ClassroomStudentDto[]> {
@@ -54,7 +54,7 @@ export class ClassroomsController {
   @ApiOperation({ summary: 'Gives a student a new PIN and unlocks the account' })
   @ApiOkResponse({ type: NewPinDto })
   @ApiNotFoundResponse({ description: 'Classroom or student not found' })
-  resetPin(
+  resetStudentPin(
     @CurrentUser() user: AuthUser,
     @Param('classroomId', ParseUUIDPipe) classroomId: string,
     @Param('studentId', ParseUUIDPipe) studentId: string,

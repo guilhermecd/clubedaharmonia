@@ -75,9 +75,9 @@ Um banco só (monolito), Postgres. Modelo em `apps/api/prisma/schema.prisma`, mi
 
 ```
 apps/api/            backend NestJS: rotas, DTOs, Swagger em /docs, cálculos, Prisma (veja apps/api/README.md)
-apps/web/            frontend React: app do aluno e painel do professor (Atomic Design)
+apps/web/            frontend React: app do aluno e painel do professor (Atomic Design; veja apps/web/README.md)
 packages/theory/     regras de música: notas, graus, acordes, cifra, escalas, campo harmônico, ciclo
-packages/jogos/      lógica de cada jogo, separada das telas (a criar)
+packages/games/      lógica de cada jogo, separada das telas (a criar)
 packages/i18n/       textos de interface (pt-BR)
 docker-compose.yml   Postgres de desenvolvimento (porta 5433)
 ```
@@ -105,8 +105,9 @@ Node 24 (`.node-version`, via `fnm`). Se `pnpm` não estiver no PATH, use `npx -
 ## Próximos passos
 
 1. ~~Login na API~~ (feito: professor por e-mail; aluno por código da turma + apelido + PIN; escolas e turmas).
-2. Front: Atomic Design, React Router, TanStack Query e cliente gerado do Swagger; telas de login.
-3. `packages/jogos` e o primeiro jogo, o Relâmpago: a API sorteia e corrige; o front mostra.
-4. Painel simples do professor. Encaixar as etapas da fase 1 quando o conteúdo for fechado com os professores.
+2. ~~Front: base em Atomic Design e telas de login~~ (feito; veja `apps/web/README.md`).
+3. Painel do professor: criar escola e turma, ver alunos, gerar novo PIN.
+4. `packages/games` e o primeiro jogo, o Relâmpago: a API sorteia e corrige; o front mostra.
+5. Encaixar as etapas da fase 1 quando o conteúdo for fechado com os professores.
 
 Trabalhe em pedaços pequenos e só avance quando o anterior estiver funcionando e testado.

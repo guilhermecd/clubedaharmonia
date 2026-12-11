@@ -31,3 +31,6 @@ docs/code/
 # Playwright
 apps/web/test-results/
 apps/web/playwright-report/
+
+# Cliente da API gerado pelo orval (pnpm generate:api)
+apps/web/src/api/generated.ts

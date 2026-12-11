@@ -23,14 +23,14 @@ export class SchoolsController {
   @Post()
   @ApiOperation({ summary: 'Creates a school; the teacher becomes its owner' })
   @ApiCreatedResponse({ type: SchoolDto })
-  create(@CurrentUser() user: AuthUser, @Body() dto: CreateSchoolDto): Promise<SchoolDto> {
+  createSchool(@CurrentUser() user: AuthUser, @Body() dto: CreateSchoolDto): Promise<SchoolDto> {
     return this.schools.create(user, dto);
   }
 
   @Get()
   @ApiOperation({ summary: 'Schools where the teacher works' })
   @ApiOkResponse({ type: SchoolDto, isArray: true })
-  listMine(@CurrentUser() user: AuthUser): Promise<SchoolDto[]> {
+  listMySchools(@CurrentUser() user: AuthUser): Promise<SchoolDto[]> {
     return this.schools.listMine(user);
   }
 }

@@ -1,6 +1,6 @@
 import { type INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 import type { Env } from './config/env.js';
 
 /** Setup shared by the running API and the tests. */
@@ -12,7 +12,16 @@ export function setupApp(app: INestApplication): void {
   // Every input DTO is validated; fields outside the DTO are rejected.
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
 
-  const document = SwaggerModule.createDocument(
+  // Swagger UI at /docs; the JSON at /docs-json (and openapi.json) generates the frontend client.
+  SwaggerModule.setup('docs', app, buildOpenApiDocument(app), {
+    jsonDocumentUrl: 'docs-json',
+    swaggerOptions: { persistAuthorization: true },
+  });
+}
+
+/** The OpenAPI (Swagger) document of every route, built from controllers and DTOs. */
+export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
+  return SwaggerModule.createDocument(
     app,
     new DocumentBuilder()
       .setTitle('Clube da Harmonia API')
@@ -20,10 +29,7 @@ export function setupApp(app: INestApplication): void {
       .setVersion('0.1.0')
       .addBearerAuth()
       .build(),
+    // operation ids = method names, so the frontend client gets clean names (createClassroom...)
+    { operationIdFactory: (_controller: string, method: string) => method },
   );
-  // Swagger UI at /docs; the JSON at /docs-json generates the frontend types.
-  SwaggerModule.setup('docs', app, document, {
-    jsonDocumentUrl: 'docs-json',
-    swaggerOptions: { persistAuthorization: true },
-  });
 }

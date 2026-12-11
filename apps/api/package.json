@@ -14,7 +14,9 @@
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "test:unit": "vitest run --project unit",
-    "test:e2e": "prisma generate && vitest run --project e2e"
+    "test:e2e": "prisma generate && vitest run --project e2e",
+    "openapi": "nest build && node dist/scripts/export-openapi.js",
+    "serve:web-e2e": "node scripts/e2e-server.mjs"
   },
   "dependencies": {
     "@clube/theory": "workspace:*",

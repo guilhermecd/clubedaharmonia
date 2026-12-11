@@ -1,0 +1,821 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/auth/teachers/register": {
+      "post": {
+        "operationId": "registerTeacher",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterTeacherDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponseDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email already registered"
+          }
+        },
+        "summary": "Creates a teacher account",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/teachers/login": {
+      "post": {
+        "operationId": "loginTeacher",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeacherLoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Wrong email or password"
+          },
+          "429": {
+            "description": "Account locked after too many wrong attempts"
+          }
+        },
+        "summary": "Teacher logs in with email and password",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/students/join": {
+      "post": {
+        "operationId": "joinClassroom",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudentJoinDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invite code not found"
+          },
+          "409": {
+            "description": "Nickname already taken in this class"
+          }
+        },
+        "summary": "Student joins a class with its invite code, choosing a nickname and a PIN",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/students/login": {
+      "post": {
+        "operationId": "loginStudent",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudentLoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Wrong invite code, nickname or PIN"
+          },
+          "429": {
+            "description": "Account locked after too many wrong attempts"
+          }
+        },
+        "summary": "Student logs in with invite code, nickname and PIN",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "checkHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Checks that the API and the database are up",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/users/me": {
+      "get": {
+        "operationId": "getMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The logged-in user",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/schools": {
+      "post": {
+        "operationId": "createSchool",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSchoolDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchoolDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only teachers"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Creates a school; the teacher becomes its owner",
+        "tags": [
+          "schools"
+        ]
+      },
+      "get": {
+        "operationId": "listMySchools",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SchoolDto"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only teachers"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Schools where the teacher works",
+        "tags": [
+          "schools"
+        ]
+      }
+    },
+    "/classrooms": {
+      "post": {
+        "operationId": "createClassroom",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateClassroomDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassroomDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only teachers"
+          },
+          "404": {
+            "description": "School not found (or the teacher does not work there)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Opens a classroom in a school where the teacher works",
+        "tags": [
+          "classrooms"
+        ]
+      },
+      "get": {
+        "operationId": "listMyClassrooms",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClassroomDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Teachers: classrooms they manage. Students: classrooms they are in",
+        "tags": [
+          "classrooms"
+        ]
+      }
+    },
+    "/classrooms/{classroomId}/students": {
+      "get": {
+        "operationId": "listClassroomStudents",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClassroomStudentDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Classroom not found (or not managed by this teacher)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Students of a classroom the teacher manages",
+        "tags": [
+          "classrooms"
+        ]
+      }
+    },
+    "/classrooms/{classroomId}/students/{studentId}/reset-pin": {
+      "post": {
+        "operationId": "resetStudentPin",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "studentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewPinDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Classroom or student not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gives a student a new PIN and unlocks the account",
+        "tags": [
+          "classrooms"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Clube da Harmonia API",
+    "description": "Rules, calculations and data of Clube da Harmonia.",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "RegisterTeacherDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Renan Souza"
+          },
+          "email": {
+            "type": "string",
+            "example": "renan@escola.com.br"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "example": "uma senha longa"
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "password"
+        ]
+      },
+      "UserKind": {
+        "type": "string",
+        "enum": [
+          "student",
+          "teacher"
+        ]
+      },
+      "Instrument": {
+        "type": "string",
+        "enum": [
+          "keyboard",
+          "guitar"
+        ]
+      },
+      "NoteNaming": {
+        "type": "string",
+        "enum": [
+          "solfege",
+          "letters"
+        ]
+      },
+      "ChordStyle": {
+        "type": "string",
+        "enum": [
+          "brazilian",
+          "american"
+        ]
+      },
+      "UserDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserKind"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "Renan Souza"
+          },
+          "nickname": {
+            "type": "string",
+            "nullable": true,
+            "example": "Lia"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "example": "renan@escola.com.br"
+          },
+          "instrument": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Instrument"
+              }
+            ]
+          },
+          "noteNaming": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NoteNaming"
+              }
+            ]
+          },
+          "chordStyle": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChordStyle"
+              }
+            ]
+          },
+          "colorblindMode": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "nickname",
+          "email",
+          "instrument",
+          "noteNaming",
+          "chordStyle",
+          "colorblindMode"
+        ]
+      },
+      "AuthResponseDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "Send as \"Authorization: Bearer <token>\""
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserDto"
+          }
+        },
+        "required": [
+          "accessToken",
+          "user"
+        ]
+      },
+      "TeacherLoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "renan@escola.com.br"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "StudentJoinDto": {
+        "type": "object",
+        "properties": {
+          "inviteCode": {
+            "type": "string",
+            "example": "K7MPQ3",
+            "description": "Class invite code; case and spaces are ignored"
+          },
+          "nickname": {
+            "type": "string",
+            "example": "Lia",
+            "minLength": 2,
+            "maxLength": 30
+          },
+          "pin": {
+            "type": "string",
+            "example": "0427",
+            "description": "4 digits chosen by the student"
+          }
+        },
+        "required": [
+          "inviteCode",
+          "nickname",
+          "pin"
+        ]
+      },
+      "StudentLoginDto": {
+        "type": "object",
+        "properties": {
+          "inviteCode": {
+            "type": "string",
+            "example": "K7MPQ3",
+            "description": "Class invite code; case and spaces are ignored"
+          },
+          "nickname": {
+            "type": "string",
+            "example": "Lia",
+            "minLength": 2,
+            "maxLength": 30
+          },
+          "pin": {
+            "type": "string",
+            "example": "0427",
+            "description": "4 digits chosen by the student"
+          }
+        },
+        "required": [
+          "inviteCode",
+          "nickname",
+          "pin"
+        ]
+      },
+      "HealthResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "ok",
+            "description": "The API is up."
+          },
+          "database": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "down"
+            ],
+            "example": "ok",
+            "description": "The database answers."
+          }
+        },
+        "required": [
+          "status",
+          "database"
+        ]
+      },
+      "CreateSchoolDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Escola de Música Harmonia"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "SchoolRole": {
+        "type": "string",
+        "enum": [
+          "owner",
+          "coordinator",
+          "teacher"
+        ],
+        "description": "Role of the logged-in user in this school"
+      },
+      "SchoolDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Escola de Música Harmonia"
+          },
+          "role": {
+            "description": "Role of the logged-in user in this school",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolRole"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "role"
+        ]
+      },
+      "CreateClassroomDto": {
+        "type": "object",
+        "properties": {
+          "schoolId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Teoria 1 · terça 18h"
+          },
+          "maxAccidentals": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 7,
+            "default": 7,
+            "description": "Keys allowed: up to N accidentals"
+          }
+        },
+        "required": [
+          "schoolId",
+          "name"
+        ]
+      },
+      "ClassroomDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "schoolId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Teoria 1 · terça 18h"
+          },
+          "inviteCode": {
+            "type": "string",
+            "example": "K7MPQ3",
+            "description": "Students type it to join"
+          },
+          "maxAccidentals": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 7
+          }
+        },
+        "required": [
+          "id",
+          "schoolId",
+          "name",
+          "inviteCode",
+          "maxAccidentals"
+        ]
+      },
+      "ClassroomStudentDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nickname": {
+            "type": "string",
+            "example": "Lia"
+          },
+          "joinedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "nickname",
+          "joinedAt"
+        ]
+      },
+      "NewPinDto": {
+        "type": "object",
+        "properties": {
+          "pin": {
+            "type": "string",
+            "example": "0427",
+            "description": "Give it to the student; it is not shown again"
+          }
+        },
+        "required": [
+          "pin"
+        ]
+      }
+    }
+  }
+}

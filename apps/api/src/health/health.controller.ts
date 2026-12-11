@@ -13,7 +13,7 @@ export class HealthController {
   @Get()
   @ApiOperation({ summary: 'Checks that the API and the database are up' })
   @ApiOkResponse({ type: HealthResponseDto })
-  async check(): Promise<HealthResponseDto> {
+  async checkHealth(): Promise<HealthResponseDto> {
     try {
       await this.prisma.$queryRaw`select 1`;
       return { status: 'ok', database: 'ok' };

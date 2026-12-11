@@ -1,7 +1,7 @@
 import { ptBR } from '@clube/i18n';
 import { expect, test } from '@playwright/test';
 
-test('home shows the student and teacher entrances, fitting the screen', async ({ page }) => {
+test('the home screen shows the student and teacher entrances, fitting the screen', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle('Clube da Harmonia');
 

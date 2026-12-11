@@ -65,7 +65,7 @@ enum GameMode {
 }
 
 /// Anyone who uses the app. Teachers log in with email and password;
-/// students with the class invite code and their nickname.
+/// students with the class invite code, their nickname and a PIN.
 model User {
   id             String     @id @default(uuid()) @db.Uuid
   kind           UserKind
@@ -73,6 +73,11 @@ model User {
   nickname       String?
   email          String?    @unique
   passwordHash   String?    @map("password_hash")
+  /// Students: 4-digit PIN, hashed. The teacher can reset it.
+  pinHash        String?    @map("pin_hash")
+  /// Wrong password or PIN in a row; the account locks for a while after too many.
+  failedLogins   Int        @default(0) @map("failed_logins")
+  lockedUntil    DateTime?  @map("locked_until") @db.Timestamptz
   instrument     Instrument?
   noteNaming     NoteNaming @default(solfege) @map("note_naming")
   chordStyle     ChordStyle @default(brazilian) @map("chord_style")

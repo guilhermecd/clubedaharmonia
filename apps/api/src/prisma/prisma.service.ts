@@ -2,12 +2,12 @@ import { Injectable, type OnModuleDestroy, type OnModuleInit } from '@nestjs/com
 import { ConfigService } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client.js';
-import type { Ambiente } from '../config/ambiente.js';
+import type { Env } from '../config/env.js';
 
-/** Acesso ao banco. Único lugar que cria o cliente do Prisma. */
+/** Database access. The only place that creates the Prisma client. */
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
-  constructor(config: ConfigService<Ambiente, true>) {
+  constructor(config: ConfigService<Env, true>) {
     super({ adapter: new PrismaPg({ connectionString: config.get('DATABASE_URL', { infer: true }) }) });
   }
 

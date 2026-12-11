@@ -1,0 +1,9 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "Clube da Harmonia",
+  "entryPointStrategy": "packages",
+  "entryPoints": ["packages/teoria", "packages/i18n", "apps/api"],
+  "out": "docs/code",
+  "readme": "none",
+  "includeVersion": false
+}

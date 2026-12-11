@@ -48,6 +48,9 @@ Tudo em `identidade-visual/` (veja `identidade-visual/MANUAL.md`). Logos em SVG 
 - **Swagger com todas as rotas**, atualizado a cada rota nova.
 - **DTO de entrada e de saída em toda rota**, com validação, e organização em módulos e camadas (controller, service, acesso a dados).
 - **Frontend em Atomic Design** (átomos, moléculas, organismos, templates, páginas): componentes reutilizáveis e interface responsiva (celular primeiro).
+- **Tudo em inglês:** código, rotas, DTOs, banco e nomes de arquivos. Só os textos de interface ficam em pt-BR, no `packages/i18n`. (O `packages/teoria`, o `apps/web` e o `packages/i18n` ainda têm nomes em português, de antes dessa regra.)
+- **Testes em dois níveis:** unitários (funções e classes isoladas, `*.spec.ts` / `*.test.ts`) e de ponta a ponta (rotas da API com Supertest no banco `clube_test`; telas do front com Playwright, em celular e computador). Toda regra de acesso tem teste de ponta a ponta.
+- **Documentação do código** com TSDoc (comentários `/** */` nas funções e classes públicas), gerada pelo TypeDoc (`pnpm docs`). Rotas documentadas no Swagger.
 
 ## Tecnologia
 
@@ -62,7 +65,7 @@ Decidido em 2026-12-11: **API em NestJS + Prisma + Postgres, login próprio (JWT
 ## Banco de dados
 
 Um banco só (monolito), Postgres. Modelo em `apps/api/prisma/schema.prisma`, migrações pelo Prisma. Supabase serve só como hospedagem do Postgres (projeto `kytuojtcrcweanruehma`, homologação).
-- **Nomes do banco em inglês** (o código TypeScript continua em português). Tabelas no plural (`@@map`), colunas em snake_case (`@map`); chave estrangeira `<tabela>_id` (`schools_id`), ou pelo papel (`teacher_id`, `student_id`); ligação `x_has_y`.
+- **Nomes do banco em inglês**, como todo o código. Tabelas no plural (`@@map`), colunas em snake_case (`@map`); chave estrangeira `<tabela>_id` (`schools_id`), ou pelo papel (`teacher_id`, `student_id`); ligação `x_has_y`.
 - **Toda tabela** tem `created_at`, `updated_at` e `deleted_at`. Dados de aluno (menores, LGPD) se apagam de verdade quando pedido.
 - **Acesso decidido pela API** (o professor só vê alunos das turmas dele), com teste para cada regra.
 - **Conteúdo da trilha fica no código**, não no banco: o banco guarda só chaves de texto (`stage = 'T4'`, `game = 'relampago'`). O Desafio do dia usa a data como semente.
@@ -81,7 +84,7 @@ docker-compose.yml   Postgres de desenvolvimento (porta 5433)
 
 Pacotes compartilhados expõem o código-fonte pela condição `source` (front e tipos) e o build em `dist` (API no Node); rode `pnpm build` antes de subir a API.
 
-O código usa nomes em português (`montarAcorde`, `campoHarmonico`, `grauEntre`). Mantenha esse padrão.
+Código novo em inglês (veja Padrões de arquitetura).
 
 ## Comandos
 
@@ -89,7 +92,9 @@ O código usa nomes em português (`montarAcorde`, `campoHarmonico`, `grauEntre`
 pnpm install
 pnpm db:up              # Postgres de desenvolvimento no Docker
 pnpm build              # pacotes compartilhados, API e front
-pnpm test               # testes de todos os pacotes (a API precisa do banco no ar)
+pnpm test               # testes unitários e da API (a API precisa do banco no ar)
+pnpm test:e2e           # ponta a ponta: rotas da API e telas do front (Playwright)
+pnpm docs               # documentação do código em docs/code (abra docs/code/index.html)
 pnpm typecheck          # checagem de tipos
 pnpm dev:api            # API em http://localhost:3000 (Swagger em /docs)
 pnpm dev:web            # front em http://localhost:5173
@@ -99,7 +104,7 @@ Node 24 (`.node-version`, via `fnm`). Se `pnpm` não estiver no PATH, use `npx -
 
 ## Próximos passos
 
-1. Login na API: professor (e-mail e senha, cria escola e turma, vê o código de convite) e aluno (código da turma + apelido; decidir como volta num celular novo). Com DTOs, Swagger e testes das regras de acesso.
+1. ~~Login na API~~ (feito: professor por e-mail; aluno por código da turma + apelido + PIN; escolas e turmas).
 2. Front: Atomic Design, React Router, TanStack Query e cliente gerado do Swagger; telas de login.
 3. `packages/jogos` e o primeiro jogo, o Relâmpago: a API sorteia e corrige; o front mostra.
 4. Painel simples do professor. Encaixar as etapas da fase 1 quando o conteúdo for fechado com os professores.

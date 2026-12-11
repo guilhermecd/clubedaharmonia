@@ -41,7 +41,17 @@ Tudo em `identidade-visual/` (veja `identidade-visual/MANUAL.md`). Logos em SVG 
 - Laranja `#E07A1F` nunca em texto pequeno sobre branco (contraste 3:1); em botão laranja, o texto é azul.
 - Cores do jogo: acerto = verde, parcial = âmbar, fora = cinza. O laranja da marca não é cor de resposta.
 
+## Padrões de arquitetura (decididos pelo Guilherme)
+
+- **Backend e frontend separados.** O backend é uma API; o frontend só consome a API.
+- **O backend faz os cálculos e o processamento:** sorteio das rodadas, correção, pontuação, progresso e relatórios. O front exibe e envia; nenhuma regra de negócio vive só no front.
+- **Swagger com todas as rotas**, atualizado a cada rota nova.
+- **DTO de entrada e de saída em toda rota**, com validação, e organização em módulos e camadas (controller, service, acesso a dados).
+- **Frontend em Atomic Design** (átomos, moléculas, organismos, templates, páginas): componentes reutilizáveis e interface responsiva (celular primeiro).
+
 ## Tecnologia
+
+> Em reavaliação (2026-12-11): a lista abaixo era a ideia inicial. Vale o que for decidido na revisão de tecnologias.
 
 - TypeScript em tudo; React + Vite; Tailwind CSS; app web instalável (PWA) primeiro, lojas depois com Capacitor.
 - Supabase (Postgres, login, arquivos, regras de acesso): o professor só vê os alunos das turmas dele, garantido no banco.

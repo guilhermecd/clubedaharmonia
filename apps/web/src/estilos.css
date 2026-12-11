@@ -1,0 +1,70 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/manrope';
+@import '../../../identidade-visual/tokens/cores.css';
+
+/* Cores do Tailwind apontam para as cores por função da identidade visual.
+   Use as classes (bg-fundo, text-texto, bg-destaque...), nunca códigos de cor. */
+@theme inline {
+  --font-sans: 'Manrope Variable', system-ui, 'Segoe UI', Roboto, Helvetica, sans-serif;
+
+  --color-fundo: var(--cor-fundo);
+  --color-superficie: var(--cor-superficie);
+  --color-superficie-elevada: var(--cor-superficie-elevada);
+  --color-borda: var(--cor-borda);
+  --color-texto: var(--cor-texto);
+  --color-texto-secundario: var(--cor-texto-secundario);
+  --color-texto-desabilitado: var(--cor-texto-desabilitado);
+  --color-primaria: var(--cor-primaria);
+  --color-primaria-hover: var(--cor-primaria-hover);
+  --color-texto-sobre-primaria: var(--cor-texto-sobre-primaria);
+  --color-destaque: var(--cor-destaque);
+  --color-destaque-hover: var(--cor-destaque-hover);
+  --color-texto-sobre-destaque: var(--cor-texto-sobre-destaque);
+  --color-link: var(--cor-link);
+  --color-foco: var(--cor-foco);
+  --color-acerto: var(--cor-acerto);
+  --color-texto-sobre-acerto: var(--cor-texto-sobre-acerto);
+  --color-acerto-fundo: var(--cor-acerto-fundo);
+  --color-parcial: var(--cor-parcial);
+  --color-texto-sobre-parcial: var(--cor-texto-sobre-parcial);
+  --color-parcial-fundo: var(--cor-parcial-fundo);
+  --color-fora: var(--cor-fora);
+  --color-texto-sobre-fora: var(--cor-texto-sobre-fora);
+  --color-erro: var(--cor-erro);
+  --color-erro-fundo: var(--cor-erro-fundo);
+  --color-aviso: var(--cor-aviso);
+  --color-aviso-fundo: var(--cor-aviso-fundo);
+}
+
+/* tema escuro do Tailwind segue o mesmo critério dos tokens */
+@custom-variant dark {
+  &:where([data-tema='escuro'], [data-tema='escuro'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-tema='claro']), :root:not([data-tema='claro']) *) {
+      @slot;
+    }
+  }
+}
+
+html,
+body,
+#raiz {
+  height: 100%;
+}
+
+body {
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--cor-selecao);
+}
+
+:focus-visible {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 2px;
+}

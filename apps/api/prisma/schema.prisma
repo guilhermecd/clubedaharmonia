@@ -1,0 +1,266 @@
+// Clube da Harmonia: database schema.
+//
+// Conventions (see CLAUDE.md)
+//   * Database names in English: tables in plural snake_case (@@map), columns in
+//     snake_case (@map), foreign keys <table>_id or by role (teacher_id, student_id).
+//   * Every table has created_at, updated_at and deleted_at.
+//   * Trail content (stages, games) lives in code; the database stores only text keys.
+//   * Access rules are enforced by the API, not by the database.
+
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  moduleFormat           = "esm"
+  importFileExtension    = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserKind {
+  student
+  teacher
+
+  @@map("user_kind")
+}
+
+enum Instrument {
+  keyboard
+  guitar
+
+  @@map("instrument")
+}
+
+enum NoteNaming {
+  solfege
+  letters
+
+  @@map("note_naming")
+}
+
+enum ChordStyle {
+  brazilian
+  american
+
+  @@map("chord_style")
+}
+
+enum SchoolRole {
+  owner
+  coordinator
+  teacher
+
+  @@map("school_role")
+}
+
+enum GameMode {
+  trail
+  free_practice
+  daily_challenge
+  review
+  assignment
+
+  @@map("game_mode")
+}
+
+/// Anyone who uses the app. Teachers log in with email and password;
+/// students with the class invite code and their nickname.
+model User {
+  id             String     @id @default(uuid()) @db.Uuid
+  kind           UserKind
+  name           String?
+  nickname       String?
+  email          String?    @unique
+  passwordHash   String?    @map("password_hash")
+  instrument     Instrument?
+  noteNaming     NoteNaming @default(solfege) @map("note_naming")
+  chordStyle     ChordStyle @default(brazilian) @map("chord_style")
+  colorblindMode Boolean    @default(false) @map("colorblind_mode")
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt      DateTime?  @map("deleted_at") @db.Timestamptz
+
+  schools          SchoolMember[]
+  classroomsTaught Classroom[]     @relation("ClassroomTeacher")
+  enrollments      Enrollment[]
+  assignments      Assignment[]
+  gameSessions     GameSession[]
+  stageProgress    StageProgress[]
+
+  @@map("users")
+}
+
+/// The paying customer. A private teacher is a school of one.
+model School {
+  id        String    @id @default(uuid()) @db.Uuid
+  name      String
+  tradeName String?   @map("trade_name")
+  taxId     String?   @unique @map("tax_id")
+  email     String?
+  phone     String?
+  logoUrl   String?   @map("logo_url")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz
+
+  members    SchoolMember[]
+  classrooms Classroom[]
+
+  @@map("schools")
+}
+
+/// Who works at which school.
+model SchoolMember {
+  schoolsId String     @map("schools_id") @db.Uuid
+  usersId   String     @map("users_id") @db.Uuid
+  role      SchoolRole
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt DateTime?  @map("deleted_at") @db.Timestamptz
+
+  school School @relation(fields: [schoolsId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [usersId], references: [id], onDelete: Cascade)
+
+  @@id([schoolsId, usersId])
+  @@index([usersId])
+  @@map("schools_has_users")
+}
+
+model Classroom {
+  id             String    @id @default(uuid()) @db.Uuid
+  schoolsId      String    @map("schools_id") @db.Uuid
+  teacherId      String    @map("teacher_id") @db.Uuid
+  name           String
+  /// Students type it to join. Stored in upper case.
+  inviteCode     String    @unique @map("invite_code")
+  /// Keys allowed in this class: up to N accidentals (0 to 7).
+  maxAccidentals Int       @default(7) @map("max_accidentals") @db.SmallInt
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz
+
+  school      School       @relation(fields: [schoolsId], references: [id], onDelete: Cascade)
+  teacher     User         @relation("ClassroomTeacher", fields: [teacherId], references: [id])
+  enrollments Enrollment[]
+  assignments Assignment[]
+
+  @@index([schoolsId])
+  @@index([teacherId])
+  @@map("classrooms")
+}
+
+/// A student in a classroom.
+model Enrollment {
+  id           String    @id @default(uuid()) @db.Uuid
+  classroomsId String    @map("classrooms_id") @db.Uuid
+  studentId    String    @map("student_id") @db.Uuid
+  /// As shown to the teacher in this class.
+  nickname     String
+  /// Lower-case, trimmed nickname: unique in the class.
+  nicknameKey  String    @map("nickname_key")
+  joinedAt     DateTime  @default(now()) @map("joined_at") @db.Timestamptz
+  leftAt       DateTime? @map("left_at") @db.Timestamptz
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz
+
+  classroom Classroom @relation(fields: [classroomsId], references: [id], onDelete: Cascade)
+  student   User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([classroomsId, studentId])
+  @@unique([classroomsId, nicknameKey])
+  @@index([studentId])
+  @@map("enrollments")
+}
+
+/// A challenge a teacher gives to a classroom.
+model Assignment {
+  id           String    @id @default(uuid()) @db.Uuid
+  classroomsId String    @map("classrooms_id") @db.Uuid
+  createdBy    String    @map("created_by") @db.Uuid
+  title        String
+  /// Game key from packages/jogos.
+  game         String
+  /// Trail stage key, e.g. "T4".
+  stage        String?
+  settings     Json      @default("{}")
+  dueAt        DateTime? @map("due_at") @db.Timestamptz
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz
+
+  classroom    Classroom     @relation(fields: [classroomsId], references: [id], onDelete: Cascade)
+  author       User          @relation(fields: [createdBy], references: [id])
+  gameSessions GameSession[]
+
+  @@index([classroomsId])
+  @@map("assignments")
+}
+
+/// Every round played, from any of the student's paths. Score is computed by the API.
+model GameSession {
+  id                 String    @id @default(uuid()) @db.Uuid
+  studentId          String    @map("student_id") @db.Uuid
+  game               String
+  stage              String?
+  mode               GameMode
+  assignmentsId      String?   @map("assignments_id") @db.Uuid
+  dailyChallengeDate DateTime? @map("daily_challenge_date") @db.Date
+  startedAt          DateTime  @default(now()) @map("started_at") @db.Timestamptz
+  finishedAt         DateTime? @map("finished_at") @db.Timestamptz
+  durationSeconds    Int?      @map("duration_seconds")
+  correctCount       Int       @default(0) @map("correct_count")
+  wrongCount         Int       @default(0) @map("wrong_count")
+  score              Int       @default(0)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt          DateTime? @map("deleted_at") @db.Timestamptz
+
+  student    User        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  assignment Assignment? @relation(fields: [assignmentsId], references: [id], onDelete: SetNull)
+  answers    Answer[]
+
+  /// One daily challenge per student per day (null dates do not collide).
+  @@unique([studentId, dailyChallengeDate])
+  @@index([studentId, startedAt(sort: Desc)])
+  @@index([assignmentsId])
+  @@map("game_sessions")
+}
+
+/// Each question of a session. Feeds Review and teacher reports.
+model Answer {
+  id             String    @id @default(uuid()) @db.Uuid
+  gameSessionsId String    @map("game_sessions_id") @db.Uuid
+  position       Int       @db.SmallInt
+  question       Json
+  answer         Json?
+  isCorrect      Boolean   @map("is_correct")
+  timeMs         Int?      @map("time_ms")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz
+
+  gameSession GameSession @relation(fields: [gameSessionsId], references: [id], onDelete: Cascade)
+
+  @@unique([gameSessionsId, position])
+  @@map("answers")
+}
+
+/// Where the student is on the trail.
+model StageProgress {
+  id          String    @id @default(uuid()) @db.Uuid
+  studentId   String    @map("student_id") @db.Uuid
+  stage       String
+  stars       Int       @default(0) @db.SmallInt
+  bestScore   Int       @default(0) @map("best_score")
+  completedAt DateTime? @map("completed_at") @db.Timestamptz
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz
+
+  student User @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, stage])
+  @@map("stage_progress")
+}

@@ -51,33 +51,35 @@ Tudo em `identidade-visual/` (veja `identidade-visual/MANUAL.md`). Logos em SVG 
 
 ## Tecnologia
 
-> Em reavaliação (2026-12-11): a lista abaixo era a ideia inicial. Vale o que for decidido na revisão de tecnologias.
+Decidido em 2026-12-11: **API em NestJS + Prisma + Postgres, login próprio (JWT)**; **front em React + Vite + Tailwind + TanStack Query + React Router**, com tipos gerados do Swagger (orval). Monorepo pnpm. Os itens abaixo que conflitarem com isso estão superados.
 
 - TypeScript em tudo; React + Vite; Tailwind CSS; app web instalável (PWA) primeiro, lojas depois com Capacitor.
-- Supabase (Postgres, login, arquivos, regras de acesso): o professor só vê os alunos das turmas dele, garantido no banco.
 - Som: Web Audio/Tone.js (piano e violão).
 - Traduções: i18next. **Nenhum texto de interface escrito direto no código**; tudo em arquivos de tradução, começando por pt-BR. Nomes de notas e estilo de cifra ficam no módulo `teoria` (`formatarNota`, `formatarCifra`).
 - Testes: Vitest (regras) e Playwright (ponta a ponta). Métricas: PostHog; erros: Sentry.
-- Ambientes: desenvolvimento (Supabase local), homologação (prévia a cada mudança + projeto Supabase de teste) e produção. Dados reais de alunos, muitos menores de idade, só em produção (LGPD).
+- Ambientes: desenvolvimento (Postgres no Docker), homologação (prévia a cada mudança + banco de teste) e produção. Dados reais de alunos, muitos menores de idade, só em produção (LGPD).
 
 ## Banco de dados
 
-Um banco só (monolito), Postgres no Supabase. Detalhes em `supabase/README.md`.
-- **Nomes do banco em inglês** (o código TypeScript continua em português). Tabelas no plural; chave estrangeira `<tabela>_id` (`schools_id`), ou pelo papel (`teacher_id`, `student_id`); ligação `x_has_y`.
-- **Toda tabela** tem `created_at`, `updated_at` (trigger) e `deleted_at`. Dados de aluno (menores, LGPD) se apagam de verdade quando pedido.
-- **RLS em toda tabela**, com teste pgTAP para cada regra nova em `supabase/tests/database/`. Criar escola e entrar na turma só pelas funções `create_school` e `join_classroom`.
+Um banco só (monolito), Postgres. Modelo em `apps/api/prisma/schema.prisma`, migrações pelo Prisma. Supabase serve só como hospedagem do Postgres (projeto `kytuojtcrcweanruehma`, homologação).
+- **Nomes do banco em inglês** (o código TypeScript continua em português). Tabelas no plural (`@@map`), colunas em snake_case (`@map`); chave estrangeira `<tabela>_id` (`schools_id`), ou pelo papel (`teacher_id`, `student_id`); ligação `x_has_y`.
+- **Toda tabela** tem `created_at`, `updated_at` e `deleted_at`. Dados de aluno (menores, LGPD) se apagam de verdade quando pedido.
+- **Acesso decidido pela API** (o professor só vê alunos das turmas dele), com teste para cada regra.
 - **Conteúdo da trilha fica no código**, não no banco: o banco guarda só chaves de texto (`stage = 'T4'`, `game = 'relampago'`). O Desafio do dia usa a data como semente.
-- Supabase na nuvem (homologação): projeto `kytuojtcrcweanruehma`. Senhas e a chave `service_role` nunca no código, no git ou no chat.
+- Senhas e chaves nunca no código, no git ou no chat.
 
 ## Estrutura
 
 ```
-apps/web/            app do aluno e painel do professor (a criar)
+apps/api/            backend NestJS: rotas, DTOs, Swagger em /docs, cálculos, Prisma (veja apps/api/README.md)
+apps/web/            frontend React: app do aluno e painel do professor (Atomic Design)
 packages/teoria/     regras de música: notas, graus, acordes, cifra, escalas, campo harmônico, ciclo
 packages/jogos/      lógica de cada jogo, separada das telas (a criar)
-packages/i18n/       arquivos de tradução (a criar)
-supabase/            migrações, regras de acesso (RLS) e testes pgTAP
+packages/i18n/       textos de interface (pt-BR)
+docker-compose.yml   Postgres de desenvolvimento (porta 5433)
 ```
+
+Pacotes compartilhados expõem o código-fonte pela condição `source` (front e tipos) e o build em `dist` (API no Node); rode `pnpm build` antes de subir a API.
 
 O código usa nomes em português (`montarAcorde`, `campoHarmonico`, `grauEntre`). Mantenha esse padrão.
 
@@ -85,20 +87,21 @@ O código usa nomes em português (`montarAcorde`, `campoHarmonico`, `grauEntre`
 
 ```bash
 pnpm install
-pnpm test               # testes de todos os pacotes
+pnpm db:up              # Postgres de desenvolvimento no Docker
+pnpm build              # pacotes compartilhados, API e front
+pnpm test               # testes de todos os pacotes (a API precisa do banco no ar)
 pnpm typecheck          # checagem de tipos
-npx supabase start      # Supabase local no Docker (aplica as migrações)
-npx supabase test db    # testes das regras de acesso
-npx supabase db reset   # recria o banco local do zero
+pnpm dev:api            # API em http://localhost:3000 (Swagger em /docs)
+pnpm dev:web            # front em http://localhost:5173
 ```
 
-Se `pnpm` não estiver no PATH, use `npx -y pnpm@10.28.0 <comando>`.
+Node 24 (`.node-version`, via `fnm`). Se `pnpm` não estiver no PATH, use `npx -y pnpm@10.28.0 <comando>`. TypeScript fica na 5.9 (o Nest CLI ainda não funciona com o 7).
 
 ## Próximos passos
 
-1. Criar `apps/web` (React + Vite + Tailwind + i18next), ligado ao Supabase local e com as cores da identidade visual.
-2. Login: professor (e-mail, cria escola e turma, vê o código de convite) e aluno (código da turma + apelido; decidir como volta num celular novo).
-3. Criar `packages/jogos` e o primeiro jogo, o Relâmpago, gravando partidas e respostas no banco.
+1. Login na API: professor (e-mail e senha, cria escola e turma, vê o código de convite) e aluno (código da turma + apelido; decidir como volta num celular novo). Com DTOs, Swagger e testes das regras de acesso.
+2. Front: Atomic Design, React Router, TanStack Query e cliente gerado do Swagger; telas de login.
+3. `packages/jogos` e o primeiro jogo, o Relâmpago: a API sorteia e corrige; o front mostra.
 4. Painel simples do professor. Encaixar as etapas da fase 1 quando o conteúdo for fechado com os professores.
 
 Trabalhe em pedaços pequenos e só avance quando o anterior estiver funcionando e testado.

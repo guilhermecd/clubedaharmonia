@@ -20,3 +20,6 @@ users_services.mwb
 .vscode/
 .idea/
 Thumbs.db
+
+# Cliente do Prisma (gerado por prisma generate)
+apps/api/src/generated/

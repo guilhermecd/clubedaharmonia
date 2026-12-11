@@ -1,0 +1,23 @@
+{
+  "name": "@clube/i18n",
+  "version": "0.1.0",
+  "private": true,
+  "description": "User interface texts of Clube da Harmonia, starting with pt-BR.",
+  "type": "module",
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    }
+  },
+  "files": [
+    "dist"
+  ]
+}

@@ -1,0 +1,14 @@
+/**
+ * Music theory rules of Clube da Harmonia: notes, intervals, chords, chord
+ * symbols, scales, harmonic fields and the circle of fifths, always correctly spelled.
+ *
+ * @packageDocumentation
+ */
+export * from './notes';
+export * from './intervals';
+export * from './chords';
+export * from './chord-symbols';
+export * from './formatting';
+export * from './scales';
+export * from './harmonic-field';
+export * from './circle';

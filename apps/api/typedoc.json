@@ -1,0 +1,7 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPointStrategy": "expand",
+  "entryPoints": ["src"],
+  "exclude": ["src/generated/**", "**/*.spec.ts", "src/main.ts"],
+  "readme": "README.md"
+}

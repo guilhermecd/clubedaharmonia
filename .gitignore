@@ -1,0 +1,43 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+# Livros de referência (direitos autorais): não versionar
+referencias-trilhas/
+
+# Conversas com professores (dados pessoais de terceiros): não versionar
+audios-professores/
+
+# Modelo de banco de outro produto
+users_services.mwb
+
+# Editores
+.vscode/
+.idea/
+Thumbs.db
+
+# Cliente do Prisma (gerado por prisma generate)
+apps/api/src/generated/
+!apps/api/.env.test
+
+# Documentação gerada (pnpm docs)
+docs/code/
+
+# Playwright
+apps/web/test-results/
+apps/web/playwright-report/
+
+# Cliente da API gerado pelo orval (pnpm generate:api)
+apps/web/src/api/generated.ts
+
+# Projeto só em TypeScript: nenhum JavaScript entra no git (o CI também confere)
+*.js
+*.mjs
+*.cjs
+*.jsx
+*.js.map

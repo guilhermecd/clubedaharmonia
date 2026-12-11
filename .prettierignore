@@ -1,0 +1,15 @@
+node_modules
+dist
+coverage
+docs
+pnpm-lock.yaml
+apps/api/openapi.json
+apps/api/src/generated
+apps/api/prisma/migrations
+apps/web/src/api/generated.ts
+apps/web/test-results
+apps/web/playwright-report
+identidade-visual
+referencias-trilhas
+audios-professores
+*.md

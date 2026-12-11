@@ -1,0 +1,117 @@
+# Clube da Harmonia
+
+App de jogos para estudar teoria musical e harmonia no celular, **vendido para escolas de música e professores**. O aluno joga e segue uma trilha entre uma aula e outra; o professor cria a turma, passa desafios e acompanha quem estudou. O cliente é a escola ou o professor (o professor particular é uma escola de um professor só); a escola pode repassar o custo ao aluno. Aluno sem escola fica para a versão 2.
+
+Dono do projeto: Guilherme (desenvolvedor, estuda violão e harmonia). Converse em **português do Brasil**. Ele prefere sinceridade a elogio: aponte riscos e diga quando algo é exagero de escopo.
+
+Documentos de referência:
+- **Projeto para escolas** (principal: público, trilha, jogos, painel, preço, conversas com professores; aba "Trilhas por livro"): https://claude.ai/artifact/KXJYUjDhMCefotWuLhsk94
+- Versão 2 (ideias para depois: gamificação, aluno avulso, materiais): https://claude.ai/artifact/CkWbiAqMR7dxP13YuqT6oB
+- Tecnologias do app: https://claude.ai/artifact/NeWnTP3Qt2vsMv9TC3ZmbL
+- Ideias originais (substituído pelos dois primeiros): https://claude.ai/artifact/3Vf5SpsA47SXaudVE3ipYB
+
+Livros de referência ficam em `referencias-trilhas/` e conversas com professores em `audios-professores/`; os dois **nunca vão para o git** (direitos autorais e dados de terceiros).
+
+## Regras de harmonia (não negociáveis)
+
+Um erro de harmonia derruba a credibilidade do app com professores. Toda regra nova vira teste em `packages/theory`.
+
+- **Notas valem pelo nome, não pelo som.** A♯ e B♭ são notas diferentes. Compare sempre a grafia (`sameNote`), nunca a altura (`pitchClassOf` é só para som).
+- **Grafia vem do intervalo:** um intervalo tem passos (letras) e semitons. De C, terça menor é E♭, nunca D♯.
+- **Graus na notação brasileira:** `1 3 5 7`, `b3`, `b5`, `#5`, `b7`, `bb7`, `6`. Exibição com ♭ ♯ 𝄫 via `formatDegree`.
+- **Cifra sempre em letras** (Cm7, F♯7M), mesmo com o usuário vendo as notas em Dó-Ré-Mi. Estilo configurável (`ChordStyle`): `brazilian` (`7M`, `m7(b5)`, `°7`, `7(4)`) ou `american` (`maj7`, `m7b5`, `dim7`).
+- **Grafia usual** (`hasUsualSpelling`) para acordes sorteados: sem dobrados, exceto o 𝄫7 do °7; F♭/C♭ só como ♭5 ou ♭7; E♯/B♯ só como 7ª maior. Por isso aparece C♯m e não D♭m, G♯m e não A♭m.
+- **Jogo "Acordei"** (adivinhe o acorde): verde = mesma nota **e exatamente** o mesmo grau (5 ≠ #5); listrado = mesma nota, outro grau; cinza = nota fora do acorde. Tônica escolhida por letra + acidente. Botão Dica mostra quantos acordes ainda batem com as pistas; aviso quando o chute contradiz uma pista. O pool de acordes sorteados é testado contra o do protótipo. Protótipo antigo (HTML único): https://claude.ai/artifact/6Jh1uDnkssYj9imsWYQmi5
+
+## Produto
+
+- Do início saem 4 caminhos do aluno, todos levando à mesma rodada de jogo e ao mesmo resultado: **Trilha**, **Treino livre** (assunto + tipo de jogo), **Desafio do dia** (igual para todos, resultado para colar no WhatsApp) e **Revisão dos erros**. O professor vai para o **Painel do professor** (turmas, desafios, relatórios).
+- **Trilha em 4 fases:** 1. teoria elementar; 2. vocabulário harmônico; 3. harmonia funcional e progressão; 4. modalismo (depois). A espinha das fases 2 a 4 é *Harmonia: método prático*, de Ian Guest (etapas 5 a 29); a fase 1 mistura Osvaldo Lacerda, Marisa Ramires e Ian Guest. Usar só a sequência de assuntos; **nunca copiar textos ou exercícios dos livros**. O conteúdo da fase 1 ainda está **em definição** com os professores.
+- **Teoria, não violão:** referências e jogos servem a qualquer instrumento. Teclado é o padrão; violão é opção. Cada assunto pode aparecer em três formas: no instrumento, na pauta e de ouvido.
+- **Jogos planejados:** Relâmpago, Monte a sequência, Acordei (protótipo antigo), Dominó de cadências, Qual é o tom?, O intruso, Transponha, Ache no instrumento, Ouça e responda, Cruzadinha, Labirinto de modulação, Condução de vozes.
+- **Primeira versão enxuta:** fase 1 (teoria elementar), Relâmpago e Monte a sequência, Desafio do dia, login (professor por e-mail; aluno por código da turma + apelido) e painel simples do professor (turma e relatório). Ligas, medalhas e loja ficam para depois.
+- **Concorrente a ter em mente:** Musicca (grátis, com turma e painel de professor, sem cifra nem harmonia popular).
+- **Configurações da 1ª versão:** tons liberados (até N acidentes, `keysUpTo`), modo daltônico (símbolo além da cor) e estilo da cifra. Nome das notas: padrão Dó-Ré-Mi, com "Dó (C)" nos níveis iniciais (`formatNoteDual`).
+- **Sem anúncios** (app usado em escolas, por crianças).
+
+## Identidade visual
+
+Tudo em `identidade-visual/` (veja `identidade-visual/MANUAL.md`). Logos em SVG e PNG, fonte Manrope, animação do símbolo.
+- **Cores no código:** importe `identidade-visual/tokens/cores.css` e use só os nomes por função (`--cor-texto`, `--cor-destaque`, `--cor-acerto`, `--cor-parcial`, `--cor-fora`...), nunca códigos de cor soltos. O tema escuro vem pronto.
+- Laranja `#E07A1F` nunca em texto pequeno sobre branco (contraste 3:1); em botão laranja, o texto é azul.
+- Cores do jogo: acerto = verde, parcial = âmbar, fora = cinza. O laranja da marca não é cor de resposta.
+
+## Padrões de arquitetura (decididos pelo Guilherme)
+
+- **Backend e frontend separados.** O backend é uma API; o frontend só consome a API.
+- **O backend faz os cálculos e o processamento:** sorteio das rodadas, correção, pontuação, progresso e relatórios. O front exibe e envia; nenhuma regra de negócio vive só no front.
+- **Swagger com todas as rotas**, atualizado a cada rota nova.
+- **DTO de entrada e de saída em toda rota**, com validação, e organização em módulos e camadas (controller, service, acesso a dados).
+- **Frontend em Atomic Design** (átomos, moléculas, organismos, templates, páginas): componentes reutilizáveis e interface responsiva (celular primeiro).
+- **Tudo em inglês:** código, rotas, DTOs, banco e nomes de arquivos. Só os textos de interface ficam em pt-BR, no `packages/i18n`.
+- **Testes em dois níveis:** unitários (funções e classes isoladas, `*.spec.ts` / `*.test.ts`) e de ponta a ponta (rotas da API com Supertest no banco `clube_test`; telas do front com Playwright, em celular e computador). Toda regra de acesso tem teste de ponta a ponta.
+- **Lint e formatação:** ESLint + Prettier na raiz (`eslint.config.mjs`, `.prettierrc.json`). Código novo passa em `pnpm lint` e `pnpm format:check`.
+- **CI no GitHub Actions** (`.github/workflows/ci.yml`): a cada push e Pull Request roda lint, formatação, tipos, build, testes unitários e da API (Postgres temporário) e ponta a ponta no navegador.
+- **Documentação do código** com TSDoc (comentários `/** */` nas funções e classes públicas), gerada pelo TypeDoc (`pnpm docs`). Rotas documentadas no Swagger.
+
+## Tecnologia
+
+Decidido em 2026-12-11: **API em NestJS + Prisma + Postgres, login próprio (JWT)**; **front em React + Vite + Tailwind + TanStack Query + React Router**, com tipos gerados do Swagger (orval). Monorepo pnpm. Os itens abaixo que conflitarem com isso estão superados.
+
+- TypeScript em tudo; React + Vite; Tailwind CSS; app web instalável (PWA) primeiro, lojas depois com Capacitor.
+- Som: Web Audio/Tone.js (piano e violão).
+- Traduções: i18next. **Nenhum texto de interface escrito direto no código**; tudo em arquivos de tradução, começando por pt-BR. Nomes de notas e estilo de cifra ficam no `packages/theory` (`formatNote`, `formatChordSymbol`).
+- Testes: Vitest (regras) e Playwright (ponta a ponta). Métricas: PostHog; erros: Sentry.
+- Ambientes: desenvolvimento (Postgres no Docker), homologação (prévia a cada mudança + banco de teste) e produção. Dados reais de alunos, muitos menores de idade, só em produção (LGPD).
+
+## Banco de dados
+
+Um banco só (monolito), Postgres. Modelo em `apps/api/prisma/schema.prisma`, migrações pelo Prisma. Supabase serve só como hospedagem do Postgres (projeto `kytuojtcrcweanruehma`, homologação).
+- **Nomes do banco em inglês**, como todo o código. Tabelas no plural (`@@map`), colunas em snake_case (`@map`); chave estrangeira `<tabela>_id` (`schools_id`), ou pelo papel (`teacher_id`, `student_id`); ligação `x_has_y`.
+- **Toda tabela** tem `created_at`, `updated_at` e `deleted_at`. Dados de aluno (menores, LGPD) se apagam de verdade quando pedido.
+- **Acesso decidido pela API** (o professor só vê alunos das turmas dele), com teste para cada regra.
+- **Conteúdo da trilha fica no código**, não no banco: o banco guarda só chaves de texto (`stage = 'T4'`, `game = 'relampago'`). O Desafio do dia usa a data como semente.
+- Senhas e chaves nunca no código, no git ou no chat.
+
+## Estrutura
+
+```
+apps/api/            backend NestJS: rotas, DTOs, Swagger em /docs, cálculos, Prisma (veja apps/api/README.md)
+apps/web/            frontend React: app do aluno e painel do professor (Atomic Design; veja apps/web/README.md)
+packages/theory/     regras de música: notas, graus, acordes, cifra, escalas, campo harmônico, ciclo
+packages/games/      lógica de cada jogo, separada das telas (a criar)
+packages/i18n/       textos de interface (pt-BR)
+docker-compose.yml   Postgres de desenvolvimento (porta 5433)
+```
+
+Pacotes compartilhados expõem o código-fonte pela condição `source` (front e tipos) e o build em `dist` (API no Node); rode `pnpm build` antes de subir a API.
+
+Código novo em inglês (veja Padrões de arquitetura).
+
+## Comandos
+
+```bash
+pnpm install
+pnpm db:up              # Postgres de desenvolvimento no Docker
+pnpm build              # pacotes compartilhados, API e front
+pnpm test               # testes unitários e da API (a API precisa do banco no ar)
+pnpm test:e2e           # ponta a ponta: rotas da API e telas do front (Playwright)
+pnpm docs               # documentação do código em docs/code (abra docs/code/index.html)
+pnpm typecheck          # checagem de tipos
+pnpm lint               # ESLint (regras de código, acessibilidade, hooks do React)
+pnpm format             # Prettier formata tudo (pnpm format:check só confere)
+pnpm dev:api            # API em http://localhost:3000 (Swagger em /docs)
+pnpm dev:web            # front em http://localhost:5173
+```
+
+Node 24 (`.node-version`, via `fnm`). Se `pnpm` não estiver no PATH, use `npx -y pnpm@10.28.0 <comando>`. TypeScript fica na 5.9 (o Nest CLI ainda não funciona com o 7).
+
+## Próximos passos
+
+1. ~~Login na API~~ (feito: professor por e-mail; aluno por código da turma + apelido + PIN; escolas e turmas).
+2. ~~Front: base em Atomic Design e telas de login~~ (feito; veja `apps/web/README.md`).
+3. ~~Painel do professor: criar escola e turma, ver alunos, gerar novo PIN~~ (feito). Relatórios de estudo vêm com os jogos.
+4. `packages/games` e o primeiro jogo, o Relâmpago: a API sorteia e corrige; o front mostra.
+5. Encaixar as etapas da fase 1 quando o conteúdo for fechado com os professores.
+
+Trabalhe em pedaços pequenos e só avance quando o anterior estiver funcionando e testado.

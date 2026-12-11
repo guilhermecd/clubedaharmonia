@@ -1,0 +1,20 @@
+# Banco de desenvolvimento. Subir: docker compose up -d
+services:
+  db:
+    image: postgres:17
+    container_name: clube-db
+    environment:
+      POSTGRES_USER: clube
+      POSTGRES_PASSWORD: clube
+      POSTGRES_DB: clube
+    ports:
+      - '5433:5432'
+    volumes:
+      - clube-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U clube']
+      interval: 2s
+      retries: 20
+
+volumes:
+  clube-db:

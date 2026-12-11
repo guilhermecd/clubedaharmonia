@@ -1,0 +1,23 @@
+{
+  "name": "@clube/theory",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Music theory rules of Clube da Harmonia: notes, intervals, chords, chord symbols, scales and harmonic fields, correctly spelled.",
+  "type": "module",
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    }
+  },
+  "files": [
+    "dist"
+  ]
+}

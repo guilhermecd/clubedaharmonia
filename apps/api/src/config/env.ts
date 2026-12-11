@@ -1,0 +1,36 @@
+import { plainToInstance } from 'class-transformer';
+import { IsInt, IsNotEmpty, IsString, IsUrl, Max, Min, MinLength, validateSync } from 'class-validator';
+
+/** API environment variables, validated at startup. */
+export class Env {
+  @IsString()
+  @IsNotEmpty()
+  DATABASE_URL: string;
+
+  @IsInt()
+  @Min(1)
+  @Max(65535)
+  PORT: number = 3000;
+
+  @IsUrl({ require_tld: false })
+  WEB_ORIGIN: string = 'http://localhost:5173';
+
+  /** Secret used to sign access tokens. At least 32 characters. */
+  @IsString()
+  @MinLength(32)
+  JWT_SECRET: string;
+
+  /** Access token lifetime, e.g. "7d" or "12h". */
+  @IsString()
+  JWT_EXPIRES_IN: string = '7d';
+}
+
+export function validateEnv(config: Record<string, unknown>): Env {
+  const env = plainToInstance(Env, config, { enableImplicitConversion: true });
+  const errors = validateSync(env);
+  if (errors.length > 0) {
+    const list = errors.map((e) => `${e.property}: ${Object.values(e.constraints ?? {}).join(', ')}`);
+    throw new Error(`Invalid environment variables:\n- ${list.join('\n- ')}`);
+  }
+  return env;
+}

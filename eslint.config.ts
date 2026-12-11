@@ -1,0 +1,74 @@
+// Lint do projeto inteiro (API, front e pacotes). Rodar: pnpm lint
+import js from '@eslint/js';
+import prettier from 'eslint-config-prettier';
+import jsxA11y from 'eslint-plugin-jsx-a11y';
+import reactHooks from 'eslint-plugin-react-hooks';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
+
+export default tseslint.config(
+  {
+    ignores: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/coverage/**',
+      'docs/**',
+      'apps/api/src/generated/**',
+      'apps/web/src/api/generated.ts',
+      'apps/web/test-results/**',
+      'apps/web/playwright-report/**',
+      'identidade-visual/**',
+      'referencias-trilhas/**',
+    ],
+  },
+  js.configs.recommended,
+  ...tseslint.configs.recommended,
+  {
+    // the project is TypeScript only (see the "No JavaScript" step in CI)
+    files: ['**/*.{js,mjs,cjs,jsx}'],
+    rules: {
+      'no-restricted-syntax': ['error', { selector: 'Program', message: 'Use TypeScript (.ts/.tsx), not JavaScript.' }],
+    },
+  },
+  {
+    languageOptions: {
+      parserOptions: {
+        projectService: { allowDefaultProject: ['eslint.config.ts'] },
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      // a promise without await or .catch hides errors
+      '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }],
+      '@typescript-eslint/consistent-type-imports': ['error', { fixStyle: 'inline-type-imports' }],
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      eqeqeq: ['error', 'always'],
+      'no-console': ['warn', { allow: ['warn', 'error'] }],
+    },
+  },
+  {
+    // API (NestJS): classes injected by the framework need their imports at runtime
+    files: ['apps/api/**/*.ts'],
+    languageOptions: { globals: globals.node },
+    rules: { '@typescript-eslint/consistent-type-imports': 'off' },
+  },
+  {
+    files: ['apps/web/**/*.{ts,tsx}'],
+    languageOptions: { globals: globals.browser },
+    plugins: { 'react-hooks': reactHooks, 'jsx-a11y': jsxA11y },
+    rules: { ...reactHooks.configs.recommended.rules, ...jsxA11y.flatConfigs.recommended.rules },
+  },
+  {
+    files: [
+      '**/*.{test,spec}.{ts,tsx}',
+      '**/test/**',
+      '**/e2e/**',
+      'apps/api/scripts/**',
+      'apps/api/src/scripts/**',
+      'apps/api/src/main.ts',
+    ],
+    rules: { 'no-console': 'off' },
+  },
+  prettier,
+);

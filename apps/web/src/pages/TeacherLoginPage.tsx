@@ -13,7 +13,7 @@ export function TeacherLoginPage() {
 
   function enter(response: AuthResponseDto) {
     signIn(response);
-    navigate('/teacher', { replace: true });
+    void navigate('/teacher', { replace: true });
   }
 
   return (

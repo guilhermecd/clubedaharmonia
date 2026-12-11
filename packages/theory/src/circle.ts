@@ -13,9 +13,21 @@ export interface MajorKey {
 
 /** Major keys in circle order, from 7 flats to 7 sharps. */
 export const MAJOR_KEYS: readonly MajorKey[] = [
-  ['Cb', -7], ['Gb', -6], ['Db', -5], ['Ab', -4], ['Eb', -3], ['Bb', -2], ['F', -1],
+  ['Cb', -7],
+  ['Gb', -6],
+  ['Db', -5],
+  ['Ab', -4],
+  ['Eb', -3],
+  ['Bb', -2],
+  ['F', -1],
   ['C', 0],
-  ['G', 1], ['D', 2], ['A', 3], ['E', 4], ['B', 5], ['F#', 6], ['C#', 7],
+  ['G', 1],
+  ['D', 2],
+  ['A', 3],
+  ['E', 4],
+  ['B', 5],
+  ['F#', 6],
+  ['C#', 7],
 ].map(([tonic, accidentals]) => ({ tonic: parseNote(tonic as string), accidentals: accidentals as number }));
 
 const SHARPS_ORDER = ['F#', 'C#', 'G#', 'D#', 'A#', 'E#', 'B#'];

@@ -28,7 +28,9 @@ export function ClassroomPage() {
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="text-xl font-semibold text-texto">{t('classroom.students')}</h2>
           {students.data && (
-            <span className="text-base text-texto-secundario">{t('classroom.studentsCount', { count: students.data.length })}</span>
+            <span className="text-base text-texto-secundario">
+              {t('classroom.studentsCount', { count: students.data.length })}
+            </span>
           )}
         </div>
         {students.isPending && <p className="text-texto-secundario">{t('common.loading')}</p>}

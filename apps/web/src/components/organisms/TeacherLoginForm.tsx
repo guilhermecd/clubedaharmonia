@@ -21,7 +21,14 @@ export function TeacherLoginForm({ onSuccess }: { onSuccess: (response: AuthResp
   return (
     <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
       {login.isError && <Alert>{t(errorMessageKey(login.error, { 401: 'errors.teacherCredentials' }))}</Alert>}
-      <FormField label={t('fields.email')} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+      <FormField
+        label={t('fields.email')}
+        type="email"
+        autoComplete="email"
+        required
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
       <FormField
         label={t('fields.password')}
         type="password"

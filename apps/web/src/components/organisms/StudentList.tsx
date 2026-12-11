@@ -5,7 +5,13 @@ import { type ClassroomStudentDto, useResetStudentPin } from '../../api/generate
 import { Alert, Button } from '../atoms';
 
 /** Students of a classroom; the teacher can give any of them a new PIN. */
-export function StudentList({ classroomId, students }: { classroomId: string; students: readonly ClassroomStudentDto[] }) {
+export function StudentList({
+  classroomId,
+  students,
+}: {
+  classroomId: string;
+  students: readonly ClassroomStudentDto[];
+}) {
   const { t, i18n } = useTranslation();
   const dateFormat = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short' });
 
@@ -25,7 +31,15 @@ export function StudentList({ classroomId, students }: { classroomId: string; st
   );
 }
 
-function StudentRow({ classroomId, student, joinedAt }: { classroomId: string; student: ClassroomStudentDto; joinedAt: string }) {
+function StudentRow({
+  classroomId,
+  student,
+  joinedAt,
+}: {
+  classroomId: string;
+  student: ClassroomStudentDto;
+  joinedAt: string;
+}) {
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
   const reset = useResetStudentPin<unknown>({ mutation: { onSuccess: () => setConfirming(false) } });

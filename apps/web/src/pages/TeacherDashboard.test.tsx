@@ -6,7 +6,13 @@ import { session } from '../auth/session';
 import { fakeApiRoutes, renderAt, teacherUser } from '../testing/render';
 
 const school = { id: 'sc1', name: 'Escola', role: 'owner' };
-const classroom = { id: '11111111-1111-4111-8111-111111111111', schoolId: 'sc1', name: 'Teoria 1', inviteCode: 'K7MPQ3', maxAccidentals: 7 };
+const classroom = {
+  id: '11111111-1111-4111-8111-111111111111',
+  schoolId: 'sc1',
+  name: 'Teoria 1',
+  inviteCode: 'K7MPQ3',
+  maxAccidentals: 7,
+};
 
 describe('teacher dashboard', () => {
   beforeEach(() => session.set({ accessToken: 'token', user: teacherUser as never }));
@@ -21,7 +27,10 @@ describe('teacher dashboard', () => {
     await userEvent.type(await screen.findByLabelText(ptBR.createSchool.name), 'Escola');
     expect(screen.queryByRole('button', { name: ptBR.teacherHome.newClassroom })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: ptBR.createSchool.submit }));
-    expect(fetchMock).toHaveBeenCalledWith(expect.stringMatching(/\/schools$/), expect.objectContaining({ method: 'POST' }));
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringMatching(/\/schools$/),
+      expect.objectContaining({ method: 'POST' }),
+    );
   });
 
   it('lists the classrooms, each one leading to its page', async () => {
@@ -46,7 +55,10 @@ describe('teacher dashboard', () => {
 
     expect(fetchMock).toHaveBeenCalledWith(
       expect.stringMatching(/\/classrooms$/),
-      expect.objectContaining({ method: 'POST', body: JSON.stringify({ schoolId: 'sc1', name: 'Teoria 1', maxAccidentals: 2 }) }),
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ schoolId: 'sc1', name: 'Teoria 1', maxAccidentals: 2 }),
+      }),
     );
     expect(await screen.findByTestId('invite-code')).toHaveTextContent('K7MPQ3');
     expect(router.state.location.pathname).toBe(`/teacher/classrooms/${classroom.id}`);
@@ -55,7 +67,10 @@ describe('teacher dashboard', () => {
   it('gives a student a new PIN only after confirming', async () => {
     const fetchMock = fakeApiRoutes({
       [`GET /classrooms/${classroom.id}`]: [200, classroom],
-      [`GET /classrooms/${classroom.id}/students`]: [200, [{ studentId: 's1', nickname: 'Lia', joinedAt: '2026-12-11T10:00:00.000Z' }]],
+      [`GET /classrooms/${classroom.id}/students`]: [
+        200,
+        [{ studentId: 's1', nickname: 'Lia', joinedAt: '2026-12-11T10:00:00.000Z' }],
+      ],
       [`POST /classrooms/${classroom.id}/students/s1/reset-pin`]: [201, { pin: '5823' }],
     });
     renderAt(`/teacher/classrooms/${classroom.id}`);

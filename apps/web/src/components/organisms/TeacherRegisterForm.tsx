@@ -22,8 +22,21 @@ export function TeacherRegisterForm({ onSuccess }: { onSuccess: (response: AuthR
   return (
     <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
       {register.isError && <Alert>{t(errorMessageKey(register.error, { 409: 'errors.emailTaken' }))}</Alert>}
-      <FormField label={t('fields.name')} autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} />
-      <FormField label={t('fields.email')} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+      <FormField
+        label={t('fields.name')}
+        autoComplete="name"
+        required
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
+      <FormField
+        label={t('fields.email')}
+        type="email"
+        autoComplete="email"
+        required
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
       <FormField
         label={t('fields.password')}
         hint={t('fields.passwordHint')}

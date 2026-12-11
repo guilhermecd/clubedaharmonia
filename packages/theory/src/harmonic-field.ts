@@ -23,7 +23,11 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'] as const;
  * Harmonic field of a key: stacks thirds inside the scale.
  * harmonicField(C, 'major', 4) = C7M Dm7 Em7 F7M G7 Am7 Bm7(b5).
  */
-export function harmonicField(tonic: Note, scale: ScaleType = 'major', size: 3 | 4 = 4): readonly HarmonicFieldDegree[] {
+export function harmonicField(
+  tonic: Note,
+  scale: ScaleType = 'major',
+  size: 3 | 4 = 4,
+): readonly HarmonicFieldDegree[] {
   const notes: readonly ScaleNote[] = buildScale(tonic, scale);
   return notes.map((base, i) => {
     const stacked = [2, 4, 6].slice(0, size - 1).map((leap) => notes[(i + leap) % 7]!.note);

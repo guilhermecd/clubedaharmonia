@@ -29,13 +29,25 @@ describe('auth', () => {
 
     it('refuses a repeated email', async () => {
       const body = { name: 'A', email: 'a@test.local', password: 'long password' };
-      await api(app).post('/auth/teachers/register').send({ ...body, name: 'Ana' }).expect(201);
-      await api(app).post('/auth/teachers/register').send({ ...body, name: 'Outra' }).expect(409);
+      await api(app)
+        .post('/auth/teachers/register')
+        .send({ ...body, name: 'Ana' })
+        .expect(201);
+      await api(app)
+        .post('/auth/teachers/register')
+        .send({ ...body, name: 'Outra' })
+        .expect(409);
     });
 
     it('validates the DTO and rejects unknown fields', async () => {
-      await api(app).post('/auth/teachers/register').send({ name: 'Ana', email: 'not-an-email', password: 'long password' }).expect(400);
-      await api(app).post('/auth/teachers/register').send({ name: 'Ana', email: 'a@test.local', password: 'short' }).expect(400);
+      await api(app)
+        .post('/auth/teachers/register')
+        .send({ name: 'Ana', email: 'not-an-email', password: 'long password' })
+        .expect(400);
+      await api(app)
+        .post('/auth/teachers/register')
+        .send({ name: 'Ana', email: 'a@test.local', password: 'short' })
+        .expect(400);
       await api(app)
         .post('/auth/teachers/register')
         .send({ name: 'Ana', email: 'a@test.local', password: 'long password', kind: 'admin' })
@@ -43,9 +55,17 @@ describe('auth', () => {
     });
 
     it('refuses a wrong password', async () => {
-      await api(app).post('/auth/teachers/register').send({ name: 'Ana', email: 'a@test.local', password: 'long password' });
-      await api(app).post('/auth/teachers/login').send({ email: 'a@test.local', password: 'wrong password' }).expect(401);
-      await api(app).post('/auth/teachers/login').send({ email: 'nobody@test.local', password: 'long password' }).expect(401);
+      await api(app)
+        .post('/auth/teachers/register')
+        .send({ name: 'Ana', email: 'a@test.local', password: 'long password' });
+      await api(app)
+        .post('/auth/teachers/login')
+        .send({ email: 'a@test.local', password: 'wrong password' })
+        .expect(401);
+      await api(app)
+        .post('/auth/teachers/login')
+        .send({ email: 'nobody@test.local', password: 'long password' })
+        .expect(401);
     });
   });
 
@@ -54,7 +74,10 @@ describe('auth', () => {
       const { inviteCode } = await teacherWithClassroom(app, 't1');
       const typed = ` ${inviteCode.toLowerCase().slice(0, 3)} ${inviteCode.toLowerCase().slice(3)} `;
 
-      const join = await api(app).post('/auth/students/join').send({ inviteCode: typed, nickname: 'Lia', pin: '0427' }).expect(201);
+      const join = await api(app)
+        .post('/auth/students/join')
+        .send({ inviteCode: typed, nickname: 'Lia', pin: '0427' })
+        .expect(201);
       expect(join.body.user).toMatchObject({ kind: 'student', nickname: 'Lia', email: null });
 
       await api(app).post('/auth/students/login').send({ inviteCode, nickname: ' lia ', pin: '0427' }).expect(200);
@@ -62,7 +85,10 @@ describe('auth', () => {
 
     it('refuses an unknown invite code and a nickname already taken in the class', async () => {
       const { inviteCode } = await teacherWithClassroom(app, 't1');
-      await api(app).post('/auth/students/join').send({ inviteCode: 'ZZZZZZ', nickname: 'Lia', pin: '1234' }).expect(404);
+      await api(app)
+        .post('/auth/students/join')
+        .send({ inviteCode: 'ZZZZZZ', nickname: 'Lia', pin: '1234' })
+        .expect(404);
       await joinAsStudent(app, inviteCode, 'Lia');
       await api(app).post('/auth/students/join').send({ inviteCode, nickname: 'LIA', pin: '9999' }).expect(409);
     });
@@ -90,7 +116,10 @@ describe('auth', () => {
         .expect(200);
       expect(reset.body.pin).toMatch(/^\d{4}$/);
 
-      await api(app).post('/auth/students/login').send({ inviteCode, nickname: 'Lia', pin: reset.body.pin }).expect(200);
+      await api(app)
+        .post('/auth/students/login')
+        .send({ inviteCode, nickname: 'Lia', pin: reset.body.pin })
+        .expect(200);
     });
   });
 

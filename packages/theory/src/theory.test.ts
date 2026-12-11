@@ -27,9 +27,13 @@ import {
 
 const n = parseNote;
 const chordNotes = (root: string, type: ChordType) =>
-  buildChord(n(root), type).tones.map((t) => noteToText(t.note)).join(' ');
+  buildChord(n(root), type)
+    .tones.map((t) => noteToText(t.note))
+    .join(' ');
 const scale = (tonic: string, type: Parameters<typeof buildScale>[1]) =>
-  buildScale(n(tonic), type).map((s) => noteToText(s.note)).join(' ');
+  buildScale(n(tonic), type)
+    .map((s) => noteToText(s.note))
+    .join(' ');
 
 describe('notes', () => {
   it('parses notes in text and in unicode', () => {
@@ -163,9 +167,13 @@ describe('scales', () => {
 
 describe('harmonic field', () => {
   const symbols = (tonic: string, type: Parameters<typeof harmonicField>[1], size: 3 | 4) =>
-    harmonicField(n(tonic), type, size).map((d) => formatChordSymbol(d.chord, { symbols: 'text' })).join(' ');
+    harmonicField(n(tonic), type, size)
+      .map((d) => formatChordSymbol(d.chord, { symbols: 'text' }))
+      .join(' ');
   const numerals = (tonic: string, type: Parameters<typeof harmonicField>[1], size: 3 | 4) =>
-    harmonicField(n(tonic), type, size).map((d) => romanNumeral(d, { symbols: 'text' })).join(' ');
+    harmonicField(n(tonic), type, size)
+      .map((d) => romanNumeral(d, { symbols: 'text' }))
+      .join(' ');
 
   it('C major in four-note chords', () => {
     expect(symbols('C', 'major', 4)).toBe('C7M Dm7 Em7 F7M G7 Am7 Bm7(b5)');
@@ -199,7 +207,11 @@ describe('circle of fifths', () => {
   });
 
   it('allowed keys by number of accidentals', () => {
-    expect(keysUpTo(2).map((k) => noteToText(k.tonic)).join(' ')).toBe('Bb F C G D');
+    expect(
+      keysUpTo(2)
+        .map((k) => noteToText(k.tonic))
+        .join(' '),
+    ).toBe('Bb F C G D');
   });
 });
 

@@ -50,6 +50,8 @@ Tudo em `identidade-visual/` (veja `identidade-visual/MANUAL.md`). Logos em SVG 
 - **Frontend em Atomic Design** (átomos, moléculas, organismos, templates, páginas): componentes reutilizáveis e interface responsiva (celular primeiro).
 - **Tudo em inglês:** código, rotas, DTOs, banco e nomes de arquivos. Só os textos de interface ficam em pt-BR, no `packages/i18n`.
 - **Testes em dois níveis:** unitários (funções e classes isoladas, `*.spec.ts` / `*.test.ts`) e de ponta a ponta (rotas da API com Supertest no banco `clube_test`; telas do front com Playwright, em celular e computador). Toda regra de acesso tem teste de ponta a ponta.
+- **Lint e formatação:** ESLint + Prettier na raiz (`eslint.config.mjs`, `.prettierrc.json`). Código novo passa em `pnpm lint` e `pnpm format:check`.
+- **CI no GitHub Actions** (`.github/workflows/ci.yml`): a cada push e Pull Request roda lint, formatação, tipos, build, testes unitários e da API (Postgres temporário) e ponta a ponta no navegador.
 - **Documentação do código** com TSDoc (comentários `/** */` nas funções e classes públicas), gerada pelo TypeDoc (`pnpm docs`). Rotas documentadas no Swagger.
 
 ## Tecnologia
@@ -96,6 +98,8 @@ pnpm test               # testes unitários e da API (a API precisa do banco no 
 pnpm test:e2e           # ponta a ponta: rotas da API e telas do front (Playwright)
 pnpm docs               # documentação do código em docs/code (abra docs/code/index.html)
 pnpm typecheck          # checagem de tipos
+pnpm lint               # ESLint (regras de código, acessibilidade, hooks do React)
+pnpm format             # Prettier formata tudo (pnpm format:check só confere)
 pnpm dev:api            # API em http://localhost:3000 (Swagger em /docs)
 pnpm dev:web            # front em http://localhost:5173
 ```

@@ -2,14 +2,25 @@ import { useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey } from '../../api/error-message';
-import { type ClassroomDto, getListMyClassroomsQueryKey, type SchoolDto, useCreateClassroom } from '../../api/generated';
+import {
+  type ClassroomDto,
+  getListMyClassroomsQueryKey,
+  type SchoolDto,
+  useCreateClassroom,
+} from '../../api/generated';
 import { Alert, Button } from '../atoms';
 import { FormField, SelectField } from '../molecules';
 
 const ACCIDENTAL_OPTIONS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
 
 /** New classroom: name, school (when the teacher works at more than one) and allowed keys. */
-export function CreateClassroomForm({ schools, onCreated }: { schools: readonly SchoolDto[]; onCreated: (classroom: ClassroomDto) => void }) {
+export function CreateClassroomForm({
+  schools,
+  onCreated,
+}: {
+  schools: readonly SchoolDto[];
+  onCreated: (classroom: ClassroomDto) => void;
+}) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [schoolId, setSchoolId] = useState(schools[0]?.id ?? '');

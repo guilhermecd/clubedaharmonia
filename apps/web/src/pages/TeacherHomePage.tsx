@@ -20,7 +20,7 @@ export function TeacherHomePage() {
       title={t('teacherHome.greeting', { name: user?.name ?? '' })}
       action={
         hasSchool && (
-          <Button variant="accent" onClick={() => navigate('/teacher/classrooms/new')}>
+          <Button variant="accent" onClick={() => void navigate('/teacher/classrooms/new')}>
             {t('teacherHome.newClassroom')}
           </Button>
         )

@@ -20,7 +20,7 @@ export function NewClassroomPage() {
         <Card className="max-w-xl">
           <CreateClassroomForm
             schools={schools.data}
-            onCreated={(classroom) => navigate(`/teacher/classrooms/${classroom.id}`, { replace: true })}
+            onCreated={(classroom) => void navigate(`/teacher/classrooms/${classroom.id}`, { replace: true })}
           />
         </Card>
       )}

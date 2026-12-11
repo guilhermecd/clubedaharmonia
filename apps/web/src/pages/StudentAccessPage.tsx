@@ -12,7 +12,7 @@ export function StudentAccessPage() {
 
   function enter(response: AuthResponseDto) {
     signIn(response);
-    navigate('/student', { replace: true });
+    void navigate('/student', { replace: true });
   }
 
   return (

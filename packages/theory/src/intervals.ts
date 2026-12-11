@@ -20,7 +20,21 @@ export interface Interval {
 }
 
 /** Semitones of the major or perfect interval of each number (1 to 13). */
-const BASE: Record<number, number> = { 1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11, 8: 12, 9: 14, 10: 16, 11: 17, 12: 19, 13: 21 };
+const BASE: Record<number, number> = {
+  1: 0,
+  2: 2,
+  3: 4,
+  4: 5,
+  5: 7,
+  6: 9,
+  7: 11,
+  8: 12,
+  9: 14,
+  10: 16,
+  11: 17,
+  12: 19,
+  13: 21,
+};
 
 /** Numbers whose reference interval is perfect (the others are major). */
 const PERFECT = new Set([1, 4, 5, 8, 11, 12]);
@@ -62,7 +76,10 @@ export function transpose(n: Note, interval: Interval): Note {
 /** Interval from one note up to another, within an octave. */
 export function intervalBetween(from: Note, to: Note): Interval {
   const steps = mod(letterIndex(to.letter) - letterIndex(from.letter), 7);
-  const semitones = mod(letterSemitones(to.letter) + to.accidental - (letterSemitones(from.letter) + from.accidental), 12);
+  const semitones = mod(
+    letterSemitones(to.letter) + to.accidental - (letterSemitones(from.letter) + from.accidental),
+    12,
+  );
   return { steps, semitones };
 }
 

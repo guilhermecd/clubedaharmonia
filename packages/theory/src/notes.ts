@@ -38,12 +38,7 @@ export function parseNote(text: string): Note {
 
 /** Replaces unicode accidental symbols with their plain-text equivalents. */
 export function normalizeAccidentals(text: string): string {
-  return text
-    .replace(/𝄪/g, '##')
-    .replace(/𝄫/g, 'bb')
-    .replace(/♯/g, '#')
-    .replace(/♭/g, 'b')
-    .replace(/♮/g, '');
+  return text.replace(/𝄪/g, '##').replace(/𝄫/g, 'bb').replace(/♯/g, '#').replace(/♭/g, 'b').replace(/♮/g, '');
 }
 
 /** Pitch class, from 0 (C) to 11 (B). Use it only for sound: for rules, compare the spelling. */

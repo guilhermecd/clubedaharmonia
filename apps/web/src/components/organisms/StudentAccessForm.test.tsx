@@ -4,7 +4,17 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { fakeApi, renderAt } from '../../testing/render';
 
-const student = { id: 's1', kind: 'student', nickname: 'Lia', name: null, email: null, instrument: null, noteNaming: 'solfege', chordStyle: 'brazilian', colorblindMode: false };
+const student = {
+  id: 's1',
+  kind: 'student',
+  nickname: 'Lia',
+  name: null,
+  email: null,
+  instrument: null,
+  noteNaming: 'solfege',
+  chordStyle: 'brazilian',
+  colorblindMode: false,
+};
 
 async function fill(code: string, nickname: string, pin: string) {
   await userEvent.type(screen.getByLabelText(ptBR.fields.inviteCode), code);
@@ -22,7 +32,10 @@ describe('student access', () => {
 
     expect(fetchMock).toHaveBeenCalledWith(
       expect.stringMatching(/\/auth\/students\/join$/),
-      expect.objectContaining({ method: 'POST', body: JSON.stringify({ inviteCode: 'K7MPQ3', nickname: 'Lia', pin: '0427' }) }),
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ inviteCode: 'K7MPQ3', nickname: 'Lia', pin: '0427' }),
+      }),
     );
     await screen.findByText('Olá, Lia!');
     expect(router.state.location.pathname).toBe('/student');

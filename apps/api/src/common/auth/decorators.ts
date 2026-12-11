@@ -13,6 +13,5 @@ export const Roles = (...kinds: UserKind[]) => SetMetadata(ROLES_KEY, kinds);
 
 /** Injects the logged-in user into a route handler. */
 export const CurrentUser = createParamDecorator(
-  (_data: unknown, context: ExecutionContext): AuthUser =>
-    context.switchToHttp().getRequest<{ user: AuthUser }>().user,
+  (_data: unknown, context: ExecutionContext): AuthUser => context.switchToHttp().getRequest<{ user: AuthUser }>().user,
 );

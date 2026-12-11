@@ -11,7 +11,13 @@ const FILES = {
 };
 
 /** Brand logo, in color on light backgrounds and in white on dark ones. */
-export function Logo({ variant = 'vertical', className = 'h-32' }: { variant?: keyof typeof FILES; className?: string }) {
+export function Logo({
+  variant = 'vertical',
+  className = 'h-32',
+}: {
+  variant?: keyof typeof FILES;
+  className?: string;
+}) {
   const { t } = useTranslation();
   const files = FILES[variant];
   return (

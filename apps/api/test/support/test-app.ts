@@ -33,7 +33,11 @@ export async function teacherWithClassroom(app: INestApplication, prefix: string
     .send({ name: `Teacher ${prefix}`, email: `${prefix}@test.local`, password: 'long password' })
     .expect(201);
   const token: string = teacher.body.accessToken;
-  const school = await api(app).post('/schools').auth(token, { type: 'bearer' }).send({ name: `School ${prefix}` }).expect(201);
+  const school = await api(app)
+    .post('/schools')
+    .auth(token, { type: 'bearer' })
+    .send({ name: `School ${prefix}` })
+    .expect(201);
   const classroom = await api(app)
     .post('/classrooms')
     .auth(token, { type: 'bearer' })

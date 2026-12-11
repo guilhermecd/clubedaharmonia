@@ -22,7 +22,10 @@ describe('schools and classrooms: who sees what', () => {
     await joinAsStudent(app, t1.inviteCode, 'Lia');
     await joinAsStudent(app, t2.inviteCode, 'Theo');
 
-    const own = await api(app).get(`/classrooms/${t1.classroomId}/students`).auth(t1.token, { type: 'bearer' }).expect(200);
+    const own = await api(app)
+      .get(`/classrooms/${t1.classroomId}/students`)
+      .auth(t1.token, { type: 'bearer' })
+      .expect(200);
     expect(own.body.map((s: { nickname: string }) => s.nickname)).toEqual(['Lia']);
 
     // another teacher's classroom answers 404, as if it did not exist
@@ -36,7 +39,12 @@ describe('schools and classrooms: who sees what', () => {
     const t1 = await teacherWithClassroom(app, 't1');
     const t2 = await teacherWithClassroom(app, 't2');
     const own = await api(app).get(`/classrooms/${t1.classroomId}`).auth(t1.token, { type: 'bearer' }).expect(200);
-    expect(own.body).toMatchObject({ id: t1.classroomId, name: 'Class t1', inviteCode: t1.inviteCode, maxAccidentals: 7 });
+    expect(own.body).toMatchObject({
+      id: t1.classroomId,
+      name: 'Class t1',
+      inviteCode: t1.inviteCode,
+      maxAccidentals: 7,
+    });
     await api(app).get(`/classrooms/${t2.classroomId}`).auth(t1.token, { type: 'bearer' }).expect(404);
   });
 

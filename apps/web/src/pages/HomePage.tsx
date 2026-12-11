@@ -14,10 +14,10 @@ export function HomePage() {
       </h1>
       <p className="text-lg font-medium text-texto-secundario">{t('home.tagline')}</p>
       <div className="flex w-full flex-col gap-3">
-        <Button variant="accent" fullWidth onClick={() => navigate('/student/access')}>
+        <Button variant="accent" fullWidth onClick={() => void navigate('/student/access')}>
           {t('home.studentButton')}
         </Button>
-        <Button fullWidth onClick={() => navigate('/teacher/login')}>
+        <Button fullWidth onClick={() => void navigate('/teacher/login')}>
           {t('home.teacherButton')}
         </Button>
       </div>

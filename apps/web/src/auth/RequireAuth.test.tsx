@@ -14,7 +14,17 @@ describe('protected screens', () => {
   it('do not let a student into the teacher area', async () => {
     session.set({
       accessToken: 'token',
-      user: { id: 's1', kind: 'student', nickname: 'Lia', name: null, email: null, instrument: null, noteNaming: 'solfege', chordStyle: 'brazilian', colorblindMode: false },
+      user: {
+        id: 's1',
+        kind: 'student',
+        nickname: 'Lia',
+        name: null,
+        email: null,
+        instrument: null,
+        noteNaming: 'solfege',
+        chordStyle: 'brazilian',
+        colorblindMode: false,
+      },
     });
     const router = renderAt('/teacher');
     await screen.findByText(ptBR.home.tagline);

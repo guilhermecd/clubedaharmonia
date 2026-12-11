@@ -6,20 +6,7 @@ import { degree, degreeBetween, transpose } from './intervals';
 import { type Note, noteToText, sameNote } from './notes';
 
 export type ChordType =
-  | 'major'
-  | 'minor'
-  | 'dim'
-  | 'aug'
-  | '7M'
-  | '7'
-  | 'm7'
-  | 'm7b5'
-  | '6'
-  | 'm6'
-  | 'dim7'
-  | 'm7M'
-  | '7M#5'
-  | '7sus4';
+  'major' | 'minor' | 'dim' | 'aug' | '7M' | '7' | 'm7' | 'm7b5' | '6' | 'm6' | 'dim7' | 'm7M' | '7M#5' | '7sus4';
 
 export interface ChordTypeDefinition {
   readonly id: ChordType;
@@ -45,7 +32,18 @@ export const CHORD_TYPES: Readonly<Record<ChordType, ChordTypeDefinition>> = {
 };
 
 export const TRIADS: readonly ChordType[] = ['major', 'minor', 'dim', 'aug'];
-export const FOUR_NOTE_CHORDS: readonly ChordType[] = ['7M', '7', 'm7', 'm7b5', '6', 'm6', 'dim7', 'm7M', '7M#5', '7sus4'];
+export const FOUR_NOTE_CHORDS: readonly ChordType[] = [
+  '7M',
+  '7',
+  'm7',
+  'm7b5',
+  '6',
+  'm6',
+  'dim7',
+  'm7M',
+  '7M#5',
+  '7sus4',
+];
 
 export interface ChordTone {
   readonly note: Note;
@@ -103,5 +101,19 @@ export function hasUsualSpelling(chord: Chord): boolean {
 
 /** Roots used to draw random chords, with their most common spellings. */
 export const COMMON_ROOTS: readonly string[] = [
-  'C', 'C#', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'G#', 'Ab', 'A', 'Bb', 'B',
+  'C',
+  'C#',
+  'Db',
+  'D',
+  'Eb',
+  'E',
+  'F',
+  'F#',
+  'Gb',
+  'G',
+  'G#',
+  'Ab',
+  'A',
+  'Bb',
+  'B',
 ];

@@ -30,7 +30,10 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
   if (!response.ok) {
     if (response.status === 401 && token) session.clear();
     const message = (body as { message?: unknown } | undefined)?.message;
-    throw new ApiError(response.status, Array.isArray(message) ? message.join('; ') : String(message ?? response.statusText));
+    throw new ApiError(
+      response.status,
+      Array.isArray(message) ? message.join('; ') : String(message ?? response.statusText),
+    );
   }
   return body as T;
 }

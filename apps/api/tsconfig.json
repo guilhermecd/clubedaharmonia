@@ -9,12 +9,11 @@
     "emitDecoratorMetadata": true,
     "strictPropertyInitialization": false,
     "exactOptionalPropertyTypes": false,
-    "noEmit": false,
+    "noEmit": true,
     "declaration": false,
     "sourceMap": true,
     "outDir": "dist",
-    "rootDir": "src",
     "types": ["node"]
   },
-  "include": ["src"]
+  "include": ["src", "test", "*.config.ts"]
 }

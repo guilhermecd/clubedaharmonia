@@ -36,14 +36,20 @@ test('a teacher creates an account, logs out and logs back in', async ({ page },
   await expect(page.getByRole('heading', { name: 'Olá, Ana!' })).toBeVisible();
 });
 
-test('a student joins a class with the invite code and comes back on another device', async ({ page, browser, request }, info) => {
+test('a student joins a class with the invite code and comes back on another device', async ({
+  page,
+  browser,
+  request,
+}, info) => {
   // the teacher's school and class are created straight through the API (no screen for it yet)
   const teacher = await request.post(`${E2E_API_URL}/auth/teachers/register`, {
     data: { name: 'Renan', email: `${unique('renan', info.project.name)}@test.local`, password: 'uma senha longa' },
   });
   const token = (await teacher.json()).accessToken as string;
   const auth = { Authorization: `Bearer ${token}` };
-  const school = await (await request.post(`${E2E_API_URL}/schools`, { headers: auth, data: { name: 'Escola' } })).json();
+  const school = await (
+    await request.post(`${E2E_API_URL}/schools`, { headers: auth, data: { name: 'Escola' } })
+  ).json();
   const classroom = await (
     await request.post(`${E2E_API_URL}/classrooms`, { headers: auth, data: { schoolId: school.id, name: 'Teoria 1' } })
   ).json();
@@ -77,9 +83,14 @@ test('the teacher sees the classroom and its invite code', async ({ page, reques
     data: { name: 'Caio', email, password: 'uma senha longa' },
   });
   const auth = { Authorization: `Bearer ${(await teacher.json()).accessToken}` };
-  const school = await (await request.post(`${E2E_API_URL}/schools`, { headers: auth, data: { name: 'Escola' } })).json();
+  const school = await (
+    await request.post(`${E2E_API_URL}/schools`, { headers: auth, data: { name: 'Escola' } })
+  ).json();
   const classroom = await (
-    await request.post(`${E2E_API_URL}/classrooms`, { headers: auth, data: { schoolId: school.id, name: 'Harmonia 2' } })
+    await request.post(`${E2E_API_URL}/classrooms`, {
+      headers: auth,
+      data: { schoolId: school.id, name: 'Harmonia 2' },
+    })
   ).json();
 
   await page.goto('/teacher/login');

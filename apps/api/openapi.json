@@ -344,6 +344,45 @@
         ]
       }
     },
+    "/classrooms/{classroomId}": {
+      "get": {
+        "operationId": "getClassroom",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassroomDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Classroom not found (or not managed by this teacher)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One classroom the teacher manages",
+        "tags": [
+          "classrooms"
+        ]
+      }
+    },
     "/classrooms/{classroomId}/students": {
       "get": {
         "operationId": "listClassroomStudents",

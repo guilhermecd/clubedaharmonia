@@ -1,6 +1,8 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { RequireAuth } from './auth/RequireAuth';
+import { ClassroomPage } from './pages/ClassroomPage';
 import { HomePage } from './pages/HomePage';
+import { NewClassroomPage } from './pages/NewClassroomPage';
 import { StudentAccessPage } from './pages/StudentAccessPage';
 import { StudentHomePage } from './pages/StudentHomePage';
 import { TeacherHomePage } from './pages/TeacherHomePage';
@@ -18,6 +20,22 @@ export const routes: RouteObject[] = [
     element: (
       <RequireAuth kind="teacher">
         <TeacherHomePage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/teacher/classrooms/new',
+    element: (
+      <RequireAuth kind="teacher">
+        <NewClassroomPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/teacher/classrooms/:classroomId',
+    element: (
+      <RequireAuth kind="teacher">
+        <ClassroomPage />
       </RequireAuth>
     ),
   },

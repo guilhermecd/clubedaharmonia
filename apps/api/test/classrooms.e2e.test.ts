@@ -32,6 +32,14 @@ describe('schools and classrooms: who sees what', () => {
     expect(mine.body.map((c: { id: string }) => c.id)).toEqual([t1.classroomId]);
   });
 
+  it('a teacher reads one of their classrooms, but not another teacher’s', async () => {
+    const t1 = await teacherWithClassroom(app, 't1');
+    const t2 = await teacherWithClassroom(app, 't2');
+    const own = await api(app).get(`/classrooms/${t1.classroomId}`).auth(t1.token, { type: 'bearer' }).expect(200);
+    expect(own.body).toMatchObject({ id: t1.classroomId, name: 'Class t1', inviteCode: t1.inviteCode, maxAccidentals: 7 });
+    await api(app).get(`/classrooms/${t2.classroomId}`).auth(t1.token, { type: 'bearer' }).expect(404);
+  });
+
   it('a teacher cannot open a classroom in another school', async () => {
     const t1 = await teacherWithClassroom(app, 't1');
     const t2 = await teacherWithClassroom(app, 't2');

@@ -1,21 +1,36 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import type { ClassroomDto } from '../../api/generated';
 
-/** List of classrooms; teachers also see each invite code. */
-export function ClassroomList({ classrooms, showInviteCode = false }: { classrooms: readonly ClassroomDto[]; showInviteCode?: boolean }) {
+/** Classrooms as cards. Teachers see the invite code and open each classroom. */
+export function ClassroomList({ classrooms, teacherView = false }: { classrooms: readonly ClassroomDto[]; teacherView?: boolean }) {
   const { t } = useTranslation();
+  const cardClass = 'block rounded-2xl border border-borda bg-superficie-elevada p-4 sm:p-5';
   return (
     <ul className="grid gap-3 sm:grid-cols-2">
-      {classrooms.map((classroom) => (
-        <li key={classroom.id} className="rounded-xl border border-borda bg-superficie-elevada p-4">
-          <p className="text-lg font-semibold text-texto">{classroom.name}</p>
-          {showInviteCode && (
-            <p className="mt-1 font-mono text-base tracking-widest text-texto-secundario">
-              {t('teacherHome.inviteCode', { code: classroom.inviteCode })}
-            </p>
-          )}
-        </li>
-      ))}
+      {classrooms.map((classroom) => {
+        const content = (
+          <>
+            <p className="text-lg font-semibold text-texto">{classroom.name}</p>
+            {teacherView && (
+              <p className="mt-1 font-mono text-base tracking-widest text-texto-secundario">
+                {t('teacherHome.inviteCode', { code: classroom.inviteCode })}
+              </p>
+            )}
+          </>
+        );
+        return (
+          <li key={classroom.id}>
+            {teacherView ? (
+              <Link to={`/teacher/classrooms/${classroom.id}`} className={`${cardClass} transition-colors hover:border-destaque`}>
+                {content}
+              </Link>
+            ) : (
+              <div className={cardClass}>{content}</div>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }

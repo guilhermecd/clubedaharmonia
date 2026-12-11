@@ -106,7 +106,7 @@ Node 24 (`.node-version`, via `fnm`). Se `pnpm` não estiver no PATH, use `npx -
 
 1. ~~Login na API~~ (feito: professor por e-mail; aluno por código da turma + apelido + PIN; escolas e turmas).
 2. ~~Front: base em Atomic Design e telas de login~~ (feito; veja `apps/web/README.md`).
-3. Painel do professor: criar escola e turma, ver alunos, gerar novo PIN.
+3. ~~Painel do professor: criar escola e turma, ver alunos, gerar novo PIN~~ (feito). Relatórios de estudo vêm com os jogos.
 4. `packages/games` e o primeiro jogo, o Relâmpago: a API sorteia e corrige; o front mostra.
 5. Encaixar as etapas da fase 1 quando o conteúdo for fechado com os professores.
 

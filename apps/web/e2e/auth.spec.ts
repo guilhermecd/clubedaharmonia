@@ -20,7 +20,7 @@ test('a teacher creates an account, logs out and logs back in', async ({ page },
   await registerTeacher(page, 'Ana', email);
 
   await expect(page.getByRole('heading', { name: 'Olá, Ana!' })).toBeVisible();
-  await expect(page.getByText(ptBR.teacherHome.noClassrooms)).toBeVisible();
+  await expect(page.getByLabel(ptBR.createSchool.name)).toBeVisible();
 
   await page.getByRole('button', { name: ptBR.common.logout }).click();
   await expect(page.getByText(ptBR.home.tagline)).toBeVisible();

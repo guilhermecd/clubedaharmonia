@@ -36,6 +36,18 @@ export class ClassroomsController {
     return this.classrooms.listMine(user);
   }
 
+  @Get(':classroomId')
+  @Roles('teacher')
+  @ApiOperation({ summary: 'One classroom the teacher manages' })
+  @ApiOkResponse({ type: ClassroomDto })
+  @ApiNotFoundResponse({ description: 'Classroom not found (or not managed by this teacher)' })
+  getClassroom(
+    @CurrentUser() user: AuthUser,
+    @Param('classroomId', ParseUUIDPipe) classroomId: string,
+  ): Promise<ClassroomDto> {
+    return this.classrooms.getManaged(user, classroomId);
+  }
+
   @Get(':classroomId/students')
   @Roles('teacher')
   @ApiOperation({ summary: 'Students of a classroom the teacher manages' })

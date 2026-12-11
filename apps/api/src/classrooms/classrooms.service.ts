@@ -68,6 +68,11 @@ export class ClassroomsService {
     return classrooms.map(toDto);
   }
 
+  /** One classroom the teacher manages. */
+  async getManaged(user: AuthUser, classroomId: string): Promise<ClassroomDto> {
+    return toDto(await this.findManaged(user, classroomId));
+  }
+
   async listStudents(user: AuthUser, classroomId: string): Promise<ClassroomStudentDto[]> {
     await this.findManaged(user, classroomId);
     const enrollments = await this.prisma.enrollment.findMany({

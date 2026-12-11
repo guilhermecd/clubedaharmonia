@@ -25,6 +25,7 @@ describe('health and docs', () => {
         '/users/me',
         '/schools',
         '/classrooms',
+        '/classrooms/{classroomId}',
         '/classrooms/{classroomId}/students',
         '/classrooms/{classroomId}/students/{studentId}/reset-pin',
       ]),

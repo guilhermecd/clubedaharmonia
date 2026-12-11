@@ -29,9 +29,9 @@ Toda chamada passa por `src/api/http.ts`, que põe o endereço da API e o token 
 ```
 src/
   components/
-    atoms/        peças mínimas: Button, TextInput, Label, Alert, Logo, TextLink
-    molecules/    combinações de átomos: FormField, SegmentedControl
-    organisms/    blocos com comportamento: formulários de login, lista de turmas
+    atoms/        peças mínimas: Button, TextInput, Select, Label, Alert, Card, Logo, TextLink
+    molecules/    combinações de átomos: FormField, SelectField, SegmentedControl, CopyButton
+    organisms/    blocos com comportamento: formulários de login, escola e turma; lista de turmas e de alunos; código da turma
     templates/    esqueletos de tela: AuthTemplate, SignedInTemplate
   pages/          telas ligadas às rotas, montadas com templates e organismos
   auth/           sessão (token no aparelho), AuthProvider/useAuth, RequireAuth

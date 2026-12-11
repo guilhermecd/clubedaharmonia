@@ -23,7 +23,7 @@ export function SignedInTemplate({
     <div className="min-h-full">
       <header className="border-b border-borda">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
-          <Logo className="h-10" />
+          <Logo variant="horizontal" className="h-11 min-w-[140px] sm:h-12" />
           <Button variant="ghost" onClick={signOut} className="min-h-10 px-3 text-base">
             {t('common.logout')}
           </Button>

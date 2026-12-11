@@ -1,0 +1,13 @@
+{
+  "name": "@clube/teoria",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Regras de harmonia do Clube da Harmonia: notas, intervalos, acordes, escalas e campos harmônicos, com grafia correta.",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

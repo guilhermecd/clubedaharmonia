@@ -1,0 +1,22 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+# Livros de referência (direitos autorais): não versionar
+referencias-trilhas/
+
+# Conversas com professores (dados pessoais de terceiros): não versionar
+audios-professores/
+
+# Modelo de banco de outro produto
+users_services.mwb
+
+# Editores
+.vscode/
+.idea/
+Thumbs.db

@@ -5,8 +5,8 @@ test('home shows the student and teacher entrances, fitting the screen', async (
   await page.goto('/');
   await expect(page).toHaveTitle('Clube da Harmonia');
 
-  const student = page.getByRole('button', { name: ptBR.inicio.souAluno });
-  const teacher = page.getByRole('button', { name: ptBR.inicio.souProfessor });
+  const student = page.getByRole('button', { name: ptBR.home.studentButton });
+  const teacher = page.getByRole('button', { name: ptBR.home.teacherButton });
   await expect(student).toBeVisible();
   await expect(teacher).toBeVisible();
 

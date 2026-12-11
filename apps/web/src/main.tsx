@@ -1,14 +1,14 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import './estilos.css';
+import './styles.css';
 import './i18n';
-import { Inicio } from './Inicio';
+import { Home } from './Home';
 
-const raiz = document.getElementById('raiz');
-if (!raiz) throw new Error('Elemento #raiz não encontrado em index.html');
+const root = document.getElementById('root');
+if (!root) throw new Error('Element #root not found in index.html');
 
-createRoot(raiz).render(
+createRoot(root).render(
   <StrictMode>
-    <Inicio />
+    <Home />
   </StrictMode>,
 );

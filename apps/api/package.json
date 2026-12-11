@@ -17,7 +17,7 @@
     "test:e2e": "prisma generate && vitest run --project e2e"
   },
   "dependencies": {
-    "@clube/teoria": "workspace:*",
+    "@clube/theory": "workspace:*",
     "@nestjs/common": "^12.6.3",
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.6.3",

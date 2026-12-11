@@ -1,23 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { ptBR, recursos } from './index';
+import { ptBR, resources } from './index';
 
-function folhas(obj: object, prefixo = ''): [string, unknown][] {
-  return Object.entries(obj).flatMap(([chave, valor]) =>
-    typeof valor === 'object' && valor !== null
-      ? folhas(valor, `${prefixo}${chave}.`)
-      : [[`${prefixo}${chave}`, valor] as [string, unknown]],
+function leaves(obj: object, prefix = ''): [string, unknown][] {
+  return Object.entries(obj).flatMap(([key, value]) =>
+    typeof value === 'object' && value !== null
+      ? leaves(value, `${prefix}${key}.`)
+      : [[`${prefix}${key}`, value] as [string, unknown]],
   );
 }
 
-describe('traduções', () => {
-  it('pt-BR é o idioma registrado', () => {
-    expect(recursos['pt-BR'].translation).toBe(ptBR);
+describe('translations', () => {
+  it('pt-BR is registered', () => {
+    expect(resources['pt-BR'].translation).toBe(ptBR);
   });
 
-  it('nenhum texto vazio', () => {
-    for (const [chave, texto] of folhas(ptBR)) {
-      expect(typeof texto, chave).toBe('string');
-      expect((texto as string).trim(), chave).not.toBe('');
+  it('no text is empty', () => {
+    for (const [key, text] of leaves(ptBR)) {
+      expect(typeof text, key).toBe('string');
+      expect((text as string).trim(), key).not.toBe('');
     }
   });
 });

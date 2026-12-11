@@ -2,8 +2,8 @@
 @import '@fontsource-variable/manrope';
 @import '../../../identidade-visual/tokens/cores.css';
 
-/* Cores do Tailwind apontam para as cores por função da identidade visual.
-   Use as classes (bg-fundo, text-texto, bg-destaque...), nunca códigos de cor. */
+/* Tailwind colors point to the role-based colors of the visual identity.
+   Use the classes (bg-fundo, text-texto, bg-destaque...), never raw color codes. */
 @theme inline {
   --font-sans: 'Manrope Variable', system-ui, 'Segoe UI', Roboto, Helvetica, sans-serif;
 
@@ -36,7 +36,7 @@
   --color-aviso-fundo: var(--cor-aviso-fundo);
 }
 
-/* tema escuro do Tailwind segue o mesmo critério dos tokens */
+/* Tailwind dark mode follows the same rule as the color tokens */
 @custom-variant dark {
   &:where([data-tema='escuro'], [data-tema='escuro'] *) {
     @slot;
@@ -50,7 +50,7 @@
 
 html,
 body,
-#raiz {
+#root {
   height: 100%;
 }
 

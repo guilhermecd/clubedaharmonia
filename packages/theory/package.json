@@ -1,8 +1,8 @@
 {
-  "name": "@clube/teoria",
+  "name": "@clube/theory",
   "version": "0.1.0",
   "private": true,
-  "description": "Regras de harmonia do Clube da Harmonia: notas, intervalos, acordes, escalas e campos harmônicos, com grafia correta.",
+  "description": "Music theory rules of Clube da Harmonia: notes, intervals, chords, chord symbols, scales and harmonic fields, correctly spelled.",
   "type": "module",
   "scripts": {
     "build": "tsdown",

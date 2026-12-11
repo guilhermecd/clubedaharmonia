@@ -1,10 +1,15 @@
-import { ptBR, type Traducao } from './pt-BR';
+/**
+ * User interface texts, by language.
+ *
+ * @packageDocumentation
+ */
+import { ptBR, type Translation } from './pt-br';
 
-export { ptBR, type Traducao };
+export { ptBR, type Translation };
 
-export const idiomaPadrao = 'pt-BR';
+export const defaultLanguage = 'pt-BR';
 
-/** Recursos no formato do i18next: um namespace "translation" por idioma. */
-export const recursos = {
+/** Resources in i18next format: one "translation" namespace per language. */
+export const resources = {
   'pt-BR': { translation: ptBR },
-} as const satisfies Record<string, { translation: Traducao }>;
+} as const satisfies Record<string, { translation: Translation }>;

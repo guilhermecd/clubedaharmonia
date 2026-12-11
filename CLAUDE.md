@@ -14,14 +14,14 @@ Livros de referência ficam em `referencias-trilhas/` e conversas com professore
 
 ## Regras de harmonia (não negociáveis)
 
-Um erro de harmonia derruba a credibilidade do app com professores. Toda regra nova vira teste em `packages/teoria`.
+Um erro de harmonia derruba a credibilidade do app com professores. Toda regra nova vira teste em `packages/theory`.
 
-- **Notas valem pelo nome, não pelo som.** A♯ e B♭ são notas diferentes. Compare sempre a grafia (`mesmaNota`), nunca a altura (`alturaDe` é só para som).
+- **Notas valem pelo nome, não pelo som.** A♯ e B♭ são notas diferentes. Compare sempre a grafia (`sameNote`), nunca a altura (`pitchClassOf` é só para som).
 - **Grafia vem do intervalo:** um intervalo tem passos (letras) e semitons. De C, terça menor é E♭, nunca D♯.
-- **Graus na notação brasileira:** `1 3 5 7`, `b3`, `b5`, `#5`, `b7`, `bb7`, `6`. Exibição com ♭ ♯ 𝄫 via `formatarGrau`.
-- **Cifra sempre em letras** (Cm7, F♯7M), mesmo com o usuário vendo as notas em Dó-Ré-Mi. Estilo configurável: brasileiro (`7M`, `m7(b5)`, `°7`, `7(4)`) ou americano (`maj7`, `m7b5`, `dim7`).
-- **Grafia usual** (`temGrafiaUsual`) para acordes sorteados: sem dobrados, exceto o 𝄫7 do °7; F♭/C♭ só como ♭5 ou ♭7; E♯/B♯ só como 7ª maior. Por isso aparece C♯m e não D♭m, G♯m e não A♭m.
-- **Jogo "Acordei"** (adivinhe o acorde): verde = mesma nota **e exatamente** o mesmo grau (5 ≠ #5); listrado = mesma nota, outro grau; cinza = nota fora do acorde. Tônica escolhida por letra + acidente. Botão Dica mostra quantos acordes ainda batem com as pistas; aviso quando o chute contradiz uma pista. Protótipo antigo (HTML único): https://claude.ai/artifact/6Jh1uDnkssYj9imsWYQmi5
+- **Graus na notação brasileira:** `1 3 5 7`, `b3`, `b5`, `#5`, `b7`, `bb7`, `6`. Exibição com ♭ ♯ 𝄫 via `formatDegree`.
+- **Cifra sempre em letras** (Cm7, F♯7M), mesmo com o usuário vendo as notas em Dó-Ré-Mi. Estilo configurável (`ChordStyle`): `brazilian` (`7M`, `m7(b5)`, `°7`, `7(4)`) ou `american` (`maj7`, `m7b5`, `dim7`).
+- **Grafia usual** (`hasUsualSpelling`) para acordes sorteados: sem dobrados, exceto o 𝄫7 do °7; F♭/C♭ só como ♭5 ou ♭7; E♯/B♯ só como 7ª maior. Por isso aparece C♯m e não D♭m, G♯m e não A♭m.
+- **Jogo "Acordei"** (adivinhe o acorde): verde = mesma nota **e exatamente** o mesmo grau (5 ≠ #5); listrado = mesma nota, outro grau; cinza = nota fora do acorde. Tônica escolhida por letra + acidente. Botão Dica mostra quantos acordes ainda batem com as pistas; aviso quando o chute contradiz uma pista. O pool de acordes sorteados é testado contra o do protótipo. Protótipo antigo (HTML único): https://claude.ai/artifact/6Jh1uDnkssYj9imsWYQmi5
 
 ## Produto
 
@@ -31,7 +31,7 @@ Um erro de harmonia derruba a credibilidade do app com professores. Toda regra n
 - **Jogos planejados:** Relâmpago, Monte a sequência, Acordei (protótipo antigo), Dominó de cadências, Qual é o tom?, O intruso, Transponha, Ache no instrumento, Ouça e responda, Cruzadinha, Labirinto de modulação, Condução de vozes.
 - **Primeira versão enxuta:** fase 1 (teoria elementar), Relâmpago e Monte a sequência, Desafio do dia, login (professor por e-mail; aluno por código da turma + apelido) e painel simples do professor (turma e relatório). Ligas, medalhas e loja ficam para depois.
 - **Concorrente a ter em mente:** Musicca (grátis, com turma e painel de professor, sem cifra nem harmonia popular).
-- **Configurações da 1ª versão:** tons liberados (até N acidentes, `tonsAte`), modo daltônico (símbolo além da cor) e estilo da cifra. Nome das notas: padrão Dó-Ré-Mi, com "Dó (C)" nos níveis iniciais (`formatarNotaDupla`).
+- **Configurações da 1ª versão:** tons liberados (até N acidentes, `keysUpTo`), modo daltônico (símbolo além da cor) e estilo da cifra. Nome das notas: padrão Dó-Ré-Mi, com "Dó (C)" nos níveis iniciais (`formatNoteDual`).
 - **Sem anúncios** (app usado em escolas, por crianças).
 
 ## Identidade visual
@@ -48,7 +48,7 @@ Tudo em `identidade-visual/` (veja `identidade-visual/MANUAL.md`). Logos em SVG 
 - **Swagger com todas as rotas**, atualizado a cada rota nova.
 - **DTO de entrada e de saída em toda rota**, com validação, e organização em módulos e camadas (controller, service, acesso a dados).
 - **Frontend em Atomic Design** (átomos, moléculas, organismos, templates, páginas): componentes reutilizáveis e interface responsiva (celular primeiro).
-- **Tudo em inglês:** código, rotas, DTOs, banco e nomes de arquivos. Só os textos de interface ficam em pt-BR, no `packages/i18n`. (O `packages/teoria`, o `apps/web` e o `packages/i18n` ainda têm nomes em português, de antes dessa regra.)
+- **Tudo em inglês:** código, rotas, DTOs, banco e nomes de arquivos. Só os textos de interface ficam em pt-BR, no `packages/i18n`.
 - **Testes em dois níveis:** unitários (funções e classes isoladas, `*.spec.ts` / `*.test.ts`) e de ponta a ponta (rotas da API com Supertest no banco `clube_test`; telas do front com Playwright, em celular e computador). Toda regra de acesso tem teste de ponta a ponta.
 - **Documentação do código** com TSDoc (comentários `/** */` nas funções e classes públicas), gerada pelo TypeDoc (`pnpm docs`). Rotas documentadas no Swagger.
 
@@ -58,7 +58,7 @@ Decidido em 2026-12-11: **API em NestJS + Prisma + Postgres, login próprio (JWT
 
 - TypeScript em tudo; React + Vite; Tailwind CSS; app web instalável (PWA) primeiro, lojas depois com Capacitor.
 - Som: Web Audio/Tone.js (piano e violão).
-- Traduções: i18next. **Nenhum texto de interface escrito direto no código**; tudo em arquivos de tradução, começando por pt-BR. Nomes de notas e estilo de cifra ficam no módulo `teoria` (`formatarNota`, `formatarCifra`).
+- Traduções: i18next. **Nenhum texto de interface escrito direto no código**; tudo em arquivos de tradução, começando por pt-BR. Nomes de notas e estilo de cifra ficam no `packages/theory` (`formatNote`, `formatChordSymbol`).
 - Testes: Vitest (regras) e Playwright (ponta a ponta). Métricas: PostHog; erros: Sentry.
 - Ambientes: desenvolvimento (Postgres no Docker), homologação (prévia a cada mudança + banco de teste) e produção. Dados reais de alunos, muitos menores de idade, só em produção (LGPD).
 
@@ -76,7 +76,7 @@ Um banco só (monolito), Postgres. Modelo em `apps/api/prisma/schema.prisma`, mi
 ```
 apps/api/            backend NestJS: rotas, DTOs, Swagger em /docs, cálculos, Prisma (veja apps/api/README.md)
 apps/web/            frontend React: app do aluno e painel do professor (Atomic Design)
-packages/teoria/     regras de música: notas, graus, acordes, cifra, escalas, campo harmônico, ciclo
+packages/theory/     regras de música: notas, graus, acordes, cifra, escalas, campo harmônico, ciclo
 packages/jogos/      lógica de cada jogo, separada das telas (a criar)
 packages/i18n/       textos de interface (pt-BR)
 docker-compose.yml   Postgres de desenvolvimento (porta 5433)

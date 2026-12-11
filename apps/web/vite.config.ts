@@ -5,11 +5,11 @@ import { defaultClientConditions, defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  // pacotes do monorepo (@clube/*) são lidos direto do código-fonte
+  // monorepo packages (@clube/*) are read straight from their source
   resolve: { conditions: ['source', ...defaultClientConditions] },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
-    setupFiles: ['./src/testes/preparar.ts'],
+    setupFiles: ['./src/test-setup.ts'],
   },
 });

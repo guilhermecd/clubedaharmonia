@@ -1,12 +1,16 @@
 # Clube da Harmonia
 
-App de jogos para estudar harmonia no celular, **vendido para escolas de música e professores**. O aluno joga e segue uma trilha de harmonia entre uma aula e outra; o professor cria a turma, passa desafios e acompanha quem estudou. Aluno sem escola usa uma versão grátis.
+App de jogos para estudar teoria musical e harmonia no celular, **vendido para escolas de música e professores**. O aluno joga e segue uma trilha entre uma aula e outra; o professor cria a turma, passa desafios e acompanha quem estudou. O cliente é a escola ou o professor (o professor particular é uma escola de um professor só); a escola pode repassar o custo ao aluno. Aluno sem escola fica para a versão 2.
 
 Dono do projeto: Guilherme (desenvolvedor, estuda violão e harmonia). Converse em **português do Brasil**. Ele prefere sinceridade a elogio: aponte riscos e diga quando algo é exagero de escopo.
 
-Documentos de referência (decisões de produto e de tecnologia):
-- Ideias para o app de harmonia: https://claude.ai/artifact/3Vf5SpsA47SXaudVE3ipYB
-- Tecnologias do app de harmonia: https://claude.ai/artifact/NeWnTP3Qt2vsMv9TC3ZmbL
+Documentos de referência:
+- **Projeto para escolas** (principal: público, trilha, jogos, painel, preço, conversas com professores; aba "Trilhas por livro"): https://claude.ai/artifact/KXJYUjDhMCefotWuLhsk94
+- Versão 2 (ideias para depois: gamificação, aluno avulso, materiais): https://claude.ai/artifact/CkWbiAqMR7dxP13YuqT6oB
+- Tecnologias do app: https://claude.ai/artifact/NeWnTP3Qt2vsMv9TC3ZmbL
+- Ideias originais (substituído pelos dois primeiros): https://claude.ai/artifact/3Vf5SpsA47SXaudVE3ipYB
+
+Livros de referência ficam em `referencias-trilhas/` e conversas com professores em `audios-professores/`; os dois **nunca vão para o git** (direitos autorais e dados de terceiros).
 
 ## Regras de harmonia (não negociáveis)
 
@@ -22,9 +26,11 @@ Um erro de harmonia derruba a credibilidade do app com professores. Toda regra n
 ## Produto
 
 - Do início saem 4 caminhos do aluno, todos levando à mesma rodada de jogo e ao mesmo resultado: **Trilha**, **Treino livre** (assunto + tipo de jogo), **Desafio do dia** (igual para todos, resultado para colar no WhatsApp) e **Revisão dos erros**. O professor vai para o **Painel do professor** (turmas, desafios, relatórios).
-- **Trilha:** etapa 0 (nomes das notas e cifra) + 29 etapas seguindo a ordem dos 3 volumes de *Harmonia: método prático*, de Ian Guest. Usar só a sequência de assuntos; nunca copiar textos ou exercícios dos livros.
-- **Jogos planejados:** Acordei (pronto como protótipo), Monte a sequência, Dominó de cadências (próximo depois do Acordei; aparece em 11 das 29 etapas), Qual é o tom?, O intruso, Transponha, Relâmpago, Ache no braço, Ouça e responda, Cruzadinha, Labirinto de modulação, Condução de vozes.
-- **Primeira versão enxuta:** trilha até a etapa 9, dois jogos, Desafio do dia e painel simples do professor (turma e relatório). Ligas, medalhas e loja ficam para depois.
+- **Trilha em 4 fases:** 1. teoria elementar; 2. vocabulário harmônico; 3. harmonia funcional e progressão; 4. modalismo (depois). A espinha das fases 2 a 4 é *Harmonia: método prático*, de Ian Guest (etapas 5 a 29); a fase 1 mistura Osvaldo Lacerda, Marisa Ramires e Ian Guest. Usar só a sequência de assuntos; **nunca copiar textos ou exercícios dos livros**. O conteúdo da fase 1 ainda está **em definição** com os professores.
+- **Teoria, não violão:** referências e jogos servem a qualquer instrumento. Teclado é o padrão; violão é opção. Cada assunto pode aparecer em três formas: no instrumento, na pauta e de ouvido.
+- **Jogos planejados:** Relâmpago, Monte a sequência, Acordei (protótipo antigo), Dominó de cadências, Qual é o tom?, O intruso, Transponha, Ache no instrumento, Ouça e responda, Cruzadinha, Labirinto de modulação, Condução de vozes.
+- **Primeira versão enxuta:** fase 1 (teoria elementar), Relâmpago e Monte a sequência, Desafio do dia, login (professor por e-mail; aluno por código da turma + apelido) e painel simples do professor (turma e relatório). Ligas, medalhas e loja ficam para depois.
+- **Concorrente a ter em mente:** Musicca (grátis, com turma e painel de professor, sem cifra nem harmonia popular).
 - **Configurações da 1ª versão:** tons liberados (até N acidentes, `tonsAte`), modo daltônico (símbolo além da cor) e estilo da cifra. Nome das notas: padrão Dó-Ré-Mi, com "Dó (C)" nos níveis iniciais (`formatarNotaDupla`).
 - **Sem anúncios** (app usado em escolas, por crianças).
 
@@ -39,10 +45,19 @@ Tudo em `identidade-visual/` (veja `identidade-visual/MANUAL.md`). Logos em SVG 
 
 - TypeScript em tudo; React + Vite; Tailwind CSS; app web instalável (PWA) primeiro, lojas depois com Capacitor.
 - Supabase (Postgres, login, arquivos, regras de acesso): o professor só vê os alunos das turmas dele, garantido no banco.
-- Som: Web Audio/Tone.js, com gravações reais de violão no futuro.
+- Som: Web Audio/Tone.js (piano e violão).
 - Traduções: i18next. **Nenhum texto de interface escrito direto no código**; tudo em arquivos de tradução, começando por pt-BR. Nomes de notas e estilo de cifra ficam no módulo `teoria` (`formatarNota`, `formatarCifra`).
 - Testes: Vitest (regras) e Playwright (ponta a ponta). Métricas: PostHog; erros: Sentry.
 - Ambientes: desenvolvimento (Supabase local), homologação (prévia a cada mudança + projeto Supabase de teste) e produção. Dados reais de alunos, muitos menores de idade, só em produção (LGPD).
+
+## Banco de dados
+
+Um banco só (monolito), Postgres no Supabase. Detalhes em `supabase/README.md`.
+- **Nomes do banco em inglês** (o código TypeScript continua em português). Tabelas no plural; chave estrangeira `<tabela>_id` (`schools_id`), ou pelo papel (`teacher_id`, `student_id`); ligação `x_has_y`.
+- **Toda tabela** tem `created_at`, `updated_at` (trigger) e `deleted_at`. Dados de aluno (menores, LGPD) se apagam de verdade quando pedido.
+- **RLS em toda tabela**, com teste pgTAP para cada regra nova em `supabase/tests/database/`. Criar escola e entrar na turma só pelas funções `create_school` e `join_classroom`.
+- **Conteúdo da trilha fica no código**, não no banco: o banco guarda só chaves de texto (`stage = 'T4'`, `game = 'relampago'`). O Desafio do dia usa a data como semente.
+- Supabase na nuvem (homologação): projeto `kytuojtcrcweanruehma`. Senhas e a chave `service_role` nunca no código, no git ou no chat.
 
 ## Estrutura
 
@@ -51,7 +66,7 @@ apps/web/            app do aluno e painel do professor (a criar)
 packages/teoria/     regras de música: notas, graus, acordes, cifra, escalas, campo harmônico, ciclo
 packages/jogos/      lógica de cada jogo, separada das telas (a criar)
 packages/i18n/       arquivos de tradução (a criar)
-supabase/            migrações e regras de acesso (a criar)
+supabase/            migrações, regras de acesso (RLS) e testes pgTAP
 ```
 
 O código usa nomes em português (`montarAcorde`, `campoHarmonico`, `grauEntre`). Mantenha esse padrão.
@@ -60,14 +75,20 @@ O código usa nomes em português (`montarAcorde`, `campoHarmonico`, `grauEntre`
 
 ```bash
 pnpm install
-pnpm test        # testes de todos os pacotes
-pnpm typecheck   # checagem de tipos
+pnpm test               # testes de todos os pacotes
+pnpm typecheck          # checagem de tipos
+npx supabase start      # Supabase local no Docker (aplica as migrações)
+npx supabase test db    # testes das regras de acesso
+npx supabase db reset   # recria o banco local do zero
 ```
+
+Se `pnpm` não estiver no PATH, use `npx -y pnpm@10.28.0 <comando>`.
 
 ## Próximos passos
 
-1. Criar `apps/web` (React + Vite + Tailwind + i18next) e `packages/jogos`.
-2. Reescrever o Acordei sobre `@clube/teoria`, com níveis da trilha, Dica, aviso de chute incoerente, Desafio do dia e configurações (notação, estilo de cifra, tons liberados, daltônico).
-3. Depois: Supabase (login, turmas) e o painel simples do professor.
+1. Criar `apps/web` (React + Vite + Tailwind + i18next), ligado ao Supabase local e com as cores da identidade visual.
+2. Login: professor (e-mail, cria escola e turma, vê o código de convite) e aluno (código da turma + apelido; decidir como volta num celular novo).
+3. Criar `packages/jogos` e o primeiro jogo, o Relâmpago, gravando partidas e respostas no banco.
+4. Painel simples do professor. Encaixar as etapas da fase 1 quando o conteúdo for fechado com os professores.
 
 Trabalhe em pedaços pequenos e só avance quando o anterior estiver funcionando e testado.

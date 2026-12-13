@@ -1,0 +1,61 @@
+import { ptBR } from '@clube/i18n';
+import { expect, test } from '@playwright/test';
+import { E2E_API_URL } from '../playwright.config';
+
+test('a student plays a whole Lightning T3 round, with nothing scrolling on the phone', async ({
+  page,
+  request,
+}, info) => {
+  // a teacher with a classroom, and a student in it (through the API)
+  const prefix = `rl-${info.project.name}-${Date.now()}`;
+  const teacher = await (
+    await request.post(`${E2E_API_URL}/auth/teachers/register`, {
+      data: { name: 'Bia', email: `${prefix}@test.local`, password: 'uma senha longa' },
+    })
+  ).json();
+  const auth = { Authorization: `Bearer ${teacher.accessToken}` };
+  const school = await (
+    await request.post(`${E2E_API_URL}/schools`, { headers: auth, data: { name: 'Escola' } })
+  ).json();
+  const classroom = await (
+    await request.post(`${E2E_API_URL}/classrooms`, { headers: auth, data: { schoolId: school.id, name: 'Teoria 1' } })
+  ).json();
+
+  await page.goto('/student/access');
+  await page.getByLabel(ptBR.fields.inviteCode).fill(classroom.inviteCode);
+  await page.getByLabel(ptBR.fields.nickname).fill('Lia');
+  await page.getByLabel(ptBR.fields.pin).fill('1234');
+  await page.getByRole('button', { name: ptBR.studentAccess.submitJoin }).click();
+
+  // temporary entry on the student's screen
+  await page.getByRole('button', { name: ptBR.temporaryPlay.lightning }).click();
+  await expect(page.getByRole('heading', { name: ptBR.lightning.questionTrebleReading })).toBeVisible();
+
+  const noScroll = async () => {
+    const size = await page.evaluate(() => ({
+      height: document.documentElement.scrollHeight - window.innerHeight,
+      width: document.documentElement.scrollWidth - window.innerWidth,
+    }));
+    expect(size.width).toBeLessThanOrEqual(0);
+    if (info.project.name.includes('phone')) expect(size.height).toBeLessThanOrEqual(0);
+  };
+
+  for (let question = 1; question <= 10; question++) {
+    await expect(page.getByRole('progressbar', { name: `Pergunta ${question} de 10` })).toBeVisible();
+    await expect(page.getByRole('img', { name: ptBR.lightning.staffLabel })).toBeVisible();
+    await noScroll();
+    await page
+      .getByRole('button', { name: /^(Dó|Ré|Mi|Fá|Sol|Lá|Si)$/ })
+      .first()
+      .click();
+    await expect(page.getByRole('status')).toContainText(/^(Isso! É|Era) /);
+    await expect(page.getByRole('img', { name: /^A nota / })).toBeVisible();
+    await noScroll();
+    await page.getByRole('button', { name: ptBR.round.continue }).click();
+  }
+
+  await expect(page.getByText(/^Você acertou \d+ de 10$/)).toBeVisible();
+  await expect(page.getByText(ptBR.credits.piano)).toBeVisible();
+  await page.getByRole('button', { name: ptBR.round.back }).click();
+  await expect(page.getByRole('heading', { name: 'Olá, Lia!' })).toBeVisible();
+});

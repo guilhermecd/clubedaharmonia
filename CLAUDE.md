@@ -40,6 +40,9 @@ Tudo em `identidade-visual/` (veja `identidade-visual/MANUAL.md`). Logos em SVG 
 - **Cores no código:** importe `identidade-visual/tokens/cores.css` e use só os nomes por função (`--cor-texto`, `--cor-destaque`, `--cor-acerto`, `--cor-parcial`, `--cor-fora`...), nunca códigos de cor soltos. O tema escuro vem pronto.
 - Laranja `#E07A1F` nunca em texto pequeno sobre branco (contraste 3:1); em botão laranja, o texto é azul.
 - Cores do jogo: acerto = verde, parcial = âmbar, fora = cinza. O laranja da marca não é cor de resposta.
+- `cores.css` e `cores.json` são gerados por `identidade-visual/fonte/paleta.py` (`python fonte/paleta.py .` dentro de `identidade-visual`): mude o script, nunca o CSS à mão. Tamanhos das peças em `tokens/tamanhos.css`.
+- ✓ e ✗ aparecem sempre junto da cor de resposta, não só no modo daltônico. Ícones de traço em SVG com `currentColor`, nunca emoji.
+- Design System (peças dos jogos e regras): https://claude.ai/artifact/7dm2zofWjUupYL7dwNquur · telas no canvas: https://claude.ai/artifact/2azoZbi5TDKkwmu58ecRRa (mockups: referência visual, não código).
 
 ## Padrões de arquitetura (decididos pelo Guilherme)
 
@@ -50,7 +53,7 @@ Tudo em `identidade-visual/` (veja `identidade-visual/MANUAL.md`). Logos em SVG 
 - **Frontend em Atomic Design** (átomos, moléculas, organismos, templates, páginas): componentes reutilizáveis e interface responsiva (celular primeiro).
 - **Tudo em inglês:** código, rotas, DTOs, banco e nomes de arquivos. Só os textos de interface ficam em pt-BR, no `packages/i18n`.
 - **Testes em dois níveis:** unitários (funções e classes isoladas, `*.spec.ts` / `*.test.ts`) e de ponta a ponta (rotas da API com Supertest no banco `clube_test`; telas do front com Playwright, em celular e computador). Toda regra de acesso tem teste de ponta a ponta.
-- **Lint e formatação:** ESLint + Prettier na raiz (`eslint.config.mjs`, `.prettierrc.json`). Código novo passa em `pnpm lint` e `pnpm format:check`.
+- **Lint e formatação:** ESLint + Prettier na raiz (`eslint.config.ts`, `.prettierrc.json`). Código novo passa em `pnpm lint` e `pnpm format:check`.
 - **CI no GitHub Actions** (`.github/workflows/ci.yml`): a cada push e Pull Request roda lint, formatação, tipos, build, testes unitários e da API (Postgres temporário) e ponta a ponta no navegador.
 - **Documentação do código** com TSDoc (comentários `/** */` nas funções e classes públicas), gerada pelo TypeDoc (`pnpm docs`). Rotas documentadas no Swagger.
 
@@ -79,7 +82,7 @@ Um banco só (monolito), Postgres. Modelo em `apps/api/prisma/schema.prisma`, mi
 apps/api/            backend NestJS: rotas, DTOs, Swagger em /docs, cálculos, Prisma (veja apps/api/README.md)
 apps/web/            frontend React: app do aluno e painel do professor (Atomic Design; veja apps/web/README.md)
 packages/theory/     regras de música: notas, graus, acordes, cifra, escalas, campo harmônico, ciclo
-packages/games/      lógica de cada jogo, separada das telas (a criar)
+packages/games/      regras de cada jogo, separadas das telas: sortear (com semente), conferir, explicar, contar acertos
 packages/i18n/       textos de interface (pt-BR)
 docker-compose.yml   Postgres de desenvolvimento (porta 5433)
 ```
@@ -111,7 +114,9 @@ Node 24 (`.node-version`, via `fnm`). Se `pnpm` não estiver no PATH, use `npx -
 1. ~~Login na API~~ (feito: professor por e-mail; aluno por código da turma + apelido + PIN; escolas e turmas).
 2. ~~Front: base em Atomic Design e telas de login~~ (feito; veja `apps/web/README.md`).
 3. ~~Painel do professor: criar escola e turma, ver alunos, gerar novo PIN~~ (feito). Relatórios de estudo vêm com os jogos.
-4. `packages/games` e o primeiro jogo, o Relâmpago: a API sorteia e corrige; o front mostra.
-5. Encaixar as etapas da fase 1 quando o conteúdo for fechado com os professores.
+4. ~~Tela de rodada e o Relâmpago T3 (ler a nota na clave de sol)~~ (feito em 13/12/2026: `POST /games/lightning/rounds`, `RoundTemplate`, VexFlow, piano Salamander). Entrada provisória em `apps/web/src/temporary/`.
+5. Gravar as partidas (`game_sessions`, `answers`) e a pontuação oficial calculada pela API a partir da semente; relatório do professor.
+6. Os outros jogos na mesma casca: Monte a sequência, Ache no instrumento, Ouça e responda.
+7. Encaixar as etapas da fase 1 quando o conteúdo for fechado com os professores.
 
 Trabalhe em pedaços pequenos e só avance quando o anterior estiver funcionando e testado.

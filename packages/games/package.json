@@ -1,0 +1,26 @@
+{
+  "name": "@clube/games",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Game rules of Clube da Harmonia, without screens: drawing rounds, checking answers, explanations and scores.",
+  "type": "module",
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@clube/theory": "workspace:*"
+  }
+}

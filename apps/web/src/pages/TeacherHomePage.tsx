@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { Button } from '../components/atoms';
 import { ClassroomList, CreateSchoolForm } from '../components/organisms';
 import { SignedInTemplate } from '../components/templates';
+import { PlayLightningCard } from '../temporary/PlayLightningCard';
 
 /** Teacher dashboard: their classrooms; a new teacher first creates the school. */
 export function TeacherHomePage() {
@@ -38,6 +39,7 @@ export function TeacherHomePage() {
           )}
         </section>
       )}
+      {hasSchool && <PlayLightningCard variant="primary" />}
     </SignedInTemplate>
   );
 }

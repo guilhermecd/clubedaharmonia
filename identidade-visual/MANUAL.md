@@ -105,6 +105,23 @@ As respostas do Acordei e dos outros jogos usam três cores fixas:
 
 O laranja da marca **não** é usado como resposta de jogo, para não confundir "destaque" com "parcialmente certo".
 
+O ✓ e o ✗ aparecem **sempre** junto da cor, não só no modo daltônico: o verde do acerto e o cinza do fora diferem pouco em claridade.
+
+Peças dos jogos (tokens `--cor-*` em `tokens/cores.css`):
+
+| Função | Token | Tema claro | Tema escuro |
+| --- | --- | --- | --- |
+| Borda do "fora" | `--cor-fora-borda` | `#4A5468` (cinza 600) | `#9CA2AD` (cinza 400): sem ela, o cinza some no fundo escuro |
+| Borda do "parcial" | `--cor-parcial-borda` | `#906604` (âmbar 600): o âmbar sozinho tem só 2,6:1 sobre branco | `#C9983B` (âmbar 400) |
+| Casa vazia (tracejada) | `--cor-vazio-borda` | `#9CA2AD` (cinza 400) | `#556EA0` (azul 600) |
+| Pauta (linhas, clave, nota) | `--cor-pauta` | `#14213D` (azul 900) | `#F6F7F8` (cinza 50) |
+| Tecla branca do teclado | `--cor-tecla-branca` | `#FFFFFF` | `#F6F7F8` (cinza 50) |
+| Tecla preta do teclado | `--cor-tecla-preta` | `#14213D` (azul 900) | `#0F1C37` (azul 950) |
+
+Os tamanhos das peças (tecla de resposta 64 px, tecla do piano 44 px, espaço da pauta 18 px, botão ouvir 88 px, barra 12 px, toque mínimo 48 px) estão em `tokens/tamanhos.css`.
+
+Em 13/12/2026 o cinza 700 passou de `#525864` para `#434A59`: o valor gerado saía mais claro que o cinza 600.
+
 ### Contraste
 
 Todos os pares de texto acima foram conferidos e passam de 4,5:1, o mínimo para leitura confortável. Os principais:

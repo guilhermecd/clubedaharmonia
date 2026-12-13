@@ -28,6 +28,7 @@ describe('health and docs', () => {
         '/classrooms/{classroomId}',
         '/classrooms/{classroomId}/students',
         '/classrooms/{classroomId}/students/{studentId}/reset-pin',
+        '/games/lightning/rounds',
       ]),
     );
     expect(body.components.schemas).toHaveProperty('AuthResponseDto');

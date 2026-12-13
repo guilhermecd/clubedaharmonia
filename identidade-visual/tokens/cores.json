@@ -34,7 +34,7 @@
       "400": "#9CA2AD",
       "500": "#818895",
       "600": "#4A5468",
-      "700": "#525864",
+      "700": "#434A59",
       "800": "#3D424D",
       "900": "#2A2E36",
       "950": "#191D24"
@@ -108,7 +108,13 @@
       "erro": "#C13234",
       "erro-fundo": "#FFF4F3",
       "aviso": "#906604",
-      "aviso-fundo": "#FCF6EC"
+      "aviso-fundo": "#FCF6EC",
+      "fora-borda": "#4A5468",
+      "parcial-borda": "#906604",
+      "vazio-borda": "#9CA2AD",
+      "pauta": "#14213D",
+      "tecla-branca": "#FFFFFF",
+      "tecla-preta": "#14213D"
     },
     "escuro": {
       "fundo": "#0F1C37",
@@ -138,7 +144,13 @@
       "erro": "#F07972",
       "erro-fundo": "#5D0008",
       "aviso": "#C9983B",
-      "aviso-fundo": "#3E2900"
+      "aviso-fundo": "#3E2900",
+      "fora-borda": "#9CA2AD",
+      "parcial-borda": "#C9983B",
+      "vazio-borda": "#556EA0",
+      "pauta": "#F6F7F8",
+      "tecla-branca": "#F6F7F8",
+      "tecla-preta": "#0F1C37"
     }
   }
 }

@@ -13,7 +13,9 @@
     "declaration": false,
     "sourceMap": true,
     "outDir": "dist",
-    "types": ["node"]
+    "types": ["node"],
+    // on Node the API uses the built packages (dist), not their source
+    "customConditions": []
   },
   "include": ["src", "test", "scripts", "*.config.ts"]
 }

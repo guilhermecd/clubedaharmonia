@@ -1,0 +1,9 @@
+/* Tamanhos das peças dos jogos do Clube da Harmonia (valores do Design System). */
+:root {
+  --tecla-resposta: 64px; /* altura da tecla de resposta no celular */
+  --tecla-piano: 44px; /* largura da tecla branca do teclado */
+  --pauta-espaco: 18px; /* espaço entre as linhas da pauta no celular */
+  --botao-ouvir: 88px; /* botão redondo que toca o som */
+  --barra: 12px; /* altura da barra de progresso e de tempo */
+  --toque-min: 48px; /* alvo de toque mínimo */
+}

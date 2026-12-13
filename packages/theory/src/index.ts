@@ -12,3 +12,4 @@ export * from './formatting';
 export * from './scales';
 export * from './harmonic-field';
 export * from './circle';
+export * from './staff';

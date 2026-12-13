@@ -44,3 +44,11 @@ Fotos novas em `docs/telas/`, agora também em **360×800** (`celular-360-*`) e 
 - **Texto do diálogo no singular:** com 1 resposta, "Você perde a resposta desta rodada."; a partir de 2, "Você perde as N respostas desta rodada."
 - **Foco ao fechar:** quando o diálogo fecha, o foco volta ao botão de sair (X).
 - **A foto do computador desta vez não pegou nota fora da pauta** (o sorteio não caiu numa delas antes do erro); a regra é a mesma do celular e está coberta pelo teste.
+
+---
+
+# Depois da segunda revisão (`docs/revisao-rodada-2.md`)
+
+- **A1.** `--cor-destaque-hover` no claro agora é `#DE8A4C` (laranja 400, 6,0:1 com o azul). Mudado no `paleta.py`, CSS gerado de novo.
+- **A2.** Nada a mudar no código: o Tailwind 4 já coloca todo `hover:` dentro de `@media (hover: hover)`, então num celular de verdade o hover não fica preso. O marrom das fotos aparece porque o navegador de teste simula um mouse, que fica parado sobre o botão depois do clique. O toque ganhou `:active` com `scale(0.98)` nos botões e nas teclas de resposta.
+- Decisões B1 a B3 confirmadas; nada mais a mudar.

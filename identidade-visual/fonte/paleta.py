@@ -107,7 +107,7 @@ CLARO = {
     "primaria-hover": E["azul"][800],
     "texto-sobre-primaria": "#FFFFFF",
     "destaque": E["laranja"][500],
-    "destaque-hover": E["laranja"][600],
+    "destaque-hover": E["laranja"][400],  # 6,0:1 com o texto azul (o 600 dava 3,0:1)
     "texto-sobre-destaque": E["azul"][900],
     "link": E["azul"][700],
     "foco": E["laranja"][500],

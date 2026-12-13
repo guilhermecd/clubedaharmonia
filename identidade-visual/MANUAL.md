@@ -119,6 +119,8 @@ Peças dos jogos (tokens `--cor-*` em `tokens/cores.css`):
 | Tecla branca do teclado | `--cor-tecla-branca` | `#FFFFFF` | `#F6F7F8` (cinza 50) |
 | Tecla preta do teclado | `--cor-tecla-preta` | `#14213D` (azul 900) | `#0F1C37` (azul 950) |
 
+No botão laranja, a cor de hover é o laranja 400 (`#DE8A4C`, 6,0:1 com o texto azul); o laranja 600 dava só 3,0:1. O hover só vale com mouse; no toque, o botão encolhe um pouco (`:active`).
+
 Os tamanhos das peças (tecla de resposta 64 px, tecla do piano 44 px, espaço da pauta 18 px, botão ouvir 88 px, barra 12 px, toque mínimo 48 px) estão em `tokens/tamanhos.css`.
 
 Em 13/12/2026 o cinza 700 passou de `#525864` para `#434A59`: o valor gerado saía mais claro que o cinza 600.

@@ -36,7 +36,7 @@ export function AnswerKey({
       disabled={answered}
       aria-keyshortcuts={shortcut}
       className={[
-        'relative flex h-tecla-resposta w-full items-center justify-center gap-2 rounded-xl border-2 text-[26px] leading-[30px] font-extrabold transition-colors disabled:cursor-default md:h-[88px] md:rounded-2xl md:text-[30px] md:leading-[34px]',
+        'relative flex h-tecla-resposta w-full items-center justify-center gap-2 rounded-xl border-2 text-[26px] leading-[30px] font-extrabold transition-[color,background-color,border-color,transform] enabled:active:scale-[0.98] disabled:cursor-default md:h-[88px] md:rounded-2xl md:text-[30px] md:leading-[34px]',
         STATES[state],
       ].join(' ')}
     >

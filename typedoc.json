@@ -2,7 +2,7 @@
   "$schema": "https://typedoc.org/schema.json",
   "name": "Clube da Harmonia",
   "entryPointStrategy": "packages",
-  "entryPoints": ["packages/theory", "packages/i18n", "apps/api"],
+  "entryPoints": ["packages/theory", "packages/games", "packages/i18n", "apps/api"],
   "out": "docs/code",
   "readme": "none",
   "includeVersion": false

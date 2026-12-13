@@ -21,7 +21,10 @@ export function HomePage() {
           {t('home.teacherButton')}
         </Button>
       </div>
-      <p className="text-sm text-texto-secundario">{t('home.footer')}</p>
+      <footer className="flex flex-col gap-2 text-base text-texto-secundario">
+        <p>{t('home.footer')}</p>
+        <p>{t('credits.piano')}</p>
+      </footer>
     </main>
   );
 }

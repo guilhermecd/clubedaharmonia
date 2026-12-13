@@ -1,0 +1,68 @@
+import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button, Icon, ListenButton } from '../atoms';
+
+/**
+ * Feedback after each answer: seal (✓ green or ✗ grey), title, a one-line explanation,
+ * "Ouvir" and the orange "Continuar" (the only orange button of the round).
+ * Phone: panel rising from the bottom. Computer: band at the foot, result left, buttons right.
+ * Never red: a mistake shows the right answer in a neutral tone.
+ */
+export function Feedback({
+  result,
+  title,
+  line,
+  onListen,
+  onContinue,
+}: {
+  result: 'correct' | 'wrong';
+  title: string;
+  line: string;
+  onListen: () => void;
+  onContinue: () => void;
+}) {
+  const { t } = useTranslation();
+  const continueRef = useRef<HTMLButtonElement>(null);
+  // Enter or Space go on at once; keyboard users never hunt for the button
+  useEffect(() => continueRef.current?.focus(), []);
+  const correct = result === 'correct';
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      data-result={result}
+      className={[
+        'rounded-t-3xl px-4 pt-5 pb-8 md:rounded-none md:border-t md:border-borda md:px-6 md:py-5',
+        correct ? 'bg-acerto-fundo' : 'bg-superficie',
+      ].join(' ')}
+    >
+      <div className="mx-auto grid max-w-[1040px] grid-cols-[auto_1fr_auto] items-center gap-3 md:grid-cols-[auto_1fr_auto_auto] md:gap-x-6 md:gap-y-0.5">
+        <span
+          className={[
+            'col-start-1 row-start-1 flex size-10 items-center justify-center rounded-full md:row-span-2 md:size-12',
+            correct ? 'bg-acerto text-texto-sobre-acerto' : 'bg-fora text-texto-sobre-fora',
+          ].join(' ')}
+        >
+          <Icon name={correct ? 'check' : 'cross'} />
+        </span>
+        <h2 className="col-start-2 row-start-1 text-2xl leading-[30px] font-bold">{title}</h2>
+        <ListenButton
+          label={t('round.listenNote')}
+          showLabel={t('round.listen')}
+          onListen={onListen}
+          className="col-start-3 row-start-1 md:row-span-2"
+        />
+        <p className="col-span-3 row-start-2 text-lg leading-[27px] font-medium md:col-span-1 md:col-start-2">{line}</p>
+        <Button
+          ref={continueRef}
+          variant="accent"
+          onClick={onContinue}
+          className="col-span-3 row-start-3 md:col-span-1 md:col-start-4 md:row-span-2 md:row-start-1 md:min-w-[200px]"
+        >
+          {t('round.continue')}
+        </Button>
+      </div>
+    </div>
+  );
+}

@@ -41,3 +41,6 @@ apps/web/src/api/generated.ts
 *.cjs
 *.jsx
 *.js.map
+
+# Prompts de trabalho (ficam fora do repositório)
+docs/prompt_*.md

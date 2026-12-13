@@ -29,11 +29,18 @@ Toda chamada passa por `src/api/http.ts`, que põe o endereço da API e o token 
 ```
 src/
   components/
-    atoms/        peças mínimas: Button, TextInput, Select, Label, Alert, Card, Logo, TextLink
-    molecules/    combinações de átomos: FormField, SelectField, SegmentedControl, CopyButton
-    organisms/    blocos com comportamento: formulários de login, escola e turma; lista de turmas e de alunos; código da turma
-    templates/    esqueletos de tela: AuthTemplate, SignedInTemplate
+    atoms/        peças mínimas: Button, TextInput, Select, Label, Alert, Card, Logo, TextLink,
+                  Icon (ícones de traço), AnswerKey (tecla de resposta), ListenButton (ouvir)
+    molecules/    combinações de átomos: FormField, SelectField, SegmentedControl, CopyButton,
+                  RoundBar (sair, progresso, tempo), Staff (pauta com VexFlow), AnswerGrid (4 opções, teclas 1–4)
+    organisms/    blocos com comportamento: formulários de login, escola e turma; lista de turmas e de alunos;
+                  código da turma; Feedback (retorno depois da resposta); RoundResult (fim da rodada)
+    templates/    esqueletos de tela: AuthTemplate, SignedInTemplate,
+                  RoundTemplate (a tela de rodada dos 4 jogos: barra, pergunta, estímulo, respostas, retorno)
   pages/          telas ligadas às rotas, montadas com templates e organismos
+  game-text/      frases dos jogos montadas com os textos do i18n ("Sol fica na 2ª linha...")
+  audio/          som de piano (Tone.js + gravações do Salamander em public/audio/piano)
+  temporary/      PROVISÓRIO: botão "Jogar Relâmpago" até existir a tela de início; apagar a pasta e os dois usos
   auth/           sessão (token no aparelho), AuthProvider/useAuth, RequireAuth
   api/            cliente gerado, http.ts e mensagens de erro
   router.tsx      rotas (caminhos em inglês: /teacher/login, /student/access...)
@@ -45,4 +52,5 @@ src/
 - Responsivo, celular primeiro: cada tela é testada no Playwright em celular e computador.
 - Nenhum texto escrito no código: tudo em `packages/i18n` (pt-BR).
 - Cores só pelos nomes por função da identidade visual (`bg-destaque`, `text-texto`...). Em botão laranja, o texto é azul.
-- Nenhuma regra de negócio no front: cálculos e validações finais são da API.
+- Nenhuma regra de negócio no front: cálculos e validações finais são da API. Nos jogos, a API sorteia a rodada e o front dá o retorno na hora com as mesmas regras (`packages/games`).
+- VexFlow e Tone.js só carregam quando a rodada abre (import dinâmico), para não pesar nas outras telas.

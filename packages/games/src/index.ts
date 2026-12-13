@@ -1,0 +1,10 @@
+/**
+ * Game rules of Clube da Harmonia, separate from the screens.
+ *
+ * The API uses them to draw and grade rounds; the app uses the same rules to
+ * show feedback at once. Each game lives in its own folder.
+ *
+ * @packageDocumentation
+ */
+export * from './random';
+export * from './lightning/treble-reading';

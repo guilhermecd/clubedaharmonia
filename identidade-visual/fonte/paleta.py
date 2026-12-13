@@ -86,7 +86,8 @@ _, c_la, h_la = hex_para_oklch(LARANJA_BASE)
 ESCALAS = {
     "azul": escala(h_az, 0.085, {900: AZUL_BASE}),
     "laranja": escala(h_la, c_la, {500: LARANJA_BASE}),
-    "cinza": escala(h_az, 0.022, {200: "#E3E6EC", 600: "#4A5468"}),
+    # 700 fixo: o gerado (#525864) saía mais claro que o 600
+    "cinza": escala(h_az, 0.022, {200: "#E3E6EC", 600: "#4A5468", 700: "#434A59"}),
     "verde": escala(150, 0.15),
     "ambar": escala(80, 0.15),
     "vermelho": escala(25, 0.18),
@@ -124,6 +125,14 @@ CLARO = {
     "erro-fundo": E["vermelho"][50],
     "aviso": E["ambar"][600],
     "aviso-fundo": E["ambar"][50],
+    # bordas das respostas: o âmbar sobre branco tem só 2,6:1; casa vazia tracejada
+    "fora-borda": E["cinza"][600],
+    "parcial-borda": E["ambar"][600],
+    "vazio-borda": E["cinza"][400],
+    # pauta e teclado
+    "pauta": E["azul"][900],
+    "tecla-branca": "#FFFFFF",
+    "tecla-preta": E["azul"][900],
 }
 ESCURO = {
     "fundo": E["azul"][950],
@@ -154,6 +163,13 @@ ESCURO = {
     "erro-fundo": E["vermelho"][900],
     "aviso": E["ambar"][400],
     "aviso-fundo": E["ambar"][900],
+    # no escuro o cinza do "fora" some no fundo: a borda clara o separa
+    "fora-borda": E["cinza"][400],
+    "parcial-borda": E["ambar"][400],
+    "vazio-borda": E["azul"][600],
+    "pauta": E["cinza"][50],
+    "tecla-branca": E["cinza"][50],
+    "tecla-preta": E["azul"][950],
 }
 
 # Conferência de contraste dos pares de texto
@@ -162,6 +178,7 @@ PARES = [
     ("texto-sobre-primaria", "primaria"), ("texto-sobre-destaque", "destaque"),
     ("texto-sobre-acerto", "acerto"), ("texto-sobre-parcial", "parcial"), ("texto-sobre-fora", "fora"),
     ("erro", "fundo"), ("aviso", "fundo"),
+    ("pauta", "superficie"), ("fora-borda", "fundo"), ("parcial-borda", "fundo"), ("vazio-borda", "fundo"),
 ]
 relatorio = []
 for nome_tema, tema in (("claro", CLARO), ("escuro", ESCURO)):
@@ -174,7 +191,7 @@ dados = {
     "escalas": {n: {str(k): v for k, v in sorted(s.items())} for n, s in ESCALAS.items()},
     "tema": {"claro": CLARO, "escuro": ESCURO},
 }
-with open(os.path.join(SAIDA, "tokens/cores.json"), "w", encoding="utf-8") as f:
+with open(os.path.join(SAIDA, "tokens/cores.json"), "w", encoding="utf-8", newline="\n") as f:
     json.dump(dados, f, indent=2, ensure_ascii=False)
     f.write("\n")
 
@@ -192,8 +209,17 @@ escuro = [f"  --cor-{k}: {v};" for k, v in ESCURO.items()]
 linhas += ["", '[data-tema="escuro"] {', *escuro, "}", "",
            "@media (prefers-color-scheme: dark) {", '  :root:not([data-tema="claro"]) {',
            *["  " + l for l in escuro], "  }", "}", ""]
-with open(os.path.join(SAIDA, "tokens/cores.css"), "w", encoding="utf-8") as f:
+with open(os.path.join(SAIDA, "tokens/cores.css"), "w", encoding="utf-8", newline="\n") as f:
     f.write("\n".join(linhas))
+
+def para_png(nome):
+    """Converte manual/<nome>.svg em PNG com rsvg-convert; sem ele, mantém o PNG anterior."""
+    try:
+        subprocess.run(["rsvg-convert", "-o", os.path.join(SAIDA, f"manual/{nome}.png"),
+                        os.path.join(SAIDA, f"manual/{nome}.svg")], check=True)
+    except FileNotFoundError:
+        print(f"rsvg-convert não encontrado: manual/{nome}.png não foi atualizado")
+
 
 # --- Imagem da paleta pro manual -------------------------------------------------
 ROTULOS = {"azul": "Azul", "laranja": "Laranja", "cinza": "Cinza", "verde": "Verde", "ambar": "Âmbar", "vermelho": "Vermelho"}
@@ -222,9 +248,9 @@ paleta_svg = (
     + "".join(partes) + "</svg>\n"
 )
 os.makedirs(os.path.join(SAIDA, "manual"), exist_ok=True)
-with open(os.path.join(SAIDA, "manual/paleta.svg"), "w") as f:
+with open(os.path.join(SAIDA, "manual/paleta.svg"), "w", encoding="utf-8", newline="\n") as f:
     f.write(paleta_svg)
-subprocess.run(["rsvg-convert", "-o", os.path.join(SAIDA, "manual/paleta.png"), os.path.join(SAIDA, "manual/paleta.svg")], check=True)
+para_png("paleta")
 
 # Amostra dos quadradinhos do jogo nos dois temas
 def amostra(tema, fundo_nome):
@@ -244,9 +270,9 @@ jogo = (
     + amostra(CLARO, "superficie")
     + f'<g transform="translate(460 0)">{amostra(ESCURO, "fundo")}</g></svg>\n'
 )
-with open(os.path.join(SAIDA, "manual/cores-do-jogo.svg"), "w") as f:
+with open(os.path.join(SAIDA, "manual/cores-do-jogo.svg"), "w", encoding="utf-8", newline="\n") as f:
     f.write(jogo)
-subprocess.run(["rsvg-convert", "-o", os.path.join(SAIDA, "manual/cores-do-jogo.png"), os.path.join(SAIDA, "manual/cores-do-jogo.svg")], check=True)
+para_png("cores-do-jogo")
 
 for linha in relatorio:
     print(*linha)

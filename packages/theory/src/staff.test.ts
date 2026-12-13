@@ -1,0 +1,88 @@
+import { describe, expect, it } from 'vitest';
+import {
+  diatonicDistance,
+  diatonicShift,
+  midiOf,
+  nearestPitchedNote,
+  note,
+  parsePitchedNote,
+  samePitchedNote,
+  staffPosition,
+  toScientificPitch,
+} from './index';
+
+const p = parsePitchedNote;
+
+describe('pitched notes', () => {
+  it('parses scientific pitch, with text or unicode accidentals', () => {
+    expect(p('C4')).toEqual({ note: { letter: 'C', accidental: 0 }, octave: 4 });
+    expect(p('F#5')).toEqual(p('F♯5'));
+    expect(p('Bb3').note.accidental).toBe(-1);
+    expect(() => p('H4')).toThrow();
+  });
+
+  it('keeps the spelling: A♯4 and B♭4 are different notes with the same sound', () => {
+    expect(samePitchedNote(p('A#4'), p('Bb4'))).toBe(false);
+    expect(midiOf(p('A#4'))).toBe(midiOf(p('Bb4')));
+  });
+
+  it('counts diatonic steps by letter, not by sound', () => {
+    expect(diatonicDistance(p('E4'), p('A4'))).toBe(3);
+    expect(diatonicDistance(p('A4'), p('G4'))).toBe(-1);
+    expect(diatonicDistance(p('B3'), p('C4'))).toBe(1);
+    expect(diatonicDistance(p('E4'), p('F#4'))).toBe(1);
+  });
+
+  it('moves by diatonic steps across octaves', () => {
+    expect(diatonicShift(p('E4'), 1)).toEqual(p('F4'));
+    expect(diatonicShift(p('C4'), -1)).toEqual(p('B3'));
+    expect(diatonicShift(p('G5'), 2)).toEqual(p('B5'));
+    expect(diatonicShift(p('B4'), 1)).toEqual(p('C5'));
+  });
+
+  it('finds the octave of a name closest to a reference note', () => {
+    expect(nearestPitchedNote(note('G'), p('A4'))).toEqual(p('G4'));
+    expect(nearestPitchedNote(note('B'), p('C4'))).toEqual(p('B3'));
+    expect(nearestPitchedNote(note('C'), p('A4'))).toEqual(p('C5'));
+  });
+
+  it('gives MIDI numbers and names for audio', () => {
+    expect(midiOf(p('C4'))).toBe(60);
+    expect(midiOf(p('A4'))).toBe(69);
+    expect(toScientificPitch(p('F♯5'))).toBe('F#5');
+    expect(toScientificPitch(p('Bb3'))).toBe('Bb3');
+  });
+});
+
+describe('treble clef staff positions', () => {
+  it('numbers lines and spaces from the bottom, as taught in Brazil', () => {
+    expect(staffPosition(p('E4'))).toMatchObject({ kind: 'line', region: 'inside', number: 1 });
+    expect(staffPosition(p('F4'))).toMatchObject({ kind: 'space', region: 'inside', number: 1 });
+    expect(staffPosition(p('G4'))).toMatchObject({ kind: 'line', region: 'inside', number: 2 });
+    expect(staffPosition(p('A4'))).toMatchObject({ kind: 'space', region: 'inside', number: 2 });
+    expect(staffPosition(p('B4'))).toMatchObject({ kind: 'line', region: 'inside', number: 3 });
+    expect(staffPosition(p('C5'))).toMatchObject({ kind: 'space', region: 'inside', number: 3 });
+    expect(staffPosition(p('D5'))).toMatchObject({ kind: 'line', region: 'inside', number: 4 });
+    expect(staffPosition(p('E5'))).toMatchObject({ kind: 'space', region: 'inside', number: 4 });
+    expect(staffPosition(p('F5'))).toMatchObject({ kind: 'line', region: 'inside', number: 5 });
+  });
+
+  it('places notes outside the staff, with ledger lines', () => {
+    expect(staffPosition(p('D4'))).toMatchObject({ kind: 'space', region: 'below', number: 0, ledgerLines: 0 });
+    expect(staffPosition(p('C4'))).toMatchObject({ kind: 'line', region: 'below', number: 1, ledgerLines: 1 });
+    expect(staffPosition(p('B3'))).toMatchObject({ kind: 'space', region: 'below', number: 1, ledgerLines: 1 });
+    expect(staffPosition(p('A3'))).toMatchObject({ kind: 'line', region: 'below', number: 2, ledgerLines: 2 });
+    expect(staffPosition(p('G5'))).toMatchObject({ kind: 'space', region: 'above', number: 0, ledgerLines: 0 });
+    expect(staffPosition(p('A5'))).toMatchObject({ kind: 'line', region: 'above', number: 1, ledgerLines: 1 });
+    expect(staffPosition(p('B5'))).toMatchObject({ kind: 'space', region: 'above', number: 1, ledgerLines: 1 });
+  });
+
+  it('ignores the accidental: C♯4 sits where C4 sits', () => {
+    expect(staffPosition(p('C#4'))).toEqual(staffPosition(p('C4')));
+  });
+
+  it('uses G2 as the bottom line of the bass clef', () => {
+    expect(staffPosition(p('G2'), 'bass')).toMatchObject({ kind: 'line', number: 1 });
+    expect(staffPosition(p('C4'), 'bass')).toMatchObject({ kind: 'line', region: 'above', number: 1 });
+  });
+});

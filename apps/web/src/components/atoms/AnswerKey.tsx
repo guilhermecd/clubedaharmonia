@@ -1,11 +1,17 @@
 import { useTranslation } from 'react-i18next';
 import { Icon } from './Icon';
 
-/** idle: can be chosen. After an answer: correct (the right one), wrong (the chosen wrong one), dimmed (the others). */
-export type AnswerKeyState = 'idle' | 'correct' | 'wrong' | 'dimmed';
+/**
+ * idle: can be chosen. pending: chosen, waiting for the API to grade it (stays pressed);
+ * waiting: the others meanwhile. After the answer: correct (the right one), wrong (the chosen
+ * wrong one), dimmed (the others).
+ */
+export type AnswerKeyState = 'idle' | 'pending' | 'waiting' | 'correct' | 'wrong' | 'dimmed';
 
 const STATES: Record<AnswerKeyState, string> = {
   idle: 'border-borda bg-superficie text-texto hover:border-primaria',
+  pending: 'scale-[0.98] border-primaria bg-superficie text-texto',
+  waiting: 'border-borda bg-superficie text-texto',
   correct: 'border-acerto bg-acerto text-texto-sobre-acerto',
   wrong: 'border-fora-borda bg-fora text-texto-sobre-fora',
   dimmed: 'border-borda bg-superficie text-texto opacity-45',
@@ -34,6 +40,7 @@ export function AnswerKey({
       type="button"
       onClick={onChoose}
       disabled={answered}
+      aria-busy={state === 'pending' || undefined}
       aria-keyshortcuts={shortcut}
       className={[
         'relative flex h-tecla-resposta w-full items-center justify-center gap-2 rounded-xl border-2 text-[26px] leading-[30px] font-extrabold transition-[color,background-color,border-color,transform] enabled:active:scale-[0.98] disabled:cursor-default md:h-[88px] md:rounded-2xl md:text-[30px] md:leading-[34px]',

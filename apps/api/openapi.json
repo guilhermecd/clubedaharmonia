@@ -496,6 +496,9 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Student token without a class: log in again with the class code"
           }
         },
         "security": [
@@ -503,9 +506,103 @@
             "bearer": []
           }
         ],
-        "summary": "Draws a Lightning round of 10 questions for a stage of the trail",
+        "summary": "Opens a Lightning round of 10 questions (records a game session; no answers are sent)",
         "tags": [
           "games"
+        ]
+      }
+    },
+    "/games/sessions/{sessionId}/answers": {
+      "post": {
+        "operationId": "submitAnswer",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitAnswerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnswerResultDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The round belongs to someone else"
+          },
+          "404": {
+            "description": "No such round"
+          },
+          "409": {
+            "description": "Question already answered, out of order, or round closed"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Grades and records the answer to the next question of a round",
+        "tags": [
+          "games"
+        ]
+      }
+    },
+    "/classrooms/{classroomId}/weekly-report": {
+      "get": {
+        "operationId": "getWeeklyReport",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyReportDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Classroom not found (or not managed by this teacher)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "This week's report of a classroom (Monday to Sunday, São Paulo time)",
+        "tags": [
+          "reports"
         ]
       }
     }
@@ -994,35 +1091,28 @@
             "items": {
               "$ref": "#/components/schemas/NoteDto"
             }
-          },
-          "correctIndex": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 3,
-            "description": "Index of the right option"
           }
         },
         "required": [
           "index",
           "note",
-          "options",
-          "correctIndex"
+          "options"
         ]
       },
       "LightningRoundDto": {
         "type": "object",
         "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Game session: send the answers to /games/sessions/{id}/answers"
+          },
           "stage": {
             "type": "string",
             "example": "T3",
             "enum": [
               "T3"
             ]
-          },
-          "seed": {
-            "type": "number",
-            "example": 123456789,
-            "description": "Seed that redraws exactly this round"
           },
           "questions": {
             "type": "array",
@@ -1032,9 +1122,215 @@
           }
         },
         "required": [
+          "sessionId",
           "stage",
-          "seed",
           "questions"
+        ]
+      },
+      "SubmitAnswerDto": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9,
+            "example": 0,
+            "description": "Question being answered, from 0, in order"
+          },
+          "optionIndex": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3,
+            "example": 2,
+            "description": "Option the student chose"
+          },
+          "timeMs": {
+            "type": "number",
+            "minimum": 0,
+            "example": 2400,
+            "description": "Time to answer, in milliseconds"
+          }
+        },
+        "required": [
+          "position",
+          "optionIndex"
+        ]
+      },
+      "AnswerResultDto": {
+        "type": "object",
+        "properties": {
+          "isCorrect": {
+            "type": "boolean"
+          },
+          "correctIndex": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3,
+            "description": "Index of the right option, for the feedback"
+          },
+          "finished": {
+            "type": "boolean",
+            "description": "True after the last answer: the round is closed"
+          },
+          "correctCount": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Right answers so far in this round"
+          }
+        },
+        "required": [
+          "isCorrect",
+          "correctIndex",
+          "finished",
+          "correctCount"
+        ]
+      },
+      "HardNoteDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "$ref": "#/components/schemas/PitchedNoteDto"
+          },
+          "answers": {
+            "type": "number",
+            "description": "Answers to this note this week (at least 5)"
+          },
+          "wrong": {
+            "type": "number"
+          },
+          "errorPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "example": 41
+          }
+        },
+        "required": [
+          "note",
+          "answers",
+          "wrong",
+          "errorPercent"
+        ]
+      },
+      "StudentWeekDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nickname": {
+            "type": "string",
+            "example": "Lia",
+            "description": "The only personal data in the report"
+          },
+          "daysPlayed": {
+            "description": "Monday to Sunday: true on days with at least one answer",
+            "type": "array",
+            "items": {
+              "type": "boolean"
+            }
+          },
+          "completedRounds": {
+            "type": "number",
+            "description": "Rounds finished this week (left ones do not count)"
+          },
+          "correctPercent": {
+            "type": "number",
+            "nullable": true,
+            "example": 85,
+            "description": "Null without answers this week"
+          },
+          "weakestNote": {
+            "nullable": true,
+            "description": "Note with the most wrong answers this week",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchedNoteDto"
+              }
+            ]
+          },
+          "lastPlayedOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Last day played, any week (São Paulo)"
+          },
+          "lastPlayedDaysAgo": {
+            "type": "number",
+            "nullable": true,
+            "description": "0 = today, 1 = yesterday..."
+          }
+        },
+        "required": [
+          "studentId",
+          "nickname",
+          "daysPlayed",
+          "completedRounds",
+          "correctPercent",
+          "weakestNote",
+          "lastPlayedOn",
+          "lastPlayedDaysAgo"
+        ]
+      },
+      "WeeklyReportDto": {
+        "type": "object",
+        "properties": {
+          "weekStart": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-14"
+          },
+          "weekEnd": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-20"
+          },
+          "enrolledCount": {
+            "type": "number",
+            "example": 15
+          },
+          "studiedCount": {
+            "type": "number",
+            "example": 12,
+            "description": "Students with at least one answer this week"
+          },
+          "averageMinutes": {
+            "type": "number",
+            "nullable": true,
+            "example": 14,
+            "description": "Average minutes among those who studied"
+          },
+          "hasAnyAnswer": {
+            "type": "boolean",
+            "description": "False while nobody in the class ever answered"
+          },
+          "hardestNotes": {
+            "description": "Up to 3 notes with the highest error rate",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HardNoteDto"
+            }
+          },
+          "students": {
+            "description": "Who did not play first, then lowest accuracy first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentWeekDto"
+            }
+          }
+        },
+        "required": [
+          "weekStart",
+          "weekEnd",
+          "enrolledCount",
+          "studiedCount",
+          "averageMinutes",
+          "hasAnyAnswer",
+          "hardestNotes",
+          "students"
         ]
       }
     }

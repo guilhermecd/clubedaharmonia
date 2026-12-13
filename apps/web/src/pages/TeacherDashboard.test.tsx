@@ -1,5 +1,5 @@
 import { ptBR } from '@clube/i18n';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { session } from '../auth/session';
@@ -85,5 +85,78 @@ describe('teacher dashboard', () => {
     fakeApiRoutes({});
     renderAt(`/teacher/classrooms/${classroom.id}`);
     expect(await screen.findByRole('alert')).toHaveTextContent(ptBR.classroom.notFound);
+  });
+
+  const week = (overrides: object) => ({
+    weekStart: '2026-12-14',
+    weekEnd: '2026-12-20',
+    enrolledCount: 3,
+    studiedCount: 2,
+    averageMinutes: 14,
+    hasAnyAnswer: true,
+    hardestNotes: [{ note: { letter: 'C', accidental: 0, octave: 4 }, answers: 17, wrong: 7, errorPercent: 41 }],
+    students: [
+      {
+        studentId: 's3',
+        nickname: 'Caio',
+        daysPlayed: [false, false, false, false, false, false, false],
+        completedRounds: 0,
+        correctPercent: null,
+        weakestNote: null,
+        lastPlayedOn: null,
+        lastPlayedDaysAgo: null,
+      },
+      {
+        studentId: 's1',
+        nickname: 'Lia',
+        daysPlayed: [true, false, true, false, false, false, false],
+        completedRounds: 2,
+        correctPercent: 62,
+        weakestNote: { letter: 'E', accidental: 0, octave: 4 },
+        lastPlayedOn: '2026-12-16',
+        lastPlayedDaysAgo: 0,
+      },
+    ],
+    ...overrides,
+  });
+  const withReport = (report: object) =>
+    fakeApiRoutes({
+      [`GET /classrooms/${classroom.id}`]: [200, classroom],
+      [`GET /classrooms/${classroom.id}/students`]: [200, []],
+      [`GET /classrooms/${classroom.id}/weekly-report`]: [200, report],
+    });
+
+  it("shows the class's week: numbers, where it gets stuck and one row per student", async () => {
+    withReport(week({}));
+    renderAt(`/teacher/classrooms/${classroom.id}`);
+    expect(await screen.findByRole('heading', { name: 'Esta semana' })).toBeInTheDocument();
+    expect(screen.getByText('Semana de 14 a 20 de dezembro')).toBeInTheDocument();
+    expect(screen.getByText('Estudaram nesta semana').parentElement).toHaveTextContent('2de 3');
+    expect(screen.getByText('Tempo médio por aluno que estudou').parentElement).toHaveTextContent('14min na semana');
+    expect(screen.getByText('Dó central')).toBeInTheDocument();
+    expect(screen.getByText('41% de erro')).toBeInTheDocument();
+
+    const rows = within(screen.getByRole('table')).getAllByRole('row');
+    expect(rows.map((r) => within(r).queryByRole('rowheader')?.textContent).slice(1)).toEqual(['Caio', 'Lia']);
+    expect(rows[1]).toHaveTextContent('ainda não jogou');
+    expect(within(rows[2]!).getByRole('img', { name: '2 de 7 dias' })).toBeInTheDocument();
+    expect(rows[2]).toHaveTextContent('62%');
+    expect(rows[2]).toHaveTextContent('Mi · 1ª linha');
+    expect(rows[2]).toHaveTextContent('hoje');
+  });
+
+  it('with no answers yet, says so with the class code; few answers per note, says so too', async () => {
+    withReport(week({ hasAnyAnswer: false, studiedCount: 0, averageMinutes: null, hardestNotes: [] }));
+    renderAt(`/teacher/classrooms/${classroom.id}`);
+    expect(await screen.findByText(/Ninguém jogou ainda/)).toHaveTextContent(
+      'Ninguém jogou ainda. Passe o código K7MPQ3 para a turma.',
+    );
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('says when there are too few answers to know where the class gets stuck', async () => {
+    withReport(week({ hardestNotes: [] }));
+    renderAt(`/teacher/classrooms/${classroom.id}`);
+    expect(await screen.findByText('Ainda há poucas respostas para saber.')).toBeInTheDocument();
   });
 });

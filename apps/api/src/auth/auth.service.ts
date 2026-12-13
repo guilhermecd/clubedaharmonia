@@ -79,7 +79,7 @@ export class AuthService {
         });
         return student;
       });
-      return this.issue(user);
+      return this.issue(user, classroom.id);
     } catch (error) {
       if (isUniqueViolation(error)) throw new ConflictException('nickname already taken in this class');
       throw error;
@@ -101,7 +101,7 @@ export class AuthService {
     });
     if (!enrollment?.student.pinHash) throw new UnauthorizedException(failure);
     await this.checkSecret(enrollment.student, enrollment.student.pinHash, dto.pin, failure);
-    return this.issue(enrollment.student);
+    return this.issue(enrollment.student, enrollment.classroomsId);
   }
 
   /** Checks a password or PIN, counting failures and locking the account after too many. */
@@ -130,8 +130,9 @@ export class AuthService {
     throw new UnauthorizedException(failure);
   }
 
-  private async issue(user: User): Promise<AuthResponseDto> {
-    const payload: TokenPayload = { sub: user.id, kind: user.kind };
+  /** Signs the access token. A student's token carries the class of the invite code they used. */
+  private async issue(user: User, classroomId?: string): Promise<AuthResponseDto> {
+    const payload: TokenPayload = { sub: user.id, kind: user.kind, ...(classroomId ? { cid: classroomId } : {}) };
     return { accessToken: await this.jwt.signAsync(payload), user: UserDto.from(user) };
   }
 }

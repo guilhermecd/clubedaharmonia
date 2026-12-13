@@ -24,11 +24,17 @@ export function fakeApi(status: number, body: unknown) {
   return fetchMock;
 }
 
+/** A fake answer: fixed, or computed from the request body. */
+type FakeRoute = [number, unknown] | ((body: unknown) => [number, unknown]);
+
 /** Fake API answering by "METHOD /path" (path without the base URL). Unknown routes answer 404. */
-export function fakeApiRoutes(routes: Record<string, [number, unknown]>) {
+export function fakeApiRoutes(routes: Record<string, FakeRoute>) {
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
     const key = `${init?.method ?? 'GET'} ${new URL(url).pathname}`;
-    const [status, body] = routes[key] ?? [404, { message: `no fake route for ${key}` }];
+    const route = routes[key];
+    const requestBody: unknown = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
+    const [status, body] =
+      typeof route === 'function' ? route(requestBody) : (route ?? [404, { message: `no fake route for ${key}` }]);
     return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
   });
   vi.stubGlobal('fetch', fetchMock);

@@ -3,24 +3,29 @@ import { AnswerKey, type AnswerKeyState } from '../atoms';
 
 /**
  * Up to 4 answer options in a 2×2 grid. Keys 1 to 4 answer on computers.
+ * While the API grades the answer, the chosen key stays pressed and none can be chosen.
  * After the answer, the right one shows ✓, the chosen wrong one ✗ and the others fade.
  */
 export function AnswerGrid({
   options,
   correctIndex,
   chosenIndex,
+  pendingIndex,
   onChoose,
   keyboard = true,
 }: {
   options: readonly string[];
-  correctIndex: number;
-  /** The chosen option; undefined while the question is open. */
+  /** The right option, known once the answer is graded. */
+  correctIndex?: number | undefined;
+  /** The chosen option, once graded; undefined while the question is open. */
   chosenIndex?: number | undefined;
+  /** The option being graded right now. */
+  pendingIndex?: number | undefined;
   onChoose: (index: number) => void;
   /** Keys 1 to 4 answer. Turn off while a dialog is open over the round. */
   keyboard?: boolean;
 }) {
-  const open = chosenIndex === undefined;
+  const open = chosenIndex === undefined && pendingIndex === undefined;
 
   useEffect(() => {
     if (!open || !keyboard) return;
@@ -35,6 +40,7 @@ export function AnswerGrid({
 
   const stateOf = (index: number): AnswerKeyState => {
     if (open) return 'idle';
+    if (chosenIndex === undefined) return index === pendingIndex ? 'pending' : 'waiting';
     if (index === correctIndex) return 'correct';
     if (index === chosenIndex) return 'wrong';
     return 'dimmed';

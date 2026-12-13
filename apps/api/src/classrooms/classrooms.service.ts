@@ -98,7 +98,8 @@ export class ClassroomsService {
     return { pin };
   }
 
-  private async findManaged(user: AuthUser, classroomId: string): Promise<Classroom> {
+  /** The classroom, if this teacher manages it (as its teacher, or owner/coordinator of the school); else 404. */
+  async findManaged(user: AuthUser, classroomId: string): Promise<Classroom> {
     const classroom = await this.prisma.classroom.findFirst({ where: { id: classroomId, ...managedBy(user.id) } });
     if (!classroom) throw new NotFoundException('classroom not found');
     return classroom;

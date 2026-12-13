@@ -4,6 +4,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { ClassroomsModule } from './classrooms/classrooms.module.js';
 import { validateEnv } from './config/env.js';
 import { GamesModule } from './games/games.module.js';
+import { ReportsModule } from './reports/reports.module.js';
 import { HealthModule } from './health/health.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { SchoolsModule } from './schools/schools.module.js';
@@ -19,6 +20,7 @@ import { UsersModule } from './users/users.module.js';
     SchoolsModule,
     ClassroomsModule,
     GamesModule,
+    ReportsModule,
   ],
 })
 export class AppModule {}

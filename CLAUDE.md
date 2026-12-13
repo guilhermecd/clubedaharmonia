@@ -2,13 +2,14 @@
 
 App de jogos para estudar teoria musical e harmonia no celular, **vendido para escolas de música e professores**. O aluno joga e segue uma trilha entre uma aula e outra; o professor cria a turma, passa desafios e acompanha quem estudou. O cliente é a escola ou o professor (o professor particular é uma escola de um professor só); a escola pode repassar o custo ao aluno. Aluno sem escola fica para a versão 2.
 
+**Público:** alunos de 8 a 15 anos, a maioria de 8 a 11. Nenhum texto que o aluno vê fica abaixo de 16px (14px só no painel do professor).
+
 Dono do projeto: Guilherme (desenvolvedor, estuda violão e harmonia). Converse em **português do Brasil**. Ele prefere sinceridade a elogio: aponte riscos e diga quando algo é exagero de escopo.
 
 Documentos de referência:
-- **Projeto para escolas** (principal: público, trilha, jogos, painel, preço, conversas com professores; aba "Trilhas por livro"): https://claude.ai/artifact/KXJYUjDhMCefotWuLhsk94
+- **Clube da Harmonia: documento completo** (principal: público, trilha, jogos, painel, preço, conversas com professores; aba "Fase 1: teoria elementar"): https://claude.ai/artifact/SdSL1rwPnGQ7MCEsGFBKKn
 - Versão 2 (ideias para depois: gamificação, aluno avulso, materiais): https://claude.ai/artifact/CkWbiAqMR7dxP13YuqT6oB
-- Tecnologias do app: https://claude.ai/artifact/NeWnTP3Qt2vsMv9TC3ZmbL
-- Ideias originais (substituído pelos dois primeiros): https://claude.ai/artifact/3Vf5SpsA47SXaudVE3ipYB
+- Substituídos pelo documento completo: Projeto para escolas (https://claude.ai/artifact/KXJYUjDhMCefotWuLhsk94), Tecnologias do app (https://claude.ai/artifact/NeWnTP3Qt2vsMv9TC3ZmbL) e Ideias originais (https://claude.ai/artifact/3Vf5SpsA47SXaudVE3ipYB).
 
 Livros de referência ficam em `referencias-trilhas/` e conversas com professores em `audios-professores/`; os dois **nunca vão para o git** (direitos autorais e dados de terceiros).
 
@@ -26,12 +27,12 @@ Um erro de harmonia derruba a credibilidade do app com professores. Toda regra n
 ## Produto
 
 - Do início saem 4 caminhos do aluno, todos levando à mesma rodada de jogo e ao mesmo resultado: **Trilha**, **Treino livre** (assunto + tipo de jogo), **Desafio do dia** (igual para todos, resultado para colar no WhatsApp) e **Revisão dos erros**. O professor vai para o **Painel do professor** (turmas, desafios, relatórios).
-- **Trilha em 4 fases:** 1. teoria elementar; 2. vocabulário harmônico; 3. harmonia funcional e progressão; 4. modalismo (depois). A espinha das fases 2 a 4 é *Harmonia: método prático*, de Ian Guest (etapas 5 a 29); a fase 1 mistura Osvaldo Lacerda, Marisa Ramires e Ian Guest. Usar só a sequência de assuntos; **nunca copiar textos ou exercícios dos livros**. O conteúdo da fase 1 ainda está **em definição** com os professores.
+- **Trilha em 4 fases:** 1. teoria elementar; 2. vocabulário harmônico; 3. harmonia funcional e progressão; 4. modalismo (depois). A espinha das fases 2 a 4 é *Harmonia: método prático*, de Ian Guest (etapas 5 a 29); a fase 1 mistura Osvaldo Lacerda, Marisa Ramires e Ian Guest. Usar só a sequência de assuntos; **nunca copiar textos ou exercícios dos livros**. O conteúdo da fase 1 está definido em **12 etapas (T1 a T12)**, ainda a validar com o César e o Renan.
 - **Teoria, não violão:** referências e jogos servem a qualquer instrumento. Teclado é o padrão; violão é opção. Cada assunto pode aparecer em três formas: no instrumento, na pauta e de ouvido.
 - **Jogos planejados:** Relâmpago, Monte a sequência, Acordei (protótipo antigo), Dominó de cadências, Qual é o tom?, O intruso, Transponha, Ache no instrumento, Ouça e responda, Cruzadinha, Labirinto de modulação, Condução de vozes.
-- **Primeira versão enxuta:** fase 1 (teoria elementar), Relâmpago e Monte a sequência, Desafio do dia, login (professor por e-mail; aluno por código da turma + apelido) e painel simples do professor (turma e relatório). Ligas, medalhas e loja ficam para depois.
+- **Primeira versão:** fase 1 (teoria elementar) com **4 jogos**: Relâmpago, Monte a sequência (com a variação Monte o compasso), Ache no instrumento e Ouça e responda. Pilotos com as etapas **T1 a T8**. Também: Desafio do dia, login (professor por e-mail; aluno por código da turma + apelido + PIN) e painel do professor (turma e relatório). Ligas, medalhas e loja ficam para depois.
 - **Concorrente a ter em mente:** Musicca (grátis, com turma e painel de professor, sem cifra nem harmonia popular).
-- **Configurações da 1ª versão:** tons liberados (até N acidentes, `keysUpTo`), modo daltônico (símbolo além da cor) e estilo da cifra. Nome das notas: padrão Dó-Ré-Mi, com "Dó (C)" nos níveis iniciais (`formatNoteDual`).
+- **Configurações da 1ª versão:** tons liberados (até N acidentes, `keysUpTo`), modo daltônico (símbolo além da cor) e estilo da cifra. Nome das notas: **Dó-Ré-Mi da T1 até a T11**; letras só na T12, junto com acordes e cifra, e "Dó (C)" (`formatNoteDual`) só nessa passagem.
 - **Sem anúncios** (app usado em escolas, por crianças).
 
 ## Identidade visual
@@ -120,3 +121,5 @@ Node 24 (`.node-version`, via `fnm`). Se `pnpm` não estiver no PATH, use `npx -
 7. Encaixar as etapas da fase 1 quando o conteúdo for fechado com os professores.
 
 Trabalhe em pedaços pequenos e só avance quando o anterior estiver funcionando e testado.
+
+**Revisão de telas:** ao terminar uma tela, salve fotos em celular 390×844 (e 360×800) e computador 1280×800 em `docs/telas/`, e escreva o que ficou diferente do pedido em `docs/diferencas-<assunto>.md`. Os prompts de trabalho (`docs/prompt_*.md`) ficam fora do git.

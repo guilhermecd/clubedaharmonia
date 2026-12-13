@@ -40,7 +40,19 @@ test('a student plays a whole Lightning T3 round, with nothing scrolling on the 
     if (info.project.name.includes('phone')) expect(size.height).toBeLessThanOrEqual(0);
   };
 
-  for (let question = 1; question <= 10; question++) {
+  // leaving with answers asks first, in the app's own dialog
+  await page
+    .getByRole('button', { name: /^(Dó|Ré|Mi|Fá|Sol|Lá|Si)$/ })
+    .first()
+    .click();
+  await page.getByRole('button', { name: ptBR.round.exit }).click();
+  await expect(page.getByRole('dialog', { name: ptBR.round.exitTitle })).toBeVisible();
+  await noScroll();
+  await page.getByRole('button', { name: ptBR.round.keepPlaying }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('button', { name: ptBR.round.continue }).click();
+
+  for (let question = 2; question <= 10; question++) {
     await expect(page.getByRole('progressbar', { name: `Pergunta ${question} de 10` })).toBeVisible();
     await expect(page.getByRole('img', { name: ptBR.lightning.staffLabel })).toBeVisible();
     await noScroll();

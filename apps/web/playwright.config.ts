@@ -13,6 +13,8 @@ export default defineConfig({
   use: { baseURL: 'http://localhost:4173', trace: 'retain-on-failure' },
   projects: [
     { name: 'phone', use: { ...devices['Pixel 7'] } },
+    // the most common screen of low-cost Android phones
+    { name: 'phone-360', use: { ...devices['Pixel 7'], viewport: { width: 360, height: 800 } } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
   ],
   webServer: [

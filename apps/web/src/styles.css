@@ -41,6 +41,7 @@
   --color-pauta: var(--cor-pauta);
   --color-tecla-branca: var(--cor-tecla-branca);
   --color-tecla-preta: var(--cor-tecla-preta);
+  --color-veu: var(--cor-veu);
 
   /* game piece sizes (identidade-visual/tokens/tamanhos.css) */
   --spacing-tecla-resposta: var(--tecla-resposta);

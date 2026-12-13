@@ -8,7 +8,7 @@ import { playNote, preloadPiano } from '../audio/piano';
 import { useAuth } from '../auth/AuthProvider';
 import { Alert, Button } from '../components/atoms';
 import { AnswerGrid, type QuestionResult, RoundBar, Staff } from '../components/molecules';
-import { Feedback, RoundResult } from '../components/organisms';
+import { ExitDialog, Feedback, RoundResult } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import { noteName, trebleReadingFeedback } from '../game-text/treble-reading-text';
 
@@ -39,6 +39,7 @@ export function LightningRoundPage() {
   const [current, setCurrent] = useState(0);
   const [chosen, setChosen] = useState<number[]>([]);
   const [finished, setFinished] = useState(false);
+  const [exitOpen, setExitOpen] = useState(false);
 
   // `draw.mutate` keeps working across renders; the round is drawn once on mount
   const drawRound = useCallback(() => {
@@ -85,9 +86,10 @@ export function LightningRoundPage() {
     else setCurrent(current + 1);
   };
 
+  // with no answers yet, leave at once; otherwise ask first
   const exit = () => {
-    if (chosen.length > 0 && !finished && !window.confirm(t('round.exitConfirm'))) return;
-    void navigate(home);
+    if (chosen.length === 0) void navigate(home);
+    else setExitOpen(true);
   };
 
   if (finished && questions) {
@@ -153,9 +155,15 @@ export function LightningRoundPage() {
           correctIndex={question.correctIndex}
           chosenIndex={chosenIndex}
           onChoose={choose}
+          keyboard={!exitOpen}
         />
       }
       answersHint={t('round.shortcutsHint')}
+      dialog={
+        exitOpen && (
+          <ExitDialog answered={chosen.length} onStay={() => setExitOpen(false)} onLeave={() => void navigate(home)} />
+        )
+      }
       feedback={
         explanation &&
         feedbackText && (

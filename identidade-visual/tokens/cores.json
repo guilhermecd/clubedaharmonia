@@ -111,10 +111,11 @@
       "aviso-fundo": "#FCF6EC",
       "fora-borda": "#4A5468",
       "parcial-borda": "#906604",
-      "vazio-borda": "#9CA2AD",
+      "vazio-borda": "#818895",
       "pauta": "#14213D",
       "tecla-branca": "#FFFFFF",
-      "tecla-preta": "#14213D"
+      "tecla-preta": "#14213D",
+      "veu": "rgba(20, 33, 61, 0.5)"
     },
     "escuro": {
       "fundo": "#0F1C37",
@@ -150,7 +151,8 @@
       "vazio-borda": "#556EA0",
       "pauta": "#F6F7F8",
       "tecla-branca": "#F6F7F8",
-      "tecla-preta": "#0F1C37"
+      "tecla-preta": "#0F1C37",
+      "veu": "rgba(15, 28, 55, 0.7)"
     }
   }
 }

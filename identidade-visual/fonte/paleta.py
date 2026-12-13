@@ -128,11 +128,13 @@ CLARO = {
     # bordas das respostas: o âmbar sobre branco tem só 2,6:1; casa vazia tracejada
     "fora-borda": E["cinza"][600],
     "parcial-borda": E["ambar"][600],
-    "vazio-borda": E["cinza"][400],
+    "vazio-borda": E["cinza"][500],  # 3,6:1 sobre branco (o 400 tinha 2,6:1)
     # pauta e teclado
     "pauta": E["azul"][900],
     "tecla-branca": "#FFFFFF",
     "tecla-preta": E["azul"][900],
+    # fundo escurecido atrás de diálogos: azul da marca a 50%
+    "veu": "rgba(20, 33, 61, 0.5)",
 }
 ESCURO = {
     "fundo": E["azul"][950],
@@ -170,6 +172,7 @@ ESCURO = {
     "pauta": E["cinza"][50],
     "tecla-branca": E["cinza"][50],
     "tecla-preta": E["azul"][950],
+    "veu": "rgba(15, 28, 55, 0.7)",
 }
 
 # Conferência de contraste dos pares de texto

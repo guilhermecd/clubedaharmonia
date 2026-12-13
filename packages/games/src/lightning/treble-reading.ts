@@ -6,12 +6,15 @@
  *   from question 7 on, C4, D4 and G5 can appear too;
  * - the same note never appears twice in a row;
  * - 4 options: the right note and its scale neighbours, in scale order,
- *   even when the note is outside the staff;
+ *   even when the note is outside the staff; every option stays inside the
+ *   range of the stage (C4 to G5), so at the ends the window slides inward
+ *   (C4 → Dó Ré Mi Fá, G5 → Ré Mi Fá Sol);
  * - names only (Dó-Ré-Mi on screen): a note counts by its name.
  */
 
 import {
   type Note,
+  diatonicIndex,
   type PitchedNote,
   type StaffPosition,
   diatonicDistance,
@@ -41,6 +44,9 @@ export const INSIDE_STAFF_NOTES: readonly PitchedNote[] = ['E4', 'F4', 'G4', 'A4
 /** Notes just outside the staff that join from question 7 on. */
 export const OUTSIDE_STAFF_NOTES: readonly PitchedNote[] = ['C4', 'D4', 'G5'].map(parsePitchedNote);
 
+/** Lowest and highest note of stage T3: no option ever leaves this range. */
+export const STAGE_RANGE = { low: parsePitchedNote('C4'), high: parsePitchedNote('G5') } as const;
+
 export interface TrebleReadingQuestion {
   /** Position in the round, from 0. */
   readonly index: number;
@@ -66,11 +72,18 @@ export function drawTrebleReadingRound(seed: number): TrebleReadingQuestion[] {
   return questions;
 }
 
-/** The right note plus its neighbours: a window of 4 consecutive scale notes, the right one at a random place. */
+/**
+ * The right note plus its neighbours: a window of 4 consecutive scale notes with the right one
+ * at a random place, slid inward when it would leave the stage range.
+ */
 function buildQuestion(index: number, drawn: PitchedNote, random: Random): TrebleReadingQuestion {
-  const correctIndex = randomInt(random, OPTION_COUNT);
-  const options = Array.from({ length: OPTION_COUNT }, (_, i) => diatonicShift(drawn, i - correctIndex).note);
-  return { index, note: drawn, options, correctIndex };
+  const low = diatonicIndex(STAGE_RANGE.low);
+  const high = diatonicIndex(STAGE_RANGE.high);
+  const wanted = diatonicIndex(drawn) - randomInt(random, OPTION_COUNT);
+  const start = Math.min(Math.max(wanted, low), high - (OPTION_COUNT - 1));
+  const first = diatonicShift(drawn, start - diatonicIndex(drawn));
+  const options = Array.from({ length: OPTION_COUNT }, (_, i) => diatonicShift(first, i).note);
+  return { index, note: drawn, options, correctIndex: diatonicIndex(drawn) - start };
 }
 
 /** True when the chosen name is the name of the note on the staff. */

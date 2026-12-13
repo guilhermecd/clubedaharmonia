@@ -10,17 +10,20 @@ export function AnswerGrid({
   correctIndex,
   chosenIndex,
   onChoose,
+  keyboard = true,
 }: {
   options: readonly string[];
   correctIndex: number;
   /** The chosen option; undefined while the question is open. */
   chosenIndex?: number | undefined;
   onChoose: (index: number) => void;
+  /** Keys 1 to 4 answer. Turn off while a dialog is open over the round. */
+  keyboard?: boolean;
 }) {
   const open = chosenIndex === undefined;
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || !keyboard) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const index = Number(event.key) - 1;
@@ -28,7 +31,7 @@ export function AnswerGrid({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, options.length, onChoose]);
+  }, [open, keyboard, options.length, onChoose]);
 
   const stateOf = (index: number): AnswerKeyState => {
     if (open) return 'idle';

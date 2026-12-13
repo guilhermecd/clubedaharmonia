@@ -139,6 +139,7 @@ describe('teacher dashboard', () => {
     const rows = within(screen.getByRole('table')).getAllByRole('row');
     expect(rows.map((r) => within(r).queryByRole('rowheader')?.textContent).slice(1)).toEqual(['Caio', 'Lia']);
     expect(rows[1]).toHaveTextContent('ainda não jogou');
+    expect(rows[1]).toHaveTextContent('0 dias');
     expect(within(rows[2]!).getByRole('img', { name: '2 de 7 dias' })).toBeInTheDocument();
     expect(rows[2]).toHaveTextContent('62%');
     expect(rows[2]).toHaveTextContent('Mi · 1ª linha');

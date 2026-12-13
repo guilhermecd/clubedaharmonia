@@ -114,6 +114,8 @@ export const ptBR = {
     columnCorrect: 'Acertos',
     columnWeakest: 'Mais erra',
     columnLast: 'Última vez',
+    // pt-BR counts 0 as singular: say "0 dias"
+    days_zero: '0 dias',
     days_one: '{{count}} dia',
     days_other: '{{count}} dias',
     daysLabel: '{{count}} de 7 dias',

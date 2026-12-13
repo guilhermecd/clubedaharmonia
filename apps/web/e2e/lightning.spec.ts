@@ -45,6 +45,8 @@ test('a student plays a whole Lightning T3 round, with nothing scrolling on the 
     .getByRole('button', { name: /^(Dó|Ré|Mi|Fá|Sol|Lá|Si)$/ })
     .first()
     .click();
+  // the API grades it first: the feedback shows, then leaving asks
+  await expect(page.getByRole('button', { name: ptBR.round.continue })).toBeVisible();
   await page.getByRole('button', { name: ptBR.round.exit }).click();
   await expect(page.getByRole('dialog', { name: ptBR.round.exitTitle })).toBeVisible();
   await noScroll();

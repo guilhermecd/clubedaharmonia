@@ -43,14 +43,18 @@ export class ReportsService {
           answers: { where: { deletedAt: null }, select: { createdAt: true, isCorrect: true, question: true } },
         },
       }),
-      this.prisma.gameSession.groupBy({
-        by: ['studentId'],
-        where: { ...inClass, answers: { some: { deletedAt: null } } },
-        _max: { updatedAt: true },
-      }),
+      // last answer ever of each student in this class, any week
+      this.prisma.$queryRaw<{ studentId: string; last: Date }[]>`
+        select gs.student_id as "studentId", max(a.created_at) as "last"
+        from answers a
+        join game_sessions gs on gs.id = a.game_sessions_id
+        where gs.classrooms_id = ${classroom.id}::uuid
+          and not gs.is_teacher_trial
+          and gs.deleted_at is null
+          and a.deleted_at is null
+        group by gs.student_id`,
     ]);
-    // a round's updated_at moves with each answer: the last one is when the student last played
-    const lastAt = new Map(last.map((l) => [l.studentId, l._max.updatedAt]));
+    const lastAt = new Map(last.map((l) => [l.studentId, l.last]));
 
     return buildWeeklyReport(
       week,

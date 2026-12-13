@@ -87,7 +87,8 @@ function StudentWeekTable({ report }: { report: WeeklyReportDto }) {
         <table className="w-full min-w-[760px] border-collapse">
           <thead>
             <tr>
-              <th scope="col" className={`${head} pl-6`}>
+              {/* the nickname stays in view while the table scrolls sideways */}
+              <th scope="col" className={`${head} sticky left-0 bg-superficie-elevada pl-6`}>
                 {t('report.columnNickname')}
               </th>
               <th scope="col" className={head}>
@@ -112,7 +113,7 @@ function StudentWeekTable({ report }: { report: WeeklyReportDto }) {
               const played = s.daysPlayed.filter(Boolean).length;
               return (
                 <tr key={s.studentId} className="border-t border-borda">
-                  <th scope="row" className={`${cell} pl-6 text-left font-bold`}>
+                  <th scope="row" className={`${cell} sticky left-0 bg-superficie-elevada pl-6 text-left font-bold`}>
                     {s.nickname}
                   </th>
                   <td className={cell}>
@@ -128,7 +129,7 @@ function StudentWeekTable({ report }: { report: WeeklyReportDto }) {
                       ? t('report.noValue')
                       : t('report.percent', { percent: s.correctPercent })}
                   </td>
-                  <td className={`${cell} text-texto-secundario`}>
+                  <td className={`${cell} whitespace-nowrap text-texto-secundario`}>
                     {s.weakestNote ? reportNoteLabel(t, s.weakestNote) : t('report.noValue')}
                   </td>
                   <td className={`${cell} pr-6 whitespace-nowrap`}>

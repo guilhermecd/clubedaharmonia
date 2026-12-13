@@ -1,0 +1,130 @@
+import 'reflect-metadata';
+import { drawTrebleReadingRound, newSeed, seededRandom } from '@clube/games';
+import { NestFactory } from '@nestjs/core';
+import argon2 from 'argon2';
+import { AppModule } from '../app.module.js';
+import { generateInviteCode, nicknameKey } from '../common/codes.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { addDays, startOfLocalDay, weekOf } from '../reports/week.js';
+
+/**
+ * DEVELOPMENT ONLY. Creates, for the demo teacher (demo@clube.local), a class with 6 made-up
+ * students and rounds spread over this week, to look at the weekly report. Run again to redo it.
+ * Nicknames are invented; nothing here is real student data.
+ */
+const DEMO_EMAIL = 'demo@clube.local';
+const CLASS_NAME = 'Relatório de demonstração';
+const PIN = '1234';
+
+const url = process.env.DATABASE_URL ?? '';
+if (process.env.NODE_ENV === 'production' || !/localhost|127\.0\.0\.1/.test(url)) {
+  throw new Error('seed-demo-report only runs on a local development database');
+}
+
+/** A round on a day of the week (0 = Monday), at a São Paulo hour; `stopAfter` leaves it unfinished. */
+interface Plan {
+  day: number;
+  hour: number;
+  accuracy: number;
+  stopAfter?: number;
+}
+const STUDENTS: [string, Plan[]][] = [
+  ['Lia', [0, 2, 4, 6].map((day) => ({ day, hour: 15, accuracy: 0.8 }))],
+  ['Teo', [0, 1, 2, 3, 4, 5].map((day) => ({ day, hour: 18, accuracy: 0.95 }))],
+  [
+    'Duda',
+    [
+      { day: 1, hour: 10, accuracy: 0.6 },
+      { day: 3, hour: 10, accuracy: 0.6, stopAfter: 4 },
+    ],
+  ],
+  [
+    'Gui',
+    [
+      { day: 5, hour: 9, accuracy: 0.5 },
+      { day: 6, hour: 9, accuracy: 0.5, stopAfter: 3 },
+    ],
+  ],
+  ['Nina', [{ day: -5, hour: 14, accuracy: 0.8 }]], // played last week only
+  ['Caio', []], // never played
+];
+
+const app = await NestFactory.createApplicationContext(AppModule, { logger: false });
+const prisma = app.get(PrismaService);
+const random = seededRandom(2026);
+try {
+  const teacher = await prisma.user.findFirstOrThrow({ where: { email: DEMO_EMAIL, kind: 'teacher' } });
+  const school = await prisma.school.findFirstOrThrow({ where: { members: { some: { usersId: teacher.id } } } });
+
+  // start over: the class, its students and their rounds
+  const old = await prisma.classroom.findMany({
+    where: { teacherId: teacher.id, name: CLASS_NAME },
+    include: { enrollments: true },
+  });
+  const oldStudents = old.flatMap((c) => c.enrollments.map((e) => e.studentId));
+  await prisma.user.deleteMany({ where: { id: { in: oldStudents } } });
+  await prisma.classroom.deleteMany({ where: { id: { in: old.map((c) => c.id) } } });
+
+  const classroom = await prisma.classroom.create({
+    data: { schoolsId: school.id, teacherId: teacher.id, name: CLASS_NAME, inviteCode: generateInviteCode() },
+  });
+  const pinHash = await argon2.hash(PIN);
+  const now = new Date();
+  const week = weekOf(now);
+
+  for (const [nickname, plans] of STUDENTS) {
+    const student = await prisma.user.create({ data: { kind: 'student', nickname, pinHash } });
+    await prisma.enrollment.create({
+      data: { classroomsId: classroom.id, studentId: student.id, nickname, nicknameKey: nicknameKey(nickname) },
+    });
+    for (const plan of plans) {
+      let startedAt = new Date(startOfLocalDay(addDays(week.days[0]!, plan.day)).getTime() + plan.hour * 3_600_000);
+      if (startedAt > now) startedAt = new Date(now.getTime() - 2 * 3_600_000);
+      const seed = newSeed();
+      const questions = drawTrebleReadingRound(seed);
+      const count = plan.stopAfter ?? questions.length;
+      // outside the staff is harder: the class misses Dó4, Ré4 and Sol5 more
+      const answers = questions.slice(0, count).map((q, i) => {
+        const outside =
+          (q.note.octave === 4 && 'CD'.includes(q.note.note.letter)) ||
+          (q.note.octave === 5 && q.note.note.letter === 'G');
+        const isCorrect = random() < plan.accuracy - (outside ? 0.35 : 0);
+        return {
+          position: i,
+          question: {
+            note: { letter: q.note.note.letter, accidental: q.note.note.accidental, octave: q.note.octave },
+            options: q.options.map((o) => ({ letter: o.letter, accidental: o.accidental })),
+            correctIndex: q.correctIndex,
+          },
+          answer: { optionIndex: isCorrect ? q.correctIndex : (q.correctIndex + 1) % 4 },
+          isCorrect,
+          timeMs: 4000 + Math.floor(random() * 5000),
+          createdAt: new Date(startedAt.getTime() + (i + 1) * 9_000),
+        };
+      });
+      const correctCount = answers.filter((a) => a.isCorrect).length;
+      const finished = count === questions.length;
+      const lastAt = answers.at(-1)!.createdAt;
+      await prisma.gameSession.create({
+        data: {
+          studentId: student.id,
+          classroomsId: classroom.id,
+          seed,
+          game: 'lightning',
+          stage: 'T3',
+          mode: 'free_practice',
+          startedAt,
+          finishedAt: finished ? lastAt : null,
+          durationSeconds: finished ? Math.round((lastAt.getTime() - startedAt.getTime()) / 1000) : null,
+          correctCount,
+          wrongCount: answers.length - correctCount,
+          score: finished ? correctCount : 0,
+          answers: { create: answers },
+        },
+      });
+    }
+  }
+  console.log(`Turma "${CLASS_NAME}" (código ${classroom.inviteCode}) com ${STUDENTS.length} alunos, PIN ${PIN}.`);
+} finally {
+  await app.close();
+}

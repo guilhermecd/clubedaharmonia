@@ -113,7 +113,8 @@ Peças dos jogos (tokens `--cor-*` em `tokens/cores.css`):
 | --- | --- | --- | --- |
 | Borda do "fora" | `--cor-fora-borda` | `#4A5468` (cinza 600) | `#9CA2AD` (cinza 400): sem ela, o cinza some no fundo escuro |
 | Borda do "parcial" | `--cor-parcial-borda` | `#906604` (âmbar 600): o âmbar sozinho tem só 2,6:1 sobre branco | `#C9983B` (âmbar 400) |
-| Casa vazia (tracejada) | `--cor-vazio-borda` | `#9CA2AD` (cinza 400) | `#556EA0` (azul 600) |
+| Casa vazia (tracejada) | `--cor-vazio-borda` | `#818895` (cinza 500, 3,6:1 sobre branco) | `#556EA0` (azul 600, 3,3:1) |
+| Fundo escurecido atrás de diálogos | `--cor-veu` | azul `#14213D` a 50% | azul `#0F1C37` a 70% |
 | Pauta (linhas, clave, nota) | `--cor-pauta` | `#14213D` (azul 900) | `#F6F7F8` (cinza 50) |
 | Tecla branca do teclado | `--cor-tecla-branca` | `#FFFFFF` | `#F6F7F8` (cinza 50) |
 | Tecla preta do teclado | `--cor-tecla-preta` | `#14213D` (azul 900) | `#0F1C37` (azul 950) |

@@ -1,6 +1,7 @@
 export * from './ClassroomList';
 export * from './CreateClassroomForm';
 export * from './CreateSchoolForm';
+export * from './ExitDialog';
 export * from './Feedback';
 export * from './InviteCodePanel';
 export * from './RoundResult';

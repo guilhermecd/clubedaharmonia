@@ -16,6 +16,7 @@ export function RoundTemplate({
   answers,
   answersHint,
   feedback,
+  dialog,
 }: {
   bar: ReactNode;
   /** Stage tag, such as "Etapa T3 · Clave de sol". */
@@ -27,6 +28,8 @@ export function RoundTemplate({
   answersHint?: string;
   /** Feedback panel after an answer. */
   feedback?: ReactNode;
+  /** A dialog over the round, such as the exit confirmation. */
+  dialog?: ReactNode;
 }) {
   const { t } = useTranslation();
   return (
@@ -39,7 +42,7 @@ export function RoundTemplate({
           aria-label={t('round.questionRegion')}
           className="flex min-w-0 flex-col gap-2 pt-5 md:flex-[1_1_380px] md:gap-4 md:pt-0"
         >
-          <span className="self-start rounded-lg bg-superficie px-2.5 py-1 text-sm leading-5 font-semibold text-texto-secundario">
+          <span className="self-start rounded-lg bg-superficie px-2.5 py-1 text-base leading-6 font-semibold text-texto-secundario">
             {stageLabel}
           </span>
           <h1 className="text-[28px] leading-[34px] font-extrabold tracking-tight md:text-4xl md:leading-[42px]">
@@ -57,6 +60,7 @@ export function RoundTemplate({
         </section>
       </main>
       {feedback}
+      {dialog}
     </div>
   );
 }

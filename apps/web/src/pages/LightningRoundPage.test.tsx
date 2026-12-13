@@ -66,4 +66,38 @@ describe('Lightning round (T3)', () => {
     for (const label of labels) expect(screen.getByRole('button', { name: label })).toBeEnabled();
     expect(labels.every((l) => /^(Dó|Ré|Mi|Fá|Sol|Lá|Si)$/.test(l))).toBe(true);
   });
+
+  it('leaves at once with no answers; with answers, asks in an app dialog first', async () => {
+    const user = userEvent.setup();
+    const router = renderAt('/play/lightning/t3');
+    await screen.findByRole('heading', { name: 'Que nota é esta?' });
+    await user.click(screen.getByRole('button', { name: 'Sair da rodada' }));
+    expect(router.state.location.pathname).toBe('/teacher');
+
+    await router.navigate('/play/lightning/t3');
+    await screen.findByRole('heading', { name: 'Que nota é esta?' });
+    await user.keyboard('1');
+    await user.click(screen.getByRole('button', { name: 'Sair da rodada' }));
+    const dialog = screen.getByRole('dialog', { name: 'Sair da rodada?' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(within(dialog).getByText('Você perde a resposta desta rodada.')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Continuar jogando' })).toHaveFocus();
+
+    // the focus stays inside; Esc means keep playing
+    await user.tab();
+    expect(within(dialog).getByRole('button', { name: 'Sair' })).toHaveFocus();
+    await user.tab();
+    expect(within(dialog).getByRole('button', { name: 'Continuar jogando' })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/play/lightning/t3');
+
+    // a click outside also keeps playing; "Sair" leaves
+    await user.click(screen.getByRole('button', { name: 'Sair da rodada' }));
+    await user.click(screen.getByTestId('exit-backdrop'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Sair da rodada' }));
+    await user.click(screen.getByRole('button', { name: 'Sair' }));
+    expect(router.state.location.pathname).toBe('/teacher');
+  });
 });

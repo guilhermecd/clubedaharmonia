@@ -1,10 +1,20 @@
-import { type Note, diatonicDistance, note, parsePitchedNote, sameNote, samePitchedNote } from '@clube/theory';
+import {
+  type Note,
+  diatonicDistance,
+  diatonicIndex,
+  nearestPitchedNote,
+  note,
+  parsePitchedNote,
+  sameNote,
+  samePitchedNote,
+} from '@clube/theory';
 import { describe, expect, it } from 'vitest';
 import {
   INSIDE_ONLY_QUESTIONS,
   INSIDE_STAFF_NOTES,
   OUTSIDE_STAFF_NOTES,
   ROUND_LENGTH,
+  STAGE_RANGE,
   type TrebleReadingQuestion,
   countCorrect,
   drawTrebleReadingRound,
@@ -64,6 +74,43 @@ describe('drawing a Lightning T3 round', () => {
         expect(q.options.every((o) => o.accidental === 0)).toBe(true);
       }
     }
+  });
+
+  it('keeps every option inside the T3 range (C4 to G5), sliding the window at the ends', () => {
+    const low = diatonicIndex(STAGE_RANGE.low);
+    const high = diatonicIndex(STAGE_RANGE.high);
+    for (const seed of SEEDS) {
+      for (const q of drawTrebleReadingRound(seed)) {
+        const start = diatonicIndex(q.note) - q.correctIndex;
+        expect(start).toBeGreaterThanOrEqual(low);
+        expect(start + 3).toBeLessThanOrEqual(high);
+        // the chosen name, as the explanation places it, is that same note in range
+        for (const option of q.options) {
+          const placed = diatonicIndex(nearestPitchedNote(option, q.note));
+          expect(placed).toBeGreaterThanOrEqual(low);
+          expect(placed).toBeLessThanOrEqual(high);
+        }
+      }
+    }
+  });
+
+  it('every note of the range gets options inside it: Dó4 and Ré4 → Dó Ré Mi Fá, Fá5 and Sol5 → Ré Mi Fá Sol', () => {
+    const windows = new Map<string, Set<string>>();
+    for (const seed of SEEDS) {
+      for (const q of drawTrebleReadingRound(seed)) {
+        const key = `${q.note.note.letter}${q.note.octave}`;
+        const set = windows.get(key) ?? new Set<string>();
+        set.add(q.options.map((o) => o.letter).join(''));
+        windows.set(key, set);
+      }
+    }
+    expect([...windows.keys()].sort()).toEqual(
+      ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F5', 'G5'].sort(),
+    );
+    expect([...windows.get('C4')!]).toEqual(['CDEF']);
+    expect([...windows.get('D4')!].every((w) => w === 'CDEF' || w === 'DEFG')).toBe(true);
+    expect([...windows.get('G5')!]).toEqual(['DEFG']);
+    expect([...windows.get('F5')!].every((w) => w === 'DEFG' || w === 'CDEF')).toBe(true);
   });
 
   it('puts the right answer in every one of the 4 places over many rounds', () => {

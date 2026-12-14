@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { ClassroomDto } from '../../api/generated';
+import { cardSurface } from '../atoms';
 
 /** Classrooms as cards. Teachers see the invite code and open each classroom. */
 export function ClassroomList({
@@ -11,7 +12,7 @@ export function ClassroomList({
   teacherView?: boolean;
 }) {
   const { t } = useTranslation();
-  const cardClass = 'block rounded-2xl border border-borda bg-superficie-elevada p-4 sm:p-5';
+  const cardClass = `block ${cardSurface} p-4 sm:p-5`;
   return (
     <ul className="grid gap-3 sm:grid-cols-2">
       {classrooms.map((classroom) => {

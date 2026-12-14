@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Icon } from '../atoms';
+import { IconButton } from '../atoms';
 
 export type QuestionResult = 'correct' | 'wrong';
 
@@ -38,14 +38,7 @@ export function RoundBar({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-3 md:gap-4">
-        <button
-          type="button"
-          aria-label={t('round.exit')}
-          onClick={onExit}
-          className="flex size-toque-min shrink-0 items-center justify-center rounded-xl text-texto-secundario hover:bg-superficie"
-        >
-          <Icon name="close" />
-        </button>
+        <IconButton icon="close" label={t('round.exit')} onClick={onExit} />
         {title && <span className="hidden shrink-0 text-base font-bold md:inline">{title}</span>}
         <div
           role="progressbar"

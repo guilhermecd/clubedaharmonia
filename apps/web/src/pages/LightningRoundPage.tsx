@@ -1,26 +1,25 @@
 import { type TrebleReadingQuestion, explainAnswer } from '@clube/games';
 import type { Accidental, Letter, Note } from '@clube/theory';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { type LightningRoundDto, useCreateLightningRound, useSubmitAnswer } from '../api/generated';
+import {
+  type AnswerResultDto,
+  type LightningRoundDto,
+  useCreateLightningRound,
+  useSubmitAnswer,
+} from '../api/generated';
 import { playNote, preloadPiano } from '../audio/piano';
 import { useAuth } from '../auth/AuthProvider';
 import { Alert, Button } from '../components/atoms';
-import { AnswerGrid, type QuestionResult, RoundBar, Staff } from '../components/molecules';
+import { AnswerGrid, RoundBar, Staff } from '../components/molecules';
 import { ExitDialog, Feedback, RoundResult } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import { noteName, trebleReadingFeedback } from '../game-text/treble-reading-text';
+import { useRound } from '../hooks';
 
 /** A question as the device gets it: the note and the options, never the right one. */
 type OpenQuestion = Omit<TrebleReadingQuestion, 'correctIndex'>;
-
-/** An answer graded by the API. */
-interface Graded {
-  chosenIndex: number;
-  correctIndex: number;
-  isCorrect: boolean;
-}
 
 /** The API sends plain notes; the game rules work with theory types. */
 function toQuestions(round: LightningRoundDto): OpenQuestion[] {
@@ -46,97 +45,36 @@ export function LightningRoundPage() {
   const { user } = useAuth();
   const draw = useCreateLightningRound();
   const submit = useSubmitAnswer();
-  const [round, setRound] = useState<{ sessionId: string; questions: OpenQuestion[] } | null>(null);
-  const [current, setCurrent] = useState(0);
-  const [graded, setGraded] = useState<Graded[]>([]);
-  const [pending, setPending] = useState<number | undefined>(undefined);
-  const [gradeError, setGradeError] = useState(false);
-  const [finished, setFinished] = useState(false);
   const [exitOpen, setExitOpen] = useState(false);
-  // time on the question, from when it shows until the answer
-  const shownAt = useRef(0);
-
-  // `draw.mutate` keeps working across renders; the round is drawn once on mount
-  const drawRound = useCallback(() => {
-    draw.mutate(
-      { data: { stage: 'T3' } },
-      {
-        onSuccess: (dto) => {
-          shownAt.current = performance.now();
-          setRound({ sessionId: dto.sessionId, questions: toQuestions(dto) });
-        },
-      },
-    );
-    preloadPiano();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(drawRound, [drawRound]);
-
-  const start = () => {
-    setRound(null);
-    setCurrent(0);
-    setGraded([]);
-    setPending(undefined);
-    setGradeError(false);
-    setFinished(false);
-    drawRound();
-  };
-
-  const home = user?.kind === 'teacher' ? '/teacher' : '/student';
-  const question = round?.questions[current];
-  const grade = graded[current];
-
-  const results = useMemo<QuestionResult[]>(() => graded.map((g) => (g.isCorrect ? 'correct' : 'wrong')), [graded]);
-
-  const choose = useCallback(
-    (index: number) => {
-      if (!round || !question || grade || pending !== undefined) return;
-      setPending(index);
-      setGradeError(false);
-      void playNote(question.note);
-      submit.mutate(
-        {
-          sessionId: round.sessionId,
-          data: { position: current, optionIndex: index, timeMs: Math.round(performance.now() - shownAt.current) },
-        },
-        {
-          onSuccess: (result) =>
-            setGraded((previous) => [
-              ...previous,
-              { chosenIndex: index, correctIndex: result.correctIndex, isCorrect: result.isCorrect },
-            ]),
-          // no red: a calm message, and the keys open again to try once more
-          onError: () => setGradeError(true),
-          onSettled: () => setPending(undefined),
-        },
-      );
+  const game = useRound<OpenQuestion, number, AnswerResultDto>({
+    open: async () => {
+      preloadPiano();
+      const dto = await draw.mutateAsync({ data: { stage: 'T3' } });
+      return { sessionId: dto.sessionId, questions: toQuestions(dto) };
     },
-    [round, question, grade, pending, current, submit],
-  );
+    submit: ({ sessionId, position, answer, timeMs }) =>
+      submit.mutateAsync({ sessionId, data: { position, optionIndex: answer, timeMs } }),
+  });
+  const { round, question, grade, current, finished } = game;
+  const home = user?.kind === 'teacher' ? '/teacher' : '/student';
 
-  const next = () => {
-    if (!round) return;
-    if (current + 1 >= round.questions.length) {
-      setFinished(true);
-      return;
-    }
-    shownAt.current = performance.now();
-    setCurrent(current + 1);
+  const choose = (index: number) => {
+    if (question && !grade && game.pending === undefined) void playNote(question.note);
+    game.answer(index);
   };
 
   // with no answers yet, leave at once; otherwise ask first
   const exit = () => {
-    if (graded.length === 0) void navigate(home);
+    if (game.graded.length === 0) void navigate(home);
     else setExitOpen(true);
   };
 
   if (finished && round) {
     return (
       <RoundResult
-        correct={graded.filter((g) => g.isCorrect).length}
+        correct={game.correctCount}
         total={round.questions.length}
-        onPlayAgain={start}
+        onPlayAgain={game.restart}
         onBack={() => void navigate(home)}
       />
     );
@@ -145,10 +83,10 @@ export function LightningRoundPage() {
   if (!question) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 px-6 text-center">
-        {draw.isError ? (
+        {game.loadError ? (
           <>
             <Alert>{t('round.loadError')}</Alert>
-            <Button variant="accent" onClick={start}>
+            <Button variant="accent" onClick={game.restart}>
               {t('round.tryAgain')}
             </Button>
           </>
@@ -160,7 +98,7 @@ export function LightningRoundPage() {
   }
 
   const explanation = grade
-    ? explainAnswer({ ...question, correctIndex: grade.correctIndex }, question.options[grade.chosenIndex]!)
+    ? explainAnswer({ ...question, correctIndex: grade.result.correctIndex }, question.options[grade.answer]!)
     : undefined;
   const feedbackText = explanation && trebleReadingFeedback(t, explanation);
 
@@ -169,7 +107,7 @@ export function LightningRoundPage() {
       bar={
         <RoundBar
           title={t('lightning.name')}
-          results={results}
+          results={game.results}
           current={current}
           total={round?.questions.length ?? 0}
           onExit={exit}
@@ -193,13 +131,13 @@ export function LightningRoundPage() {
           <AnswerGrid
             key={current}
             options={question.options.map(noteName)}
-            correctIndex={grade?.correctIndex}
-            chosenIndex={grade?.chosenIndex}
-            pendingIndex={pending}
+            correctIndex={grade?.result.correctIndex}
+            chosenIndex={grade?.answer}
+            pendingIndex={game.pending}
             onChoose={choose}
             keyboard={!exitOpen}
           />
-          {gradeError && (
+          {game.gradeError && (
             <p role="alert" className="mt-3 text-center text-base leading-6 font-semibold text-texto">
               {t('round.gradeError')}
             </p>
@@ -209,7 +147,11 @@ export function LightningRoundPage() {
       answersHint={t('round.shortcutsHint')}
       dialog={
         exitOpen && (
-          <ExitDialog answered={graded.length} onStay={() => setExitOpen(false)} onLeave={() => void navigate(home)} />
+          <ExitDialog
+            answered={game.graded.length}
+            onStay={() => setExitOpen(false)}
+            onLeave={() => void navigate(home)}
+          />
         )
       }
       feedback={
@@ -221,7 +163,7 @@ export function LightningRoundPage() {
             title={feedbackText.title}
             line={feedbackText.line}
             onListen={() => void playNote(question.note)}
-            onContinue={next}
+            onContinue={game.next}
           />
         )
       }

@@ -10,6 +10,8 @@ export interface DrawnNote {
   label?: string | undefined;
 }
 
+export type StaffNumbers = 'lines' | 'spaces';
+
 export interface StaffDrawing {
   notes: readonly DrawnNote[];
   /** null: a staff without a clef (T3.1). */
@@ -22,8 +24,8 @@ export interface StaffDrawing {
   screenWidth?: number;
   /** A line shown in another color: 1 to 5, from the bottom. */
   litLine?: { number: number; color: string } | undefined;
-  /** Numbers next to the 5 lines (left) and the 4 spaces (right), with a word under each side. */
-  numbers?: { lines: string; spaces: string } | undefined;
+  /** Numbers from the bottom: beside the 5 lines, or inside the 4 spaces. */
+  numbers?: StaffNumbers | undefined;
 }
 
 /** Units between staff lines, and where the top and the bottom line are drawn. */
@@ -36,8 +38,12 @@ const VIEW_TOP = 20;
 const TEXT_SIZE = 9;
 const MIN_TEXT_PX = 16;
 
+/** Units above and below a numbered staff, which has no clef and no notes. */
+const NUMBERED_MARGIN = 8;
+
 /** Height shown, in units: with words under the staff it is taller. */
-export function staffHeight(withText: boolean): number {
+export function staffHeight(withText: boolean, numbers?: StaffNumbers): number {
+  if (numbers) return 4 * GAP + 2 * NUMBERED_MARGIN;
   return withText ? 100 : 84;
 }
 
@@ -70,7 +76,7 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
   await document.fonts?.load('30px Bravura');
 
   const { width, lineColor, numbers } = drawing;
-  const withText = Boolean(numbers) || drawing.notes.some((n) => n.label);
+  const withText = drawing.notes.some((n) => n.label);
   container.replaceChildren();
   const renderer = new Renderer(container as HTMLDivElement, Renderer.Backends.SVG);
   renderer.resize(width, VIEW_TOP + staffHeight(withText));
@@ -78,9 +84,9 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
   context.setFillStyle(lineColor);
   context.setStrokeStyle(lineColor);
 
-  // the numbers stand outside the lines
-  const margin = numbers ? 24 : 0;
-  const stave = new Stave(margin, 0, width - 2 * margin);
+  // room for the numbers on the left of the lines; the same on both numbered staves
+  const margin = numbers ? 14 : 0;
+  const stave = new Stave(margin, 0, width - margin);
   if (drawing.clef) stave.addClef(drawing.clef);
   stave.setContext(context).draw();
 
@@ -104,7 +110,9 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
   const svg = container.querySelector('svg');
   if (!svg) return;
 
-  const textSize = Math.max(TEXT_SIZE, drawing.screenWidth ? (MIN_TEXT_PX * width) / drawing.screenWidth : 0);
+  const minSize = drawing.screenWidth ? (MIN_TEXT_PX * width) / drawing.screenWidth : 0;
+  // the numbers stay at 16px, so they never touch each other
+  const textSize = numbers ? minSize || TEXT_SIZE : Math.max(TEXT_SIZE, minSize);
   // the middle of the text on the line
   const middle = textSize * 0.36;
   drawing.notes.forEach(({ opacity, label }, i) => {
@@ -124,17 +132,17 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
     svg.insertBefore(line, svg.querySelector(':scope > .vf-clef, :scope > .vf-stavenote'));
   }
   if (numbers) {
-    const left = margin / 2;
-    const right = width - margin / 2;
-    for (let n = 1; n <= 5; n++)
-      addText(svg, textSize, String(n), left, BOTTOM_LINE - (n - 1) * GAP + middle, lineColor);
-    for (let n = 1; n <= 4; n++)
-      addText(svg, textSize, String(n), right, BOTTOM_LINE - (n - 0.5) * GAP + middle, lineColor);
-    addText(svg, textSize, numbers.lines, left + 8, BOTTOM_LINE + 20, lineColor);
-    addText(svg, textSize, numbers.spaces, right - 12, BOTTOM_LINE + 20, lineColor);
+    const lines = numbers === 'lines';
+    const x = lines ? margin / 2 : margin + (width - margin) / 2;
+    for (let n = 1; n <= (lines ? 5 : 4); n++) {
+      // VexFlow counts the lines from the top, from 0; a space is half way to the next line
+      const y = stave.getYForLine(lines ? 5 - n : 4.5 - n);
+      addText(svg, textSize, String(n), x, y + middle, lineColor);
+    }
   }
 
-  svg.setAttribute('viewBox', `0 ${VIEW_TOP} ${width} ${staffHeight(withText)}`);
+  const top = numbers ? TOP_LINE - NUMBERED_MARGIN : VIEW_TOP;
+  svg.setAttribute('viewBox', `0 ${top} ${width} ${staffHeight(withText, numbers)}`);
   svg.removeAttribute('width');
   svg.removeAttribute('height');
   svg.setAttribute('aria-hidden', 'true');

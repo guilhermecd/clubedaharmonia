@@ -211,11 +211,16 @@ const staffMelody: StaffDrawer = (state) => {
 /** Places between the two staves of T3.7 level 2: a fifth. */
 const FIFTH = 4;
 
-/** Dó central first, as a reference, then the note: which staff shows it? */
+/**
+ * Dó central first, as a reference, then the note: which staff shows it? The other staff never
+ * has the same note an octave away: both would be "o Sol".
+ */
 const staffNote: StaffDrawer = (state) => {
   const pool = notesBetween('D4', 'G5');
   const note = drawNote(state, pool);
-  const far = pool.filter((n) => Math.abs(diatonicIndex(n) - diatonicIndex(note)) >= FIFTH);
+  const far = pool.filter(
+    (n) => Math.abs(diatonicIndex(n) - diatonicIndex(note)) >= FIFTH && n.note.letter !== note.note.letter,
+  );
   const events = [pianoNote(p('C4'), 0, 1), pianoNote(note, 1.5, 1.2)];
   return staffListen(state, 'staffNote', events, [note], [pick(state.random, far)]);
 };

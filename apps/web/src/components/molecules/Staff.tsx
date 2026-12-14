@@ -1,6 +1,6 @@
 import { type Clef, type PitchedNote, toScientificPitch } from '@clube/theory';
 import { useEffect, useRef } from 'react';
-import { drawStaff, staffHeight } from './staff-drawing';
+import { type StaffNumbers, drawStaff, staffHeight } from './staff-drawing';
 
 /**
  * How a note shows: `plain` as the lines; `correct` green (the right answer); `lit` orange,
@@ -25,6 +25,8 @@ const TONE_COLOR: Record<NoteTone, string> = {
 const FADED = 0.35;
 const CARD_WIDTH = 180;
 const OPTION_WIDTH = 150;
+/** Narrower, so the lines stand further apart: 18px or more (`--pauta-espaco`) on a 360px phone. */
+const NUMBERED_WIDTH = 130;
 
 function cssColor(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || 'currentColor';
@@ -48,14 +50,14 @@ export function Staff({
   clef?: Clef | null;
   label: string;
   option?: boolean;
-  /** Numbers the 5 lines and the 4 spaces, with a word for each side. */
-  numbers?: { lines: string; spaces: string } | undefined;
+  /** Numbers the 5 lines or the 4 spaces, from the bottom. */
+  numbers?: StaffNumbers | undefined;
   /** A line in orange, from 1 (the bottom one). */
   litLine?: number | undefined;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const width = option ? OPTION_WIDTH : CARD_WIDTH;
-  const withText = Boolean(numbers) || notes.some((n) => n.label);
+  const width = numbers ? NUMBERED_WIDTH : option ? OPTION_WIDTH : CARD_WIDTH;
+  const withText = notes.some((n) => n.label);
   const key = JSON.stringify([
     notes.map((n) => [toScientificPitch(n.note), n.tone, n.label]),
     clef,
@@ -99,8 +101,8 @@ export function Staff({
       ref={ref}
       role="img"
       aria-label={label}
-      style={{ aspectRatio: `${width} / ${staffHeight(withText)}` }}
-      className={option ? 'w-full max-w-[210px]' : 'w-full max-w-[324px] md:max-w-[420px]'}
+      style={{ aspectRatio: `${width} / ${staffHeight(withText, numbers)}` }}
+      className={option ? 'w-full max-w-[210px]' : `w-full max-w-[324px] ${numbers ? '' : 'md:max-w-[420px]'}`}
     />
   );
   if (option) return drawing;

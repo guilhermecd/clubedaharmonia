@@ -2,7 +2,7 @@ import type { ListenOption, ListenQuestion, TextAnswer } from '@clube/games';
 import { type Letter, type PitchedNote, diatonicIndex, staffPosition } from '@clube/theory';
 import type { TFunction } from 'i18next';
 import { keyName, letterName } from './keyboard-text';
-import { staffNoteName } from './staff-game-text';
+import { staffNoteWithPlace } from './staff-game-text';
 import { positionText } from './staff-text';
 
 type Shape = 'up' | 'down' | 'upDown' | 'downUp';
@@ -142,12 +142,9 @@ export function listenFeedback(
     }
     case 'staffNote': {
       const note = (right.value as readonly PitchedNote[])[0]!;
-      const name = staffNoteName(t, note);
+      const name = staffNoteWithPlace(t, note);
       return correct
-        ? {
-            title: tr('staff.names.right', { note: name }),
-            line: tr('staff.names.sits', { note: name, position: positionText(t, staffPosition(note)) }),
-          }
+        ? { title: yes, line: tr('staff.names.isNote', { note: name }) }
         : { title: tr('staff.names.wrong', { note: name }), line: f('staffNoteAgain') };
     }
     case 'melodyDirection':

@@ -15,7 +15,7 @@ const CARD_NOTES: Readonly<Record<string, readonly PitchedNote[]>> = {
 };
 
 /**
- * The pictures of the example cards of T3: the numbered staff, two notes tied to the keyboard,
+ * The pictures of the example cards of T3: two numbered staves (lines, spaces), two notes tied to the keyboard,
  * the treble clef drawing itself on the Sol line, and the Dó central. The notes sound when the
  * card opens and again with "Ouvir o exemplo".
  */
@@ -50,12 +50,16 @@ export function StaffCardExample({ substage }: { substage: string }) {
 
   if (substage === 'T3.1') {
     return (
-      <Staff
-        notes={[]}
-        clef={null}
-        numbers={{ lines: t('staff.card.lines'), spaces: t('staff.card.spaces') }}
-        label={t('staff.card.numbers')}
-      />
+      <>
+        <div className="flex flex-col gap-1">
+          <p className="text-lg font-bold">{t('staff.card.lines')}</p>
+          <Staff notes={[]} clef={null} numbers="lines" label={t('staff.card.linesLabel')} />
+        </div>
+        <div className="flex flex-col gap-1">
+          <p className="text-lg font-bold">{t('staff.card.spaces')}</p>
+          <Staff notes={[]} clef={null} numbers="spaces" label={t('staff.card.spacesLabel')} />
+        </div>
+      </>
     );
   }
   if (!notes) return null;

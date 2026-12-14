@@ -28,6 +28,15 @@ export function staffNoteName(t: TFunction, note: PitchedNote): string {
   return samePitchedNote(note, MIDDLE_C) ? t('staff.names.middleC') : noteName(note.note);
 }
 
+/** "Sol da 2ª linha", "Sol em cima da pauta": the name alone fits two notes of the staff. */
+export function staffNoteWithPlace(t: TFunction, pitched: PitchedNote): string {
+  const { kind, region, number } = staffPosition(pitched);
+  const note = noteName(pitched.note);
+  if (samePitchedNote(pitched, MIDDLE_C)) return staffNoteName(t, pitched);
+  if (region === 'inside') return t(kind === 'line' ? 'staff.names.ofLine' : 'staff.names.ofSpace', { note, number });
+  return t(region === 'below' ? 'staff.names.ofBelow' : 'staff.names.ofAbove', { note });
+}
+
 /** The words of an answer: "Linha", "3ª linha", "2º espaço", "Nota 1", "Sim". */
 export function staffAnswerText(t: TFunction, answer: StaffAnswer): string {
   const place = /^(line|space)(\d)$/.exec(answer);

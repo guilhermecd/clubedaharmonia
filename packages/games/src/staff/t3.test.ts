@@ -167,12 +167,13 @@ describe('T3 rounds', () => {
     }
   });
 
-  it('T3.7 level 2: Dó central, then the note; the two staves are a 5th or more apart', () => {
+  it('T3.7 level 2: Dó central, then the note; the two staves are a 5th or more apart, with other names', () => {
     for (const round of of('T3.7', 2, 'listen')) {
       expect(round.filter((q) => q.correctIndex === 0)).toHaveLength(5);
       for (const q of round) {
         const [a, b] = q.options.map((o) => staffValue(o)[0]!);
         expect(Math.abs(diatonicDistance(a!, b!))).toBeGreaterThanOrEqual(4);
+        expect(a!.note.letter).not.toBe(b!.note.letter);
         const right = staffValue(q.options[q.correctIndex]!)[0]!;
         expect(q.sounds[0]!.events.map((e) => e.pitch)).toEqual(['C4', sci(right)]);
       }

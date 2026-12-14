@@ -39,6 +39,12 @@ Um teste roda este mesmo SQL sobre dados antigos. Ele já foi aplicado no banco 
 - **Relatório do professor:** as notas da T3.3 à T3.6 e da revisão contam em "onde a turma trava". T3.1, T3.2 e T3.7 não contam, porque não perguntam o nome da nota.
 - **Relâmpago avulso** (entrada provisória): sorteia como a T3.5, nível 2.
 
+## Ajustes da revisão (`docs/revisao-T3.md`)
+
+- **T3.7, nível 2:** as duas pautas nunca têm notas com o mesmo nome, e o retorno diz o lugar: "Era o Sol da 2ª linha.".
+- **T3.7, nível 1:** o retorno fala da melodia inteira ("Era a pauta que desce."), sem nome de nota. Ficou como estava.
+- **Cartão da T3.1:** duas pautas, uma com os números das linhas ao lado e outra com os dos espaços dentro, com 18px ou mais entre as linhas.
+
 ## Falta ver com gente
 
 - Os sons da T3.7 e dos cartões não foram ouvidos em celular de verdade.

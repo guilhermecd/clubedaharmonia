@@ -1,7 +1,7 @@
 import { parsePitchedNote as p, midiOf, toScientificPitch } from '@clube/theory';
 import { describe, expect, it } from 'vitest';
 import i18n from '../i18n';
-import { countFromSol, staffNameFeedback, staffTouchFeedback } from './staff-game-text';
+import { countFromSol, staffNameFeedback, staffNoteWithPlace, staffTouchFeedback } from './staff-game-text';
 
 const t = i18n.t.bind(i18n);
 
@@ -21,6 +21,15 @@ describe('T3 texts', () => {
     expect(staffNameFeedback(t, p('A4'), false, 'T3.3').line).toBe('É o espaço logo acima do Sol.');
     expect(staffNameFeedback(t, p('F4'), false, 'T3.3').line).toBe('É o espaço logo abaixo do Sol.');
     expect(staffNameFeedback(t, p('C4'), false, 'T3.5').line).toBe(t('staff.names.middleCLine'));
+  });
+
+  it('T3.7: the name comes with the place, so the two Sol are told apart', () => {
+    expect(['G4', 'G5', 'C5', 'D4'].map((n) => staffNoteWithPlace(t, p(n)))).toEqual([
+      'Sol da 2ª linha',
+      'Sol em cima da pauta',
+      'Dó do 3º espaço',
+      'Ré embaixo da pauta',
+    ]);
   });
 
   it('same name in another octave: "de cima" and "de baixo"', () => {

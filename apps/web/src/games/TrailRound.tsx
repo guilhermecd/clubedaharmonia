@@ -270,8 +270,9 @@ export function TrailRound({
     const token = ++playToken.current;
     await stopSounds().catch(() => undefined);
     for (const [n, i] of indexes.entries()) {
-      if (token !== playToken.current) return;
       if (n > 0) await new Promise((r) => window.setTimeout(r, SOUND_GAP * 1000));
+      // answered, moved on or left meanwhile: nothing else plays
+      if (token !== playToken.current) return;
       setPlaying(i);
       await playSound(listenSounds[i]!, light ? (e) => token === playToken.current && setLitEvent(e) : undefined).catch(
         () => undefined,
@@ -310,6 +311,7 @@ export function TrailRound({
       token.current++;
       setPlaying(undefined);
       setLitEvent(undefined);
+      void stopSounds().catch(() => undefined);
     };
     // play once per question
     // eslint-disable-next-line react-hooks/exhaustive-deps

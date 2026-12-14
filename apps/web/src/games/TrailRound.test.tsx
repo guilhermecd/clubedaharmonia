@@ -307,6 +307,19 @@ describe('Ouça e responda', () => {
     expect(feedback).toHaveTextContent(`O Som ${q.correctIndex + 1} é mais`);
   });
 
+  it.each(['answering', 'leaving'])('%s in the gap between two sounds: the second one never plays', async (how) => {
+    localStorage.setItem('clube.volumeChecked', '1');
+    serve('T1.2', 1, (q) => asks('lower')(q) || asks('higher')(q));
+    const user = userEvent.setup();
+    renderAt('/student/trail/part/T1.2/play');
+    await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(1));
+    if (how === 'answering') await user.keyboard('1');
+    else cleanup();
+    // longer than the gap (half a second)
+    await new Promise((r) => setTimeout(r, 800));
+    expect(sounds.playSound).toHaveBeenCalledTimes(1);
+  });
+
   it('T1.6: instruments as figure and name', async () => {
     localStorage.setItem('clube.volumeChecked', '1');
     serve('T1.6', 4, asks('instrument'));

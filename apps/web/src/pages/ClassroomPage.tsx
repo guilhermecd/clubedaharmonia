@@ -1,5 +1,6 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import {
   useGetClassToday,
   useGetClassroom,
@@ -9,7 +10,8 @@ import {
 } from '../api/generated';
 import { Alert, Heading } from '../components/atoms';
 import { AssignmentCard, InviteCodePanel, StudentList, TodayCard, WeeklyReport } from '../components/organisms';
-import { SignedInTemplate } from '../components/templates';
+import { TeacherTemplate } from '../components/templates';
+import { WEEKLY_REPORT_ID } from './teacher-paths';
 
 /**
  * One classroom: invite code, the task and today's challenge, this week's report, the way to
@@ -25,20 +27,24 @@ export function ClassroomPage() {
   const today = useGetClassToday(classroomId);
   const linkButton =
     'inline-flex min-h-12 items-center justify-center rounded-xl px-5 text-base font-bold transition-colors';
-  const back = { to: '/teacher', label: t('classroom.back') };
+  const { hash, key } = useLocation();
+  // "Relatórios" of the menu: once everything above the report has its size
+  const settled = !report.isPending && !assignment.isPending && !today.isPending;
+  useEffect(() => {
+    if (settled && hash === `#${WEEKLY_REPORT_ID}`) document.getElementById(WEEKLY_REPORT_ID)?.scrollIntoView();
+  }, [settled, hash, key]);
 
   if (classroom.isError) {
     return (
-      <SignedInTemplate title={t('classroom.notFound')} back={back}>
+      <TeacherTemplate title={t('classroom.notFound')}>
         <Alert>{t('classroom.notFound')}</Alert>
-      </SignedInTemplate>
+      </TeacherTemplate>
     );
   }
 
   return (
-    <SignedInTemplate
+    <TeacherTemplate
       title={classroom.data?.name ?? t('common.loading')}
-      back={back}
       wide
       action={
         <div className="flex flex-wrap gap-3">
@@ -62,14 +68,17 @@ export function ClassroomPage() {
         {assignment.data && <AssignmentCard classroomId={classroomId} assignment={assignment.data.assignment} />}
         {today.data && <TodayCard today={today.data} />}
       </div>
-      {report.isError && <Alert>{t('report.loadError')}</Alert>}
-      {report.data && classroom.data && (
-        <WeeklyReport
-          report={report.data}
-          inviteCode={classroom.data.inviteCode}
-          assignment={assignment.data?.assignment ?? null}
-        />
-      )}
+      {/* below the top bar, which stays in view */}
+      <div id={WEEKLY_REPORT_ID} className="scroll-mt-20">
+        {report.isError && <Alert>{t('report.loadError')}</Alert>}
+        {report.data && classroom.data && (
+          <WeeklyReport
+            report={report.data}
+            inviteCode={classroom.data.inviteCode}
+            assignment={assignment.data?.assignment ?? null}
+          />
+        )}
+      </div>
       <section className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-3">
           <Heading level={2} size="section">
@@ -84,6 +93,6 @@ export function ClassroomPage() {
         {students.isPending && <p className="text-texto-secundario">{t('common.loading')}</p>}
         {students.data && <StudentList classroomId={classroomId} students={students.data} />}
       </section>
-    </SignedInTemplate>
+    </TeacherTemplate>
   );
 }

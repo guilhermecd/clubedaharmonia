@@ -7,7 +7,6 @@ import {
   getGetCurrentAssignmentQueryKey,
   useCreateAssignment,
   useGetAssignmentDraft,
-  useGetClassroom,
 } from '../api/generated';
 import { useAuth } from '../auth/AuthProvider';
 import { Alert } from '../components/atoms';
@@ -18,7 +17,7 @@ import {
   type TaskStage,
   defaultDueDate,
 } from '../components/organisms';
-import { SignedInTemplate } from '../components/templates';
+import { TeacherTemplate } from '../components/templates';
 
 /** "Passar tarefa": the form on the left, what the student sees on the right. */
 export function NewAssignmentPage() {
@@ -29,7 +28,6 @@ export function NewAssignmentPage() {
   const { user } = useAuth();
   const [stage, setStage] = useState<TaskStage>(TASK_STAGES[1]);
   const [preview, setPreview] = useState<{ substages: string[]; dueDate: string } | null>(null);
-  const classroom = useGetClassroom(classroomId);
   const draft = useGetAssignmentDraft(classroomId, { stage });
   const backTo = `/teacher/classrooms/${classroomId}`;
   const create = useCreateAssignment<unknown>({
@@ -46,11 +44,7 @@ export function NewAssignmentPage() {
 
   const parts = preview?.substages ?? draft.data?.parts.filter((p) => p.ready && !p.doneByAll).map((p) => p.substage);
   return (
-    <SignedInTemplate
-      title={t('teaching.task.title')}
-      back={{ to: backTo, label: classroom.data?.name ?? t('classroom.back') }}
-      wide
-    >
+    <TeacherTemplate title={t('teaching.task.title')} wide>
       {draft.isError && <Alert>{t('classroom.notFound')}</Alert>}
       {draft.data && (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -77,6 +71,6 @@ export function NewAssignmentPage() {
           />
         </div>
       )}
-    </SignedInTemplate>
+    </TeacherTemplate>
   );
 }

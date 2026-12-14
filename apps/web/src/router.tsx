@@ -4,6 +4,7 @@ import { ChallengePage } from './pages/ChallengePage';
 import { ChallengeRoundPage } from './pages/ChallengeRoundPage';
 import { ClassTrailPage } from './pages/ClassTrailPage';
 import { ClassroomPage } from './pages/ClassroomPage';
+import { ClassroomsPage } from './pages/ClassroomsPage';
 import { CreditsPage } from './pages/CreditsPage';
 import { HomePage } from './pages/HomePage';
 import { NewAssignmentPage } from './pages/NewAssignmentPage';
@@ -47,6 +48,14 @@ export const routes: RouteObject[] = [
     element: (
       <RequireAuth kind="teacher">
         <TeacherHomePage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/teacher/classrooms',
+    element: (
+      <RequireAuth kind="teacher">
+        <ClassroomsPage />
       </RequireAuth>
     ),
   },

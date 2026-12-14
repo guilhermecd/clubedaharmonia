@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { Alert, Button } from '../components/atoms';
-import { SignedInTemplate } from '../components/templates';
+import { TeacherTemplate } from '../components/templates';
 import { gameName, levelText, substageTitle } from '../game-text/trail-text';
 import { stageOf } from './trail-paths';
 import { classTrailPath, levelFrom, tryCardPath, tryPlayPath } from './trial-paths';
@@ -20,15 +20,15 @@ export function TryLevelPage() {
 
   if (!part?.assetsReady) {
     return (
-      <SignedInTemplate title={substage} back={back}>
+      <TeacherTemplate title={substage} back={back}>
         <Alert>{t('trial.notFound')}</Alert>
-      </SignedInTemplate>
+      </TeacherTemplate>
     );
   }
   // the card shows on entering the part, not when only changing the level after a round
   const toCard = part.hasCard && !search.has('again');
   return (
-    <SignedInTemplate title={`${part.id} · ${substageTitle(t, part.id)}`} back={back}>
+    <TeacherTemplate title={`${part.id} · ${substageTitle(t, part.id)}`} back={back}>
       <p className="-mt-3 text-base leading-6 text-texto-secundario">{gameName(t, part.game)}</p>
       <form
         className="flex w-full max-w-xl flex-col gap-5"
@@ -63,6 +63,6 @@ export function TryLevelPage() {
           {t(toCard ? 'trial.next' : 'trail.card.start')}
         </Button>
       </form>
-    </SignedInTemplate>
+    </TeacherTemplate>
   );
 }

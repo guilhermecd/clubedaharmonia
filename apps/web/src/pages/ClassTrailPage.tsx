@@ -6,14 +6,13 @@ import {
   type ClassTrailStudentDto,
   getGetClassTrailQueryKey,
   useGetClassTrail,
-  useGetClassroom,
   useUnlockTrail,
 } from '../api/generated';
 import { stageTitle } from '../game-text/trail-text';
 import { Alert, Button, Card } from '../components/atoms';
 import { SelectField } from '../components/molecules';
 import { ClassTrailLegend, ClassTrailTable, TASK_STAGES, type TaskStage, TryPartsList } from '../components/organisms';
-import { SignedInTemplate } from '../components/templates';
+import { TeacherTemplate } from '../components/templates';
 import { tryLevelPath } from './trial-paths';
 
 /**
@@ -25,7 +24,6 @@ export function ClassTrailPage() {
   const { t } = useTranslation();
   const { classroomId = '' } = useParams();
   const queryClient = useQueryClient();
-  const classroom = useGetClassroom(classroomId);
   const trail = useGetClassTrail(classroomId);
   const navigate = useNavigate();
   const [search, setSearch] = useSearchParams();
@@ -61,9 +59,8 @@ export function ClassTrailPage() {
   };
 
   return (
-    <SignedInTemplate
+    <TeacherTemplate
       title={t('teaching.trail.title')}
-      back={{ to: `/teacher/classrooms/${classroomId}`, label: classroom.data?.name ?? t('classroom.back') }}
       action={
         <Button variant="secondary" onClick={() => setShowOpen((v) => !v)} aria-expanded={showOpen}>
           {t('teaching.trail.openForClass')}
@@ -117,6 +114,6 @@ export function ClassTrailPage() {
         <TryPartsList stage={shown} onTry={(part) => void navigate(tryLevelPath(classroomId, part))} />
       )}
       <p className="text-sm leading-5 text-texto-secundario">{t('teaching.trail.note')}</p>
-    </SignedInTemplate>
+    </TeacherTemplate>
   );
 }

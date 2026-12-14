@@ -7,6 +7,10 @@ import './i18n';
 // Tests that need answers install their own (fakeApi, fakeApiRoutes).
 globalThis.fetch = () => Promise.reject(new TypeError('Failed to fetch'));
 
+// jsdom has no layout: scrolling does nothing
+window.scrollTo = () => {};
+Element.prototype.scrollIntoView = () => {};
+
 afterEach(() => {
   cleanup();
   localStorage.clear();

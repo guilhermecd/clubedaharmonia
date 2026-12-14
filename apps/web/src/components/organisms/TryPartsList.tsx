@@ -18,7 +18,7 @@ export function TryPartsList({ stage, onTry }: { stage: string; onTry: (substage
   }, [stage]);
 
   return (
-    <section ref={section} aria-labelledby="try-parts-title" className="flex scroll-mt-4 flex-col gap-3">
+    <section ref={section} aria-labelledby="try-parts-title" className="flex scroll-mt-20 flex-col gap-3">
       <div className="flex flex-col gap-1">
         <Heading level={2} size="section" id="try-parts-title">
           {t('trial.partsTitle', { stage, title: stageTitle(t, stage) })}

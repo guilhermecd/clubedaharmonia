@@ -31,3 +31,6 @@ export * from './TryPartsList';
 export * from './TrialRoundResult';
 export * from './SettingsForm';
 export * from './SoundGate';
+export * from './AccountMenu';
+export * from './TeacherDrawer';
+export * from './TeacherMenu';

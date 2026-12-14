@@ -85,6 +85,7 @@ No código, use sempre os nomes por função (`--cor-texto`, `--cor-acerto`), e 
 | Texto | `#14213D` (azul 900) | `#F6F7F8` (cinza 50) |
 | Texto secundário | `#4A5468` (cinza 600) | `#B9BEC6` (cinza 300) |
 | Destaque (botão principal, foco) | `#E07A1F` (laranja 500) | `#DE8A4C` (laranja 400) |
+| Item ativo do menu | `#E7EDF9` (azul 100) | `#415785` (azul 700) |
 | Link | `#415785` (azul 700) | `#EDAE82` (laranja 300) |
 | Erro | `#C13234` (vermelho 600) | `#F07972` (vermelho 400) |
 | Aviso | `#906604` (âmbar 600) | `#C9983B` (âmbar 400) |

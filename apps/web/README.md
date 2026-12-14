@@ -35,7 +35,8 @@ src/
                   RoundBar (sair, progresso, tempo), Staff (pauta com VexFlow), AnswerGrid (4 opções, teclas 1–4)
     organisms/    blocos com comportamento: formulários de login, escola e turma; lista de turmas e de alunos;
                   código da turma; Feedback (retorno depois da resposta); RoundResult (fim da rodada)
-    templates/    esqueletos de tela: AuthTemplate, SignedInTemplate,
+    templates/    esqueletos de tela: AuthTemplate, StudentTemplate (telas do aluno),
+                  TeacherTemplate (menu lateral ou gaveta, turma atual e conta do professor),
                   RoundTemplate (a tela de rodada dos 4 jogos: barra, pergunta, estímulo, respostas, retorno)
   pages/          telas ligadas às rotas, montadas com templates e organismos
   game-text/      frases dos jogos montadas com os textos do i18n ("Sol fica na 2ª linha...")

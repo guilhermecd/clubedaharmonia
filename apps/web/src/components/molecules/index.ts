@@ -11,3 +11,4 @@ export * from './SelectField';
 export * from './Staff';
 export * from './StageRow';
 export * from './StatCard';
+export * from './PianoKeyboard';

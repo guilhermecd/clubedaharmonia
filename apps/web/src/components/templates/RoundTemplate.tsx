@@ -12,16 +12,20 @@ export function RoundTemplate({
   bar,
   stageLabel,
   question,
+  questionHint,
   stimulus,
   answers,
   answersHint,
   feedback,
   dialog,
+  wideAnswers = false,
 }: {
   bar: ReactNode;
   /** Stage tag, such as "Etapa T3 · Clave de sol". */
   stageLabel: string;
-  question: string;
+  question: ReactNode;
+  /** A short help line under the question. */
+  questionHint?: string | undefined;
   stimulus?: ReactNode;
   answers: ReactNode;
   /** Short note under the answers, shown on computers only (keyboard shortcuts). */
@@ -30,6 +34,8 @@ export function RoundTemplate({
   feedback?: ReactNode;
   /** A dialog over the round, such as the exit confirmation. */
   dialog?: ReactNode;
+  /** On computers, the answers take the whole width under the question (a two-octave keyboard). */
+  wideAnswers?: boolean;
 }) {
   const { t } = useTranslation();
   return (
@@ -48,12 +54,13 @@ export function RoundTemplate({
           <h1 className="text-[28px] leading-[34px] font-extrabold tracking-tight md:text-4xl md:leading-[42px]">
             {question}
           </h1>
+          {questionHint && <p className="text-base leading-6 text-texto-secundario md:text-lg">{questionHint}</p>}
           {stimulus && <div className="mt-3 md:mt-0">{stimulus}</div>}
         </section>
         <div className="min-h-4 flex-1 md:hidden" />
         <section
           aria-label={t('round.answersRegion')}
-          className="flex min-w-0 flex-col gap-3 pb-4 md:flex-[1_1_320px] md:pb-0"
+          className={`flex min-w-0 flex-col gap-3 pb-4 md:pb-0 ${wideAnswers ? 'md:basis-full' : 'md:flex-[1_1_320px]'}`}
         >
           {answers}
           {answersHint && <p className="hidden text-base text-texto-secundario md:block">{answersHint}</p>}

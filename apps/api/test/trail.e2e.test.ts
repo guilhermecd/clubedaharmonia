@@ -1,4 +1,4 @@
-import { drawTrebleReadingRound } from '@clube/games';
+import { type TrailQuestion, drawTrailRound } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
@@ -16,16 +16,24 @@ describe('trail', () => {
   const unlock = (token: string, classroomId: string, body: object) =>
     post(token, `/classrooms/${classroomId}/trail/unlock`, body);
 
+  /** The body of a right (or wrong) answer to a question. */
+  const answerTo = (q: TrailQuestion, right: boolean) => {
+    if (q.kind !== 'find') return { optionIndex: right ? q.correctIndex : (q.correctIndex + 1) % 4 };
+    if (right) return { keys: q.targets.slice(0, q.taps) };
+    // a key that is not an answer: one semitone below the lowest target is never one
+    return { keys: Array.from({ length: q.taps }, () => Math.min(...q.targets) - 1) };
+  };
+
   /** Plays a whole trail round with this many right answers; returns the last grade. */
   const playRound = async (token: string, substage: string, right: number) => {
     const { body: round } = await post(token, '/trail/rounds', { substage }).expect(200);
-    expect(JSON.stringify(round)).not.toMatch(/correctIndex|seed/);
+    expect(JSON.stringify(round)).not.toMatch(/correctIndex|targets|seed/);
     const session = await app.get(PrismaService).gameSession.findUniqueOrThrow({ where: { id: round.sessionId } });
-    const keys = drawTrebleReadingRound(session.seed!).map((q) => q.correctIndex);
+    const questions = drawTrailRound(substage, session.level!, session.seed!);
     let last: { body: Record<string, unknown> } = { body: {} };
     for (let position = 0; position < 10; position++) {
-      const optionIndex = position < right ? keys[position]! : (keys[position]! + 1) % 4;
-      last = await post(token, `/games/sessions/${round.sessionId}/answers`, { position, optionIndex }).expect(200);
+      const body = { position, ...answerTo(questions[position]!, position < right) };
+      last = await post(token, `/games/sessions/${round.sessionId}/answers`, body).expect(200);
     }
     return { round, grade: last.body as { trail?: Record<string, unknown> } };
   };
@@ -153,5 +161,64 @@ describe('trail', () => {
     await post(lia.token, '/trail/rounds', { substage: 'T3.1', cardSeen: true }).expect(200);
     const row = await app.get(PrismaService).stageProgress.findFirstOrThrow({ where: { substage: 'T3.1' } });
     expect(row.cardSeenAt).not.toBeNull();
+  });
+
+  it('plays T2 on the keyboard: taps are graded by the API, level by level', async () => {
+    const { token: teacher, classroomId, inviteCode } = await teacherWithClassroom(app, 't7');
+    const lia = await joinAsStudent(app, inviteCode, 'Lia');
+    expect((await unlock(teacher, classroomId, { stage: 'T2' }).expect(200)).body).toEqual({ opened: 1 });
+
+    // T2.1 level 1: groups of black keys; the round has a keyboard and no answers in it
+    const { round, grade } = await playRound(lia.token, 'T2.1', 8);
+    expect(round.questions[0]).toMatchObject({
+      kind: 'find',
+      keyboard: { first: { letter: 'C', octave: 4 }, whiteKeys: 7, labels: false, lit: [] },
+      prompt: { type: 'group' },
+      taps: 1,
+    });
+    expect(grade.trail).toMatchObject({ outcome: 'levelUp', level: 2 });
+    const { round: next } = await playRound(lia.token, 'T2.1', 0);
+    expect(next.level).toBe(2);
+    expect(next.questions[0].prompt.type).toBe('neighbor');
+
+    // the parts of T2 can be played now, except T2.7 (Ouça e responda)
+    const { body: stage } = await get(lia.token, '/trail/stages/T2').expect(200);
+    expect(stage.substages.map((s: { playable: boolean }) => s.playable)).toEqual([
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+    ]);
+  });
+
+  it('"todos os Dós": ✓ with both, ~ with one; a key answer has the right shape', async () => {
+    const { token: teacher, classroomId, inviteCode } = await teacherWithClassroom(app, 't8');
+    const lia = await joinAsStudent(app, inviteCode, 'Lia');
+    await unlock(teacher, classroomId, { substage: 'T2.2' }).expect(200);
+    const prisma = app.get(PrismaService);
+    await prisma.stageProgress.updateMany({ where: { substage: 'T2.2' }, data: { level: 3 } });
+
+    const { body: round } = await post(lia.token, '/trail/rounds', { substage: 'T2.2' }).expect(200);
+    expect(round.level).toBe(3);
+    expect(round.questions[0]).toMatchObject({ prompt: { type: 'allNotes', letter: 'C' }, taps: 2 });
+    const session = await prisma.gameSession.findUniqueOrThrow({ where: { id: round.sessionId } });
+    const questions = drawTrailRound('T2.2', 3, session.seed!) as Extract<TrailQuestion, { kind: 'find' }>[];
+    const send = (body: object) => post(lia.token, `/games/sessions/${round.sessionId}/answers`, body);
+
+    const [low, high] = questions[0]!.targets as [number, number];
+    // one key for a two-key question, or an option: refused
+    await send({ position: 0, keys: [low] }).expect(400);
+    await send({ position: 0, optionIndex: 1 }).expect(400);
+    const { body: partial } = await send({ position: 0, keys: [low, low + 2] }).expect(200);
+    expect(partial).toMatchObject({ isCorrect: false, result: 'partial', correctKeys: [low, high] });
+    const [low1, high1] = questions[1]!.targets as [number, number];
+    const { body: right } = await send({ position: 1, keys: [high1, low1] }).expect(200);
+    expect(right).toMatchObject({ isCorrect: true, result: 'correct', correctCount: 1 });
+    const stored = await prisma.answer.findFirstOrThrow({ where: { gameSessionsId: round.sessionId, position: 0 } });
+    expect(stored.answer).toEqual({ keys: [low, low + 2], result: 'partial' });
   });
 });

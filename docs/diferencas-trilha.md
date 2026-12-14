@@ -62,3 +62,85 @@ Nenhuma tela rola de lado; o console do navegador ficou sem erros.
   mais. Corrigido no `useRound`: a rodada abre uma vez só.
 - Antes da parte A, a arrumação combinada: átomos `Card` (sem espaçamento), `Heading` e `IconButton`;
   o hook `useRound`, que as rodadas dos próximos jogos vão usar; services de `health` e `users`.
+
+### Depois da revisão da parte A (`docs/revisao-trilha-A.md`)
+
+Os 4 pontos foram corrigidos e as fotos `trilha-*.png` da parte A continuam valendo, com estes ajustes:
+
+1. **Botão secundário de contorno** (fundo branco, borda azul de 2px, texto azul), novo variante
+   `secondary` do átomo `Button`. Vale para "Voltar à etapa", "Ver o exemplo" e o "Voltar ao início" do
+   fim de rodada provisório. Na etapa concluída, quando "Voltar ao início" é o único botão, ele é laranja.
+2. **Etapa concluída sem a fila de 10 marcas.** Fica só "2 rodadas na T3".
+3. **"Mais uma rodada"** quando ainda falta rodada boa no último nível. "Jogar de novo" ficou só no
+   "Quase lá!".
+4. **Card da Trilha:** "T2 · Notas no teclado" embaixo do título, sem "etapa 2 de 12".
+5. **Item 9:** o card do início leva à etapa aberta à mão pelo professor mais recente que ainda não foi
+   concluída; sem ela, à posição normal. A tarefa ativa entra antes, na parte E. Teste na API.
+
+## Parte B: Ache no instrumento e Relâmpago sem pauta (T2)
+
+A T2 funciona inteira, menos a T2.7 (Ouça e responda, parte C). Fotos em `docs/telas/trilha-B-*.png`,
+tiradas jogando de verdade pela API (celular 390×844, mais 360×800 e 1280×800 no teclado de 2 oitavas):
+
+| Foto | O que mostra |
+|---|---|
+| `trilha-B-T2-1-grupo`, `-acerto` | T2.1: grupo de pretas; no acerto o grupo inteiro acende |
+| `trilha-B-T2-2-todos-os-dos`, `-um-toque`, `-parcial` | T2.2 nível 3: 2 oitavas, "Falta 1 tecla", ~ com um Dó só |
+| `trilha-B-T2-3-pergunta`, `-acerto`, `-erro`, `-computador` | T2.3 nível 2 com nomes nas teclas; erro numa tecla preta |
+| `trilha-B-T2-4-tecla-acesa`, `-acerto` | T2.4: tecla acesa e 4 nomes vizinhos |
+| `trilha-B-T2-5-texto`, `-erro` | T2.5: só texto; no erro, o teclado mostra as duas notas |
+| `trilha-B-T2-6-duas-oitavas-390`, `-360`, `-computador`, `-acerto-390` | T2.6: o teclado de 2 oitavas pedido na revisão |
+
+Nenhuma tela rola de lado (só o teclado de 2 oitavas, por dentro, no celular); o console ficou sem erros.
+
+### Para você decidir
+
+1. **Duas oitavas no celular: o teclado rola na horizontal.** As teclas brancas ficam com 44px (o token
+   `tecla-piano`), a tecla acesa aparece no meio e, embaixo, "Arraste o teclado para os lados.". No
+   computador as 14 teclas cabem sem rolar. Fotos `trilha-B-T2-6-duas-oitavas-390.png` e `-360.png`. Na
+   T2.2 nível 3 ("todos os Dós") não há tecla acesa: o teclado começa da esquerda e um dos Dós pode estar
+   fora da tela até o aluno arrastar. Isso faz parte do exercício ou atrapalha?
+2. **Tecla preta numa pergunta de nota é erro**, com a frase da ficha, como o prompt pede. A ficha
+   ("O que precisa existir no código") sugeria deixar as pretas sem toque nas partes de nome. Segui o
+   prompt.
+3. **O nome da nota na pergunta não está em laranja escuro** ("Toque o **Sol**", #A65605 no canvas): não
+   há cor por função para isso em `cores.css`. Se quiser, crio `--cor-destaque-texto` no `paleta.py`.
+
+### Diferenças
+
+4. **T2.5 no erro:** a ficha pede a roda das 7 notas e o teclado por 2 segundos. Ficou o teclado (uma
+   oitava e o Dó de cima, com nomes), com a nota dada acesa e a resposta com ✓, enquanto o painel de
+   retorno estiver aberto. A roda ficou de fora. Aparece também no acerto.
+5. **T2.4 não toca a tecla sozinha** quando a pergunta aparece (o navegador bloqueia som antes de um
+   toque, e na 1ª pergunta ainda não houve toque). O som vem no "Ouvir" do retorno, e toda tecla tocada
+   soa.
+6. **"Toque todos os Dós":** a resposta vai no 2º toque, sem botão "Pronto". ✓ com os dois, ~ com um, ✗
+   com nenhum. O teclado de 2 oitavas começa numa tecla diferente a cada pergunta (de Dó3 a Si3), para o
+   aluno procurar os grupos e não decorar posições; sempre há 2 Dós.
+7. **T2.1 nível 2 também pede "à direita"** do grupo (Mi e Si), além de "à esquerda" (Dó e Fá). O nome
+   da tecla não aparece, porque só vem na T2.2.
+8. **T2.2 nível 1 pede sempre o Dó** (é o assunto da parte), então "a mesma nota no máximo 2 vezes" não
+   vale ali. Na revisão (T2.8), o Dó nunca vem 3 vezes seguidas.
+9. **T2.8 mistura T2.2 a T2.5**, sem a T2.7 até a parte C. Nível 1 usa os níveis 1 e 2 de cada parte;
+   nível 2, os últimos.
+10. **Etiqueta da rodada sem o nível** ("Trilha · T2 · Toque a nota", o canvas tem "· nível 2"). O nível
+    aparece na tela da etapa e no resultado.
+11. **Som das teclas graves:** as gravações do piano vão de Dó4 a Fá♯5. As teclas de Dó3 a Si3 (T2.2) são
+    esticadas a partir do Dó4 e soam um pouco artificiais. Proposta: na parte C, junto com os sons novos,
+    guardar também Dó3 e Fá♯3 do Salamander.
+12. **Lista de erros no resultado,** para o teclado: "Era o grupo de 2. Você respondeu o grupo de 3.",
+    "Era Mi. Você respondeu uma tecla preta.", "Era Dó. Você respondeu só um Dó."
+13. **Relatório do professor:** "Onde a turma trava" continua só com as notas lidas na pauta (T3). As
+    respostas da T2 contam nos acertos.
+
+### Técnico, para saber
+
+- `packages/theory`: lista circular Dó…Si (`nextLetter`, `previousLetter`) e o teclado como mapa de
+  teclas (`keyboard`, grupos de pretas). Conferidos contra o Tonal.js, só nos testes.
+- `packages/games`: cada parte da T2 sorteia pela semente (`drawTrailRound(parte, nível, semente)`) e
+  `gradeAnswer` corrige. A API manda a pergunta sem a resposta e corrige cada toque; a resposta do
+  teclado são as teclas tocadas (números MIDI, só como lugar no instrumento).
+- `POST /games/sessions/{id}/answers` aceita `keys` (teclado) ou `optionIndex` (opções) e devolve
+  `result` (`correct`, `partial`, `wrong`) e `correctKeys`. A resposta com formato errado dá 400.
+- Front: molécula `PianoKeyboard` e a rodada `TrailRound`, que mistura pauta, tecla acesa, texto e
+  teclado na mesma casca (a T2.8 usa as duas formas na mesma rodada).

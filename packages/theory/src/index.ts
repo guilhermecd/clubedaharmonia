@@ -13,3 +13,4 @@ export * from './scales';
 export * from './harmonic-field';
 export * from './circle';
 export * from './staff';
+export * from './keyboard';

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useStartTrailRound } from '../api/generated';
 import { RoundResult, StageCompleted, TrailRoundResult } from '../components/organisms';
-import { LightningStaffRound } from '../games/LightningStaffRound';
+import { TrailRound } from '../games/TrailRound';
 import { partCardPath, stageOf, stagePath } from './trail-paths';
 import { substageTitle } from '../game-text/trail-text';
 
@@ -25,7 +25,7 @@ export function TrailRoundPage() {
   const title = `${substage} · ${substageTitle(t, substage)}`;
 
   return (
-    <LightningStaffRound
+    <TrailRound
       open={async () => {
         const round = await start.mutateAsync({ data: { substage, cardSeen: cardSeen.current } });
         cardSeen.current = false;

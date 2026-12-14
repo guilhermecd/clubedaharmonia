@@ -65,7 +65,8 @@ export class ReportsService {
         answers: s.answers.map((a) => ({
           createdAt: a.createdAt,
           isCorrect: a.isCorrect,
-          note: (a.question as unknown as { note: StoredNote }).note,
+          // the hardest notes are the ones read on the staff (Relâmpago T3)
+          note: (a.question as unknown as { note?: StoredNote }).note,
         })),
       })),
     );

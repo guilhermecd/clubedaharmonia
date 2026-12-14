@@ -7,6 +7,7 @@ import {
   applyRound,
   findStage,
   findSubstage,
+  isPlayableSubstage,
   nextStage,
   readySubstages,
   roundsNeededOnLastLevel,
@@ -33,7 +34,7 @@ import type {
  * but cannot start a round yet (parts B and C of the trail task add the others).
  */
 export function isPlayable(substage: Substage): boolean {
-  return substage.game === 'lightning' && substage.stimulus === 'staff';
+  return substage.assetsReady && isPlayableSubstage(substage.id);
 }
 
 /** Where to start a trail round: everything the game session needs. */

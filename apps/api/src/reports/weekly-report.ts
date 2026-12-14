@@ -13,7 +13,8 @@ export interface ReportSession {
   startedAt: Date;
   finishedAt: Date | null;
   durationSeconds: number | null;
-  answers: { createdAt: Date; isCorrect: boolean; note: StoredNote }[];
+  /** `note`: the note read on the staff; answers of other games have none and only count as right or wrong. */
+  answers: { createdAt: Date; isCorrect: boolean; note?: StoredNote | undefined }[];
 }
 
 export interface ReportStudent {
@@ -76,6 +77,7 @@ export function sessionSeconds(s: ReportSession): number {
 function tallyNotes(answers: ReportSession['answers']) {
   const byNote = new Map<string, { note: StoredNote; answers: number; wrong: number }>();
   for (const a of answers) {
+    if (!a.note) continue;
     const key = noteKey(a.note);
     const entry = byNote.get(key) ?? { note: a.note, answers: 0, wrong: 0 };
     entry.answers += 1;

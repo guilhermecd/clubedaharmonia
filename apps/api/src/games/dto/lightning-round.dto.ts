@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
 import { TrailOutcomeDto } from '../../trail/dto/trail-outcome.dto.js';
 
 /** Stages the Lightning game can play for now. */
@@ -64,11 +64,31 @@ export class SubmitAnswerDto {
   @Max(9)
   position: number;
 
-  @ApiProperty({ minimum: 0, maximum: 3, example: 2, description: 'Option the student chose' })
+  @ApiPropertyOptional({
+    minimum: 0,
+    maximum: 3,
+    example: 2,
+    description: 'Questions with options (staff, name): the option the student chose',
+  })
+  @IsOptional()
   @IsInt()
   @Min(0)
   @Max(3)
-  optionIndex: number;
+  optionIndex?: number;
+
+  @ApiPropertyOptional({
+    type: [Number],
+    example: [60, 72],
+    description: 'Keyboard questions (find): the keys tapped, in order (MIDI numbers)',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(3)
+  @IsInt({ each: true })
+  @Min(21, { each: true })
+  @Max(108, { each: true })
+  keys?: number[];
 
   @ApiProperty({ required: false, minimum: 0, example: 2400, description: 'Time to answer, in milliseconds' })
   @IsOptional()
@@ -79,11 +99,20 @@ export class SubmitAnswerDto {
 }
 
 export class AnswerResultDto {
-  @ApiProperty()
+  @ApiProperty({ description: 'True only for ✓; a partial answer (~) does not count as right' })
   isCorrect: boolean;
 
-  @ApiProperty({ minimum: 0, maximum: 3, description: 'Index of the right option, for the feedback' })
-  correctIndex: number;
+  @ApiProperty({ enum: ['correct', 'partial', 'wrong'], description: '✓, ~ (some of the keys asked for) or ✗' })
+  result: string;
+
+  @ApiPropertyOptional({ minimum: 0, maximum: 3, description: 'Questions with options: the right option' })
+  correctIndex?: number;
+
+  @ApiPropertyOptional({
+    type: [Number],
+    description: 'Keyboard questions: the right keys (a group question: the group to find)',
+  })
+  correctKeys?: number[];
 
   @ApiProperty({ description: 'True after the last answer: the round is closed' })
   finished: boolean;

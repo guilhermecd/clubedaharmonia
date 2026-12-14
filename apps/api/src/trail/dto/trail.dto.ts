@@ -1,7 +1,7 @@
 import { STAGE_IDS } from '@clube/games';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsOptional, IsString, IsUUID, Matches } from 'class-validator';
-import { LightningQuestionDto } from '../../games/dto/lightning-round.dto.js';
+import { TrailQuestionDto } from '../../games/dto/trail-question.dto.js';
 
 export * from './trail-outcome.dto.js';
 
@@ -156,8 +156,8 @@ export class TrailRoundDto {
   @ApiProperty({ example: 1 })
   levels: number;
 
-  @ApiProperty({ type: [LightningQuestionDto] })
-  questions: LightningQuestionDto[];
+  @ApiProperty({ type: [TrailQuestionDto], description: 'The 10 questions, without their answers' })
+  questions: TrailQuestionDto[];
 }
 
 export class UnlockTrailDto {

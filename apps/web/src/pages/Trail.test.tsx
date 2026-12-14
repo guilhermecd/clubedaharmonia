@@ -125,6 +125,7 @@ describe('trail round', () => {
     level: 1,
     levels: 1,
     questions: questions.map((q) => ({
+      kind: 'staff',
       index: q.index,
       note: { letter: q.note.note.letter, accidental: 0, octave: q.note.octave },
       options: q.options.map((o) => ({ letter: o.letter, accidental: 0 })),

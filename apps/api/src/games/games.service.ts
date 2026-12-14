@@ -1,5 +1,24 @@
-import { type TrebleReadingQuestion, ROUND_LENGTH, drawTrebleReadingRound, newSeed } from '@clube/games';
-import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  type KeyboardView,
+  type PublicQuestion,
+  type TrailAnswer,
+  type TrailQuestion,
+  ROUND_LENGTH,
+  answerFits,
+  drawTrailRound,
+  drawTrebleReadingRound,
+  gradeAnswer,
+  newSeed,
+  publicQuestion,
+} from '@clube/games';
+import type { PitchedNote } from '@clube/theory';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import type { AuthUser } from '../common/auth/auth-user.js';
 import { isUniqueViolation } from '../common/prisma-errors.js';
 import { studentClassroom } from '../common/student-classroom.js';
@@ -7,6 +26,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { TrailRoundDto } from '../trail/dto/trail.dto.js';
 import { TrailService } from '../trail/trail.service.js';
 import type { AnswerResultDto, LightningRoundDto, LightningStage, SubmitAnswerDto } from './dto/lightning-round.dto.js';
+import type { KeyboardViewDto, TrailQuestionDto } from './dto/trail-question.dto.js';
 
 /** Game id stored in `game_sessions.game`. */
 export const LIGHTNING_GAME = 'lightning';
@@ -52,7 +72,7 @@ export class GamesService {
       game: plan.substage.game,
       level: plan.level,
       levels: plan.substage.levels,
-      questions: publicQuestions(seed),
+      questions: drawTrailRound(plan.substage.id, plan.level, seed).map((q) => questionDto(publicQuestion(q))),
     };
   }
 
@@ -94,9 +114,22 @@ export class GamesService {
       throw new ConflictException(`expected the answer to question ${session._count.answers}`);
     }
 
-    const question = drawTrebleReadingRound(session.seed)[dto.position];
+    // free Lightning rounds have no part: they are the T3 staff reading
+    const question = drawTrailRound(session.substage ?? 'T3.1', session.level ?? 1, session.seed)[dto.position];
     if (!question) throw new ConflictException('no such question');
-    const isCorrect = dto.optionIndex === question.correctIndex;
+    const answer: TrailAnswer | undefined =
+      dto.keys !== undefined
+        ? { keys: dto.keys }
+        : dto.optionIndex !== undefined
+          ? { optionIndex: dto.optionIndex }
+          : undefined;
+    if (!answer || !answerFits(question, answer)) {
+      throw new BadRequestException(
+        question.kind === 'find' ? `send keys: ${question.taps} key(s)` : 'send optionIndex: one of the 4 options',
+      );
+    }
+    const grade = gradeAnswer(question, answer);
+    const isCorrect = grade.result === 'correct';
     const correctCount = session.correctCount + (isCorrect ? 1 : 0);
     const wrongCount = session.wrongCount + (isCorrect ? 0 : 1);
     const now = new Date();
@@ -109,7 +142,7 @@ export class GamesService {
             gameSessionsId: session.id,
             position: dto.position,
             question: questionJson(question),
-            answer: { optionIndex: dto.optionIndex },
+            answer: { ...answer, result: grade.result },
             isCorrect,
             timeMs: dto.timeMs ?? null,
           },
@@ -133,7 +166,14 @@ export class GamesService {
       if (isUniqueViolation(error)) throw new ConflictException('this question was already answered');
       throw error;
     }
-    const result: AnswerResultDto = { isCorrect, correctIndex: question.correctIndex, finished, correctCount };
+    const result: AnswerResultDto = {
+      isCorrect,
+      result: grade.result,
+      ...(grade.correctIndex !== undefined ? { correctIndex: grade.correctIndex } : {}),
+      ...(grade.correctKeys ? { correctKeys: [...grade.correctKeys] } : {}),
+      finished,
+      correctCount,
+    };
     // a finished trail round moves the student along the trail (abandoned rounds never get here)
     if (finished && session.mode === 'trail') {
       result.trail = await this.trail.applyFinishedRound({ ...session, correctCount });
@@ -151,11 +191,40 @@ export function publicQuestions(seed: number): LightningRoundDto['questions'] {
   }));
 }
 
-/** What is stored in `answers.question`: the note, the options and the right one. */
-function questionJson(q: TrebleReadingQuestion) {
+const pitched = (p: PitchedNote) => ({ letter: p.note.letter, accidental: p.note.accidental, octave: p.octave });
+const natural = (letter: string) => ({ letter, accidental: 0 });
+const keyboardDto = (k: KeyboardView): KeyboardViewDto => ({
+  first: pitched(k.first),
+  whiteKeys: k.whiteKeys,
+  labels: k.labels,
+  lit: [...k.lit],
+});
+
+/** A trail question as the API sends it (no answer in it). */
+export function questionDto(q: PublicQuestion): TrailQuestionDto {
+  if (q.kind === 'staff')
+    return { kind: q.kind, index: q.index, note: pitched(q.note), options: q.options.map(natural) };
+  if (q.kind === 'find') {
+    return { kind: q.kind, index: q.index, keyboard: keyboardDto(q.keyboard), prompt: { ...q.prompt }, taps: q.taps };
+  }
+  const st = q.stimulus;
   return {
-    note: { letter: q.note.note.letter, accidental: q.note.note.accidental, octave: q.note.octave },
-    options: q.options.map((o) => ({ letter: o.letter, accidental: o.accidental })),
-    correctIndex: q.correctIndex,
+    kind: q.kind,
+    index: q.index,
+    options: q.options.map(natural),
+    stimulus:
+      st.type === 'key'
+        ? { type: st.type, keyboard: keyboardDto(st.keyboard) }
+        : st.type === 'gap'
+          ? { type: st.type, sequence: st.sequence.map((l) => l ?? '') }
+          : { type: st.type, letter: st.letter },
   };
+}
+
+/**
+ * What is stored in `answers.question`: the whole question with its answer. Staff questions
+ * keep `note` at the top, which the weekly report reads.
+ */
+function questionJson(q: TrailQuestion) {
+  return JSON.parse(JSON.stringify(q.kind === 'staff' ? { ...q, note: pitched(q.note) } : q)) as object;
 }

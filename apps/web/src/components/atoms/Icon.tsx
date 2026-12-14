@@ -3,6 +3,8 @@ const PATHS = {
   close: ['M6.5 6.5l11 11M17.5 6.5l-11 11'],
   check: ['M5 12.5l4.5 4.5L19 7.5'],
   cross: ['M6.5 6.5l11 11M17.5 6.5l-11 11'],
+  // ~ for a partly right answer
+  partial: ['M5 13.5c2.3-3 4.4-3 7-.8s4.7 2.2 7-.7'],
   speaker: ['M4 9.5h3.5L12 5.5v13l-4.5-4H4z', 'M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11'],
   back: ['M15 5l-7 7 7 7'],
   forward: ['M9 5l7 7-7 7'],

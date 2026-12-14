@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { IconButton } from '../atoms';
 
-export type QuestionResult = 'correct' | 'wrong';
+/** ✓, ~ (part of it: some of the keys asked for) or ✗. */
+export type QuestionResult = 'correct' | 'partial' | 'wrong';
 
 const SEGMENT: Record<QuestionResult | 'current' | 'future', string> = {
   correct: 'bg-acerto',
+  partial: 'bg-parcial',
   wrong: 'bg-fora',
   current: 'bg-primaria',
   future: 'bg-borda',

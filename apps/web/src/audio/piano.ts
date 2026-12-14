@@ -1,4 +1,4 @@
-import { type PitchedNote, toScientificPitch } from '@clube/theory';
+import { type PitchedNote, toScientificPitch, whiteKeyNote } from '@clube/theory';
 import type { Sampler } from 'tone';
 
 /**
@@ -52,4 +52,20 @@ export async function playNote(p: PitchedNote): Promise<void> {
     sampler = undefined;
     console.warn('Piano sound failed', error);
   }
+}
+
+/**
+ * The sound of a key on the screen keyboard. A black key has no name yet, so it sounds as the
+ * sharp of the white key on its left (only for the sound).
+ */
+export function keySound(midi: number): PitchedNote {
+  const white = whiteKeyNote(midi);
+  if (white) return white;
+  const left = whiteKeyNote(midi - 1)!;
+  return { note: { letter: left.note.letter, accidental: 1 }, octave: left.octave };
+}
+
+/** Plays the key with this MIDI number. */
+export function playKey(midi: number): Promise<void> {
+  return playNote(keySound(midi));
 }

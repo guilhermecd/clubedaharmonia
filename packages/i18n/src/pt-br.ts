@@ -283,11 +283,33 @@ export const ptBR = {
     greeting: 'Olá, {{nickname}}!',
     classrooms: 'Suas turmas',
   },
-  // TEMPORARY: entry to the first round until the start screen exists
+  // TEMPORARY: one round for the teacher to try, until any part of the trail can be tried
   temporaryPlay: {
-    title: 'Jogos (provisório)',
-    lightning: 'Jogar Relâmpago',
-    lightningHint: 'Etapa T3 · ler a nota na clave de sol.',
+    tryAsStudent: 'Experimentar como aluno',
+    lightningHint: 'Relâmpago · ler notas na clave de sol',
+  },
+  settings: {
+    title: 'Configurações',
+    unsaved:
+      'Não deu para salvar na sua conta. Por enquanto, vale só neste aparelho. O app tenta de novo quando a internet voltar.',
+    appearance: {
+      title: 'Aparência',
+      auto: 'Automático',
+      light: 'Claro',
+      dark: 'Escuro',
+      autoLine: 'Automático segue o aparelho.',
+    },
+    sound: {
+      title: 'Som',
+      label: 'Som do app',
+      line: 'Desligado, nada toca. Os jogos de ouvir precisam do som.',
+      on: 'Ligado',
+      off: 'Desligado',
+      needed: 'Este jogo precisa de som.',
+      isOff: 'O som está desligado.',
+      turnOn: 'Ligar o som',
+      close: 'Fechar o aviso',
+    },
   },
   trail: {
     name: 'Trilha',
@@ -808,6 +830,8 @@ export const ptBR = {
       intro: 'Cada erro sai da lista quando você acerta 2 vezes.',
       empty: 'Nenhum erro para treinar. Quando errar, a pergunta aparece aqui.',
       more: 'e mais {{count}}',
+      waitingSound_one: '{{count}} erro de som espera o som ligado.',
+      waitingSound_other: '{{count}} erros de som esperam o som ligado.',
       play_one: 'Revisar 1',
       play_other: 'Revisar os {{count}}',
       again: 'Revisar de novo',

@@ -51,6 +51,12 @@ test('a teacher gives a task, the student sees it, and the teacher follows the c
   await expect(trailCard).toContainText('T2');
   await expect(trailCard).toContainText('Prof. Bia pediu até');
 
+  // "Experimentar como aluno" opens a round, and leaving it comes back to the class
+  await page.getByRole('button', { name: ptBR.temporaryPlay.tryAsStudent }).click();
+  await expect(page.getByRole('heading', { name: ptBR.lightning.questionTrebleReading })).toBeVisible();
+  await page.getByRole('button', { name: ptBR.round.exit }).click();
+  await expect(page.getByRole('heading', { name: ptBR.teaching.taskCard.title })).toBeVisible();
+
   // the class trail, then the student's report
   await page.getByRole('link', { name: ptBR.teaching.classTrail }).click();
   await expect(page.getByRole('img', { name: 'T2: na parte T2.2, aberta pelo professor' })).toBeVisible();

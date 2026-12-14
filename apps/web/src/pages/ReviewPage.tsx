@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router';
 import { useReviewList } from '../api/generated';
 import { Alert, Button, Heading } from '../components/atoms';
 import { StudentTemplate } from '../components/templates';
-import { reviewItemText } from '../game-text/review-text';
+import { needsSound, reviewItemText } from '../game-text/review-text';
+import { useSettings } from '../settings/useSettings';
 
 /** Items shown before "e mais N". */
 const SHOWN = 5;
@@ -30,7 +31,11 @@ export function ReviewPage() {
   const navigate = useNavigate();
   const review = useReviewList();
   const items = review.data?.items ?? [];
-  const toPlay = Math.min(items.length, ROUND);
+  const { soundOn } = useSettings();
+  // with the sound off, the sound errors wait; with nothing else, the round asks for the sound
+  const soundErrors = items.filter(needsSound).length;
+  const waiting = soundOn || soundErrors === items.length ? 0 : soundErrors;
+  const toPlay = Math.min(items.length - waiting, ROUND);
 
   return (
     <StudentTemplate back={{ to: '/student', label: t('trail.backHome') }} crumb={t('modes.review.name')}>
@@ -68,6 +73,11 @@ export function ReviewPage() {
           </ul>
           {items.length > SHOWN && (
             <p className="text-base text-texto-secundario">{t('modes.review.more', { count: items.length - SHOWN })}</p>
+          )}
+          {waiting > 0 && (
+            <p className="rounded-xl bg-superficie p-4 text-lg leading-7 font-semibold">
+              {t('modes.review.waitingSound', { count: waiting })}
+            </p>
           )}
           <Button variant="accent" fullWidth onClick={() => void navigate('/student/review/play')}>
             {t('modes.review.play', { count: toPlay })}

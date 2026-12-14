@@ -1,5 +1,6 @@
 import { type Clef, type PitchedNote, toScientificPitch } from '@clube/theory';
 import { useEffect, useRef } from 'react';
+import { useIsDark } from '../../settings/useSettings';
 import { type StaffNumbers, drawStaff, staffHeight } from './staff-drawing';
 
 /**
@@ -56,6 +57,8 @@ export function Staff({
   litLine?: number | undefined;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  // the colors are read when it is drawn: another theme, another drawing
+  const dark = useIsDark();
   const width = numbers ? NUMBERED_WIDTH : option ? OPTION_WIDTH : CARD_WIDTH;
   const withText = notes.some((n) => n.label);
   const key = JSON.stringify([
@@ -64,6 +67,7 @@ export function Staff({
     option,
     numbers,
     litLine,
+    dark,
   ]);
 
   useEffect(() => {

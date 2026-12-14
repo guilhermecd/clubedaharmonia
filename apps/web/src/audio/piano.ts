@@ -1,13 +1,14 @@
 import { type PitchedNote, toScientificPitch, whiteKeyNote } from '@clube/theory';
-import { loadInstrument } from './sounds';
+import { isSoundOn, loadInstrument } from './sounds';
 
 /** Starts downloading the piano before the first answer, so the first note is not late. */
 export function preloadPiano(): void {
-  loadInstrument('piano').catch(() => undefined);
+  if (isSoundOn()) loadInstrument('piano').catch(() => undefined);
 }
 
 /** Plays one note. Must follow a tap or a key press (browsers block sound before that). */
 export async function playNote(p: PitchedNote): Promise<void> {
+  if (!isSoundOn()) return;
   try {
     const Tone = await import('tone');
     await Tone.start();

@@ -118,11 +118,12 @@ Node 24 (`.node-version`, via `fnm`). Se `pnpm` não estiver no PATH, use `npx -
 1. ~~Login na API~~ (feito: professor por e-mail; aluno por código da turma + apelido + PIN; escolas e turmas).
 2. ~~Front: base em Atomic Design e telas de login~~ (feito; veja `apps/web/README.md`).
 3. ~~Painel do professor: criar escola e turma, ver alunos, gerar novo PIN~~ (feito). Relatórios de estudo vêm com os jogos.
-4. ~~Tela de rodada e o Relâmpago T3 (ler a nota na clave de sol)~~ (feito em 13/12/2026: `POST /games/lightning/rounds`, `RoundTemplate`, VexFlow, piano Salamander). Entrada provisória em `apps/web/src/temporary/`.
+4. ~~Tela de rodada e o Relâmpago T3 (ler a nota na clave de sol)~~ (feito em 13/12/2026: `POST /games/lightning/rounds`, `RoundTemplate`, VexFlow, piano Salamander). Entrada provisória do professor em `apps/web/src/temporary/`.
 5. ~~Gravar as partidas e o relatório do professor~~ (feito em 13/12/2026: a API corrige cada resposta pela semente; `GET /classrooms/{id}/weekly-report`).
 6. Trilha (`docs/prompt_claude_code_trilha.md`, em 5 partes): **A** motor da trilha e telas do aluno (feito); **B** Ache no instrumento e Relâmpago sem pauta (feito); **C** Ouça e responda e sons (feito; voz da T1.6 aprovada); **D** Treino livre, Desafio do dia e Revisão (feito e revisado; antes da E, teste no celular com o César e o Renan, veja o README); **E** telas do professor: tarefa, trilha da turma, relatório do aluno (feito e revisado). **T3 completa** (`docs/trilha/T3-pauta-e-clave-de-sol.md`, 8 partes): feita em 14/12/2026 e revisada; veja `docs/diferencas-T3.md`.
-7. Monte a sequência na mesma casca.
-8. Encaixar as etapas T4 a T12 quando as fichas forem escritas e validadas com os professores.
+7. ~~Configurações: tema e som~~ (feito em 14/12/2026, em revisão; veja `docs/diferencas-configuracoes.md`). A seguir: **experimentar qualquer parte da trilha como professor** (hoje só o Relâmpago T3, em `apps/web/src/temporary/`).
+8. Monte a sequência na mesma casca.
+9. Encaixar as etapas T4 a T12 quando as fichas forem escritas e validadas com os professores.
 
 Trabalhe em pedaços pequenos e só avance quando o anterior estiver funcionando e testado.
 

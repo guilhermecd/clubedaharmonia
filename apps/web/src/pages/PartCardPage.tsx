@@ -7,6 +7,7 @@ import { Icon } from '../components/atoms';
 import { ExampleCard, StaffCardExample } from '../components/organisms';
 import { StudentTemplate } from '../components/templates';
 import { cardText } from '../game-text/trail-text';
+import { useListen } from '../settings/sound-notice';
 import { partPlayPath, stageOf, stagePath } from './trail-paths';
 
 const note = (pitch: string): Sound => ({ events: [{ at: 0, duration: 1.5, gain: 0.8, pitch, instrument: 'piano' }] });
@@ -23,6 +24,7 @@ const CARD_SOUNDS: Readonly<Record<string, readonly { answer: 'low' | 'high'; so
 function CardSounds({ substage }: { substage: string }) {
   const { t } = useTranslation();
   const [playing, setPlaying] = useState<number | undefined>();
+  const listen = useListen();
   const sounds = CARD_SOUNDS[substage];
   if (!sounds) return null;
   return (
@@ -32,12 +34,14 @@ function CardSounds({ substage }: { substage: string }) {
           key={s.answer}
           type="button"
           aria-pressed={playing === i}
-          onClick={() => {
-            setPlaying(i);
-            void playSound(s.sound)
-              .catch(() => undefined)
-              .finally(() => setPlaying(undefined));
-          }}
+          onClick={() =>
+            listen(() => {
+              setPlaying(i);
+              void playSound(s.sound)
+                .catch(() => undefined)
+                .finally(() => setPlaying(undefined));
+            })
+          }
           className={[
             'flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl text-lg font-extrabold',
             playing === i ? 'bg-primaria text-texto-sobre-primaria' : 'border-2 border-primaria bg-fundo text-primaria',

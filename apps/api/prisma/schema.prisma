@@ -46,6 +46,14 @@ enum ChordStyle {
   @@map("chord_style")
 }
 
+enum Theme {
+  auto
+  light
+  dark
+
+  @@map("theme")
+}
+
 enum SchoolRole {
   owner
   coordinator
@@ -82,6 +90,10 @@ model User {
   noteNaming     NoteNaming  @default(solfege) @map("note_naming")
   chordStyle     ChordStyle  @default(brazilian) @map("chord_style")
   colorblindMode Boolean     @default(false) @map("colorblind_mode")
+  /// `auto` follows the device.
+  theme          Theme       @default(auto)
+  /// false: the app plays no sound.
+  soundOn        Boolean     @default(true) @map("sound_on")
   createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz
   updatedAt      DateTime    @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt      DateTime?   @map("deleted_at") @db.Timestamptz

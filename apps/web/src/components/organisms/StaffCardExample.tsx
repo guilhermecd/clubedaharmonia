@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { playSound, stopSounds } from '../../audio/sounds';
 import { noteName } from '../../game-text/treble-reading-text';
+import { useListen } from '../../settings/sound-notice';
 import { Button, Icon } from '../atoms';
 import { PianoKeyboard, Staff } from '../molecules';
 
@@ -21,6 +22,7 @@ const CARD_NOTES: Readonly<Record<string, readonly PitchedNote[]>> = {
  */
 export function StaffCardExample({ substage }: { substage: string }) {
   const { t } = useTranslation();
+  const askToListen = useListen();
   const [sounding, setSounding] = useState<number | undefined>();
   const notes = CARD_NOTES[substage];
 
@@ -65,7 +67,7 @@ export function StaffCardExample({ substage }: { substage: string }) {
   if (!notes) return null;
   const staffNotes = notes.map((note, i) => ({ note, tone: sounding === i ? ('lit' as const) : undefined }));
   const listen = (
-    <Button variant="secondary" fullWidth onClick={() => void play()}>
+    <Button variant="secondary" fullWidth onClick={() => askToListen(() => void play())}>
       <span className="flex items-center justify-center gap-2">
         <Icon name="speaker" size={24} />
         {t('trail.card.listenExample')}

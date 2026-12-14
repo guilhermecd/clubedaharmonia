@@ -54,7 +54,9 @@ test('T3: every card and every part fits the screen, before and after an answer'
     const buttons = answers.getByRole('button');
     await expect(buttons.first()).toBeVisible();
     await fits(`${part} question`);
-    if (part !== 'T3.6') {
+    // piano keys have their own size (--tecla-piano); a review part (T3.8) may start with them
+    const piano = (await answers.getByRole('button', { name: /^Tecla / }).count()) > 0;
+    if (!piano) {
       for (const button of await buttons.all()) {
         const box = (await button.boundingBox())!;
         expect(Math.min(box.width, box.height), `${part} target`).toBeGreaterThanOrEqual(48);

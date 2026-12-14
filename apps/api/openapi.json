@@ -202,6 +202,46 @@
         ]
       }
     },
+    "/users/me/settings": {
+      "patch": {
+        "operationId": "updateSettings",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Changes the theme and the sound of the logged-in user",
+        "tags": [
+          "users"
+        ]
+      }
+    },
     "/schools": {
       "post": {
         "operationId": "createSchool",
@@ -943,6 +983,16 @@
       "post": {
         "operationId": "openReview",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartReviewDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
@@ -958,7 +1008,7 @@
             "description": "Only students; or a token without a class"
           },
           "409": {
-            "description": "No errors to review"
+            "description": "No errors to review (or only sound errors, with `withoutSound`)"
           }
         },
         "security": [
@@ -1431,6 +1481,15 @@
           "american"
         ]
       },
+      "Theme": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "light",
+          "dark"
+        ],
+        "description": "auto follows the device"
+      },
       "UserDto": {
         "type": "object",
         "properties": {
@@ -1484,6 +1543,18 @@
           },
           "colorblindMode": {
             "type": "boolean"
+          },
+          "theme": {
+            "description": "auto follows the device",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              }
+            ]
+          },
+          "soundOn": {
+            "type": "boolean",
+            "description": "false: the app plays no sound"
           }
         },
         "required": [
@@ -1495,7 +1566,9 @@
           "instrument",
           "noteNaming",
           "chordStyle",
-          "colorblindMode"
+          "colorblindMode",
+          "theme",
+          "soundOn"
         ]
       },
       "AuthResponseDto": {
@@ -1604,6 +1677,23 @@
           "status",
           "database"
         ]
+      },
+      "UpdateSettingsDto": {
+        "type": "object",
+        "properties": {
+          "theme": {
+            "description": "auto follows the device",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              }
+            ]
+          },
+          "soundOn": {
+            "type": "boolean",
+            "description": "false: the app plays no sound"
+          }
+        }
       },
       "CreateSchoolDto": {
         "type": "object",
@@ -3553,6 +3643,15 @@
         "required": [
           "items"
         ]
+      },
+      "StartReviewDto": {
+        "type": "object",
+        "properties": {
+          "withoutSound": {
+            "type": "boolean",
+            "description": "true: leaves out the errors that need sound (the sound of the app is off)"
+          }
+        }
       },
       "StudentSummaryDto": {
         "type": "object",

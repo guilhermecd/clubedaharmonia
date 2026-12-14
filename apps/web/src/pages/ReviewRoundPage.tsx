@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useOpenReview, useReviewList } from '../api/generated';
-import { ModeResult } from '../components/organisms';
+import { ModeResult, SoundGate } from '../components/organisms';
+import { needsSound } from '../game-text/review-text';
 import { TrailRound } from '../games/TrailRound';
-import { useVolumeCheck } from '../hooks/useVolumeCheck';
+import { useSettings } from '../settings/useSettings';
 
 /** A Revisão round: up to 10 of the errors on the list, asked again. */
 export function ReviewRoundPage() {
@@ -11,30 +12,34 @@ export function ReviewRoundPage() {
   const navigate = useNavigate();
   const open = useOpenReview();
   const review = useReviewList();
-  const withSound = (review.data?.items ?? []).some((i) => i.question.kind === 'listen');
-  const volumeCheck = useVolumeCheck(withSound);
+  const { soundOn } = useSettings();
+  const items = review.data?.items ?? [];
+  const soundErrors = items.filter(needsSound).length;
+  // with the sound off, the sound errors wait on the list and the others are asked
+  const quiet = !soundOn && soundErrors < items.length;
   if (review.isPending) return <p className="p-6 text-texto-secundario">{t('round.loading')}</p>;
-  if (volumeCheck) return volumeCheck;
   const label = t('modes.review.name');
-  const left = review.data?.items.length ?? 0;
+  const left = items.length;
 
   return (
-    <TrailRound
-      open={() => open.mutateAsync()}
-      stageLabel={label}
-      exitTo="/student/review"
-      renderEnd={(end) => (
-        <ModeResult
-          label={label}
-          correct={end.correct}
-          results={end.results}
-          mistakes={end.mistakes}
-          primary={
-            left > 0 ? { label: t('modes.review.again'), onClick: () => void navigate('/student/review') } : undefined
-          }
-          secondary={{ label: t('modes.result.backHome'), onClick: () => void navigate('/student') }}
-        />
-      )}
-    />
+    <SoundGate needsSound={soundErrors > 0 && !quiet} exitTo="/student/review">
+      <TrailRound
+        open={() => open.mutateAsync({ data: quiet ? { withoutSound: true } : {} })}
+        stageLabel={label}
+        exitTo="/student/review"
+        renderEnd={(end) => (
+          <ModeResult
+            label={label}
+            correct={end.correct}
+            results={end.results}
+            mistakes={end.mistakes}
+            primary={
+              left > 0 ? { label: t('modes.review.again'), onClick: () => void navigate('/student/review') } : undefined
+            }
+            secondary={{ label: t('modes.result.backHome'), onClick: () => void navigate('/student') }}
+          />
+        )}
+      />
+    </SoundGate>
   );
 }

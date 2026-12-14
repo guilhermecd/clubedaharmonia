@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useListen } from '../../settings/sound-notice';
 import { Icon } from '../atoms';
 
 /**
@@ -17,12 +18,13 @@ export function SoundButtons({
   onPlay: (index: number) => void;
 }) {
   const { t } = useTranslation();
+  const listen = useListen();
   if (count === 1) {
     return (
       <div className="flex flex-col items-center gap-2">
         <button
           type="button"
-          onClick={() => onPlay(0)}
+          onClick={() => listen(() => onPlay(0))}
           aria-label={t('listen.listenAgain')}
           aria-pressed={playing === 0}
           className={[
@@ -43,7 +45,7 @@ export function SoundButtons({
           <button
             key={i}
             type="button"
-            onClick={() => onPlay(i)}
+            onClick={() => listen(() => onPlay(i))}
             aria-label={t('listen.playSound', { number: i + 1 })}
             aria-pressed={playing === i}
             className={[

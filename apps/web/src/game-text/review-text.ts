@@ -9,6 +9,9 @@ import { reportNoteLabel } from './report-text';
 import { staffAnswerText, touchNames } from './staff-game-text';
 import { substageTitle } from './trail-text';
 
+/** An error that can only be asked again with the sound on (Ouça e responda). */
+export const needsSound = (item: ReviewItemDto): boolean => item.question.kind === 'listen';
+
 /** One error of the Revisão in words: the part, the subject and the last answer. */
 export interface ReviewItemText {
   /** "T2 · Toque a nota"; for a sound subject "T1 · sons próximos". */

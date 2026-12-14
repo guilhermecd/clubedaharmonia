@@ -3,10 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useAuth } from '../../auth/AuthProvider';
 import { Button, Icon, Logo } from '../atoms';
+import { SettingsLink } from '../molecules';
 
 /**
  * Layout of the student's screens, phone first. With `back`, a back arrow and where the
  * student is ("Trilha · T2"); without it (the start screen), the logo and the logout.
+ * Both have the gear of the Configurações; the rounds do not use this layout.
  */
 export function StudentTemplate({
   back,
@@ -34,18 +36,21 @@ export function StudentTemplate({
             >
               <Icon name="back" />
             </Link>
-            {crumb && <span className="flex-1 text-base leading-6 font-bold text-texto-secundario">{crumb}</span>}
+            <span className="flex-1 text-base leading-6 font-bold text-texto-secundario">{crumb}</span>
+            {badge}
+            <SettingsLink />
           </>
         ) : (
           <>
             <Logo variant="horizontal" className="ml-2 h-11 min-w-[140px]" />
             <span className="flex-1" />
+            {badge}
+            <SettingsLink />
             <Button variant="ghost" onClick={signOut} className="min-h-10 px-3 text-base">
               {t('common.logout')}
             </Button>
           </>
         )}
-        {badge}
       </div>
       {children}
     </div>

@@ -1,16 +1,17 @@
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
-import { useGetClassroom, useListClassroomStudents } from '../api/generated';
+import { useGetClassroom, useGetWeeklyReport, useListClassroomStudents } from '../api/generated';
 import { Alert } from '../components/atoms';
-import { InviteCodePanel, StudentList } from '../components/organisms';
+import { InviteCodePanel, StudentList, WeeklyReport } from '../components/organisms';
 import { SignedInTemplate } from '../components/templates';
 
-/** One classroom: invite code and students (with a new PIN for whoever forgot theirs). */
+/** One classroom: invite code, this week's report, and students (with a new PIN for whoever forgot theirs). */
 export function ClassroomPage() {
   const { t } = useTranslation();
   const { classroomId = '' } = useParams();
   const classroom = useGetClassroom(classroomId);
   const students = useListClassroomStudents(classroomId);
+  const report = useGetWeeklyReport(classroomId);
   const back = { to: '/teacher', label: t('classroom.back') };
 
   if (classroom.isError) {
@@ -22,8 +23,10 @@ export function ClassroomPage() {
   }
 
   return (
-    <SignedInTemplate title={classroom.data?.name ?? t('common.loading')} back={back}>
+    <SignedInTemplate title={classroom.data?.name ?? t('common.loading')} back={back} wide>
       {classroom.data && <InviteCodePanel code={classroom.data.inviteCode} />}
+      {report.isError && <Alert>{t('report.loadError')}</Alert>}
+      {report.data && classroom.data && <WeeklyReport report={report.data} inviteCode={classroom.data.inviteCode} />}
       <section className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="text-xl font-semibold text-texto">{t('classroom.students')}</h2>

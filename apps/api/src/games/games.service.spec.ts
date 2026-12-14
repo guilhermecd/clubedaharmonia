@@ -1,19 +1,22 @@
+import { drawTrebleReadingRound } from '@clube/games';
 import { describe, expect, it } from 'vitest';
-import { GamesService } from './games.service.js';
+import { publicQuestions } from './games.service.js';
 
-describe('GamesService', () => {
-  const service = new GamesService();
-
-  it('draws the same Lightning round again from its seed', () => {
-    const round = service.drawLightningRound('T3', 99);
-    expect(round.seed).toBe(99);
-    expect(round.questions).toHaveLength(10);
-    expect(service.drawLightningRound('T3', 99)).toEqual(round);
+describe('publicQuestions', () => {
+  it('redraws the same round from the same seed', () => {
+    expect(publicQuestions(99)).toEqual(publicQuestions(99));
+    expect(publicQuestions(99)).toHaveLength(10);
   });
 
-  it('sends plain notes: letter, accidental and octave', () => {
-    const [first] = service.drawLightningRound('T3', 5).questions;
+  it('sends plain notes and the 4 options, never the right answer', () => {
+    const [first] = publicQuestions(5);
     expect(first?.note).toEqual({ letter: expect.any(String), accidental: 0, octave: expect.any(Number) });
     expect(first?.options).toHaveLength(4);
+    expect(Object.keys(first ?? {}).sort()).toEqual(['index', 'note', 'options']);
+  });
+
+  it('keeps the same questions the grading uses', () => {
+    const graded = drawTrebleReadingRound(7);
+    publicQuestions(7).forEach((q, i) => expect(q.options).toEqual(graded[i]?.options));
   });
 });

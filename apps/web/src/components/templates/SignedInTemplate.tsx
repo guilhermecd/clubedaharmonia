@@ -9,6 +9,7 @@ export function SignedInTemplate({
   children,
   back,
   action,
+  wide = false,
 }: {
   title: string;
   children: ReactNode;
@@ -16,20 +17,23 @@ export function SignedInTemplate({
   back?: { to: string; label: string };
   /** Main action of the screen, next to the title. */
   action?: ReactNode;
+  /** Wider content, for reports with tables. */
+  wide?: boolean;
 }) {
+  const width = wide ? 'max-w-6xl' : 'max-w-4xl';
   const { t } = useTranslation();
   const { signOut } = useAuth();
   return (
     <div className="min-h-full">
       <header className="border-b border-borda">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
+        <div className={`mx-auto flex ${width} items-center justify-between px-4 py-3 sm:px-6`}>
           <Logo variant="horizontal" className="h-11 min-w-[140px] sm:h-12" />
           <Button variant="ghost" onClick={signOut} className="min-h-10 px-3 text-base">
             {t('common.logout')}
           </Button>
         </div>
       </header>
-      <main className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
+      <main className={`mx-auto flex ${width} flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10`}>
         {back && (
           <TextLink to={back.to} className="self-start text-base">
             {back.label}

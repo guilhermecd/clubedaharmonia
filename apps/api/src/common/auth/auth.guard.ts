@@ -42,7 +42,7 @@ export class AuthGuard implements CanActivate {
     } catch {
       throw new UnauthorizedException();
     }
-    request.user = { id: payload.sub, kind: payload.kind };
+    request.user = { id: payload.sub, kind: payload.kind, classroomId: payload.cid };
 
     const roles = this.reflector.getAllAndOverride<UserKind[] | undefined>(ROLES_KEY, targets);
     if (roles && !roles.includes(payload.kind)) {

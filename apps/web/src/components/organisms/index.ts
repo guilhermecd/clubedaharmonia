@@ -9,3 +9,4 @@ export * from './StudentAccessForm';
 export * from './StudentList';
 export * from './TeacherLoginForm';
 export * from './TeacherRegisterForm';
+export * from './WeeklyReport';

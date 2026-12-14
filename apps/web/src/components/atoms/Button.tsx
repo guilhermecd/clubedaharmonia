@@ -34,7 +34,8 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={[
-        'min-h-12 rounded-xl px-6 py-3 text-lg font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60',
+        // hover only applies with a mouse (Tailwind 4 wraps it in @media (hover: hover)); touch gets a small press
+        'min-h-12 rounded-xl px-6 py-3 text-lg font-bold transition-[color,background-color,transform] enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60',
         VARIANTS[variant],
         fullWidth ? 'w-full' : '',
         className,

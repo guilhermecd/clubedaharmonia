@@ -8,10 +8,10 @@
 //   * Access rules are enforced by the API, not by the database.
 
 generator client {
-  provider               = "prisma-client"
-  output                 = "../src/generated/prisma"
-  moduleFormat           = "esm"
-  importFileExtension    = "js"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
 }
 
 datasource db {
@@ -67,24 +67,24 @@ enum GameMode {
 /// Anyone who uses the app. Teachers log in with email and password;
 /// students with the class invite code, their nickname and a PIN.
 model User {
-  id             String     @id @default(uuid()) @db.Uuid
+  id             String      @id @default(uuid()) @db.Uuid
   kind           UserKind
   name           String?
   nickname       String?
-  email          String?    @unique
-  passwordHash   String?    @map("password_hash")
+  email          String?     @unique
+  passwordHash   String?     @map("password_hash")
   /// Students: 4-digit PIN, hashed. The teacher can reset it.
-  pinHash        String?    @map("pin_hash")
+  pinHash        String?     @map("pin_hash")
   /// Wrong password or PIN in a row; the account locks for a while after too many.
-  failedLogins   Int        @default(0) @map("failed_logins")
-  lockedUntil    DateTime?  @map("locked_until") @db.Timestamptz
+  failedLogins   Int         @default(0) @map("failed_logins")
+  lockedUntil    DateTime?   @map("locked_until") @db.Timestamptz
   instrument     Instrument?
-  noteNaming     NoteNaming @default(solfege) @map("note_naming")
-  chordStyle     ChordStyle @default(brazilian) @map("chord_style")
-  colorblindMode Boolean    @default(false) @map("colorblind_mode")
-  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz
-  deletedAt      DateTime?  @map("deleted_at") @db.Timestamptz
+  noteNaming     NoteNaming  @default(solfege) @map("note_naming")
+  chordStyle     ChordStyle  @default(brazilian) @map("chord_style")
+  colorblindMode Boolean     @default(false) @map("colorblind_mode")
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime    @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt      DateTime?   @map("deleted_at") @db.Timestamptz
 
   schools          SchoolMember[]
   classroomsTaught Classroom[]     @relation("ClassroomTeacher")
@@ -145,10 +145,11 @@ model Classroom {
   updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt      DateTime? @map("deleted_at") @db.Timestamptz
 
-  school      School       @relation(fields: [schoolsId], references: [id], onDelete: Cascade)
-  teacher     User         @relation("ClassroomTeacher", fields: [teacherId], references: [id])
-  enrollments Enrollment[]
-  assignments Assignment[]
+  school       School        @relation(fields: [schoolsId], references: [id], onDelete: Cascade)
+  teacher      User          @relation("ClassroomTeacher", fields: [teacherId], references: [id])
+  enrollments  Enrollment[]
+  assignments  Assignment[]
+  gameSessions GameSession[]
 
   @@index([schoolsId])
   @@index([teacherId])
@@ -207,6 +208,12 @@ model Assignment {
 model GameSession {
   id                 String    @id @default(uuid()) @db.Uuid
   studentId          String    @map("student_id") @db.Uuid
+  /// The class the student logged in with. Null for a teacher's trial round.
+  classroomsId       String?   @map("classrooms_id") @db.Uuid
+  /// Seed of the round: the API redraws the questions from it to grade the answers.
+  seed               Int?
+  /// A teacher trying the game (temporary entry): never counted in reports.
+  isTeacherTrial     Boolean   @default(false) @map("is_teacher_trial")
   game               String
   stage              String?
   mode               GameMode
@@ -223,6 +230,7 @@ model GameSession {
   deletedAt          DateTime? @map("deleted_at") @db.Timestamptz
 
   student    User        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  classroom  Classroom?  @relation(fields: [classroomsId], references: [id], onDelete: SetNull)
   assignment Assignment? @relation(fields: [assignmentsId], references: [id], onDelete: SetNull)
   answers    Answer[]
 
@@ -230,6 +238,7 @@ model GameSession {
   @@unique([studentId, dailyChallengeDate])
   @@index([studentId, startedAt(sort: Desc)])
   @@index([assignmentsId])
+  @@index([classroomsId, startedAt])
   @@map("game_sessions")
 }
 

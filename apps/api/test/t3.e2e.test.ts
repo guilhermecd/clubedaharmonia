@@ -1,10 +1,18 @@
 import { readFileSync } from 'node:fs';
-import { type TrailQuestion, drawTrailRound } from '@clube/games';
+import type { TrailQuestion } from '@clube/games';
 import { midiOf } from '@clube/theory';
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
-import { api, createTestApp, joinAsStudent, resetDatabase, teacherWithClassroom } from './support/test-app.js';
+import {
+  api,
+  createTestApp,
+  joinAsStudent,
+  resetDatabase,
+  teacherWithClassroom,
+  answerTo,
+  questionsOf,
+} from './support/test-app.js';
 
 describe('T3: the staff', () => {
   let app: INestApplication;
@@ -28,51 +36,84 @@ describe('T3: the staff', () => {
     await prisma.stageProgress.updateMany({ where: { substage }, data: { level } });
     const { body: round } = await post(lia.token, '/trail/rounds', { substage }).expect(200);
     expect(JSON.stringify(round)).not.toMatch(/correctIndex|targets|seed/);
-    const session = await prisma.gameSession.findUniqueOrThrow({ where: { id: round.sessionId } });
-    const questions = drawTrailRound(substage, level, session.seed!);
+    const questions = await questionsOf(app, round.sessionId);
     const answer = (position: number, body: object) =>
       post(lia.token, `/games/sessions/${round.sessionId}/answers`, { position, ...body });
-    return { lia, teacher, classroomId, round, questions, answer };
+    /** Goes to the first question that fits, answering the ones before it right. */
+    const goTo = async (fits: (q: TrailQuestion) => boolean) => {
+      const at = questions.findIndex(fits);
+      for (let i = 0; i < at; i++) await answer(i, answerTo(questions[i]!, true)).expect(200);
+      return at;
+    };
+    return { lia, teacher, classroomId, round, questions, answer, goTo };
   };
 
   it('T3.1: words on a staff without a clef; an error goes to the Revisão by part and level', async () => {
-    const { lia, round, questions, answer } = await openRound('T3.1', 2);
-    const q = questions[0] as Extract<TrailQuestion, { kind: 'staffText' }>;
-    expect(round.questions[0]).toEqual({
+    const { lia, round, questions, answer, goTo } = await openRound('T3.1', 1);
+    const at = await goTo((x) => x.kind === 'staffText' && x.ask === 'whichLine');
+    const q = questions[at] as Extract<TrailQuestion, { kind: 'staffText' }>;
+    expect(round.questions[at]).toEqual({
       kind: 'staffText',
-      index: 0,
+      index: at,
       ask: 'whichLine',
       clef: false,
       notes: [{ letter: q.notes[0]!.note.letter, accidental: 0, octave: q.notes[0]!.octave }],
       choices: q.options,
     });
-    await answer(0, { optionIndex: 4 }).expect(400);
-    const { body } = await answer(0, { optionIndex: (q.correctIndex + 1) % 4 }).expect(200);
+    await answer(at, { optionIndex: 4 }).expect(400);
+    const { body } = await answer(at, { optionIndex: (q.correctIndex + 1) % 4 }).expect(200);
     expect(body).toMatchObject({ isCorrect: false, correctIndex: q.correctIndex });
     const { body: review } = await get(lia.token, '/review').expect(200);
-    expect(review.items).toEqual([expect.objectContaining({ substage: 'T3.1', level: 2, misses: 1 })]);
+    expect(review.items).toEqual([expect.objectContaining({ substage: 'T3.1', level: 1, misses: 1 })]);
     const { body: again } = await post(lia.token, '/review/rounds', {}).expect(200);
     expect(again.questions[0]).toMatchObject({ kind: 'staffText', substage: 'T3.1' });
   });
 
+  it('two notes on the staff: the place or the note asked goes with the question, never the answer', async () => {
+    const places = await openRound('T3.1', 2);
+    const at = places.questions.findIndex((q) => q.kind === 'staffText' && q.ask === 'noteAt');
+    expect(places.round.questions[at]).toMatchObject({
+      place: expect.stringMatching(/^space\d$/),
+      choices: ['note1', 'note2'],
+    });
+    expect(places.round.questions[at].notes).toHaveLength(2);
+    const names = await openRound('T3.4', 1);
+    const which = names.questions.findIndex((q) => q.kind === 'staffText' && q.ask === 'whichNote');
+    expect(names.round.questions[which]).toMatchObject({
+      letter: expect.stringMatching(/^[A-G]$/),
+      choices: ['note1', 'note2'],
+    });
+    const taps = await openRound('T3.6', 1);
+    const pair = taps.questions.findIndex((q) => q.kind === 'find' && q.prompt.type === 'staffPair');
+    expect(taps.round.questions[pair].prompt).toEqual({
+      type: 'staffPair',
+      direction: expect.stringMatching(/^(up|down)$/),
+      notes: [
+        { letter: expect.any(String), accidental: 0, octave: expect.any(Number) },
+        { letter: expect.any(String), accidental: 0, octave: expect.any(Number) },
+      ],
+    });
+  });
+
   it('T3.6: the staff note is tapped on the keyboard, octave and all, and counts in the report', async () => {
-    const { lia, teacher, classroomId, round, questions, answer } = await openRound('T3.6', 3);
-    const q = questions[0] as Extract<TrailQuestion, { kind: 'find' }>;
+    const { lia, teacher, classroomId, round, questions, answer, goTo } = await openRound('T3.6', 3);
+    const at = await goTo((x) => x.kind === 'find' && x.prompt.type === 'staff');
+    const q = questions[at] as Extract<TrailQuestion, { kind: 'find' }>;
     if (q.prompt.type !== 'staff') throw new Error('staff prompt');
-    expect(round.questions[0]).toMatchObject({
+    expect(round.questions[at]).toMatchObject({
       kind: 'find',
       keyboard: { first: { letter: 'C', octave: 4 }, whiteKeys: 12, lit: [] },
       prompt: { type: 'staff', note: { letter: q.prompt.note.note.letter, octave: q.prompt.note.octave } },
       taps: 1,
     });
     const right = midiOf(q.prompt.note);
-    const { body } = await answer(0, { keys: [right + 12] }).expect(200);
+    const { body } = await answer(at, { keys: [right + 12] }).expect(200);
     expect(body).toMatchObject({ isCorrect: false, correctKeys: [right] });
     const { body: review } = await get(lia.token, '/review').expect(200);
     expect(review.items[0]).toMatchObject({ substage: 'T3.6', level: null });
     expect(review.items[0].question.prompt.note.letter).toBe(q.prompt.note.note.letter);
     // "Onde a turma trava" reads the note of any staff question
-    const stored = await prisma.answer.findFirstOrThrow({ where: { gameSessionsId: round.sessionId } });
+    const stored = await prisma.answer.findFirstOrThrow({ where: { gameSessionsId: round.sessionId, position: at } });
     expect(stored.question).toMatchObject({
       note: { letter: q.prompt.note.note.letter, accidental: 0, octave: q.prompt.note.octave },
     });

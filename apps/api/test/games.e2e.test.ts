@@ -2,6 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import {
+  answerTo,
   api,
   createTestApp,
   joinAsStudent,
@@ -22,8 +23,6 @@ describe('games', () => {
     api(app).post('/trail/rounds').auth(token, { type: 'bearer' }).send({ substage: 'T3.5' });
   const answer = (token: string, sessionId: string, body: object) =>
     api(app).post(`/games/sessions/${sessionId}/answers`).auth(token, { type: 'bearer' }).send(body);
-  const rightAnswers = async (sessionId: string) =>
-    (await questionsOf(app, sessionId)).map((q) => (q.kind === 'find' ? -1 : q.correctIndex));
 
   it('opens a round without the right answers or the seed, and records the session for the class', async () => {
     const { token, classroomId, inviteCode } = await teacherWithClassroom(app, 'g1');
@@ -32,7 +31,8 @@ describe('games', () => {
     const { body } = await open(student.token).expect(200);
     expect(body.sessionId).toEqual(expect.any(String));
     expect(body.questions).toHaveLength(10);
-    expect(body.questions[0].options).toHaveLength(4);
+    const named = body.questions.filter((q: { kind: string }) => q.kind === 'staff');
+    expect(named[0].options).toHaveLength(4);
     expect(JSON.stringify(body)).not.toMatch(/correctIndex|seed/);
 
     const session = await app.get(PrismaService).gameSession.findUniqueOrThrow({ where: { id: body.sessionId } });
@@ -52,18 +52,17 @@ describe('games', () => {
     const student = await joinAsStudent(app, inviteCode, 'Lia');
     await openPart(app, token, classroomId, 'T3.5');
     const { body: round } = await open(student.token).expect(200);
-    const right = await rightAnswers(round.sessionId);
+    const questions = await questionsOf(app, round.sessionId);
 
     for (let position = 0; position < 10; position++) {
       // right on even questions, wrong on odd ones
-      const optionIndex = position % 2 === 0 ? right[position]! : (right[position]! + 1) % 4;
-      const { body } = await answer(student.token, round.sessionId, { position, optionIndex, timeMs: 1500 }).expect(
-        200,
-      );
+      const right = answerTo(questions[position]!, true) as { optionIndex: number };
+      const given = answerTo(questions[position]!, position % 2 === 0);
+      const { body } = await answer(student.token, round.sessionId, { position, ...given, timeMs: 1500 }).expect(200);
       expect(body).toMatchObject({
         isCorrect: position % 2 === 0,
         result: position % 2 === 0 ? 'correct' : 'wrong',
-        correctIndex: right[position],
+        correctIndex: right.optionIndex,
         finished: position === 9,
         correctCount: Math.floor(position / 2) + 1,
       });
@@ -94,6 +93,27 @@ describe('games', () => {
     // an option question takes an option, not keys
     await answer(student.token, round.sessionId, { position: 1, keys: [60] }).expect(400);
     await answer(student.token, round.sessionId, { position: 1 }).expect(400);
+  });
+
+  it('grades from the questions kept with the round; one opened before they were kept is closed', async () => {
+    const { inviteCode } = await teacherWithClassroom(app, 'g8');
+    const student = await joinAsStudent(app, inviteCode, 'Lia');
+    const { body: round } = await api(app)
+      .post('/trail/rounds')
+      .auth(student.token, { type: 'bearer' })
+      .send({ substage: 'T1.1' })
+      .expect(200);
+    const prisma = app.get(PrismaService);
+    // another seed changes nothing: the round is the one the student is looking at
+    await prisma.gameSession.update({ where: { id: round.sessionId }, data: { seed: 1 } });
+    const [first] = await questionsOf(app, round.sessionId);
+    const { body } = await answer(student.token, round.sessionId, { position: 0, ...answerTo(first!, true) }).expect(
+      200,
+    );
+    expect(body.isCorrect).toBe(true);
+
+    await prisma.$executeRaw`update game_sessions set questions = null where id = ${round.sessionId}::uuid`;
+    await answer(student.token, round.sessionId, { position: 1, optionIndex: 0 }).expect(409);
   });
 
   it("a student cannot answer someone else's round", async () => {

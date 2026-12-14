@@ -62,9 +62,11 @@ describe('settings', () => {
 
     await prisma.reviewItem.create({ data: item('T3.4', 'staff:B4') });
     const { body: quiet } = await open({ withoutSound: true }).expect(200);
-    expect(quiet.questions.map((q: { kind: string }) => q.kind)).toEqual(['staff']);
+    // the Si of T3.4, in any type of question about it
+    expect(quiet.questions).toHaveLength(1);
+    expect(quiet.questions[0].kind).toMatch(/^staff/);
     const { body: all } = await open({}).expect(200);
-    expect(all.questions.map((q: { kind: string }) => q.kind)).toEqual(['listen', 'staff']);
+    expect(all.questions.map((q: { kind: string }) => q.kind.slice(0, 5))).toEqual(['liste', 'staff']);
     const { body: list } = await api(app).get('/review').auth(lia.token, { type: 'bearer' }).expect(200);
     expect(list.items).toHaveLength(2);
     await open({ withoutSound: 'yes' }).expect(400);

@@ -3,7 +3,14 @@ import type { TrailQuestion } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
-import { api, createTestApp, joinAsStudent, resetDatabase, teacherWithClassroom } from './support/test-app.js';
+import {
+  api,
+  createTestApp,
+  joinAsStudent,
+  resetDatabase,
+  teacherWithClassroom,
+  questionsOf,
+} from './support/test-app.js';
 
 describe('Treino livre, Desafio do dia and Revisão', () => {
   let app: INestApplication;
@@ -79,9 +86,7 @@ describe('Treino livre, Desafio do dia and Revisão', () => {
 
     // a trail round with only the first answer wrong
     const { body: round } = await post(lia.token, '/trail/rounds', { substage: 'T1.1' }).expect(200);
-    const session = await prisma.gameSession.findUniqueOrThrow({ where: { id: round.sessionId } });
-    const { drawTrailRound } = await import('@clube/games');
-    const questions = drawTrailRound('T1.1', 1, session.seed!);
+    const questions = await questionsOf(app, round.sessionId);
     for (const [position, q] of questions.entries()) {
       await post(lia.token, `/games/sessions/${round.sessionId}/answers`, {
         position,

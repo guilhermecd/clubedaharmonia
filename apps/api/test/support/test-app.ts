@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { type TrailQuestion, drawTrailRound } from '@clube/games';
+import type { TrailQuestion } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
@@ -67,10 +67,10 @@ export async function openPart(app: INestApplication, token: string, classroomId
     .expect(200);
 }
 
-/** The questions of a round with their answers, from the seed only the database knows. */
+/** The questions of a round with their answers, which only the database has. */
 export async function questionsOf(app: INestApplication, sessionId: string): Promise<TrailQuestion[]> {
   const session = await app.get(PrismaService).gameSession.findUniqueOrThrow({ where: { id: sessionId } });
-  return drawTrailRound(session.substage!, session.level!, session.seed!);
+  return (session.questions as unknown as { question: TrailQuestion }[]).map((q) => q.question);
 }
 
 /** The body of a right (or wrong) answer to a question. */

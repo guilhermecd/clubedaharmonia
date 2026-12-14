@@ -252,7 +252,7 @@ model GameSession {
   studentId          String    @map("student_id") @db.Uuid
   /// The class the student logged in with. Null for a teacher's trial round.
   classroomsId       String?   @map("classrooms_id") @db.Uuid
-  /// Seed of the round: the API redraws the questions from it to grade the answers.
+  /// Seed the questions of the round were drawn from.
   seed               Int?
   /// A teacher trying the game (temporary entry): never counted in reports.
   isTeacherTrial     Boolean   @default(false) @map("is_teacher_trial")
@@ -366,7 +366,7 @@ model ReviewItem {
   stage        String
   /// Part key, e.g. "T2.3".
   substage     String
-  /// The subject inside the part, e.g. "find:note:A" (the Lá of T2.3). See questionTarget.
+  /// The subject inside the part, e.g. "note:A" (the Lá of T2.3, in any type of question). See questionTarget.
   target       String
   /// Where the last error happened.
   source       GameMode

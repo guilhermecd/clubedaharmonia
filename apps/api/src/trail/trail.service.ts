@@ -52,7 +52,10 @@ interface FinishedTrailSession {
   correctCount: number;
 }
 
-type Rows = Pick<StageProgress, 'substage' | 'level' | 'goodRounds' | 'completedAt' | 'unlockedBy' | 'cardSeenAt'>[];
+type Rows = Pick<
+  StageProgress,
+  'substage' | 'level' | 'goodRounds' | 'completedAt' | 'unlockedBy' | 'cardSeenAt' | 'createdAt'
+>[];
 
 /**
  * The trail of phase 1: the student's map, the parts of each stage, the passing rule after
@@ -71,7 +74,7 @@ export class TrailService {
     const classroomsId = await studentClassroom(this.prisma, user);
     const rows = await this.rows(user.id, classroomsId);
     const stages = TRAIL.map((stage) => stageSummary(stage, rows));
-    const index = stages.findIndex((s) => s.state === 'open');
+    const index = currentStageIndex(stages, rows);
     const open = stages[index];
     const current =
       open && open.currentNumber !== null
@@ -286,9 +289,27 @@ export class TrailService {
         completedAt: true,
         unlockedBy: true,
         cardSeenAt: true,
+        createdAt: true,
       },
     });
   }
+}
+
+/**
+ * The stage the start screen leads to: the stage a teacher opened by hand most recently and
+ * that is not done yet (the teacher opened it for the student to go there); otherwise the
+ * first open stage of the trail. An active assignment will come first (part E).
+ */
+export function currentStageIndex(stages: readonly TrailStageDto[], rows: Rows): number {
+  let latest: { index: number; at: number } | undefined;
+  for (const row of rows) {
+    if (row.unlockedBy !== 'teacher' || row.completedAt) continue;
+    const index = TRAIL.findIndex((stage) => stage.substages.some((s) => s.id === row.substage));
+    if (stages[index]?.state !== 'open' || stages[index]?.currentNumber === null) continue;
+    const at = row.createdAt.getTime();
+    if (!latest || at > latest.at) latest = { index, at };
+  }
+  return latest?.index ?? stages.findIndex((s) => s.state === 'open');
 }
 
 /** A stage on the map, from the student's open parts. */

@@ -1,11 +1,13 @@
 import type { ButtonHTMLAttributes, Ref } from 'react';
 
-type Variant = 'primary' | 'accent' | 'ghost';
+type Variant = 'primary' | 'accent' | 'secondary' | 'ghost';
 
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-primaria text-texto-sobre-primaria hover:bg-primaria-hover',
   // orange button: the text is blue (brand rule: never small white/orange text)
   accent: 'bg-destaque text-texto-sobre-destaque hover:bg-destaque-hover',
+  // second action next to the orange one: outline only (one filled button per screen)
+  secondary: 'border-2 border-primaria bg-fundo text-primaria hover:bg-superficie',
   ghost: 'bg-transparent text-link underline-offset-4 hover:underline',
 };
 

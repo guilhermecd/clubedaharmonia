@@ -82,6 +82,9 @@ describe('trail', () => {
 
     // Teo was not chosen
     await post(teo.token, '/trail/rounds', { substage: 'T3.1' }).expect(409);
+    // the start screen leads to the stage the teacher opened; Teo stays at T1
+    expect((await get(lia.token, '/trail').expect(200)).body.current).toMatchObject({ stage: 'T3', substage: 'T3.1' });
+    expect((await get(teo.token, '/trail').expect(200)).body.current).toMatchObject({ stage: 'T1' });
 
     // fewer than 8: stays, loses nothing
     const first = await playRound(lia.token, 'T3.1', 7);
@@ -98,6 +101,8 @@ describe('trail', () => {
     expect(grade.trail).toMatchObject({ outcome: 'goodRound', goodRounds: 1 });
 
     ({ grade } = await playRound(lia.token, 'T3.1', 10));
+    // once T3 is done, the start screen goes back to her place in the trail
+    expect((await get(lia.token, '/trail').expect(200)).body.current).toMatchObject({ stage: 'T1' });
     // T3 is done; T4 has no parts yet: coming soon
     expect(grade.trail).toMatchObject({
       outcome: 'stageDone',

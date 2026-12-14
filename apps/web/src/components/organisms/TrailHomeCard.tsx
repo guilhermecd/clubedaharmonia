@@ -8,7 +8,7 @@ import { stageTitle, substageTitle } from '../../game-text/trail-text';
  * The trail on the student's start screen: the current stage, the part being played and
  * how much of the stage is done. Opens the trail map.
  */
-export function TrailHomeCard({ current, totalStages }: { current: TrailPositionDto | null; totalStages: number }) {
+export function TrailHomeCard({ current }: { current: TrailPositionDto | null }) {
   const { t } = useTranslation();
   return (
     <Link
@@ -21,10 +21,7 @@ export function TrailHomeCard({ current, totalStages }: { current: TrailPosition
           <span className="text-xl leading-7 font-bold">{t('trail.trailCardTitle')}</span>
           <span className="text-base leading-6 text-texto-secundario">
             {current
-              ? `${t('trail.stageCode', { stage: current.stage, title: stageTitle(t, current.stage) })} · ${t(
-                  'trail.stageOf',
-                  { number: current.stageNumber, total: totalStages },
-                )}`
+              ? t('trail.stageCode', { stage: current.stage, title: stageTitle(t, current.stage) })
               : t('trail.allDone')}
           </span>
         </span>

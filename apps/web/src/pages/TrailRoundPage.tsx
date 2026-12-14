@@ -49,7 +49,6 @@ export function TrailRoundPage() {
           return (
             <StageCompleted
               outcome={outcome}
-              results={end.results}
               onStartNext={() => void navigate(stagePath(outcome.nextStage ?? stage))}
               onHome={() => void navigate('/student')}
             />

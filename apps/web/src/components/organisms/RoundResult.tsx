@@ -26,7 +26,7 @@ export function RoundResult({
         <Button variant="accent" fullWidth onClick={onPlayAgain}>
           {t('round.playAgain')}
         </Button>
-        <Button fullWidth onClick={onBack}>
+        <Button variant="secondary" fullWidth onClick={onBack}>
           {t('round.back')}
         </Button>
       </div>

@@ -122,14 +122,18 @@ export function TrailRoundResult({
         ) : (
           <>
             <Button variant="accent" fullWidth onClick={onPlay}>
-              {outcome.outcome === 'levelUp' ? t('trail.result.nextLevel') : t('trail.result.playAgain')}
+              {outcome.outcome === 'levelUp'
+                ? t('trail.result.nextLevel')
+                : outcome.outcome === 'goodRound'
+                  ? t('trail.result.oneMoreRound')
+                  : t('trail.result.playAgain')}
             </Button>
             {!passed && hasCard ? (
-              <Button fullWidth onClick={onSeeCard}>
+              <Button variant="secondary" fullWidth onClick={onSeeCard}>
                 {t('trail.result.seeCard')}
               </Button>
             ) : (
-              <Button fullWidth onClick={onBackToStage}>
+              <Button variant="secondary" fullWidth onClick={onBackToStage}>
                 {t('trail.result.backToStage')}
               </Button>
             )}

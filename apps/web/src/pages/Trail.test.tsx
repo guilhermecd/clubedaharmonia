@@ -57,7 +57,8 @@ describe('trail screens', () => {
     expect(await screen.findByRole('heading', { name: 'Oi, Lia!' })).toBeInTheDocument();
     const card = await screen.findByRole('link', { name: /Trilha/ });
     expect(card).toHaveAttribute('href', '/student/trail');
-    expect(card).toHaveTextContent('T2 · Notas no teclado · etapa 2 de 12');
+    expect(card).toHaveTextContent('T2 · Notas no teclado');
+    expect(card).not.toHaveTextContent('etapa 2 de 12');
     expect(card).toHaveTextContent('parte 3 de 8 · Toque a nota');
   });
 
@@ -192,6 +193,8 @@ describe('trail round', () => {
   it('a good round on the last level says how many are left', async () => {
     await play(outcome({ outcome: 'goodRound', goodRounds: 1 }), 9);
     expect(await screen.findByRole('heading', { name: 'Mais uma rodada boa!' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mais uma rodada' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Voltar à etapa' })).toHaveClass('border-primaria');
     expect(screen.getByText('Falta 1 rodada com 8 ou mais.')).toBeInTheDocument();
     expect(screen.getByText(/^Era .*\. Você respondeu .*\.$/)).toBeInTheDocument();
   });
@@ -201,6 +204,8 @@ describe('trail round', () => {
     expect(await screen.findByRole('heading', { name: 'Você terminou a T3!' })).toBeInTheDocument();
     expect(screen.getByText('A T4 chega em breve.')).toBeInTheDocument();
     expect(screen.getByText('3 rodadas na T3')).toBeInTheDocument();
+    // one filled button: the orange one
+    expect(screen.getByRole('button', { name: 'Voltar ao início' })).toHaveClass('bg-destaque');
     expect(screen.queryByRole('button', { name: /Começar a/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Voltar ao início' })).toBeInTheDocument();
   });

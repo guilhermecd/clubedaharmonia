@@ -103,11 +103,12 @@ Em cada pergunta muda **uma propriedade só**; as outras ficam iguais (mesmo ins
 - **Respostas:** Grave ou agudo · Curto ou longo · Forte ou fraco · Instrumento
 - **Nível 1:** diferenças grandes (nível 1 de cada sub-etapa).
 - **Nível 2:** diferenças do nível 2 de cada sub-etapa. São 3 rodadas com 8 ou mais para concluir a T1.
-- **Explicação:** acerto "Isso! Mudou só o instrumento."; erro "Mudou só a altura: os dois tinham a mesma força e a mesma duração."
+- **Explicação:** acerto "Isso! Mudou só o instrumento."; erro "Mudou só a altura: os dois tinham a mesma duração e a mesma força."
 
 ## Antes de começar a etapa
 - **Teste de volume** na primeira vez: o app toca um som e pergunta "Você está ouvindo?". Se a resposta for não, sugere aumentar o volume ou usar fone.
-- **Cartão de exemplo** antes de cada sub-etapa: dois sons para ouvir e uma frase, como "Agudo é fino, como um passarinho. Grave é grosso, como um trovão."
+- **Cartão de exemplo** antes de cada sub-etapa: dois sons para ouvir e uma frase, como "Grave é grosso, como um trovão. Agudo é fino, como um passarinho."
+- **Ordem:** título, explicação e botões de uma tela citam as coisas sempre na mesma ordem: grave e depois agudo, como no teclado.
 - **Palavras:** grave e agudo, curto e longo, forte e fraco. **Nunca "alto" e "baixo"**: no dia a dia, "som alto" quer dizer forte, e a criança confunde altura com volume.
 
 ## O que precisa existir no código

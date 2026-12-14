@@ -408,7 +408,7 @@ export const ptBR = {
       T1: {
         2: {
           title: 'Grave e agudo',
-          text: 'Agudo é fino, como um passarinho. Grave é grosso, como um trovão.',
+          text: 'Grave é grosso, como um trovão. Agudo é fino, como um passarinho.',
         },
       },
       T2: {
@@ -738,10 +738,10 @@ export const ptBR = {
         timbre: 'o instrumento',
       },
       keptLines: {
-        pitch: 'Os dois tinham a mesma força e a mesma duração.',
+        pitch: 'Os dois tinham a mesma duração e a mesma força.',
         duration: 'Os dois tinham a mesma altura e a mesma força.',
         dynamics: 'Os dois tinham a mesma altura e a mesma duração.',
-        timbre: 'Os dois tinham a mesma altura, a mesma força e a mesma duração.',
+        timbre: 'Os dois tinham a mesma altura, a mesma duração e a mesma força.',
       },
       melodyLine: '{{names}}: {{direction}}, uma tecla de cada vez.',
       staffMelodyUp: 'A melodia subiu: as notas sobem na pauta.',

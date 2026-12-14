@@ -36,6 +36,7 @@ Um erro de harmonia derruba a credibilidade do app com professores. Toda regra n
 - **Primeira versão:** fase 1 (teoria elementar) com **4 jogos**: Relâmpago, Monte a sequência (com a variação Monte o compasso), Ache no instrumento e Ouça e responda. Pilotos com as etapas **T1 a T8**. Também: Desafio do dia, login (professor por e-mail; aluno por código da turma + apelido + PIN) e painel do professor (turma e relatório). Ligas, medalhas e loja ficam para depois.
 - **Concorrente a ter em mente:** Musicca (grátis, com turma e painel de professor, sem cifra nem harmonia popular).
 - **Configurações da 1ª versão:** tons liberados (até N acidentes, `keysUpTo`), modo daltônico (símbolo além da cor) e estilo da cifra. Nome das notas: **Dó-Ré-Mi da T1 até a T11**; letras só na T12, junto com acordes e cifra, e "Dó (C)" (`formatNoteDual`) só nessa passagem.
+- **Uma ordem só por tela:** título, explicação e botões citam as coisas na mesma ordem (grave e depois agudo; altura, duração, força, instrumento).
 - **Sem anúncios** (app usado em escolas, por crianças).
 
 ## Identidade visual

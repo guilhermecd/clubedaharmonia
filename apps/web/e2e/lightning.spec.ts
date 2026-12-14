@@ -41,7 +41,9 @@ test('a student opens T3 on the trail and plays a whole round, with nothing scro
   await page.getByRole('link', { name: /T3 · Pauta e clave de sol/ }).click();
   await expect(page.getByText(new RegExp(ptBR.trail.openedByTeacherShort))).toBeVisible();
   await page.getByRole('button', { name: /^Continuar/ }).click();
-  await expect(page.getByRole('heading', { name: ptBR.lightning.questionTrebleReading })).toBeVisible();
+  // a name, "Qual delas é o Ré?" or "Esta nota é o Mi?", always under a staff
+  const answers = page.getByRole('region', { name: ptBR.round.answersRegion }).getByRole('button');
+  await expect(answers.first()).toBeVisible();
 
   const noScroll = async () => {
     const size = await page.evaluate(() => ({
@@ -53,10 +55,7 @@ test('a student opens T3 on the trail and plays a whole round, with nothing scro
   };
 
   // leaving with answers asks first, in the app's own dialog
-  await page
-    .getByRole('button', { name: /^(Dó|Ré|Mi|Fá|Sol|Lá|Si)$/ })
-    .first()
-    .click();
+  await answers.first().click();
   // the API grades it first: the feedback shows, then leaving asks
   await expect(page.getByRole('button', { name: ptBR.round.continue })).toBeVisible();
   await page.getByRole('button', { name: ptBR.round.exit }).click();
@@ -68,14 +67,11 @@ test('a student opens T3 on the trail and plays a whole round, with nothing scro
 
   for (let question = 2; question <= 10; question++) {
     await expect(page.getByRole('progressbar', { name: `Pergunta ${question} de 10` })).toBeVisible();
-    await expect(page.getByRole('img', { name: ptBR.lightning.staffLabel })).toBeVisible();
+    await expect(page.getByRole('img', { name: /na pauta/ })).toBeVisible();
     await noScroll();
-    await page
-      .getByRole('button', { name: /^(Dó|Ré|Mi|Fá|Sol|Lá|Si)$/ })
-      .first()
-      .click();
-    await expect(page.getByRole('status')).toContainText(/^(Isso! É|Era) /);
-    await expect(page.getByRole('img', { name: /^(A nota|As notas) / })).toBeVisible();
+    await answers.first().click();
+    await expect(page.getByRole('status')).toContainText(/^(Isso!|Era |É )/);
+    await expect(page.getByRole('img', { name: /na pauta/ })).toBeVisible();
     await noScroll();
     await page.getByRole('button', { name: ptBR.round.continue }).click();
   }

@@ -44,8 +44,27 @@ export function staffAnswerText(t: TFunction, answer: StaffAnswer): string {
     const number = Number(place[2]);
     return place[1] === 'line' ? t('staff.answers.lineNumber', { number }) : t('staff.answers.spaceNumber', { number });
   }
-  return t(`staff.answers.${answer as 'line' | 'space' | 'note1' | 'note2' | 'yes' | 'no'}`);
+  return t(`staff.answers.${answer as 'line' | 'space' | 'note1' | 'note2' | 'lower' | 'higher' | 'yes' | 'no'}`);
 }
+
+/** "na 2ª linha", "no 3º espaço", for the place a question asks about. */
+function placeText(t: TFunction, place: StaffAnswer | undefined): string {
+  const number = Number(place?.slice(-1));
+  return place?.startsWith('line') ? t('staff.line', { number }) : t('staff.space', { number });
+}
+
+/** The question of a staff answered with words: "Qual delas é o Ré?", "Qual está na 2ª linha?" */
+export function staffTextQuestion(t: TFunction, q: Omit<StaffTextQuestion, 'correctIndex'>): string {
+  const letter = q.ask === 'isG' ? 'G' : q.letter;
+  return t(`staff.questions.${q.ask === 'isG' ? 'isNote' : q.ask}`, {
+    note: letter ? noteName({ letter, accidental: 0 }) : '',
+    place: placeText(t, q.place),
+  });
+}
+
+/** The note a staff question with words is about: the one asked for, or the one shown. */
+export const noteOfStaffText = (q: Omit<StaffTextQuestion, 'correctIndex'>, right: number): PitchedNote =>
+  q.notes[q.options[right] === 'note2' ? 1 : 0]!;
 
 /** Where a note sits, as a full sentence about it. */
 function sitsLine(t: TFunction, note: PitchedNote): string {
@@ -96,14 +115,15 @@ function staffNameReason(t: TFunction, note: PitchedNote, substage: string | und
   });
 }
 
-/** Feedback of a question answered with words (T3.1, T3.2, T3.3 level 1). */
+/** Feedback of a question answered with words (T3.1 to T3.5). */
 export function staffTextFeedback(
   t: TFunction,
   q: Omit<StaffTextQuestion, 'correctIndex'>,
   right: StaffAnswer,
   correct: boolean,
+  substage?: string,
 ): FeedbackText {
-  const note = q.notes[0]!;
+  const note = q.notes[right === 'note2' ? 1 : 0]!;
   switch (q.ask) {
     case 'lineOrSpace': {
       const kind = right === 'line' ? 'line' : 'space';
@@ -113,12 +133,20 @@ export function staffTextFeedback(
       return { title, line: t(`staff.kind.${kind}`) };
     }
     case 'whichLine':
-    case 'whichPlace': {
+    case 'whichSpace':
+    case 'whichPlace':
+    case 'noteAt': {
       const { kind, number } = staffPosition(note);
       const line = kind === 'line';
       const numbers = Array.from({ length: number }, (_, i) => i + 1).join(', ');
       const count = t(line ? 'staff.place.countLines' : 'staff.place.countSpaces', { numbers });
       const first = t(line ? 'staff.place.firstLine' : 'staff.place.firstSpace');
+      if (q.ask === 'noteAt') {
+        const note = right === 'note1' ? 1 : 2;
+        return correct
+          ? { title: t('staff.correct'), line: t('staff.place.noteIs', { number: note, place: placeText(t, q.place) }) }
+          : { title: t('staff.pair.wrong', { number: note }), line: number === 1 ? first : count };
+      }
       if (!correct) {
         return {
           title: t(line ? 'staff.place.lineWrong' : 'staff.place.spaceWrong', { number }),
@@ -141,10 +169,26 @@ export function staffTextFeedback(
             line: t(high ? 'staff.pair.higherWrong' : 'staff.pair.lowerWrong'),
           };
     }
+    case 'compare': {
+      const high = right === 'higher';
+      return correct
+        ? { title: t('staff.correct'), line: t(high ? 'staff.pair.higher' : 'staff.pair.lower', { number: 2 }) }
+        : {
+            title: t(high ? 'staff.pair.isHigher' : 'staff.pair.isLower'),
+            line: t(high ? 'staff.pair.secondHigher' : 'staff.pair.secondLower'),
+          };
+    }
+    case 'whichNote': {
+      const number = right === 'note1' ? 1 : 2;
+      return correct
+        ? { title: t('staff.names.whichRight', { number }), line: sitsLine(t, note) }
+        : { title: t('staff.pair.wrong', { number }), line: staffNameReason(t, note, substage) };
+    }
+    case 'isNote':
     case 'isG': {
-      const name = noteName(note.note);
+      const name = staffNoteName(t, note);
       const title = t(correct ? 'staff.names.right' : 'staff.names.isNote', { note: name });
-      return { title, line: right === 'yes' ? sitsLine(t, note) : staffNameReason(t, note, 'T3.3') };
+      return { title, line: right === 'yes' ? sitsLine(t, note) : staffNameReason(t, note, substage) };
     }
   }
 }

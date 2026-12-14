@@ -70,7 +70,7 @@ test('a teacher gives a task, the student sees it, and the teacher follows the c
   await page.getByRole('button', { name: ptBR.trail.card.start }).click();
   await expect(mode).toBeVisible();
   for (let i = 0; i < 10; i++) {
-    await page.getByRole('region', { name: ptBR.round.answersRegion }).getByRole('button', { name: 'Som 1' }).click();
+    await page.getByRole('region', { name: ptBR.round.answersRegion }).getByRole('button').first().click();
     await page.getByRole('button', { name: ptBR.round.continue }).click();
   }
   await expect(page.getByRole('heading', { name: ptBR.round.resultTitle })).toBeVisible();

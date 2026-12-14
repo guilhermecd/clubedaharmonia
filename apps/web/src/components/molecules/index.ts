@@ -20,3 +20,4 @@ export * from './SoundCredits';
 export * from './PathCard';
 export * from './SettingsLink';
 export * from './SwitchField';
+export { WayArrows } from './WayArrows';

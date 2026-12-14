@@ -34,6 +34,7 @@ export function optionLabel(t: TFunction, option: ListenOption): string {
   const tr = t as unknown as Translate;
   switch (option.kind) {
     case 'text':
+    case 'arrow':
       return tr(`listen.answers.${option.value}`);
     case 'instrument':
       return tr(`listen.instruments.${option.value}`);
@@ -49,13 +50,39 @@ export function optionLabel(t: TFunction, option: ListenOption): string {
   }
 }
 
+/** "o violão", "a flauta": an instrument inside a sentence. */
+const theInstrument = (t: TFunction, instrument: unknown) =>
+  instrument ? (t as unknown as Translate)(`listen.theInstrument.${String(instrument)}`) : '';
+
 /** The question and its help line. */
 export function listenQuestionText(t: TFunction, q: PublicListen): { title: string; hint?: string } {
   const tr = t as unknown as Translate;
-  const title = tr(`listen.questions.${q.prompt}`);
+  const title = tr(`listen.questions.${q.prompt}`, { instrument: theInstrument(t, q.instrument) });
+  if (q.prompt === 'middleOne') return { title, hint: tr('listen.notTheEnds') };
   if (q.prompt === 'staffNote') return { title, hint: tr('listen.reference') };
   return q.startLetter ? { title, hint: tr('listen.startsOn', { note: letterName(q.startLetter) }) } : { title };
 }
+
+/** The sentences (`...Line`, `...Again`) about the right sound of "Qual som é...?". */
+const ABOUT_SOUND = {
+  whichNoise: 'noise',
+  whichMusical: 'musical',
+  onlyNoise: 'noise',
+  lower: 'lower',
+  higher: 'higher',
+  lowest: 'lower',
+  middleOne: 'middleOne',
+  highest: 'higher',
+  whichMiddle: 'whichMiddle',
+  shorter: 'shorter',
+  longer: 'longer',
+  shortest: 'shorter',
+  longest: 'longer',
+  louder: 'louder',
+  softer: 'softer',
+  whichGrew: 'grew',
+  whichFaded: 'faded',
+} as const;
 
 const soundNumber = (option: ListenOption) => Number(String(option.value).replace('sound', ''));
 
@@ -79,15 +106,36 @@ export function listenFeedback(
       const line = f(value === 'yes' ? 'singableYes' : 'singableNo');
       return correct ? { title: yes, line } : { title: f(value === 'yes' ? 'wasMusical' : 'wasNoise'), line };
     }
+    // "Som 1", "Som 2" or "Som 3": what the right one is, and how to hear it after a mistake
+    case 'whichNoise':
+    case 'whichMusical':
+    case 'onlyNoise':
+    case 'lower':
     case 'higher':
+    case 'lowest':
+    case 'middleOne':
     case 'highest':
-    case 'lower': {
+    case 'whichMiddle':
+    case 'shorter':
+    case 'longer':
+    case 'shortest':
+    case 'longest':
+    case 'louder':
+    case 'softer':
+    case 'whichGrew':
+    case 'whichFaded': {
       const number = soundNumber(right);
-      const high = q.prompt !== 'lower';
+      const about = ABOUT_SOUND[q.prompt];
       return correct
-        ? { title: yes, line: f(high ? 'higherLine' : 'lowerLine', { number }) }
-        : { title: f('wasSound', { number }), line: f(high ? 'higherAgain' : 'lowerAgain') };
+        ? { title: yes, line: f(`${about}Line`, { number }) }
+        : { title: f('wasSound', { number }), line: f(`${about}Again`) };
     }
+    case 'secondPitch':
+    case 'secondLength':
+    case 'secondForce':
+      return correct
+        ? { title: yes, line: f(`secondLines.${value}`) }
+        : { title: f(`secondWas.${value}`), line: f(`secondAgain.${value}`) };
     case 'region': {
       const region = tr(`listen.answers.${value}`).toLowerCase();
       const line = f(`regionLines.${value}`);
@@ -103,18 +151,11 @@ export function listenFeedback(
         ? { title: yes, line: f('contourIs', { shape }) }
         : { title: f('contourWas', { shape }), line: f('contourAgain') };
     }
-    case 'longer':
-    case 'longest': {
-      const number = soundNumber(right);
+    case 'path': {
+      const shape = tr(`listen.contour.${value}`);
       return correct
-        ? { title: yes, line: f('longerLine', { number }) }
-        : { title: f('wasSound', { number }), line: f('longerAgain') };
-    }
-    case 'louder': {
-      const number = soundNumber(right);
-      return correct
-        ? { title: yes, line: f('louderLine', { number }) }
-        : { title: f('wasSound', { number }), line: f('louderAgain') };
+        ? { title: yes, line: f('contourIs', { shape }) }
+        : { title: tr(`listen.answers.${value}`) + '.', line: f('pathAgain', { shape }) };
     }
     case 'dynamicsChange': {
       const line = f(`dynamicsLines.${value}`);
@@ -123,11 +164,21 @@ export function listenFeedback(
     case 'instrument': {
       const name = (v: unknown) => tr(`listen.instruments.${String(v)}`);
       const clue = (v: unknown) => f('clue', { instrument: name(v), clue: tr(`listen.clues.${String(v)}`) });
-      if (correct)
-        return { title: `${yes} ${f('instrumentIs', { instrument: name(right.value) })}`, line: clue(right.value) };
+      const instrument = theInstrument(t, right.value);
+      if (correct) return { title: `${yes} ${f('instrumentIs', { instrument })}`, line: clue(right.value) };
+      return { title: f('instrumentWas', { instrument }), line: `${clue(right.value)} ${clue(chosen.value)}` };
+    }
+    case 'whichInstrument': {
+      const instrument = tr(`listen.instruments.${String(q.instrument)}`);
+      const line = f('clue', { instrument, clue: tr(`listen.clues.${String(q.instrument)}`) });
+      return { title: correct ? yes : f('wasSound', { number: soundNumber(right) }), line };
+    }
+    case 'sameInstrument': {
+      const [a, b] = q.sounds.map((s) => theInstrument(t, s.events[0]?.instrument));
+      const same = value === 'isSame';
       return {
-        title: f('instrumentWas', { instrument: name(right.value) }),
-        line: `${clue(right.value)} ${clue(chosen.value)}`,
+        title: correct ? yes : f(same ? 'wasSame' : 'wasOther'),
+        line: same ? f('sameLine', { instrument: a }) : f('otherLine', { a, b }),
       };
     }
     case 'whatChanged': {
@@ -137,7 +188,10 @@ export function listenFeedback(
     case 'staffMelody': {
       const shape = staffShape(right.value as readonly PitchedNote[]);
       return correct
-        ? { title: yes, line: f(shape === 'up' ? 'staffMelodyUp' : 'staffMelodyDown') }
+        ? {
+            title: yes,
+            line: f(shape === 'up' ? 'staffMelodyUp' : shape === 'down' ? 'staffMelodyDown' : 'staffMelodyUpDown'),
+          }
         : { title: f('staffMelodyWas', { shape: tr(`listen.contour.${shape}`) }), line: f('staffMelodyAgain') };
     }
     case 'staffNote': {

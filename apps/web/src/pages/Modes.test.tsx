@@ -103,7 +103,7 @@ describe('start screen, Treino livre, Desafio do dia and Revisão', () => {
   });
 
   it('Revisão: each error with where it came from, the subject, the last answer and its 2 dots', async () => {
-    const q = drawTrailRound('T2.3', 1, 3)[0]!;
+    const q = drawTrailRound('T2.3', 1, 3).find((x) => x.kind === 'find' && x.prompt.type === 'note')!;
     if (q.kind !== 'find' || q.prompt.type !== 'note') throw new Error('expected a T2.3 note question');
     const k = q.keyboard;
     const question = {

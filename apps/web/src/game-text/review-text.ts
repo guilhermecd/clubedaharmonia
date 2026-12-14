@@ -4,9 +4,9 @@ import type { TFunction } from 'i18next';
 import type { ReviewItemDto } from '../api/generated';
 import { toQuestion } from '../games/TrailRound';
 import { listenQuestionText, optionLabel } from './listen-text';
-import { findPromptText, keyName, letterName, nameQuestionText } from './keyboard-text';
+import { findPromptText, keyName, letterName, nameQuestionText, noteToTap } from './keyboard-text';
 import { reportNoteLabel } from './report-text';
-import { staffAnswerText, touchNames } from './staff-game-text';
+import { noteOfStaffText, touchNames } from './staff-game-text';
 import { levelText, substageTitle } from './trail-text';
 
 /** An error that can only be asked again with the sound on (Ouça e responda). */
@@ -28,8 +28,7 @@ export interface ReviewItemText {
 
 function optionText(t: TFunction, q: PublicQuestion, index: number): string {
   if (q.kind === 'listen') return q.options[index] ? optionLabel(t, q.options[index]) : '';
-  if (q.kind === 'find') return '';
-  if (q.kind === 'staffText') return q.options[index] ? staffAnswerText(t, q.options[index]) : '';
+  if (q.kind === 'find' || q.kind === 'staffText' || q.kind === 'keyChoice') return '';
   const letter = q.options[index] as Letter | undefined;
   return letter ? letterName(letter) : '';
 }
@@ -68,25 +67,36 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
 
   if (q.kind === 'find') {
     const p = q.prompt;
-    const subject =
-      p.type === 'staff'
-        ? onStaff(t, p.note)
+    const asked = noteToTap(p);
+    const subject = asked
+      ? onStaff(t, asked)
+      : p.type === 'between'
+        ? (keyName(item.rightAnswer.keys?.[0] ?? 0) ?? '')
         : 'letter' in p
           ? letterName(p.letter)
           : findPromptText(t, p, q.taps).title;
     const tapped = item.lastAnswer.keys?.[0];
     // black keys have no name until T9
-    const named = (key: number) => (p.type === 'staff' ? touchNames(t, p.note, key).chosen : keyName(key));
+    const named = (key: number) => (asked ? touchNames(t, asked, key).chosen : keyName(key));
     const name = tapped !== undefined ? named(tapped) : undefined;
     const answer = name ? tr(`${said}.youTapped`, { answer: name }) : tr(`${said}.youTappedBlack`);
     return { label, origin, subject, lastAnswer: answer + times };
+  }
+  // "Tecla 1", "Nota 2" and "Sim" say nothing without the drawing: only how many times
+  const missed = t('modes.review.missed', { count: item.misses });
+  if (q.kind === 'keyChoice') {
+    const size = q.keyboard.lit.length === 2 ? 2 : 3;
+    const subject = q.letter ? letterName(q.letter) : findPromptText(t, { type: 'group', size }, 1).title;
+    return { label, origin, subject, lastAnswer: missed };
+  }
+  if (q.kind === 'staffText') {
+    const note = noteOfStaffText(q, item.rightAnswer.optionIndex ?? 0);
+    return { label, origin, subject: onStaff(t, note), lastAnswer: missed };
   }
   const right = optionText(t, q, item.rightAnswer.optionIndex ?? -1);
   const chosen = optionText(t, q, item.lastAnswer.optionIndex ?? -1);
   const lastAnswer = tr(`${said}.youChose`, { answer: chosen }) + times;
   if (q.kind === 'staff') return { label, origin, subject: onStaff(t, q.note), lastAnswer };
-  // "Esta nota é o Sol?": the subject is the note shown
-  if (q.kind === 'staffText') return { label, origin, subject: onStaff(t, q.notes[0]!), lastAnswer };
   if (q.kind === 'name') return { label, origin, subject: right, context: nameQuestionText(t, q.stimulus), lastAnswer };
   return { label, origin, subject: right, context: listenQuestionText(t, q).title, lastAnswer };
 }

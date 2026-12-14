@@ -20,8 +20,12 @@ const CLASS = 'c1';
 const SESSION = '11111111-1111-4111-8111-111111111111';
 const ANSWERS = `POST /games/sessions/${SESSION}/answers`;
 const OPEN = `POST /classrooms/${CLASS}/trail/trial-rounds`;
-// T3.5: a note on the staff, with 4 names
-const questions = drawTrailRound('T3.5', 2, 2026).flatMap((q) => (q.kind === 'staff' ? [q] : []));
+// T3.5, only the questions with a note on the staff and 4 names
+const questions = [1, 2, 3, 4, 5]
+  .flatMap((seed) => drawTrailRound('T3.5', 2, seed))
+  .flatMap((q) => (q.kind === 'staff' ? [q] : []))
+  .slice(0, 10)
+  .map((q, index) => ({ ...q, index }));
 const round = {
   sessionId: SESSION,
   stage: 'T3',
@@ -36,7 +40,7 @@ const round = {
     options: q.options.map((letter) => ({ letter, accidental: 0 })),
   })),
 };
-/** The API grading an answer, like the real one does from the seed. */
+/** The API grading an answer, like the real one does. */
 const grade = (body: unknown): [number, unknown] => {
   const { position, optionIndex } = body as { position: number; optionIndex: number };
   const correctIndex = questions[position]!.correctIndex;

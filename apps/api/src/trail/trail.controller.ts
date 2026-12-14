@@ -1,0 +1,56 @@
+import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import {
+  ApiBadRequestResponse,
+  ApiBearerAuth,
+  ApiForbiddenResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
+import type { AuthUser } from '../common/auth/auth-user.js';
+import { CurrentUser, Roles } from '../common/auth/decorators.js';
+import { StageDetailDto, TrailDto, UnlockResultDto, UnlockTrailDto } from './dto/trail.dto.js';
+import { TrailService } from './trail.service.js';
+
+@ApiTags('trail')
+@ApiBearerAuth()
+@Controller()
+export class TrailController {
+  constructor(private readonly trail: TrailService) {}
+
+  @Roles('student')
+  @Get('trail')
+  @ApiOperation({ summary: "The student's trail map: the 12 stages of phase 1 and the current part" })
+  @ApiOkResponse({ type: TrailDto })
+  @ApiForbiddenResponse({ description: 'Only students; or a token without a class' })
+  getTrail(@CurrentUser() user: AuthUser): Promise<TrailDto> {
+    return this.trail.getTrail(user);
+  }
+
+  @Roles('student')
+  @Get('trail/stages/:stage')
+  @ApiOperation({ summary: 'The parts of one stage, with the student’s place in each' })
+  @ApiOkResponse({ type: StageDetailDto })
+  @ApiNotFoundResponse({ description: 'No such stage' })
+  getTrailStage(@CurrentUser() user: AuthUser, @Param('stage') stage: string): Promise<StageDetailDto> {
+    return this.trail.getStage(user, stage);
+  }
+
+  @Roles('teacher')
+  @Post('classrooms/:classroomId/trail/unlock')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Opens a part, or a whole stage, for some students of the class or for the whole class',
+  })
+  @ApiOkResponse({ type: UnlockResultDto })
+  @ApiBadRequestResponse({ description: 'Give either stage or substage; or the part is not ready yet' })
+  @ApiNotFoundResponse({ description: 'Classroom (or student) not found, or no such part' })
+  unlockTrail(
+    @CurrentUser() user: AuthUser,
+    @Param('classroomId', ParseUUIDPipe) classroomId: string,
+    @Body() body: UnlockTrailDto,
+  ): Promise<UnlockResultDto> {
+    return this.trail.unlock(user, classroomId, body);
+  }
+}

@@ -1,0 +1,315 @@
+import {
+  NEW_PROGRESS,
+  type Stage,
+  type Substage,
+  TRAIL,
+  TRAIL_RULES,
+  applyRound,
+  findStage,
+  findSubstage,
+  nextStage,
+  readySubstages,
+  roundsNeededOnLastLevel,
+} from '@clube/games';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import type { AuthUser } from '../common/auth/auth-user.js';
+import { studentClassroom } from '../common/student-classroom.js';
+import { ClassroomsService } from '../classrooms/classrooms.service.js';
+import type { StageProgress } from '../generated/prisma/client.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import type {
+  StageDetailDto,
+  StageState,
+  SubstageDto,
+  TrailDto,
+  TrailOutcomeDto,
+  TrailStageDto,
+  UnlockResultDto,
+  UnlockTrailDto,
+} from './dto/trail.dto.js';
+
+/**
+ * Games the app can already play, per part. A part whose game is not here is listed
+ * but cannot start a round yet (parts B and C of the trail task add the others).
+ */
+export function isPlayable(substage: Substage): boolean {
+  return substage.game === 'lightning' && substage.stimulus === 'staff';
+}
+
+/** Where to start a trail round: everything the game session needs. */
+export interface TrailRoundPlan {
+  classroomsId: string;
+  stage: string;
+  substage: Substage;
+  level: number;
+}
+
+/** A finished trail round, as stored. */
+interface FinishedTrailSession {
+  studentId: string;
+  classroomsId: string | null;
+  substage: string | null;
+  correctCount: number;
+}
+
+type Rows = Pick<StageProgress, 'substage' | 'level' | 'goodRounds' | 'completedAt' | 'unlockedBy' | 'cardSeenAt'>[];
+
+/**
+ * The trail of phase 1: the student's map, the parts of each stage, the passing rule after
+ * each round and the parts a teacher opens by hand. Content comes from `packages/games`
+ * (the sheets in `docs/trilha`); the database keeps one row per open part.
+ */
+@Injectable()
+export class TrailService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly classrooms: ClassroomsService,
+  ) {}
+
+  /** The map of the 12 stages and the student's current part. */
+  async getTrail(user: AuthUser): Promise<TrailDto> {
+    const classroomsId = await studentClassroom(this.prisma, user);
+    const rows = await this.rows(user.id, classroomsId);
+    const stages = TRAIL.map((stage) => stageSummary(stage, rows));
+    const index = stages.findIndex((s) => s.state === 'open');
+    const open = stages[index];
+    const current =
+      open && open.currentNumber !== null
+        ? {
+            stage: open.stage,
+            stageNumber: index + 1,
+            substage: TRAIL[index]!.substages[open.currentNumber - 1]!.id,
+            substageNumber: open.currentNumber,
+            substageCount: open.substageCount,
+            doneCount: open.doneCount,
+          }
+        : null;
+    return { stages, current };
+  }
+
+  /** The parts of one stage, with the student's place in each. */
+  async getStage(user: AuthUser, stageId: string): Promise<StageDetailDto> {
+    const stage = findStage(stageId);
+    if (!stage) throw new NotFoundException('no such stage');
+    const classroomsId = await studentClassroom(this.prisma, user);
+    const rows = await this.rows(user.id, classroomsId);
+    const byId = new Map(rows.map((r) => [r.substage, r]));
+    const substages: SubstageDto[] = stage.substages.map((s, i) => {
+      const row = byId.get(s.id);
+      return {
+        substage: s.id,
+        number: i + 1,
+        game: s.game,
+        state: !s.assetsReady ? 'comingSoon' : row?.completedAt ? 'done' : row ? 'open' : 'locked',
+        levels: s.levels,
+        level: row?.level ?? 1,
+        goodRounds: row?.goodRounds ?? 0,
+        roundsNeeded: roundsNeededOnLastLevel(s),
+        hasCard: s.hasCard,
+        cardSeen: Boolean(row?.cardSeenAt),
+        playable: isPlayable(s),
+        openedByTeacher: row?.unlockedBy === 'teacher',
+      };
+    });
+    return {
+      stage: stage.id,
+      stageNumber: TRAIL.indexOf(stage) + 1,
+      state: stageSummary(stage, rows).state,
+      substages,
+    };
+  }
+
+  /**
+   * Checks that the student may play this part now and returns the level to play.
+   * The level is always the API's choice, never the device's. Marks the card as seen.
+   */
+  async planRound(user: AuthUser, substageId: string, cardSeen: boolean): Promise<TrailRoundPlan> {
+    const found = findSubstage(substageId);
+    if (!found) throw new NotFoundException('no such part');
+    const classroomsId = await studentClassroom(this.prisma, user);
+    await this.ensureStarted(user.id, classroomsId);
+    const row = await this.prisma.stageProgress.findUnique({
+      where: { studentId_classroomsId_substage: { studentId: user.id, classroomsId, substage: substageId } },
+    });
+    if (!row || !found.substage.assetsReady) throw new ConflictException('this part is not open');
+    if (row.completedAt) throw new ConflictException('this part is already done');
+    if (!isPlayable(found.substage)) throw new ConflictException('the game of this part is not ready yet');
+    if (cardSeen && !row.cardSeenAt) {
+      await this.prisma.stageProgress.update({ where: { id: row.id }, data: { cardSeenAt: new Date() } });
+    }
+    return { classroomsId, stage: found.stage.id, substage: found.substage, level: row.level };
+  }
+
+  /**
+   * Applies the passing rule to a finished trail round and opens what comes next:
+   * the next part of the stage, or, when the stage is done, the first part of the next stage.
+   */
+  async applyFinishedRound(session: FinishedTrailSession): Promise<TrailOutcomeDto> {
+    const found = session.substage ? findSubstage(session.substage) : undefined;
+    if (!found || !session.classroomsId) throw new ConflictException('not a trail round');
+    const { stage, substage } = found;
+    const key = { studentId: session.studentId, classroomsId: session.classroomsId, substage: substage.id };
+    const row = await this.prisma.stageProgress.findUnique({ where: { studentId_classroomsId_substage: key } });
+    const before = row
+      ? { level: row.level, goodRounds: row.goodRounds, completed: Boolean(row.completedAt) }
+      : NEW_PROGRESS;
+    const { progress, outcome } = applyRound(substage, before, session.correctCount);
+
+    if (row && !row.completedAt) {
+      await this.prisma.stageProgress.update({
+        where: { id: row.id },
+        data: {
+          level: progress.level,
+          goodRounds: progress.goodRounds,
+          ...(progress.completed ? { completedAt: new Date() } : {}),
+        },
+      });
+    }
+
+    let nextSubstage: string | null = null;
+    let stageDone = false;
+    if (progress.completed && !before.completed) {
+      const rows = await this.rows(session.studentId, session.classroomsId);
+      const opened = new Set(rows.map((r) => r.substage));
+      const following = readySubstages(stage).find((s) => !opened.has(s.id));
+      if (following) {
+        await this.open(session.studentId, session.classroomsId, following.id, stage.id);
+        nextSubstage = following.id;
+      } else if (stageSummary(stage, rows).state === 'done') {
+        stageDone = true;
+      }
+    }
+
+    const next = nextStage(stage.id);
+    const nextReady = next ? readySubstages(next)[0] : undefined;
+    if (stageDone && nextReady) await this.open(session.studentId, session.classroomsId, nextReady.id, next!.id);
+
+    const roundsInStage = await this.prisma.gameSession.count({
+      where: {
+        studentId: session.studentId,
+        classroomsId: session.classroomsId,
+        mode: 'trail',
+        stage: stage.id,
+        finishedAt: { not: null },
+        deletedAt: null,
+      },
+    });
+
+    return {
+      outcome: stageDone ? 'stageDone' : outcome,
+      stage: stage.id,
+      substage: substage.id,
+      level: progress.level,
+      levels: substage.levels,
+      goodRounds: progress.goodRounds,
+      roundsNeeded: roundsNeededOnLastLevel(substage),
+      passScore: TRAIL_RULES.passScore,
+      nextSubstage,
+      nextStage: stageDone ? (next?.id ?? null) : null,
+      nextStageReady: stageDone && Boolean(nextReady),
+      roundsInStage,
+    };
+  }
+
+  /**
+   * A teacher opens a part, or a whole stage (its first part), for some students of a class
+   * they manage, or for the whole class. Parts already open stay as they are.
+   */
+  async unlock(user: AuthUser, classroomId: string, dto: UnlockTrailDto): Promise<UnlockResultDto> {
+    await this.classrooms.findManaged(user, classroomId);
+    if (Boolean(dto.stage) === Boolean(dto.substage)) {
+      throw new BadRequestException('give either stage or substage');
+    }
+    let target: { stage: Stage; substage: Substage } | undefined;
+    if (dto.substage) {
+      const found = findSubstage(dto.substage);
+      if (found) target = { stage: found.stage, substage: found.substage };
+    } else {
+      const stage = findStage(dto.stage!);
+      const first = stage ? readySubstages(stage)[0] : undefined;
+      if (stage && first) target = { stage, substage: first };
+    }
+    if (!target) throw new NotFoundException('no such part');
+    if (!target.substage.assetsReady) throw new BadRequestException('this part is not ready yet');
+
+    const enrollments = await this.prisma.enrollment.findMany({
+      where: {
+        classroomsId: classroomId,
+        leftAt: null,
+        deletedAt: null,
+        ...(dto.studentIds ? { studentId: { in: dto.studentIds } } : {}),
+      },
+      select: { studentId: true },
+    });
+    if (dto.studentIds && enrollments.length !== new Set(dto.studentIds).size) {
+      throw new NotFoundException('student not found in this classroom');
+    }
+    const created = await this.prisma.stageProgress.createMany({
+      data: enrollments.map((e) => ({
+        studentId: e.studentId,
+        classroomsId: classroomId,
+        stage: target.stage.id,
+        substage: target.substage.id,
+        unlockedBy: 'teacher' as const,
+        unlockedByUserId: user.id,
+      })),
+      skipDuplicates: true,
+    });
+    return { opened: created.count };
+  }
+
+  /** Every student starts with the first ready part of T1 open. */
+  private async ensureStarted(studentId: string, classroomsId: string): Promise<void> {
+    const first = readySubstages(TRAIL[0]!)[0]!;
+    await this.prisma.stageProgress.createMany({
+      data: [{ studentId, classroomsId, stage: TRAIL[0]!.id, substage: first.id }],
+      skipDuplicates: true,
+    });
+  }
+
+  private async open(studentId: string, classroomsId: string, substage: string, stage: string): Promise<void> {
+    await this.prisma.stageProgress.createMany({
+      data: [{ studentId, classroomsId, stage, substage }],
+      skipDuplicates: true,
+    });
+  }
+
+  /** The student's open parts in this class (starting the trail if needed). */
+  private async rows(studentId: string, classroomsId: string): Promise<Rows> {
+    await this.ensureStarted(studentId, classroomsId);
+    return this.prisma.stageProgress.findMany({
+      where: { studentId, classroomsId, deletedAt: null },
+      select: {
+        substage: true,
+        level: true,
+        goodRounds: true,
+        completedAt: true,
+        unlockedBy: true,
+        cardSeenAt: true,
+      },
+    });
+  }
+}
+
+/** A stage on the map, from the student's open parts. */
+export function stageSummary(stage: Stage, rows: Rows): TrailStageDto {
+  const ready = readySubstages(stage);
+  const inStage = rows.filter((r) => stage.substages.some((s) => s.id === r.substage));
+  const done = new Set(inStage.filter((r) => r.completedAt).map((r) => r.substage));
+  const openIds = new Set(inStage.map((r) => r.substage));
+  let state: StageState;
+  if (ready.length === 0) state = 'comingSoon';
+  else if (ready.every((s) => done.has(s.id))) state = 'done';
+  else if (inStage.length > 0) state = 'open';
+  else state = 'locked';
+  const current = stage.substages.findIndex((s) => s.assetsReady && openIds.has(s.id) && !done.has(s.id));
+  return {
+    stage: stage.id,
+    block: stage.block,
+    state,
+    substageCount: stage.substages.length,
+    doneCount: done.size,
+    currentNumber: state === 'open' && current >= 0 ? current + 1 : null,
+    openedByTeacher: inStage.some((r) => r.unlockedBy === 'teacher'),
+  };
+}

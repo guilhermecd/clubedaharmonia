@@ -61,8 +61,9 @@ test('a student joins a class with the invite code and comes back on another dev
   await page.getByLabel(ptBR.fields.pin).fill('0427');
   await page.getByRole('button', { name: ptBR.studentAccess.submitJoin }).click();
 
-  await expect(page.getByRole('heading', { name: 'Olá, Lia!' })).toBeVisible();
-  await expect(page.getByText('Teoria 1')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Oi, Lia!' })).toBeVisible();
+  // a new student starts the trail at T1
+  await expect(page.getByRole('link', { name: /Trilha/ })).toContainText('T1 · O som');
 
   // another device: a fresh browser, nothing saved
   const otherDevice = await browser.newContext();
@@ -73,7 +74,7 @@ test('a student joins a class with the invite code and comes back on another dev
   await other.getByLabel(ptBR.fields.nickname).fill('lia');
   await other.getByLabel(ptBR.fields.pin).fill('0427');
   await other.getByRole('button', { name: ptBR.studentAccess.submitLogin }).click();
-  await expect(other.getByRole('heading', { name: 'Olá, Lia!' })).toBeVisible();
+  await expect(other.getByRole('heading', { name: 'Oi, Lia!' })).toBeVisible();
   await otherDevice.close();
 });
 

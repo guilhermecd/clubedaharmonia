@@ -91,7 +91,8 @@ model User {
   enrollments      Enrollment[]
   assignments      Assignment[]
   gameSessions     GameSession[]
-  stageProgress    StageProgress[]
+  stageProgress    StageProgress[] @relation("StageProgressStudent")
+  unlockedProgress StageProgress[] @relation("StageProgressUnlockedBy")
 
   @@map("users")
 }
@@ -145,11 +146,12 @@ model Classroom {
   updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt      DateTime? @map("deleted_at") @db.Timestamptz
 
-  school       School        @relation(fields: [schoolsId], references: [id], onDelete: Cascade)
-  teacher      User          @relation("ClassroomTeacher", fields: [teacherId], references: [id])
-  enrollments  Enrollment[]
-  assignments  Assignment[]
-  gameSessions GameSession[]
+  school        School          @relation(fields: [schoolsId], references: [id], onDelete: Cascade)
+  teacher       User            @relation("ClassroomTeacher", fields: [teacherId], references: [id])
+  enrollments   Enrollment[]
+  assignments   Assignment[]
+  gameSessions  GameSession[]
+  stageProgress StageProgress[]
 
   @@index([schoolsId])
   @@index([teacherId])
@@ -216,6 +218,10 @@ model GameSession {
   isTeacherTrial     Boolean   @default(false) @map("is_teacher_trial")
   game               String
   stage              String?
+  /// Trail part played, e.g. "T2.3" (trail rounds only).
+  substage           String?
+  /// Level of the part played (trail rounds only).
+  level              Int?      @db.SmallInt
   mode               GameMode
   assignmentsId      String?   @map("assignments_id") @db.Uuid
   dailyChallengeDate DateTime? @map("daily_challenge_date") @db.Date
@@ -262,19 +268,46 @@ model Answer {
 }
 
 /// Where the student is on the trail.
+/// Who opened a part of the trail for a student.
+enum TrailUnlock {
+  /// The trail itself: the previous part or stage was finished.
+  trail
+  /// A teacher opened it by hand.
+  teacher
+
+  @@map("trail_unlock")
+}
+
+/// Progress of a student in one part ("parte") of a trail stage, inside one class.
+/// A row exists once the part is open. The stage is finished when every part whose
+/// sounds are ready is finished (computed from the rows, not stored).
 model StageProgress {
-  id          String    @id @default(uuid()) @db.Uuid
-  studentId   String    @map("student_id") @db.Uuid
-  stage       String
-  stars       Int       @default(0) @db.SmallInt
-  bestScore   Int       @default(0) @map("best_score")
-  completedAt DateTime? @map("completed_at") @db.Timestamptz
-  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz
-  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz
+  id               String      @id @default(uuid()) @db.Uuid
+  studentId        String      @map("student_id") @db.Uuid
+  classroomsId     String      @map("classrooms_id") @db.Uuid
+  /// Stage key, e.g. "T2".
+  stage            String
+  /// Part key, e.g. "T2.3".
+  substage         String
+  /// Level being played, from 1.
+  level            Int         @default(1) @db.SmallInt
+  /// Rounds with 8 or more on the last level.
+  goodRounds       Int         @default(0) @map("good_rounds") @db.SmallInt
+  unlockedBy       TrailUnlock @default(trail) @map("unlocked_by")
+  /// The teacher who opened it by hand.
+  unlockedByUserId String?     @map("unlocked_by_user_id") @db.Uuid
+  /// When the student first saw the part's example card.
+  cardSeenAt       DateTime?   @map("card_seen_at") @db.Timestamptz
+  completedAt      DateTime?   @map("completed_at") @db.Timestamptz
+  createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime    @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt        DateTime?   @map("deleted_at") @db.Timestamptz
 
-  student User @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  student        User      @relation("StageProgressStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  classroom      Classroom @relation(fields: [classroomsId], references: [id], onDelete: Cascade)
+  unlockedByUser User?     @relation("StageProgressUnlockedBy", fields: [unlockedByUserId], references: [id], onDelete: SetNull)
 
-  @@unique([studentId, stage])
+  @@unique([studentId, classroomsId, substage])
+  @@index([classroomsId, stage])
   @@map("stage_progress")
 }

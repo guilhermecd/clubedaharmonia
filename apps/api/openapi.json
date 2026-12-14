@@ -567,6 +567,173 @@
         ]
       }
     },
+    "/trail/rounds": {
+      "post": {
+        "operationId": "startTrailRound",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartTrailRoundDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrailRoundDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only students; or a token without a class"
+          },
+          "404": {
+            "description": "No such part"
+          },
+          "409": {
+            "description": "Part not open, already done, or its game is not in the app yet"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Opens a trail round of 10 questions in an open part, at the level the API picks",
+        "tags": [
+          "trail"
+        ]
+      }
+    },
+    "/trail": {
+      "get": {
+        "operationId": "getTrail",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrailDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only students; or a token without a class"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The student's trail map: the 12 stages of phase 1 and the current part",
+        "tags": [
+          "trail"
+        ]
+      }
+    },
+    "/trail/stages/{stage}": {
+      "get": {
+        "operationId": "getTrailStage",
+        "parameters": [
+          {
+            "name": "stage",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StageDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such stage"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The parts of one stage, with the student’s place in each",
+        "tags": [
+          "trail"
+        ]
+      }
+    },
+    "/classrooms/{classroomId}/trail/unlock": {
+      "post": {
+        "operationId": "unlockTrail",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnlockTrailDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnlockResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Give either stage or substage; or the part is not ready yet"
+          },
+          "404": {
+            "description": "Classroom (or student) not found, or no such part"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Opens a part, or a whole stage, for some students of the class or for the whole class",
+        "tags": [
+          "trail"
+        ]
+      }
+    },
     "/classrooms/{classroomId}/weekly-report": {
       "get": {
         "operationId": "getWeeklyReport",
@@ -1156,6 +1323,83 @@
           "optionIndex"
         ]
       },
+      "TrailOutcomeDto": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "repeat",
+              "levelUp",
+              "goodRound",
+              "substageDone",
+              "stageDone"
+            ]
+          },
+          "stage": {
+            "type": "string",
+            "example": "T2"
+          },
+          "substage": {
+            "type": "string",
+            "example": "T2.3"
+          },
+          "level": {
+            "type": "number",
+            "description": "Level of the part after this round",
+            "example": 3
+          },
+          "levels": {
+            "type": "number",
+            "example": 3
+          },
+          "goodRounds": {
+            "type": "number",
+            "description": "Good rounds on the last level after this round"
+          },
+          "roundsNeeded": {
+            "type": "number",
+            "example": 2
+          },
+          "passScore": {
+            "type": "number",
+            "example": 8,
+            "description": "Correct answers needed to pass a round"
+          },
+          "nextSubstage": {
+            "type": "string",
+            "nullable": true,
+            "description": "Part that opened next in the stage"
+          },
+          "nextStage": {
+            "type": "string",
+            "nullable": true,
+            "description": "Stage after this one (when the stage is done)"
+          },
+          "nextStageReady": {
+            "type": "boolean",
+            "description": "The next stage can be played (false: coming soon)"
+          },
+          "roundsInStage": {
+            "type": "number",
+            "description": "Finished trail rounds the student played in this stage"
+          }
+        },
+        "required": [
+          "outcome",
+          "stage",
+          "substage",
+          "level",
+          "levels",
+          "goodRounds",
+          "roundsNeeded",
+          "passScore",
+          "nextSubstage",
+          "nextStage",
+          "nextStageReady",
+          "roundsInStage"
+        ]
+      },
       "AnswerResultDto": {
         "type": "object",
         "properties": {
@@ -1177,6 +1421,14 @@
             "minimum": 0,
             "maximum": 10,
             "description": "Right answers so far in this round"
+          },
+          "trail": {
+            "description": "Only after the last answer of a trail round: what the round did in the trail",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrailOutcomeDto"
+              }
+            ]
           }
         },
         "required": [
@@ -1184,6 +1436,366 @@
           "correctIndex",
           "finished",
           "correctCount"
+        ]
+      },
+      "StartTrailRoundDto": {
+        "type": "object",
+        "properties": {
+          "substage": {
+            "type": "string",
+            "example": "T3.1",
+            "description": "Part to play; the API picks the level"
+          },
+          "cardSeen": {
+            "type": "boolean",
+            "description": "The student has just seen the example card"
+          }
+        },
+        "required": [
+          "substage"
+        ]
+      },
+      "TrailRoundDto": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stage": {
+            "type": "string",
+            "example": "T3"
+          },
+          "substage": {
+            "type": "string",
+            "example": "T3.1"
+          },
+          "game": {
+            "type": "string",
+            "enum": [
+              "listen",
+              "find",
+              "lightning",
+              "mixed"
+            ]
+          },
+          "level": {
+            "type": "number",
+            "example": 1
+          },
+          "levels": {
+            "type": "number",
+            "example": 1
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LightningQuestionDto"
+            }
+          }
+        },
+        "required": [
+          "sessionId",
+          "stage",
+          "substage",
+          "game",
+          "level",
+          "levels",
+          "questions"
+        ]
+      },
+      "TrailStageDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "T1",
+              "T2",
+              "T3",
+              "T4",
+              "T5",
+              "T6",
+              "T7",
+              "T8",
+              "T9",
+              "T10",
+              "T11",
+              "T12"
+            ],
+            "example": "T2"
+          },
+          "block": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ],
+            "description": "A sound and notes, B duration, C pitch"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "done",
+              "open",
+              "locked",
+              "comingSoon"
+            ]
+          },
+          "substageCount": {
+            "type": "number",
+            "description": "Parts of the stage (0 for stages coming soon)"
+          },
+          "doneCount": {
+            "type": "number",
+            "description": "Parts already finished"
+          },
+          "currentNumber": {
+            "type": "number",
+            "nullable": true,
+            "description": "Number (from 1) of the part being played, if open"
+          },
+          "openedByTeacher": {
+            "type": "boolean",
+            "description": "A teacher opened something in this stage by hand"
+          }
+        },
+        "required": [
+          "stage",
+          "block",
+          "state",
+          "substageCount",
+          "doneCount",
+          "currentNumber",
+          "openedByTeacher"
+        ]
+      },
+      "TrailPositionDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "example": "T2"
+          },
+          "stageNumber": {
+            "type": "number",
+            "description": "Position of the stage in phase 1, from 1",
+            "example": 2
+          },
+          "substage": {
+            "type": "string",
+            "example": "T2.3"
+          },
+          "substageNumber": {
+            "type": "number",
+            "example": 3,
+            "description": "Position of the part in the stage, from 1"
+          },
+          "substageCount": {
+            "type": "number",
+            "example": 8
+          },
+          "doneCount": {
+            "type": "number",
+            "example": 2
+          }
+        },
+        "required": [
+          "stage",
+          "stageNumber",
+          "substage",
+          "substageNumber",
+          "substageCount",
+          "doneCount"
+        ]
+      },
+      "TrailDto": {
+        "type": "object",
+        "properties": {
+          "stages": {
+            "description": "The 12 stages of phase 1, in order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrailStageDto"
+            }
+          },
+          "current": {
+            "nullable": true,
+            "description": "First open stage and its current part; null when nothing is open",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrailPositionDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "stages",
+          "current"
+        ]
+      },
+      "SubstageDto": {
+        "type": "object",
+        "properties": {
+          "substage": {
+            "type": "string",
+            "example": "T2.3"
+          },
+          "number": {
+            "type": "number",
+            "example": 3,
+            "description": "Position in the stage, from 1"
+          },
+          "game": {
+            "type": "string",
+            "enum": [
+              "listen",
+              "find",
+              "lightning",
+              "mixed"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "done",
+              "open",
+              "locked",
+              "comingSoon"
+            ]
+          },
+          "levels": {
+            "type": "number",
+            "example": 3
+          },
+          "level": {
+            "type": "number",
+            "example": 2,
+            "description": "Level being played (the last one once done)"
+          },
+          "goodRounds": {
+            "type": "number",
+            "description": "Good rounds on the last level so far"
+          },
+          "roundsNeeded": {
+            "type": "number",
+            "example": 2,
+            "description": "Good rounds the last level needs (3 on the closing review)"
+          },
+          "hasCard": {
+            "type": "boolean",
+            "description": "The part has an example card"
+          },
+          "cardSeen": {
+            "type": "boolean",
+            "description": "The student has already seen the card"
+          },
+          "playable": {
+            "type": "boolean",
+            "description": "The game of this part is already in the app"
+          },
+          "openedByTeacher": {
+            "type": "boolean",
+            "description": "A teacher opened this part by hand"
+          }
+        },
+        "required": [
+          "substage",
+          "number",
+          "game",
+          "state",
+          "levels",
+          "level",
+          "goodRounds",
+          "roundsNeeded",
+          "hasCard",
+          "cardSeen",
+          "playable",
+          "openedByTeacher"
+        ]
+      },
+      "StageDetailDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "example": "T2"
+          },
+          "stageNumber": {
+            "type": "number",
+            "example": 2
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "done",
+              "open",
+              "locked",
+              "comingSoon"
+            ]
+          },
+          "substages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubstageDto"
+            }
+          }
+        },
+        "required": [
+          "stage",
+          "stageNumber",
+          "state",
+          "substages"
+        ]
+      },
+      "UnlockTrailDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "T1",
+              "T2",
+              "T3",
+              "T4",
+              "T5",
+              "T6",
+              "T7",
+              "T8",
+              "T9",
+              "T10",
+              "T11",
+              "T12"
+            ],
+            "description": "Open a whole stage (its first part). Give this or substage"
+          },
+          "substage": {
+            "type": "string",
+            "example": "T2.3",
+            "description": "Open one part. Give this or stage"
+          },
+          "studentIds": {
+            "description": "Students to open it for; leave out to open it for the whole class",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "UnlockResultDto": {
+        "type": "object",
+        "properties": {
+          "opened": {
+            "type": "number",
+            "description": "Students for whom the part was opened now (already open ones are not counted)"
+          }
+        },
+        "required": [
+          "opened"
         ]
       },
       "HardNoteDto": {

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey } from '../../api/error-message';
 import { type ClassroomStudentDto, useResetStudentPin } from '../../api/generated';
-import { Alert, Button } from '../atoms';
+import { Alert, Button, Card } from '../atoms';
 
 /** Students of a classroom; the teacher can give any of them a new PIN. */
 export function StudentList({
@@ -18,7 +18,7 @@ export function StudentList({
   if (students.length === 0) return <p className="text-texto-secundario">{t('classroom.noStudents')}</p>;
 
   return (
-    <ul className="divide-y divide-borda rounded-2xl border border-borda bg-superficie-elevada">
+    <Card as="ul" padding="none" className="divide-y divide-borda">
       {students.map((student) => (
         <StudentRow
           key={student.studentId}
@@ -27,7 +27,7 @@ export function StudentList({
           joinedAt={dateFormat.format(new Date(student.joinedAt))}
         />
       ))}
-    </ul>
+    </Card>
   );
 }
 

@@ -4,6 +4,10 @@ const PATHS = {
   check: ['M5 12.5l4.5 4.5L19 7.5'],
   cross: ['M6.5 6.5l11 11M17.5 6.5l-11 11'],
   speaker: ['M4 9.5h3.5L12 5.5v13l-4.5-4H4z', 'M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11'],
+  back: ['M15 5l-7 7 7 7'],
+  forward: ['M9 5l7 7-7 7'],
+  lock: ['M7 11V8a5 5 0 0110 0v3', 'M5.5 11h13v9h-13z'],
+  trail: ['M5 16a2 2 0 110 4 2 2 0 010-4zM19 4a2 2 0 110 4 2 2 0 010-4z', 'M7 18h6a3 3 0 000-6h-2a3 3 0 010-6h6'],
 } as const;
 
 export type IconName = keyof typeof PATHS;

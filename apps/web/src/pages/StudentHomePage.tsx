@@ -1,24 +1,31 @@
+import { STAGE_IDS } from '@clube/games';
 import { useTranslation } from 'react-i18next';
-import { useListMyClassrooms } from '../api/generated';
+import { useGetTrail } from '../api/generated';
 import { useAuth } from '../auth/AuthProvider';
-import { ClassroomList } from '../components/organisms';
-import { SignedInTemplate } from '../components/templates';
-import { PlayLightningCard } from '../temporary/PlayLightningCard';
+import { Alert } from '../components/atoms';
+import { TrailHomeCard } from '../components/organisms';
+import { StudentTemplate } from '../components/templates';
 
-/** Student's start screen. The trail and the games grow from here. */
+/**
+ * Student's start screen ("Início"). For now only the trail: Treino livre, Desafio do dia
+ * and Revisão join it in part D of the trail task.
+ */
 export function StudentHomePage() {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const classrooms = useListMyClassrooms();
+  const trail = useGetTrail();
 
   return (
-    <SignedInTemplate title={t('studentHome.greeting', { nickname: user?.nickname ?? '' })}>
-      <PlayLightningCard />
-      <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold text-texto">{t('studentHome.classrooms')}</h2>
-        {classrooms.isPending && <p className="text-texto-secundario">{t('common.loading')}</p>}
-        {classrooms.data && <ClassroomList classrooms={classrooms.data} />}
-      </section>
-    </SignedInTemplate>
+    <StudentTemplate>
+      <div className="flex flex-col gap-1">
+        <h1 className="text-[30px] leading-9 font-extrabold tracking-tight">
+          {t('trail.greeting', { nickname: user?.nickname ?? '' })}
+        </h1>
+        <p className="text-lg leading-7 font-medium text-texto-secundario">{t('trail.greetingLine')}</p>
+      </div>
+      {trail.isPending && <p className="text-texto-secundario">{t('common.loading')}</p>}
+      {trail.isError && <Alert>{t('trail.loadError')}</Alert>}
+      {trail.data && <TrailHomeCard current={trail.data.current} totalStages={STAGE_IDS.length} />}
+    </StudentTemplate>
   );
 }

@@ -1,7 +1,7 @@
 import { Trans, useTranslation } from 'react-i18next';
 import type { WeeklyReportDto } from '../../api/generated';
 import { lastPlayedText, reportNoteLabel, weekLabel } from '../../game-text/report-text';
-import { Card } from '../atoms';
+import { Card, Heading } from '../atoms';
 import { DayDots, ErrorBar, StatCard } from '../molecules';
 
 /**
@@ -15,9 +15,9 @@ export function WeeklyReport({ report, inviteCode }: { report: WeeklyReportDto; 
   return (
     <section aria-labelledby="this-week" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="this-week" className="text-2xl leading-[30px] font-bold text-texto">
+        <Heading level={2} size="section" id="this-week">
           {t('report.thisWeek')}
-        </h2>
+        </Heading>
         <span className="text-sm font-semibold text-texto-secundario">
           {weekLabel(t, locale, report.weekStart, report.weekEnd)}
         </span>
@@ -49,7 +49,9 @@ export function WeeklyReport({ report, inviteCode }: { report: WeeklyReportDto; 
           </div>
 
           <Card className="flex flex-col gap-3">
-            <h3 className="text-2xl leading-[30px] font-bold text-texto">{t('report.hardest')}</h3>
+            <Heading level={3} size="section">
+              {t('report.hardest')}
+            </Heading>
             {report.hardestNotes.length === 0 ? (
               <p className="text-base text-texto-secundario">{t('report.hardestTooFew')}</p>
             ) : (
@@ -77,10 +79,10 @@ function StudentWeekTable({ report }: { report: WeeklyReportDto }) {
   const head = 'px-4 py-3 text-left text-sm leading-5 font-semibold text-texto-secundario';
   const cell = 'h-14 px-4 text-base leading-6 text-texto';
   return (
-    <div className="overflow-hidden rounded-2xl border border-borda bg-superficie-elevada">
-      <h3 className="border-b border-borda px-6 py-5 text-2xl leading-[30px] font-bold text-texto">
+    <Card padding="none">
+      <Heading level={3} size="section" className="border-b border-borda px-6 py-5">
         {t('report.students')}
-      </h3>
+      </Heading>
       {/* the table scrolls inside this box, never the page; focusable so the keyboard can scroll it */}
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
       <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('report.students')}>
@@ -141,6 +143,6 @@ function StudentWeekTable({ report }: { report: WeeklyReportDto }) {
           </tbody>
         </table>
       </div>
-    </div>
+    </Card>
   );
 }

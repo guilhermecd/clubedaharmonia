@@ -1,0 +1,207 @@
+import { drawTrebleReadingRound } from '@clube/games';
+import { ptBR } from '@clube/i18n';
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { session } from '../auth/session';
+import { fakeApiRoutes, renderAt } from '../testing/render';
+
+vi.mock('../audio/piano', () => ({ playNote: vi.fn(async () => {}), preloadPiano: vi.fn() }));
+vi.mock('../components/molecules/staff-drawing', () => ({ drawStaff: vi.fn(async () => {}), STAFF_VIEWBOX: {} }));
+
+const student = { id: 's1', kind: 'student', name: null, nickname: 'Lia', email: null };
+
+const stage = (id: string, block: string, state: string, extra: object = {}) => ({
+  stage: id,
+  block,
+  state,
+  substageCount: 0,
+  doneCount: 0,
+  currentNumber: null,
+  openedByTeacher: false,
+  ...extra,
+});
+const trail = {
+  stages: [
+    stage('T1', 'A', 'done', { substageCount: 7, doneCount: 5 }),
+    stage('T2', 'A', 'open', { substageCount: 8, doneCount: 2, currentNumber: 3 }),
+    stage('T3', 'A', 'locked', { substageCount: 1 }),
+    ...['T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12'].map((id, i) =>
+      stage(id, i === 0 ? 'A' : i < 3 ? 'B' : 'C', 'comingSoon'),
+    ),
+  ],
+  current: { stage: 'T2', stageNumber: 2, substage: 'T2.3', substageNumber: 3, substageCount: 8, doneCount: 2 },
+};
+const part = (n: number, state: string, extra: object = {}) => ({
+  substage: `T2.${n}`,
+  number: n,
+  game: 'find',
+  state,
+  levels: 3,
+  level: 1,
+  goodRounds: 0,
+  roundsNeeded: 2,
+  hasCard: false,
+  cardSeen: false,
+  playable: false,
+  openedByTeacher: false,
+  ...extra,
+});
+
+describe('trail screens', () => {
+  beforeEach(() => session.set({ accessToken: 'token', user: student as never }));
+
+  it('the start screen shows the current stage and part', async () => {
+    fakeApiRoutes({ 'GET /trail': [200, trail] });
+    renderAt('/student');
+    expect(await screen.findByRole('heading', { name: 'Oi, Lia!' })).toBeInTheDocument();
+    const card = await screen.findByRole('link', { name: /Trilha/ });
+    expect(card).toHaveAttribute('href', '/student/trail');
+    expect(card).toHaveTextContent('T2 · Notas no teclado · etapa 2 de 12');
+    expect(card).toHaveTextContent('parte 3 de 8 · Toque a nota');
+  });
+
+  it('the map shows done, open, locked and coming-soon stages', async () => {
+    fakeApiRoutes({ 'GET /trail': [200, trail] });
+    renderAt('/student/trail');
+    expect(await screen.findByRole('link', { name: /T1 · O som/ })).toBeInTheDocument();
+    expect(screen.getByText('Fase 1 · 1 de 12 etapas concluídas')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /T1 · O som\s*Concluída/ })).toHaveAttribute('href', '/student/trail/T1');
+    expect(screen.getByRole('link', { name: /T2 · Notas no teclado\s*parte 3 de 8/ })).toBeInTheDocument();
+    // closed stages are not links
+    expect(screen.getByText('Abre depois da T2')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /T3/ })).not.toBeInTheDocument();
+    expect(screen.getAllByText('em breve')).toHaveLength(9);
+    expect(screen.getByRole('heading', { name: 'Bloco B · Duração' })).toBeInTheDocument();
+  });
+
+  it('a stage lists its parts; a part whose game is not ready cannot start', async () => {
+    fakeApiRoutes({
+      'GET /trail/stages/T2': [
+        200,
+        {
+          stage: 'T2',
+          stageNumber: 2,
+          state: 'open',
+          substages: [part(1, 'done'), part(2, 'done'), part(3, 'open', { level: 2 }), part(4, 'locked')],
+        },
+      ],
+    });
+    renderAt('/student/trail/T2');
+    expect(await screen.findByText('2 de 4 partes feitas')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Nível 2 de 3' })).toBeInTheDocument();
+    expect(screen.getByText(ptBR.trail.notPlayableYet)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Continuar/ })).not.toBeInTheDocument();
+  });
+
+  it('"Continuar" opens the card the first time, then the round', async () => {
+    fakeApiRoutes({
+      'GET /trail/stages/T2': [
+        200,
+        { stage: 'T2', stageNumber: 2, state: 'open', substages: [part(3, 'open', { hasCard: true, playable: true })] },
+      ],
+    });
+    const router = renderAt('/student/trail/T2');
+    await userEvent.click(await screen.findByRole('button', { name: 'Continuar: Toque a nota' }));
+    expect(router.state.location.pathname).toBe('/student/trail/part/T2.3');
+    expect(await screen.findByRole('heading', { name: 'Cada tecla branca tem um nome' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Começar' }));
+    expect(router.state.location.pathname).toBe('/student/trail/part/T2.3/play');
+    expect(router.state.location.search).toBe('?card=1');
+  });
+});
+
+describe('trail round', () => {
+  beforeEach(() => session.set({ accessToken: 'token', user: student as never }));
+  const SEED = 77;
+  const questions = drawTrebleReadingRound(SEED);
+  const SESSION = '22222222-2222-4222-8222-222222222222';
+  const round = {
+    sessionId: SESSION,
+    stage: 'T3',
+    substage: 'T3.1',
+    game: 'lightning',
+    level: 1,
+    levels: 1,
+    questions: questions.map((q) => ({
+      index: q.index,
+      note: { letter: q.note.note.letter, accidental: 0, octave: q.note.octave },
+      options: q.options.map((o) => ({ letter: o.letter, accidental: 0 })),
+    })),
+  };
+  const outcome = (extra: object) => ({
+    stage: 'T3',
+    substage: 'T3.1',
+    level: 1,
+    levels: 1,
+    goodRounds: 0,
+    roundsNeeded: 2,
+    passScore: 8,
+    nextSubstage: null,
+    nextStage: null,
+    nextStageReady: false,
+    roundsInStage: 1,
+    ...extra,
+  });
+
+  /** Plays the round answering right on the first `right` questions. */
+  async function play(trailOutcome: object, right: number) {
+    const sent: unknown[] = [];
+    fakeApiRoutes({
+      'POST /trail/rounds': (body) => {
+        sent.push(body);
+        return [200, round];
+      },
+      [`POST /games/sessions/${SESSION}/answers`]: (body) => {
+        const { position, optionIndex } = body as { position: number; optionIndex: number };
+        const correctIndex = questions[position]!.correctIndex;
+        return [
+          200,
+          {
+            isCorrect: optionIndex === correctIndex,
+            correctIndex,
+            finished: position === 9,
+            correctCount: 0,
+            ...(position === 9 ? { trail: trailOutcome } : {}),
+          },
+        ];
+      },
+    });
+    const user = userEvent.setup();
+    renderAt('/student/trail/part/T3.1/play');
+    await screen.findByRole('heading', { name: 'Que nota é esta?' });
+    for (let i = 0; i < 10; i++) {
+      const q = questions[i]!;
+      await user.keyboard(String((i < right ? q.correctIndex : (q.correctIndex + 1) % 4) + 1));
+      await user.click(await screen.findByRole('button', { name: 'Continuar' }));
+    }
+    return sent;
+  }
+
+  it('fewer than 8: "Quase lá!", the level stays and the notes missed most', async () => {
+    const sent = await play(outcome({ outcome: 'repeat' }), 6);
+    expect(sent).toEqual([{ substage: 'T3.1', cardSeen: false }]);
+    expect(await screen.findByRole('heading', { name: 'Quase lá!' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Você acertou 6 de 10. Para passar, são 8.');
+    expect(screen.getByText(/Você continua no nível 1/)).toBeInTheDocument();
+    expect(screen.getByText(/^Onde você mais errou:/)).toBeInTheDocument();
+    expect(within(screen.getByRole('list', { name: 'Respostas da rodada' })).getAllByRole('listitem')).toHaveLength(10);
+    expect(screen.getByRole('button', { name: 'Jogar de novo' })).toBeInTheDocument();
+  });
+
+  it('a good round on the last level says how many are left', async () => {
+    await play(outcome({ outcome: 'goodRound', goodRounds: 1 }), 9);
+    expect(await screen.findByRole('heading', { name: 'Mais uma rodada boa!' })).toBeInTheDocument();
+    expect(screen.getByText('Falta 1 rodada com 8 ou mais.')).toBeInTheDocument();
+    expect(screen.getByText(/^Era .*\. Você respondeu .*\.$/)).toBeInTheDocument();
+  });
+
+  it('the stage is done: the next one is coming soon', async () => {
+    await play(outcome({ outcome: 'stageDone', goodRounds: 2, nextStage: 'T4', roundsInStage: 3 }), 10);
+    expect(await screen.findByRole('heading', { name: 'Você terminou a T3!' })).toBeInTheDocument();
+    expect(screen.getByText('A T4 chega em breve.')).toBeInTheDocument();
+    expect(screen.getByText('3 rodadas na T3')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Começar a/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Voltar ao início' })).toBeInTheDocument();
+  });
+});

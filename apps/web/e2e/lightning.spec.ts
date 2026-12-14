@@ -2,7 +2,7 @@ import { ptBR } from '@clube/i18n';
 import { expect, test } from '@playwright/test';
 import { E2E_API_URL } from '../playwright.config';
 
-test('a student plays a whole Lightning T3 round, with nothing scrolling on the phone', async ({
+test('a student opens T3 on the trail and plays a whole round, with nothing scrolling on the phone', async ({
   page,
   request,
 }, info) => {
@@ -27,8 +27,20 @@ test('a student plays a whole Lightning T3 round, with nothing scrolling on the 
   await page.getByLabel(ptBR.fields.pin).fill('1234');
   await page.getByRole('button', { name: ptBR.studentAccess.submitJoin }).click();
 
-  // temporary entry on the student's screen
-  await page.getByRole('button', { name: ptBR.temporaryPlay.lightning }).click();
+  await expect(page.getByRole('heading', { name: 'Oi, Lia!' })).toBeVisible();
+
+  // the teacher opens T3 by hand for the class (the students in it now)
+  const unlock = await request.post(`${E2E_API_URL}/classrooms/${classroom.id}/trail/unlock`, {
+    headers: auth,
+    data: { stage: 'T3' },
+  });
+  expect((await unlock.json()).opened).toBe(1);
+
+  // start → trail → T3 → the only part
+  await page.getByRole('link', { name: /Trilha/ }).click();
+  await page.getByRole('link', { name: /T3 · Pauta e clave de sol/ }).click();
+  await expect(page.getByText(new RegExp(ptBR.trail.openedByTeacherShort))).toBeVisible();
+  await page.getByRole('button', { name: /^Continuar/ }).click();
   await expect(page.getByRole('heading', { name: ptBR.lightning.questionTrebleReading })).toBeVisible();
 
   const noScroll = async () => {
@@ -68,8 +80,11 @@ test('a student plays a whole Lightning T3 round, with nothing scrolling on the 
     await page.getByRole('button', { name: ptBR.round.continue }).click();
   }
 
-  await expect(page.getByText(/^Você acertou \d+ de 10$/)).toBeVisible();
+  // the trail result: the API says how the part went
+  await expect(page.getByText(/^Você acertou \d+ de 10\./)).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Respostas da rodada' }).getByRole('listitem')).toHaveCount(10);
   await expect(page.getByText(ptBR.credits.piano)).toBeVisible();
-  await page.getByRole('button', { name: ptBR.round.back }).click();
-  await expect(page.getByRole('heading', { name: 'Olá, Lia!' })).toBeVisible();
+  await noScroll();
+  await page.getByRole('button', { name: ptBR.trail.result.backToStage }).click();
+  await expect(page).toHaveURL(/\/student\/trail\/T3$/);
 });

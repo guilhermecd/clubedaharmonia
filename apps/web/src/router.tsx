@@ -4,11 +4,15 @@ import { ClassroomPage } from './pages/ClassroomPage';
 import { HomePage } from './pages/HomePage';
 import { LightningRoundPage } from './pages/LightningRoundPage';
 import { NewClassroomPage } from './pages/NewClassroomPage';
+import { PartCardPage } from './pages/PartCardPage';
+import { StagePage } from './pages/StagePage';
 import { StudentAccessPage } from './pages/StudentAccessPage';
 import { StudentHomePage } from './pages/StudentHomePage';
 import { TeacherHomePage } from './pages/TeacherHomePage';
 import { TeacherLoginPage } from './pages/TeacherLoginPage';
 import { TeacherRegisterPage } from './pages/TeacherRegisterPage';
+import { TrailPage } from './pages/TrailPage';
+import { TrailRoundPage } from './pages/TrailRoundPage';
 import { LIGHTNING_T3_PATH } from './temporary/PlayLightningCard';
 
 /** Every screen of the app. Paths in English, like the rest of the code. */
@@ -46,6 +50,38 @@ export const routes: RouteObject[] = [
     element: (
       <RequireAuth kind="student">
         <StudentHomePage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/student/trail',
+    element: (
+      <RequireAuth kind="student">
+        <TrailPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/student/trail/:stage',
+    element: (
+      <RequireAuth kind="student">
+        <StagePage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/student/trail/part/:substage',
+    element: (
+      <RequireAuth kind="student">
+        <PartCardPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/student/trail/part/:substage/play',
+    element: (
+      <RequireAuth kind="student">
+        <TrailRoundPage />
       </RequireAuth>
     ),
   },

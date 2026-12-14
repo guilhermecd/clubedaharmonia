@@ -1,0 +1,142 @@
+import { useTranslation } from 'react-i18next';
+import type { TrailOutcomeDto } from '../../api/generated';
+import { Button, Card, Heading } from '../atoms';
+import { AnswerMarks, LevelBars, type QuestionResult } from '../molecules';
+
+/** A wrong answer of the round, already in words: "Era Lá. Você respondeu Si." */
+export interface Mistake {
+  right: string;
+  chosen: string;
+}
+
+/**
+ * End of a trail round that did not finish the stage. With 8 or more ("passou"): the level
+ * that opened, the levels of the part and the mistakes. With fewer ("quase"): the level
+ * stays, where the student missed most, and the way back to the card.
+ */
+export function TrailRoundResult({
+  outcome,
+  correct,
+  results,
+  mistakes,
+  title,
+  hasCard,
+  onPlay,
+  onBackToStage,
+  onSeeCard,
+}: {
+  outcome: TrailOutcomeDto;
+  correct: number;
+  results: readonly QuestionResult[];
+  mistakes: readonly Mistake[];
+  /** "T2.3 · Toque a nota". */
+  title: string;
+  hasCard: boolean;
+  /** Plays the part again, at its (new) level. */
+  onPlay: () => void;
+  onBackToStage: () => void;
+  onSeeCard: () => void;
+}) {
+  const { t } = useTranslation();
+  const total = results.length;
+  const passed = outcome.outcome !== 'repeat';
+  const lastLevel = outcome.level === outcome.levels;
+  const roundsLeft = outcome.roundsNeeded - outcome.goodRounds;
+
+  const heading = {
+    repeat: t('trail.result.repeatTitle'),
+    levelUp: t('trail.result.levelUp', { level: outcome.level }),
+    goodRound: t('trail.result.goodRound'),
+    substageDone: t('trail.result.substageDone'),
+    stageDone: t('trail.result.substageDone'),
+  }[outcome.outcome];
+
+  // the notes missed most, at most two, by how often
+  const counts = new Map<string, number>();
+  for (const m of mistakes) counts.set(m.right, (counts.get(m.right) ?? 0) + 1);
+  const mostMissed = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([note]) => note);
+
+  return (
+    <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-5 px-5 py-8">
+      <span className="text-base leading-6 font-bold text-texto-secundario">{title}</span>
+      <div className="flex flex-col gap-2">
+        <h1 className="text-[30px] leading-9 font-extrabold tracking-tight">{heading}</h1>
+        <p role="status" className="text-lg leading-7 text-texto">
+          {t('trail.result.score', { correct, total })}{' '}
+          {passed
+            ? t('trail.result.needed', { pass: outcome.passScore })
+            : t('trail.result.toPass', { pass: outcome.passScore })}
+        </p>
+      </div>
+      <AnswerMarks results={results} />
+
+      <Card className="flex flex-col gap-2">
+        <Heading level={2} size="card">
+          {t('trail.result.levelsOfPart')}
+        </Heading>
+        <LevelBars level={outcome.level} levels={outcome.levels} done={outcome.outcome === 'substageDone'} />
+        {passed && outcome.outcome !== 'substageDone' && (
+          <p className="text-base leading-6 text-texto-secundario">
+            {outcome.outcome === 'goodRound'
+              ? t('trail.result.roundsLeft', { count: roundsLeft, pass: outcome.passScore })
+              : lastLevel
+                ? t('trail.result.lastLevelNeeds', { count: outcome.roundsNeeded, pass: outcome.passScore })
+                : null}
+          </p>
+        )}
+        {!passed && (
+          <p className="text-base leading-6 text-texto-secundario">
+            {t('trail.result.stayLevel', { level: outcome.level })}
+          </p>
+        )}
+      </Card>
+
+      {!passed && mostMissed.length > 0 && (
+        <p className="text-lg leading-7 font-semibold">
+          {t('trail.result.mostWrong', { notes: mostMissed.join(t('trail.result.and')) })}
+        </p>
+      )}
+      {passed && mistakes.length > 0 && (
+        <section aria-labelledby="mistakes" className="flex flex-col gap-2">
+          <Heading level={2} size="card" id="mistakes">
+            {t('trail.result.yourMistakes')}
+          </Heading>
+          <ul className="flex flex-col gap-1">
+            {mistakes.map((m, i) => (
+              <li key={i} className="text-base leading-6 text-texto">
+                {t('trail.result.mistakeLine', { right: m.right, chosen: m.chosen })}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div className="mt-auto flex flex-col gap-3">
+        {outcome.outcome === 'substageDone' ? (
+          <Button variant="accent" fullWidth onClick={onBackToStage}>
+            {outcome.nextSubstage ? t('trail.result.nextPart') : t('trail.result.backToStage')}
+          </Button>
+        ) : (
+          <>
+            <Button variant="accent" fullWidth onClick={onPlay}>
+              {outcome.outcome === 'levelUp' ? t('trail.result.nextLevel') : t('trail.result.playAgain')}
+            </Button>
+            {!passed && hasCard ? (
+              <Button fullWidth onClick={onSeeCard}>
+                {t('trail.result.seeCard')}
+              </Button>
+            ) : (
+              <Button fullWidth onClick={onBackToStage}>
+                {t('trail.result.backToStage')}
+              </Button>
+            )}
+          </>
+        )}
+        <p className="text-center text-base text-texto-secundario">{t('credits.piano')}</p>
+      </div>
+    </main>
+  );
+}

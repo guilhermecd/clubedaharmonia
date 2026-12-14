@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useListMyClassrooms, useListMySchools } from '../api/generated';
 import { useAuth } from '../auth/AuthProvider';
-import { Button } from '../components/atoms';
+import { Button, Heading } from '../components/atoms';
 import { ClassroomList, CreateSchoolForm } from '../components/organisms';
 import { SignedInTemplate } from '../components/templates';
 import { PlayLightningCard } from '../temporary/PlayLightningCard';
@@ -31,7 +31,9 @@ export function TeacherHomePage() {
       {schools.data && !hasSchool && <CreateSchoolForm />}
       {hasSchool && classrooms.data && (
         <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-semibold text-texto">{t('teacherHome.classrooms')}</h2>
+          <Heading level={2} size="section">
+            {t('teacherHome.classrooms')}
+          </Heading>
           {classrooms.data.length === 0 ? (
             <p className="text-texto-secundario">{t('teacherHome.noClassrooms')}</p>
           ) : (

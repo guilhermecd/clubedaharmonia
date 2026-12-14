@@ -22,5 +22,9 @@
   ],
   "dependencies": {
     "@clube/theory": "workspace:*"
+  },
+  "devDependencies": {
+    "@clube/i18n": "workspace:*",
+    "yaml": "^2.9.1"
   }
 }

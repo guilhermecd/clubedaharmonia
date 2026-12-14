@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { useGetClassroom, useGetWeeklyReport, useListClassroomStudents } from '../api/generated';
-import { Alert } from '../components/atoms';
+import { Alert, Heading } from '../components/atoms';
 import { InviteCodePanel, StudentList, WeeklyReport } from '../components/organisms';
 import { SignedInTemplate } from '../components/templates';
 
@@ -29,7 +29,9 @@ export function ClassroomPage() {
       {report.data && classroom.data && <WeeklyReport report={report.data} inviteCode={classroom.data.inviteCode} />}
       <section className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-xl font-semibold text-texto">{t('classroom.students')}</h2>
+          <Heading level={2} size="section">
+            {t('classroom.students')}
+          </Heading>
           {students.data && (
             <span className="text-base text-texto-secundario">
               {t('classroom.studentsCount', { count: students.data.length })}

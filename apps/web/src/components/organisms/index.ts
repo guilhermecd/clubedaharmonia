@@ -16,3 +16,4 @@ export * from './TrailHomeCard';
 export * from './ExampleCard';
 export * from './StageCompleted';
 export * from './TrailRoundResult';
+export * from './VolumeCheck';

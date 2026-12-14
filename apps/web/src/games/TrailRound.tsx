@@ -1,19 +1,31 @@
 import {
   type FindPrompt,
   type KeyboardView,
+  type ListenOption,
+  type ListenPrompt,
+  type Sound,
   type NameStimulus,
   type PublicQuestion,
   type TrailAnswer,
   explainAnswer,
 } from '@clube/games';
 import { type Letter, type PitchedNote, midiOf, pitchedNote } from '@clube/theory';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { type AnswerResultDto, type TrailQuestionDto, useSubmitAnswer } from '../api/generated';
 import { playKey, playNote, preloadPiano } from '../audio/piano';
-import { Alert, Button } from '../components/atoms';
-import { AnswerGrid, type KeyMark, PianoKeyboard, RoundBar, Staff } from '../components/molecules';
+import { playSound, preloadSounds, stopSounds } from '../audio/sounds';
+import { Alert, Button, Icon } from '../components/atoms';
+import {
+  AnswerGrid,
+  ContourDrawing,
+  type KeyMark,
+  PianoKeyboard,
+  RoundBar,
+  SoundButtons,
+  Staff,
+} from '../components/molecules';
 import { ExitDialog, Feedback, type Mistake } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import {
@@ -25,6 +37,7 @@ import {
   nameFeedback,
   nameQuestionText,
 } from '../game-text/keyboard-text';
+import { listenFeedback, listenQuestionText, optionLabel } from '../game-text/listen-text';
 import { noteName, trebleReadingFeedback } from '../game-text/treble-reading-text';
 import { useRound } from '../hooks';
 import type { RoundEnd } from './LightningStaffRound';
@@ -42,6 +55,23 @@ const keyboardView = (k: NonNullable<TrailQuestionDto['keyboard']>): KeyboardVie
 
 /** The API's question (one shape with optional fields) as the game rules' types. */
 export function toQuestion(q: TrailQuestionDto): PublicQuestion {
+  if (q.kind === 'listen') {
+    return {
+      kind: 'listen',
+      index: q.index,
+      prompt: q.ask as ListenPrompt,
+      sounds: (q.sounds ?? []) as Sound[],
+      options: (q.answers ?? []).map((o): ListenOption =>
+        o.kind === 'contour'
+          ? { kind: 'contour', value: o.heights ?? [] }
+          : o.kind === 'names'
+            ? { kind: 'names', value: (o.letters ?? []) as Letter[] }
+            : ({ kind: o.kind, value: o.value } as ListenOption),
+      ),
+      ...(q.startLetter ? { startLetter: q.startLetter as Letter } : {}),
+      ...(q.melodyKeys ? { melodyKeys: q.melodyKeys } : {}),
+    };
+  }
   const options = (q.options ?? []).map((o) => o.letter as Letter);
   if (q.kind === 'staff') return { kind: 'staff', index: q.index, note: pitched(q.note!), options };
   if (q.kind === 'find') {
@@ -78,6 +108,9 @@ function highlightNote(title: string, letter: Letter): ReactNode {
     </>
   );
 }
+
+/** Seconds between the sounds that play on their own ("meio segundo entre eles"). */
+const SOUND_GAP = 0.5;
 
 /** One octave and a key, to show the names of a text question on the keyboard after the answer. */
 const TEXT_KEYBOARD: KeyboardView = { first: pitchedNote('C', 4), whiteKeys: 8, labels: true, lit: [] };
@@ -143,13 +176,56 @@ export function TrailRound({
     if (activated ?? current > 0) void playKey(litToPlay);
   }, [litToPlay, current]);
 
+  // Ouça e responda: the sounds play on their own once, half a second apart; any can play again
+  const [playing, setPlaying] = useState<number | undefined>();
+  // T2.7 after a mistake: the key of the note sounding now
+  const [litMelodyKey, setLitMelodyKey] = useState<number | undefined>();
+  const playToken = useRef(0);
+  const listenSounds = question?.kind === 'listen' ? question.sounds : undefined;
+  const play = async (indexes: readonly number[], lightKeys?: readonly number[]) => {
+    if (!listenSounds) return;
+    const token = ++playToken.current;
+    await stopSounds().catch(() => undefined);
+    for (const [n, i] of indexes.entries()) {
+      if (token !== playToken.current) return;
+      if (n > 0) await new Promise((r) => window.setTimeout(r, SOUND_GAP * 1000));
+      setPlaying(i);
+      await playSound(listenSounds[i]!, lightKeys ? (e) => setLitMelodyKey(lightKeys[e]) : undefined).catch(
+        () => undefined,
+      );
+    }
+    if (token === playToken.current) {
+      setPlaying(undefined);
+      setLitMelodyKey(undefined);
+    }
+  };
+  useEffect(() => {
+    if (!listenSounds) return;
+    let alive = true;
+    void preloadSounds(listenSounds)
+      .catch(() => undefined)
+      .then(() => {
+        if (alive) void play(listenSounds.map((_, i) => i));
+      });
+    const token = playToken;
+    return () => {
+      alive = false;
+      token.current++;
+      setPlaying(undefined);
+      setLitMelodyKey(undefined);
+    };
+    // play once per question
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listenSounds]);
+
   const exit = () => {
     if (game.graded.length === 0) void navigate(exitTo);
     else setExitOpen(true);
   };
 
   /** Letter of an option answer. */
-  const optionLetter = (q: PublicQuestion, index: number) => (q.kind === 'find' ? undefined : q.options[index]);
+  const optionLetter = (q: PublicQuestion, index: number) =>
+    q.kind === 'find' || q.kind === 'listen' ? undefined : q.options[index];
 
   if (game.finished && round) {
     const mistakes: Mistake[] = game.graded.flatMap((g, i) => {
@@ -157,6 +233,11 @@ export function TrailRound({
       const q = round.questions[i]!;
       if (q.kind === 'find' && 'keys' in g.answer) {
         return [findMistake(t, q.prompt, g.answer.keys, g.result.correctKeys ?? [])];
+      }
+      if (q.kind === 'listen' && 'optionIndex' in g.answer) {
+        const right = q.options[g.result.correctIndex ?? -1];
+        const chosen = q.options[g.answer.optionIndex];
+        return right && chosen ? [{ right: optionLabel(t, right), chosen: optionLabel(t, chosen) }] : [];
       }
       const chosen = 'optionIndex' in g.answer ? optionLetter(q, g.answer.optionIndex) : undefined;
       const right = optionLetter(q, g.result.correctIndex ?? -1);
@@ -287,6 +368,99 @@ export function TrailRound({
               grade.result.correctKeys ?? [],
             ),
             () => void playKey(grade.result.correctKeys?.[0] ?? answeredKeys[0]!),
+          )
+        }
+      />
+    );
+  }
+
+  // ---- Ouça e responda: 1 to 3 sounds and the answers
+  if (question.kind === 'listen') {
+    const text = listenQuestionText(t, question);
+    const labels = question.options.map((o) => optionLabel(t, o));
+    const chosenAt = grade && 'optionIndex' in grade.answer ? grade.answer.optionIndex : undefined;
+    const pendingAt = game.pending && 'optionIndex' in game.pending ? game.pending.optionIndex : undefined;
+    const right = grade ? question.options[grade.result.correctIndex ?? 0] : undefined;
+    const kinds = new Set(question.options.map((o) => o.kind));
+    const melodyKeys = question.melodyKeys;
+    const replayWithKeys = () => void play([0], melodyKeys);
+    const replayAll = () => void play(question.sounds.map((_, i) => i));
+    const feedbackText =
+      grade && right && chosenAt !== undefined
+        ? listenFeedback(t, question, right, question.options[chosenAt]!, grade.result.isCorrect)
+        : undefined;
+    // T2.7: after a mistake, the melody plays again with its keys lighting up
+    const showKeys = Boolean(grade && !grade.result.isCorrect && melodyKeys);
+    return (
+      <RoundTemplate
+        bar={bar}
+        stageLabel={stageLabel}
+        question={text.title}
+        questionHint={text.hint}
+        stimulus={
+          showKeys && melodyKeys ? (
+            <PianoKeyboard
+              view={{ ...TEXT_KEYBOARD, lit: litMelodyKey !== undefined ? [litMelodyKey] : [] }}
+              marks={{}}
+              label={t('listen.melodyKeys')}
+              noteName={(n) => noteName(n.note)}
+            />
+          ) : (
+            <SoundButtons count={question.sounds.length} playing={playing} onPlay={(i) => void play([i])} />
+          )
+        }
+        answers={
+          <>
+            <AnswerGrid
+              key={current}
+              options={labels}
+              correctIndex={grade?.result.correctIndex}
+              chosenIndex={chosenAt}
+              pendingIndex={pendingAt}
+              onChoose={(index) => {
+                playToken.current++;
+                void stopSounds();
+                setPlaying(undefined);
+                game.answer({ optionIndex: index });
+              }}
+              keyboard={!exitOpen}
+              columns={kinds.has('names') ? 1 : question.options.length === 3 && !kinds.has('instrument') ? 3 : 2}
+              compact={labels.some((l) => l.length > 8) || kinds.has('instrument')}
+              renderOption={
+                kinds.has('instrument') || kinds.has('contour')
+                  ? (i) => {
+                      const o = question.options[i]!;
+                      if (o.kind === 'contour') return <ContourDrawing heights={o.value} label={labels[i]!} />;
+                      if (o.kind === 'instrument') {
+                        return (
+                          <span className="flex flex-col items-center gap-1" aria-hidden="true">
+                            <Icon name={o.value} size={36} />
+                            {labels[i]}
+                          </span>
+                        );
+                      }
+                      return undefined;
+                    }
+                  : undefined
+              }
+            />
+            {errorLine}
+          </>
+        }
+        answersHint={t('round.shortcutsHint')}
+        dialog={dialog}
+        feedback={
+          grade &&
+          feedbackText && (
+            // JSX, not feedbackPanel(): the listen button reaches a ref, so it is only passed, never run here
+            <Feedback
+              key={current}
+              result={grade.result.isCorrect ? 'correct' : 'wrong'}
+              title={feedbackText.title}
+              line={feedbackText.line}
+              onListen={showKeys ? replayWithKeys : replayAll}
+              onContinue={game.next}
+            />
           )
         }
       />

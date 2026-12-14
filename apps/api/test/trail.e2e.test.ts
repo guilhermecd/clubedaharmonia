@@ -18,7 +18,7 @@ describe('trail', () => {
 
   /** The body of a right (or wrong) answer to a question. */
   const answerTo = (q: TrailQuestion, right: boolean) => {
-    if (q.kind !== 'find') return { optionIndex: right ? q.correctIndex : (q.correctIndex + 1) % 4 };
+    if (q.kind !== 'find') return { optionIndex: right ? q.correctIndex : (q.correctIndex + 1) % q.options.length };
     if (right) return { keys: q.targets.slice(0, q.taps) };
     // a key that is not an answer: one semitone below the lowest target is never one
     return { keys: Array.from({ length: q.taps }, () => Math.min(...q.targets) - 1) };
@@ -38,7 +38,7 @@ describe('trail', () => {
     return { round, grade: last.body as { trail?: Record<string, unknown> } };
   };
 
-  it('a new student starts with T1 open, at its first ready part (T1.1 waits for its sounds)', async () => {
+  it('a new student starts with T1 open, at its first part, and plays Ouça e responda', async () => {
     const { inviteCode } = await teacherWithClassroom(app, 't1');
     const student = await joinAsStudent(app, inviteCode, 'Lia');
     const { body } = await get(student.token, '/trail').expect(200);
@@ -52,24 +52,37 @@ describe('trail', () => {
     expect(body.current).toEqual({
       stage: 'T1',
       stageNumber: 1,
-      substage: 'T1.2',
-      substageNumber: 2,
+      substage: 'T1.1',
+      substageNumber: 1,
       substageCount: 7,
       doneCount: 0,
     });
 
     const { body: t1 } = await get(student.token, '/trail/stages/T1').expect(200);
+    // T1.6 waits for the voice to be approved
     expect(t1.substages.map((s: { state: string }) => s.state)).toEqual([
-      'comingSoon',
       'open',
+      'locked',
       'locked',
       'locked',
       'locked',
       'comingSoon',
       'locked',
     ]);
-    // the Listen game is not in the app yet
-    expect(t1.substages[1]).toMatchObject({ game: 'listen', playable: false, hasCard: true, cardSeen: false });
+    expect(t1.substages[0]).toMatchObject({ game: 'listen', playable: true });
+    // a listen round: sounds and answers, never the right one
+    const { round } = await playRound(student.token, 'T1.1', 10);
+    expect(round.questions[0]).toMatchObject({
+      kind: 'listen',
+      ask: 'singable',
+      answers: [
+        { kind: 'text', value: 'yes' },
+        { kind: 'text', value: 'no' },
+      ],
+    });
+    expect(round.questions[0].sounds[0].events[0]).toHaveProperty('duration');
+    const { body: after } = await get(student.token, '/trail/stages/T1').expect(200);
+    expect(after.substages[0]).toMatchObject({ level: 2 });
     await post(student.token, '/trail/rounds', { substage: 'T1.2' }).expect(409);
     // a locked part cannot be played either
     await post(student.token, '/trail/rounds', { substage: 'T3.1' }).expect(409);
@@ -131,8 +144,8 @@ describe('trail', () => {
     await joinAsStudent(app, inviteCode, 'Teo');
     expect((await unlock(teacher, classroomId, { substage: 'T2.1' }).expect(200)).body).toEqual({ opened: 2 });
     expect((await unlock(teacher, classroomId, { substage: 'T2.1' }).expect(200)).body).toEqual({ opened: 0 });
-    // not ready (no sounds yet), both or none of stage/substage, unknown part
-    await unlock(teacher, classroomId, { substage: 'T1.1' }).expect(400);
+    // not ready (the voice of T1.6 waits), both or none of stage/substage, unknown part
+    await unlock(teacher, classroomId, { substage: 'T1.6' }).expect(400);
     await unlock(teacher, classroomId, {}).expect(400);
     await unlock(teacher, classroomId, { stage: 'T2', substage: 'T2.1' }).expect(400);
     await unlock(teacher, classroomId, { stage: 'T5' }).expect(404);
@@ -181,18 +194,9 @@ describe('trail', () => {
     expect(next.level).toBe(2);
     expect(next.questions[0].prompt.type).toBe('neighbor');
 
-    // the parts of T2 can be played now, except T2.7 (Ouça e responda)
+    // every part of T2 can be played, T2.7 (Ouça e responda) too
     const { body: stage } = await get(lia.token, '/trail/stages/T2').expect(200);
-    expect(stage.substages.map((s: { playable: boolean }) => s.playable)).toEqual([
-      true,
-      true,
-      true,
-      true,
-      true,
-      true,
-      false,
-      true,
-    ]);
+    expect(stage.substages.every((s: { playable: boolean }) => s.playable)).toBe(true);
   });
 
   it('"todos os Dós": ✓ with both, ~ with one; a key answer has the right shape', async () => {

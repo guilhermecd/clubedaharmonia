@@ -158,3 +158,28 @@ Nenhuma tela rola de lado (só o teclado de 2 oitavas, por dentro, no celular); 
 5. **Nome da nota pedida em laranja escuro:** cor nova `--cor-destaque-texto` (#A65605, 5,3:1 no branco;
    no tema escuro, o laranja 300, 8,8:1), criada no `paleta.py`. Usada em "Toque o **Lá**", "Toque todos
    os **Dós**" e "Toque outro **Dó**": `trilha-B-T2-3-pergunta.png`.
+
+## Parte C: Ouça e responda e sons
+
+Fotos em `docs/telas/trilha-C-*.png` (390×844; T1.7 também em 360×800 e T1.2 em 1280×800), tiradas jogando pela API. Nenhuma tela rola de lado e o console não mostrou erros. Turma de teste: código no `seed:demo`, aluno Caio com a T1.2, T1.3, T1.7 e T2.7 abertas.
+
+**O que entrou:**
+- Ouça e responda em T1.1 a T1.7 e T2.7 (e nas perguntas de ouvido da T2.8). Os sons tocam sozinhos uma vez, com meio segundo entre eles, e cada um toca de novo no botão "Som 1 / Som 2 / Som 3" (ou no botão redondo quando é um som só).
+- Respostas em texto, em figura + nome (instrumentos, T1.6) e em desenho de linha (T1.3, nível 4).
+- Teste de volume ("Você está ouvindo?") antes da primeira rodada com som no aparelho; "Não ouvi" sugere aumentar o volume ou usar fone.
+- T2.7: melodias por grau conjunto, de 3 a 5 notas, só teclas brancas, entre Dó4 e Dó5. No erro, aparece o teclado e a melodia toca de novo com as teclas acendendo.
+- Cartão da T1.2 com dois botões de exemplo: "Grave" (Sol3) e "Agudo" (Dó6).
+- Sons novos em `apps/web/public/audio/` (~1,5 MB): piano de Dó3 a Dó6, flauta, violino, violão, xilofone, voz e 7 barulhos, todos curtos, mono e no mesmo volume do piano. Créditos no README, em `apps/web/public/audio/CREDITS.md` (com o aviso MIT da voz) e no app (início e fim de rodada).
+- T1.1 ligada (`assetsReady: true`).
+
+**Diferenças e decisões:**
+1. **T1.6 continua desligada.** Os 3 exemplos de voz estão em `docs/telas/T1-6-voz-3-exemplos.mp3` (9 s). Se a voz for aprovada, basta trocar `assetsReady` para `true` em `packages/games/src/trail/t1.ts`. Se não, a T1.6 fica com 4 instrumentos sem voz.
+2. **A voz canta uma oitava abaixo** (Mi3 a Si3), porque as gravações do vocobox são de um cantor homem nessa região. As melodias dos outros instrumentos ficam entre Mi4 e Si4.
+3. **Forte e fraco são só volume.** As gravações têm uma camada de força; o timbre não muda.
+4. **T1.5 nível 3 (crescendo/diminuendo):** 6 notas repetidas de piano em 2 s, com o volume subindo ou descendo.
+5. **"Ouvir" no retorno** toca de novo todos os sons da pergunta (na T2.7, com as teclas).
+6. **Na API, os campos se chamam `ask` e `answers`**, porque `prompt` e `options` já eram usados pelas outras perguntas.
+7. **O som vai inteiro para o aparelho** (notas, durações, volumes). Quem souber ler a rede consegue descobrir a resposta, como já acontece com a nota na pauta. Para a idade do público, achei aceitável.
+8. **Os sons tocam sozinhos só depois do primeiro toque** na página (regra do navegador). Como o aluno sempre toca em "Jogar" ou em "Sim, estou ouvindo" antes, na prática tocam sempre.
+9. **Respostas longas** ("Grave ou agudo", "Curto ou longo") usam letra menor (20px) e podem quebrar em duas linhas, para caber em 360px.
+10. **O teste de volume aparece uma vez por aparelho** (guardado no navegador), não uma vez por aluno.

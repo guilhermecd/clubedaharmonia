@@ -10,6 +10,12 @@ vi.mock('../audio/piano', () => ({
   playKey: vi.fn(async () => {}),
   preloadPiano: vi.fn(),
 }));
+const sounds = vi.hoisted(() => ({
+  playSound: vi.fn(async (_sound: unknown) => {}),
+  preloadSounds: vi.fn(async () => {}),
+  stopSounds: vi.fn(async () => {}),
+}));
+vi.mock('../audio/sounds', () => sounds);
 vi.mock('../components/molecules/staff-drawing', () => ({ drawStaff: vi.fn(async () => {}), STAFF_VIEWBOX: {} }));
 
 const student = { id: 's1', kind: 'student', name: null, nickname: 'Lia', email: null };
@@ -35,6 +41,23 @@ function dto(q: TrailQuestion) {
   if (q.kind === 'find')
     return { kind: q.kind, index: q.index, keyboard: keyboard(q.keyboard), prompt: q.prompt, taps: q.taps };
   if (q.kind === 'staff') return { kind: q.kind, index: q.index, note: pitched(q.note), options: [] };
+  if (q.kind === 'listen') {
+    return {
+      kind: q.kind,
+      index: q.index,
+      ask: q.prompt,
+      sounds: q.sounds,
+      answers: q.options.map((o) =>
+        o.kind === 'contour'
+          ? { kind: o.kind, heights: o.value }
+          : o.kind === 'names'
+            ? { kind: o.kind, letters: o.value }
+            : { kind: o.kind, value: o.value },
+      ),
+      ...(q.startLetter ? { startLetter: q.startLetter } : {}),
+      ...(q.melodyKeys ? { melodyKeys: q.melodyKeys } : {}),
+    };
+  }
   const st = q.stimulus;
   return {
     kind: q.kind,
@@ -72,7 +95,10 @@ function serve(substage: string, level: number, seed: number) {
 }
 
 describe('trail round on the keyboard', () => {
-  beforeEach(() => session.set({ accessToken: 'token', user: student as never }));
+  beforeEach(() => {
+    session.set({ accessToken: 'token', user: student as never });
+    localStorage.setItem('clube.volumeChecked', '1');
+  });
 
   it('"Toque todos os Dós": two taps send the answer; one Dó right is ~', async () => {
     const { questions, sent } = serve('T2.2', 3, 11);
@@ -133,5 +159,60 @@ describe('trail round on the keyboard', () => {
     expect(within(feedback).getByRole('heading', { name: /^Isso! É o / })).toBeInTheDocument();
     // after the answer, the two names light up on the keyboard
     expect(screen.getByRole('img', { name: /acesos no teclado$/ })).toBeInTheDocument();
+  });
+});
+
+describe('Ouça e responda', () => {
+  beforeEach(() => {
+    session.set({ accessToken: 'token', user: student as never });
+    localStorage.removeItem('clube.volumeChecked');
+    sounds.playSound.mockClear();
+  });
+
+  it('asks "Você está ouvindo?" once, then plays Som 1 and Som 2 on their own', async () => {
+    const { questions } = serve('T1.2', 1, 9);
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'listen' }>;
+    const user = userEvent.setup();
+    renderAt('/student/trail/part/T1.2/play');
+    expect(await screen.findByRole('heading', { name: 'Você está ouvindo?' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Não ouvi' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Aumente o volume');
+    await user.click(screen.getByRole('button', { name: 'Sim, estou ouvindo' }));
+    expect(localStorage.getItem('clube.volumeChecked')).toBe('1');
+
+    expect(await screen.findByRole('heading', { name: /^Qual som é mais (agudo|grave)\?$/ })).toBeInTheDocument();
+    await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(2), { timeout: 3000 });
+    expect(sounds.playSound.mock.calls.map((c) => c[0])).toEqual(q.sounds);
+    // any sound plays again
+    await user.click(screen.getByRole('button', { name: 'Ouvir o Som 2' }));
+    expect(sounds.playSound).toHaveBeenCalledTimes(3);
+
+    await user.click(screen.getAllByRole('button', { name: /^Som [12]$/ })[q.correctIndex]!);
+    const feedback = await screen.findByRole('status');
+    expect(within(feedback).getByRole('heading', { name: 'Isso!' })).toBeInTheDocument();
+    expect(feedback).toHaveTextContent(`O Som ${q.correctIndex + 1} é mais`);
+  });
+
+  it('T1.6: instruments as figure and name', async () => {
+    localStorage.setItem('clube.volumeChecked', '1');
+    serve('T1.6', 4, 3);
+    renderAt('/student/trail/part/T1.6/play');
+    expect(await screen.findByRole('heading', { name: 'Que instrumento é este?' })).toBeInTheDocument();
+    const answers = screen.getByRole('region', { name: 'Respostas' });
+    expect(within(answers).getAllByRole('button')).toHaveLength(4);
+    expect(within(answers).getAllByRole('button')[0]!.querySelector('svg')).not.toBeNull();
+  });
+
+  it('T2.7: after a mistake the melody plays again with its keys lit on a keyboard', async () => {
+    localStorage.setItem('clube.volumeChecked', '1');
+    const { questions } = serve('T2.7', 1, 4);
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'listen' }>;
+    const user = userEvent.setup();
+    renderAt('/student/trail/part/T2.7/play');
+    await screen.findByRole('heading', { name: 'A melodia subiu ou desceu?' });
+    await user.keyboard(String(((q.correctIndex + 1) % 2) + 1));
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveTextContent('Ouça de novo: as teclas acendem.');
+    expect(screen.getByRole('img', { name: 'As teclas da melodia, acendendo uma de cada vez' })).toBeInTheDocument();
   });
 });

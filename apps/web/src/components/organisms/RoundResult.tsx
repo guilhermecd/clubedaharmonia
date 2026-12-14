@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '../atoms';
+import { SoundCredits } from '../molecules';
 
 /** Simple end of a round: the score and what to do next. The full Result screen comes later. */
 export function RoundResult({
@@ -30,7 +31,7 @@ export function RoundResult({
           {t('round.back')}
         </Button>
       </div>
-      <p className="text-base text-texto-secundario">{t('credits.piano')}</p>
+      <SoundCredits />
     </main>
   );
 }

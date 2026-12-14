@@ -2,6 +2,8 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { NoteDto, PitchedNoteDto } from './lightning-round.dto.js';
 
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+const INSTRUMENTS = ['piano', 'flute', 'guitar', 'violin', 'voice', 'xylophone'];
+const NOISES = ['claps', 'guiro', 'shaker', 'ocean', 'ratchet', 'snare', 'bassdrum'];
 
 /** A keyboard on screen. Keys are MIDI numbers (C4 = 60): places on the instrument. */
 export class KeyboardViewDto {
@@ -61,13 +63,55 @@ export class NameStimulusDto {
   sequence?: string[];
 }
 
+/** One note or noise inside a sound of Ouça e responda. */
+export class SoundEventDto {
+  @ApiProperty({ example: 0, description: 'Seconds from the start of the sound' })
+  at: number;
+
+  @ApiProperty({ example: 1, description: 'Seconds it lasts' })
+  duration: number;
+
+  @ApiProperty({ example: 0.8, description: 'Force from 0 to 1 (volume)' })
+  gain: number;
+
+  @ApiPropertyOptional({ example: 'G4', description: 'A pitched note, only to play it' })
+  pitch?: string;
+
+  @ApiPropertyOptional({ enum: INSTRUMENTS, description: 'The instrument of the note' })
+  instrument?: string;
+
+  @ApiPropertyOptional({ enum: NOISES, description: 'A noise without a note' })
+  noise?: string;
+}
+
+/** What one "Som" button plays. */
+export class SoundDto {
+  @ApiProperty({ type: [SoundEventDto] })
+  events: SoundEventDto[];
+}
+
+/** An answer of Ouça e responda: words, an instrument, a line drawing or note names. */
+export class ListenOptionDto {
+  @ApiProperty({ enum: ['text', 'instrument', 'contour', 'names'] })
+  kind: string;
+
+  @ApiPropertyOptional({ example: 'sound1', description: 'text, instrument: what the option says' })
+  value?: string;
+
+  @ApiPropertyOptional({ type: [Number], example: [0, 2, 1], description: 'contour: note heights from 0' })
+  heights?: number[];
+
+  @ApiPropertyOptional({ enum: LETTERS, isArray: true, description: 'names: the melody by note names' })
+  letters?: string[];
+}
+
 /**
  * One question of a trail round, without its answer. `kind` says which fields are there:
  * staff (note on the treble staff + 4 options), name (a lit key or a text + 4 options),
- * find (a keyboard to tap: prompt and number of taps).
+ * find (a keyboard to tap: prompt and number of taps), listen (1 to 3 sounds + options).
  */
 export class TrailQuestionDto {
-  @ApiProperty({ enum: ['staff', 'name', 'find'] })
+  @ApiProperty({ enum: ['staff', 'name', 'find', 'listen'] })
   kind: string;
 
   @ApiProperty({ example: 0, description: 'Position in the round, from 0' })
@@ -90,4 +134,41 @@ export class TrailQuestionDto {
 
   @ApiPropertyOptional({ example: 1, description: 'find: taps that answer the question (2 for "todos os Dós")' })
   taps?: number;
+
+  @ApiPropertyOptional({
+    enum: [
+      'singable',
+      'higher',
+      'lower',
+      'highest',
+      'region',
+      'direction',
+      'contour',
+      'longer',
+      'longest',
+      'louder',
+      'dynamicsChange',
+      'instrument',
+      'whatChanged',
+      'melodyDirection',
+      'whichMelody',
+    ],
+    description: 'listen: what the question asks',
+  })
+  ask?: string;
+
+  @ApiPropertyOptional({ type: [SoundDto], description: 'listen: one to three sounds (Som 1, Som 2, Som 3)' })
+  sounds?: SoundDto[];
+
+  @ApiPropertyOptional({ type: [ListenOptionDto], description: 'listen: the answers to choose from' })
+  answers?: ListenOptionDto[];
+
+  @ApiPropertyOptional({ enum: LETTERS, description: 'listen, T2.7 level 3: the first note of the melody' })
+  startLetter?: string;
+
+  @ApiPropertyOptional({
+    type: [Number],
+    description: 'listen, T2.7: the melody as keys, to light them after a mistake',
+  })
+  melodyKeys?: number[];
 }

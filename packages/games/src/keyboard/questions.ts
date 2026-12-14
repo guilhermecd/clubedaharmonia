@@ -1,3 +1,4 @@
+import type { ListenQuestion } from '../listen/questions';
 /**
  * Questions of the trail games played on a keyboard or with note names (stage T2), and the
  * shared shapes every trail question has. The API draws them from a seed, sends them without
@@ -71,7 +72,7 @@ export interface StaffQuestion {
 }
 
 /** Any question of a trail round. */
-export type TrailQuestion = FindQuestion | NameQuestion | StaffQuestion;
+export type TrailQuestion = FindQuestion | NameQuestion | StaffQuestion | ListenQuestion;
 
 /** An answer: the option chosen, or the keys tapped in order. */
 export type TrailAnswer = { readonly optionIndex: number } | { readonly keys: readonly number[] };
@@ -128,7 +129,10 @@ function groupsOf(keys: readonly number[]): number[][] {
 
 /** A question as the device gets it: everything but the right answer. */
 export type PublicQuestion =
-  Omit<FindQuestion, 'targets'> | Omit<NameQuestion, 'correctIndex'> | Omit<StaffQuestion, 'correctIndex'>;
+  | Omit<FindQuestion, 'targets'>
+  | Omit<NameQuestion, 'correctIndex'>
+  | Omit<StaffQuestion, 'correctIndex'>
+  | Omit<ListenQuestion, 'correctIndex'>;
 
 /** Removes the right answer from a question. */
 export function publicQuestion(question: TrailQuestion): PublicQuestion {

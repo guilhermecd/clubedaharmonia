@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from './Icon';
 
@@ -26,8 +27,15 @@ export function AnswerKey({
   shortcut,
   state = 'idle',
   onChoose,
+  children,
+  compact = false,
 }: {
+  /** The words of the option; with `children` they are what screen readers say. */
   label: string;
+  /** What the option shows instead of the words: a figure with a name, a drawing. */
+  children?: ReactNode;
+  /** Smaller words that may wrap, for long options ("Grave ou agudo"). */
+  compact?: boolean;
   /** Keyboard shortcut shown in the corner on computers (1 to 4). */
   shortcut?: string;
   state?: AnswerKeyState;
@@ -43,7 +51,10 @@ export function AnswerKey({
       aria-busy={state === 'pending' || undefined}
       aria-keyshortcuts={shortcut}
       className={[
-        'relative flex h-tecla-resposta w-full items-center justify-center gap-2 rounded-xl border-2 text-[26px] leading-[30px] font-extrabold transition-[color,background-color,border-color,transform] enabled:active:scale-[0.98] disabled:cursor-default md:h-[88px] md:rounded-2xl md:text-[30px] md:leading-[34px]',
+        'relative flex min-h-tecla-resposta w-full items-center justify-center gap-2 rounded-xl border-2 px-2 font-extrabold transition-[color,background-color,border-color,transform] enabled:active:scale-[0.98] disabled:cursor-default md:min-h-[88px] md:rounded-2xl',
+        compact
+          ? 'py-2 text-xl leading-6 md:text-2xl md:leading-7'
+          : 'text-[26px] leading-[30px] md:text-[30px] md:leading-[34px]',
         STATES[state],
       ].join(' ')}
     >
@@ -54,7 +65,14 @@ export function AnswerKey({
       )}
       {state === 'correct' && <Icon name="check" />}
       {state === 'wrong' && <Icon name="cross" />}
-      <span>{label}</span>
+      {children ? (
+        <>
+          {children}
+          <span className="sr-only">{label}</span>
+        </>
+      ) : (
+        <span>{label}</span>
+      )}
       {state === 'correct' && <span className="sr-only">({t('round.correctMark')})</span>}
       {state === 'wrong' && <span className="sr-only">({t('round.wrongMark')})</span>}
     </button>

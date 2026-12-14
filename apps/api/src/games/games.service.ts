@@ -207,6 +207,23 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
   if (q.kind === 'find') {
     return { kind: q.kind, index: q.index, keyboard: keyboardDto(q.keyboard), prompt: { ...q.prompt }, taps: q.taps };
   }
+  if (q.kind === 'listen') {
+    return {
+      kind: q.kind,
+      index: q.index,
+      ask: q.prompt,
+      sounds: q.sounds.map((s) => ({ events: s.events.map((e) => ({ ...e })) })),
+      answers: q.options.map((o) =>
+        o.kind === 'contour'
+          ? { kind: o.kind, heights: [...o.value] }
+          : o.kind === 'names'
+            ? { kind: o.kind, letters: [...o.value] }
+            : { kind: o.kind, value: o.value },
+      ),
+      ...(q.startLetter ? { startLetter: q.startLetter } : {}),
+      ...(q.melodyKeys ? { melodyKeys: [...q.melodyKeys] } : {}),
+    };
+  }
   const st = q.stimulus;
   return {
     kind: q.kind,

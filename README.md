@@ -23,7 +23,11 @@ identidade-visual/   marca, cores e tamanhos (tokens)
 
 ## Créditos
 
-- **Som de piano:** [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3), de Alexander Holm, licença [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/). Sete notas (Dó4 a Fá♯5) ficam em `apps/web/public/audio/piano`; o crédito também aparece no próprio app.
+- **Som de piano:** [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3), de Alexander Holm, licença [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/). Uma nota a cada 3 semitons, de Dó3 a Dó6, em `apps/web/public/audio/piano`.
+- **Flauta, violino, violão e xilofone:** [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments), de Nicholaus Brosowsky, amostras em CC-BY 3.0.
+- **Voz:** [vocobox human-voice-dataset](https://github.com/vocobox/human-voice-dataset), licença MIT (aviso em `apps/web/public/audio/CREDITS.md`).
+- **Barulhos (palmas, reco-reco, chocalho, mar, catraca, tambor e bumbo):** [VCSL](https://github.com/sgossner/VCSL), CC0.
+- Os créditos também aparecem no próprio app (início e fim de rodada).
 - **Pauta:** desenhada com [VexFlow](https://www.vexflow.com/) (licença MIT) e a fonte musical Bravura (SIL OFL 1.1), que vem junto do pacote.
 - **Fonte:** Manrope (SIL OFL 1.1).
 

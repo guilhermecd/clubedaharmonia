@@ -6,13 +6,12 @@ export const T1: Stage = {
   block: 'A',
   games: ['listen'],
   substages: [
-    // sounds of noises arrive in part C
-    { id: 'T1.1', game: 'listen', levels: 2, assetsReady: false, hasCard: false },
+    { id: 'T1.1', game: 'listen', levels: 2, assetsReady: true, hasCard: false },
     { id: 'T1.2', game: 'listen', levels: 6, assetsReady: true, hasCard: true },
     { id: 'T1.3', game: 'listen', levels: 4, assetsReady: true, hasCard: false },
     { id: 'T1.4', game: 'listen', levels: 4, assetsReady: true, hasCard: false },
     { id: 'T1.5', game: 'listen', levels: 3, assetsReady: true, hasCard: false },
-    // instrument sounds arrive in part C
+    // on when the voice is approved (3 examples in docs/telas)
     { id: 'T1.6', game: 'listen', levels: 4, assetsReady: false, hasCard: false },
     { id: 'T1.7', game: 'listen', levels: 2, finalRoundsToPass: 3, assetsReady: true, hasCard: false },
   ],

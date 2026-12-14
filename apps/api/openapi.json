@@ -1628,6 +1628,125 @@
           "type"
         ]
       },
+      "SoundEventDto": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "number",
+            "example": 0,
+            "description": "Seconds from the start of the sound"
+          },
+          "duration": {
+            "type": "number",
+            "example": 1,
+            "description": "Seconds it lasts"
+          },
+          "gain": {
+            "type": "number",
+            "example": 0.8,
+            "description": "Force from 0 to 1 (volume)"
+          },
+          "pitch": {
+            "type": "string",
+            "example": "G4",
+            "description": "A pitched note, only to play it"
+          },
+          "instrument": {
+            "type": "string",
+            "enum": [
+              "piano",
+              "flute",
+              "guitar",
+              "violin",
+              "voice",
+              "xylophone"
+            ],
+            "description": "The instrument of the note"
+          },
+          "noise": {
+            "type": "string",
+            "enum": [
+              "claps",
+              "guiro",
+              "shaker",
+              "ocean",
+              "ratchet",
+              "snare",
+              "bassdrum"
+            ],
+            "description": "A noise without a note"
+          }
+        },
+        "required": [
+          "at",
+          "duration",
+          "gain"
+        ]
+      },
+      "SoundDto": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoundEventDto"
+            }
+          }
+        },
+        "required": [
+          "events"
+        ]
+      },
+      "ListenOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "instrument",
+              "contour",
+              "names"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "example": "sound1",
+            "description": "text, instrument: what the option says"
+          },
+          "heights": {
+            "example": [
+              0,
+              2,
+              1
+            ],
+            "description": "contour: note heights from 0",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "letters": {
+            "type": "array",
+            "description": "names: the melody by note names",
+            "items": {
+              "type": "string",
+              "enum": [
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "A",
+                "B"
+              ]
+            }
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
       "TrailQuestionDto": {
         "type": "object",
         "properties": {
@@ -1636,7 +1755,8 @@
             "enum": [
               "staff",
               "name",
-              "find"
+              "find",
+              "listen"
             ]
           },
           "index": {
@@ -1687,6 +1807,61 @@
             "type": "number",
             "example": 1,
             "description": "find: taps that answer the question (2 for \"todos os Dós\")"
+          },
+          "ask": {
+            "type": "string",
+            "enum": [
+              "singable",
+              "higher",
+              "lower",
+              "highest",
+              "region",
+              "direction",
+              "contour",
+              "longer",
+              "longest",
+              "louder",
+              "dynamicsChange",
+              "instrument",
+              "whatChanged",
+              "melodyDirection",
+              "whichMelody"
+            ],
+            "description": "listen: what the question asks"
+          },
+          "sounds": {
+            "description": "listen: one to three sounds (Som 1, Som 2, Som 3)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoundDto"
+            }
+          },
+          "answers": {
+            "description": "listen: the answers to choose from",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListenOptionDto"
+            }
+          },
+          "startLetter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "listen, T2.7 level 3: the first note of the melody"
+          },
+          "melodyKeys": {
+            "description": "listen, T2.7: the melody as keys, to light them after a mistake",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
           }
         },
         "required": [

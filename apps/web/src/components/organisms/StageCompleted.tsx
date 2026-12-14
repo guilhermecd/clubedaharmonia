@@ -2,6 +2,7 @@ import { STAGE_IDS } from '@clube/games';
 import { useTranslation } from 'react-i18next';
 import type { TrailOutcomeDto } from '../../api/generated';
 import { Button, Icon } from '../atoms';
+import { SoundCredits } from '../molecules';
 import { stageTitle } from '../../game-text/trail-text';
 
 /**
@@ -82,7 +83,7 @@ export function StageCompleted({
         <Button variant={nextReady ? 'secondary' : 'accent'} fullWidth onClick={onHome}>
           {t('trail.result.backHome')}
         </Button>
-        <p className="text-center text-base text-texto-secundario">{t('credits.piano')}</p>
+        <SoundCredits className="text-center" />
       </div>
     </main>
   );

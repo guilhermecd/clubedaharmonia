@@ -29,10 +29,11 @@ describe('trail rounds of T2', () => {
     .filter((s) => isPlayableSubstage(s.id))
     .flatMap((s) => Array.from({ length: s.levels }, (_, i) => [s.id, i + 1] as const));
 
-  it('every part but T2.7 can be played; T3.1 too; T1 not yet', () => {
-    expect(T2.substages.filter((s) => !isPlayableSubstage(s.id)).map((s) => s.id)).toEqual(['T2.7']);
+  it('every part of T2 can be played; T3.1 and T1 too', () => {
+    expect(T2.substages.filter((s) => !isPlayableSubstage(s.id)).map((s) => s.id)).toEqual([]);
     expect(isPlayableSubstage('T3.1')).toBe(true);
-    expect(isPlayableSubstage('T1.2')).toBe(false);
+    expect(isPlayableSubstage('T1.2')).toBe(true);
+    expect(isPlayableSubstage('T4.1')).toBe(false);
   });
 
   it.each(levels)('%s level %i: 10 questions, the same for the same seed', (substage, level) => {
@@ -159,13 +160,13 @@ describe('trail rounds of T2', () => {
     ).toEqual(new Set(['C', 'G']));
   });
 
-  it('T2.8 mixes find and name questions', () => {
+  it('T2.8 mixes find, name and listen (T2.7) questions', () => {
     const kinds = new Set(
       rounds('T2.8', 1)
         .flat()
         .map((q) => q.kind),
     );
-    expect(kinds).toEqual(new Set(['find', 'name']));
+    expect(kinds).toEqual(new Set(['find', 'name', 'listen']));
   });
 });
 

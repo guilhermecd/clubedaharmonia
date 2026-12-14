@@ -6,8 +6,8 @@ export const T2: Stage = {
   block: 'A',
   games: ['find', 'lightning', 'listen'],
   substages: [
-    { id: 'T2.1', game: 'find', levels: 2, assetsReady: true, hasCard: false },
-    { id: 'T2.2', game: 'find', levels: 3, assetsReady: true, hasCard: true },
+    { id: 'T2.1', game: 'find', levels: 1, assetsReady: true, hasCard: false },
+    { id: 'T2.2', game: 'find', levels: 1, assetsReady: true, hasCard: true },
     { id: 'T2.3', game: 'find', levels: 3, assetsReady: true, hasCard: true },
     { id: 'T2.4', game: 'lightning', stimulus: 'key', levels: 3, assetsReady: true, hasCard: false },
     { id: 'T2.5', game: 'lightning', stimulus: 'text', levels: 3, assetsReady: true, hasCard: false },

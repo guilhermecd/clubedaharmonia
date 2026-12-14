@@ -39,6 +39,9 @@ export function isPlayable(substage: Substage): boolean {
   return substage.assetsReady && isPlayableSubstage(substage.id);
 }
 
+/** The level of a row, or the last one when the part now has fewer levels. */
+const existingLevel = (row: { level: number }, substage: Substage) => Math.min(row.level, substage.levels);
+
 /** Where to start a trail round: everything the game session needs. */
 export interface TrailRoundPlan {
   classroomsId: string;
@@ -165,7 +168,7 @@ export class TrailService {
     if (cardSeen && !row.cardSeenAt) {
       await this.prisma.stageProgress.update({ where: { id: row.id }, data: { cardSeenAt: new Date() } });
     }
-    return { classroomsId, stage: found.stage.id, substage: found.substage, level: row.level };
+    return { classroomsId, stage: found.stage.id, substage: found.substage, level: existingLevel(row, found.substage) };
   }
 
   /**
@@ -179,7 +182,7 @@ export class TrailService {
     const key = { studentId: session.studentId, classroomsId: session.classroomsId, substage: substage.id };
     const row = await this.prisma.stageProgress.findUnique({ where: { studentId_classroomsId_substage: key } });
     const before = row
-      ? { level: row.level, goodRounds: row.goodRounds, completed: Boolean(row.completedAt) }
+      ? { level: existingLevel(row, substage), goodRounds: row.goodRounds, completed: Boolean(row.completedAt) }
       : NEW_PROGRESS;
     const { progress, outcome } = applyRound(substage, before, session.correctCount);
 

@@ -6,7 +6,6 @@ import { ClassTrailPage } from './pages/ClassTrailPage';
 import { ClassroomPage } from './pages/ClassroomPage';
 import { CreditsPage } from './pages/CreditsPage';
 import { HomePage } from './pages/HomePage';
-import { LightningRoundPage } from './pages/LightningRoundPage';
 import { NewAssignmentPage } from './pages/NewAssignmentPage';
 import { NewClassroomPage } from './pages/NewClassroomPage';
 import { PartCardPage } from './pages/PartCardPage';
@@ -24,7 +23,9 @@ import { TeacherLoginPage } from './pages/TeacherLoginPage';
 import { TeacherRegisterPage } from './pages/TeacherRegisterPage';
 import { TrailPage } from './pages/TrailPage';
 import { TrailRoundPage } from './pages/TrailRoundPage';
-import { LIGHTNING_T3_PATH } from './temporary/trial-paths';
+import { TryCardPage } from './pages/TryCardPage';
+import { TryLevelPage } from './pages/TryLevelPage';
+import { TryRoundPage } from './pages/TryRoundPage';
 
 /** Every screen of the app. Paths in English, like the rest of the code. */
 export const routes: RouteObject[] = [
@@ -78,6 +79,30 @@ export const routes: RouteObject[] = [
     element: (
       <RequireAuth kind="teacher">
         <ClassTrailPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/teacher/classrooms/:classroomId/try/:substage',
+    element: (
+      <RequireAuth kind="teacher">
+        <TryLevelPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/teacher/classrooms/:classroomId/try/:substage/card',
+    element: (
+      <RequireAuth kind="teacher">
+        <TryCardPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/teacher/classrooms/:classroomId/try/:substage/play',
+    element: (
+      <RequireAuth kind="teacher">
+        <TryRoundPage />
       </RequireAuth>
     ),
   },
@@ -174,15 +199,6 @@ export const routes: RouteObject[] = [
     element: (
       <RequireAuth kind="student">
         <TrailRoundPage />
-      </RequireAuth>
-    ),
-  },
-  {
-    // the teacher can open a round too, to try it (temporary, see src/temporary)
-    path: LIGHTNING_T3_PATH,
-    element: (
-      <RequireAuth kind={['student', 'teacher']}>
-        <LightningRoundPage />
       </RequireAuth>
     ),
   },

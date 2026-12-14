@@ -1,4 +1,3 @@
-import type { ListenQuestion } from '../listen/questions';
 /**
  * Questions of the trail games played on a keyboard or with note names (stage T2), and the
  * shared shapes every trail question has. The API draws them from a seed, sends them without
@@ -6,6 +5,7 @@ import type { ListenQuestion } from '../listen/questions';
  */
 
 import type { Letter, PitchedNote } from '@clube/theory';
+import type { ListenQuestion } from '../listen/questions';
 
 /** A keyboard on screen: where it starts, how many white keys, and what shows on it. */
 export interface KeyboardView {
@@ -25,6 +25,12 @@ export type FindPrompt =
   | { readonly type: 'group'; readonly size: 2 | 3 }
   /** "Toque a branca logo à esquerda do grupo de 2". */
   | { readonly type: 'neighbor'; readonly side: 'left' | 'right'; readonly size: 2 | 3 }
+  /** "Toque a branca entre as 2 pretas". */
+  | { readonly type: 'inside'; readonly size: 2 }
+  /** "Toque a branca logo depois do Dó" (up) or "logo antes" (down). */
+  | { readonly type: 'step'; readonly letter: Letter; readonly direction: 'up' | 'down' }
+  /** "Toque a nota que mora entre o Ré e o Fá". */
+  | { readonly type: 'between'; readonly low: Letter; readonly high: Letter }
   /** "Toque o Mi". */
   | { readonly type: 'note'; readonly letter: Letter }
   /** "Toque todos os Dós": every key with that name on the keyboard. */
@@ -32,7 +38,9 @@ export type FindPrompt =
   /** A key is lit: "Toque outro Sol, mais agudo" (or "mais grave"). */
   | { readonly type: 'octave'; readonly letter: Letter; readonly direction: 'up' | 'down' }
   /** A note on the treble staff: "Toque esta nota no teclado". The octave counts. */
-  | { readonly type: 'staff'; readonly note: PitchedNote };
+  | { readonly type: 'staff'; readonly note: PitchedNote }
+  /** Two notes on the staff: "Toque a mais grave" (down) or "a mais aguda" (up). */
+  | { readonly type: 'staffPair'; readonly notes: readonly PitchedNote[]; readonly direction: 'up' | 'down' };
 
 /** Ache no instrumento: tap a key, a group, or every key with a name. */
 export interface FindQuestion {
@@ -52,6 +60,8 @@ export type NameStimulus =
   | { readonly type: 'key'; readonly keyboard: KeyboardView }
   /** Only text: "Que nota vem depois do Mi?" */
   | { readonly type: 'after' | 'before'; readonly letter: Letter }
+  /** "Que nota mora entre o Ré e o Fá?" */
+  | { readonly type: 'between'; readonly low: Letter; readonly high: Letter }
   /** A run of names with a gap, going up or down: "Dó, Ré, __, Fá". `null` is the gap. */
   | { readonly type: 'gap'; readonly sequence: readonly (Letter | null)[] };
 
@@ -64,6 +74,28 @@ export interface NameQuestion {
   readonly correctIndex: number;
 }
 
+/** What a question about lit keys asks, answered with buttons. */
+export type KeyAsk =
+  | 'countBlacks' // a group lights up: "Quantas pretas tem este grupo?"
+  | 'countNotes' // "Quantos Dós tem este teclado?"
+  | 'whichKey' // two keys light up: "Qual delas é o Mi?"
+  | 'isKey'; // one key lights up: "Esta tecla é o Dó?"
+
+/** Words that answer it. "Tecla 1" is always the one on the left. */
+export type KeyAnswer = '2' | '3' | 'key1' | 'key2' | 'yes' | 'no';
+
+/** A keyboard to look at, not to tap, with 2 answers. */
+export interface KeyChoiceQuestion {
+  readonly kind: 'keyChoice';
+  readonly index: number;
+  readonly ask: KeyAsk;
+  readonly keyboard: KeyboardView;
+  /** The note asked about (all but `countBlacks`). */
+  readonly letter?: Letter;
+  readonly options: readonly KeyAnswer[];
+  readonly correctIndex: number;
+}
+
 /** Relâmpago on the treble staff (stage T3). */
 export interface StaffQuestion {
   readonly kind: 'staff';
@@ -73,18 +105,32 @@ export interface StaffQuestion {
   readonly correctIndex: number;
 }
 
-/** What a question with words as answers asks about the staff (T3.1, T3.2 and T3.3 level 1). */
+/** What a question with words as answers asks about the staff (T3.1 to T3.5). */
 export type StaffTextAsk =
   | 'lineOrSpace' // "A nota está numa linha ou num espaço?"
   | 'whichLine' // "Em que linha está a nota?"
+  | 'whichSpace' // "Em que espaço está a nota?"
   | 'whichPlace' // "Onde está a nota?"
+  | 'noteAt' // two notes: "Qual está na 2ª linha?" (`place`)
   | 'higher' // two notes: "Qual nota é mais aguda?"
   | 'lower' // two notes: "Qual nota é mais grave?"
-  | 'isG'; // "Esta nota é o Sol?"
+  | 'compare' // two notes: "A Nota 2 é mais grave ou mais aguda que a Nota 1?"
+  | 'whichNote' // two notes: "Qual delas é o Ré?" (`letter`)
+  | 'isNote' // "Esta nota é o Mi?" (`letter`)
+  | 'isG'; // `isNote` of the Sol, as rounds before 2026-12-14 stored it
 
 /** Words that answer a staff question; lines and spaces are counted from the bottom. */
 export type StaffAnswer =
-  'line' | 'space' | `line${1 | 2 | 3 | 4 | 5}` | `space${1 | 2 | 3 | 4}` | 'note1' | 'note2' | 'yes' | 'no';
+  | 'line'
+  | 'space'
+  | `line${1 | 2 | 3 | 4 | 5}`
+  | `space${1 | 2 | 3 | 4}`
+  | 'note1'
+  | 'note2'
+  | 'lower'
+  | 'higher'
+  | 'yes'
+  | 'no';
 
 /** Relâmpago on the staff with words as answers. */
 export interface StaffTextQuestion {
@@ -95,12 +141,17 @@ export interface StaffTextQuestion {
   readonly clef: boolean;
   /** One note, or two side by side ("1" and "2"). */
   readonly notes: readonly PitchedNote[];
+  /** noteAt: the line or space asked for. */
+  readonly place?: StaffAnswer;
+  /** whichNote, isNote: the note asked for. */
+  readonly letter?: Letter;
   readonly options: readonly StaffAnswer[];
   readonly correctIndex: number;
 }
 
 /** Any question of a trail round. */
-export type TrailQuestion = FindQuestion | NameQuestion | StaffQuestion | StaffTextQuestion | ListenQuestion;
+export type TrailQuestion =
+  FindQuestion | KeyChoiceQuestion | NameQuestion | StaffQuestion | StaffTextQuestion | ListenQuestion;
 
 /** An answer: the option chosen, or the keys tapped in order. */
 export type TrailAnswer = { readonly optionIndex: number } | { readonly keys: readonly number[] };
@@ -158,6 +209,7 @@ function groupsOf(keys: readonly number[]): number[][] {
 /** A question as the device gets it: everything but the right answer. */
 export type PublicQuestion =
   | Omit<FindQuestion, 'targets'>
+  | Omit<KeyChoiceQuestion, 'correctIndex'>
   | Omit<NameQuestion, 'correctIndex'>
   | Omit<StaffQuestion, 'correctIndex'>
   | Omit<StaffTextQuestion, 'correctIndex'>

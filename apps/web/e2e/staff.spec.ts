@@ -36,9 +36,15 @@ test('T3: every card and every part fits the screen, before and after an answer'
     const size = await page.evaluate(() => ({
       height: document.documentElement.scrollHeight - window.innerHeight,
       width: document.documentElement.scrollWidth - window.innerWidth,
+      // the round clips what does not fit, and the answers would go under the feedback
+      covered:
+        Math.max(0, ...[...document.querySelectorAll('section button')].map((b) => b.getBoundingClientRect().bottom)) -
+        (document.querySelector('[role=status]')?.getBoundingClientRect().top ?? window.innerHeight),
     }));
     expect(size.width, `${where}: sideways`).toBeLessThanOrEqual(0);
     if (info.project.name.includes('phone')) expect(size.height, `${where}: down`).toBeLessThanOrEqual(0);
+    if (info.project.name.includes('phone'))
+      expect(size.covered, `${where}: under the feedback`).toBeLessThanOrEqual(0);
   };
 
   for (const part of CARDS) {
@@ -53,17 +59,24 @@ test('T3: every card and every part fits the screen, before and after an answer'
     const answers = page.getByRole('region', { name: 'Respostas' });
     const buttons = answers.getByRole('button');
     await expect(buttons.first()).toBeVisible();
-    await fits(`${part} question`);
-    // piano keys have their own size (--tecla-piano); a review part (T3.8) may start with them
-    const piano = (await answers.getByRole('button', { name: /^Tecla / }).count()) > 0;
-    if (!piano) {
-      for (const button of await buttons.all()) {
-        const box = (await button.boundingBox())!;
-        expect(Math.min(box.width, box.height), `${part} target`).toBeGreaterThanOrEqual(48);
+    // the types of a round come in any order: 4 questions meet most of them
+    for (let question = 1; question <= 4; question++) {
+      await expect(page.getByRole('progressbar', { name: `Pergunta ${question} de 10` })).toBeVisible();
+      const where = `${part} question ${question}`;
+      await fits(where);
+      // piano keys have their own size (--tecla-piano)
+      const piano = (await answers.getByRole('button', { name: /^Tecla / }).count()) > 0;
+      if (!piano) {
+        for (const button of await buttons.all()) {
+          const box = (await button.boundingBox())!;
+          expect(Math.min(box.width, box.height), `${where} target`).toBeGreaterThanOrEqual(48);
+        }
       }
+      await buttons.first().click();
+      const next = page.getByRole('button', { name: ptBR.round.continue });
+      await expect(next).toBeVisible();
+      await fits(`${where} answered`);
+      await next.click();
     }
-    await buttons.first().click();
-    await expect(page.getByRole('button', { name: ptBR.round.continue })).toBeVisible();
-    await fits(`${part} answered`);
   }
 });

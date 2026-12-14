@@ -1,12 +1,14 @@
 import { Module } from '@nestjs/common';
+import { ClassroomsModule } from '../classrooms/classrooms.module.js';
 import { TrailModule } from '../trail/trail.module.js';
 import { GamesController } from './games.controller.js';
 import { GamesService } from './games.service.js';
 import { TrailRoundsController } from './trail-rounds.controller.js';
+import { TrialRoundsController } from './trial-rounds.controller.js';
 
 @Module({
-  imports: [TrailModule],
-  controllers: [GamesController, TrailRoundsController],
+  imports: [ClassroomsModule, TrailModule],
+  controllers: [GamesController, TrailRoundsController, TrialRoundsController],
   providers: [GamesService],
   exports: [GamesService],
 })

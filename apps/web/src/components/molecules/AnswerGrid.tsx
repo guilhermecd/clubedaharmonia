@@ -4,7 +4,8 @@ import { AnswerKey, type AnswerKeyState } from '../atoms';
 /**
  * Up to 4 answer options in a 2×2 grid. Keys 1 to 4 answer on computers.
  * While the API grades the answer, the chosen key stays pressed and none can be chosen.
- * After the answer, the right one shows ✓, the chosen wrong one ✗ and the others fade.
+ * After the answer, the right one shows ✓, the chosen wrong one ✗ and the others fade; one
+ * per line on a phone, the others leave, so the feedback has room.
  */
 export function AnswerGrid({
   options,
@@ -59,7 +60,9 @@ export function AnswerGrid({
   };
 
   return (
-    <div className={`grid gap-3 ${columns === 1 ? 'grid-cols-1' : columns === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+    <div
+      className={`grid gap-3 ${columns === 1 ? 'grid-cols-1 max-md:[&>[data-state=dimmed]]:hidden' : columns === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}
+    >
       {options.map((label, index) => (
         <AnswerKey
           key={`${index}-${label}`}

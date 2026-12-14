@@ -1,5 +1,8 @@
 import {
   type FindPrompt,
+  type Instrument,
+  type KeyAnswer,
+  type KeyAsk,
   type KeyboardView,
   type ListenOption,
   type ListenPrompt,
@@ -9,6 +12,7 @@ import {
   type StaffAnswer,
   type StaffTextAsk,
   type TrailAnswer,
+  findSubstage,
 } from '@clube/games';
 import { type Letter, type PitchedNote, midiOf, pitchedNote, toScientificPitch, whiteKeyNote } from '@clube/theory';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
@@ -27,6 +31,7 @@ import {
   SoundButtons,
   Staff,
   type StaffNote,
+  WayArrows,
 } from '../components/molecules';
 import { ExitDialog, Feedback, type Mistake } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
@@ -35,23 +40,31 @@ import {
   findMistake,
   findPromptText,
   gapText,
+  keyAnswerText,
+  keyChoiceFeedback,
+  keyChoiceMistake,
+  keyChoiceText,
+  keysAsked,
   letterName,
   nameFeedback,
   nameQuestionText,
+  noteToTap,
 } from '../game-text/keyboard-text';
 import { listenFeedback, listenQuestionText, optionLabel } from '../game-text/listen-text';
 import {
   countFromSol,
+  noteOfStaffText,
   pitchedFrom,
   staffAnswerText,
   staffNameFeedback,
   staffNoteName,
   staffTextFeedback,
+  staffTextQuestion,
 } from '../game-text/staff-game-text';
-import { substageTitle } from '../game-text/trail-text';
+import { gameName, substageTitle } from '../game-text/trail-text';
 import { noteName } from '../game-text/treble-reading-text';
 import { useRound } from '../hooks';
-import type { RoundEnd } from './LightningStaffRound';
+import type { RoundEnd } from './round-end';
 
 const keyboardView = (k: NonNullable<TrailQuestionDto['keyboard']>): KeyboardView => ({
   first: pitchedFrom(k.first),
@@ -77,6 +90,7 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
               ? { kind: 'staff', value: (o.notes ?? []).map(pitchedFrom) }
               : ({ kind: o.kind, value: o.value } as ListenOption),
       ),
+      ...(q.instrument ? { instrument: q.instrument as Instrument } : {}),
       ...(q.startLetter ? { startLetter: q.startLetter as Letter } : {}),
       ...(q.melodyKeys ? { melodyKeys: q.melodyKeys } : {}),
     };
@@ -88,7 +102,19 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
       ask: q.ask as StaffTextAsk,
       clef: q.clef ?? true,
       notes: (q.notes ?? []).map(pitchedFrom),
+      ...(q.place ? { place: q.place as StaffAnswer } : {}),
+      ...(q.letter ? { letter: q.letter as Letter } : {}),
       options: (q.choices ?? []) as StaffAnswer[],
+    };
+  }
+  if (q.kind === 'keyChoice') {
+    return {
+      kind: 'keyChoice',
+      index: q.index,
+      ask: q.ask as KeyAsk,
+      keyboard: keyboardView(q.keyboard!),
+      ...(q.letter ? { letter: q.letter as Letter } : {}),
+      options: (q.choices ?? []) as KeyAnswer[],
     };
   }
   const options = (q.options ?? []).map((o) => o.letter as Letter);
@@ -100,7 +126,13 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
       keyboard: keyboardView(q.keyboard!),
       prompt: q.prompt?.note
         ? { type: 'staff', note: pitchedFrom(q.prompt.note) }
-        : (q.prompt as unknown as FindPrompt),
+        : q.prompt?.notes
+          ? {
+              type: 'staffPair',
+              notes: q.prompt.notes.map(pitchedFrom),
+              direction: q.prompt.direction as 'up' | 'down',
+            }
+          : (q.prompt as unknown as FindPrompt),
       taps: q.taps ?? 1,
     };
   }
@@ -110,7 +142,9 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
       ? { type: 'key', keyboard: keyboardView(st.keyboard!) }
       : st.type === 'gap'
         ? { type: 'gap', sequence: (st.sequence ?? []).map((l) => (l ? (l as Letter) : null)) }
-        : { type: st.type as 'after' | 'before', letter: st.letter as Letter };
+        : st.type === 'between'
+          ? { type: 'between', low: st.low as Letter, high: st.high as Letter }
+          : { type: st.type as 'after' | 'before', letter: st.letter as Letter };
   return { kind: 'name', index: q.index, stimulus, options };
 }
 
@@ -139,18 +173,29 @@ const COUNT_DELAY = 0.9;
 
 /** One octave and a key, to show the names of a text question on the keyboard after the answer. */
 const TEXT_KEYBOARD: KeyboardView = { first: pitchedNote('C', 4), whiteKeys: 8, labels: true, lit: [] };
+/** The same from the Fá, when the answer of "Que nota mora entre…" is the Si or the Dó. */
+const TEXT_KEYBOARD_ROUND: KeyboardView = { ...TEXT_KEYBOARD, first: pitchedNote('F', 4) };
 
 /**
- * Keys shown after a text question: the given note (lit) and the answer (✓). Si → Dó goes to
- * the next Dó; a gap has only the answer.
+ * The keyboard shown after a text question: the given notes (lit) and the answer (✓). Si → Dó
+ * goes to the next Dó; a gap has only the answer.
  */
-function textAnswerKeys(stimulus: NameStimulus, right: Letter): { given?: number; answer: number } {
+function textAnswerKeys(stimulus: NameStimulus, right: Letter): { view: KeyboardView; answer: number } {
   const key = (letter: Letter, octave: number) => midiOf(pitchedNote(letter, octave));
-  if (stimulus.type === 'after') return { given: key(stimulus.letter, 4), answer: key(right, right === 'C' ? 5 : 4) };
-  if (stimulus.type === 'before') {
-    return { given: key(stimulus.letter, stimulus.letter === 'C' ? 5 : 4), answer: key(right, 4) };
+  const shown = (answer: number, lit: number[], view = TEXT_KEYBOARD) => ({ view: { ...view, lit }, answer });
+  switch (stimulus.type) {
+    case 'after':
+      return shown(key(right, right === 'C' ? 5 : 4), [key(stimulus.letter, 4)]);
+    case 'before':
+      return shown(key(right, 4), [key(stimulus.letter, stimulus.letter === 'C' ? 5 : 4)]);
+    case 'between': {
+      if (right !== 'B' && right !== 'C') return shown(key(right, 4), [key(stimulus.low, 4), key(stimulus.high, 4)]);
+      const up = (letter: Letter) => key(letter, 'CDE'.includes(letter) ? 5 : 4);
+      return shown(up(right), [up(stimulus.low), up(stimulus.high)], TEXT_KEYBOARD_ROUND);
+    }
+    default:
+      return shown(key(right, 4), []);
   }
-  return { answer: key(right, 4) };
 }
 
 /**
@@ -161,12 +206,15 @@ function textAnswerKeys(stimulus: NameStimulus, right: Letter): { given?: number
  */
 export function TrailRound({
   open,
+  note,
   stageLabel,
   substage,
   exitTo,
   renderEnd,
 }: {
   open: () => Promise<{ sessionId: string; questions: (TrailQuestionDto & { substage?: string })[] }>;
+  /** A small line above the question ("Modo professor..."). */
+  note?: string;
   stageLabel: string;
   /** The trail part played; mixed rounds (practice, challenge, review) say it per question. */
   substage?: string;
@@ -200,7 +248,11 @@ export function TrailRound({
   // Relâmpago with a lit key: the key sounds when the question shows up. Browsers block sound
   // before the first tap, so the 1st question stays silent (the "Ouvir" of the feedback plays it).
   const litToPlay =
-    question?.kind === 'name' && question.stimulus.type === 'key' ? question.stimulus.keyboard.lit[0] : undefined;
+    question?.kind === 'name' && question.stimulus.type === 'key'
+      ? question.stimulus.keyboard.lit[0]
+      : question?.kind === 'keyChoice' && question.ask === 'isKey'
+        ? question.keyboard.lit[0]
+        : undefined;
   useEffect(() => {
     if (litToPlay === undefined) return;
     const activated = (navigator as { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive;
@@ -218,8 +270,9 @@ export function TrailRound({
     const token = ++playToken.current;
     await stopSounds().catch(() => undefined);
     for (const [n, i] of indexes.entries()) {
-      if (token !== playToken.current) return;
       if (n > 0) await new Promise((r) => window.setTimeout(r, SOUND_GAP * 1000));
+      // answered, moved on or left meanwhile: nothing else plays
+      if (token !== playToken.current) return;
       setPlaying(i);
       await playSound(listenSounds[i]!, light ? (e) => token === playToken.current && setLitEvent(e) : undefined).catch(
         () => undefined,
@@ -258,6 +311,7 @@ export function TrailRound({
       token.current++;
       setPlaying(undefined);
       setLitEvent(undefined);
+      void stopSounds().catch(() => undefined);
     };
     // play once per question
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -295,6 +349,7 @@ export function TrailRound({
   const optionWords = (q: PublicQuestion, index: number) => {
     if (q.kind === 'find' || q.kind === 'listen') return undefined;
     if (q.kind === 'staffText') return q.options[index] && staffAnswerText(t, q.options[index]);
+    if (q.kind === 'keyChoice') return q.options[index] && keyAnswerText(t, q.options[index]);
     return q.options[index] && letterName(q.options[index]);
   };
 
@@ -312,14 +367,24 @@ export function TrailRound({
         const subject = part ? substageTitle(t, part) : listenQuestionText(t, q).title;
         return right && chosen ? [{ right: optionLabel(t, right), chosen: optionLabel(t, chosen), subject }] : [];
       }
-      const chosen = 'optionIndex' in g.answer ? optionWords(q, g.answer.optionIndex) : undefined;
-      const right = optionWords(q, g.result.correctIndex ?? -1);
+      const rightAt = g.result.correctIndex ?? -1;
+      const chosenAt = 'optionIndex' in g.answer ? g.answer.optionIndex : -1;
+      if (q.kind === 'keyChoice') return [keyChoiceMistake(t, q, q.options[rightAt]!, q.options[chosenAt]!)];
+      const chosen = optionWords(q, chosenAt);
+      const right = optionWords(q, rightAt);
       if (!right || !chosen) return [];
+      if (q.kind !== 'staffText') return [{ right, chosen }];
+      // "Nota 2" is a note with a name; "Esta nota é o Mi?": the name of the note shown
+      const name = noteName(noteOfStaffText(q, rightAt).note);
+      if (q.ask === 'whichNote') return [{ right: name, chosen: noteName(noteOfStaffText(q, chosenAt).note) }];
+      if (q.ask === 'isNote' || q.ask === 'isG') {
+        // "Esta nota é o Mi?" — "Sim" means the student took it for a Mi
+        const asked = noteName({ letter: q.letter ?? 'G', accidental: 0 });
+        return [{ right: name, chosen: q.options[chosenAt] === 'yes' ? asked : t('keyChoice.otherNote') }];
+      }
       // "Nota 2" and "Linha" say nothing alone: grouped by part, like the sounds
       const part = parts[i] ?? substage;
-      const subject = q.kind === 'staffText' && q.ask !== 'isG' && part ? { subject: substageTitle(t, part) } : {};
-      if (q.kind === 'staffText' && q.ask === 'isG') return [{ right: noteName(q.notes[0]!.note), chosen }];
-      return [{ right, chosen, ...subject }];
+      return [{ right, chosen, ...(part ? { subject: substageTitle(t, part) } : {}) }];
     });
     return renderEnd({
       correct: game.correctCount,
@@ -351,11 +416,13 @@ export function TrailRound({
     );
   }
 
+  // the game of the part, the same in the whole round; a review part mixes games
+  const part = parts[current] ?? substage;
+  const partGame = part ? findSubstage(part)?.substage.game : undefined;
+  const kindGame = question.kind === 'find' || question.kind === 'listen' ? question.kind : 'lightning';
   const bar = (
     <RoundBar
-      title={
-        question.kind === 'find' ? t('find.name') : question.kind === 'listen' ? t('listen.name') : t('lightning.name')
-      }
+      title={gameName(t, partGame && partGame !== 'mixed' ? partGame : kindGame)}
       results={game.results}
       current={current}
       total={round?.questions.length ?? 0}
@@ -407,7 +474,8 @@ export function TrailRound({
     }
     const left = question.taps - tapped.length;
     // T3.6: the note to read; after a mistake, the note tapped next to it, in grey
-    const staffNote = question.prompt.type === 'staff' ? question.prompt.note : undefined;
+    const staffNote = noteToTap(question.prompt);
+    const pair = question.prompt.type === 'staffPair' ? question.prompt.notes : undefined;
     const tappedNote = wrong && staffNote ? whiteKeyNote(answeredKeys[0]!) : undefined;
     const staffNotes: StaffNote[] = !staffNote
       ? []
@@ -416,10 +484,14 @@ export function TrailRound({
             { note: staffNote, label: t('staff.asked') },
             { note: tappedNote, tone: 'tapped', label: t('staff.tapped') },
           ]
-        : [{ note: staffNote, tone: grade?.result.isCorrect ? 'correct' : undefined }];
+        : (pair ?? [staffNote]).map((n) => ({
+            note: n,
+            tone: grade?.result.isCorrect && n === staffNote ? 'correct' : undefined,
+          }));
     return (
       <RoundTemplate
         bar={bar}
+        note={note}
         stageLabel={stageLabel}
         question={'letter' in question.prompt ? highlightNote(prompt.title, question.prompt.letter) : prompt.title}
         stimulus={
@@ -429,20 +501,25 @@ export function TrailRound({
               label={
                 tappedNote
                   ? t('staff.askedAndTapped')
-                  : grade
-                    ? t('lightning.staffLabelAnswered', { note: staffNoteName(t, staffNote) })
-                    : t('lightning.staffLabel')
+                  : pair
+                    ? t('staff.twoNotesLabel')
+                    : grade
+                      ? t('lightning.staffLabelAnswered', { note: staffNoteName(t, staffNote) })
+                      : t('lightning.staffLabel')
               }
             />
           )
         }
         wideAnswers={question.keyboard.whiteKeys > 7}
+        tight={Boolean(staffNote && grade)}
         questionHint={
           question.taps > 1 && !grade && tapped.length > 0 ? t('find.tapsLeft', { count: left }) : prompt.hint
         }
         answers={
           <>
-            <p className="text-base leading-6 font-semibold text-texto-secundario">
+            <p
+              className={`text-base leading-6 font-semibold text-texto-secundario ${staffNote && grade ? 'max-md:hidden' : ''}`}
+            >
               {question.keyboard.labels ? t('keyboard.sounds') : t('keyboard.soundsNoNames')}
             </p>
             <PianoKeyboard
@@ -500,6 +577,7 @@ export function TrailRound({
     return (
       <RoundTemplate
         bar={bar}
+        note={note}
         stageLabel={stageLabel}
         question={text.title}
         questionHint={text.hint}
@@ -534,7 +612,7 @@ export function TrailRound({
               compact={labels.some((l) => l.length > 8) || kinds.has('instrument')}
               plain={kinds.has('staff')}
               renderOption={
-                kinds.has('instrument') || kinds.has('contour') || kinds.has('staff')
+                kinds.has('instrument') || kinds.has('contour') || kinds.has('staff') || kinds.has('arrow')
                   ? (i) => {
                       const o = question.options[i]!;
                       if (o.kind === 'staff') {
@@ -557,6 +635,10 @@ export function TrailRound({
                           </span>
                         );
                       }
+                      if (o.kind === 'arrow')
+                        return (
+                          <WayArrows way={o.value} label={labels[i]!} compact={Boolean(grade) && labels.length > 3} />
+                        );
                       if (o.kind === 'contour') return <ContourDrawing heights={o.value} label={labels[i]!} />;
                       if (o.kind === 'instrument') {
                         return (
@@ -601,6 +683,8 @@ export function TrailRound({
   const playShown = (notes: readonly PitchedNote[]) => (notes.length > 1 ? playStaffNotes(notes) : playNote(notes[0]!));
   const choose = (index: number) => {
     if (!grade && game.pending === undefined) {
+      // "Toda tecla tocada soa": choosing Tecla 2 plays it
+      if (question.kind === 'keyChoice' && question.ask === 'whichKey') void playKey(question.keyboard.lit[index]!);
       if (question.kind === 'staff') void playNote(question.note);
       if (question.kind === 'staffText') void playShown(question.notes);
     }
@@ -608,7 +692,7 @@ export function TrailRound({
   };
 
   const answerWords = question.options.map((_, i) => optionWords(question, i) ?? '');
-  let title: string;
+  let title: ReactNode;
   let stimulus: ReactNode;
   let feedbackText: { title: string; line: string } | undefined;
   let listen: () => void = () => {};
@@ -636,11 +720,13 @@ export function TrailRound({
         }
       />
     );
-    if (grade) feedbackText = staffNameFeedback(t, note, grade.result.isCorrect, parts[current] ?? substage);
+    if (grade) feedbackText = staffNameFeedback(t, note, grade.result.isCorrect, part);
     listen = () => void (counting ? playStaffNotes(pathToCount) : playNote(note));
   } else if (question.kind === 'staffText') {
     const { notes } = question;
-    title = t(`staff.questions.${question.ask}`);
+    title = question.letter
+      ? highlightNote(staffTextQuestion(t, question), question.letter)
+      : staffTextQuestion(t, question);
     const answer = grade ? question.options[grade.result.correctIndex ?? 0] : undefined;
     const two = notes.length > 1;
     stimulus = (
@@ -659,8 +745,42 @@ export function TrailRound({
         label={t(two ? 'staff.twoNotesLabel' : question.clef ? 'lightning.staffLabel' : 'staff.noClefLabel')}
       />
     );
-    if (answer && grade) feedbackText = staffTextFeedback(t, question, answer, grade.result.isCorrect);
+    if (answer && grade) feedbackText = staffTextFeedback(t, question, answer, grade.result.isCorrect, part);
     listen = () => void playShown(notes);
+  } else if (question.kind === 'keyChoice') {
+    const { lit } = question.keyboard;
+    const two = question.ask === 'whichKey';
+    const counting = question.ask === 'countNotes';
+    title = question.letter ? highlightNote(keyChoiceText(t, question), question.letter) : keyChoiceText(t, question);
+    const rightAt = grade?.result.correctIndex ?? 0;
+    const marks: Record<number, KeyMark> = {};
+    if (grade) {
+      if (two) {
+        marks[lit[rightAt]!] = 'correct';
+        if (!grade.result.isCorrect) marks[lit[1 - rightAt]!] = 'wrong';
+      } else if (counting) for (const key of keysAsked(question)) marks[key] = 'correct';
+      else if (grade.result.isCorrect) for (const key of lit) marks[key] = 'correct';
+      feedbackText = keyChoiceFeedback(t, question, question.options[rightAt]!, grade.result.isCorrect);
+    }
+    const count = question.keyboard.whiteKeys;
+    stimulus = (
+      <PianoKeyboard
+        view={question.keyboard}
+        marks={marks}
+        numbers={two ? lit : undefined}
+        // only to look at: two octaves fit the screen, so the Dós can be counted
+        fit={counting}
+        label={
+          two
+            ? t('keyboard.twoLitLabel', { count })
+            : question.ask === 'countBlacks'
+              ? t('keyboard.groupLitLabel', { count })
+              : undefined
+        }
+        noteName={(n) => noteName(n.note)}
+      />
+    );
+    listen = () => void playKey(two ? lit[rightAt]! : counting ? keysAsked(question)[0]! : lit[0]!);
   } else {
     const st = question.stimulus;
     const right = grade ? question.options[grade.result.correctIndex ?? 0]! : undefined;
@@ -680,10 +800,10 @@ export function TrailRound({
       const keys = textAnswerKeys(st, right);
       stimulus = (
         <PianoKeyboard
-          view={{ ...TEXT_KEYBOARD, lit: keys.given !== undefined ? [keys.given] : [] }}
+          view={keys.view}
           marks={{ [keys.answer]: 'correct' }}
           label={t('names.answeredKeys', {
-            given: letterName(st.type === 'gap' ? right : st.letter),
+            given: letterName(st.type === 'gap' ? right : st.type === 'between' ? st.low : st.letter),
             note: letterName(right),
           })}
           noteName={(n) => noteName(n.note)}
@@ -703,6 +823,7 @@ export function TrailRound({
   return (
     <RoundTemplate
       bar={bar}
+      note={note}
       stageLabel={stageLabel}
       question={title}
       stimulus={stimulus}

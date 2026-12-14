@@ -6,9 +6,9 @@ export const T3: Stage = {
   block: 'A',
   games: ['lightning', 'find', 'listen'],
   substages: [
-    { id: 'T3.1', game: 'lightning', stimulus: 'staff-no-clef', levels: 3, assetsReady: true, hasCard: true },
+    { id: 'T3.1', game: 'lightning', stimulus: 'staff-no-clef', levels: 2, assetsReady: true, hasCard: true },
     { id: 'T3.2', game: 'lightning', stimulus: 'staff-two-notes', levels: 2, assetsReady: true, hasCard: true },
-    { id: 'T3.3', game: 'lightning', stimulus: 'staff', levels: 2, assetsReady: true, hasCard: true },
+    { id: 'T3.3', game: 'lightning', stimulus: 'staff', levels: 1, assetsReady: true, hasCard: true },
     { id: 'T3.4', game: 'lightning', stimulus: 'staff', levels: 2, assetsReady: true, hasCard: false },
     { id: 'T3.5', game: 'lightning', stimulus: 'staff', levels: 2, assetsReady: true, hasCard: true },
     { id: 'T3.6', game: 'find', stimulus: 'staff', levels: 3, assetsReady: true, hasCard: false },

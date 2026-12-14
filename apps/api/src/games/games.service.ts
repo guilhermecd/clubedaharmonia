@@ -1,15 +1,13 @@
 import {
-  FREE_READING,
   type KeyboardView,
   type PlannedQuestion,
   type PublicQuestion,
+  type Substage,
   type TrailAnswer,
   type TrailQuestion,
-  ROUND_LENGTH,
   answerFits,
-  drawFreeReadingRound,
   drawTrailRound,
-  drawTrebleReadingRound,
+  findSubstage,
   gradeAnswer,
   newSeed,
   publicQuestion,
@@ -23,18 +21,18 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { ClassroomsService } from '../classrooms/classrooms.service.js';
 import type { AuthUser } from '../common/auth/auth-user.js';
 import { isUniqueViolation } from '../common/prisma-errors.js';
 import type { GameMode, GameSession } from '../generated/prisma/client.js';
-import { studentClassroom } from '../common/student-classroom.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { TrailRoundDto } from '../trail/dto/trail.dto.js';
-import { TrailService } from '../trail/trail.service.js';
-import type { AnswerResultDto, LightningRoundDto, LightningStage, SubmitAnswerDto } from './dto/lightning-round.dto.js';
+import { TrailService, isPlayable } from '../trail/trail.service.js';
+import type { AnswerResultDto, SubmitAnswerDto } from './dto/answer.dto.js';
 import type { MixedRoundDto } from './dto/mixed-round.dto.js';
 import type { KeyboardViewDto, TrailQuestionDto } from './dto/trail-question.dto.js';
 
-/** A question of a round stored with the session: its part and, in the Revisão, its item. */
+/** A question stored with its round: its part and, in the Revisão, its item. */
 export interface StoredQuestion extends PlannedQuestion {
   readonly reviewItemId?: string;
 }
@@ -54,18 +52,17 @@ export interface PlannedRound {
 /** Right answers in the Revisão that take an error off the list. */
 export const REVIEW_HITS_TO_CLEAR = 2;
 
-/** Game id stored in `game_sessions.game`. */
-export const LIGHTNING_GAME = 'lightning';
-
 /**
- * Opens rounds and grades answers. The seed stays in the database: the device only gets the
- * questions, and each answer is checked here by redrawing the round from the seed.
+ * Opens rounds and grades answers. The questions are kept with the session, right answers
+ * included: the device gets them without the answers, and each answer is graded from the copy
+ * kept here. So a round already open stays the same when the app changes how it draws.
  */
 @Injectable()
 export class GamesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly trail: TrailService,
+    private readonly classrooms: ClassroomsService,
   ) {}
 
   /**
@@ -79,6 +76,7 @@ export class GamesService {
     seed: number = newSeed(),
   ): Promise<TrailRoundDto> {
     const plan = await this.trail.planRound(user, substageId, cardSeen);
+    const questions = trailQuestions(plan.substage.id, plan.level, seed);
     const session = await this.prisma.gameSession.create({
       data: {
         studentId: user.id,
@@ -89,23 +87,51 @@ export class GamesService {
         substage: plan.substage.id,
         level: plan.level,
         mode: 'trail',
+        questions: stored(questions),
       },
     });
-    return {
-      sessionId: session.id,
-      stage: plan.stage,
-      substage: plan.substage.id,
-      game: plan.substage.game,
-      level: plan.level,
-      levels: plan.substage.levels,
-      questions: drawTrailRound(plan.substage.id, plan.level, seed).map((q) => questionDto(publicQuestion(q))),
-    };
+    return trailRoundDto(session.id, plan.substage, plan.level, questions);
   }
 
   /**
-   * Opens a round whose questions are kept with the session (Treino livre, Desafio do dia,
-   * Revisão): the device gets them without answers, and each answer is graded from the copy
-   * kept here. These rounds never move the student on the trail.
+   * Opens a round for a teacher to try a part, at the level they choose, open to the class or
+   * not. The session is marked as a trial and tied to no class, so nothing of the class ever
+   * counts it: reports, trail progress, Revisão, Desafio do dia.
+   */
+  async openTrialRound(
+    user: AuthUser,
+    classroomId: string,
+    substageId: string,
+    level: number,
+    seed: number = newSeed(),
+  ): Promise<TrailRoundDto> {
+    await this.classrooms.findManaged(user, classroomId);
+    const found = findSubstage(substageId);
+    if (!found) throw new NotFoundException('no such part');
+    const { stage, substage } = found;
+    if (!substage.assetsReady || !isPlayable(substage)) throw new ConflictException('this part is not ready yet');
+    if (level > substage.levels) throw new BadRequestException(`${substage.id} has ${substage.levels} level(s)`);
+    const questions = trailQuestions(substage.id, level, seed);
+    const session = await this.prisma.gameSession.create({
+      data: {
+        studentId: user.id,
+        classroomsId: null,
+        isTeacherTrial: true,
+        seed,
+        game: substage.game,
+        stage: stage.id,
+        substage: substage.id,
+        level,
+        mode: 'trail',
+        questions: stored(questions),
+      },
+    });
+    return trailRoundDto(session.id, substage, level, questions);
+  }
+
+  /**
+   * Opens a round of questions from several parts (Treino livre, Desafio do dia, Revisão).
+   * These rounds never move the student on the trail.
    */
   async openPlannedRound(user: AuthUser, round: PlannedRound): Promise<MixedRoundDto> {
     const session = await this.prisma.gameSession.create({
@@ -118,7 +144,7 @@ export class GamesService {
         substage: round.substage ?? null,
         mode: round.mode,
         dailyChallengeDate: round.dailyChallengeDate ?? null,
-        questions: JSON.parse(JSON.stringify(round.questions)) as object,
+        questions: stored(round.questions),
       },
     });
     return {
@@ -128,28 +154,6 @@ export class GamesService {
         substage: q.substage,
       })),
     };
-  }
-
-  /** Opens a Lightning round: records the game session and returns the questions without answers. */
-  async openLightningRound(
-    user: AuthUser,
-    stage: LightningStage,
-    seed: number = newSeed(),
-  ): Promise<LightningRoundDto> {
-    const isTeacherTrial = user.kind === 'teacher';
-    const classroomsId = isTeacherTrial ? null : await studentClassroom(this.prisma, user);
-    const session = await this.prisma.gameSession.create({
-      data: {
-        studentId: user.id,
-        classroomsId,
-        isTeacherTrial,
-        seed,
-        game: LIGHTNING_GAME,
-        stage,
-        mode: 'free_practice',
-      },
-    });
-    return { sessionId: session.id, stage, questions: publicQuestions(seed) };
   }
 
   /**
@@ -168,16 +172,12 @@ export class GamesService {
       throw new ConflictException(`expected the answer to question ${session._count.answers}`);
     }
 
-    const stored = session.questions as StoredQuestion[] | null;
-    const total = stored ? stored.length : ROUND_LENGTH;
-    const planned = stored?.[dto.position];
-    // free Lightning rounds have no part: they read the staff like T3.5
-    const substage = planned?.substage ?? session.substage ?? FREE_READING.substage;
-    const round = session.substage
-      ? () => drawTrailRound(substage, session.level ?? 1, session.seed!)
-      : () => drawFreeReadingRound(session.seed!);
-    const question = planned ? planned.question : round()[dto.position];
-    if (!question) throw new ConflictException('no such question');
+    const questions = session.questions as StoredQuestion[] | null;
+    // a trail round opened before its questions were kept cannot be graded any more
+    if (!questions) throw new ConflictException('this round is closed');
+    const planned = questions[dto.position];
+    if (!planned) throw new ConflictException('no such question');
+    const { question, substage, level } = planned;
     const answer: TrailAnswer | undefined =
       dto.keys !== undefined
         ? { keys: dto.keys }
@@ -186,7 +186,7 @@ export class GamesService {
           : undefined;
     if (!answer || !answerFits(question, answer)) {
       throw new BadRequestException(
-        question.kind === 'find' ? `send keys: ${question.taps} key(s)` : 'send optionIndex: one of the 4 options',
+        question.kind === 'find' ? `send keys: ${question.taps} key(s)` : 'send optionIndex: one of the options',
       );
     }
     const grade = gradeAnswer(question, answer);
@@ -194,7 +194,7 @@ export class GamesService {
     const correctCount = session.correctCount + (isCorrect ? 1 : 0);
     const wrongCount = session.wrongCount + (isCorrect ? 0 : 1);
     const now = new Date();
-    const finished = dto.position === total - 1;
+    const finished = dto.position === questions.length - 1;
 
     try {
       await this.prisma.$transaction([
@@ -236,11 +236,10 @@ export class GamesService {
       correctCount,
     };
     if (session.classroomsId && !session.isTeacherTrial) {
-      const level = planned?.level ?? session.level ?? (session.substage ? 1 : FREE_READING.level);
-      await this.updateReview(session, { substage, level, question, answer, isCorrect }, planned?.reviewItemId);
+      await this.updateReview(session, { substage, level, question, answer, isCorrect }, planned.reviewItemId);
     }
     // a finished trail round moves the student along the trail (abandoned rounds never get here)
-    if (finished && session.mode === 'trail') {
+    if (finished && session.mode === 'trail' && !session.isTeacherTrial) {
       result.trail = await this.trail.applyFinishedRound({ ...session, correctCount });
     }
     return result;
@@ -300,13 +299,29 @@ export class GamesService {
   }
 }
 
-/** The questions of a round as the device sees them: note and options, never the right one. */
-export function publicQuestions(seed: number): LightningRoundDto['questions'] {
-  return drawTrebleReadingRound(seed).map((q) => ({
-    index: q.index,
-    note: { letter: q.note.note.letter, accidental: q.note.note.accidental, octave: q.note.octave },
-    options: q.options.map((o) => ({ letter: o.letter, accidental: o.accidental })),
-  }));
+/** The questions of a round, as JSON for the database. */
+const stored = (questions: readonly StoredQuestion[]) => JSON.parse(JSON.stringify(questions)) as object;
+
+/** Draws a round of one part at a level. */
+const trailQuestions = (substage: string, level: number, seed: number): StoredQuestion[] =>
+  drawTrailRound(substage, level, seed).map((question) => ({ substage, level, question }));
+
+/** A round of one part as the API sends it: the questions, without their answers. */
+function trailRoundDto(
+  sessionId: string,
+  substage: Substage,
+  level: number,
+  questions: readonly StoredQuestion[],
+): TrailRoundDto {
+  return {
+    sessionId,
+    stage: substage.id.split('.')[0]!,
+    substage: substage.id,
+    game: substage.game,
+    level,
+    levels: substage.levels,
+    questions: questions.map((q) => questionDto(publicQuestion(q.question))),
+  };
 }
 
 const pitched = (p: PitchedNote) => ({ letter: p.note.letter, accidental: p.note.accidental, octave: p.octave });
@@ -329,11 +344,29 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ask: q.ask,
       clef: q.clef,
       notes: q.notes.map(pitched),
+      ...(q.place ? { place: q.place } : {}),
+      ...(q.letter ? { letter: q.letter } : {}),
+      choices: [...q.options],
+    };
+  }
+  if (q.kind === 'keyChoice') {
+    return {
+      kind: q.kind,
+      index: q.index,
+      ask: q.ask,
+      keyboard: keyboardDto(q.keyboard),
+      ...(q.letter ? { letter: q.letter } : {}),
       choices: [...q.options],
     };
   }
   if (q.kind === 'find') {
-    const prompt = q.prompt.type === 'staff' ? { type: q.prompt.type, note: pitched(q.prompt.note) } : { ...q.prompt };
+    const { prompt: p } = q;
+    const prompt =
+      p.type === 'staff'
+        ? { type: p.type, note: pitched(p.note) }
+        : p.type === 'staffPair'
+          ? { type: p.type, direction: p.direction, notes: p.notes.map(pitched) }
+          : { ...p };
     return { kind: q.kind, index: q.index, keyboard: keyboardDto(q.keyboard), prompt, taps: q.taps };
   }
   if (q.kind === 'listen') {
@@ -351,6 +384,7 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
               ? { kind: o.kind, notes: o.value.map(pitched) }
               : { kind: o.kind, value: o.value },
       ),
+      ...(q.instrument ? { instrument: q.instrument } : {}),
       ...(q.startLetter ? { startLetter: q.startLetter } : {}),
       ...(q.melodyKeys ? { melodyKeys: [...q.melodyKeys] } : {}),
     };
@@ -365,14 +399,15 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
         ? { type: st.type, keyboard: keyboardDto(st.keyboard) }
         : st.type === 'gap'
           ? { type: st.type, sequence: st.sequence.map((l) => l ?? '') }
-          : { type: st.type, letter: st.letter },
+          : { ...st },
   };
 }
 
 /** The note a question asks to read on the treble staff, if it does. */
 function noteRead(q: TrailQuestion): PitchedNote | undefined {
   if (q.kind === 'staff') return q.note;
-  if (q.kind === 'staffText' && q.ask === 'isG') return q.notes[0];
+  if (q.kind === 'staffText' && (q.ask === 'isNote' || q.ask === 'isG')) return q.notes[0];
+  if (q.kind === 'staffText' && q.ask === 'whichNote') return q.notes[q.correctIndex];
   if (q.kind === 'find' && q.prompt.type === 'staff') return q.prompt.note;
   return undefined;
 }

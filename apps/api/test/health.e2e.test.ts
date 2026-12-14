@@ -29,7 +29,7 @@ describe('health and docs', () => {
         '/classrooms/{classroomId}/students',
         '/classrooms/{classroomId}/students/{studentId}/reset-pin',
         '/classrooms/{classroomId}/weekly-report',
-        '/games/lightning/rounds',
+        '/classrooms/{classroomId}/trail/trial-rounds',
         '/games/sessions/{sessionId}/answers',
       ]),
     );

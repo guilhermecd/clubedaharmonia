@@ -36,17 +36,34 @@ export interface Sound {
 /** What the question asks, one text each. */
 export type ListenPrompt =
   | 'singable' // T1.1 "Dá para cantar este som?"
-  | 'higher' // T1.2 "Qual som é mais agudo?"
+  | 'whichNoise' // two sounds: "Qual dos dois é barulho?"
+  | 'whichMusical' // two sounds: "Qual dos dois dá para cantar?"
+  | 'onlyNoise' // three sounds: "Qual é o único barulho?"
   | 'lower' // T1.2 "Qual som é mais grave?"
-  | 'highest' // T1.2 level 5
+  | 'higher' // "Qual som é mais agudo?"
+  | 'secondPitch' // "O segundo é mais grave ou mais agudo que o primeiro?"
+  | 'lowest' // T1.2 level 5, three sounds
+  | 'middleOne' // "Qual é o do meio?"
+  | 'highest'
   | 'region' // T1.2 level 6 "É grave, médio ou agudo?"
+  | 'whichMiddle' // three sounds, one of each region: "Qual é o médio?"
   | 'direction' // T1.3 "O som subiu ou desceu?"
-  | 'contour' // T1.3 level 4 "Qual desenho mostra o caminho do som?"
-  | 'longer' // T1.4
-  | 'longest' // T1.4 level 4
+  | 'contour' // "Qual desenho mostra o caminho do som?"
+  | 'path' // T1.3 level 4 "Que caminho o som fez?"
+  | 'shorter' // T1.4
+  | 'longer'
+  | 'secondLength' // "O segundo dura menos ou mais que o primeiro?"
+  | 'shortest' // T1.4 level 4, three sounds
+  | 'longest'
   | 'louder' // T1.5
+  | 'softer'
+  | 'secondForce' // "O segundo é mais forte ou mais fraco que o primeiro?"
   | 'dynamicsChange' // T1.5 level 3 "Ficou mais forte ou mais fraco?"
+  | 'whichGrew' // two sounds: "Qual foi ficando mais forte?"
+  | 'whichFaded' // "Qual foi ficando mais fraco?"
   | 'instrument' // T1.6
+  | 'whichInstrument' // two sounds: "Qual dos dois é o violão?" (`instrument`)
+  | 'sameInstrument' // "Os dois sons são do mesmo instrumento?"
   | 'whatChanged' // T1.7
   | 'melodyDirection' // T2.7 "A melodia subiu ou desceu?"
   | 'whichMelody' // T2.7 level 3 "Qual foi a melodia?"
@@ -55,19 +72,27 @@ export type ListenPrompt =
 
 /** Text answers, each with its own words on the screen. */
 export const TEXT_ANSWERS = [
+  // "Dá" and "Não dá" (T1.1)
   'yes',
   'no',
+  // "Sim" and "Não" (T1.6)
+  'isSame',
+  'isOther',
   'sound1',
   'sound2',
   'sound3',
   'low',
   'middle',
   'high',
+  'secondLower',
+  'secondHigher',
   'up',
   'down',
   'same',
   'upDown',
   'downUp',
+  'lastsLess',
+  'lastsMore',
   'louder',
   'softer',
   'pitch',
@@ -77,9 +102,13 @@ export const TEXT_ANSWERS = [
 ] as const;
 export type TextAnswer = (typeof TEXT_ANSWERS)[number];
 
-/** An answer option: words, an instrument (figure and name), a line drawing, note names, or a staff. */
+/** The way a sound goes, as arrows on the buttons. */
+export type ArrowWay = 'up' | 'down' | 'same' | 'upDown' | 'downUp';
+
+/** An answer option: words, arrows, an instrument (figure and name), a line drawing, note names, or a staff. */
 export type ListenOption =
   | { readonly kind: 'text'; readonly value: TextAnswer }
+  | { readonly kind: 'arrow'; readonly value: ArrowWay }
   | { readonly kind: 'instrument'; readonly value: Instrument }
   /** Heights of the notes, from 0 (lowest): [0, 2, 1] goes up and comes down. */
   | { readonly kind: 'contour'; readonly value: readonly number[] }
@@ -96,6 +125,8 @@ export interface ListenQuestion {
   readonly sounds: readonly Sound[];
   readonly options: readonly ListenOption[];
   readonly correctIndex: number;
+  /** T1.6 `whichInstrument`: the instrument asked for. */
+  readonly instrument?: Instrument;
   /** T2.7 level 3: the first note, given by name ("Começa no Dó"). */
   readonly startLetter?: Letter;
   /**

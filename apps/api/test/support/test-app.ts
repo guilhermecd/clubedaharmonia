@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import type { TrailQuestion } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
@@ -55,4 +56,41 @@ export async function teacherWithClassroom(app: INestApplication, prefix: string
 export async function joinAsStudent(app: INestApplication, inviteCode: string, nickname: string, pin = '1234') {
   const response = await api(app).post('/auth/students/join').send({ inviteCode, nickname, pin }).expect(201);
   return { token: response.body.accessToken as string, studentId: response.body.user.id as string };
+}
+
+/** Opens a part of the trail for the whole class, as its teacher. */
+export async function openPart(app: INestApplication, token: string, classroomId: string, substage: string) {
+  await api(app)
+    .post(`/classrooms/${classroomId}/trail/unlock`)
+    .auth(token, { type: 'bearer' })
+    .send({ substage })
+    .expect(200);
+}
+
+/** The questions of a round with their answers, which only the database has. */
+export async function questionsOf(app: INestApplication, sessionId: string): Promise<TrailQuestion[]> {
+  const session = await app.get(PrismaService).gameSession.findUniqueOrThrow({ where: { id: sessionId } });
+  return (session.questions as unknown as { question: TrailQuestion }[]).map((q) => q.question);
+}
+
+/** The body of a right (or wrong) answer to a question. */
+export function answerTo(q: TrailQuestion, right: boolean): { optionIndex: number } | { keys: number[] } {
+  if (q.kind !== 'find') return { optionIndex: right ? q.correctIndex : (q.correctIndex + 1) % q.options.length };
+  if (right) return { keys: q.targets.slice(0, q.taps) };
+  // a key that is not an answer: one semitone below the lowest target is never one
+  return { keys: Array.from({ length: q.taps }, () => Math.min(...q.targets) - 1) };
+}
+
+/** Answers an open round: the first `right` ones right, the rest wrong; stops after `count`. Returns the last grade. */
+export async function answerRound(app: INestApplication, token: string, sessionId: string, right: number, count = 10) {
+  const questions = await questionsOf(app, sessionId);
+  let last: { body: Record<string, unknown> } = { body: {} };
+  for (let position = 0; position < count; position++) {
+    last = await api(app)
+      .post(`/games/sessions/${sessionId}/answers`)
+      .auth(token, { type: 'bearer' })
+      .send({ position, ...answerTo(questions[position]!, position < right) })
+      .expect(200);
+  }
+  return last.body as { trail?: Record<string, unknown>; correctCount?: number; finished?: boolean };
 }

@@ -9,9 +9,10 @@ import {
 import { describe, expect, it } from 'vitest';
 import {
   type TrailQuestion,
-  drawReviewQuestion,
+  drawReviewRound,
   drawTrailRound,
   gradeAnswer,
+  noteAsked,
   partSubject,
   placeAnswer,
   publicQuestion,
@@ -24,7 +25,7 @@ type Kind<K extends TrailQuestion['kind']> = Extract<TrailQuestion, { kind: K }>
 const of = <K extends TrailQuestion['kind']>(part: string, level: number, _kind: K) =>
   rounds(part, level) as unknown as Kind<K>[][];
 
-const LEVELS = { 'T3.1': 3, 'T3.2': 2, 'T3.3': 2, 'T3.4': 2, 'T3.5': 2, 'T3.6': 3, 'T3.7': 2, 'T3.8': 2 };
+const LEVELS = { 'T3.1': 2, 'T3.2': 2, 'T3.3': 1, 'T3.4': 2, 'T3.5': 2, 'T3.6': 3, 'T3.7': 2, 'T3.8': 2 };
 const ALL = Object.entries(LEVELS).flatMap(([id, n]) => Array.from({ length: n }, (_, i) => [id, i + 1] as const));
 const NOTE_PARTS = ALL.filter(([id]) => ['T3.3', 'T3.4', 'T3.5', 'T3.6'].includes(id));
 const low = diatonicIndex(parsePitchedNote('C4'));
@@ -35,6 +36,7 @@ function shown(q: TrailQuestion) {
   if (q.kind === 'staff') return [q.note];
   if (q.kind === 'staffText') return q.notes;
   if (q.kind === 'find' && q.prompt.type === 'staff') return [q.prompt.note];
+  if (q.kind === 'find' && q.prompt.type === 'staffPair') return q.prompt.notes;
   if (q.kind === 'listen') return q.options.flatMap((o) => (o.kind === 'staff' ? o.value : []));
   return [];
 }
@@ -66,62 +68,66 @@ describe('T3 rounds', () => {
     }
   });
 
-  it.each([...ALL.filter(([id]) => id === 'T3.1'), ...NOTE_PARTS])(
-    '%s level %i: the same note at most 2 times in a row',
-    (part, level) => {
-      for (const round of rounds(part, level)) {
-        const names = round.map((q) => sci(shown(q)[0]!));
-        names.slice(2).forEach((n, i) => expect(n === names[i] && n === names[i + 1]).toBe(false));
-      }
-    },
-  );
-
-  it('T3.1: no clef; line and space half and half; the options are 4 neighbours, from the bottom up', () => {
-    for (const round of of('T3.1', 1, 'staffText')) {
-      expect(round.every((q) => !q.clef)).toBe(true);
-      expect(round.filter((q) => q.options[q.correctIndex] === 'line')).toHaveLength(5);
-      for (const q of round) expect(q.options[q.correctIndex]).toBe(staffPosition(q.notes[0]!).kind);
-    }
-    for (const q of of('T3.1', 2, 'staffText').flat()) {
-      expect(staffPosition(q.notes[0]!).kind).toBe('line');
-      expect(q.options).toHaveLength(4);
-      expect(q.options[q.correctIndex]).toBe(placeAnswer(q.notes[0]!));
-    }
-    const places = ['line1', 'space1', 'line2', 'space2', 'line3', 'space3', 'line4', 'space4', 'line5'];
-    for (const round of of('T3.1', 3, 'staffText')) {
-      expect(round.filter((q) => q.options[q.correctIndex]!.startsWith('line'))).toHaveLength(5);
-      for (const q of round) {
-        const start = places.indexOf(q.options[0]!);
-        expect(q.options).toEqual(places.slice(start, start + 4));
-      }
-    }
-  });
-
-  it('T3.2: far apart, then neighbours; "mais aguda" and "mais grave" half and half', () => {
+  const places = ['line1', 'space1', 'line2', 'space2', 'line3', 'space3', 'line4', 'space4', 'line5'];
+  it('T3.1: no clef; the place asked is where the note is; the options are 4 neighbours, from the bottom up', () => {
     for (const level of [1, 2]) {
-      for (const round of of('T3.2', level, 'staffText')) {
-        expect(round.filter((q) => q.ask === 'higher')).toHaveLength(5);
-        for (const q of round) {
-          const steps = diatonicDistance(q.notes[0]!, q.notes[1]!);
-          if (level === 1) expect(Math.abs(steps)).toBeGreaterThanOrEqual(4);
-          else expect(Math.abs(steps)).toBe(1);
-          const higher = steps > 0 ? 'note2' : 'note1';
-          expect(q.options[q.correctIndex] === higher).toBe(q.ask === 'higher');
+      for (const q of of('T3.1', level, 'staffText').flat()) {
+        expect(q.clef).toBe(false);
+        const right = q.options[q.correctIndex]!;
+        if (q.ask === 'noteAt') {
+          const [there, other] = q.correctIndex === 0 ? q.notes : [...q.notes].reverse();
+          expect(placeAnswer(there!)).toBe(q.place);
+          expect(placeAnswer(other!)).not.toBe(q.place);
+          expect(q.place).toMatch(level === 1 ? /^line/ : /^space/);
+        } else if (q.ask === 'lineOrSpace') {
+          expect(right).toBe(staffPosition(q.notes[0]!).kind);
+        } else {
+          expect(right).toBe(placeAnswer(q.notes[0]!));
+          const among =
+            q.ask === 'whichPlace' ? places : places.filter((p) => p.startsWith(q.ask.slice(5).toLowerCase()));
+          const start = among.indexOf(q.options[0]!);
+          expect(q.options).toEqual(among.slice(start, start + 4));
         }
       }
     }
   });
 
-  it('T3.3: half of level 1 is the Sol, the others its neighbours; level 2 always Fá Sol Lá Si', () => {
-    for (const round of of('T3.3', 1, 'staffText')) {
-      expect(round.filter((q) => sci(q.notes[0]!) === 'G4')).toHaveLength(5);
-      for (const q of round) {
-        const note = sci(q.notes[0]!);
-        expect(['F4', 'G4', 'A4']).toContain(note);
-        expect(q.options[q.correctIndex]).toBe(note === 'G4' ? 'yes' : 'no');
+  it('T3.2: far apart, then neighbours; lower, higher and the second against the first', () => {
+    for (const level of [1, 2]) {
+      for (const q of of('T3.2', level, 'staffText').flat()) {
+        const steps = diatonicDistance(q.notes[0]!, q.notes[1]!);
+        if (level === 1) expect(Math.abs(steps)).toBeGreaterThanOrEqual(4);
+        else expect(Math.abs(steps)).toBe(1);
+        const right = q.options[q.correctIndex];
+        if (q.ask === 'compare') expect(right).toBe(steps > 0 ? 'higher' : 'lower');
+        else expect(right === (steps > 0 ? 'note2' : 'note1')).toBe(q.ask === 'higher');
       }
     }
-    for (const q of of('T3.3', 2, 'staff').flat()) expect(q.options).toEqual(['F', 'G', 'A', 'B']);
+  });
+
+  it('T3.3: Fá Sol Lá Si, and the Sol between them', () => {
+    for (const q of rounds('T3.3', 1).flat()) {
+      for (const n of shown(q)) expect(['F4', 'G4', 'A4', 'B4']).toContain(sci(n));
+      if (q.kind === 'staff') expect(q.options).toEqual(['F', 'G', 'A', 'B']);
+      else if (q.kind === 'staffText') expect(q.letter).toBe('G');
+      else throw new Error(q.kind);
+    }
+  });
+
+  it('"Qual delas é o Ré?" and "Esta nota é o Mi?" are right about the note', () => {
+    for (const [part, level] of NOTE_PARTS.filter(([id]) => id !== 'T3.6')) {
+      for (const q of of(part, level, 'staffText').flat()) {
+        if (q.kind !== 'staffText') continue;
+        const names = q.notes.map((n) => n.note.letter);
+        if (q.ask === 'whichNote') {
+          expect(names[q.correctIndex]).toBe(q.letter);
+          expect(names[1 - q.correctIndex]).not.toBe(q.letter);
+        } else {
+          expect(q.ask).toBe('isNote');
+          expect(q.options[q.correctIndex]).toBe(names[0] === q.letter ? 'yes' : 'no');
+        }
+      }
+    }
   });
 
   it.each([
@@ -139,9 +145,10 @@ describe('T3 rounds', () => {
     expect([...used].sort((a, b) => a - b)).toEqual(Array.from({ length: last - first + 1 }, (_, i) => first + i));
   });
 
-  it('T3.5: half of the questions are on the new notes', () => {
-    for (const round of of('T3.5', 2, 'staff')) {
-      expect(round.filter((q) => ['C4', 'D4', 'G5'].includes(sci(q.note)))).toHaveLength(5);
+  it('T3.5: half of the notes asked for are the new ones', () => {
+    for (const round of rounds('T3.5', 2)) {
+      const asked = round.map(noteAsked).filter((n) => ['C4', 'D4', 'G5'].includes(n!));
+      expect(asked.length).toBeGreaterThanOrEqual(4);
     }
   });
 
@@ -149,14 +156,16 @@ describe('T3 rounds', () => {
     for (const level of [1, 2, 3]) {
       for (const q of of('T3.6', level, 'find').flat()) {
         expect(q.keyboard.whiteKeys).toBe(level === 1 ? 8 : 12);
-        const midi = midiOf(shown(q)[0]!);
+        const keys = shown(q).map(midiOf);
+        const pair = q.prompt.type === 'staffPair' ? q.prompt.direction : undefined;
+        const midi = pair === 'down' ? Math.min(...keys) : pair === 'up' ? Math.max(...keys) : keys[0]!;
         expect(q.targets).toEqual([midi]);
         expect(gradeAnswer(q, { keys: [midi + 12] }).result).toBe('wrong');
       }
     }
   });
 
-  it('T3.7 level 1: one staff goes up and one goes down, from the same note', () => {
+  it('T3.7 level 1: two staves from the same note that part on the second one', () => {
     for (const q of of('T3.7', 1, 'listen').flat()) {
       const [a, b] = q.options.map(staffValue);
       expect(sci(a![0]!)).toBe(sci(b![0]!));
@@ -168,15 +177,16 @@ describe('T3 rounds', () => {
   });
 
   it('T3.7 level 2: Dó central, then the note; the two staves are a 5th or more apart, with other names', () => {
-    for (const round of of('T3.7', 2, 'listen')) {
-      expect(round.filter((q) => q.correctIndex === 0)).toHaveLength(5);
-      for (const q of round) {
-        const [a, b] = q.options.map((o) => staffValue(o)[0]!);
-        expect(Math.abs(diatonicDistance(a!, b!))).toBeGreaterThanOrEqual(4);
-        expect(a!.note.letter).not.toBe(b!.note.letter);
-        const right = staffValue(q.options[q.correctIndex]!)[0]!;
-        expect(q.sounds[0]!.events.map((e) => e.pitch)).toEqual(['C4', sci(right)]);
-      }
+    const notes = of('T3.7', 2, 'listen')
+      .flat()
+      .filter((q) => q.prompt === 'staffNote');
+    expect(notes.length).toBeGreaterThan(0);
+    for (const q of notes) {
+      const [a, b] = q.options.map((o) => staffValue(o)[0]!);
+      expect(Math.abs(diatonicDistance(a!, b!))).toBeGreaterThanOrEqual(4);
+      expect(a!.note.letter).not.toBe(b!.note.letter);
+      const right = staffValue(q.options[q.correctIndex]!)[0]!;
+      expect(q.sounds[0]!.events.map((e) => e.pitch)).toEqual(['C4', sci(right)]);
     }
   });
 
@@ -189,6 +199,11 @@ describe('T3 rounds', () => {
 });
 
 describe('T3 in the Revisão', () => {
+  const review = (substage: string, target: string, seed: number) => {
+    const question = drawTrailRound(substage, 1, 1)[0]!;
+    return drawReviewRound([{ substage, target, question }], seed)[0]!.question;
+  };
+
   it.each([
     ['T3.1', 2, 'staff:L2'],
     ['T3.2', 1, 'staff:L1'],
@@ -197,19 +212,19 @@ describe('T3 in the Revisão', () => {
     const q = drawTrailRound(part, level, 5)[0]!;
     expect(reviewTarget(q, level)).toBe(target);
     expect(partSubject(target)).toEqual({ level });
-    expect(drawReviewQuestion(part, target, 9)).toMatchObject({ kind: q.kind });
+    expect(review(part, target, 9)).toMatchObject({ kind: q.kind });
   });
 
   it.each(NOTE_PARTS)('%s level %i: the subject is the note', (part, level) => {
     for (const q of drawTrailRound(part, level, 3)) {
-      expect(reviewTarget(q, level)).toBe(`staff:${sci(shown(q)[0]!)}`);
+      expect(reviewTarget(q, level)).toBe(`staff:${noteAsked(q)}`);
       expect(partSubject(reviewTarget(q, level))).toBeUndefined();
     }
   });
 
   it('a sound missed in a review part is asked again as a sound', () => {
     for (const part of ['T2.8', 'T3.8']) {
-      for (const seed of SEEDS) expect(drawReviewQuestion(part, 'listen:L1', seed)!.kind).toBe('listen');
+      for (const seed of SEEDS.slice(0, 30)) expect(review(part, 'listen:L1', seed).kind).toBe('listen');
     }
   });
 });

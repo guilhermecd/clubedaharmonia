@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { PitchedNoteDto } from '../../games/dto/lightning-round.dto.js';
+import { PitchedNoteDto } from '../../games/dto/answer.dto.js';
 
 export class HardNoteDto {
   @ApiProperty({ type: PitchedNoteDto })

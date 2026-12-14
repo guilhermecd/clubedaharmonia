@@ -7,7 +7,7 @@ import {
   challengePart,
   challengeSeed,
   drawMixedRound,
-  drawReviewQuestion,
+  drawReviewRound,
   partSubject,
   drawTrailRound,
   findStage,
@@ -111,7 +111,13 @@ export class ModesService {
     const substage = await this.challengeSubstage(classroomsId, date);
     const [mine, classmatesPlayed] = await Promise.all([
       this.prisma.gameSession.findFirst({
-        where: { studentId: user.id, mode: 'daily_challenge', dailyChallengeDate: asDate(date), deletedAt: null },
+        where: {
+          studentId: user.id,
+          mode: 'daily_challenge',
+          dailyChallengeDate: asDate(date),
+          isTeacherTrial: false,
+          deletedAt: null,
+        },
       }),
       this.prisma.gameSession.count({
         where: {
@@ -120,6 +126,7 @@ export class ModesService {
           dailyChallengeDate: asDate(date),
           finishedAt: { not: null },
           studentId: { not: user.id },
+          isTeacherTrial: false,
           deletedAt: null,
         },
       }),
@@ -148,7 +155,13 @@ export class ModesService {
     const substage = await this.challengeSubstage(classroomsId, date);
     if (!substage) throw new ConflictException('there is no challenge for this class yet');
     const tried = await this.prisma.gameSession.count({
-      where: { studentId: user.id, mode: 'daily_challenge', dailyChallengeDate: asDate(date), deletedAt: null },
+      where: {
+        studentId: user.id,
+        mode: 'daily_challenge',
+        dailyChallengeDate: asDate(date),
+        isTeacherTrial: false,
+        deletedAt: null,
+      },
     });
     if (tried > 0) throw new ConflictException('the challenge of today was already played');
     const seed = challengeSeed(classroomsId, date);
@@ -179,7 +192,13 @@ export class ModesService {
    */
   async challengeSubstage(classroomsId: string, date: string): Promise<string | null> {
     const first = await this.prisma.gameSession.findFirst({
-      where: { classroomsId, mode: 'daily_challenge', dailyChallengeDate: asDate(date), deletedAt: null },
+      where: {
+        classroomsId,
+        mode: 'daily_challenge',
+        dailyChallengeDate: asDate(date),
+        isTeacherTrial: false,
+        deletedAt: null,
+      },
       orderBy: { startedAt: 'asc' },
       select: { substage: true },
     });
@@ -213,7 +232,8 @@ export class ModesService {
   }
 
   /**
-   * A Revisão round: one question for each of the first (up to 10) errors on the list.
+   * A Revisão round: a new question for each of the first (up to 10) errors on the list, of any
+   * type, about the same subject.
    * With the sound of the app off, the sound errors stay on the list for later.
    */
   async openReview(user: AuthUser, withoutSound = false): Promise<MixedRoundDto> {
@@ -223,13 +243,15 @@ export class ModesService {
       .slice(0, REVIEW_ROUND);
     if (items.length === 0) throw new ConflictException('there are no errors to review');
     const seed = newSeed();
-    // a sound subject gets a new question of its part and level; a note is asked again
-    const questions: StoredQuestion[] = items.map((item, i) => ({
-      substage: item.substage,
-      level: partSubject(item.target)?.level ?? 1,
-      question: drawReviewQuestion(item.substage, item.target, seed + i) ?? (item.question as unknown as TrailQuestion),
-      reviewItemId: item.id,
-    }));
+    const round = drawReviewRound(
+      items.map((i) => ({
+        substage: i.substage,
+        target: i.target,
+        question: i.question as unknown as TrailQuestion,
+      })),
+      seed,
+    );
+    const questions: StoredQuestion[] = round.map((q, i) => ({ ...q, reviewItemId: items[i]!.id }));
     return this.games.openPlannedRound(user, { classroomsId, mode: 'review', game: 'mixed', seed, questions });
   }
 

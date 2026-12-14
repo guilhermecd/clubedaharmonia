@@ -1,0 +1,57 @@
+import type { Sound } from '@clube/games';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { playSound } from '../../audio/sounds';
+import { useListen } from '../../settings/sound-notice';
+import { Icon } from '../atoms';
+import { StaffCardExample } from './StaffCardExample';
+
+const note = (pitch: string): Sound => ({ events: [{ at: 0, duration: 1.5, gain: 0.8, pitch, instrument: 'piano' }] });
+
+/** Sounds to hear on a card: T1.2 a low and a high note (Sol3 and Dó6, the ends of the range). */
+const CARD_SOUNDS: Readonly<Record<string, readonly { answer: 'low' | 'high'; sound: Sound }[]>> = {
+  'T1.2': [
+    { answer: 'low', sound: note('G3') },
+    { answer: 'high', sound: note('C6') },
+  ],
+};
+
+/** Buttons that play the sounds of a card. */
+function CardSounds({ substage }: { substage: string }) {
+  const { t } = useTranslation();
+  const [playing, setPlaying] = useState<number | undefined>();
+  const listen = useListen();
+  const sounds = CARD_SOUNDS[substage];
+  if (!sounds) return null;
+  return (
+    <div className="flex gap-3">
+      {sounds.map((s, i) => (
+        <button
+          key={s.answer}
+          type="button"
+          aria-pressed={playing === i}
+          onClick={() =>
+            listen(() => {
+              setPlaying(i);
+              void playSound(s.sound)
+                .catch(() => undefined)
+                .finally(() => setPlaying(undefined));
+            })
+          }
+          className={[
+            'flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl text-lg font-extrabold',
+            playing === i ? 'bg-primaria text-texto-sobre-primaria' : 'border-2 border-primaria bg-fundo text-primaria',
+          ].join(' ')}
+        >
+          <Icon name="speaker" size={24} />
+          {t(`listen.answers.${s.answer}`)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** What there is to see or hear on the example card of a part: the same for the student and the teacher. */
+export function PartCardExample({ substage }: { substage: string }) {
+  return substage.startsWith('T3.') ? <StaffCardExample substage={substage} /> : <CardSounds substage={substage} />;
+}

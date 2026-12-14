@@ -39,6 +39,7 @@ const KEY_FACE: Record<KeyMark | 'lit' | 'plain', { white: string; black: string
  * Two octaves on a phone are too narrow for a finger: the keyboard scrolls sideways,
  * starting with the lit key in view. With `fit` (an answered question, no more taps) it
  * shrinks to show every key at once: 44px is the size for a finger, not for the eye.
+ * `numbers` writes "1" and "2" under two lit keys, for "Qual delas é o Mi?".
  */
 export function PianoKeyboard({
   view,
@@ -49,6 +50,7 @@ export function PianoKeyboard({
   label,
   fit = false,
   reveal,
+  numbers,
 }: {
   view: KeyboardViewProps;
   marks?: Readonly<Record<number, KeyMark>>;
@@ -57,7 +59,7 @@ export function PianoKeyboard({
   /** Name of a white key's note, for labels and screen readers. */
   noteName: (note: PitchedNote) => string;
   /** Accessible name of the keyboard as a picture (no `onTap`). */
-  label?: string;
+  label?: string | undefined;
   /** Shrink to the width of the screen, without scrolling. */
   fit?: boolean;
   /**
@@ -65,6 +67,8 @@ export function PianoKeyboard({
    * centers on the key: that would tell the answer (T3.6).
    */
   reveal?: number | undefined;
+  /** A number under each of these white keys, in order: 1, 2. */
+  numbers?: readonly number[] | undefined;
 }) {
   const { t } = useTranslation();
   const keys = useMemo(() => keyboard(view.first, view.whiteKeys), [view.first, view.whiteKeys]);
@@ -168,6 +172,19 @@ export function PianoKeyboard({
             );
           })}
         </div>
+        {numbers && (
+          <div
+            className="mx-auto flex pt-1 text-2xl leading-7 font-extrabold text-texto"
+            style={{ minWidth: fit ? 0 : n * MIN_WHITE, maxWidth: n * MAX_WHITE }}
+            aria-hidden="true"
+          >
+            {whites.map((key) => (
+              <span key={key.midi} className="flex-1 text-center">
+                {numbers.includes(key.midi) ? numbers.indexOf(key.midi) + 1 : ''}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
       {interactive && scrolls && !fit && <p className="text-base text-texto-secundario">{t('keyboard.drag')}</p>}
     </div>

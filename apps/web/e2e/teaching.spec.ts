@@ -51,16 +51,35 @@ test('a teacher gives a task, the student sees it, and the teacher follows the c
   await expect(trailCard).toContainText('T2');
   await expect(trailCard).toContainText('Prof. Bia pediu até');
 
-  // "Experimentar como aluno" opens a round, and leaving it comes back to the class
-  await page.getByRole('button', { name: ptBR.temporaryPlay.tryAsStudent }).click();
-  await expect(page.getByRole('heading', { name: ptBR.lightning.questionTrebleReading })).toBeVisible();
-  await page.getByRole('button', { name: ptBR.round.exit }).click();
-  await expect(page.getByRole('heading', { name: ptBR.teaching.taskCard.title })).toBeVisible();
-
   // the class trail, then the student's report
   await page.getByRole('link', { name: ptBR.teaching.classTrail }).click();
   await expect(page.getByRole('img', { name: 'T2: na parte T2.2, aberta pelo professor' })).toBeVisible();
   await expectNoSideScroll(page);
+
+  // the teacher tries T1.2, closed for the class: level, card, a whole round, and back to the same list
+  const mode = page.getByText(ptBR.trial.mode);
+  await page.evaluate(() => localStorage.setItem('clube.volumeChecked', '1'));
+  await page.getByRole('button', { name: 'T1: ver as partes' }).click();
+  await expect(page.getByRole('heading', { name: `T1 · ${ptBR.trail.stages.T1}` })).toBeInViewport();
+  await expectNoSideScroll(page);
+  await page.getByRole('button', { name: 'Experimentar a T1.2' }).click();
+  await expect(page.getByRole('radio', { name: /^Nível 1/ })).toBeChecked();
+  await expectNoSideScroll(page);
+  await page.getByRole('button', { name: ptBR.trial.next }).click();
+  await expect(page.getByRole('heading', { name: ptBR.trail.card.T1[2].title })).toBeVisible();
+  await page.getByRole('button', { name: ptBR.trail.card.start }).click();
+  await expect(mode).toBeVisible();
+  for (let i = 0; i < 10; i++) {
+    await page.getByRole('region', { name: ptBR.round.answersRegion }).getByRole('button').first().click();
+    await page.getByRole('button', { name: ptBR.round.continue }).click();
+  }
+  await expect(page.getByRole('heading', { name: ptBR.round.resultTitle })).toBeVisible();
+  await expect(mode).toBeVisible();
+  await expectNoSideScroll(page);
+  await page.getByRole('button', { name: ptBR.trial.backToClass }).click();
+  await expect(page.getByRole('button', { name: 'Experimentar a T1.2' })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'T2: na parte T2.2, aberta pelo professor' })).toBeVisible();
+
   await page.getByRole('link', { name: 'Téo' }).click();
   await expect(page.getByRole('heading', { name: 'Téo', level: 1 })).toBeVisible();
   await expect(page.getByText('T2.2 · nível 1')).toBeVisible();

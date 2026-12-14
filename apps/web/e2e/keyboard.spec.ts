@@ -46,16 +46,27 @@ test('a student plays a T2.1 round on the keyboard, with nothing scrolling on th
     if (info.project.name.includes('phone')) expect(size.height).toBeLessThanOrEqual(0);
   };
 
+  // the round mixes the 4 types of T2.1
+  const types = new Set<string>();
   for (let question = 1; question <= 10; question++) {
     await expect(page.getByRole('progressbar', { name: `Pergunta ${question} de 10` })).toBeVisible();
-    await expect(page.getByRole('heading', { name: /^Toque num grupo de [23] teclas pretas$/ })).toBeVisible();
+    const title = (await page.getByRole('heading', { level: 1 }).textContent()) ?? '';
+    types.add(title.replace(/[23]/, 'N'));
     await noScroll();
-    await page.getByRole('button', { name: 'Tecla preta 1' }).click();
-    await expect(page.getByRole('status')).toContainText(/(Isso! Duas pretas juntas|Era o grupo de 3)/);
+    // a lit group to count has 2 buttons; the others are answered on the keyboard
+    const counting = title.startsWith('Quantas pretas');
+    await page.getByRole('button', { name: counting ? /^2/ : 'Tecla preta 1', exact: !counting }).click();
+    await expect(page.getByRole('status')).toContainText(/Isso!|Era |São /);
     await noScroll();
     await page.getByRole('button', { name: ptBR.round.continue }).click();
   }
 
+  expect([...types].sort()).toEqual([
+    'Quantas pretas tem este grupo?',
+    'Toque a branca entre as N pretas',
+    'Toque a branca logo à esquerda do grupo de N',
+    'Toque num grupo de N teclas pretas',
+  ]);
   await expect(page.getByText(/^Você acertou \d+ de 10\./)).toBeVisible();
   await expect(page.getByRole('list', { name: 'Respostas da rodada' }).getByRole('listitem')).toHaveCount(10);
 });

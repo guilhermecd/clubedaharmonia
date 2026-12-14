@@ -35,6 +35,12 @@ export function blockName(t: TFunction, block: string): string {
   return (lookup(table, [block]) as string | undefined) ?? block;
 }
 
+/** What a level of a part asks: "Fá, Sol, Lá e Si" for level 2 of "T2.4"; undefined without a text. */
+export function levelText(t: TFunction, substage: string, level: number): string | undefined {
+  const table = t('trail.levels', { returnObjects: true }) as Table;
+  return lookup(table, [...substage.split('.'), String(level)]) as string | undefined;
+}
+
 /** Title and sentence of the example card of a part, or undefined when the sheet has none. */
 export function cardText(t: TFunction, substage: string): { title: string; text: string } | undefined {
   const table = t('trail.card', { returnObjects: true }) as Table;

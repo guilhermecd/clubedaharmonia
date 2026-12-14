@@ -1,71 +1,205 @@
-import { drawTrebleReadingRound } from '../lightning/treble-reading';
+import { toScientificPitch, whiteKeyNote } from '@clube/theory';
+import { MAX_TYPE_RUN, type QuestionType, newDrawState, planTypes } from '../drawing';
+import { LISTEN_TYPES } from '../listen/draw';
+import { optionKey } from '../listen/questions';
 import { seededRandom } from '../random';
+import { T3_TYPES } from '../staff/t3';
 import { TRAIL_RULES } from '../trail/types';
 import type { TrailQuestion } from './questions';
-import { LISTEN_DRAWERS } from '../listen/draw';
-import { T3_DRAWERS, T3_REVIEW_DRAWERS } from '../staff/t3';
-import { type DrawState, type QuestionDrawer, T2_DRAWERS, T2_REVIEW_DRAWERS } from './t2';
+import { T2_TYPES } from './t2';
 
-type AnyDrawer = QuestionDrawer | ((state: DrawState) => TrailQuestion);
-
-/** Each part that can be played, and how each of its levels draws a question. */
-const DRAWERS: Readonly<Record<string, readonly (readonly AnyDrawer[])[]>> = {
-  ...Object.fromEntries(
-    Object.entries({ ...T2_DRAWERS, ...LISTEN_DRAWERS, ...T3_DRAWERS }).map(([id, levels]) => [
-      id,
-      (levels as readonly AnyDrawer[]).map((d) => [d]),
-    ]),
-  ),
-  // the review mixes T2.2 to T2.5 with the melodies of T2.7
-  'T2.8': [
-    [...T2_REVIEW_DRAWERS[0]!, ...LISTEN_DRAWERS['T2.7']!.slice(0, 2)],
-    [...T2_REVIEW_DRAWERS[1]!, LISTEN_DRAWERS['T2.7']!.at(-1)!],
-  ],
-  'T3.8': T3_REVIEW_DRAWERS,
+/** The question types of each part that is not a review, level by level. */
+const TYPES: Readonly<Record<string, readonly (readonly QuestionType[])[]>> = {
+  ...T2_TYPES,
+  ...LISTEN_TYPES,
+  ...T3_TYPES,
 };
+
+/** The parts a review mixes: level 1 asks their first levels, level 2 their last ones. */
+const REVIEWS: Readonly<Record<string, readonly string[]>> = {
+  'T2.8': ['T2.2', 'T2.3', 'T2.4', 'T2.5', 'T2.7'],
+  'T3.8': ['T3.3', 'T3.4', 'T3.5', 'T3.6', 'T3.7'],
+};
+/** How many of the first levels enter level 1 of a review (T2 sheet: "níveis 1 e 2"; T3: "os primeiros"). */
+const FIRST_LEVELS: Readonly<Record<string, number>> = { 'T2.8': 2, 'T3.8': 1 };
+
+/** A part at a level. */
+export interface PartLevel {
+  readonly substage: string;
+  readonly level: number;
+}
+
+/** A question and the part and level it came from. */
+export interface PlannedQuestion extends PartLevel {
+  readonly question: TrailQuestion;
+}
 
 /** True when the app has the game of this part (the others show "em breve"). */
 export function isPlayableSubstage(substage: string): boolean {
-  return substage in DRAWERS;
+  return substage in TYPES || substage in REVIEWS;
 }
 
 /**
- * The free Relâmpago on the treble clef (temporary entry, outside the trail). It asks what
- * T3.5 level 2 asks, so its errors go to that part.
+ * The question types of a part at a level, in groups that get the same share of the round: one
+ * per type, or one per part in a review.
  */
-export const FREE_READING = { substage: 'T3.5', level: 2 } as const;
+function groupsOf({ substage, level }: PartLevel): readonly (readonly QuestionType[])[] {
+  const parts = REVIEWS[substage];
+  if (parts && (level === 1 || level === 2)) {
+    return parts.map((id) => {
+      const levels = TYPES[id]!;
+      return level === 1 ? levels.slice(0, FIRST_LEVELS[substage]).flat() : levels.at(-1)!;
+    });
+  }
+  const types = TYPES[substage]?.[level - 1];
+  if (!types) throw new Error(`No questions for ${substage} level ${level}`);
+  return types.map((type) => [type]);
+}
 
-/** The round of the free Relâmpago as trail questions. */
-export function drawFreeReadingRound(seed: number): TrailQuestion[] {
-  return drawTrebleReadingRound(seed).map((q) => ({
-    kind: 'staff',
-    index: q.index,
-    note: q.note,
-    options: q.options.map((o) => o.letter),
-    correctIndex: q.correctIndex,
-  }));
+type PartType = QuestionType & { readonly part: PartLevel };
+
+/**
+ * Draws a round: the order of the types, then each question, again until the round also keeps
+ * the same type at most 3 times in a row, the same note at most 2 times in a row and the same right answer at most 3.
+ */
+function drawRound(groups: readonly (readonly PartType[])[], seed: number): PlannedQuestion[] {
+  const random = seededRandom(seed);
+  const oneNote = groups.flat().every((type) => type.part.substage === 'T2.2');
+  let round: PlannedQuestion[] = [];
+  for (let tries = 0; tries < 500; tries++) {
+    const state = newDrawState(random);
+    round = planTypes(random, groups, TRAIL_RULES.questionsPerRound).map((type, index) => {
+      state.index = index;
+      return { ...type.part, question: type.draw(state) };
+    });
+    const questions = round.map((r) => r.question);
+    if (
+      // two parts of a review may ask the same thing ("Ache o Dó" and "Toque o Ré")
+      longestRun(questions.map(questionType)) <= MAX_TYPE_RUN &&
+      longestRun(questions.map(rightAnswerKey)) <= 3 &&
+      (oneNote || longestRun(questions.map(noteAsked)) <= 2)
+    ) {
+      break;
+    }
+  }
+  return round;
+}
+
+/** The longest run of the same value; `undefined` breaks a run. */
+export function longestRun(values: readonly (string | undefined)[]): number {
+  let longest = 0;
+  let run = 0;
+  values.forEach((value, i) => {
+    run = value === undefined ? 0 : value === values[i - 1] ? run + 1 : 1;
+    longest = Math.max(longest, run);
+  });
+  return longest;
 }
 
 /**
- * Draws the 10 questions of a trail round: a part, a level (from 1) and a seed. The same
- * three always give the same round, so the API grades each answer by drawing again.
+ * Draws the 10 questions of a trail round: a part, a level (from 1) and a seed. The same three
+ * always give the same round.
  */
 export function drawTrailRound(substage: string, level: number, seed: number): TrailQuestion[] {
-  const levels = DRAWERS[substage];
-  const drawers = levels?.[level - 1];
-  if (!drawers) throw new Error(`No questions for ${substage} level ${level}`);
-  const random = seededRandom(seed);
-  const state: DrawState = { random, index: 0, recent: [] };
-  const questions: TrailQuestion[] = [];
-  for (let index = 0; index < TRAIL_RULES.questionsPerRound; index++) {
-    state.index = index;
-    // a review mixes parts: a part that always asks the same note waits after 2 in a row
-    const [a, b] = state.recent.slice(-2);
-    const repeated = a !== undefined && a === b;
-    const varied = drawers.filter((d) => !repeated || ('fixedNote' in d ? d.fixedNote : undefined) !== a);
-    const allowed = varied.length > 0 ? varied : drawers;
-    const drawer = allowed[Math.floor(random() * allowed.length)]!;
-    questions.push(drawer(state));
+  const part = { substage, level };
+  const groups = groupsOf(part).map((types) => types.map((type) => ({ ...type, part })));
+  return drawRound(groups, seed).map((r) => r.question);
+}
+
+/**
+ * 10 questions drawn from several parts (Treino livre): each part gets the same share, and its
+ * types are mixed as in a trail round. The same parts and seed always give the same round.
+ */
+export function drawMixedRound(parts: readonly PartLevel[], seed: number): PlannedQuestion[] {
+  if (parts.length === 0) throw new Error('A mixed round needs at least one part');
+  const groups = parts.map((part) => groupsOf(part).flatMap((types) => types.map((type) => ({ ...type, part }))));
+  // one part alone: one group per type, as on the trail
+  return drawRound(groups.length === 1 ? groups[0]!.map((type) => [type]) : groups, seed);
+}
+
+/** Levels the questions of a part have. */
+export const levelsOf = (substage: string): number => (substage in REVIEWS ? 2 : (TYPES[substage]?.length ?? 0));
+
+/** True for a question answered with yes or no ("Dá" and "Não dá" too). */
+export function isYesNo(q: TrailQuestion): boolean {
+  if (q.kind === 'find') return false;
+  return q.options.some((o) => {
+    const value = typeof o === 'string' ? o : o.value;
+    return value === 'yes' || value === 'isSame';
+  });
+}
+
+/**
+ * The type of a question: what it asks and how it is answered. In the parts that always ask the
+ * same thing (T1.7, T2.7 level 3, T3.7) it is what changes in the sound.
+ */
+export function questionType(q: TrailQuestion): string {
+  switch (q.kind) {
+    case 'find': {
+      const p = q.prompt;
+      return `find:${p.type}${'direction' in p ? `:${p.direction}` : ''}`;
+    }
+    case 'name': {
+      const st = q.stimulus;
+      if (st.type !== 'gap') return `name:${st.type}`;
+      // up or down, from two names that are side by side
+      const order = 'CDEFGABC';
+      const [a, b] = st.sequence[1] === null ? st.sequence.slice(2) : st.sequence;
+      return `name:gap:${order.includes(`${a}${b}`) ? 'up' : 'down'}`;
+    }
+    case 'keyChoice':
+    case 'staffText':
+      return `${q.kind}:${q.ask}`;
+    case 'staff':
+      return 'staff';
+    case 'listen': {
+      const right = q.options[q.correctIndex]!;
+      if (right.kind === 'staff' || right.kind === 'names') return `listen:${q.prompt}:${shapeOf(right.value)}`;
+      if (q.prompt === 'whatChanged') return `listen:whatChanged:${String(right.value)}`;
+      return `listen:${q.prompt}:${right.kind}`;
+    }
   }
-  return questions;
+}
+
+/** Up, down, or the turns of a melody written as notes or names. */
+function shapeOf(notes: readonly unknown[]): string {
+  const order = 'CDEFGABC';
+  const names = notes.map((n) => (typeof n === 'string' ? n : (n as { note: { letter: string } }).note.letter));
+  const steps = names.slice(1).map((n, i) => (order.includes(`${names[i]}${n}`) ? 'up' : 'down'));
+  return steps.filter((s, i) => s !== steps[i - 1]).join('-') || 'one';
+}
+
+/** The right answer, to keep it from repeating; undefined when the answer is a key. */
+export function rightAnswerKey(q: TrailQuestion): string | undefined {
+  if (q.kind === 'find') return undefined;
+  const option = q.options[q.correctIndex]!;
+  if (typeof option === 'string') return option;
+  // a drawing changes place: what repeats is the button
+  if (option.kind === 'contour' || option.kind === 'names' || option.kind === 'staff') return `option${q.correctIndex}`;
+  return option.kind === 'instrument' ? optionKey(option) : String(option.value);
+}
+
+/** The note a question asks about; undefined for the ones that are not about a note. */
+export function noteAsked(q: TrailQuestion): string | undefined {
+  switch (q.kind) {
+    case 'find': {
+      const p = q.prompt;
+      if (p.type === 'group' || p.type === 'neighbor' || p.type === 'inside') return undefined;
+      if (p.type === 'staff') return toScientificPitch(p.note);
+      if (p.type === 'staffPair') return toScientificPitch(whiteKeyNote(q.targets[0]!)!);
+      return p.type === 'between' ? whiteKeyNote(q.targets[0]!)!.note.letter : p.letter;
+    }
+    case 'name':
+      return q.options[q.correctIndex];
+    case 'keyChoice':
+      return q.letter;
+    case 'staff':
+      return toScientificPitch(q.note);
+    case 'staffText': {
+      if (q.ask === 'lower' || q.ask === 'higher' || q.ask === 'compare') return undefined;
+      return toScientificPitch(q.notes[q.options[q.correctIndex] === 'note2' ? 1 : 0]!);
+    }
+    case 'listen':
+      return undefined;
+  }
 }

@@ -70,19 +70,19 @@ type Part = [substage: string, level: number, goodRounds: number, done: boolean,
 const T1_DONE: Part[] = ['T1.1', 'T1.2', 'T1.3', 'T1.4', 'T1.5', 'T1.6', 'T1.7'].map((id) => [id, 1, 2, true]);
 const TRAIL_PLACES: Record<string, Part[]> = {
   // T1 done, T2 at part 3, level 2
-  Lia: [...T1_DONE, ['T2.1', 2, 2, true], ['T2.2', 3, 2, true], ['T2.3', 2, 0, false]],
+  Lia: [...T1_DONE, ['T2.1', 1, 2, true], ['T2.2', 1, 2, true], ['T2.3', 2, 0, false]],
   // in the middle of T1
   Teo: [
-    ['T1.1', 2, 2, true],
+    ['T1.1', 1, 2, true],
     ['T1.2', 6, 2, true],
     ['T1.3', 2, 0, false],
   ],
   // the teacher opened T3 by hand: two parts done, on the last level of the third
   Duda: [
     ['T1.1', 1, 0, false],
-    ['T3.1', 3, 2, true, true],
+    ['T3.1', 2, 2, true, true],
     ['T3.2', 2, 2, true],
-    ['T3.3', 2, 1, false],
+    ['T3.3', 1, 1, false],
   ],
   // the teacher opened T2 by hand (Gui already knows the sounds of T1)
   Gui: [
@@ -206,7 +206,7 @@ try {
     ['T1.2', 3, 15, 'daily_challenge', 4, 0],
     ['T1.6', 4, 17, 'trail', 2, 1],
     ['T3.5', 2, 16, 'trail', 1, 0],
-    ['T3.1', 3, 18, 'trail', 1, 0],
+    ['T3.1', 2, 18, 'trail', 1, 0],
   ];
   const seen = new Set<string>();
   for (const [substage, level, seed, source, misses, hits] of errors) {

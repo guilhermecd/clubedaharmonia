@@ -512,46 +512,6 @@
         ]
       }
     },
-    "/games/lightning/rounds": {
-      "post": {
-        "operationId": "createLightningRound",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateLightningRoundDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LightningRoundDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Student token without a class: log in again with the class code"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Opens a Lightning round of 10 questions (records a game session; no answers are sent)",
-        "tags": [
-          "games"
-        ]
-      }
-    },
     "/games/sessions/{sessionId}/answers": {
       "post": {
         "operationId": "submitAnswer",
@@ -648,6 +608,64 @@
           }
         ],
         "summary": "Opens a trail round of 10 questions in an open part, at the level the API picks",
+        "tags": [
+          "trail"
+        ]
+      }
+    },
+    "/classrooms/{classroomId}/trail/trial-rounds": {
+      "post": {
+        "operationId": "startTrialRound",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartTrialRoundDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrailRoundDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The part has no such level"
+          },
+          "403": {
+            "description": "Only teachers"
+          },
+          "404": {
+            "description": "Classroom not found (or not theirs), or no such part"
+          },
+          "409": {
+            "description": "The part is not ready yet"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The teacher tries any ready part of the trail, at any level, open to the class or not. Opens nothing and never counts for the class",
         "tags": [
           "trail"
         ]
@@ -1835,144 +1853,6 @@
           "pin"
         ]
       },
-      "CreateLightningRoundDto": {
-        "type": "object",
-        "properties": {
-          "stage": {
-            "type": "string",
-            "enum": [
-              "T3"
-            ],
-            "example": "T3",
-            "description": "Stage of the trail (T3: read a note on the treble clef)"
-          }
-        },
-        "required": [
-          "stage"
-        ]
-      },
-      "PitchedNoteDto": {
-        "type": "object",
-        "properties": {
-          "letter": {
-            "type": "string",
-            "enum": [
-              "C",
-              "D",
-              "E",
-              "F",
-              "G",
-              "A",
-              "B"
-            ],
-            "example": "A"
-          },
-          "accidental": {
-            "type": "number",
-            "minimum": -2,
-            "maximum": 2,
-            "example": 0,
-            "description": "-1 = flat, 0 = natural, 1 = sharp"
-          },
-          "octave": {
-            "type": "number",
-            "example": 4,
-            "description": "Scientific pitch octave: middle C is C4"
-          }
-        },
-        "required": [
-          "letter",
-          "accidental",
-          "octave"
-        ]
-      },
-      "NoteDto": {
-        "type": "object",
-        "properties": {
-          "letter": {
-            "type": "string",
-            "enum": [
-              "C",
-              "D",
-              "E",
-              "F",
-              "G",
-              "A",
-              "B"
-            ],
-            "example": "A"
-          },
-          "accidental": {
-            "type": "number",
-            "minimum": -2,
-            "maximum": 2,
-            "example": 0,
-            "description": "-1 = flat, 0 = natural, 1 = sharp"
-          }
-        },
-        "required": [
-          "letter",
-          "accidental"
-        ]
-      },
-      "LightningQuestionDto": {
-        "type": "object",
-        "properties": {
-          "index": {
-            "type": "number",
-            "example": 0,
-            "description": "Position in the round, from 0"
-          },
-          "note": {
-            "description": "Note drawn on the staff",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PitchedNoteDto"
-              }
-            ]
-          },
-          "options": {
-            "description": "Four note names in scale order",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/NoteDto"
-            }
-          }
-        },
-        "required": [
-          "index",
-          "note",
-          "options"
-        ]
-      },
-      "LightningRoundDto": {
-        "type": "object",
-        "properties": {
-          "sessionId": {
-            "type": "string",
-            "format": "uuid",
-            "description": "Game session: send the answers to /games/sessions/{id}/answers"
-          },
-          "stage": {
-            "type": "string",
-            "example": "T3",
-            "enum": [
-              "T3"
-            ]
-          },
-          "questions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/LightningQuestionDto"
-            }
-          }
-        },
-        "required": [
-          "sessionId",
-          "stage",
-          "questions"
-        ]
-      },
       "SubmitAnswerDto": {
         "type": "object",
         "properties": {
@@ -2161,6 +2041,70 @@
           "substage"
         ]
       },
+      "PitchedNoteDto": {
+        "type": "object",
+        "properties": {
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "example": "A"
+          },
+          "accidental": {
+            "type": "number",
+            "minimum": -2,
+            "maximum": 2,
+            "example": 0,
+            "description": "-1 = flat, 0 = natural, 1 = sharp"
+          },
+          "octave": {
+            "type": "number",
+            "example": 4,
+            "description": "Scientific pitch octave: middle C is C4"
+          }
+        },
+        "required": [
+          "letter",
+          "accidental",
+          "octave"
+        ]
+      },
+      "NoteDto": {
+        "type": "object",
+        "properties": {
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "example": "A"
+          },
+          "accidental": {
+            "type": "number",
+            "minimum": -2,
+            "maximum": 2,
+            "example": 0,
+            "description": "-1 = flat, 0 = natural, 1 = sharp"
+          }
+        },
+        "required": [
+          "letter",
+          "accidental"
+        ]
+      },
       "KeyboardViewDto": {
         "type": "object",
         "properties": {
@@ -2175,7 +2119,7 @@
           "whiteKeys": {
             "type": "number",
             "example": 7,
-            "description": "White keys: 7 = one octave, 14 = two"
+            "description": "White keys: 7 = one octave, 15 = two"
           },
           "labels": {
             "type": "boolean",
@@ -2208,9 +2152,10 @@
               "key",
               "after",
               "before",
+              "between",
               "gap"
             ],
-            "description": "key: a lit key; after/before: \"what comes after/before\"; gap: a run of names with one missing"
+            "description": "key: a lit key; after/before: \"what comes after/before\"; between: the name between two others; gap: a run of names with one missing"
           },
           "keyboard": {
             "description": "key: the keyboard with the lit key",
@@ -2232,6 +2177,32 @@
               "B"
             ],
             "description": "after, before: the given note"
+          },
+          "low": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "between: the name before it"
+          },
+          "high": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "between: the name after it"
           },
           "sequence": {
             "example": [
@@ -2259,12 +2230,16 @@
             "enum": [
               "group",
               "neighbor",
+              "inside",
+              "step",
+              "between",
               "note",
               "allNotes",
               "octave",
-              "staff"
+              "staff",
+              "staffPair"
             ],
-            "description": "group: any key of a group of black keys; neighbor: the white key next to a group; note: one note; allNotes: every key with that name; octave: the same name as the lit key, higher or lower; staff: the note shown on the staff, in its octave"
+            "description": "group: any key of a group of black keys; neighbor: the white key next to a group; note: one note; allNotes: every key with that name; octave: the same name as the lit key, higher or lower; staff: the note shown on the staff, in its octave; staffPair: the lower or the higher of two notes; inside: the white key between the 2 black ones; step: the white key right after or before a note; between: the note between two others"
           },
           "size": {
             "type": "number",
@@ -2272,7 +2247,7 @@
               2,
               3
             ],
-            "description": "group, neighbor: group of 2 or of 3 black keys"
+            "description": "group, neighbor, inside: group of 2 or of 3 black keys"
           },
           "side": {
             "type": "string",
@@ -2293,7 +2268,7 @@
               "A",
               "B"
             ],
-            "description": "note, allNotes, octave: the note asked for"
+            "description": "note, allNotes, octave, step: the note in the question"
           },
           "direction": {
             "type": "string",
@@ -2301,7 +2276,33 @@
               "up",
               "down"
             ],
-            "description": "octave: higher or lower than the lit key"
+            "description": "octave: higher or lower than the lit key; step: after or before; staffPair: the higher or the lower"
+          },
+          "low": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "between: the neighbour below"
+          },
+          "high": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "between: the neighbour above"
           },
           "note": {
             "description": "staff: the note to read on the treble staff",
@@ -2310,6 +2311,13 @@
                 "$ref": "#/components/schemas/PitchedNoteDto"
               }
             ]
+          },
+          "notes": {
+            "description": "staffPair: the two notes, side by side",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchedNoteDto"
+            }
           }
         },
         "required": [
@@ -2392,6 +2400,7 @@
             "type": "string",
             "enum": [
               "text",
+              "arrow",
               "instrument",
               "contour",
               "names",
@@ -2401,7 +2410,7 @@
           "value": {
             "type": "string",
             "example": "sound1",
-            "description": "text, instrument: what the option says"
+            "description": "text, arrow, instrument: what the option says"
           },
           "heights": {
             "example": [
@@ -2453,6 +2462,7 @@
               "staffText",
               "name",
               "find",
+              "keyChoice",
               "listen"
             ]
           },
@@ -2494,11 +2504,29 @@
               "space3",
               "line4"
             ],
-            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, yes, no",
+            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no; keyChoice: 2, 3, key1, key2, yes, no",
             "type": "array",
             "items": {
               "type": "string"
             }
+          },
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "keyChoice, staffText: the note asked for (\"Qual delas é o Mi?\")"
+          },
+          "place": {
+            "type": "string",
+            "example": "line2",
+            "description": "staffText, noteAt: the line or space asked for"
           },
           "stimulus": {
             "description": "name: what the question shows",
@@ -2509,7 +2537,7 @@
             ]
           },
           "keyboard": {
-            "description": "find: the keyboard to tap",
+            "description": "find: the keyboard to tap; keyChoice: to look at",
             "allOf": [
               {
                 "$ref": "#/components/schemas/KeyboardViewDto"
@@ -2527,23 +2555,40 @@
           "taps": {
             "type": "number",
             "example": 1,
-            "description": "find: taps that answer the question (2 for \"todos os Dós\")"
+            "description": "find: taps that answer the question (2 or 3 for \"todos os Dós\")"
           },
           "ask": {
             "type": "string",
             "enum": [
               "singable",
-              "higher",
+              "whichNoise",
+              "whichMusical",
+              "onlyNoise",
               "lower",
+              "higher",
+              "secondPitch",
+              "lowest",
+              "middleOne",
               "highest",
               "region",
+              "whichMiddle",
               "direction",
               "contour",
+              "path",
+              "shorter",
               "longer",
+              "secondLength",
+              "shortest",
               "longest",
               "louder",
+              "softer",
+              "secondForce",
               "dynamicsChange",
+              "whichGrew",
+              "whichFaded",
               "instrument",
+              "whichInstrument",
+              "sameInstrument",
               "whatChanged",
               "melodyDirection",
               "whichMelody",
@@ -2551,10 +2596,19 @@
               "staffNote",
               "lineOrSpace",
               "whichLine",
+              "whichSpace",
               "whichPlace",
-              "isG"
+              "noteAt",
+              "compare",
+              "whichNote",
+              "isNote",
+              "isG",
+              "countBlacks",
+              "countNotes",
+              "whichKey",
+              "isKey"
             ],
-            "description": "listen, staffText: what the question asks"
+            "description": "listen, staffText, keyChoice: what the question asks"
           },
           "sounds": {
             "description": "listen: one to three sounds (Som 1, Som 2, Som 3)",
@@ -2569,6 +2623,18 @@
             "items": {
               "$ref": "#/components/schemas/ListenOptionDto"
             }
+          },
+          "instrument": {
+            "type": "string",
+            "enum": [
+              "piano",
+              "flute",
+              "guitar",
+              "violin",
+              "voice",
+              "xylophone"
+            ],
+            "description": "listen, whichInstrument: the instrument asked for"
           },
           "startLetter": {
             "type": "string",
@@ -2601,7 +2667,8 @@
         "properties": {
           "sessionId": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "description": "Game session: send the answers to /games/sessions/{id}/answers"
           },
           "stage": {
             "type": "string",
@@ -2644,6 +2711,26 @@
           "level",
           "levels",
           "questions"
+        ]
+      },
+      "StartTrialRoundDto": {
+        "type": "object",
+        "properties": {
+          "substage": {
+            "type": "string",
+            "example": "T2.3",
+            "description": "Part to try"
+          },
+          "level": {
+            "type": "number",
+            "example": 1,
+            "minimum": 1,
+            "description": "Level to try, from 1 to the last of the part"
+          }
+        },
+        "required": [
+          "substage",
+          "level"
         ]
       },
       "TrailStageDto": {
@@ -3282,6 +3369,7 @@
               "staffText",
               "name",
               "find",
+              "keyChoice",
               "listen"
             ]
           },
@@ -3323,11 +3411,29 @@
               "space3",
               "line4"
             ],
-            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, yes, no",
+            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no; keyChoice: 2, 3, key1, key2, yes, no",
             "type": "array",
             "items": {
               "type": "string"
             }
+          },
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "keyChoice, staffText: the note asked for (\"Qual delas é o Mi?\")"
+          },
+          "place": {
+            "type": "string",
+            "example": "line2",
+            "description": "staffText, noteAt: the line or space asked for"
           },
           "stimulus": {
             "description": "name: what the question shows",
@@ -3338,7 +3444,7 @@
             ]
           },
           "keyboard": {
-            "description": "find: the keyboard to tap",
+            "description": "find: the keyboard to tap; keyChoice: to look at",
             "allOf": [
               {
                 "$ref": "#/components/schemas/KeyboardViewDto"
@@ -3356,23 +3462,40 @@
           "taps": {
             "type": "number",
             "example": 1,
-            "description": "find: taps that answer the question (2 for \"todos os Dós\")"
+            "description": "find: taps that answer the question (2 or 3 for \"todos os Dós\")"
           },
           "ask": {
             "type": "string",
             "enum": [
               "singable",
-              "higher",
+              "whichNoise",
+              "whichMusical",
+              "onlyNoise",
               "lower",
+              "higher",
+              "secondPitch",
+              "lowest",
+              "middleOne",
               "highest",
               "region",
+              "whichMiddle",
               "direction",
               "contour",
+              "path",
+              "shorter",
               "longer",
+              "secondLength",
+              "shortest",
               "longest",
               "louder",
+              "softer",
+              "secondForce",
               "dynamicsChange",
+              "whichGrew",
+              "whichFaded",
               "instrument",
+              "whichInstrument",
+              "sameInstrument",
               "whatChanged",
               "melodyDirection",
               "whichMelody",
@@ -3380,10 +3503,19 @@
               "staffNote",
               "lineOrSpace",
               "whichLine",
+              "whichSpace",
               "whichPlace",
-              "isG"
+              "noteAt",
+              "compare",
+              "whichNote",
+              "isNote",
+              "isG",
+              "countBlacks",
+              "countNotes",
+              "whichKey",
+              "isKey"
             ],
-            "description": "listen, staffText: what the question asks"
+            "description": "listen, staffText, keyChoice: what the question asks"
           },
           "sounds": {
             "description": "listen: one to three sounds (Som 1, Som 2, Som 3)",
@@ -3398,6 +3530,18 @@
             "items": {
               "$ref": "#/components/schemas/ListenOptionDto"
             }
+          },
+          "instrument": {
+            "type": "string",
+            "enum": [
+              "piano",
+              "flute",
+              "guitar",
+              "violin",
+              "voice",
+              "xylophone"
+            ],
+            "description": "listen, whichInstrument: the instrument asked for"
           },
           "startLetter": {
             "type": "string",

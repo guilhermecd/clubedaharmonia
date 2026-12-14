@@ -51,6 +51,7 @@ export function AnswerKey({
       type="button"
       onClick={onChoose}
       disabled={answered}
+      data-state={state}
       aria-busy={state === 'pending' || undefined}
       aria-keyshortcuts={shortcut}
       className={[

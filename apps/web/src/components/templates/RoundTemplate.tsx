@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
  */
 export function RoundTemplate({
   bar,
+  note,
   stageLabel,
   question,
   questionHint,
@@ -19,8 +20,11 @@ export function RoundTemplate({
   feedback,
   dialog,
   wideAnswers = false,
+  tight = false,
 }: {
   bar: ReactNode;
+  /** Small line above the stage tag: how this round is played ("Modo professor..."). */
+  note?: string | undefined;
   /** Stage tag, such as "Etapa T3 · Clave de sol". */
   stageLabel: string;
   question: ReactNode;
@@ -36,6 +40,8 @@ export function RoundTemplate({
   dialog?: ReactNode;
   /** On computers, the answers take the whole width under the question (a two-octave keyboard). */
   wideAnswers?: boolean;
+  /** A tall round after the answer: phones drop the stage tag, so the feedback covers nothing. */
+  tight?: boolean;
 }) {
   const { t } = useTranslation();
   return (
@@ -46,9 +52,12 @@ export function RoundTemplate({
       <main className="mx-auto flex min-h-0 w-full max-w-[1040px] flex-1 flex-col px-4 md:flex-row md:flex-wrap md:content-center md:items-center md:gap-10 md:px-6 md:py-10">
         <section
           aria-label={t('round.questionRegion')}
-          className="flex min-w-0 flex-col gap-2 pt-5 md:flex-[1_1_380px] md:gap-4 md:pt-0"
+          className={`flex min-w-0 flex-col gap-2 md:flex-[1_1_380px] md:gap-4 md:pt-0 ${note ? 'pt-1' : 'pt-5'}`}
         >
-          <span className="self-start rounded-lg bg-superficie px-2.5 py-1 text-base leading-6 font-semibold text-texto-secundario">
+          {note && <p className="text-sm leading-5 font-semibold text-texto-secundario">{note}</p>}
+          <span
+            className={`self-start rounded-lg bg-superficie px-2.5 py-1 text-base leading-6 font-semibold text-texto-secundario ${tight ? 'max-md:hidden' : ''}`}
+          >
             {stageLabel}
           </span>
           <h1 className="text-[28px] leading-[34px] font-extrabold tracking-tight md:text-4xl md:leading-[42px]">

@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   type ClassTrailStudentDto,
   getGetClassTrailQueryKey,
@@ -12,16 +12,24 @@ import {
 import { stageTitle } from '../game-text/trail-text';
 import { Alert, Button, Card } from '../components/atoms';
 import { SelectField } from '../components/molecules';
-import { ClassTrailLegend, ClassTrailTable, TASK_STAGES, type TaskStage } from '../components/organisms';
+import { ClassTrailLegend, ClassTrailTable, TASK_STAGES, type TaskStage, TryPartsList } from '../components/organisms';
 import { SignedInTemplate } from '../components/templates';
+import { tryLevelPath } from './trial-paths';
 
-/** "Trilha da turma": every student × T1…T12, opening the next part or a stage for the class. */
+/**
+ * "Trilha da turma": every student × T1…T12, opening the next part or a stage for the class.
+ * A click on T1, T2 or T3 lists its parts, for the teacher to try them (the stage is in the
+ * address: leaving a round comes back to the same list).
+ */
 export function ClassTrailPage() {
   const { t } = useTranslation();
   const { classroomId = '' } = useParams();
   const queryClient = useQueryClient();
   const classroom = useGetClassroom(classroomId);
   const trail = useGetClassTrail(classroomId);
+  const navigate = useNavigate();
+  const [search, setSearch] = useSearchParams();
+  const shown = TASK_STAGES.find((s) => s === search.get('stage'));
   const [openingFor, setOpeningFor] = useState<string>();
   const [showOpen, setShowOpen] = useState(false);
   const [stage, setStage] = useState<TaskStage>(TASK_STAGES[1]);
@@ -92,21 +100,22 @@ export function ClassTrailPage() {
         </p>
       )}
       <ClassTrailLegend />
+      <p className="text-base leading-6 text-texto">{t('trial.tableHint')}</p>
       {trail.isError && <Alert>{t('teaching.trail.loadError')}</Alert>}
       {trail.isPending && <p className="text-texto-secundario">{t('common.loading')}</p>}
-      {trail.data &&
-        (trail.data.students.length === 0 ? (
-          <Card>
-            <p className="text-base text-texto">{t('teaching.trail.noStudents')}</p>
-          </Card>
-        ) : (
-          <ClassTrailTable
-            classroomId={classroomId}
-            students={trail.data.students}
-            onOpenNext={openNext}
-            opening={openingFor}
-          />
-        ))}
+      {trail.data && (
+        <ClassTrailTable
+          classroomId={classroomId}
+          students={trail.data.students}
+          onOpenNext={openNext}
+          opening={openingFor}
+          shownStage={shown}
+          onShowStage={(s) => setSearch(s === shown ? {} : { stage: s }, { replace: true })}
+        />
+      )}
+      {trail.data && shown && (
+        <TryPartsList stage={shown} onTry={(part) => void navigate(tryLevelPath(classroomId, part))} />
+      )}
       <p className="text-sm leading-5 text-texto-secundario">{t('teaching.trail.note')}</p>
     </SignedInTemplate>
   );

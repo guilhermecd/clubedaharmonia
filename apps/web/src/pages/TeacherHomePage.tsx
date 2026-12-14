@@ -27,14 +27,22 @@ export function TeacherHomePage() {
       }
     >
       {(schools.isPending || classrooms.isPending) && <p className="text-texto-secundario">{t('common.loading')}</p>}
-      {schools.data && !hasSchool && <CreateSchoolForm />}
+      {schools.data && !hasSchool && (
+        <>
+          <CreateSchoolForm />
+          <p className="text-texto-secundario">{t('trial.needsClass')}</p>
+        </>
+      )}
       {hasSchool && classrooms.data && (
         <section className="flex flex-col gap-3">
           <Heading level={2} size="section">
             {t('teacherHome.classrooms')}
           </Heading>
           {classrooms.data.length === 0 ? (
-            <p className="text-texto-secundario">{t('teacherHome.noClassrooms')}</p>
+            <>
+              <p className="text-texto-secundario">{t('teacherHome.noClassrooms')}</p>
+              <p className="text-texto-secundario">{t('trial.needsClass')}</p>
+            </>
           ) : (
             <ClassroomList classrooms={classrooms.data} teacherView />
           )}

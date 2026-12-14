@@ -1,6 +1,17 @@
 import { STAGE_IDS } from '@clube/games';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsOptional, IsString, IsUUID, Matches } from 'class-validator';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Matches,
+  Min,
+} from 'class-validator';
 import { TrailQuestionDto } from '../../games/dto/trail-question.dto.js';
 
 export * from './trail-outcome.dto.js';
@@ -161,9 +172,24 @@ export class StartTrailRoundDto {
   cardSeen?: boolean;
 }
 
-/** A trail round as the device sees it: like a Lightning round, with its place in the trail. */
+export class StartTrialRoundDto {
+  @ApiProperty({ example: 'T2.3', description: 'Part to try' })
+  @IsString()
+  @Matches(SUBSTAGE_PATTERN)
+  substage: string;
+
+  @ApiProperty({ example: 1, minimum: 1, description: 'Level to try, from 1 to the last of the part' })
+  @IsInt()
+  @Min(1)
+  level: number;
+}
+
+/**
+ * A trail round as the device sees it: no right answers and no seed (with the seed, the shared
+ * game rules would give the answers away). Each answer is graded by the API.
+ */
 export class TrailRoundDto {
-  @ApiProperty({ format: 'uuid' })
+  @ApiProperty({ format: 'uuid', description: 'Game session: send the answers to /games/sessions/{id}/answers' })
   sessionId: string;
 
   @ApiProperty({ example: 'T3' })

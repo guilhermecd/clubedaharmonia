@@ -40,7 +40,6 @@ src/
   pages/          telas ligadas às rotas, montadas com templates e organismos
   game-text/      frases dos jogos montadas com os textos do i18n ("Sol fica na 2ª linha...")
   audio/          som de piano (Tone.js + gravações do Salamander em public/audio/piano)
-  temporary/      PROVISÓRIO: botão "Jogar Relâmpago" até existir a tela de início; apagar a pasta e os dois usos
   auth/           sessão (token no aparelho), AuthProvider/useAuth, RequireAuth
   api/            cliente gerado, http.ts e mensagens de erro
   router.tsx      rotas (caminhos em inglês: /teacher/login, /student/access...)

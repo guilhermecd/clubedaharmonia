@@ -2,7 +2,14 @@ import { type TrailQuestion, drawTrailRound, findStage, findSubstage } from '@cl
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
-import { api, createTestApp, joinAsStudent, resetDatabase, teacherWithClassroom } from './support/test-app.js';
+import {
+  answerRound,
+  api,
+  createTestApp,
+  joinAsStudent,
+  resetDatabase,
+  teacherWithClassroom,
+} from './support/test-app.js';
 
 describe('trail', () => {
   let app: INestApplication;
@@ -16,26 +23,11 @@ describe('trail', () => {
   const unlock = (token: string, classroomId: string, body: object) =>
     post(token, `/classrooms/${classroomId}/trail/unlock`, body);
 
-  /** The body of a right (or wrong) answer to a question. */
-  const answerTo = (q: TrailQuestion, right: boolean) => {
-    if (q.kind !== 'find') return { optionIndex: right ? q.correctIndex : (q.correctIndex + 1) % q.options.length };
-    if (right) return { keys: q.targets.slice(0, q.taps) };
-    // a key that is not an answer: one semitone below the lowest target is never one
-    return { keys: Array.from({ length: q.taps }, () => Math.min(...q.targets) - 1) };
-  };
-
   /** Plays a whole trail round with this many right answers; returns the last grade. */
   const playRound = async (token: string, substage: string, right: number) => {
     const { body: round } = await post(token, '/trail/rounds', { substage }).expect(200);
     expect(JSON.stringify(round)).not.toMatch(/correctIndex|targets|seed/);
-    const session = await app.get(PrismaService).gameSession.findUniqueOrThrow({ where: { id: round.sessionId } });
-    const questions = drawTrailRound(substage, session.level!, session.seed!);
-    let last: { body: Record<string, unknown> } = { body: {} };
-    for (let position = 0; position < 10; position++) {
-      const body = { position, ...answerTo(questions[position]!, position < right) };
-      last = await post(token, `/games/sessions/${round.sessionId}/answers`, body).expect(200);
-    }
-    return { round, grade: last.body as { trail?: Record<string, unknown> } };
+    return { round, grade: await answerRound(app, token, round.sessionId, right) };
   };
 
   it('a new student starts with T1 open, at its first part, and plays Ouça e responda', async () => {

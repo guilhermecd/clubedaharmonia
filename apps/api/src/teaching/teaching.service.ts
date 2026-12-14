@@ -191,6 +191,7 @@ export class TeachingService {
           mode: 'trail',
           substage: { in: assignment.substages },
           startedAt: { gte: assignment.createdAt },
+          isTeacherTrial: false,
           deletedAt: null,
         },
         select: { studentId: true },

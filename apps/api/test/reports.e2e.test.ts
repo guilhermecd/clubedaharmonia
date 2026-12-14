@@ -1,8 +1,14 @@
-import { drawTrebleReadingRound } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { PrismaService } from '../src/prisma/prisma.service.js';
-import { api, createTestApp, joinAsStudent, resetDatabase, teacherWithClassroom } from './support/test-app.js';
+import {
+  answerRound,
+  api,
+  createTestApp,
+  joinAsStudent,
+  openPart,
+  resetDatabase,
+  teacherWithClassroom,
+} from './support/test-app.js';
 
 describe('weekly report', () => {
   let app: INestApplication;
@@ -13,33 +19,24 @@ describe('weekly report', () => {
   const report = (token: string, classroomId: string) =>
     api(app).get(`/classrooms/${classroomId}/weekly-report`).auth(token, { type: 'bearer' });
 
-  /** Plays a round through the API: `right` answers right, the rest wrong; stops after `count`. */
+  /** A student plays a round of T3.5 through the API; stops after `count`. */
   async function play(token: string, right: number, count = 10) {
     const { body: round } = await api(app)
-      .post('/games/lightning/rounds')
+      .post('/trail/rounds')
       .auth(token, { type: 'bearer' })
-      .send({ stage: 'T3' })
+      .send({ substage: 'T3.5' })
       .expect(200);
-    const session = await app.get(PrismaService).gameSession.findUniqueOrThrow({ where: { id: round.sessionId } });
-    const questions = drawTrebleReadingRound(session.seed!);
-    for (let position = 0; position < count; position++) {
-      const correct = questions[position]!.correctIndex;
-      await api(app)
-        .post(`/games/sessions/${round.sessionId}/answers`)
-        .auth(token, { type: 'bearer' })
-        .send({ position, optionIndex: position < right ? correct : (correct + 1) % 4 })
-        .expect(200);
-    }
+    await answerRound(app, token, round.sessionId, right, count);
   }
 
-  it("shows the class's week: who studied, rounds, accuracy; teacher trials never count", async () => {
+  it("shows the class's week: who studied, rounds, accuracy", async () => {
     const { token, classroomId, inviteCode } = await teacherWithClassroom(app, 'r1');
     const lia = await joinAsStudent(app, inviteCode, 'Lia');
     const teo = await joinAsStudent(app, inviteCode, 'Teo');
     await joinAsStudent(app, inviteCode, 'Caio');
+    await openPart(app, token, classroomId, 'T3.5');
     await play(lia.token, 8); // a full round, 8 right
     await play(teo.token, 2, 4); // left after 4 answers, 2 right
-    await play(token, 10); // the teacher trying the game
 
     const { body } = await report(token, classroomId).expect(200);
     expect(body).toMatchObject({ enrolledCount: 3, studiedCount: 2, hasAnyAnswer: true });
@@ -54,6 +51,7 @@ describe('weekly report', () => {
   it('shows only nicknames: no other personal data of the students', async () => {
     const { token, classroomId, inviteCode } = await teacherWithClassroom(app, 'r2');
     const lia = await joinAsStudent(app, inviteCode, 'Lia');
+    await openPart(app, token, classroomId, 'T3.5');
     await play(lia.token, 5);
     const { body } = await report(token, classroomId).expect(200);
     expect(Object.keys(body.students[0]).sort()).toEqual(
@@ -91,6 +89,7 @@ describe('weekly report', () => {
     const a = await teacherWithClassroom(app, 'r6');
     const b = await teacherWithClassroom(app, 'r7');
     const lia = await joinAsStudent(app, a.inviteCode, 'Lia');
+    await openPart(app, a.token, a.classroomId, 'T3.5');
     await play(lia.token, 10);
     const { body } = await report(b.token, b.classroomId).expect(200);
     expect(body).toMatchObject({ enrolledCount: 0, studiedCount: 0, hasAnyAnswer: false });

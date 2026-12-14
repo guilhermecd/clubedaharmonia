@@ -1,4 +1,3 @@
-import { drawTrebleReadingRound } from '../lightning/treble-reading';
 import { seededRandom } from '../random';
 import { TRAIL_RULES } from '../trail/types';
 import type { TrailQuestion } from './questions';
@@ -27,23 +26,6 @@ const DRAWERS: Readonly<Record<string, readonly (readonly AnyDrawer[])[]>> = {
 /** True when the app has the game of this part (the others show "em breve"). */
 export function isPlayableSubstage(substage: string): boolean {
   return substage in DRAWERS;
-}
-
-/**
- * The free Relâmpago on the treble clef (temporary entry, outside the trail). It asks what
- * T3.5 level 2 asks, so its errors go to that part.
- */
-export const FREE_READING = { substage: 'T3.5', level: 2 } as const;
-
-/** The round of the free Relâmpago as trail questions. */
-export function drawFreeReadingRound(seed: number): TrailQuestion[] {
-  return drawTrebleReadingRound(seed).map((q) => ({
-    kind: 'staff',
-    index: q.index,
-    note: q.note,
-    options: q.options.map((o) => o.letter),
-    correctIndex: q.correctIndex,
-  }));
 }
 
 /**

@@ -111,7 +111,13 @@ export class ModesService {
     const substage = await this.challengeSubstage(classroomsId, date);
     const [mine, classmatesPlayed] = await Promise.all([
       this.prisma.gameSession.findFirst({
-        where: { studentId: user.id, mode: 'daily_challenge', dailyChallengeDate: asDate(date), deletedAt: null },
+        where: {
+          studentId: user.id,
+          mode: 'daily_challenge',
+          dailyChallengeDate: asDate(date),
+          isTeacherTrial: false,
+          deletedAt: null,
+        },
       }),
       this.prisma.gameSession.count({
         where: {
@@ -120,6 +126,7 @@ export class ModesService {
           dailyChallengeDate: asDate(date),
           finishedAt: { not: null },
           studentId: { not: user.id },
+          isTeacherTrial: false,
           deletedAt: null,
         },
       }),
@@ -148,7 +155,13 @@ export class ModesService {
     const substage = await this.challengeSubstage(classroomsId, date);
     if (!substage) throw new ConflictException('there is no challenge for this class yet');
     const tried = await this.prisma.gameSession.count({
-      where: { studentId: user.id, mode: 'daily_challenge', dailyChallengeDate: asDate(date), deletedAt: null },
+      where: {
+        studentId: user.id,
+        mode: 'daily_challenge',
+        dailyChallengeDate: asDate(date),
+        isTeacherTrial: false,
+        deletedAt: null,
+      },
     });
     if (tried > 0) throw new ConflictException('the challenge of today was already played');
     const seed = challengeSeed(classroomsId, date);
@@ -179,7 +192,13 @@ export class ModesService {
    */
   async challengeSubstage(classroomsId: string, date: string): Promise<string | null> {
     const first = await this.prisma.gameSession.findFirst({
-      where: { classroomsId, mode: 'daily_challenge', dailyChallengeDate: asDate(date), deletedAt: null },
+      where: {
+        classroomsId,
+        mode: 'daily_challenge',
+        dailyChallengeDate: asDate(date),
+        isTeacherTrial: false,
+        deletedAt: null,
+      },
       orderBy: { startedAt: 'asc' },
       select: { substage: true },
     });

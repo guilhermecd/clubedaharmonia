@@ -10,7 +10,6 @@ import {
 import { Alert, Heading } from '../components/atoms';
 import { AssignmentCard, InviteCodePanel, StudentList, TodayCard, WeeklyReport } from '../components/organisms';
 import { SignedInTemplate } from '../components/templates';
-import { TryAsStudent } from '../temporary/TryAsStudent';
 
 /**
  * One classroom: invite code, the task and today's challenge, this week's report, the way to
@@ -63,7 +62,6 @@ export function ClassroomPage() {
         {assignment.data && <AssignmentCard classroomId={classroomId} assignment={assignment.data.assignment} />}
         {today.data && <TodayCard today={today.data} />}
       </div>
-      <TryAsStudent classroomId={classroomId} />
       {report.isError && <Alert>{t('report.loadError')}</Alert>}
       {report.data && classroom.data && (
         <WeeklyReport

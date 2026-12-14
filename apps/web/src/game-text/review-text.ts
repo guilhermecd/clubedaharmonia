@@ -7,7 +7,7 @@ import { listenQuestionText, optionLabel } from './listen-text';
 import { findPromptText, keyName, letterName, nameQuestionText } from './keyboard-text';
 import { reportNoteLabel } from './report-text';
 import { staffAnswerText, touchNames } from './staff-game-text';
-import { substageTitle } from './trail-text';
+import { levelText, substageTitle } from './trail-text';
 
 /** An error that can only be asked again with the sound on (Ouça e responda). */
 export const needsSound = (item: ReviewItemDto): boolean => item.question.kind === 'listen';
@@ -61,9 +61,7 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
         lastAnswer: missed,
       };
     }
-    const levelName = tr(`modes.review.levels.${item.substage.replace('.', '-')}.l${item.level}`, {
-      defaultValue: t('modes.review.level', { level: item.level }),
-    });
+    const levelName = levelText(t, item.substage, item.level) ?? t('modes.review.level', { level: item.level });
     return { label: `${item.stage} · ${levelName}`, origin, subject: title, lastAnswer: missed };
   }
   const label = `${item.stage} · ${title}`;

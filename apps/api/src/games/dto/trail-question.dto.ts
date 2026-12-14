@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { NoteDto, PitchedNoteDto } from './lightning-round.dto.js';
+import { NoteDto, PitchedNoteDto } from './answer.dto.js';
 
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const INSTRUMENTS = ['piano', 'flute', 'guitar', 'violin', 'voice', 'xylophone'];

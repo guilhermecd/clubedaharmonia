@@ -5,14 +5,8 @@ import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useStartTrailRound } from '../api/generated';
 import { RoundResult, SoundGate, StageCompleted, TrailRoundResult } from '../components/organisms';
 import { TrailRound } from '../games/TrailRound';
-import { partCardPath, stageOf, stagePath } from './trail-paths';
+import { needsListening, partCardPath, stageOf, stagePath } from './trail-paths';
 import { substageTitle } from '../game-text/trail-text';
-
-/** Parts with sounds to listen to: the sound must be on (SoundGate). */
-const hasListening = (substage: string) => {
-  const part = findSubstage(substage)?.substage;
-  return part?.game === 'listen' || part?.game === 'mixed';
-};
 
 /**
  * A round of one part of the trail. The API picks the level and, after the 10th answer,
@@ -31,7 +25,7 @@ export function TrailRoundPage() {
   const title = `${substage} · ${substageTitle(t, substage)}`;
 
   return (
-    <SoundGate needsSound={hasListening(substage)} exitTo={stagePath(stage)}>
+    <SoundGate needsSound={needsListening(substage)} exitTo={stagePath(stage)}>
       <TrailRound
         open={async () => {
           const round = await start.mutateAsync({ data: { substage, cardSeen: cardSeen.current } });

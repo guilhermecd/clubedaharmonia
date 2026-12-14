@@ -51,7 +51,7 @@ import {
 import { substageTitle } from '../game-text/trail-text';
 import { noteName } from '../game-text/treble-reading-text';
 import { useRound } from '../hooks';
-import type { RoundEnd } from './LightningStaffRound';
+import type { RoundEnd } from './round-end';
 
 const keyboardView = (k: NonNullable<TrailQuestionDto['keyboard']>): KeyboardView => ({
   first: pitchedFrom(k.first),
@@ -161,12 +161,15 @@ function textAnswerKeys(stimulus: NameStimulus, right: Letter): { given?: number
  */
 export function TrailRound({
   open,
+  note,
   stageLabel,
   substage,
   exitTo,
   renderEnd,
 }: {
   open: () => Promise<{ sessionId: string; questions: (TrailQuestionDto & { substage?: string })[] }>;
+  /** A small line above the question ("Modo professor..."). */
+  note?: string;
   stageLabel: string;
   /** The trail part played; mixed rounds (practice, challenge, review) say it per question. */
   substage?: string;
@@ -420,6 +423,7 @@ export function TrailRound({
     return (
       <RoundTemplate
         bar={bar}
+        note={note}
         stageLabel={stageLabel}
         question={'letter' in question.prompt ? highlightNote(prompt.title, question.prompt.letter) : prompt.title}
         stimulus={
@@ -437,12 +441,15 @@ export function TrailRound({
           )
         }
         wideAnswers={question.keyboard.whiteKeys > 7}
+        tight={Boolean(staffNote && grade)}
         questionHint={
           question.taps > 1 && !grade && tapped.length > 0 ? t('find.tapsLeft', { count: left }) : prompt.hint
         }
         answers={
           <>
-            <p className="text-base leading-6 font-semibold text-texto-secundario">
+            <p
+              className={`text-base leading-6 font-semibold text-texto-secundario ${staffNote && grade ? 'max-md:hidden' : ''}`}
+            >
               {question.keyboard.labels ? t('keyboard.sounds') : t('keyboard.soundsNoNames')}
             </p>
             <PianoKeyboard
@@ -500,6 +507,7 @@ export function TrailRound({
     return (
       <RoundTemplate
         bar={bar}
+        note={note}
         stageLabel={stageLabel}
         question={text.title}
         questionHint={text.hint}
@@ -703,6 +711,7 @@ export function TrailRound({
   return (
     <RoundTemplate
       bar={bar}
+      note={note}
       stageLabel={stageLabel}
       question={title}
       stimulus={stimulus}

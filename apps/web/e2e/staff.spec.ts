@@ -36,9 +36,15 @@ test('T3: every card and every part fits the screen, before and after an answer'
     const size = await page.evaluate(() => ({
       height: document.documentElement.scrollHeight - window.innerHeight,
       width: document.documentElement.scrollWidth - window.innerWidth,
+      // the round clips what does not fit, and the answers would go under the feedback
+      covered:
+        Math.max(0, ...[...document.querySelectorAll('section button')].map((b) => b.getBoundingClientRect().bottom)) -
+        (document.querySelector('[role=status]')?.getBoundingClientRect().top ?? window.innerHeight),
     }));
     expect(size.width, `${where}: sideways`).toBeLessThanOrEqual(0);
     if (info.project.name.includes('phone')) expect(size.height, `${where}: down`).toBeLessThanOrEqual(0);
+    if (info.project.name.includes('phone'))
+      expect(size.covered, `${where}: under the feedback`).toBeLessThanOrEqual(0);
   };
 
   for (const part of CARDS) {

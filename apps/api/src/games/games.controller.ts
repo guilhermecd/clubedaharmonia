@@ -10,12 +10,7 @@ import {
 } from '@nestjs/swagger';
 import type { AuthUser } from '../common/auth/auth-user.js';
 import { CurrentUser, Roles } from '../common/auth/decorators.js';
-import {
-  AnswerResultDto,
-  CreateLightningRoundDto,
-  LightningRoundDto,
-  SubmitAnswerDto,
-} from './dto/lightning-round.dto.js';
+import { AnswerResultDto, SubmitAnswerDto } from './dto/answer.dto.js';
 import { GamesService } from './games.service.js';
 
 @ApiTags('games')
@@ -23,23 +18,6 @@ import { GamesService } from './games.service.js';
 @Controller('games')
 export class GamesController {
   constructor(private readonly games: GamesService) {}
-
-  // Teachers can open a round too, to try it (temporary, until the start screen exists);
-  // their rounds are marked as trials and never reach a report
-  @Roles('student', 'teacher')
-  @Post('lightning/rounds')
-  @HttpCode(200)
-  @ApiOperation({
-    summary: 'Opens a Lightning round of 10 questions (records a game session; no answers are sent)',
-  })
-  @ApiOkResponse({ type: LightningRoundDto })
-  @ApiForbiddenResponse({ description: 'Student token without a class: log in again with the class code' })
-  createLightningRound(
-    @CurrentUser() user: AuthUser,
-    @Body() body: CreateLightningRoundDto,
-  ): Promise<LightningRoundDto> {
-    return this.games.openLightningRound(user, body.stage);
-  }
 
   @Roles('student', 'teacher')
   @Post('sessions/:sessionId/answers')

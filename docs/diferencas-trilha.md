@@ -183,3 +183,36 @@ Fotos em `docs/telas/trilha-C-*.png` (390×844; T1.7 também em 360×800 e T1.2 
 8. **Os sons tocam sozinhos só depois do primeiro toque** na página (regra do navegador). Como o aluno sempre toca em "Jogar" ou em "Sim, estou ouvindo" antes, na prática tocam sempre.
 9. **Respostas longas** ("Grave ou agudo", "Curto ou longo") usam letra menor (20px) e podem quebrar em duas linhas, para caber em 360px.
 10. **O teste de volume aparece uma vez por aparelho** (guardado no navegador), não uma vez por aluno.
+
+## Depois da revisão da parte C
+
+1. Os botões de ouvir agora dizem **"Ouvir 1 / Ouvir 2 / Ouvir 3"**, com o ícone de som. As respostas continuam "Som 1 / Som 2 / Som 3". A foto `trilha-C-T1-2-dois-sons.png` é de antes da troca; as fotos da parte D já mostram o texto novo.
+
+## Parte D: Treino livre, Desafio do dia e Revisão dos erros
+
+Fotos em `docs/telas/trilha-D-*.png` (390×844 com página inteira; início e Treino livre também em 360×800; Revisão em 1280×800), tiradas jogando pela API. Nada rola de lado e o console não mostrou erros.
+
+**O que entrou:**
+- **Início do aluno** com "N dias seguidos", o card do Desafio do dia em cima e, em "Outros caminhos", Trilha, Treino livre e Revisão (com o número de erros).
+- **Treino livre:** escolhe uma etapa já aberta (as fechadas aparecem com cadeado) e um jogo. Os jogos que a etapa não tem aparecem desabilitados com "Não tem na T2"; os que ela tem mas o aluno ainda não abriu, com "Abra na trilha uma parte com este jogo". "Monte a sequência" e "Contra o relógio" ficam desabilitados. São 10 perguntas sorteadas entre as partes abertas daquele jogo, cada uma no nível em que o aluno está (a parte concluída usa o último nível). Não conta para a trilha.
+- **Desafio do dia:** as mesmas 10 perguntas para a turma inteira no dia (semente = turma + data de São Paulo), de uma etapa que toda a turma já abriu, no nível 1. Uma tentativa por dia (o banco garante). Depois de jogar, o card do início mostra só o resultado do próprio aluno. Mostra "N colegas já jogaram hoje". Sem ranking e sem botão de WhatsApp. Não conta para a trilha.
+- **Revisão dos erros:** todo erro (trilha, treino ou desafio) vira um item por assunto (etapa + parte + alvo, por exemplo o Lá da T2.3). Erro repetido no mesmo assunto não duplica: soma "(2 vezes)". O item sai da lista com **2 acertos feitos na Revisão**. A tela mostra até 5 itens, "e mais N", 2 bolinhas por item e "Revisar os N" (até 10 por rodada).
+- **Resultado** do Treino, do Desafio e da Revisão: "Mandou bem! / Bom treino! / Continue treinando!", acertos, tempo (no desafio), dias seguidos e colegas (no desafio), e "Para revisar" com "Vai para a sua Revisão".
+- **Dias seguidos:** dias com pelo menos uma rodada completa, no fuso de São Paulo. Hoje ainda sem rodada não quebra a sequência (conta a partir de ontem).
+
+**Banco (migração `20261214130000_review_items_and_mixed_rounds`):**
+- `game_sessions.questions` (JSON): as perguntas do Treino, do Desafio e da Revisão, com as respostas e a parte de cada uma. Fica só no servidor; a correção é feita a partir dele. A trilha continua corrigindo pela semente.
+- Tabela nova **`review_items`**: um erro por aluno, turma, parte e assunto (`target`, por exemplo `find:note:A`). Guarda a última pergunta errada (para perguntar de novo), a última resposta errada, quantas vezes errou (`misses`), os acertos na Revisão (`hits`) e quando saiu da lista (`resolved_at`). Some junto com o aluno (LGPD).
+
+**Rotas novas (Swagger, só aluno):** `GET /practice`, `POST /practice/rounds`, `GET /daily-challenge`, `POST /daily-challenge/rounds`, `GET /review`, `POST /review/rounds`, `GET /students/me/summary`. Testes de ponta a ponta cobrem professor (403), sem login (401) e aluno respondendo a rodada de outro (403).
+
+**Diferenças e decisões:**
+1. **Treino livre usa as partes abertas, não só as concluídas.** "As partes já feitas" deixaria a T1 de um aluno novo sem treino. A parte em andamento entra no nível em que o aluno está.
+2. **Desafio do dia no nível 1** da parte escolhida, para todos conseguirem. A parte vem da etapa mais adiantada que toda a turma já abriu (aluno que nunca jogou conta como tendo a T1). O primeiro aluno a abrir o desafio fixa a parte do dia, para ela não mudar se alguém avançar durante o dia.
+3. **Abrir o desafio gasta a tentativa**, mesmo saindo antes do fim ("Você saiu antes do fim hoje"). É a regra de 1 tentativa por dia do banco.
+4. **Erro numa pergunta já resolvida** traz o assunto de volta à lista, com os acertos zerados. Errar na Revisão um item ainda na lista não zera os acertos que ele já tinha.
+5. **A Revisão mostra a resposta certa na lista** ("Ré", "Dó"). É o assunto a treinar; a rodada pergunta de novo a mesma questão.
+6. **"Colegas jogaram hoje"** conta só quem terminou o desafio.
+7. **A barra de baixo (Início, Minha turma, Ajustes) e o card da Tarefa** continuam fora: a Tarefa é da parte E.
+8. **Resultado sem botão de WhatsApp**, como pedido; o texto para colar fica para depois.
+9. **Teste de volume** também antes de Treino e Desafio de Ouça e responda, e da Revisão quando a lista tem pergunta de som.

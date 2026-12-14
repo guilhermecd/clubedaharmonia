@@ -1,0 +1,57 @@
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import { useDailyChallenge, useOpenDailyChallenge, useSummary } from '../api/generated';
+import { ModeResult } from '../components/organisms';
+import { TrailRound } from '../games/TrailRound';
+import { dayMonth, minutesSeconds } from '../game-text/date-text';
+import { useVolumeCheck } from '../hooks/useVolumeCheck';
+
+/** The Desafio do dia round, and its result (time, days in a row, classmates; no ranking). */
+export function ChallengeRoundPage() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const open = useOpenDailyChallenge();
+  const challenge = useDailyChallenge();
+  const summary = useSummary();
+  const volumeCheck = useVolumeCheck(challenge.data?.game === 'listen');
+  // the game decides the volume check: wait for it, so the round never opens twice (1 try a day)
+  if (challenge.isPending) return <p className="p-6 text-texto-secundario">{t('round.loading')}</p>;
+  if (volumeCheck) return volumeCheck;
+  const label = challenge.data
+    ? t('modes.challenge.label', { date: dayMonth(challenge.data.date) })
+    : t('modes.challenge.name');
+
+  return (
+    <TrailRound
+      open={() => open.mutateAsync()}
+      stageLabel={label}
+      exitTo="/student"
+      renderEnd={(end) => {
+        const played = challenge.data?.played;
+        return (
+          <ModeResult
+            label={label}
+            correct={end.correct}
+            results={end.results}
+            time={played?.durationSeconds ? minutesSeconds(played.durationSeconds) : undefined}
+            stats={[
+              ...(summary.data
+                ? [
+                    {
+                      value: summary.data.streakDays,
+                      label: t('modes.result.streakStat', { count: summary.data.streakDays }),
+                    },
+                  ]
+                : []),
+              ...(challenge.data
+                ? [{ value: challenge.data.classmatesPlayed, label: t('modes.challenge.classmatesStat') }]
+                : []),
+            ]}
+            mistakes={end.mistakes}
+            secondary={{ label: t('modes.result.backHome'), onClick: () => void navigate('/student') }}
+          />
+        );
+      }}
+    />
+  );
+}

@@ -1,10 +1,16 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { RequireAuth } from './auth/RequireAuth';
+import { ChallengePage } from './pages/ChallengePage';
+import { ChallengeRoundPage } from './pages/ChallengeRoundPage';
 import { ClassroomPage } from './pages/ClassroomPage';
 import { HomePage } from './pages/HomePage';
 import { LightningRoundPage } from './pages/LightningRoundPage';
 import { NewClassroomPage } from './pages/NewClassroomPage';
 import { PartCardPage } from './pages/PartCardPage';
+import { PracticePage } from './pages/PracticePage';
+import { PracticeRoundPage } from './pages/PracticeRoundPage';
+import { ReviewPage } from './pages/ReviewPage';
+import { ReviewRoundPage } from './pages/ReviewRoundPage';
 import { StagePage } from './pages/StagePage';
 import { StudentAccessPage } from './pages/StudentAccessPage';
 import { StudentHomePage } from './pages/StudentHomePage';
@@ -50,6 +56,54 @@ export const routes: RouteObject[] = [
     element: (
       <RequireAuth kind="student">
         <StudentHomePage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/student/practice',
+    element: (
+      <RequireAuth kind="student">
+        <PracticePage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/student/practice/play',
+    element: (
+      <RequireAuth kind="student">
+        <PracticeRoundPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/student/challenge',
+    element: (
+      <RequireAuth kind="student">
+        <ChallengePage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/student/challenge/play',
+    element: (
+      <RequireAuth kind="student">
+        <ChallengeRoundPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/student/review',
+    element: (
+      <RequireAuth kind="student">
+        <ReviewPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/student/review/play',
+    element: (
+      <RequireAuth kind="student">
+        <ReviewRoundPage />
       </RequireAuth>
     ),
   },

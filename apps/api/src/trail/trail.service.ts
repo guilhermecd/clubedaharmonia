@@ -279,6 +279,10 @@ export class TrailService {
   }
 
   /** The student's open parts in this class (starting the trail if needed). */
+  progress(studentId: string, classroomsId: string): Promise<Rows> {
+    return this.rows(studentId, classroomsId);
+  }
+
   private async rows(studentId: string, classroomsId: string): Promise<Rows> {
     await this.ensureStarted(studentId, classroomsId);
     return this.prisma.stageProgress.findMany({

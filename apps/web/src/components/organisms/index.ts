@@ -17,3 +17,5 @@ export * from './ExampleCard';
 export * from './StageCompleted';
 export * from './TrailRoundResult';
 export * from './VolumeCheck';
+export * from './ModeResult';
+export * from './ChallengeHomeCard';

@@ -1,5 +1,15 @@
 import 'reflect-metadata';
-import { drawTrebleReadingRound, newSeed, seededRandom } from '@clube/games';
+import {
+  type TrailQuestion,
+  challengePart,
+  challengeSeed,
+  drawTrailRound,
+  drawTrebleReadingRound,
+  newSeed,
+  questionTarget,
+  saoPauloDate,
+  seededRandom,
+} from '@clube/games';
 import { NestFactory } from '@nestjs/core';
 import argon2 from 'argon2';
 import { AppModule } from '../app.module.js';
@@ -10,7 +20,8 @@ import { addDays, startOfLocalDay, weekOf } from '../reports/week.js';
 /**
  * DEVELOPMENT ONLY. Creates, for the demo teacher (demo@clube.local), a class with 6 made-up
  * students, rounds spread over this week (for the weekly report) and students at different places
- * of the trail (for the trail screens). Run again to redo it.
+ * of the trail (for the trail screens), errors in Lia's Revisão, 4 days in a row for Lia and
+ * today's Desafio do dia played by 3 classmates. Run again to redo it.
  * Nicknames are invented; nothing here is real student data.
  */
 const DEMO_EMAIL = 'demo@clube.local';
@@ -92,8 +103,10 @@ try {
   const now = new Date();
   const week = weekOf(now);
 
+  const ids = new Map<string, string>();
   for (const [nickname, plans] of STUDENTS) {
     const student = await prisma.user.create({ data: { kind: 'student', nickname, pinHash } });
+    ids.set(nickname, student.id);
     await prisma.enrollment.create({
       data: { classroomsId: classroom.id, studentId: student.id, nickname, nicknameKey: nicknameKey(nickname) },
     });
@@ -158,6 +171,97 @@ try {
         },
       });
     }
+  }
+
+  // Lia: errors to review, from the trail and from a challenge
+  const lia = ids.get('Lia')!;
+  const wrongAnswer = (q: TrailQuestion) =>
+    q.kind === 'find'
+      ? { keys: [Math.min(...q.targets) - 2] }
+      : { optionIndex: (q.correctIndex + 1) % q.options.length };
+  const errors: [
+    substage: string,
+    level: number,
+    seed: number,
+    source: 'trail' | 'daily_challenge',
+    misses: number,
+    hits: number,
+  ][] = [
+    ['T2.3', 1, 11, 'trail', 2, 0],
+    ['T2.3', 1, 12, 'trail', 1, 1],
+    ['T2.5', 1, 13, 'trail', 1, 0],
+    ['T2.2', 1, 14, 'trail', 1, 0],
+    ['T1.2', 3, 15, 'daily_challenge', 1, 0],
+    ['T3.1', 1, 16, 'trail', 1, 0],
+  ];
+  const seen = new Set<string>();
+  for (const [substage, level, seed, source, misses, hits] of errors) {
+    const question = drawTrailRound(substage, level, seed).find((q) => !seen.has(`${substage}:${questionTarget(q)}`))!;
+    seen.add(`${substage}:${questionTarget(question)}`);
+    await prisma.reviewItem.create({
+      data: {
+        studentId: lia,
+        classroomsId: classroom.id,
+        stage: substage.split('.')[0]!,
+        substage,
+        target: questionTarget(question),
+        source,
+        question: JSON.parse(JSON.stringify(question)) as object,
+        lastAnswer: wrongAnswer(question),
+        misses,
+        hits,
+      },
+    });
+  }
+  // Lia: a round on each of the last 4 days (not today yet): "4 dias seguidos"
+  for (const back of [1, 2, 3, 4]) {
+    // 4 p.m. in São Paulo, `back` days ago
+    const at = new Date(startOfLocalDay(addDays(saoPauloDate(now), -back)).getTime() + 16 * 3_600_000);
+    await prisma.gameSession.create({
+      data: {
+        studentId: lia,
+        classroomsId: classroom.id,
+        game: 'listen',
+        stage: 'T1',
+        mode: 'free_practice',
+        startedAt: at,
+        finishedAt: new Date(at.getTime() + 90_000),
+        durationSeconds: 90,
+        correctCount: 9,
+        wrongCount: 1,
+        score: 9,
+      },
+    });
+  }
+  // today's challenge, played by 3 classmates (Lia has not played it yet)
+  const today = saoPauloDate(now);
+  const seed = challengeSeed(classroom.id, today);
+  const substage = challengePart(['T1'], seed)!;
+  const questions = drawTrailRound(substage, 1, seed).map((question) => ({ substage, question }));
+  for (const [nickname, correct] of [
+    ['Teo', 9],
+    ['Duda', 7],
+    ['Gui', 6],
+  ] as const) {
+    await prisma.gameSession.create({
+      data: {
+        studentId: ids.get(nickname)!,
+        classroomsId: classroom.id,
+        seed,
+        game: 'listen',
+        stage: 'T1',
+        substage,
+        mode: 'daily_challenge',
+        dailyChallengeDate: new Date(`${today}T00:00:00Z`),
+        questions: JSON.parse(JSON.stringify(questions)) as object,
+        startedAt: new Date(now.getTime() - 3_600_000),
+        finishedAt: new Date(now.getTime() - 3_500_000),
+        durationSeconds: 100,
+        correctCount: correct,
+        wrongCount: 10 - correct,
+        score: correct,
+      },
+    });
   }
   console.log(`Turma "${CLASS_NAME}" (código ${classroom.inviteCode}) com ${STUDENTS.length} alunos, PIN ${PIN}.`);
 } finally {

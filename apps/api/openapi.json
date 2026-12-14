@@ -772,6 +772,235 @@
           "reports"
         ]
       }
+    },
+    "/practice": {
+      "get": {
+        "operationId": "practiceOptions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeOptionsDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only students; or a token without a class"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Treino livre: the stages the student opened and the games of each",
+        "tags": [
+          "modes"
+        ]
+      }
+    },
+    "/practice/rounds": {
+      "post": {
+        "operationId": "openPractice",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartPracticeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MixedRoundDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only students; or a token without a class"
+          },
+          "409": {
+            "description": "No open part of the stage uses this game"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Treino livre: 10 questions of a game from the open parts of a stage (not for the trail)",
+        "tags": [
+          "modes"
+        ]
+      }
+    },
+    "/daily-challenge": {
+      "get": {
+        "operationId": "dailyChallenge",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyChallengeDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only students; or a token without a class"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Desafio do dia: today's part for the class, classmates who played, the student's try",
+        "tags": [
+          "modes"
+        ]
+      }
+    },
+    "/daily-challenge/rounds": {
+      "post": {
+        "operationId": "openDailyChallenge",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MixedRoundDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only students; or a token without a class"
+          },
+          "409": {
+            "description": "Already played today, or no part to ask yet"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Desafio do dia: the same 10 questions for the class today, 1 try a day",
+        "tags": [
+          "modes"
+        ]
+      }
+    },
+    "/review": {
+      "get": {
+        "operationId": "reviewList",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewListDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only students; or a token without a class"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revisão dos erros: the errors still to train",
+        "tags": [
+          "modes"
+        ]
+      }
+    },
+    "/review/rounds": {
+      "post": {
+        "operationId": "openReview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MixedRoundDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only students; or a token without a class"
+          },
+          "409": {
+            "description": "No errors to review"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revisão dos erros: a round with up to 10 of the errors on the list",
+        "tags": [
+          "modes"
+        ]
+      }
+    },
+    "/students/me/summary": {
+      "get": {
+        "operationId": "summary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentSummaryDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only students; or a token without a class"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start screen: days in a row and the number of errors to review",
+        "tags": [
+          "modes"
+        ]
+      }
     }
   },
   "info": {
@@ -2358,6 +2587,463 @@
           "hasAnyAnswer",
           "hardestNotes",
           "students"
+        ]
+      },
+      "PracticeGameDto": {
+        "type": "object",
+        "properties": {
+          "game": {
+            "type": "string",
+            "enum": [
+              "find",
+              "lightning",
+              "listen"
+            ]
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "blocked": {
+            "type": "string",
+            "enum": [
+              "notInStage",
+              "notOpenYet"
+            ],
+            "nullable": true,
+            "description": "notInStage: the stage has no part with this game; notOpenYet: none of them is open yet"
+          }
+        },
+        "required": [
+          "game",
+          "available",
+          "blocked"
+        ]
+      },
+      "PracticeStageDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "T1",
+              "T2",
+              "T3",
+              "T4",
+              "T5",
+              "T6",
+              "T7",
+              "T8",
+              "T9",
+              "T10",
+              "T11",
+              "T12"
+            ]
+          },
+          "open": {
+            "type": "boolean",
+            "description": "The student has opened at least one part of it"
+          },
+          "games": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeGameDto"
+            }
+          }
+        },
+        "required": [
+          "stage",
+          "open",
+          "games"
+        ]
+      },
+      "PracticeOptionsDto": {
+        "type": "object",
+        "properties": {
+          "stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeStageDto"
+            }
+          }
+        },
+        "required": [
+          "stages"
+        ]
+      },
+      "StartPracticeDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "T1",
+              "T2",
+              "T3",
+              "T4",
+              "T5",
+              "T6",
+              "T7",
+              "T8",
+              "T9",
+              "T10",
+              "T11",
+              "T12"
+            ],
+            "example": "T2"
+          },
+          "game": {
+            "type": "string",
+            "enum": [
+              "find",
+              "lightning",
+              "listen"
+            ],
+            "example": "find"
+          }
+        },
+        "required": [
+          "stage",
+          "game"
+        ]
+      },
+      "MixedQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "name",
+              "find",
+              "listen"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "note": {
+            "description": "staff: the note drawn on the staff",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchedNoteDto"
+              }
+            ]
+          },
+          "options": {
+            "description": "staff, name: four note names in circle order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoteDto"
+            }
+          },
+          "stimulus": {
+            "description": "name: what the question shows",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NameStimulusDto"
+              }
+            ]
+          },
+          "keyboard": {
+            "description": "find: the keyboard to tap",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KeyboardViewDto"
+              }
+            ]
+          },
+          "prompt": {
+            "description": "find: what to tap",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FindPromptDto"
+              }
+            ]
+          },
+          "taps": {
+            "type": "number",
+            "example": 1,
+            "description": "find: taps that answer the question (2 for \"todos os Dós\")"
+          },
+          "ask": {
+            "type": "string",
+            "enum": [
+              "singable",
+              "higher",
+              "lower",
+              "highest",
+              "region",
+              "direction",
+              "contour",
+              "longer",
+              "longest",
+              "louder",
+              "dynamicsChange",
+              "instrument",
+              "whatChanged",
+              "melodyDirection",
+              "whichMelody"
+            ],
+            "description": "listen: what the question asks"
+          },
+          "sounds": {
+            "description": "listen: one to three sounds (Som 1, Som 2, Som 3)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoundDto"
+            }
+          },
+          "answers": {
+            "description": "listen: the answers to choose from",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListenOptionDto"
+            }
+          },
+          "startLetter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "listen, T2.7 level 3: the first note of the melody"
+          },
+          "melodyKeys": {
+            "description": "listen, T2.7: the melody as keys, to light them after a mistake",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "substage": {
+            "type": "string",
+            "example": "T2.3",
+            "description": "Part the question comes from"
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "substage"
+        ]
+      },
+      "MixedRoundDto": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "questions": {
+            "description": "Up to 10 questions, without their answers",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MixedQuestionDto"
+            }
+          }
+        },
+        "required": [
+          "sessionId",
+          "questions"
+        ]
+      },
+      "ChallengePlayedDto": {
+        "type": "object",
+        "properties": {
+          "correctCount": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number",
+            "example": 10
+          },
+          "finished": {
+            "type": "boolean",
+            "description": "False when the round was left before the end"
+          },
+          "durationSeconds": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "correctCount",
+          "total",
+          "finished",
+          "durationSeconds"
+        ]
+      },
+      "DailyChallengeDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-14",
+            "description": "Day in São Paulo"
+          },
+          "substage": {
+            "type": "string",
+            "nullable": true,
+            "example": "T2.5",
+            "description": "Null when there is no part to ask yet"
+          },
+          "game": {
+            "type": "string",
+            "nullable": true,
+            "example": "lightning"
+          },
+          "questionCount": {
+            "type": "number",
+            "example": 10
+          },
+          "classmatesPlayed": {
+            "type": "number",
+            "description": "Classmates who finished it today (not counting the student)"
+          },
+          "played": {
+            "nullable": true,
+            "description": "The student's try today, if any",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChallengePlayedDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "date",
+          "substage",
+          "game",
+          "questionCount",
+          "classmatesPlayed",
+          "played"
+        ]
+      },
+      "StoredAnswerDto": {
+        "type": "object",
+        "properties": {
+          "optionIndex": {
+            "type": "number"
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "ReviewItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stage": {
+            "type": "string",
+            "example": "T2"
+          },
+          "substage": {
+            "type": "string",
+            "example": "T2.3"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "trail",
+              "free_practice",
+              "daily_challenge",
+              "review",
+              "assignment"
+            ]
+          },
+          "question": {
+            "description": "The question missed, as it was asked",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrailQuestionDto"
+              }
+            ]
+          },
+          "rightAnswer": {
+            "description": "The right answer (the subject to train)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoredAnswerDto"
+              }
+            ]
+          },
+          "lastAnswer": {
+            "description": "The last wrong answer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoredAnswerDto"
+              }
+            ]
+          },
+          "misses": {
+            "type": "number",
+            "example": 2
+          },
+          "hits": {
+            "type": "number",
+            "example": 1,
+            "description": "Right answers in the Revisão (2 take it off)"
+          }
+        },
+        "required": [
+          "id",
+          "stage",
+          "substage",
+          "source",
+          "question",
+          "rightAnswer",
+          "lastAnswer",
+          "misses",
+          "hits"
+        ]
+      },
+      "ReviewListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Errors still to train, most missed first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewItemDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "StudentSummaryDto": {
+        "type": "object",
+        "properties": {
+          "streakDays": {
+            "type": "number",
+            "example": 4,
+            "description": "Days in a row with a finished round (São Paulo days)"
+          },
+          "reviewCount": {
+            "type": "number",
+            "example": 6,
+            "description": "Errors on the Revisão list"
+          }
+        },
+        "required": [
+          "streakDays",
+          "reviewCount"
         ]
       }
     }

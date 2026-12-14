@@ -19,7 +19,7 @@ test('a teacher gives a task, the student sees it, and the teacher follows the c
   await page.getByRole('button', { name: ptBR.teacherRegister.submit }).click();
   await page.getByLabel(ptBR.createSchool.name).fill('Escola da Bia');
   await page.getByRole('button', { name: ptBR.createSchool.submit }).click();
-  await page.getByRole('button', { name: ptBR.teacherHome.newClassroom }).click();
+  await page.getByRole('link', { name: ptBR.teacherHome.newClassroom }).click();
   await page.getByLabel(ptBR.createClassroom.name).fill('Teoria 1');
   await page.getByRole('button', { name: ptBR.createClassroom.submit }).click();
   const inviteCode = (await page.getByTestId('invite-code').textContent())?.trim() ?? '';

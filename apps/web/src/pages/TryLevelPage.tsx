@@ -31,7 +31,7 @@ export function TryLevelPage() {
     <TeacherTemplate title={`${part.id} · ${substageTitle(t, part.id)}`} back={back}>
       <p className="-mt-3 text-base leading-6 text-texto-secundario">{gameName(t, part.game)}</p>
       <form
-        className="flex w-full max-w-xl flex-col gap-5"
+        className="flex w-full max-w-prose flex-col gap-5"
         onSubmit={(event) => {
           event.preventDefault();
           void navigate((toCard ? tryCardPath : tryPlayPath)(classroomId, part.id, level));

@@ -13,7 +13,7 @@ test('a teacher sets up a class on screen, a student joins, and gets a new PIN',
 
   await page.getByLabel(ptBR.createSchool.name).fill('Escola da Bia');
   await page.getByRole('button', { name: ptBR.createSchool.submit }).click();
-  await page.getByRole('button', { name: ptBR.teacherHome.newClassroom }).click();
+  await page.getByRole('link', { name: ptBR.teacherHome.newClassroom }).click();
   await page.getByLabel(ptBR.createClassroom.name).fill('Teoria 1');
   await page.getByLabel(ptBR.createClassroom.maxAccidentals).selectOption('2');
   await page.getByRole('button', { name: ptBR.createClassroom.submit }).click();

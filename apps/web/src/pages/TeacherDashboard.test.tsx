@@ -12,6 +12,9 @@ const classroom = {
   name: 'Teoria 1',
   inviteCode: 'K7MPQ3',
   maxAccidentals: 7,
+  createdAt: '2026-12-01T12:00:00.000Z',
+  studentCount: 2,
+  currentAssignment: null,
 };
 
 describe('teacher dashboard', () => {
@@ -25,7 +28,7 @@ describe('teacher dashboard', () => {
     });
     renderAt('/teacher');
     await userEvent.type(await screen.findByLabelText(ptBR.createSchool.name), 'Escola');
-    expect(screen.queryByRole('button', { name: ptBR.teacherHome.newClassroom })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: ptBR.teacherHome.newClassroom })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: ptBR.createSchool.submit }));
     expect(fetchMock).toHaveBeenCalledWith(
       expect.stringMatching(/\/schools$/),
@@ -38,7 +41,10 @@ describe('teacher dashboard', () => {
     renderAt('/teacher');
     const link = await screen.findByRole('link', { name: /Teoria 1/ });
     expect(link).toHaveAttribute('href', `/teacher/classrooms/${classroom.id}`);
-    expect(screen.getByRole('button', { name: ptBR.teacherHome.newClassroom })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: ptBR.teacherHome.newClassroom })).toHaveAttribute(
+      'href',
+      '/teacher/classrooms/new',
+    );
   });
 
   it('creates a classroom with the allowed keys and opens it', async () => {

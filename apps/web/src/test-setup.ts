@@ -11,6 +11,10 @@ globalThis.fetch = () => Promise.reject(new TypeError('Failed to fetch'));
 window.scrollTo = () => {};
 Element.prototype.scrollIntoView = () => {};
 
+// jsdom has no screen either: tests run as on a wide one, unless they say otherwise
+window.matchMedia = (query: string) =>
+  ({ matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {} }) as never;
+
 afterEach(() => {
   cleanup();
   localStorage.clear();

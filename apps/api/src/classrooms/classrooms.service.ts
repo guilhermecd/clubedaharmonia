@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { SHOWN_DAYS_AFTER_DUE, dueDateOf, isOverdue, newestRunning } from '../common/assignments.js';
 import type { AuthUser } from '../common/auth/auth-user.js';
 import { generateInviteCode, generatePin } from '../common/codes.js';
 import { isUniqueViolation } from '../common/prisma-errors.js';
@@ -6,7 +7,13 @@ import type { Classroom } from '../generated/prisma/client.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { hashSecret } from '../common/secrets.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { ClassroomDto, ClassroomStudentDto, CreateClassroomDto, NewPinDto } from './dto/classroom.dto.js';
+import type {
+  ClassroomDto,
+  ClassroomListItemDto,
+  ClassroomStudentDto,
+  CreateClassroomDto,
+  NewPinDto,
+} from './dto/classroom.dto.js';
 
 const INVITE_CODE_ATTEMPTS = 5;
 
@@ -58,14 +65,39 @@ export class ClassroomsService {
     }
   }
 
-  /** Teachers: classrooms they manage. Students: classrooms they are enrolled in. */
-  async listMine(user: AuthUser): Promise<ClassroomDto[]> {
-    const where: Prisma.ClassroomWhereInput =
-      user.kind === 'teacher'
-        ? managedBy(user.id)
-        : { deletedAt: null, enrollments: { some: { studentId: user.id, leftAt: null, deletedAt: null } } };
-    const classrooms = await this.prisma.classroom.findMany({ where, orderBy: { name: 'asc' } });
-    return classrooms.map(toDto);
+  /**
+   * Teachers: classrooms they manage, with how many students and the task of each one.
+   * Students: classrooms they are enrolled in, without those two.
+   */
+  async listMine(user: AuthUser, now = new Date()): Promise<ClassroomListItemDto[]> {
+    const isTeacher = user.kind === 'teacher';
+    const where: Prisma.ClassroomWhereInput = isTeacher
+      ? managedBy(user.id)
+      : { deletedAt: null, enrollments: { some: { studentId: user.id, leftAt: null, deletedAt: null } } };
+    const classrooms = await this.prisma.classroom.findMany({
+      where,
+      orderBy: { name: 'asc' },
+      include: { _count: { select: { enrollments: { where: { leftAt: null, deletedAt: null } } } } },
+    });
+    const tasks = isTeacher
+      ? await newestRunning(
+          this.prisma,
+          classrooms.map((c) => c.id),
+          now,
+          SHOWN_DAYS_AFTER_DUE,
+        )
+      : new Map<string, never>();
+    return classrooms.map((c) => {
+      const task = tasks.get(c.id);
+      return {
+        ...toDto(c),
+        createdAt: c.createdAt,
+        studentCount: isTeacher ? c._count.enrollments : null,
+        currentAssignment: task
+          ? { stage: task.stage!, dueDate: dueDateOf(task.dueAt)!, overdue: isOverdue(task.dueAt!, now) }
+          : null,
+      };
+    });
   }
 
   /** One classroom the teacher manages. */

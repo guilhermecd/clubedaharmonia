@@ -49,6 +49,7 @@ src/
 ## Regras
 
 - Componente novo entra na camada certa e é reutilizável: telas não estilizam campos e botões por conta própria, usam os átomos.
+- Listas do professor usam `DataTable` (colunas ditas pela tela, sempre com uma de data), `SearchField` com `matchesSearch`, e `CreateButton` para criar algo novo. Até 700px, cada linha vira cartão.
 - Responsivo, celular primeiro: cada tela é testada no Playwright em celular e computador.
 - Nenhum texto escrito no código: tudo em `packages/i18n` (pt-BR).
 - Cores só pelos nomes por função da identidade visual (`bg-destaque`, `text-texto`...). Em botão laranja, o texto é azul.

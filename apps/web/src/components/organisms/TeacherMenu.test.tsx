@@ -12,6 +12,9 @@ const classroom = (id: string, name: string) => ({
   name,
   inviteCode: 'K7MPQ3',
   maxAccidentals: 7,
+  createdAt: '2026-12-01T12:00:00.000Z',
+  studentCount: 0,
+  currentAssignment: null,
 });
 const one = classroom('c1', 'Teoria 1');
 const two = classroom('c2', 'Teoria 2');
@@ -154,9 +157,9 @@ describe('the current classroom', () => {
     renderAt('/teacher/classrooms');
     await waitFor(() => expect(href(M.trail)).toBe('/teacher/classrooms'));
     expect(localStorage.getItem('clube.classroom')).toBeNull();
-    expect(screen.getByRole('heading', { level: 1, name: ptBR.teacherHome.classrooms })).toBeInTheDocument();
-    expect(await screen.findByRole('link', { name: /Teoria 2/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: ptBR.teacherHome.newClassroom })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: ptBR.classrooms.title })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Teoria 2' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: ptBR.teacherHome.newClassroom })).toBeInTheDocument();
   });
 
   it.each([

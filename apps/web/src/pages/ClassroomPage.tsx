@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useParams } from 'react-router';
+import { useLocation, useParams } from 'react-router';
 import {
   useGetClassToday,
   useGetClassroom,
@@ -8,7 +8,7 @@ import {
   useGetWeeklyReport,
   useListClassroomStudents,
 } from '../api/generated';
-import { Alert, Heading } from '../components/atoms';
+import { Alert, ButtonLink, CreateButton, Heading } from '../components/atoms';
 import { AssignmentCard, InviteCodePanel, StudentList, TodayCard, WeeklyReport } from '../components/organisms';
 import { TeacherTemplate } from '../components/templates';
 import { WEEKLY_REPORT_ID } from './teacher-paths';
@@ -25,8 +25,6 @@ export function ClassroomPage() {
   const report = useGetWeeklyReport(classroomId);
   const assignment = useGetCurrentAssignment(classroomId);
   const today = useGetClassToday(classroomId);
-  const linkButton =
-    'inline-flex min-h-12 items-center justify-center rounded-xl px-5 text-base font-bold transition-colors';
   const { hash, key } = useLocation();
   // "Relatórios" of the menu: once everything above the report has its size
   const settled = !report.isPending && !assignment.isPending && !today.isPending;
@@ -45,26 +43,17 @@ export function ClassroomPage() {
   return (
     <TeacherTemplate
       title={classroom.data?.name ?? t('common.loading')}
-      wide
       action={
         <div className="flex flex-wrap gap-3">
-          <Link
-            to={`/teacher/classrooms/${classroomId}/trail`}
-            className={`${linkButton} border-2 border-primaria bg-fundo text-primaria hover:bg-superficie`}
-          >
-            {t('teaching.classTrail')}
-          </Link>
-          <Link
-            to={`/teacher/classrooms/${classroomId}/assignments/new`}
-            className={`${linkButton} bg-destaque text-texto-sobre-destaque hover:bg-destaque-hover`}
-          >
+          <ButtonLink to={`/teacher/classrooms/${classroomId}/trail`}>{t('teaching.classTrail')}</ButtonLink>
+          <CreateButton to={`/teacher/classrooms/${classroomId}/assignments/new`}>
             {t('teaching.giveTask')}
-          </Link>
+          </CreateButton>
         </div>
       }
     >
       {classroom.data && <InviteCodePanel code={classroom.data.inviteCode} />}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-4">
         {assignment.data && <AssignmentCard classroomId={classroomId} assignment={assignment.data.assignment} />}
         {today.data && <TodayCard today={today.data} />}
       </div>

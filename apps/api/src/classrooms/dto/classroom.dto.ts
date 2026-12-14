@@ -38,6 +38,35 @@ export class ClassroomDto {
   maxAccidentals: number;
 }
 
+/** The task of a class in one line: "T2 até 20/12". */
+export class ClassroomAssignmentDto {
+  @ApiProperty({ example: 'T2', description: 'Trail stage' })
+  stage: string;
+
+  @ApiProperty({ example: '2026-12-20', description: 'Last day (São Paulo), YYYY-MM-DD' })
+  dueDate: string;
+
+  @ApiProperty({ description: 'The last day has passed' })
+  overdue: boolean;
+}
+
+/** A classroom in the list of classrooms. */
+export class ClassroomListItemDto extends ClassroomDto {
+  @ApiProperty()
+  createdAt: Date;
+
+  @ApiProperty({ type: Number, nullable: true, example: 18, description: 'Students in the class; null for students' })
+  studentCount: number | null;
+
+  @ApiProperty({
+    type: ClassroomAssignmentDto,
+    nullable: true,
+    description:
+      'The newest task due today or later, or up to 7 days ago (as on the class page); null when there is none, and for students',
+  })
+  currentAssignment: ClassroomAssignmentDto | null;
+}
+
 export class ClassroomStudentDto {
   @ApiProperty({ format: 'uuid' })
   studentId: string;

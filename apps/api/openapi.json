@@ -366,7 +366,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ClassroomDto"
+                    "$ref": "#/components/schemas/ClassroomListItemDto"
                   }
                 }
               }
@@ -1816,6 +1816,87 @@
           "name",
           "inviteCode",
           "maxAccidentals"
+        ]
+      },
+      "ClassroomAssignmentDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "example": "T2",
+            "description": "Trail stage"
+          },
+          "dueDate": {
+            "type": "string",
+            "example": "2026-12-20",
+            "description": "Last day (São Paulo), YYYY-MM-DD"
+          },
+          "overdue": {
+            "type": "boolean",
+            "description": "The last day has passed"
+          }
+        },
+        "required": [
+          "stage",
+          "dueDate",
+          "overdue"
+        ]
+      },
+      "ClassroomListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "schoolId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Teoria 1 · terça 18h"
+          },
+          "inviteCode": {
+            "type": "string",
+            "example": "K7MPQ3",
+            "description": "Students type it to join"
+          },
+          "maxAccidentals": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "studentCount": {
+            "type": "number",
+            "nullable": true,
+            "example": 18,
+            "description": "Students in the class; null for students"
+          },
+          "currentAssignment": {
+            "nullable": true,
+            "description": "The newest task due today or later, or up to 7 days ago (as on the class page); null when there is none, and for students",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClassroomAssignmentDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "schoolId",
+          "name",
+          "inviteCode",
+          "maxAccidentals",
+          "createdAt",
+          "studentCount",
+          "currentAssignment"
         ]
       },
       "ClassroomStudentDto": {

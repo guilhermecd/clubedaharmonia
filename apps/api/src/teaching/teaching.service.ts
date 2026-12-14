@@ -17,6 +17,7 @@ import {
   dueDateOf,
   inTrailOrder,
   isFor,
+  isOverdue,
   runningAssignments,
 } from '../common/assignments.js';
 import type { AuthUser } from '../common/auth/auth-user.js';
@@ -217,7 +218,7 @@ export class TeachingService {
       stage: assignment.stage!,
       substages: assignment.substages,
       dueDate,
-      overdue: dueDate < saoPauloDate(now),
+      overdue: isOverdue(assignment.dueAt!, now),
       allStudents: assignment.allStudents,
       estimate: estimateParts(assignment.substages),
       doneCount: count('done'),

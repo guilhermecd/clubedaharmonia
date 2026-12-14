@@ -3,5 +3,6 @@ export const WEEKLY_REPORT_ID = 'weekly-report';
 
 export const TEACHER_HOME_PATH = '/teacher';
 export const CLASSROOMS_PATH = '/teacher/classrooms';
+export const NEW_CLASSROOM_PATH = '/teacher/classrooms/new';
 
 export const classroomPath = (classroomId: string) => `${CLASSROOMS_PATH}/${classroomId}`;

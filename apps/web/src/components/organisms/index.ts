@@ -1,6 +1,8 @@
 export * from './ClassroomList';
+export * from './ClassroomsTable';
 export * from './CreateClassroomForm';
 export * from './CreateSchoolForm';
+export * from './DataTable';
 export * from './ExitDialog';
 export * from './Feedback';
 export * from './InviteCodePanel';
@@ -32,5 +34,6 @@ export * from './TrialRoundResult';
 export * from './SettingsForm';
 export * from './SoundGate';
 export * from './AccountMenu';
+export * from './TeacherClassrooms';
 export * from './TeacherDrawer';
 export * from './TeacherMenu';

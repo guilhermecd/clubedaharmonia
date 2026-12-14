@@ -49,6 +49,7 @@ Tudo em `identidade-visual/` (veja `identidade-visual/MANUAL.md`). Logos em SVG 
 - Cores do jogo: acerto = verde, parcial = âmbar, fora = cinza. O laranja da marca não é cor de resposta.
 - `cores.css` e `cores.json` são gerados por `identidade-visual/fonte/paleta.py` (`python fonte/paleta.py .` dentro de `identidade-visual`): mude o script, nunca o CSS à mão. Tamanhos das peças em `tokens/tamanhos.css`.
 - ✓ e ✗ aparecem sempre junto da cor de resposta, não só no modo daltônico. Ícones de traço em SVG com `currentColor`, nunca emoji.
+- **Layout do professor** (`TeacherTemplate`): fluido, alinhado à esquerda, sem largura máxima nem centralização. Só parágrafos e formulários têm limite, em caracteres (`max-w-prose`). Cartões lado a lado em grid com `minmax`, para a quantidade de colunas mudar sozinha.
 - Design System (peças dos jogos e regras): https://claude.ai/artifact/7dm2zofWjUupYL7dwNquur · telas no canvas: https://claude.ai/artifact/2azoZbi5TDKkwmu58ecRRa (mockups: referência visual, não código).
 
 ## Padrões de arquitetura (decididos pelo Guilherme)
@@ -127,6 +128,7 @@ Node 24 (`.node-version`, via `fnm`). Se `pnpm` não estiver no PATH, use `npx -
 7. ~~Configurações: tema e som~~ (feito em 14/12/2026, em revisão; veja `docs/diferencas-configuracoes.md`). ~~Experimentar qualquer parte da trilha como professor~~ (feito em 14/12/2026, em revisão: `POST /classrooms/{id}/trail/trial-rounds`, a partir da Trilha da turma; nunca conta para a turma; veja `docs/diferencas-experimentar.md`).
    ~~Variedade nas rodadas da T1 à T3~~ (feito em 14/12/2026, em revisão; veja `docs/diferencas-variedade.md`). **Seguinte: celular deitado** (T2.6 e T3.6), com a dica "vire o celular".
    **Menu do professor** (`docs/prompt_claude_code_menu_professor.md`): **Parte 1** feita em 14/12/2026 (`TeacherTemplate`, veja `docs/diferencas-menu-professor.md`); Parte 2 (Trilha da turma por trilhas) ainda não começou.
+   **Tabela, busca e botão de criar** (`docs/prompt_claude_code_tabela_busca.md`): partes 1 a 4 (`DataTable`, `SearchField`, `CreateButton`, tela Turmas) feitas e aprovadas em 14/12/2026; veja `docs/diferencas-tabela-busca.md`.
 8. Monte a sequência na mesma casca.
 9. Encaixar as etapas T4 a T12 quando as fichas forem escritas e validadas com os professores.
 

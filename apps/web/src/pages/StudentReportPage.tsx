@@ -44,13 +44,13 @@ export function StudentReportPage() {
   }
   const r = report.data;
   return (
-    <TeacherTemplate title={r?.nickname ?? t('common.loading')} back={back} wide>
+    <TeacherTemplate title={r?.nickname ?? t('common.loading')} back={back}>
       {r && (
         <>
-          <p className="-mt-3 text-base text-texto-secundario">
+          <p className="-mt-3 max-w-prose text-base text-texto-secundario">
             {t('teaching.student.onlyNickname', { classroom: r.classroomName })}
           </p>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-4">
             <StatCard
               label={t('teaching.student.where')}
               value={

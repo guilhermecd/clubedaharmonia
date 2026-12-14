@@ -11,7 +11,13 @@ import {
 import type { AuthUser } from '../common/auth/auth-user.js';
 import { CurrentUser, Roles } from '../common/auth/decorators.js';
 import { ClassroomsService } from './classrooms.service.js';
-import { ClassroomDto, ClassroomStudentDto, CreateClassroomDto, NewPinDto } from './dto/classroom.dto.js';
+import {
+  ClassroomDto,
+  ClassroomListItemDto,
+  ClassroomStudentDto,
+  CreateClassroomDto,
+  NewPinDto,
+} from './dto/classroom.dto.js';
 
 @ApiTags('classrooms')
 @ApiBearerAuth()
@@ -31,8 +37,8 @@ export class ClassroomsController {
 
   @Get()
   @ApiOperation({ summary: 'Teachers: classrooms they manage. Students: classrooms they are in' })
-  @ApiOkResponse({ type: ClassroomDto, isArray: true })
-  listMyClassrooms(@CurrentUser() user: AuthUser): Promise<ClassroomDto[]> {
+  @ApiOkResponse({ type: ClassroomListItemDto, isArray: true })
+  listMyClassrooms(@CurrentUser() user: AuthUser): Promise<ClassroomListItemDto[]> {
     return this.classrooms.listMine(user);
   }
 

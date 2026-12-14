@@ -21,7 +21,7 @@ export function CreateSchoolForm() {
   }
 
   return (
-    <Card>
+    <Card className="max-w-prose">
       <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
         <div className="flex flex-col gap-1">
           <Heading level={2} size="card">

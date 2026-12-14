@@ -6,6 +6,8 @@ const TONES = {
   done: 'bg-acerto-fundo text-texto border-acerto',
   /** Em andamento, Repetir: amber. */
   partial: 'bg-parcial-fundo text-texto border-parcial-borda',
+  /** Venceu: solid amber, the one that asks for attention; never red. */
+  overdue: 'bg-parcial text-texto-sobre-parcial border-parcial',
   /** Não começou, Treino: gray. */
   neutral: 'bg-superficie text-texto-secundario border-borda',
   /** Tarefa: the brand's dark orange as text, never as the answer color. */

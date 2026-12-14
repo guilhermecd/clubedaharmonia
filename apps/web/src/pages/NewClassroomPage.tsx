@@ -17,7 +17,7 @@ export function NewClassroomPage() {
     <TeacherTemplate title={t('createClassroom.title')}>
       {schools.isPending && <p className="text-texto-secundario">{t('common.loading')}</p>}
       {schools.data && (
-        <Card className="max-w-xl">
+        <Card className="max-w-prose">
           <CreateClassroomForm
             schools={schools.data}
             onCreated={(classroom) => void navigate(`/teacher/classrooms/${classroom.id}`, { replace: true })}

@@ -15,7 +15,7 @@ export function SettingsPage() {
   if (teacher) {
     return (
       <TeacherTemplate title={t('settings.title')} back={back}>
-        <div className="flex max-w-xl flex-col gap-8">
+        <div className="flex max-w-prose flex-col gap-8">
           <SettingsForm />
         </div>
       </TeacherTemplate>

@@ -34,7 +34,7 @@ export function WeeklyReport({
 
       {!report.hasAnyAnswer ? (
         <Card>
-          <p className="text-lg leading-7 text-texto">
+          <p className="max-w-prose text-lg leading-7 text-texto">
             <Trans
               i18nKey="report.empty"
               values={{ code: inviteCode }}
@@ -44,7 +44,7 @@ export function WeeklyReport({
         </Card>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-4">
             <StatCard
               label={t('report.studied')}
               value={String(report.studiedCount)}

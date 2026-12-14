@@ -66,11 +66,10 @@ export function ClassTrailPage() {
           {t('teaching.trail.openForClass')}
         </Button>
       }
-      wide
     >
-      <p className="-mt-3 text-base text-texto-secundario">{t('teaching.trail.subtitle')}</p>
+      <p className="-mt-3 max-w-prose text-base text-texto-secundario">{t('teaching.trail.subtitle')}</p>
       {showOpen && (
-        <Card>
+        <Card className="max-w-prose">
           <form onSubmit={openForClass} className="flex flex-wrap items-end gap-3">
             <div className="min-w-60 flex-1">
               <SelectField
@@ -97,7 +96,7 @@ export function ClassTrailPage() {
         </p>
       )}
       <ClassTrailLegend />
-      <p className="text-base leading-6 text-texto">{t('trial.tableHint')}</p>
+      <p className="max-w-prose text-base leading-6 text-texto">{t('trial.tableHint')}</p>
       {trail.isError && <Alert>{t('teaching.trail.loadError')}</Alert>}
       {trail.isPending && <p className="text-texto-secundario">{t('common.loading')}</p>}
       {trail.data && (
@@ -113,7 +112,7 @@ export function ClassTrailPage() {
       {trail.data && shown && (
         <TryPartsList stage={shown} onTry={(part) => void navigate(tryLevelPath(classroomId, part))} />
       )}
-      <p className="text-sm leading-5 text-texto-secundario">{t('teaching.trail.note')}</p>
+      <p className="max-w-prose text-sm leading-5 text-texto-secundario">{t('teaching.trail.note')}</p>
     </TeacherTemplate>
   );
 }

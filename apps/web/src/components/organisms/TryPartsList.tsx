@@ -23,7 +23,7 @@ export function TryPartsList({ stage, onTry }: { stage: string; onTry: (substage
         <Heading level={2} size="section" id="try-parts-title">
           {t('trial.partsTitle', { stage, title: stageTitle(t, stage) })}
         </Heading>
-        <p className="text-base leading-6 text-texto-secundario">{t('trial.partsHint')}</p>
+        <p className="max-w-prose text-base leading-6 text-texto-secundario">{t('trial.partsHint')}</p>
       </div>
       <Card as="ul" padding="none">
         {parts.map((p, i) => (

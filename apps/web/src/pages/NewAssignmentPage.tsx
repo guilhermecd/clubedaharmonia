@@ -44,10 +44,10 @@ export function NewAssignmentPage() {
 
   const parts = preview?.substages ?? draft.data?.parts.filter((p) => p.ready && !p.doneByAll).map((p) => p.substage);
   return (
-    <TeacherTemplate title={t('teaching.task.title')} wide>
+    <TeacherTemplate title={t('teaching.task.title')}>
       {draft.isError && <Alert>{t('classroom.notFound')}</Alert>}
       {draft.data && (
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,65ch)_minmax(0,45ch)]">
           <AssignmentForm
             // a new stage starts a new form: its parts come checked again
             key={draft.data.stage}

@@ -9,4 +9,4 @@ const app = await NestFactory.create(AppModule);
 setupApp(app);
 const port = app.get<ConfigService<Env, true>>(ConfigService).get('PORT', { infer: true });
 await app.listen(port);
-console.log(`API at http://localhost:${port} · Swagger at http://localhost:${port}/docs`);
+console.log(`API on port ${port}`);

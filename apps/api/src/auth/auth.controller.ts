@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
 import {
   ApiConflictResponse,
   ApiCreatedResponse,
@@ -9,7 +9,9 @@ import {
   ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { Public } from '../common/auth/decorators.js';
+import { RateLimitGuard, REGISTER_LIMIT } from '../common/rate-limit.js';
 import { AuthService } from './auth.service.js';
 import {
   AuthResponseDto,
@@ -21,11 +23,13 @@ import {
 
 @ApiTags('auth')
 @Public()
+@UseGuards(RateLimitGuard)
 @Controller('auth')
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Post('teachers/register')
+  @Throttle({ default: REGISTER_LIMIT })
   @ApiOperation({ summary: 'Creates a teacher account' })
   @ApiCreatedResponse({ type: AuthResponseDto })
   @ApiConflictResponse({ description: 'Email already registered' })

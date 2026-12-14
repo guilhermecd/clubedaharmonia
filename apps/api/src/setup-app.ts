@@ -18,6 +18,9 @@ export function setupApp(app: INestApplication): void {
   // Every input DTO is validated; fields outside the DTO are rejected.
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
 
+  // the list of routes is for who develops, not for visitors
+  if (production) return;
+
   // Swagger UI at /docs; the JSON at /docs-json (and openapi.json) generates the frontend client.
   SwaggerModule.setup('docs', app, buildOpenApiDocument(app), {
     jsonDocumentUrl: 'docs-json',

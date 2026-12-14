@@ -11,10 +11,10 @@ import {
   seededRandom,
 } from '@clube/games';
 import { NestFactory } from '@nestjs/core';
-import argon2 from 'argon2';
 import { AppModule } from '../app.module.js';
 import { dueAtOf } from '../common/assignments.js';
 import { generateInviteCode, nicknameKey } from '../common/codes.js';
+import { hashSecret } from '../common/secrets.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { addDays, startOfLocalDay, weekOf } from '../reports/week.js';
 
@@ -111,7 +111,7 @@ try {
   const classroom = await prisma.classroom.create({
     data: { schoolsId: school.id, teacherId: teacher.id, name: CLASS_NAME, inviteCode: generateInviteCode() },
   });
-  const pinHash = await argon2.hash(PIN);
+  const pinHash = await hashSecret(PIN);
   const now = new Date();
   const week = weekOf(now);
 

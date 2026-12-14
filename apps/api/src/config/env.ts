@@ -1,11 +1,16 @@
 import { plainToInstance } from 'class-transformer';
-import { IsInt, IsNotEmpty, IsString, Max, Min, MinLength, validateSync } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsString, Max, Min, MinLength, validateSync } from 'class-validator';
 
 /** API environment variables, validated at startup. */
 export class Env {
   @IsString()
   @IsNotEmpty()
   DATABASE_URL: string;
+
+  /** Certificate authority of the database (PEM text), to verify a database on another machine. */
+  @IsOptional()
+  @IsString()
+  DATABASE_CA_CERT?: string;
 
   @IsInt()
   @Min(1)

@@ -1,8 +1,8 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import argon2 from 'argon2';
 import { AppModule } from '../app.module.js';
 import { generateInviteCode, nicknameKey } from '../common/codes.js';
+import { hashSecret } from '../common/secrets.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 /**
@@ -39,7 +39,7 @@ try {
   const classroom = await prisma.classroom.create({
     data: { schoolsId: school.id, teacherId: teacher.id, name: CLASS_NAME, inviteCode: generateInviteCode() },
   });
-  const pinHash = await argon2.hash(PIN);
+  const pinHash = await hashSecret(PIN);
   for (const nickname of STUDENTS) {
     const student = await prisma.user.create({ data: { kind: 'student', nickname, pinHash } });
     await prisma.enrollment.create({

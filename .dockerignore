@@ -1,0 +1,14 @@
+# Só o que a imagem da API precisa. Nada pessoal, com direitos autorais ou secreto entra nela.
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.base.json
+!packages
+!apps/api
+**/node_modules
+**/dist
+**/generated
+**/.env
+**/.env.*
+apps/api/test

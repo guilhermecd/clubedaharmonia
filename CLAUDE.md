@@ -69,7 +69,7 @@ Decidido em 2026-12-11: **API em NestJS + Prisma + Postgres, login próprio (JWT
 - Som: Web Audio/Tone.js (piano e violão).
 - Traduções: i18next. **Nenhum texto de interface escrito direto no código**; tudo em arquivos de tradução, começando por pt-BR. Nomes de notas e estilo de cifra ficam no `packages/theory` (`formatNote`, `formatChordSymbol`).
 - Testes: Vitest (regras) e Playwright (ponta a ponta). Métricas: PostHog; erros: Sentry.
-- Ambientes: desenvolvimento (Postgres no Docker), homologação (prévia a cada mudança + banco de teste) e produção. Dados reais de alunos, muitos menores de idade, só em produção (LGPD).
+- Ambientes: desenvolvimento (Postgres no Docker), homologação (DigitalOcean App Platform + Supabase, publicada a cada merge na `main`; passo a passo em `docs/publicar.md`) e produção. Dados reais de alunos, muitos menores de idade, só em produção (LGPD).
 
 ## Banco de dados
 

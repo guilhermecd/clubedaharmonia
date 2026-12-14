@@ -35,7 +35,11 @@ export function StudentAccessForm({ onSuccess }: { onSuccess: (response: AuthRes
 
   const errorKey =
     mode === 'join'
-      ? errorMessageKey(join.error, { 404: 'errors.inviteCodeNotFound', 409: 'errors.nicknameTaken' })
+      ? errorMessageKey(join.error, {
+          404: 'errors.inviteCodeNotFound',
+          409: 'errors.nicknameTaken',
+          429: 'errors.tooManyTries',
+        })
       : errorMessageKey(login.error, { 401: 'errors.studentCredentials' });
 
   return (

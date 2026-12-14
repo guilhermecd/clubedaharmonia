@@ -20,4 +20,12 @@ describe('translations', () => {
       expect((text as string).trim(), key).not.toBe('');
     }
   });
+
+  it('low always comes before high, as on the keyboard and on the buttons', () => {
+    for (const [key, text] of leaves(ptBR)) {
+      const low = (text as string).search(/grave/i);
+      const high = (text as string).search(/agud[oa]/i);
+      if (low >= 0 && high >= 0) expect(low, key).toBeLessThan(high);
+    }
+  });
 });

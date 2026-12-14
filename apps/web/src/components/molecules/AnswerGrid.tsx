@@ -16,6 +16,7 @@ export function AnswerGrid({
   renderOption,
   columns = 2,
   compact = false,
+  plain = false,
 }: {
   /** The words of each option (also what screen readers say). */
   options: readonly string[];
@@ -24,6 +25,8 @@ export function AnswerGrid({
   columns?: 1 | 2 | 3;
   /** Smaller words that may wrap. */
   compact?: boolean;
+  /** The drawing of each option has its own ✓ and ✗ (a staff that fills the button). */
+  plain?: boolean;
   /** The right option, known once the answer is graded. */
   correctIndex?: number | undefined;
   /** The chosen option, once graded; undefined while the question is open. */
@@ -65,6 +68,7 @@ export function AnswerGrid({
           state={stateOf(index)}
           onChoose={() => onChoose(index)}
           compact={compact}
+          plain={plain}
         >
           {renderOption?.(index)}
         </AnswerKey>

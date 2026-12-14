@@ -34,10 +34,16 @@ Das fichas (seção "A confirmar com o César e o Renan"):
 - [ ] Turma de violão: o teclado na tela serve na T2?
 - [ ] 30 rodadas é muito? Juntar "Toque a nota" com "Que nota é esta?"
 
+**T3 · Pauta e clave de sol** (a ficha nova, já no app)
+- [ ] Nota sem haste em toda a T3?
+- [ ] Ler contando a partir do Sol, ou frases para decorar?
+- [ ] Dó central na T3 ou só na T4?
+- [ ] Achar a nota na pauta depois do Dó de referência (T3.7) é difícil demais?
+
 **Geral**
 - [ ] A ordem das 12 etapas está certa? Algo faltando ou sobrando na fase 1?
 - [ ] O que vocês mudariam na primeira tela que a criança vê?
 - [ ] Usariam em sala, em casa ou nos dois? Quanto tempo por semana?
 
 ## Depois
-Anote as respostas embaixo de cada pergunta e salve este arquivo. Com elas, eu atualizo as fichas da T1 e da T2 e escrevo a da T3.
+Anote as respostas embaixo de cada pergunta e salve este arquivo. Com elas, eu atualizo as fichas da T1, da T2 e da T3.

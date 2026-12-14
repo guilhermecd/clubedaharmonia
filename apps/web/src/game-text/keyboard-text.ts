@@ -1,6 +1,7 @@
 import type { FindPrompt, NameStimulus } from '@clube/games';
 import { type Letter, diatonicIndex, formatNote, whiteKeyNote } from '@clube/theory';
 import type { TFunction } from 'i18next';
+import { staffTouchFeedback, touchNames } from './staff-game-text';
 
 /** Dó-Ré-Mi name of a letter (stage 1 has no letters on screen). */
 export const letterName = (letter: Letter) => formatNote({ letter, accidental: 0 }, { naming: 'solfege' });
@@ -15,7 +16,7 @@ export const keyName = (midi: number) => {
 export const placeOf = (t: TFunction, letter: Letter) => t(`keyboard.places.${letter}`);
 
 /** The question and its help line, for "Ache no instrumento". */
-export function findPromptText(t: TFunction, prompt: FindPrompt, taps: number): { title: string; hint: string } {
+export function findPromptText(t: TFunction, prompt: FindPrompt, taps: number): { title: string; hint?: string } {
   switch (prompt.type) {
     case 'group':
       return { title: t('find.group', { size: prompt.size }), hint: t('find.hintGroup') };
@@ -39,6 +40,8 @@ export function findPromptText(t: TFunction, prompt: FindPrompt, taps: number): 
         title: t(prompt.direction === 'up' ? 'find.octaveUp' : 'find.octaveDown', { note: letterName(prompt.letter) }),
         hint: t(prompt.direction === 'up' ? 'find.hintUp' : 'find.hintDown', { note: letterName(prompt.letter) }),
       };
+    case 'staff':
+      return { title: t('find.staff') };
   }
 }
 
@@ -113,6 +116,8 @@ export function findFeedback(
           : t(up ? 'find.octaveWrongUp' : 'find.octaveWrongDown', { note, chosen: keyName(first)! }),
       };
     }
+    case 'staff':
+      return staffTouchFeedback(t, prompt.note, first, result === 'correct');
   }
 }
 
@@ -138,6 +143,10 @@ export function findMistake(
       const note = letterName(prompt.letter);
       const hits = tapped.filter((k) => correctKeys.includes(k)).length;
       return { right: note, chosen: hits > 0 ? t('find.mistakeOneOf', { note }) : tapped.map(tappedName).join(', ') };
+    }
+    case 'staff': {
+      const { note, chosen } = touchNames(t, prompt.note, tapped[0]!);
+      return { right: note, chosen: chosen ?? t('find.mistakeBlackKey') };
     }
     default:
       return { right: keyName(correctKeys[0]!) ?? '', chosen: tappedName(tapped[0]!) };

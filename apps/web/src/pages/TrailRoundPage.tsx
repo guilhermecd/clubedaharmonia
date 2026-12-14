@@ -12,7 +12,7 @@ import { substageTitle } from '../game-text/trail-text';
 /** Parts with sounds to listen to: the volume test comes first, once per device. */
 const hasListening = (substage: string) => {
   const part = findSubstage(substage)?.substage;
-  return part?.game === 'listen' || substage === 'T2.8';
+  return part?.game === 'listen' || part?.game === 'mixed';
 };
 
 /**

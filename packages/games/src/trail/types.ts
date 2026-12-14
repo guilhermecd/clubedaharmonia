@@ -15,7 +15,7 @@ export type TrailBlock = 'A' | 'B' | 'C';
 export type TrailGame = 'listen' | 'find' | 'lightning' | 'mixed';
 
 /** What the Lightning game shows as the question. */
-export type LightningStimulus = 'staff' | 'key' | 'text';
+export type LightningStimulus = 'staff' | 'staff-no-clef' | 'staff-two-notes' | 'key' | 'text';
 
 /** A part of a stage ("sub-etapa" in the sheets, "parte" on the student's screen). */
 export interface Substage {

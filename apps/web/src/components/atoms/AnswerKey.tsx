@@ -29,6 +29,7 @@ export function AnswerKey({
   onChoose,
   children,
   compact = false,
+  plain = false,
 }: {
   /** The words of the option; with `children` they are what screen readers say. */
   label: string;
@@ -36,6 +37,8 @@ export function AnswerKey({
   children?: ReactNode;
   /** Smaller words that may wrap, for long options ("Grave ou agudo"). */
   compact?: boolean;
+  /** The children already show ✓ and ✗ with the color. */
+  plain?: boolean;
   /** Keyboard shortcut shown in the corner on computers (1 to 4). */
   shortcut?: string;
   state?: AnswerKeyState;
@@ -63,8 +66,8 @@ export function AnswerKey({
           {shortcut}
         </span>
       )}
-      {state === 'correct' && <Icon name="check" />}
-      {state === 'wrong' && <Icon name="cross" />}
+      {!plain && state === 'correct' && <Icon name="check" />}
+      {!plain && state === 'wrong' && <Icon name="cross" />}
       {children ? (
         <>
           {children}

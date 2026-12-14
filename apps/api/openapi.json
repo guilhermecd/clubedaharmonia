@@ -2171,9 +2171,10 @@
               "neighbor",
               "note",
               "allNotes",
-              "octave"
+              "octave",
+              "staff"
             ],
-            "description": "group: any key of a group of black keys; neighbor: the white key next to a group; note: one note; allNotes: every key with that name; octave: the same name as the lit key, higher or lower"
+            "description": "group: any key of a group of black keys; neighbor: the white key next to a group; note: one note; allNotes: every key with that name; octave: the same name as the lit key, higher or lower; staff: the note shown on the staff, in its octave"
           },
           "size": {
             "type": "number",
@@ -2211,6 +2212,14 @@
               "down"
             ],
             "description": "octave: higher or lower than the lit key"
+          },
+          "note": {
+            "description": "staff: the note to read on the treble staff",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchedNoteDto"
+              }
+            ]
           }
         },
         "required": [
@@ -2295,7 +2304,8 @@
               "text",
               "instrument",
               "contour",
-              "names"
+              "names",
+              "staff"
             ]
           },
           "value": {
@@ -2330,6 +2340,13 @@
                 "B"
               ]
             }
+          },
+          "notes": {
+            "description": "staff: 1 to 4 notes on a small treble staff",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchedNoteDto"
+            }
           }
         },
         "required": [
@@ -2343,6 +2360,7 @@
             "type": "string",
             "enum": [
               "staff",
+              "staffText",
               "name",
               "find",
               "listen"
@@ -2366,6 +2384,30 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/NoteDto"
+            }
+          },
+          "notes": {
+            "description": "staffText: one note, or two side by side",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchedNoteDto"
+            }
+          },
+          "clef": {
+            "type": "boolean",
+            "description": "staffText: false while the clef was not taught (T3.1)"
+          },
+          "choices": {
+            "example": [
+              "space2",
+              "line3",
+              "space3",
+              "line4"
+            ],
+            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, yes, no",
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           },
           "stimulus": {
@@ -2414,9 +2456,15 @@
               "instrument",
               "whatChanged",
               "melodyDirection",
-              "whichMelody"
+              "whichMelody",
+              "staffMelody",
+              "staffNote",
+              "lineOrSpace",
+              "whichLine",
+              "whichPlace",
+              "isG"
             ],
-            "description": "listen: what the question asks"
+            "description": "listen, staffText: what the question asks"
           },
           "sounds": {
             "description": "listen: one to three sounds (Som 1, Som 2, Som 3)",
@@ -3141,6 +3189,7 @@
             "type": "string",
             "enum": [
               "staff",
+              "staffText",
               "name",
               "find",
               "listen"
@@ -3164,6 +3213,30 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/NoteDto"
+            }
+          },
+          "notes": {
+            "description": "staffText: one note, or two side by side",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchedNoteDto"
+            }
+          },
+          "clef": {
+            "type": "boolean",
+            "description": "staffText: false while the clef was not taught (T3.1)"
+          },
+          "choices": {
+            "example": [
+              "space2",
+              "line3",
+              "space3",
+              "line4"
+            ],
+            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, yes, no",
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           },
           "stimulus": {
@@ -3212,9 +3285,15 @@
               "instrument",
               "whatChanged",
               "melodyDirection",
-              "whichMelody"
+              "whichMelody",
+              "staffMelody",
+              "staffNote",
+              "lineOrSpace",
+              "whichLine",
+              "whichPlace",
+              "isG"
             ],
-            "description": "listen: what the question asks"
+            "description": "listen, staffText: what the question asks"
           },
           "sounds": {
             "description": "listen: one to three sounds (Som 1, Som 2, Som 3)",

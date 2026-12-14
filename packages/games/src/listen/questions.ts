@@ -3,7 +3,7 @@
  * list of notes or noises with their time, length and force, so the app plays the same thing
  * the API drew. The answer is an option index, graded like Relâmpago.
  */
-import type { Letter } from '@clube/theory';
+import { type Letter, type PitchedNote, toScientificPitch } from '@clube/theory';
 
 /** Pitched instruments the app has samples of. */
 export const INSTRUMENTS = ['piano', 'flute', 'guitar', 'violin', 'voice', 'xylophone'] as const;
@@ -49,7 +49,9 @@ export type ListenPrompt =
   | 'instrument' // T1.6
   | 'whatChanged' // T1.7
   | 'melodyDirection' // T2.7 "A melodia subiu ou desceu?"
-  | 'whichMelody'; // T2.7 level 3 "Qual foi a melodia?"
+  | 'whichMelody' // T2.7 level 3 "Qual foi a melodia?"
+  | 'staffMelody' // T3.7 "Qual pauta mostra esta melodia?"
+  | 'staffNote'; // T3.7 level 2, after the Dó central
 
 /** Text answers, each with its own words on the screen. */
 export const TEXT_ANSWERS = [
@@ -75,13 +77,15 @@ export const TEXT_ANSWERS = [
 ] as const;
 export type TextAnswer = (typeof TEXT_ANSWERS)[number];
 
-/** An answer option: words, an instrument (figure and name), a line drawing, or note names. */
+/** An answer option: words, an instrument (figure and name), a line drawing, note names, or a staff. */
 export type ListenOption =
   | { readonly kind: 'text'; readonly value: TextAnswer }
   | { readonly kind: 'instrument'; readonly value: Instrument }
   /** Heights of the notes, from 0 (lowest): [0, 2, 1] goes up and comes down. */
   | { readonly kind: 'contour'; readonly value: readonly number[] }
-  | { readonly kind: 'names'; readonly value: readonly Letter[] };
+  | { readonly kind: 'names'; readonly value: readonly Letter[] }
+  /** A small treble staff with 1 to 4 notes. */
+  | { readonly kind: 'staff'; readonly value: readonly PitchedNote[] };
 
 /** Ouça e responda. */
 export interface ListenQuestion {
@@ -103,5 +107,6 @@ export interface ListenQuestion {
 
 /** Key of an option, to compare options and keep answers from repeating. */
 export function optionKey(option: ListenOption): string {
+  if (option.kind === 'staff') return `staff:${option.value.map(toScientificPitch).join(',')}`;
   return `${option.kind}:${Array.isArray(option.value) ? option.value.join(',') : String(option.value)}`;
 }

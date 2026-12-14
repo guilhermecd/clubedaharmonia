@@ -22,10 +22,11 @@ export class KeyboardViewDto {
 
 export class FindPromptDto {
   @ApiProperty({
-    enum: ['group', 'neighbor', 'note', 'allNotes', 'octave'],
+    enum: ['group', 'neighbor', 'note', 'allNotes', 'octave', 'staff'],
     description:
       'group: any key of a group of black keys; neighbor: the white key next to a group; note: one note; ' +
-      'allNotes: every key with that name; octave: the same name as the lit key, higher or lower',
+      'allNotes: every key with that name; octave: the same name as the lit key, higher or lower; ' +
+      'staff: the note shown on the staff, in its octave',
   })
   type: string;
 
@@ -40,6 +41,9 @@ export class FindPromptDto {
 
   @ApiPropertyOptional({ enum: ['up', 'down'], description: 'octave: higher or lower than the lit key' })
   direction?: string;
+
+  @ApiPropertyOptional({ type: PitchedNoteDto, description: 'staff: the note to read on the treble staff' })
+  note?: PitchedNoteDto;
 }
 
 export class NameStimulusDto {
@@ -90,9 +94,9 @@ export class SoundDto {
   events: SoundEventDto[];
 }
 
-/** An answer of Ouça e responda: words, an instrument, a line drawing or note names. */
+/** An answer of Ouça e responda: words, an instrument, a line drawing, note names or a small staff. */
 export class ListenOptionDto {
-  @ApiProperty({ enum: ['text', 'instrument', 'contour', 'names'] })
+  @ApiProperty({ enum: ['text', 'instrument', 'contour', 'names', 'staff'] })
   kind: string;
 
   @ApiPropertyOptional({ example: 'sound1', description: 'text, instrument: what the option says' })
@@ -103,15 +107,18 @@ export class ListenOptionDto {
 
   @ApiPropertyOptional({ enum: LETTERS, isArray: true, description: 'names: the melody by note names' })
   letters?: string[];
+
+  @ApiPropertyOptional({ type: [PitchedNoteDto], description: 'staff: 1 to 4 notes on a small treble staff' })
+  notes?: PitchedNoteDto[];
 }
 
 /**
  * One question of a trail round, without its answer. `kind` says which fields are there:
- * staff (note on the treble staff + 4 options), name (a lit key or a text + 4 options),
+ * staff (note on the treble staff + 4 options), staffText (1 or 2 notes on a staff + words), name (a lit key or a text + 4 options),
  * find (a keyboard to tap: prompt and number of taps), listen (1 to 3 sounds + options).
  */
 export class TrailQuestionDto {
-  @ApiProperty({ enum: ['staff', 'name', 'find', 'listen'] })
+  @ApiProperty({ enum: ['staff', 'staffText', 'name', 'find', 'listen'] })
   kind: string;
 
   @ApiProperty({ example: 0, description: 'Position in the round, from 0' })
@@ -122,6 +129,19 @@ export class TrailQuestionDto {
 
   @ApiPropertyOptional({ type: [NoteDto], description: 'staff, name: four note names in circle order' })
   options?: NoteDto[];
+
+  @ApiPropertyOptional({ type: [PitchedNoteDto], description: 'staffText: one note, or two side by side' })
+  notes?: PitchedNoteDto[];
+
+  @ApiPropertyOptional({ description: 'staffText: false while the clef was not taught (T3.1)' })
+  clef?: boolean;
+
+  @ApiPropertyOptional({
+    type: [String],
+    example: ['space2', 'line3', 'space3', 'line4'],
+    description: 'staffText: line, space, line1 to line5, space1 to space4, note1, note2, yes, no',
+  })
+  choices?: string[];
 
   @ApiPropertyOptional({ type: NameStimulusDto, description: 'name: what the question shows' })
   stimulus?: NameStimulusDto;
@@ -152,8 +172,14 @@ export class TrailQuestionDto {
       'whatChanged',
       'melodyDirection',
       'whichMelody',
+      'staffMelody',
+      'staffNote',
+      'lineOrSpace',
+      'whichLine',
+      'whichPlace',
+      'isG',
     ],
-    description: 'listen: what the question asks',
+    description: 'listen, staffText: what the question asks',
   })
   ask?: string;
 

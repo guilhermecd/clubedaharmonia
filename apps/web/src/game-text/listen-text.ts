@@ -1,7 +1,9 @@
 import type { ListenOption, ListenQuestion, TextAnswer } from '@clube/games';
-import type { Letter } from '@clube/theory';
+import { type Letter, type PitchedNote, diatonicIndex, staffPosition } from '@clube/theory';
 import type { TFunction } from 'i18next';
 import { keyName, letterName } from './keyboard-text';
+import { staffNoteName } from './staff-game-text';
+import { positionText } from './staff-text';
 
 type Shape = 'up' | 'down' | 'upDown' | 'downUp';
 type PublicListen = Omit<ListenQuestion, 'correctIndex'>;
@@ -13,6 +15,9 @@ export function contourShape(heights: readonly number[]): Shape {
   if (first === last) return first;
   return first === 'up' ? 'upDown' : 'downUp';
 }
+
+/** The shape of the notes on a staff. */
+const staffShape = (notes: readonly PitchedNote[]) => contourShape(notes.map(diatonicIndex));
 
 /** Direction of a melody by its keys. */
 export function melodyShape(keys: readonly number[]): Shape {
@@ -36,6 +41,11 @@ export function optionLabel(t: TFunction, option: ListenOption): string {
       return tr('listen.contourLabel', { shape: tr(`listen.contour.${contourShape(option.value)}`) });
     case 'names':
       return names(option.value);
+    // what the drawing shows, never the name of the note
+    case 'staff':
+      return option.value.length === 1
+        ? tr('listen.staffPlace', { position: positionText(t, staffPosition(option.value[0]!)) })
+        : tr('listen.staffGoes', { shape: tr(`listen.contour.${staffShape(option.value)}`) });
   }
 }
 
@@ -43,6 +53,7 @@ export function optionLabel(t: TFunction, option: ListenOption): string {
 export function listenQuestionText(t: TFunction, q: PublicListen): { title: string; hint?: string } {
   const tr = t as unknown as Translate;
   const title = tr(`listen.questions.${q.prompt}`);
+  if (q.prompt === 'staffNote') return { title, hint: tr('listen.reference') };
   return q.startLetter ? { title, hint: tr('listen.startsOn', { note: letterName(q.startLetter) }) } : { title };
 }
 
@@ -122,6 +133,22 @@ export function listenFeedback(
     case 'whatChanged': {
       const title = f('changedOnly', { what: f(`changedWhat.${value}`) });
       return { title: correct ? `${yes} ${title}` : title, line: f(`keptLines.${value}`) };
+    }
+    case 'staffMelody': {
+      const shape = staffShape(right.value as readonly PitchedNote[]);
+      return correct
+        ? { title: yes, line: f(shape === 'up' ? 'staffMelodyUp' : 'staffMelodyDown') }
+        : { title: f('staffMelodyWas', { shape: tr(`listen.contour.${shape}`) }), line: f('staffMelodyAgain') };
+    }
+    case 'staffNote': {
+      const note = (right.value as readonly PitchedNote[])[0]!;
+      const name = staffNoteName(t, note);
+      return correct
+        ? {
+            title: tr('staff.names.right', { note: name }),
+            line: tr('staff.names.sits', { note: name, position: positionText(t, staffPosition(note)) }),
+          }
+        : { title: tr('staff.names.wrong', { note: name }), line: f('staffNoteAgain') };
     }
     case 'melodyDirection':
     case 'whichMelody': {

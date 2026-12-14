@@ -48,6 +48,7 @@ export function PianoKeyboard({
   noteName,
   label,
   fit = false,
+  reveal,
 }: {
   view: KeyboardViewProps;
   marks?: Readonly<Record<number, KeyMark>>;
@@ -59,6 +60,11 @@ export function PianoKeyboard({
   label?: string;
   /** Shrink to the width of the screen, without scrolling. */
   fit?: boolean;
+  /**
+   * A key that must be in view at the start. The keyboard goes to one end or the other, never
+   * centers on the key: that would tell the answer (T3.6).
+   */
+  reveal?: number | undefined;
 }) {
   const { t } = useTranslation();
   const keys = useMemo(() => keyboard(view.first, view.whiteKeys), [view.first, view.whiteKeys]);
@@ -75,10 +81,14 @@ export function PianoKeyboard({
     const check = () => setScrolls(box.scrollWidth > box.clientWidth + 1);
     check();
     const target = litKey !== undefined ? box.querySelector<HTMLElement>(`[data-midi="${litKey}"]`) : null;
-    box.scrollLeft = target ? target.offsetLeft + target.offsetWidth / 2 - box.clientWidth / 2 : 0;
+    if (reveal !== undefined) {
+      const key = box.querySelector<HTMLElement>(`[data-midi="${reveal}"]`);
+      const inView = !key || key.offsetLeft + key.offsetWidth <= box.clientWidth;
+      box.scrollLeft = inView ? 0 : box.scrollWidth;
+    } else box.scrollLeft = target ? target.offsetLeft + target.offsetWidth / 2 - box.clientWidth / 2 : 0;
     window.addEventListener('resize', check);
     return () => window.removeEventListener('resize', check);
-  }, [litKey, view.first, view.whiteKeys, fit]);
+  }, [litKey, reveal, view.first, view.whiteKeys, fit]);
 
   const n = whites.length;
   const interactive = Boolean(onTap);

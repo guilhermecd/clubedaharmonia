@@ -1,3 +1,4 @@
+import { toScientificPitch } from '@clube/theory';
 import { pick, seededRandom } from '../random';
 import { drawTrailRound, isPlayableSubstage } from '../keyboard/rounds';
 import type { TrailAnswer, TrailQuestion } from '../keyboard/questions';
@@ -69,6 +70,8 @@ export function questionTarget(q: TrailQuestion): string {
   switch (q.kind) {
     case 'staff':
       return `staff:${q.note.note.letter}${q.note.octave}`;
+    case 'staffText':
+      return `staff:${q.notes.map(toScientificPitch).join('-')}`;
     case 'name': {
       const answer = q.options[q.correctIndex];
       const st = q.stimulus;
@@ -76,12 +79,14 @@ export function questionTarget(q: TrailQuestion): string {
     }
     case 'find': {
       const p = q.prompt;
+      if (p.type === 'staff') return `staff:${toScientificPitch(p.note)}`;
       if (p.type === 'group') return `find:group:${p.size}`;
       if (p.type === 'neighbor') return `find:neighbor:${p.side}:${p.size}`;
       return `find:${p.type}:${p.letter}`;
     }
     case 'listen': {
       const right = q.options[q.correctIndex]!;
+      if (right.kind === 'staff') return `listen:${q.prompt}:${right.value.map(toScientificPitch).join('-')}`;
       const value = right.kind === 'contour' || right.kind === 'names' ? right.value.join('-') : right.value;
       return `listen:${q.prompt}:${value}`;
     }
@@ -93,8 +98,10 @@ export function questionTarget(q: TrailQuestion): string {
  * the note: `questionTarget`. For Ouça e responda the right answer ("Som 2", "Desceu") changes
  * at every draw and is not what the child must learn: the subject is the part and its level
  * (`listen:L3`); in T1.6 also the two instruments mixed up (`listen:L4:pair:piano:voice`).
+ * The same for T3.1 and T3.2 (`staff:L2`): "Linha" and "Nota 2" are not subjects either.
  */
 export function reviewTarget(q: TrailQuestion, level: number, answer?: TrailAnswer): string {
+  if (q.kind === 'staffText' && q.ask !== 'isG') return `staff:L${level}`;
   if (q.kind !== 'listen') return questionTarget(q);
   const right = q.options[q.correctIndex]!;
   const chosen = answer && 'optionIndex' in answer ? q.options[answer.optionIndex] : undefined;
@@ -104,7 +111,7 @@ export function reviewTarget(q: TrailQuestion, level: number, answer?: TrailAnsw
   return `listen:L${level}`;
 }
 
-/** A Revisão subject that is a part and level (Ouça e responda), with the T1.6 pair if any. */
+/** A Revisão subject that is a part and level (Ouça e responda, T3.1, T3.2), with the T1.6 pair if any. */
 export interface PartSubject {
   readonly level: number;
   readonly pair?: readonly [string, string];
@@ -112,7 +119,7 @@ export interface PartSubject {
 
 /** Reads a part-and-level subject from a review target; undefined for a note subject. */
 export function partSubject(target: string): PartSubject | undefined {
-  const match = /^listen:L(\d+)(?::pair:([a-z]+):([a-z]+))?$/.exec(target);
+  const match = /^(?:listen|staff):L(\d+)(?::pair:([a-z]+):([a-z]+))?$/.exec(target);
   if (!match) return undefined;
   const level = Number(match[1]);
   return match[2] && match[3] ? { level, pair: [match[2], match[3]] } : { level };
@@ -126,7 +133,12 @@ export function partSubject(target: string): PartSubject | undefined {
 export function drawReviewQuestion(substage: string, target: string, seed: number): TrailQuestion | undefined {
   const subject = partSubject(target);
   if (!subject) return undefined;
-  const round = drawTrailRound(substage, subject.level, seed);
+  // a review part mixes games: draw until one is about this kind of subject
+  const kind = target.startsWith('staff:') ? 'staffText' : 'listen';
+  let round: TrailQuestion[] = [];
+  for (let tries = 0; tries < 20 && round.length === 0; tries++) {
+    round = drawTrailRound(substage, subject.level, seed + tries).filter((q) => q.kind === kind);
+  }
   const pair = subject.pair;
   if (pair) {
     const both = round.find((q) => {

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { playSound } from '../audio/sounds';
 import { Icon } from '../components/atoms';
-import { ExampleCard } from '../components/organisms';
+import { ExampleCard, StaffCardExample } from '../components/organisms';
 import { StudentTemplate } from '../components/templates';
 import { cardText } from '../game-text/trail-text';
 import { partPlayPath, stageOf, stagePath } from './trail-paths';
@@ -72,7 +72,7 @@ export function PartCardPage() {
           substage={substage}
           title={card.title}
           text={card.text}
-          example={<CardSounds substage={substage} />}
+          example={stage === 'T3' ? <StaffCardExample substage={substage} /> : <CardSounds substage={substage} />}
           onStart={() => void navigate(partPlayPath(substage, true))}
         />
       ) : (

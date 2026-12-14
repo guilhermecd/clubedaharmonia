@@ -16,7 +16,7 @@ const sounds = vi.hoisted(() => ({
   stopSounds: vi.fn(async () => {}),
 }));
 vi.mock('../audio/sounds', () => sounds);
-vi.mock('../components/molecules/staff-drawing', () => ({ drawStaff: vi.fn(async () => {}), STAFF_VIEWBOX: {} }));
+vi.mock('../components/molecules/staff-drawing', () => ({ drawStaff: vi.fn(async () => {}), staffHeight: () => 84 }));
 
 const student = { id: 's1', kind: 'student', name: null, nickname: 'Lia', email: null };
 const SESSION = '33333333-3333-4333-8333-333333333333';
@@ -38,9 +38,16 @@ function dto(q: TrailQuestion) {
     ...k,
     first: pitched(k.first),
   });
-  if (q.kind === 'find')
-    return { kind: q.kind, index: q.index, keyboard: keyboard(q.keyboard), prompt: q.prompt, taps: q.taps };
-  if (q.kind === 'staff') return { kind: q.kind, index: q.index, note: pitched(q.note), options: [] };
+  const names = (letters: readonly string[]) => letters.map((letter) => ({ letter, accidental: 0 }));
+  if (q.kind === 'find') {
+    const prompt = q.prompt.type === 'staff' ? { type: 'staff', note: pitched(q.prompt.note) } : q.prompt;
+    return { kind: q.kind, index: q.index, keyboard: keyboard(q.keyboard), prompt, taps: q.taps };
+  }
+  if (q.kind === 'staff') return { kind: q.kind, index: q.index, note: pitched(q.note), options: names(q.options) };
+  if (q.kind === 'staffText') {
+    const { kind, index, ask, clef } = q;
+    return { kind, index, ask, clef, notes: q.notes.map(pitched), choices: q.options };
+  }
   if (q.kind === 'listen') {
     return {
       kind: q.kind,
@@ -52,7 +59,9 @@ function dto(q: TrailQuestion) {
           ? { kind: o.kind, heights: o.value }
           : o.kind === 'names'
             ? { kind: o.kind, letters: o.value }
-            : { kind: o.kind, value: o.value },
+            : o.kind === 'staff'
+              ? { kind: o.kind, notes: o.value.map(pitched) }
+              : { kind: o.kind, value: o.value },
       ),
       ...(q.startLetter ? { startLetter: q.startLetter } : {}),
       ...(q.melodyKeys ? { melodyKeys: q.melodyKeys } : {}),
@@ -62,7 +71,7 @@ function dto(q: TrailQuestion) {
   return {
     kind: q.kind,
     index: q.index,
-    options: q.options.map((letter) => ({ letter, accidental: 0 })),
+    options: names(q.options),
     stimulus:
       st.type === 'key'
         ? { type: st.type, keyboard: keyboard(st.keyboard) }
@@ -214,5 +223,78 @@ describe('Ouça e responda', () => {
     const feedback = await screen.findByRole('status');
     expect(feedback).toHaveTextContent('Ouça de novo: as teclas acendem.');
     expect(screen.getByRole('img', { name: 'As teclas da melodia, acendendo uma de cada vez' })).toBeInTheDocument();
+  });
+});
+
+describe('T3: the staff', () => {
+  beforeEach(() => {
+    session.set({ accessToken: 'token', user: student as never });
+    localStorage.setItem('clube.volumeChecked', '1');
+    sounds.playSound.mockClear();
+  });
+
+  /** Opens a round and answers its first question, right or wrong, with the number keys. */
+  async function answerFirst(substage: string, level: number, right: boolean) {
+    const { questions } = serve(substage, level, 5);
+    const q = questions[0]!;
+    const user = userEvent.setup();
+    renderAt(`/student/trail/part/${substage}/play`);
+    await screen.findByRole('region', { name: 'Respostas' });
+    if (q.kind !== 'find') {
+      await user.keyboard(String((right ? q.correctIndex : (q.correctIndex + 1) % q.options.length) + 1));
+    }
+    return { q, user };
+  }
+
+  it('T3.1: words over a staff without a clef', async () => {
+    const { q } = await answerFirst('T3.1', 2, false);
+    if (q.kind !== 'staffText') throw new Error('staffText');
+    expect(screen.getByRole('heading', { name: 'Em que linha está a nota?' })).toBeInTheDocument();
+    const feedback = await screen.findByRole('status');
+    const number = q.options[q.correctIndex]!.slice(-1);
+    expect(within(feedback).getByRole('heading')).toHaveTextContent(`${number}ª linha`);
+    expect(feedback).toHaveAttribute('data-result', 'wrong');
+  });
+
+  it('T3.2: after the answer the two notes sound in order', async () => {
+    await answerFirst('T3.2', 1, true);
+    expect(await screen.findByRole('heading', { name: 'Isso!' })).toBeInTheDocument();
+    const sound = sounds.playSound.mock.calls[0]![0] as { events: unknown[] };
+    expect(sound.events).toHaveLength(2);
+  });
+
+  it('T3.6: a wrong key shows the note asked and the note tapped; a black key only says so', async () => {
+    const { q, user } = await answerFirst('T3.6', 1, false);
+    if (q.kind !== 'find' || q.prompt.type !== 'staff') throw new Error('find on the staff');
+    const keys = screen.getByRole('region', { name: 'Respostas' });
+    const other = within(keys)
+      .getAllByRole('button', { name: /^Tecla branca/ })
+      .find((k) => k.dataset.midi !== String(q.targets[0]))!;
+    await user.click(other);
+    expect(
+      await screen.findByRole('img', { name: 'Na pauta, a nota pedida e a nota que você tocou' }),
+    ).toBeInTheDocument();
+    cleanup();
+
+    const again = await answerFirst('T3.6', 1, false);
+    await again.user.click(screen.getByRole('button', { name: 'Tecla preta 1' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Você tocou uma tecla preta');
+    expect(
+      screen.queryByRole('img', { name: 'Na pauta, a nota pedida e a nota que você tocou' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('T3.7: two staves to choose from, told apart without the note names', async () => {
+    const { questions } = serve('T3.7', 1, 5);
+    const q = questions[0]!;
+    if (q.kind !== 'listen') throw new Error('listen');
+    const user = userEvent.setup();
+    renderAt('/student/trail/part/T3.7/play');
+    const answers = await screen.findByRole('region', { name: 'Respostas' });
+    const buttons = within(answers).getAllByRole('button');
+    expect(buttons).toHaveLength(2);
+    for (const b of buttons) expect(b).not.toHaveAccessibleName(/Dó|Ré|Mi|Fá|Sol|Lá|Si/);
+    await user.click(buttons[q.correctIndex]!);
+    expect(await screen.findByRole('heading', { name: 'Isso!' })).toBeInTheDocument();
   });
 });

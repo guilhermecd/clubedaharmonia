@@ -1,4 +1,5 @@
 import {
+  FREE_READING,
   type KeyboardView,
   type PlannedQuestion,
   type PublicQuestion,
@@ -6,6 +7,7 @@ import {
   type TrailQuestion,
   ROUND_LENGTH,
   answerFits,
+  drawFreeReadingRound,
   drawTrailRound,
   drawTrebleReadingRound,
   gradeAnswer,
@@ -169,11 +171,12 @@ export class GamesService {
     const stored = session.questions as StoredQuestion[] | null;
     const total = stored ? stored.length : ROUND_LENGTH;
     const planned = stored?.[dto.position];
-    // free Lightning rounds have no part: they are the T3 staff reading
-    const substage = planned?.substage ?? session.substage ?? 'T3.1';
-    const question = planned
-      ? planned.question
-      : drawTrailRound(substage, session.level ?? 1, session.seed)[dto.position];
+    // free Lightning rounds have no part: they read the staff like T3.5
+    const substage = planned?.substage ?? session.substage ?? FREE_READING.substage;
+    const round = session.substage
+      ? () => drawTrailRound(substage, session.level ?? 1, session.seed!)
+      : () => drawFreeReadingRound(session.seed!);
+    const question = planned ? planned.question : round()[dto.position];
     if (!question) throw new ConflictException('no such question');
     const answer: TrailAnswer | undefined =
       dto.keys !== undefined
@@ -233,7 +236,7 @@ export class GamesService {
       correctCount,
     };
     if (session.classroomsId && !session.isTeacherTrial) {
-      const level = planned?.level ?? session.level ?? 1;
+      const level = planned?.level ?? session.level ?? (session.substage ? 1 : FREE_READING.level);
       await this.updateReview(session, { substage, level, question, answer, isCorrect }, planned?.reviewItemId);
     }
     // a finished trail round moves the student along the trail (abandoned rounds never get here)
@@ -319,8 +322,19 @@ const keyboardDto = (k: KeyboardView): KeyboardViewDto => ({
 export function questionDto(q: PublicQuestion): TrailQuestionDto {
   if (q.kind === 'staff')
     return { kind: q.kind, index: q.index, note: pitched(q.note), options: q.options.map(natural) };
+  if (q.kind === 'staffText') {
+    return {
+      kind: q.kind,
+      index: q.index,
+      ask: q.ask,
+      clef: q.clef,
+      notes: q.notes.map(pitched),
+      choices: [...q.options],
+    };
+  }
   if (q.kind === 'find') {
-    return { kind: q.kind, index: q.index, keyboard: keyboardDto(q.keyboard), prompt: { ...q.prompt }, taps: q.taps };
+    const prompt = q.prompt.type === 'staff' ? { type: q.prompt.type, note: pitched(q.prompt.note) } : { ...q.prompt };
+    return { kind: q.kind, index: q.index, keyboard: keyboardDto(q.keyboard), prompt, taps: q.taps };
   }
   if (q.kind === 'listen') {
     return {
@@ -333,7 +347,9 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
           ? { kind: o.kind, heights: [...o.value] }
           : o.kind === 'names'
             ? { kind: o.kind, letters: [...o.value] }
-            : { kind: o.kind, value: o.value },
+            : o.kind === 'staff'
+              ? { kind: o.kind, notes: o.value.map(pitched) }
+              : { kind: o.kind, value: o.value },
       ),
       ...(q.startLetter ? { startLetter: q.startLetter } : {}),
       ...(q.melodyKeys ? { melodyKeys: [...q.melodyKeys] } : {}),
@@ -353,10 +369,19 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
   };
 }
 
+/** The note a question asks to read on the treble staff, if it does. */
+function noteRead(q: TrailQuestion): PitchedNote | undefined {
+  if (q.kind === 'staff') return q.note;
+  if (q.kind === 'staffText' && q.ask === 'isG') return q.notes[0];
+  if (q.kind === 'find' && q.prompt.type === 'staff') return q.prompt.note;
+  return undefined;
+}
+
 /**
- * What is stored in `answers.question`: the whole question with its answer. Staff questions
- * keep `note` at the top, which the weekly report reads.
+ * What is stored in `answers.question`: the whole question with its answer. Questions that
+ * read a note on the staff keep it at the top as `note`, which the weekly report counts.
  */
 function questionJson(q: TrailQuestion) {
-  return JSON.parse(JSON.stringify(q.kind === 'staff' ? { ...q, note: pitched(q.note) } : q)) as object;
+  const note = noteRead(q);
+  return JSON.parse(JSON.stringify(note ? { ...q, note: pitched(note) } : q)) as object;
 }

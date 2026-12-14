@@ -139,8 +139,7 @@ export function LightningStaffRound({
       question={t('lightning.questionTrebleReading')}
       stimulus={
         <Staff
-          note={question.note}
-          highlight={explanation?.result === 'correct' ? 'correct' : undefined}
+          notes={[{ note: question.note, tone: explanation?.result === 'correct' ? 'correct' : undefined }]}
           label={
             grade
               ? t('lightning.staffLabelAnswered', { note: noteName(question.note.note) })

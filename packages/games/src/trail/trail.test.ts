@@ -45,6 +45,7 @@ describe('trail sheets as data', () => {
   it.each([
     ['T1-o-som.md', T1, 25, 33],
     ['T2-notas-no-teclado.md', T2, 21, 30],
+    ['T3-pauta-e-clave-de-sol.md', T3, 18, 27],
   ] as const)('%s matches the sheet', (file, stage: Stage, levels, rounds) => {
     const sheet = sheetConfig(file);
     expect(stage.id).toBe(sheet.stage);
@@ -67,10 +68,6 @@ describe('trail sheets as data', () => {
     expect(TRAIL.map((s) => s.id)).toEqual([...STAGE_IDS]);
     for (const stage of TRAIL) expect(ptBR.trail.stages[stage.id]).toBeTruthy();
     expect(TRAIL.filter((s) => s.substages.length > 0).map((s) => s.id)).toEqual(['T1', 'T2', 'T3']);
-  });
-
-  it('the provisional T3 is one part with the Lightning on the staff', () => {
-    expect(T3.substages).toEqual([expect.objectContaining({ id: 'T3.1', game: 'lightning', stimulus: 'staff' })]);
   });
 
   it('every part has a title, and a card text when it says so', () => {
@@ -143,7 +140,7 @@ describe('passing rule', () => {
   });
 
   it('each sheet can be finished in exactly its minimum rounds', () => {
-    for (const stage of [T1, T2])
+    for (const stage of [T1, T2, T3])
       for (const s of stage.substages) {
         let progress = NEW_PROGRESS;
         let rounds = 0;
@@ -173,6 +170,6 @@ describe('teacher helpers', () => {
     expect(nextClosedPart(new Set(t1))?.id).toBe('T2.1');
     // opened by hand ahead of the trail: goes on from there, then back to what was skipped
     expect(nextClosedPart(new Set(['T1.1', 'T2.1']), 'T2.1')?.id).toBe('T2.2');
-    expect(nextClosedPart(new Set(['T1.1', 'T3.1']), 'T3.1')?.id).toBe('T1.2');
+    expect(nextClosedPart(new Set(['T1.1', 'T3.8']), 'T3.8')?.id).toBe('T1.2');
   });
 });

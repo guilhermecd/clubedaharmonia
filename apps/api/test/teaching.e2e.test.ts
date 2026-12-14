@@ -172,7 +172,7 @@ describe('teaching: tasks, the class trail, a student report, today', () => {
       minutesThisWeek: 2,
       reviewCount: 0,
       rounds: [{ substage: 'T3.1', correct: 9, total: 10, result: 'passed', mode: 'trail' }],
-      nextSubstage: 'T1.2',
+      nextSubstage: 'T3.2',
     });
     expect(JSON.stringify(report)).not.toMatch(/pin|email/i);
   });

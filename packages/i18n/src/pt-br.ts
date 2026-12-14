@@ -1032,6 +1032,7 @@ export const ptBR = {
     studentCredentials: 'Código da turma, apelido ou PIN incorretos.',
     inviteCodeNotFound: 'Não encontramos uma turma com este código.',
     nicknameTaken: 'Este apelido já está em uso na turma. Escolha outro.',
+    tooManyTries: 'Muitas tentativas seguidas. Espere 15 minutos e tente de novo.',
     locked: 'Muitas tentativas erradas. Espere 15 minutos ou peça ao professor um novo PIN.',
   },
 } as const;

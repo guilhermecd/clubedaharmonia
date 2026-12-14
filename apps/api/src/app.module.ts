@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module.js';
 import { ClassroomsModule } from './classrooms/classrooms.module.js';
+import { rateLimitOptions } from './common/rate-limit.js';
 import { validateEnv } from './config/env.js';
 import { GamesModule } from './games/games.module.js';
 import { ModesModule } from './modes/modes.module.js';
@@ -16,6 +18,7 @@ import { UsersModule } from './users/users.module.js';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
+    ThrottlerModule.forRoot(rateLimitOptions),
     PrismaModule,
     AuthModule,
     HealthModule,

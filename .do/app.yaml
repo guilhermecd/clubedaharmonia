@@ -1,0 +1,72 @@
+# Homologação na DigitalOcean (App Platform). Passo a passo: docs/publicar.md
+# Os dois segredos NÃO ficam aqui: são preenchidos no painel. Os textos abaixo são curtos
+# de propósito: com eles a API se recusa a ligar.
+name: clubedaharmonia
+region: sfo
+
+services:
+  - name: api
+    github:
+      repo: guilhermecd/clubedaharmonia
+      branch: main
+      deploy_on_push: true
+    source_dir: /
+    dockerfile_path: apps/api/Dockerfile
+    http_port: 3000
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    health_check:
+      http_path: /health
+      initial_delay_seconds: 20
+      period_seconds: 10
+      timeout_seconds: 5
+      failure_threshold: 9
+    envs:
+      - key: NODE_ENV
+        value: production
+        scope: RUN_TIME
+      - key: PORT
+        value: '3000'
+        scope: RUN_TIME
+      - key: WEB_ORIGIN
+        value: ${APP_URL}
+        scope: RUN_TIME
+      - key: DATABASE_URL
+        value: preencher-no-painel
+        type: SECRET
+        scope: RUN_TIME
+      - key: JWT_SECRET
+        value: preencher-no-painel
+        type: SECRET
+        scope: RUN_TIME
+
+static_sites:
+  - name: web
+    github:
+      repo: guilhermecd/clubedaharmonia
+      branch: main
+      deploy_on_push: true
+    source_dir: /
+    environment_slug: node-js
+    build_command: pnpm --filter "@clube/web..." build
+    output_dir: apps/web/dist
+    # every address of the app is answered by index.html (React Router)
+    catchall_document: index.html
+    envs:
+      - key: VITE_API_URL
+        value: /api
+        scope: BUILD_TIME
+
+ingress:
+  rules:
+    # /api/health reaches the API as /health
+    - component:
+        name: api
+      match:
+        path:
+          prefix: /api
+    - component:
+        name: web
+      match:
+        path:
+          prefix: /

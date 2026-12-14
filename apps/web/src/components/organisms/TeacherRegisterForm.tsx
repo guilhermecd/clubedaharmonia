@@ -21,7 +21,9 @@ export function TeacherRegisterForm({ onSuccess }: { onSuccess: (response: AuthR
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
-      {register.isError && <Alert>{t(errorMessageKey(register.error, { 409: 'errors.emailTaken' }))}</Alert>}
+      {register.isError && (
+        <Alert>{t(errorMessageKey(register.error, { 409: 'errors.emailTaken', 429: 'errors.tooManyTries' }))}</Alert>
+      )}
       <FormField
         label={t('fields.name')}
         autoComplete="name"

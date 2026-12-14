@@ -9,6 +9,10 @@ describe('address of the API', () => {
     );
   });
 
+  it('accepts a path on the address of the page itself', () => {
+    expect(apiUrl('/api', 'app.clubedaharmonia.com')).toBe('/api');
+  });
+
   it('a phone on the same Wi-Fi reaches the API on the computer that served the page', () => {
     expect(apiUrl('http://localhost:3000', '192.168.1.105')).toBe('http://192.168.1.105:3000');
   });

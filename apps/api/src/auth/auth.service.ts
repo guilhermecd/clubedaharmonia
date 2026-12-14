@@ -7,11 +7,11 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import argon2 from 'argon2';
 import type { TokenPayload } from '../common/auth/auth-user.js';
 import { nicknameKey, normalizeInviteCode } from '../common/codes.js';
 import { isUniqueViolation } from '../common/prisma-errors.js';
 import type { User } from '../generated/prisma/client.js';
+import { hashSecret, verifySecret } from '../common/secrets.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { UserDto } from '../users/dto/user.dto.js';
 import type {
@@ -41,7 +41,7 @@ export class AuthService {
           kind: 'teacher',
           name: dto.name,
           email: dto.email,
-          passwordHash: await argon2.hash(dto.password),
+          passwordHash: await hashSecret(dto.password),
         },
       });
       return this.issue(user);
@@ -68,7 +68,7 @@ export class AuthService {
     if (!classroom) throw new NotFoundException('invite code not found');
 
     const key = nicknameKey(dto.nickname);
-    const pinHash = await argon2.hash(dto.pin);
+    const pinHash = await hashSecret(dto.pin);
     try {
       const user = await this.prisma.$transaction(async (tx) => {
         const student = await tx.user.create({
@@ -111,7 +111,7 @@ export class AuthService {
       throw new HttpException('too many wrong attempts, try again later', HttpStatus.TOO_MANY_REQUESTS);
     }
 
-    if (await argon2.verify(hash, secret)) {
+    if (await verifySecret(hash, secret)) {
       if (user.failedLogins > 0 || user.lockedUntil) {
         await this.prisma.user.update({ where: { id: user.id }, data: { failedLogins: 0, lockedUntil: null } });
       }

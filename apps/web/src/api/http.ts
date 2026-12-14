@@ -3,9 +3,11 @@ import { session } from '../auth/session';
 /**
  * Base URL of the API, from VITE_API_URL. On another device of the local network (a phone on
  * the same Wi-Fi, opening http://192.168.x.x:5173), "localhost" would be the phone itself: the
- * API is on the computer that served the page, so its address is used instead.
+ * API is on the computer that served the page, so its address is used instead. Online, the API is
+ * under the same address as the page, and VITE_API_URL is just a path ("/api").
  */
 export function apiUrl(configured: string, pageHost: string): string {
+  if (configured.startsWith('/')) return configured.replace(/\/$/, '');
   const url = new URL(configured);
   const local = (host: string) => host === 'localhost' || host === '127.0.0.1';
   if (local(url.hostname) && pageHost && !local(pageHost)) url.hostname = pageHost;

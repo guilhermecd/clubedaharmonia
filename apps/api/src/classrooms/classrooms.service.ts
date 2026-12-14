@@ -1,10 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import argon2 from 'argon2';
 import type { AuthUser } from '../common/auth/auth-user.js';
 import { generateInviteCode, generatePin } from '../common/codes.js';
 import { isUniqueViolation } from '../common/prisma-errors.js';
 import type { Classroom } from '../generated/prisma/client.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { hashSecret } from '../common/secrets.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { ClassroomDto, ClassroomStudentDto, CreateClassroomDto, NewPinDto } from './dto/classroom.dto.js';
 
@@ -93,7 +93,7 @@ export class ClassroomsService {
     const pin = generatePin();
     await this.prisma.user.update({
       where: { id: studentId },
-      data: { pinHash: await argon2.hash(pin), failedLogins: 0, lockedUntil: null },
+      data: { pinHash: await hashSecret(pin), failedLogins: 0, lockedUntil: null },
     });
     return { pin };
   }

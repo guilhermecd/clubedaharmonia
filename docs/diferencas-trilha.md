@@ -241,3 +241,29 @@ O Guilherme aprovou a voz em 14/12/2026. A T1.6 passou para `assetsReady: true`:
 **Teste no celular.** O app e a API aceitam conexões da rede local (só fora de produção), o app descobre a API no mesmo computador e o botão de copiar funciona sem https. Instruções no README ("Teste no celular"). Turma limpa com `pnpm seed:pilot`.
 
 Fotos novas: `trilha-D-revisao*.png`, `trilha-D-desafio-resultado.png`, `trilha-D-treino-livre*.png`, `trilha-D-creditos.png` e `teste-rede-inicio-ana.png` (aberta pelo endereço da rede, 192.168.x.x).
+
+## Parte E: telas do professor
+
+Fotos: `docs/telas/trilha-E-*.png` (computador 1280×800, celular 390×844 e 360×800).
+
+**Banco:** `assignments` ganhou `substages`, `all_students` e `opens_stage`. Tabela nova `assignments_has_users`: os alunos de uma tarefa que não é para a turma toda.
+
+**Rotas novas (Swagger, só o professor da turma ou a escola dele), em `/classrooms/{id}`:** `GET assignments/draft`, `POST assignments`, `GET assignments/current`, `GET trail`, `GET students/{id}/report`, `GET today`. Testes de ponta a ponta cobrem outro professor (404), aluno (403), sem login (401) e aluno de outra turma (404). `GET /trail` do aluno devolve também a tarefa.
+
+**Diferenças e decisões:**
+1. **Só tarefa da trilha.** O canvas tem também "Treino de um assunto"; o prompt não pede, e ficou fora. Só aparecem as etapas que já estão no app (T1 a T3).
+2. **Não dá para editar nem cancelar uma tarefa.** Uma tarefa nova toma o lugar da anterior no painel e no início do aluno. O painel mostra a última até 7 dias depois do prazo; o aluno, até o dia do prazo.
+3. **"As que faltam marcadas":** só fica desmarcada a parte que **todos** os alunos concluíram.
+4. **"Abrir a etapa para quem ainda não chegou nela"** abre a primeira parte **marcada** (se a tarefa começa na T2.3, abre a T2.3). Vale para quem está na turma na hora; quem entra depois vê a tarefa, mas a etapa não abre sozinha.
+5. **Mudança na regra da trilha:** ao concluir uma parte aberta no meio da etapa, abre a **seguinte** (T2.3 → T2.4), e as puladas vêm no fim. Antes o aluno voltaria para a T2.1. Para quem segue a ordem normal, nada muda. A etapa continua só terminando com todas as partes.
+6. **O cartão da Trilha leva à etapa da tarefa** quando ela está aberta para o aluno, antes de qualquer etapa aberta à mão.
+7. **Estimativa:** mínimo de rodadas pelas fichas (uma por nível, mais as do último) e de 1,5 a 2 minutos por rodada. A T2.3 à T2.8 dá cerca de 22 rodadas, como no canvas.
+8. **"Em andamento"** é quem concluiu alguma parte da tarefa ou jogou uma delas depois que a tarefa foi passada.
+9. **Trilha da turma:** a etapa atual fica azul, com o código da parte, quando foi o professor que abriu. Há um estado a mais na legenda, "Aberta, mas o aluno está em outra". T4 a T12 aparecem apagadas: ainda não estão no app.
+10. **"Abrir próxima"** abre a primeira parte fechada **depois** de onde o aluno está; se não houver, a primeira que ficou para trás.
+11. **Resultado das rodadas:** "Passou" é 8 ou mais numa rodada da trilha; "Repetir", menos de 8. Treino, desafio e Revisão aparecem como "Treino".
+12. **"O que mais erra"** vem da lista de Revisão (os 3 assuntos com mais erros), então some quando o aluno acerta 2 vezes lá.
+13. **"Copiar código" deixou de ser laranja,** porque o laranja da tela agora é "Passar tarefa".
+14. **Sem o menu do canvas** (Turmas, Tarefas, Trilha, Relatórios): as telas abrem pela turma.
+15. **"Prof. Ana pediu até sexta",** sem "A/O", porque o app não sabe o gênero do professor.
+16. **`pnpm test:e2e` roda um pacote por vez:** os dois geravam o cliente do Prisma ao mesmo tempo e podiam colidir.

@@ -17,3 +17,12 @@ export function weekdayDayMonth(date: string): string {
 export function minutesSeconds(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
+
+/**
+ * The due day as a child says it: "sexta" when it is in the next 6 days, else "18 de dezembro".
+ * For today the caller has its own words.
+ */
+export function dueDayText(date: string, today: string): string {
+  const days = Math.round((Date.parse(`${date}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 86_400_000);
+  return days >= 0 && days < 7 ? weekdayDayMonth(date).split(/-feira|,/)[0]! : dayMonth(date);
+}

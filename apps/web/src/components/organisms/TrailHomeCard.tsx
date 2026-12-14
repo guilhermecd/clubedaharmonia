@@ -1,15 +1,26 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import type { TrailPositionDto } from '../../api/generated';
-import { Icon, ProgressBar } from '../atoms';
+import { saoPauloDate } from '@clube/games';
+import type { StudentAssignmentDto, TrailPositionDto } from '../../api/generated';
+import { dueDayText } from '../../game-text/date-text';
+import { Icon, Pill, ProgressBar } from '../atoms';
 import { stageTitle, substageTitle } from '../../game-text/trail-text';
 
 /**
  * The trail on the student's start screen: the current stage, the part being played and
- * how much of the stage is done. Opens the trail map.
+ * how much of the stage is done. Opens the trail map. With a teacher's task, a "Tarefa" pill
+ * and who asked until when (the API already led `current` to the task's stage).
  */
-export function TrailHomeCard({ current }: { current: TrailPositionDto | null }) {
+export function TrailHomeCard({
+  current,
+  assignment = null,
+}: {
+  current: TrailPositionDto | null;
+  assignment?: StudentAssignmentDto | null | undefined;
+}) {
   const { t } = useTranslation();
+  const today = saoPauloDate(new Date());
+  const teacher = assignment?.teacherName ?? '';
   return (
     <Link
       to="/student/trail"
@@ -18,7 +29,10 @@ export function TrailHomeCard({ current }: { current: TrailPositionDto | null })
       <span className="flex items-center gap-3">
         <Icon name="trail" size={28} />
         <span className="flex flex-1 flex-col">
-          <span className="text-xl leading-7 font-bold">{t('trail.trailCardTitle')}</span>
+          <span className="flex flex-wrap items-center gap-2 text-xl leading-7 font-bold">
+            {t('trail.trailCardTitle')}
+            {assignment && <Pill tone="task">{t('teaching.pill')}</Pill>}
+          </span>
           <span className="text-base leading-6 text-texto-secundario">
             {current
               ? t('trail.stageCode', { stage: current.stage, title: stageTitle(t, current.stage) })
@@ -37,6 +51,18 @@ export function TrailHomeCard({ current }: { current: TrailPositionDto | null })
             value={current.doneCount / current.substageCount}
             label={t('trail.partsDone', { done: current.doneCount, total: current.substageCount })}
           />
+        </span>
+      )}
+      {assignment && (
+        <span className="flex flex-col text-base leading-6">
+          <span className="font-semibold text-destaque-texto">
+            {assignment.dueDate === today
+              ? t('teaching.teacherAskedToday', { teacher })
+              : t('teaching.teacherAsked', { teacher, day: dueDayText(assignment.dueDate, today) })}
+          </span>
+          <span className="text-texto-secundario">
+            {t('teaching.taskParts', { done: assignment.doneCount, total: assignment.substages.length })}
+          </span>
         </span>
       )}
     </Link>

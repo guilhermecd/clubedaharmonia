@@ -1,0 +1,100 @@
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import {
+  ApiBadRequestResponse,
+  ApiBearerAuth,
+  ApiForbiddenResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
+import type { AuthUser } from '../common/auth/auth-user.js';
+import { CurrentUser, Roles } from '../common/auth/decorators.js';
+import {
+  AssignmentDraftDto,
+  AssignmentDraftQueryDto,
+  ClassTodayDto,
+  ClassTrailDto,
+  CreateAssignmentDto,
+  CreatedAssignmentDto,
+  CurrentAssignmentDto,
+  StudentReportDto,
+} from './dto/teaching.dto.js';
+import { TeachingService } from './teaching.service.js';
+
+/** The teacher and the class's trail. Every route: only the class's teacher (or its school). */
+@ApiTags('teaching')
+@ApiBearerAuth()
+@ApiUnauthorizedResponse({ description: 'Not logged in' })
+@ApiForbiddenResponse({ description: 'Only teachers' })
+@ApiNotFoundResponse({ description: 'Classroom not found (or not managed by this teacher)' })
+@Roles('teacher')
+@Controller('classrooms/:classroomId')
+export class TeachingController {
+  constructor(private readonly teaching: TeachingService) {}
+
+  @Get('assignments/draft')
+  @ApiOperation({ summary: 'The parts of a stage for the task form, and the students to choose' })
+  @ApiOkResponse({ type: AssignmentDraftDto })
+  getAssignmentDraft(
+    @CurrentUser() user: AuthUser,
+    @Param('classroomId', ParseUUIDPipe) classroomId: string,
+    @Query() query: AssignmentDraftQueryDto,
+  ): Promise<AssignmentDraftDto> {
+    return this.teaching.draft(user, classroomId, query.stage);
+  }
+
+  @Post('assignments')
+  @ApiOperation({ summary: 'Gives a task: parts of a stage, until a day, for the class or some students' })
+  @ApiOkResponse({ type: CreatedAssignmentDto })
+  @ApiBadRequestResponse({ description: 'A part outside the stage or not ready, or a past due day' })
+  createAssignment(
+    @CurrentUser() user: AuthUser,
+    @Param('classroomId', ParseUUIDPipe) classroomId: string,
+    @Body() body: CreateAssignmentDto,
+  ): Promise<CreatedAssignmentDto> {
+    return this.teaching.createAssignment(user, classroomId, body);
+  }
+
+  @Get('assignments/current')
+  @ApiOperation({ summary: "The class's current task, with how far each student got" })
+  @ApiOkResponse({ type: CurrentAssignmentDto })
+  getCurrentAssignment(
+    @CurrentUser() user: AuthUser,
+    @Param('classroomId', ParseUUIDPipe) classroomId: string,
+  ): Promise<CurrentAssignmentDto> {
+    return this.teaching.currentAssignment(user, classroomId);
+  }
+
+  @Get('trail')
+  @ApiOperation({ summary: 'The trail of the class: each student × T1…T12' })
+  @ApiOkResponse({ type: ClassTrailDto })
+  getClassTrail(
+    @CurrentUser() user: AuthUser,
+    @Param('classroomId', ParseUUIDPipe) classroomId: string,
+  ): Promise<ClassTrailDto> {
+    return this.teaching.classTrail(user, classroomId);
+  }
+
+  @Get('students/:studentId/report')
+  @ApiOperation({ summary: 'One student: place, task, this week, Revisão and last rounds' })
+  @ApiOkResponse({ type: StudentReportDto })
+  getStudentReport(
+    @CurrentUser() user: AuthUser,
+    @Param('classroomId', ParseUUIDPipe) classroomId: string,
+    @Param('studentId', ParseUUIDPipe) studentId: string,
+  ): Promise<StudentReportDto> {
+    return this.teaching.studentReport(user, classroomId, studentId);
+  }
+
+  @Get('today')
+  @ApiOperation({ summary: "Today's challenge of the class: its part and how many finished it" })
+  @ApiOkResponse({ type: ClassTodayDto })
+  getClassToday(
+    @CurrentUser() user: AuthUser,
+    @Param('classroomId', ParseUUIDPipe) classroomId: string,
+  ): Promise<ClassTodayDto> {
+    return this.teaching.today(user, classroomId);
+  }
+}

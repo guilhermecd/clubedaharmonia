@@ -1,6 +1,7 @@
 export * from './AnswerMarks';
 export * from './AnswerGrid';
 export * from './CopyButton';
+export * from './CheckboxField';
 export * from './DayDots';
 export * from './ErrorBar';
 export * from './FormField';
@@ -11,6 +12,7 @@ export * from './SelectField';
 export * from './Staff';
 export * from './StageRow';
 export * from './StatCard';
+export * from './TrailCell';
 export * from './PianoKeyboard';
 export * from './SoundButtons';
 export * from './ContourDrawing';

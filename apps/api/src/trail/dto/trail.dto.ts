@@ -60,9 +60,34 @@ export class TrailPositionDto {
   doneCount: number;
 }
 
+/** The teacher's task for the student, as the start screen shows it ("Tarefa"). */
+export class StudentAssignmentDto {
+  @ApiProperty({ enum: STAGES, example: 'T2' })
+  stage: string;
+
+  @ApiProperty({ type: [String], example: ['T2.3', 'T2.4'], description: 'Parts to finish, in trail order' })
+  substages: string[];
+
+  @ApiProperty({ example: '2026-12-18', description: 'Due day (São Paulo)' })
+  dueDate: string;
+
+  @ApiProperty({ nullable: true, type: String, example: 'Ana', description: 'Name of the teacher who gave it' })
+  teacherName: string | null;
+
+  @ApiProperty({ example: 2, description: 'Parts of the task already finished' })
+  doneCount: number;
+}
+
 export class TrailDto {
   @ApiProperty({ type: [TrailStageDto], description: 'The 12 stages of phase 1, in order' })
   stages: TrailStageDto[];
+
+  @ApiProperty({
+    type: StudentAssignmentDto,
+    nullable: true,
+    description: "The teacher's running task for this student, newest first; null without one",
+  })
+  assignment: StudentAssignmentDto | null;
 
   @ApiProperty({
     type: TrailPositionDto,

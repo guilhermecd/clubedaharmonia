@@ -9,6 +9,8 @@ const PATHS = {
   back: ['M15 5l-7 7 7 7'],
   forward: ['M9 5l7 7-7 7'],
   lock: ['M7 11V8a5 5 0 0110 0v3', 'M5.5 11h13v9h-13z'],
+  'lock-open': ['M7 11V8a5 5 0 019.6-2', 'M5.5 11h13v9h-13z'],
+  task: ['M8 4h8v3H8z', 'M6 5.5H5v15h14v-15h-1', 'M8.5 13l2.5 2.5 4.5-5'],
   trail: ['M5 16a2 2 0 110 4 2 2 0 010-4zM19 4a2 2 0 110 4 2 2 0 010-4z', 'M7 18h6a3 3 0 000-6h-2a3 3 0 010-6h6'],
   // the student's paths on the start screen
   practice: ['M4 6h10', 'M18 6h2', 'M4 12h4', 'M12 12h8', 'M4 18h12', 'M20 18h0', 'M16 4v4M10 10v4M18 16v4'],

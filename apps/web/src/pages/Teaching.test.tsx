@@ -1,0 +1,184 @@
+import { ptBR } from '@clube/i18n';
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { session } from '../auth/session';
+import { fakeApiRoutes, renderAt, teacherUser } from '../testing/render';
+
+const id = '11111111-1111-4111-8111-111111111111';
+const classroom = { id, schoolId: 'sc1', name: 'Teoria 1', inviteCode: 'K7MPQ3', maxAccidentals: 7 };
+const lia = '22222222-2222-4222-8222-222222222222';
+const teo = '33333333-3333-4333-8333-333333333333';
+const cells = (current: number, code: string) =>
+  ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12'].map((stage, i) => ({
+    stage,
+    state: i < current ? 'done' : i === current ? 'current' : i < 3 ? 'locked' : 'comingSoon',
+    substage: i === current ? code : null,
+    openedByTeacher: false,
+  }));
+const assignment = {
+  id: 'a1',
+  stage: 'T2',
+  substages: ['T2.3', 'T2.4'],
+  dueDate: '2026-12-18',
+  overdue: false,
+  allStudents: true,
+  estimate: { parts: 2, rounds: 6, minMinutes: 10, maxMinutes: 10 },
+  doneCount: 1,
+  inProgressCount: 0,
+  notStartedCount: 1,
+  students: [
+    { studentId: lia, nickname: 'Lia', status: 'done', doneParts: 2 },
+    { studentId: teo, nickname: 'Teo', status: 'notStarted', doneParts: 0 },
+  ],
+};
+
+describe('teacher: task, class trail, student report', () => {
+  beforeEach(() => session.set({ accessToken: 'token', user: teacherUser as never }));
+
+  it('the panel shows the task of the week and today’s challenge', async () => {
+    fakeApiRoutes({
+      [`GET /classrooms/${id}`]: [200, classroom],
+      [`GET /classrooms/${id}/students`]: [200, []],
+      [`GET /classrooms/${id}/assignments/current`]: [200, { assignment }],
+      [`GET /classrooms/${id}/today`]: [
+        200,
+        { date: '2026-12-14', challengeSubstage: 'T1.3', challengePlayed: 4, enrolledCount: 15 },
+      ],
+    });
+    renderAt(`/teacher/classrooms/${id}`);
+    expect(await screen.findByText(ptBR.teaching.taskCard.title)).toBeInTheDocument();
+    expect(screen.getByText(/T2 · Notas no teclado/)).toBeInTheDocument();
+    expect(screen.getByText('4 jogaram')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: ptBR.teaching.giveTask })).toHaveAttribute(
+      'href',
+      `/teacher/classrooms/${id}/assignments/new`,
+    );
+  });
+
+  it('gives a task: the parts the class finished come unchecked; the estimate follows the choice', async () => {
+    const fetchMock = fakeApiRoutes({
+      [`GET /classrooms/${id}`]: [200, classroom],
+      [`GET /classrooms/${id}/assignments/draft`]: [
+        200,
+        {
+          stage: 'T2',
+          parts: [
+            { substage: 'T2.1', ready: true, doneByAll: true, rounds: 4 },
+            { substage: 'T2.2', ready: true, doneByAll: false, rounds: 4 },
+            { substage: 'T2.3', ready: true, doneByAll: false, rounds: 4 },
+          ],
+          students: [
+            { studentId: lia, nickname: 'Lia', reachedStage: true },
+            { studentId: teo, nickname: 'Teo', reachedStage: false },
+          ],
+        },
+      ],
+      [`POST /classrooms/${id}/assignments`]: [201, { ...assignment, opened: 1 }],
+      [`GET /classrooms/${id}/students`]: [200, []],
+    });
+    const router = renderAt(`/teacher/classrooms/${id}/assignments/new`);
+    const first = await screen.findByRole('checkbox', { name: /T2\.1/ });
+    expect(first).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /T2\.2/ })).toBeChecked();
+    expect(screen.getByText(/2 partes · cerca de/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: /T2\.3/ }));
+    expect(screen.getByText(/1 parte · cerca de/)).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Abrir a T2 para quem ainda não chegou nela' })).toBeChecked();
+
+    // chosen students
+    await userEvent.click(screen.getByRole('radio', { name: ptBR.teaching.task.chooseStudents }));
+    await userEvent.click(screen.getByRole('button', { name: ptBR.teaching.task.submit }));
+    expect(screen.getByText(ptBR.teaching.task.noStudents)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Teo' }));
+    await userEvent.click(screen.getByRole('button', { name: ptBR.teaching.task.submit }));
+
+    const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST');
+    expect(JSON.parse(String(post?.[1]?.body))).toMatchObject({
+      stage: 'T2',
+      substages: ['T2.2'],
+      openStage: true,
+      studentIds: [teo],
+    });
+    await screen.findByTestId('invite-code');
+    expect(router.state.location.pathname).toBe(`/teacher/classrooms/${id}`);
+  });
+
+  it('the class trail: a row per student, and "Abrir próxima" opens the next part for that one', async () => {
+    const fetchMock = fakeApiRoutes({
+      [`GET /classrooms/${id}`]: [200, classroom],
+      [`GET /classrooms/${id}/trail`]: [
+        200,
+        {
+          students: [
+            { studentId: lia, nickname: 'Lia', stages: cells(1, 'T2.3'), nextSubstage: 'T2.4' },
+            { studentId: teo, nickname: 'Teo', stages: cells(0, 'T1.1'), nextSubstage: 'T1.2' },
+          ],
+        },
+      ],
+      [`POST /classrooms/${id}/trail/unlock`]: [200, { opened: 1 }],
+    });
+    renderAt(`/teacher/classrooms/${id}/trail`);
+    const table = await screen.findByRole('table');
+    expect(within(table).getByRole('img', { name: 'T2: na parte T2.3' })).toHaveTextContent('2.3');
+    expect(within(table).getAllByRole('img', { name: 'T1: concluída' })).toHaveLength(1);
+    expect(within(table).getByRole('link', { name: 'Lia' })).toHaveAttribute(
+      'href',
+      `/teacher/classrooms/${id}/students/${lia}`,
+    );
+    await userEvent.click(within(table).getByRole('button', { name: 'Abrir a T1.2 para Teo' }));
+    const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST');
+    expect(JSON.parse(String(post?.[1]?.body))).toEqual({ substage: 'T1.2', studentIds: [teo] });
+  });
+
+  it('a student report: the four numbers, the last rounds and what they miss most', async () => {
+    fakeApiRoutes({
+      [`GET /classrooms/${id}/students/${lia}/report`]: [
+        200,
+        {
+          studentId: lia,
+          nickname: 'Lia',
+          classroomName: 'Teoria 1',
+          place: { substage: 'T2.3', level: 2 },
+          task: { stage: 'T2', doneParts: 2, totalParts: 6, dueDate: '2026-12-18' },
+          daysThisWeek: 5,
+          minutesThisWeek: 22,
+          reviewCount: 6,
+          mostMissed: [],
+          rounds: [
+            {
+              at: '2026-12-14T13:00:00.000Z',
+              mode: 'trail',
+              substage: 'T2.3',
+              level: 2,
+              stage: 'T2',
+              correct: 9,
+              total: 10,
+              result: 'passed',
+            },
+            {
+              at: '2026-12-13T13:00:00.000Z',
+              mode: 'daily_challenge',
+              substage: 'T1.3',
+              level: 1,
+              stage: 'T1',
+              correct: 6,
+              total: 10,
+              result: 'practice',
+            },
+          ],
+          nextSubstage: 'T2.4',
+        },
+      ],
+    });
+    renderAt(`/teacher/classrooms/${id}/students/${lia}`);
+    expect(await screen.findByRole('heading', { name: 'Lia', level: 1 })).toBeInTheDocument();
+    expect(screen.getAllByText('T2.3 · nível 2')).toHaveLength(2); // the card and the last round
+    expect(screen.getByText('2 de 6 partes')).toBeInTheDocument();
+    expect(screen.getByText('5 dias · 22 min')).toBeInTheDocument();
+    expect(screen.getByText('6 erros')).toBeInTheDocument();
+    expect(screen.getByText(ptBR.teaching.student.passed)).toBeInTheDocument();
+    expect(screen.getByText(ptBR.teaching.student.practice)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Abrir a T2\.4/ })).toBeInTheDocument();
+  });
+});

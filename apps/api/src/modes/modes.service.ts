@@ -23,11 +23,13 @@ import type { AuthUser } from '../common/auth/auth-user.js';
 import { studentClassroom } from '../common/student-classroom.js';
 import type { MixedRoundDto } from '../games/dto/mixed-round.dto.js';
 import { GamesService, type StoredQuestion, questionDto } from '../games/games.service.js';
+import type { ReviewItem } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { TrailService } from '../trail/trail.service.js';
 import type {
   DailyChallengeDto,
   PracticeOptionsDto,
+  ReviewItemDto,
   ReviewListDto,
   StoredAnswerDto,
   StudentSummaryDto,
@@ -175,7 +177,7 @@ export class ModesService {
    * The part of the day's challenge. The first student to open it fixes it for the day; until
    * then it comes from the stages every student of the class has opened (level 1, so all can).
    */
-  private async challengeSubstage(classroomsId: string, date: string): Promise<string | null> {
+  async challengeSubstage(classroomsId: string, date: string): Promise<string | null> {
     const first = await this.prisma.gameSession.findFirst({
       where: { classroomsId, mode: 'daily_challenge', dailyChallengeDate: asDate(date), deletedAt: null },
       orderBy: { startedAt: 'asc' },
@@ -207,25 +209,7 @@ export class ModesService {
   async reviewList(user: AuthUser): Promise<ReviewListDto> {
     const classroomsId = await studentClassroom(this.prisma, user);
     const items = await this.openItems(user.id, classroomsId);
-    return {
-      items: items.map((item) => {
-        const question = item.question as unknown as TrailQuestion;
-        const subject = partSubject(item.target);
-        return {
-          id: item.id,
-          stage: item.stage,
-          substage: item.substage,
-          source: item.source,
-          question: questionDto(publicQuestion(question)),
-          rightAnswer: rightAnswer(question),
-          lastAnswer: item.lastAnswer as StoredAnswerDto,
-          misses: item.misses,
-          hits: item.hits,
-          level: subject?.level ?? null,
-          pair: subject?.pair ? [...subject.pair] : null,
-        };
-      }),
-    };
+    return { items: items.map(toReviewItemDto) };
   }
 
   /** A Revisão round: one question for each of the first (up to 10) errors on the list. */
@@ -270,6 +254,25 @@ export class ModesService {
 }
 
 /** The right answer of a stored question. */
+/** An error of the Revisão as the API sends it (to the student, and to the class's teacher). */
+export function toReviewItemDto(item: ReviewItem): ReviewItemDto {
+  const question = item.question as unknown as TrailQuestion;
+  const subject = partSubject(item.target);
+  return {
+    id: item.id,
+    stage: item.stage,
+    substage: item.substage,
+    source: item.source,
+    question: questionDto(publicQuestion(question)),
+    rightAnswer: rightAnswer(question),
+    lastAnswer: item.lastAnswer as StoredAnswerDto,
+    misses: item.misses,
+    hits: item.hits,
+    level: subject?.level ?? null,
+    pair: subject?.pair ? [...subject.pair] : null,
+  };
+}
+
 function rightAnswer(q: TrailQuestion): StoredAnswerDto {
   return q.kind === 'find' ? { keys: [...q.targets] } : { optionIndex: q.correctIndex };
 }

@@ -1,4 +1,4 @@
-import { type TrailQuestion, drawTrailRound } from '@clube/games';
+import { type TrailQuestion, drawTrailRound, findSubstage } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
@@ -164,6 +164,19 @@ describe('trail', () => {
     // teachers have no trail of their own
     await get(mine.token, '/trail').expect(403);
     await post(mine.token, '/trail/rounds', { substage: 'T3.1' }).expect(403);
+  });
+
+  it('opened in the middle of a stage, the next part is the one after it, not the first skipped', async () => {
+    const { token: teacher, classroomId, inviteCode } = await teacherWithClassroom(app, 'mid');
+    const lia = await joinAsStudent(app, inviteCode, 'Lia');
+    await unlock(teacher, classroomId, { substage: 'T2.3' }).expect(200);
+    const last = findSubstage('T2.3')!.substage.levels;
+    await app.get(PrismaService).stageProgress.updateMany({
+      where: { substage: 'T2.3' },
+      data: { level: last, goodRounds: 1 },
+    });
+    const { grade } = await playRound(lia.token, 'T2.3', 10);
+    expect(grade.trail).toMatchObject({ outcome: 'substageDone', nextSubstage: 'T2.4' });
   });
 
   it('remembers that the card was seen', async () => {

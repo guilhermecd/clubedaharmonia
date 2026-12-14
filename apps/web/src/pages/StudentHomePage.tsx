@@ -39,7 +39,7 @@ export function StudentHomePage() {
       </Heading>
       {trail.isPending && <p className="text-texto-secundario">{t('common.loading')}</p>}
       {trail.isError && <Alert>{t('trail.loadError')}</Alert>}
-      {trail.data && <TrailHomeCard current={trail.data.current} />}
+      {trail.data && <TrailHomeCard current={trail.data.current} assignment={trail.data.assignment} />}
       <PathCard
         to="/student/practice"
         icon="practice"

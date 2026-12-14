@@ -26,7 +26,7 @@ export function CopyButton({ text, label, copiedLabel }: { text: string; label: 
   }
 
   return (
-    <Button variant="accent" onClick={copy} aria-live="polite">
+    <Button variant="secondary" onClick={copy} aria-live="polite">
       {copied ? copiedLabel : label}
     </Button>
   );

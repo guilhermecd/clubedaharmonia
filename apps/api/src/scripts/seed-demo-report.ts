@@ -13,6 +13,7 @@ import {
 import { NestFactory } from '@nestjs/core';
 import argon2 from 'argon2';
 import { AppModule } from '../app.module.js';
+import { dueAtOf } from '../common/assignments.js';
 import { generateInviteCode, nicknameKey } from '../common/codes.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { addDays, startOfLocalDay, weekOf } from '../reports/week.js';
@@ -20,8 +21,9 @@ import { addDays, startOfLocalDay, weekOf } from '../reports/week.js';
 /**
  * DEVELOPMENT ONLY. Creates, for the demo teacher (demo@clube.local), a class with 6 made-up
  * students, rounds spread over this week (for the weekly report) and students at different places
- * of the trail (for the trail screens), errors in Lia's Revisão, 4 days in a row for Lia and
- * today's Desafio do dia played by 3 classmates. Run again to redo it.
+ * of the trail (for the trail screens), errors in Lia's Revisão, 4 days in a row for Lia,
+ * today's Desafio do dia played by 3 classmates, T2 opened by hand for Gui, Lia's last trail
+ * rounds and a task (T2.3 to T2.8, due in 4 days) for the teacher's screens. Run again to redo it.
  * Nicknames are invented; nothing here is real student data.
  */
 const DEMO_EMAIL = 'demo@clube.local';
@@ -77,6 +79,11 @@ const TRAIL_PLACES: Record<string, Part[]> = {
   Duda: [
     ['T1.1', 1, 0, false],
     ['T3.1', 1, 1, false, true],
+  ],
+  // the teacher opened T2 by hand (Gui already knows the sounds of T1)
+  Gui: [
+    ['T1.1', 1, 0, false],
+    ['T2.1', 1, 0, false, true],
   ],
 };
 
@@ -267,6 +274,49 @@ try {
       },
     });
   }
+  // Lia's last trail rounds on T2.3: one under 8 (repeat), one good (level 1 → 2)
+  for (const [minutesAgo, level, correct] of [
+    [50, 1, 6],
+    [40, 1, 9],
+  ] as const) {
+    const startedAt = new Date(now.getTime() - minutesAgo * 60_000);
+    await prisma.gameSession.create({
+      data: {
+        studentId: lia,
+        classroomsId: classroom.id,
+        seed: newSeed(),
+        game: 'find',
+        stage: 'T2',
+        substage: 'T2.3',
+        level,
+        mode: 'trail',
+        startedAt,
+        finishedAt: new Date(startedAt.getTime() + 150_000),
+        durationSeconds: 150,
+        correctCount: correct,
+        wrongCount: 10 - correct,
+        score: correct,
+      },
+    });
+  }
+
+  // the task of the week: T2 from part 3 on, for the whole class, due in 4 days
+  const taskParts = ['T2.3', 'T2.4', 'T2.5', 'T2.6', 'T2.7', 'T2.8'];
+  await prisma.assignment.create({
+    data: {
+      classroomsId: classroom.id,
+      createdBy: teacher.id,
+      title: 'T2',
+      game: 'trail',
+      stage: 'T2',
+      substages: taskParts,
+      allStudents: true,
+      opensStage: false,
+      dueAt: dueAtOf(addDays(today, 4)),
+      createdAt: startOfLocalDay(week.days[0]!),
+    },
+  });
+
   console.log(`Turma "${CLASS_NAME}" (código ${classroom.inviteCode}) com ${STUDENTS.length} alunos, PIN ${PIN}.`);
 } finally {
   await app.close();

@@ -29,11 +29,12 @@ function optionText(t: TFunction, q: PublicQuestion, index: number): string {
   return letter ? letterName(letter) : '';
 }
 
-/** The words of an error on the Revisão list. */
-export function reviewItemText(t: TFunction, item: ReviewItemDto): ReviewItemText {
+/** The words of an error on the Revisão list; `forTeacher`: about the student ("Tocou o Dó"), not to them. */
+export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = false): ReviewItemText {
   const q = toQuestion(item.question);
   const tr = t as unknown as (key: string, options?: Record<string, unknown>) => string;
   const title = substageTitle(t, item.substage);
+  const said = forTeacher ? 'modes.review.student' : 'modes.review';
   const origin =
     item.source === 'daily_challenge' || item.source === 'free_practice'
       ? tr(`modes.review.from.${item.source}`)
@@ -65,12 +66,12 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto): ReviewItemTex
     const tapped = item.lastAnswer.keys?.[0];
     // black keys have no name until T9
     const name = tapped !== undefined ? keyName(tapped) : undefined;
-    const answer = name ? t('modes.review.youTapped', { answer: name }) : t('modes.review.youTappedBlack');
+    const answer = name ? tr(`${said}.youTapped`, { answer: name }) : tr(`${said}.youTappedBlack`);
     return { label, origin, subject, lastAnswer: answer + times };
   }
   const right = optionText(t, q, item.rightAnswer.optionIndex ?? -1);
   const chosen = optionText(t, q, item.lastAnswer.optionIndex ?? -1);
-  const lastAnswer = t('modes.review.youChose', { answer: chosen }) + times;
+  const lastAnswer = tr(`${said}.youChose`, { answer: chosen }) + times;
   if (q.kind === 'staff') {
     const letter = q.options[item.rightAnswer.optionIndex ?? 0] as Letter;
     return { label, origin, subject: noteName({ letter, accidental: 0 }), lastAnswer };

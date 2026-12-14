@@ -120,7 +120,7 @@ Node 24 (`.node-version`, via `fnm`). Se `pnpm` não estiver no PATH, use `npx -
 3. ~~Painel do professor: criar escola e turma, ver alunos, gerar novo PIN~~ (feito). Relatórios de estudo vêm com os jogos.
 4. ~~Tela de rodada e o Relâmpago T3 (ler a nota na clave de sol)~~ (feito em 13/12/2026: `POST /games/lightning/rounds`, `RoundTemplate`, VexFlow, piano Salamander). Entrada provisória em `apps/web/src/temporary/`.
 5. ~~Gravar as partidas e o relatório do professor~~ (feito em 13/12/2026: a API corrige cada resposta pela semente; `GET /classrooms/{id}/weekly-report`).
-6. Trilha (`docs/prompt_claude_code_trilha.md`, em 5 partes): **A** motor da trilha e telas do aluno (feito); **B** Ache no instrumento e Relâmpago sem pauta (feito); **C** Ouça e responda e sons (feito; voz da T1.6 aprovada); **D** Treino livre, Desafio do dia e Revisão (feito e revisado; antes da E, teste no celular com o César e o Renan, veja o README); E telas do professor (tarefa, trilha da turma, aluno).
+6. Trilha (`docs/prompt_claude_code_trilha.md`, em 5 partes): **A** motor da trilha e telas do aluno (feito); **B** Ache no instrumento e Relâmpago sem pauta (feito); **C** Ouça e responda e sons (feito; voz da T1.6 aprovada); **D** Treino livre, Desafio do dia e Revisão (feito e revisado; antes da E, teste no celular com o César e o Renan, veja o README); **E** telas do professor: tarefa, trilha da turma, relatório do aluno (feito, em revisão).
 7. Monte a sequência na mesma casca.
 8. Encaixar as etapas T4 a T12 quando as fichas forem escritas e validadas com os professores.
 

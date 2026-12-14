@@ -11,6 +11,8 @@ import {
   T3,
   TRAIL,
   applyRound,
+  estimateParts,
+  nextClosedPart,
   findSubstage,
   minimumRounds,
   readySubstages,
@@ -151,5 +153,26 @@ describe('passing rule', () => {
         }
         expect(rounds, s.id).toBe(minimumRounds(s));
       }
+  });
+});
+
+describe('teacher helpers', () => {
+  it('estimates the rounds of an assignment from the sheets', () => {
+    const t2 = ['T2.3', 'T2.4', 'T2.5', 'T2.6', 'T2.7', 'T2.8'];
+    const estimate = estimateParts(t2);
+    expect(estimate.parts).toBe(6);
+    expect(estimate.rounds).toBe(t2.reduce((sum, id) => sum + minimumRounds(findSubstage(id)!.substage), 0));
+    expect(estimate.minMinutes).toBeLessThanOrEqual(estimate.maxMinutes);
+    expect(estimateParts([])).toEqual({ parts: 0, rounds: 0, minMinutes: 0, maxMinutes: 0 });
+  });
+
+  it('the next part to open is the first one of the trail not open yet', () => {
+    expect(nextClosedPart(new Set(['T1.1']))?.id).toBe('T1.2');
+    expect(nextClosedPart(new Set(['T1.1', 'T1.2', 'T3.1']))?.id).toBe('T1.3');
+    const t1 = readySubstages(T1).map((s) => s.id);
+    expect(nextClosedPart(new Set(t1))?.id).toBe('T2.1');
+    // opened by hand ahead of the trail: goes on from there, then back to what was skipped
+    expect(nextClosedPart(new Set(['T1.1', 'T2.1']), 'T2.1')?.id).toBe('T2.2');
+    expect(nextClosedPart(new Set(['T1.1', 'T3.1']), 'T3.1')?.id).toBe('T1.2');
   });
 });

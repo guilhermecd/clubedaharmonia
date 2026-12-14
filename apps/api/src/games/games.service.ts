@@ -2,7 +2,10 @@ import { type TrebleReadingQuestion, ROUND_LENGTH, drawTrebleReadingRound, newSe
 import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import type { AuthUser } from '../common/auth/auth-user.js';
 import { isUniqueViolation } from '../common/prisma-errors.js';
+import { studentClassroom } from '../common/student-classroom.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { TrailRoundDto } from '../trail/dto/trail.dto.js';
+import { TrailService } from '../trail/trail.service.js';
 import type { AnswerResultDto, LightningRoundDto, LightningStage, SubmitAnswerDto } from './dto/lightning-round.dto.js';
 
 /** Game id stored in `game_sessions.game`. */
@@ -14,7 +17,44 @@ export const LIGHTNING_GAME = 'lightning';
  */
 @Injectable()
 export class GamesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly trail: TrailService,
+  ) {}
+
+  /**
+   * Opens a trail round for a student: the trail says whether the part is open and which
+   * level to play; the round is recorded with its part and level.
+   */
+  async openTrailRound(
+    user: AuthUser,
+    substageId: string,
+    cardSeen: boolean,
+    seed: number = newSeed(),
+  ): Promise<TrailRoundDto> {
+    const plan = await this.trail.planRound(user, substageId, cardSeen);
+    const session = await this.prisma.gameSession.create({
+      data: {
+        studentId: user.id,
+        classroomsId: plan.classroomsId,
+        seed,
+        game: plan.substage.game,
+        stage: plan.stage,
+        substage: plan.substage.id,
+        level: plan.level,
+        mode: 'trail',
+      },
+    });
+    return {
+      sessionId: session.id,
+      stage: plan.stage,
+      substage: plan.substage.id,
+      game: plan.substage.game,
+      level: plan.level,
+      levels: plan.substage.levels,
+      questions: publicQuestions(seed),
+    };
+  }
 
   /** Opens a Lightning round: records the game session and returns the questions without answers. */
   async openLightningRound(
@@ -23,7 +63,7 @@ export class GamesService {
     seed: number = newSeed(),
   ): Promise<LightningRoundDto> {
     const isTeacherTrial = user.kind === 'teacher';
-    const classroomsId = isTeacherTrial ? null : await this.studentClassroom(user);
+    const classroomsId = isTeacherTrial ? null : await studentClassroom(this.prisma, user);
     const session = await this.prisma.gameSession.create({
       data: {
         studentId: user.id,
@@ -93,27 +133,12 @@ export class GamesService {
       if (isUniqueViolation(error)) throw new ConflictException('this question was already answered');
       throw error;
     }
-    return { isCorrect, correctIndex: question.correctIndex, finished, correctCount };
-  }
-
-  /**
-   * The class a student's round counts for: the one in the token. Older tokens carry none;
-   * then the student's only active class is used.
-   */
-  private async studentClassroom(user: AuthUser): Promise<string> {
-    const enrollments = await this.prisma.enrollment.findMany({
-      where: {
-        studentId: user.id,
-        leftAt: null,
-        deletedAt: null,
-        classroom: { deletedAt: null },
-        ...(user.classroomId ? { classroomsId: user.classroomId } : {}),
-      },
-      select: { classroomsId: true },
-    });
-    const only = enrollments.length === 1 ? enrollments[0] : undefined;
-    if (!only) throw new ForbiddenException('log in again with the class code');
-    return only.classroomsId;
+    const result: AnswerResultDto = { isCorrect, correctIndex: question.correctIndex, finished, correctCount };
+    // a finished trail round moves the student along the trail (abandoned rounds never get here)
+    if (finished && session.mode === 'trail') {
+      result.trail = await this.trail.applyFinishedRound({ ...session, correctCount });
+    }
+    return result;
   }
 }
 

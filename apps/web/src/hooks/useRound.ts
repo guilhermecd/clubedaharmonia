@@ -52,7 +52,14 @@ export function useRound<Q, A, R extends GradeResult>(source: RoundSource<Q, A, 
     );
   }, []);
 
-  useEffect(load, [load]);
+  // open once on mount: React's development mode runs effects twice, and each run would
+  // record a round in the API (the extra one would stay abandoned)
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current) return;
+    opened.current = true;
+    load();
+  }, [load]);
 
   /** Starts a new round from scratch. */
   const restart = useCallback(() => {

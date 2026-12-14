@@ -1,0 +1,190 @@
+import { STAGE_IDS } from '@clube/games';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsOptional, IsString, IsUUID, Matches } from 'class-validator';
+import { LightningQuestionDto } from '../../games/dto/lightning-round.dto.js';
+
+export * from './trail-outcome.dto.js';
+
+const STAGES = [...STAGE_IDS];
+const GAMES = ['listen', 'find', 'lightning', 'mixed'];
+const SUBSTAGE_PATTERN = /^T\d{1,2}\.\d{1,2}$/;
+
+/** State of a stage on the student's map. */
+export const STAGE_STATES = ['done', 'open', 'locked', 'comingSoon'] as const;
+export type StageState = (typeof STAGE_STATES)[number];
+
+/** State of a part inside a stage. `comingSoon`: its sounds are not in the app yet. */
+export const SUBSTAGE_STATES = ['done', 'open', 'locked', 'comingSoon'] as const;
+export type SubstageState = (typeof SUBSTAGE_STATES)[number];
+
+export class TrailStageDto {
+  @ApiProperty({ enum: STAGES, example: 'T2' })
+  stage: string;
+
+  @ApiProperty({ enum: ['A', 'B', 'C'], description: 'A sound and notes, B duration, C pitch' })
+  block: string;
+
+  @ApiProperty({ enum: STAGE_STATES })
+  state: StageState;
+
+  @ApiProperty({ description: 'Parts of the stage (0 for stages coming soon)' })
+  substageCount: number;
+
+  @ApiProperty({ description: 'Parts already finished' })
+  doneCount: number;
+
+  @ApiProperty({ nullable: true, type: Number, description: 'Number (from 1) of the part being played, if open' })
+  currentNumber: number | null;
+
+  @ApiProperty({ description: 'A teacher opened something in this stage by hand' })
+  openedByTeacher: boolean;
+}
+
+export class TrailPositionDto {
+  @ApiProperty({ example: 'T2' })
+  stage: string;
+
+  @ApiProperty({ description: 'Position of the stage in phase 1, from 1', example: 2 })
+  stageNumber: number;
+
+  @ApiProperty({ example: 'T2.3' })
+  substage: string;
+
+  @ApiProperty({ example: 3, description: 'Position of the part in the stage, from 1' })
+  substageNumber: number;
+
+  @ApiProperty({ example: 8 })
+  substageCount: number;
+
+  @ApiProperty({ example: 2 })
+  doneCount: number;
+}
+
+export class TrailDto {
+  @ApiProperty({ type: [TrailStageDto], description: 'The 12 stages of phase 1, in order' })
+  stages: TrailStageDto[];
+
+  @ApiProperty({
+    type: TrailPositionDto,
+    nullable: true,
+    description: 'First open stage and its current part; null when nothing is open',
+  })
+  current: TrailPositionDto | null;
+}
+
+export class SubstageDto {
+  @ApiProperty({ example: 'T2.3' })
+  substage: string;
+
+  @ApiProperty({ example: 3, description: 'Position in the stage, from 1' })
+  number: number;
+
+  @ApiProperty({ enum: GAMES })
+  game: string;
+
+  @ApiProperty({ enum: SUBSTAGE_STATES })
+  state: SubstageState;
+
+  @ApiProperty({ example: 3 })
+  levels: number;
+
+  @ApiProperty({ example: 2, description: 'Level being played (the last one once done)' })
+  level: number;
+
+  @ApiProperty({ description: 'Good rounds on the last level so far' })
+  goodRounds: number;
+
+  @ApiProperty({ example: 2, description: 'Good rounds the last level needs (3 on the closing review)' })
+  roundsNeeded: number;
+
+  @ApiProperty({ description: 'The part has an example card' })
+  hasCard: boolean;
+
+  @ApiProperty({ description: 'The student has already seen the card' })
+  cardSeen: boolean;
+
+  @ApiProperty({ description: 'The game of this part is already in the app' })
+  playable: boolean;
+
+  @ApiProperty({ description: 'A teacher opened this part by hand' })
+  openedByTeacher: boolean;
+}
+
+export class StageDetailDto {
+  @ApiProperty({ example: 'T2' })
+  stage: string;
+
+  @ApiProperty({ example: 2 })
+  stageNumber: number;
+
+  @ApiProperty({ enum: STAGE_STATES })
+  state: StageState;
+
+  @ApiProperty({ type: [SubstageDto] })
+  substages: SubstageDto[];
+}
+
+export class StartTrailRoundDto {
+  @ApiProperty({ example: 'T3.1', description: 'Part to play; the API picks the level' })
+  @IsString()
+  @Matches(SUBSTAGE_PATTERN)
+  substage: string;
+
+  @ApiPropertyOptional({ description: 'The student has just seen the example card' })
+  @IsOptional()
+  @IsBoolean()
+  cardSeen?: boolean;
+}
+
+/** A trail round as the device sees it: like a Lightning round, with its place in the trail. */
+export class TrailRoundDto {
+  @ApiProperty({ format: 'uuid' })
+  sessionId: string;
+
+  @ApiProperty({ example: 'T3' })
+  stage: string;
+
+  @ApiProperty({ example: 'T3.1' })
+  substage: string;
+
+  @ApiProperty({ enum: GAMES })
+  game: string;
+
+  @ApiProperty({ example: 1 })
+  level: number;
+
+  @ApiProperty({ example: 1 })
+  levels: number;
+
+  @ApiProperty({ type: [LightningQuestionDto] })
+  questions: LightningQuestionDto[];
+}
+
+export class UnlockTrailDto {
+  @ApiPropertyOptional({ enum: STAGES, description: 'Open a whole stage (its first part). Give this or substage' })
+  @IsOptional()
+  @IsIn(STAGES)
+  stage?: string;
+
+  @ApiPropertyOptional({ example: 'T2.3', description: 'Open one part. Give this or stage' })
+  @IsOptional()
+  @IsString()
+  @Matches(SUBSTAGE_PATTERN)
+  substage?: string;
+
+  @ApiPropertyOptional({
+    type: [String],
+    format: 'uuid',
+    description: 'Students to open it for; leave out to open it for the whole class',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(200)
+  @IsUUID('4', { each: true })
+  studentIds?: string[];
+}
+
+export class UnlockResultDto {
+  @ApiProperty({ description: 'Students for whom the part was opened now (already open ones are not counted)' })
+  opened: number;
+}

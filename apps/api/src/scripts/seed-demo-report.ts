@@ -9,7 +9,8 @@ import { addDays, startOfLocalDay, weekOf } from '../reports/week.js';
 
 /**
  * DEVELOPMENT ONLY. Creates, for the demo teacher (demo@clube.local), a class with 6 made-up
- * students and rounds spread over this week, to look at the weekly report. Run again to redo it.
+ * students, rounds spread over this week (for the weekly report) and students at different places
+ * of the trail (for the trail screens). Run again to redo it.
  * Nicknames are invented; nothing here is real student data.
  */
 const DEMO_EMAIL = 'demo@clube.local';
@@ -49,6 +50,24 @@ const STUDENTS: [string, Plan[]][] = [
   ['Caio', []], // never played
 ];
 
+/** Open parts of the trail per student: [part, level, good rounds, done, opened by the teacher]. */
+type Part = [substage: string, level: number, goodRounds: number, done: boolean, byTeacher?: boolean];
+const T1_DONE: Part[] = ['T1.2', 'T1.3', 'T1.4', 'T1.5', 'T1.7'].map((id) => [id, 1, 2, true]);
+const TRAIL_PLACES: Record<string, Part[]> = {
+  // T1 done, T2 at part 3, level 2
+  Lia: [...T1_DONE, ['T2.1', 2, 2, true], ['T2.2', 3, 2, true], ['T2.3', 2, 0, false]],
+  // in the middle of T1
+  Teo: [
+    ['T1.2', 6, 2, true],
+    ['T1.3', 2, 0, false],
+  ],
+  // the teacher opened T3 by hand; one more good round finishes it
+  Duda: [
+    ['T1.2', 1, 0, false],
+    ['T3.1', 1, 1, false, true],
+  ],
+};
+
 const app = await NestFactory.createApplicationContext(AppModule, { logger: false });
 const prisma = app.get(PrismaService);
 const random = seededRandom(2026);
@@ -77,6 +96,21 @@ try {
     await prisma.enrollment.create({
       data: { classroomsId: classroom.id, studentId: student.id, nickname, nicknameKey: nicknameKey(nickname) },
     });
+    for (const [substage, level, goodRounds, done, byTeacher] of TRAIL_PLACES[nickname] ?? []) {
+      await prisma.stageProgress.create({
+        data: {
+          studentId: student.id,
+          classroomsId: classroom.id,
+          stage: substage.split('.')[0]!,
+          substage,
+          level,
+          goodRounds,
+          completedAt: done ? now : null,
+          cardSeenAt: done ? now : null,
+          ...(byTeacher ? { unlockedBy: 'teacher' as const, unlockedByUserId: teacher.id } : {}),
+        },
+      });
+    }
     for (const plan of plans) {
       let startedAt = new Date(startOfLocalDay(addDays(week.days[0]!, plan.day)).getTime() + plan.hour * 3_600_000);
       if (startedAt > now) startedAt = new Date(now.getTime() - 2 * 3_600_000);

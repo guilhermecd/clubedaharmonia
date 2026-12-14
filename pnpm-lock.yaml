@@ -229,6 +229,13 @@ importers:
       '@clube/theory':
         specifier: workspace:*
         version: link:../theory
+    devDependencies:
+      '@clube/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      yaml:
+        specifier: ^2.9.1
+        version: 2.9.1
 
   packages/i18n: {}
 

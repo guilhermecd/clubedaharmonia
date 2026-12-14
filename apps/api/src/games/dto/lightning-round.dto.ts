@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
+import { TrailOutcomeDto } from '../../trail/dto/trail-outcome.dto.js';
 
 /** Stages the Lightning game can play for now. */
 export const LIGHTNING_STAGES = ['T3'] as const;
@@ -89,4 +90,11 @@ export class AnswerResultDto {
 
   @ApiProperty({ minimum: 0, maximum: 10, description: 'Right answers so far in this round' })
   correctCount: number;
+
+  @ApiProperty({
+    type: TrailOutcomeDto,
+    required: false,
+    description: 'Only after the last answer of a trail round: what the round did in the trail',
+  })
+  trail?: TrailOutcomeDto;
 }

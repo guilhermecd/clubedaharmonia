@@ -30,7 +30,7 @@ test('a teacher sets up a class on screen, a student joins, and gets a new PIN',
   await student.getByLabel(ptBR.fields.nickname).fill('Téo');
   await student.getByLabel(ptBR.fields.pin).fill('1111');
   await student.getByRole('button', { name: ptBR.studentAccess.submitJoin }).click();
-  await expect(student.getByRole('heading', { name: 'Olá, Téo!' })).toBeVisible();
+  await expect(student.getByRole('heading', { name: 'Oi, Téo!' })).toBeVisible();
 
   // teacher sees the student and gives a new PIN
   await page.reload();
@@ -52,6 +52,6 @@ test('a teacher sets up a class on screen, a student joins, and gets a new PIN',
   await expect(student.getByRole('alert')).toHaveText(ptBR.errors.studentCredentials);
   await student.getByLabel(ptBR.fields.pin).fill(newPin);
   await student.getByRole('button', { name: ptBR.studentAccess.submitLogin }).click();
-  await expect(student.getByRole('heading', { name: 'Olá, Téo!' })).toBeVisible();
+  await expect(student.getByRole('heading', { name: 'Oi, Téo!' })).toBeVisible();
   await studentDevice.close();
 });

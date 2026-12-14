@@ -8,3 +8,4 @@
  */
 export * from './random';
 export * from './lightning/treble-reading';
+export * from './trail';

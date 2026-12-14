@@ -28,6 +28,9 @@ Um erro de harmonia derruba a credibilidade do app com professores. Toda regra n
 
 - Do início saem 4 caminhos do aluno, todos levando à mesma rodada de jogo e ao mesmo resultado: **Trilha**, **Treino livre** (assunto + tipo de jogo), **Desafio do dia** (igual para todos, resultado para colar no WhatsApp) e **Revisão dos erros**. O professor vai para o **Painel do professor** (turmas, desafios, relatórios).
 - **Trilha em 4 fases:** 1. teoria elementar; 2. vocabulário harmônico; 3. harmonia funcional e progressão; 4. modalismo (depois). A espinha das fases 2 a 4 é *Harmonia: método prático*, de Ian Guest (etapas 5 a 29); a fase 1 mistura Osvaldo Lacerda, Marisa Ramires e Ian Guest. Usar só a sequência de assuntos; **nunca copiar textos ou exercícios dos livros**. O conteúdo da fase 1 está definido em **12 etapas (T1 a T12)**, ainda a validar com o César e o Renan.
+- **Fichas das etapas em `docs/trilha/`** (uma por etapa: `T1-o-som.md`, `T2-notas-no-teclado.md`...). Elas são a fonte: o código em `packages/games/src/trail/` repete as partes, jogos e níveis, e um teste lê o bloco YAML de cada ficha e confere que os dois batem. Mudou a ficha, muda o código.
+- **Etapa e parte:** cada etapa (T1, T2...) se divide em **partes** (T2.3). Na tela do aluno, a palavra é sempre "parte" ("parte 3 de 8"), nunca "subetapa". No código e no banco, `substage`.
+- **Regra de passagem:** rodada de 10 perguntas; **8 ou mais** passa para o nível seguinte da parte. No último nível, são **2 rodadas boas** (não precisam ser seguidas), ou o `finalRoundsToPass` da ficha (3 na revisão da etapa). Abaixo de 8, fica no mesmo nível e não perde nada; rodada abandonada não conta. A parte concluída abre a seguinte; a etapa termina quando todas as partes prontas (`assetsReady`) terminam, e aí abre a primeira parte da etapa seguinte. Quem decide o nível e a passagem é a API (`applyRound`); o professor pode abrir etapa ou parte à mão para a turma ou para alunos.
 - **Teoria, não violão:** referências e jogos servem a qualquer instrumento. Teclado é o padrão; violão é opção. Cada assunto pode aparecer em três formas: no instrumento, na pauta e de ouvido.
 - **Jogos planejados:** Relâmpago, Monte a sequência, Acordei (protótipo antigo), Dominó de cadências, Qual é o tom?, O intruso, Transponha, Ache no instrumento, Ouça e responda, Cruzadinha, Labirinto de modulação, Condução de vozes.
 - **Primeira versão:** fase 1 (teoria elementar) com **4 jogos**: Relâmpago, Monte a sequência (com a variação Monte o compasso), Ache no instrumento e Ouça e responda. Pilotos com as etapas **T1 a T8**. Também: Desafio do dia, login (professor por e-mail; aluno por código da turma + apelido + PIN) e painel do professor (turma e relatório). Ligas, medalhas e loja ficam para depois.
@@ -116,9 +119,10 @@ Node 24 (`.node-version`, via `fnm`). Se `pnpm` não estiver no PATH, use `npx -
 2. ~~Front: base em Atomic Design e telas de login~~ (feito; veja `apps/web/README.md`).
 3. ~~Painel do professor: criar escola e turma, ver alunos, gerar novo PIN~~ (feito). Relatórios de estudo vêm com os jogos.
 4. ~~Tela de rodada e o Relâmpago T3 (ler a nota na clave de sol)~~ (feito em 13/12/2026: `POST /games/lightning/rounds`, `RoundTemplate`, VexFlow, piano Salamander). Entrada provisória em `apps/web/src/temporary/`.
-5. Gravar as partidas (`game_sessions`, `answers`) e a pontuação oficial calculada pela API a partir da semente; relatório do professor.
-6. Os outros jogos na mesma casca: Monte a sequência, Ache no instrumento, Ouça e responda.
-7. Encaixar as etapas da fase 1 quando o conteúdo for fechado com os professores.
+5. ~~Gravar as partidas e o relatório do professor~~ (feito em 13/12/2026: a API corrige cada resposta pela semente; `GET /classrooms/{id}/weekly-report`).
+6. Trilha (`docs/prompt_claude_code_trilha.md`, em 5 partes): **A** motor da trilha e telas do aluno (feito, em revisão); B Ache no instrumento e Relâmpago sem pauta; C Ouça e responda e sons; D Treino livre, Desafio do dia e Revisão; E telas do professor (tarefa, trilha da turma, aluno).
+7. Monte a sequência na mesma casca.
+8. Encaixar as etapas T4 a T12 quando as fichas forem escritas e validadas com os professores.
 
 Trabalhe em pedaços pequenos e só avance quando o anterior estiver funcionando e testado.
 

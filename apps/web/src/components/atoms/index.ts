@@ -8,6 +8,7 @@ export * from './IconButton';
 export * from './Label';
 export * from './ListenButton';
 export * from './Logo';
+export * from './ProgressBar';
 export * from './Select';
 export * from './TextInput';
 export * from './TextLink';

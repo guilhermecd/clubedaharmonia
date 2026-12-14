@@ -1,0 +1,152 @@
+import { drawTrebleReadingRound } from '@clube/games';
+import type { INestApplication } from '@nestjs/common';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { PrismaService } from '../src/prisma/prisma.service.js';
+import { api, createTestApp, joinAsStudent, resetDatabase, teacherWithClassroom } from './support/test-app.js';
+
+describe('trail', () => {
+  let app: INestApplication;
+  beforeAll(async () => (app = await createTestApp()));
+  beforeEach(() => resetDatabase(app));
+  afterAll(() => app.close());
+
+  const get = (token: string, path: string) => api(app).get(path).auth(token, { type: 'bearer' });
+  const post = (token: string, path: string, body: object) =>
+    api(app).post(path).auth(token, { type: 'bearer' }).send(body);
+  const unlock = (token: string, classroomId: string, body: object) =>
+    post(token, `/classrooms/${classroomId}/trail/unlock`, body);
+
+  /** Plays a whole trail round with this many right answers; returns the last grade. */
+  const playRound = async (token: string, substage: string, right: number) => {
+    const { body: round } = await post(token, '/trail/rounds', { substage }).expect(200);
+    expect(JSON.stringify(round)).not.toMatch(/correctIndex|seed/);
+    const session = await app.get(PrismaService).gameSession.findUniqueOrThrow({ where: { id: round.sessionId } });
+    const keys = drawTrebleReadingRound(session.seed!).map((q) => q.correctIndex);
+    let last: { body: Record<string, unknown> } = { body: {} };
+    for (let position = 0; position < 10; position++) {
+      const optionIndex = position < right ? keys[position]! : (keys[position]! + 1) % 4;
+      last = await post(token, `/games/sessions/${round.sessionId}/answers`, { position, optionIndex }).expect(200);
+    }
+    return { round, grade: last.body as { trail?: Record<string, unknown> } };
+  };
+
+  it('a new student starts with T1 open, at its first ready part (T1.1 waits for its sounds)', async () => {
+    const { inviteCode } = await teacherWithClassroom(app, 't1');
+    const student = await joinAsStudent(app, inviteCode, 'Lia');
+    const { body } = await get(student.token, '/trail').expect(200);
+    expect(body.stages).toHaveLength(12);
+    expect(body.stages.map((s: { state: string }) => s.state)).toEqual([
+      'open',
+      'locked',
+      'locked',
+      ...Array(9).fill('comingSoon'),
+    ]);
+    expect(body.current).toEqual({
+      stage: 'T1',
+      stageNumber: 1,
+      substage: 'T1.2',
+      substageNumber: 2,
+      substageCount: 7,
+      doneCount: 0,
+    });
+
+    const { body: t1 } = await get(student.token, '/trail/stages/T1').expect(200);
+    expect(t1.substages.map((s: { state: string }) => s.state)).toEqual([
+      'comingSoon',
+      'open',
+      'locked',
+      'locked',
+      'locked',
+      'comingSoon',
+      'locked',
+    ]);
+    // the Listen game is not in the app yet
+    expect(t1.substages[1]).toMatchObject({ game: 'listen', playable: false, hasCard: true, cardSeen: false });
+    await post(student.token, '/trail/rounds', { substage: 'T1.2' }).expect(409);
+    // a locked part cannot be played either
+    await post(student.token, '/trail/rounds', { substage: 'T3.1' }).expect(409);
+    await get(student.token, '/trail/stages/T99').expect(404);
+  });
+
+  it('the teacher opens T3 by hand and the student goes through it until it is done', async () => {
+    const { token: teacher, classroomId, inviteCode } = await teacherWithClassroom(app, 't2');
+    const lia = await joinAsStudent(app, inviteCode, 'Lia');
+    const teo = await joinAsStudent(app, inviteCode, 'Teo');
+
+    const { body: opened } = await unlock(teacher, classroomId, { stage: 'T3', studentIds: [lia.studentId] }).expect(
+      200,
+    );
+    expect(opened).toEqual({ opened: 1 });
+    const row = await app.get(PrismaService).stageProgress.findFirstOrThrow({ where: { studentId: lia.studentId } });
+    expect(row).toMatchObject({ substage: 'T3.1', unlockedBy: 'teacher', classroomsId: classroomId });
+
+    // Teo was not chosen
+    await post(teo.token, '/trail/rounds', { substage: 'T3.1' }).expect(409);
+
+    // fewer than 8: stays, loses nothing
+    const first = await playRound(lia.token, 'T3.1', 7);
+    let grade = first.grade;
+    const round = first.round;
+    expect(round).toMatchObject({ stage: 'T3', substage: 'T3.1', level: 1, levels: 1, game: 'lightning' });
+    expect(grade.trail).toMatchObject({ outcome: 'repeat', level: 1, goodRounds: 0, roundsNeeded: 2, passScore: 8 });
+
+    // an abandoned round does not count
+    const { body: abandoned } = await post(lia.token, '/trail/rounds', { substage: 'T3.1' }).expect(200);
+    expect(abandoned.level).toBe(1);
+
+    ({ grade } = await playRound(lia.token, 'T3.1', 9));
+    expect(grade.trail).toMatchObject({ outcome: 'goodRound', goodRounds: 1 });
+
+    ({ grade } = await playRound(lia.token, 'T3.1', 10));
+    // T3 is done; T4 has no parts yet: coming soon
+    expect(grade.trail).toMatchObject({
+      outcome: 'stageDone',
+      stage: 'T3',
+      nextStage: 'T4',
+      nextStageReady: false,
+      roundsInStage: 3,
+    });
+
+    const { body: map } = await get(lia.token, '/trail').expect(200);
+    expect(map.stages[2]).toMatchObject({ stage: 'T3', state: 'done', doneCount: 1, openedByTeacher: true });
+    await post(lia.token, '/trail/rounds', { substage: 'T3.1' }).expect(409);
+  });
+
+  it('opening the whole class counts only the students it opened for', async () => {
+    const { token: teacher, classroomId, inviteCode } = await teacherWithClassroom(app, 't3');
+    await joinAsStudent(app, inviteCode, 'Lia');
+    await joinAsStudent(app, inviteCode, 'Teo');
+    expect((await unlock(teacher, classroomId, { substage: 'T2.1' }).expect(200)).body).toEqual({ opened: 2 });
+    expect((await unlock(teacher, classroomId, { substage: 'T2.1' }).expect(200)).body).toEqual({ opened: 0 });
+    // not ready (no sounds yet), both or none of stage/substage, unknown part
+    await unlock(teacher, classroomId, { substage: 'T1.1' }).expect(400);
+    await unlock(teacher, classroomId, {}).expect(400);
+    await unlock(teacher, classroomId, { stage: 'T2', substage: 'T2.1' }).expect(400);
+    await unlock(teacher, classroomId, { stage: 'T5' }).expect(404);
+  });
+
+  it('only the teacher of the class opens parts for its students', async () => {
+    const mine = await teacherWithClassroom(app, 't4');
+    const other = await teacherWithClassroom(app, 't5');
+    const lia = await joinAsStudent(app, mine.inviteCode, 'Lia');
+    const stranger = await joinAsStudent(app, other.inviteCode, 'Duda');
+
+    await unlock(other.token, mine.classroomId, { stage: 'T3' }).expect(404);
+    await unlock(lia.token, mine.classroomId, { stage: 'T3' }).expect(403);
+    await api(app).post(`/classrooms/${mine.classroomId}/trail/unlock`).send({ stage: 'T3' }).expect(401);
+    // a student of another class cannot be named
+    await unlock(mine.token, mine.classroomId, { stage: 'T3', studentIds: [stranger.studentId] }).expect(404);
+    // teachers have no trail of their own
+    await get(mine.token, '/trail').expect(403);
+    await post(mine.token, '/trail/rounds', { substage: 'T3.1' }).expect(403);
+  });
+
+  it('remembers that the card was seen', async () => {
+    const { token: teacher, classroomId, inviteCode } = await teacherWithClassroom(app, 't6');
+    const lia = await joinAsStudent(app, inviteCode, 'Lia');
+    await unlock(teacher, classroomId, { stage: 'T3' }).expect(200);
+    await post(lia.token, '/trail/rounds', { substage: 'T3.1', cardSeen: true }).expect(200);
+    const row = await app.get(PrismaService).stageProgress.findFirstOrThrow({ where: { substage: 'T3.1' } });
+    expect(row.cardSeenAt).not.toBeNull();
+  });
+});

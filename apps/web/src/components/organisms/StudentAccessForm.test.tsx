@@ -37,7 +37,7 @@ describe('student access', () => {
         body: JSON.stringify({ inviteCode: 'K7MPQ3', nickname: 'Lia', pin: '0427' }),
       }),
     );
-    await screen.findByText('Olá, Lia!');
+    await screen.findByText('Oi, Lia!');
     expect(router.state.location.pathname).toBe('/student');
   });
 

@@ -124,13 +124,11 @@ const t22Shifted: QuestionDrawer = (state) => {
   return find(state, { ...ONE_OCTAVE, first }, { type: 'note', letter: 'C' }, [keyOf('C', 4)]);
 };
 
-/** Two octaves: every Dó (always two of them), from a start that moves. */
+/** One octave and the Dó above (8 white keys, no scrolling): both Dós are always in view. */
 const t22AllCs: QuestionDrawer = (state) => {
   state.recent.push('C');
-  const first = shiftedFirst(state, 'C3', 'B3');
-  const keyboard: KeyboardView = { first, whiteKeys: 14, labels: false, lit: [] };
-  const lowC = first.note.letter === 'C' ? first.octave : first.octave + 1;
-  return find(state, keyboard, { type: 'allNotes', letter: 'C' }, [keyOf('C', lowC), keyOf('C', lowC + 1)]);
+  const keyboard: KeyboardView = { ...ONE_OCTAVE, whiteKeys: 8 };
+  return find(state, keyboard, { type: 'allNotes', letter: 'C' }, [keyOf('C', 4), keyOf('C', 5)]);
 };
 
 // ---- T2.3 Toque a nota

@@ -7,7 +7,7 @@ import {
   explainAnswer,
 } from '@clube/games';
 import { type Letter, type PitchedNote, midiOf, pitchedNote } from '@clube/theory';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { type AnswerResultDto, type TrailQuestionDto, useSubmitAnswer } from '../api/generated';
@@ -63,6 +63,22 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
   return { kind: 'name', index: q.index, stimulus, options };
 }
 
+/** "Toque o Sol": the name of the note asked for in dark orange (`destaque-texto`). */
+function highlightNote(title: string, letter: Letter): ReactNode {
+  const name = letterName(letter);
+  const at = title.indexOf(name);
+  if (at < 0) return title;
+  // "Dós" keeps its plural ending inside the color
+  const end = title.slice(at + name.length).search(/[^\p{L}]|$/u) + at + name.length;
+  return (
+    <>
+      {title.slice(0, at)}
+      <span className="text-destaque-texto">{title.slice(at, end)}</span>
+      {title.slice(end)}
+    </>
+  );
+}
+
 /** One octave and a key, to show the names of a text question on the keyboard after the answer. */
 const TEXT_KEYBOARD: KeyboardView = { first: pitchedNote('C', 4), whiteKeys: 8, labels: true, lit: [] };
 
@@ -116,6 +132,16 @@ export function TrailRound({
   });
   const { round, question, grade, current } = game;
   const tapped = taps.question === current ? taps.keys : [];
+
+  // Relâmpago with a lit key: the key sounds when the question shows up. Browsers block sound
+  // before the first tap, so the 1st question stays silent (the "Ouvir" of the feedback plays it).
+  const litToPlay =
+    question?.kind === 'name' && question.stimulus.type === 'key' ? question.stimulus.keyboard.lit[0] : undefined;
+  useEffect(() => {
+    if (litToPlay === undefined) return;
+    const activated = (navigator as { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive;
+    if (activated ?? current > 0) void playKey(litToPlay);
+  }, [litToPlay, current]);
 
   const exit = () => {
     if (game.graded.length === 0) void navigate(exitTo);
@@ -212,15 +238,22 @@ export function TrailRound({
     const marks: Record<number, KeyMark> = {};
     for (const key of answeredKeys) marks[key] = 'chosen';
     if (grade) {
+      const partial = grade.result.result === 'partial';
       for (const key of answeredKeys) marks[key] = 'wrong';
-      for (const key of grade.result.correctKeys ?? []) marks[key] = 'correct';
+      for (const key of grade.result.correctKeys ?? []) {
+        marks[key] = partial && !answeredKeys.includes(key) ? 'missed' : 'correct';
+      }
     }
     const left = question.taps - tapped.length;
     return (
       <RoundTemplate
         bar={bar}
         stageLabel={stageLabel}
-        question={prompt.title}
+        question={
+          question.prompt.type === 'group' || question.prompt.type === 'neighbor'
+            ? prompt.title
+            : highlightNote(prompt.title, question.prompt.letter)
+        }
         wideAnswers={question.keyboard.whiteKeys > 7}
         questionHint={
           question.taps > 1 && !grade && tapped.length > 0 ? t('find.tapsLeft', { count: left }) : prompt.hint
@@ -236,6 +269,7 @@ export function TrailRound({
               marks={marks}
               onTap={tap}
               disabled={Boolean(grade) || game.pending !== undefined || exitOpen}
+              fit={Boolean(grade)}
               noteName={(n) => noteName(n.note)}
             />
             {errorLine}

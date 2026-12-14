@@ -144,3 +144,17 @@ Nenhuma tela rola de lado (só o teclado de 2 oitavas, por dentro, no celular); 
   `result` (`correct`, `partial`, `wrong`) e `correctKeys`. A resposta com formato errado dá 400.
 - Front: molécula `PianoKeyboard` e a rodada `TrailRound`, que mistura pauta, tecla acesa, texto e
   teclado na mesma casca (a T2.8 usa as duas formas na mesma rodada).
+
+### Depois da revisão da parte B (`docs/revisao-trilha-B.md`)
+
+1. **No retorno, o teclado encolhe para caber inteiro** (as 14 teclas, sem rolar), com as duas teclas
+   marcadas: `trilha-B-T2-6-acerto-390.png`. Durante a pergunta, continua com 44px e rolagem.
+2. **"Todos os Dós" em 1 oitava e o Dó de cima** (8 teclas brancas, de Dó4 a Dó5), em todo tamanho de
+   tela. O início deslocado ficou só no nível 2. A ficha já estava atualizada.
+3. **O Dó que faltou aparece** no retorno parcial, com contorno verde e ✓ pequeno:
+   `trilha-B-T2-2-parcial.png`.
+4. **A T2.4 toca a tecla acesa sozinha** quando a pergunta aparece, a partir do primeiro toque na
+   página (na prática, da 2ª pergunta).
+5. **Nome da nota pedida em laranja escuro:** cor nova `--cor-destaque-texto` (#A65605, 5,3:1 no branco;
+   no tema escuro, o laranja 300, 8,8:1), criada no `paleta.py`. Usada em "Toque o **Lá**", "Toque todos
+   os **Dós**" e "Toque outro **Dó**": `trilha-B-T2-3-pergunta.png`.

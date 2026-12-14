@@ -83,7 +83,7 @@ describe('trail rounds of T2', () => {
     }
   });
 
-  it('T2.2: one Dó; then the keyboard moves at every question; then both Dós in 2 octaves', () => {
+  it('T2.2: one Dó; then the keyboard moves at every question; then both Dós in 1 octave + the Dó above', () => {
     for (const round of rounds('T2.2', 2) as FindQuestion[][]) {
       round.forEach((q, i) => {
         expect(keysOf(q).filter((k) => letterOfKey(k) === 'C')).toEqual(q.targets);
@@ -94,6 +94,7 @@ describe('trail rounds of T2', () => {
     for (const q of rounds('T2.2', 3).flat() as FindQuestion[]) {
       expect(q.prompt).toEqual({ type: 'allNotes', letter: 'C' });
       expect(q.taps).toBe(2);
+      expect(q.keyboard).toMatchObject({ whiteKeys: 8, first: { note: { letter: 'C' }, octave: 4 } });
       expect(keysOf(q).filter((k) => letterOfKey(k) === 'C')).toEqual(q.targets);
     }
   });

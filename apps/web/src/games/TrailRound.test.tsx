@@ -80,9 +80,9 @@ describe('trail round on the keyboard', () => {
     const user = userEvent.setup();
     renderAt('/student/trail/part/T2.2/play');
     expect(await screen.findByRole('heading', { name: 'Toque todos os Dós' })).toBeInTheDocument();
-    const keys = within(screen.getByRole('group', { name: 'Teclado com 14 teclas brancas' }));
+    const keys = within(screen.getByRole('group', { name: 'Teclado com 8 teclas brancas' }));
     const whites = keys.getAllByRole('button', { name: /^Tecla branca/ });
-    expect(whites).toHaveLength(14);
+    expect(whites).toHaveLength(8);
 
     // the first Dó: nothing is sent yet
     const firstC = whites.find((k) => k.dataset.midi === String(q.targets[0]))!;

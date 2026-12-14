@@ -80,6 +80,7 @@
   --cor-destaque: #E07A1F;
   --cor-destaque-hover: #DE8A4C;
   --cor-texto-sobre-destaque: #14213D;
+  --cor-destaque-texto: #A65605;
   --cor-link: #415785;
   --cor-foco: #E07A1F;
   --cor-selecao: #FEE8D9;
@@ -118,6 +119,7 @@
   --cor-destaque: #DE8A4C;
   --cor-destaque-hover: #EDAE82;
   --cor-texto-sobre-destaque: #0F1C37;
+  --cor-destaque-texto: #EDAE82;
   --cor-link: #EDAE82;
   --cor-foco: #DE8A4C;
   --cor-selecao: #415785;
@@ -157,6 +159,7 @@
     --cor-destaque: #DE8A4C;
     --cor-destaque-hover: #EDAE82;
     --cor-texto-sobre-destaque: #0F1C37;
+    --cor-destaque-texto: #EDAE82;
     --cor-link: #EDAE82;
     --cor-foco: #DE8A4C;
     --cor-selecao: #415785;

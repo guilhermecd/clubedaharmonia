@@ -21,6 +21,7 @@
   --color-destaque: var(--cor-destaque);
   --color-destaque-hover: var(--cor-destaque-hover);
   --color-texto-sobre-destaque: var(--cor-texto-sobre-destaque);
+  --color-destaque-texto: var(--cor-destaque-texto);
   --color-link: var(--cor-link);
   --color-foco: var(--cor-foco);
   --color-acerto: var(--cor-acerto);

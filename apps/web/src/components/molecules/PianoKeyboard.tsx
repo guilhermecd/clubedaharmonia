@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '../atoms';
 
 /** How a key shows after a tap or an answer. */
-export type KeyMark = 'chosen' | 'correct' | 'wrong';
+/** `missed`: a right key the student did not tap ("faltou um Dó"): green outline and a small ✓. */
+export type KeyMark = 'chosen' | 'correct' | 'wrong' | 'missed';
 
 export interface KeyboardViewProps {
   first: PitchedNote;
@@ -25,6 +26,10 @@ const KEY_FACE: Record<KeyMark | 'lit' | 'plain', { white: string; black: string
   chosen: { white: 'bg-borda text-texto', black: 'bg-primaria-hover' },
   correct: { white: 'bg-acerto text-texto-sobre-acerto', black: 'bg-acerto text-texto-sobre-acerto' },
   wrong: { white: 'bg-fora text-texto-sobre-fora', black: 'bg-fora text-texto-sobre-fora' },
+  missed: {
+    white: 'bg-tecla-branca text-acerto ring-4 ring-acerto ring-inset',
+    black: 'bg-tecla-preta text-acerto ring-4 ring-acerto',
+  },
 };
 
 /**
@@ -32,7 +37,8 @@ const KEY_FACE: Record<KeyMark | 'lit' | 'plain', { white: string; black: string
  * (each tap also sounds, see the caller); without it the keyboard is a picture of the
  * question, such as a lit key. Marks show ✓ and ✗ next to the color, never color alone.
  * Two octaves on a phone are too narrow for a finger: the keyboard scrolls sideways,
- * starting with the lit key in view.
+ * starting with the lit key in view. With `fit` (an answered question, no more taps) it
+ * shrinks to show every key at once: 44px is the size for a finger, not for the eye.
  */
 export function PianoKeyboard({
   view,
@@ -41,6 +47,7 @@ export function PianoKeyboard({
   disabled = false,
   noteName,
   label,
+  fit = false,
 }: {
   view: KeyboardViewProps;
   marks?: Readonly<Record<number, KeyMark>>;
@@ -50,6 +57,8 @@ export function PianoKeyboard({
   noteName: (note: PitchedNote) => string;
   /** Accessible name of the keyboard as a picture (no `onTap`). */
   label?: string;
+  /** Shrink to the width of the screen, without scrolling. */
+  fit?: boolean;
 }) {
   const { t } = useTranslation();
   const keys = useMemo(() => keyboard(view.first, view.whiteKeys), [view.first, view.whiteKeys]);
@@ -69,7 +78,7 @@ export function PianoKeyboard({
     box.scrollLeft = target ? target.offsetLeft + target.offsetWidth / 2 - box.clientWidth / 2 : 0;
     window.addEventListener('resize', check);
     return () => window.removeEventListener('resize', check);
-  }, [litKey, view.first, view.whiteKeys]);
+  }, [litKey, view.first, view.whiteKeys, fit]);
 
   const n = whites.length;
   const interactive = Boolean(onTap);
@@ -77,7 +86,7 @@ export function PianoKeyboard({
   const face = (midi: number) => marks[midi] ?? (view.lit.includes(midi) ? 'lit' : 'plain');
   const markIcon = (midi: number) => {
     const mark = marks[midi];
-    return mark === 'correct' ? 'check' : mark === 'wrong' ? 'cross' : undefined;
+    return mark === 'correct' || mark === 'missed' ? 'check' : mark === 'wrong' ? 'cross' : undefined;
   };
 
   const whiteName = (i: number) => {
@@ -111,7 +120,7 @@ export function PianoKeyboard({
       >
         <div
           className="relative mx-auto flex h-[196px] md:h-[220px]"
-          style={{ minWidth: n * MIN_WHITE, maxWidth: n * MAX_WHITE }}
+          style={{ minWidth: fit ? 0 : n * MIN_WHITE, maxWidth: n * MAX_WHITE }}
         >
           {whites.map((key, i) => {
             const icon = markIcon(key.midi);
@@ -126,7 +135,7 @@ export function PianoKeyboard({
                   interactive && !disabled ? 'active:scale-y-[0.98]' : '',
                 ].join(' ')}
               >
-                {icon && <Icon name={icon} size={22} />}
+                {icon && <Icon name={icon} size={marks[key.midi] === 'missed' ? 16 : 22} />}
                 {view.labels && <span>{noteName(key.note!)}</span>}
               </Key>
             );
@@ -150,7 +159,7 @@ export function PianoKeyboard({
           })}
         </div>
       </div>
-      {interactive && scrolls && <p className="text-base text-texto-secundario">{t('keyboard.drag')}</p>}
+      {interactive && scrolls && !fit && <p className="text-base text-texto-secundario">{t('keyboard.drag')}</p>}
     </div>
   );
 }

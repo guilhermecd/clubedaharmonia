@@ -216,3 +216,7 @@ Fotos em `docs/telas/trilha-D-*.png` (390×844 com página inteira; início e Tr
 7. **A barra de baixo (Início, Minha turma, Ajustes) e o card da Tarefa** continuam fora: a Tarefa é da parte E.
 8. **Resultado sem botão de WhatsApp**, como pedido; o texto para colar fica para depois.
 9. **Teste de volume** também antes de Treino e Desafio de Ouça e responda, e da Revisão quando a lista tem pergunta de som.
+
+## T1.6 ligada
+
+O Guilherme aprovou a voz em 14/12/2026. A T1.6 passou para `assetsReady: true`: aparece na trilha, conta para terminar a T1 e pode ser aberta pelo professor. Fotos da T1.6 nos níveis 1 e 4 (pergunta, acerto e erro) em `docs/telas/trilha-C-T1-6-nivel-*.png`.

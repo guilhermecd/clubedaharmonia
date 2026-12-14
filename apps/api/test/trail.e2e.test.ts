@@ -59,14 +59,13 @@ describe('trail', () => {
     });
 
     const { body: t1 } = await get(student.token, '/trail/stages/T1').expect(200);
-    // T1.6 waits for the voice to be approved
     expect(t1.substages.map((s: { state: string }) => s.state)).toEqual([
       'open',
       'locked',
       'locked',
       'locked',
       'locked',
-      'comingSoon',
+      'locked',
       'locked',
     ]);
     expect(t1.substages[0]).toMatchObject({ game: 'listen', playable: true });
@@ -144,8 +143,8 @@ describe('trail', () => {
     await joinAsStudent(app, inviteCode, 'Teo');
     expect((await unlock(teacher, classroomId, { substage: 'T2.1' }).expect(200)).body).toEqual({ opened: 2 });
     expect((await unlock(teacher, classroomId, { substage: 'T2.1' }).expect(200)).body).toEqual({ opened: 0 });
-    // not ready (the voice of T1.6 waits), both or none of stage/substage, unknown part
-    await unlock(teacher, classroomId, { substage: 'T1.6' }).expect(400);
+    // both or none of stage/substage, unknown part
+    expect((await unlock(teacher, classroomId, { substage: 'T1.6' }).expect(200)).body).toEqual({ opened: 2 });
     await unlock(teacher, classroomId, {}).expect(400);
     await unlock(teacher, classroomId, { stage: 'T2', substage: 'T2.1' }).expect(400);
     await unlock(teacher, classroomId, { stage: 'T5' }).expect(404);

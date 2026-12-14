@@ -81,8 +81,8 @@ describe('trail sheets as data', () => {
       }
   });
 
-  it('T1.6 waits for the voice to be approved and does not count for finishing T1', () => {
-    expect(readySubstages(T1).map((s) => s.id)).toEqual(['T1.1', 'T1.2', 'T1.3', 'T1.4', 'T1.5', 'T1.7']);
+  it('every part of T1 is ready, T1.6 with the voice', () => {
+    expect(readySubstages(T1).map((s) => s.id)).toEqual(['T1.1', 'T1.2', 'T1.3', 'T1.4', 'T1.5', 'T1.6', 'T1.7']);
   });
 
   it('finds a part by its code', () => {

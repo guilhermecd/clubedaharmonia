@@ -84,6 +84,34 @@ describe('teaching: tasks, the class trail, a student report, today', () => {
     expect((await get(teo.token, '/trail').expect(200)).body.assignment).toBeNull();
   });
 
+  it('cancels a task: students stop seeing it, and what it opened stays open', async () => {
+    const { token: teacher, classroomId, inviteCode } = await teacherWithClassroom(app, 'cancel');
+    const lia = await joinAsStudent(app, inviteCode, 'Lia');
+    const base = `/classrooms/${classroomId}/assignments`;
+    const { body: task } = await post(teacher, base, {
+      stage: 'T2',
+      substages: ['T2.1'],
+      dueDate: today(),
+      openStage: true,
+    }).expect(201);
+    const remove = (token: string, path: string) => api(app).delete(path).auth(token, { type: 'bearer' });
+
+    // not by a student, another teacher, or without a login
+    const other = await teacherWithClassroom(app, 'cancel-other');
+    await remove(lia.token, `${base}/${task.id}`).expect(403);
+    await remove(other.token, `${base}/${task.id}`).expect(404);
+    await remove(other.token, `/classrooms/${other.classroomId}/assignments/${task.id}`).expect(404);
+    await api(app).delete(`${base}/${task.id}`).expect(401);
+    expect((await get(lia.token, '/trail').expect(200)).body.assignment).not.toBeNull();
+
+    await remove(teacher, `${base}/${task.id}`).expect(204);
+    expect((await get(teacher, `${base}/current`).expect(200)).body.assignment).toBeNull();
+    const { body: trail } = await get(lia.token, '/trail').expect(200);
+    expect(trail.assignment).toBeNull();
+    expect(trail.current).toMatchObject({ stage: 'T2', substage: 'T2.1' });
+    await remove(teacher, `${base}/${task.id}`).expect(404);
+  });
+
   it('the class trail and a student report', async () => {
     const { token: teacher, classroomId, inviteCode } = await teacherWithClassroom(app, 'class');
     const lia = await joinAsStudent(app, inviteCode, 'Lia');

@@ -56,6 +56,25 @@ describe('teacher: task, class trail, student report', () => {
     );
   });
 
+  it('cancels the task only after the confirmation', async () => {
+    const fetchMock = fakeApiRoutes({
+      [`GET /classrooms/${id}`]: [200, classroom],
+      [`GET /classrooms/${id}/students`]: [200, []],
+      [`GET /classrooms/${id}/assignments/current`]: [200, { assignment }],
+      [`DELETE /classrooms/${id}/assignments/a1`]: [200, {}],
+    });
+    const deletes = () => fetchMock.mock.calls.filter(([, init]) => init?.method === 'DELETE');
+    renderAt(`/teacher/classrooms/${id}`);
+    const card = ptBR.teaching.taskCard;
+    await userEvent.click(await screen.findByRole('button', { name: card.cancel }));
+    expect(screen.getByText('Cancelar a tarefa da T2?')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: card.cancelKeep }));
+    expect(deletes()).toHaveLength(0);
+    await userEvent.click(screen.getByRole('button', { name: card.cancel }));
+    await userEvent.click(screen.getByRole('button', { name: card.cancelConfirm }));
+    expect(deletes()).toHaveLength(1);
+  });
+
   it('gives a task: the parts the class finished come unchecked; the estimate follows the choice', async () => {
     const fetchMock = fakeApiRoutes({
       [`GET /classrooms/${id}`]: [200, classroom],

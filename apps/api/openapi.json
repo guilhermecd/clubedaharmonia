@@ -1173,6 +1173,52 @@
         ]
       }
     },
+    "/classrooms/{classroomId}/assignments/{assignmentId}": {
+      "delete": {
+        "operationId": "cancelAssignment",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assignmentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Cancelled"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Only teachers"
+          },
+          "404": {
+            "description": "Classroom not found (or not managed by this teacher)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancels a task: students stop seeing it; opened parts and rounds already played stay",
+        "tags": [
+          "teaching"
+        ]
+      }
+    },
     "/classrooms/{classroomId}/trail": {
       "get": {
         "operationId": "getClassTrail",

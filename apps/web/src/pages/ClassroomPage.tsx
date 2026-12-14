@@ -59,7 +59,7 @@ export function ClassroomPage() {
     >
       {classroom.data && <InviteCodePanel code={classroom.data.inviteCode} />}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        {assignment.data && <AssignmentCard assignment={assignment.data.assignment} />}
+        {assignment.data && <AssignmentCard classroomId={classroomId} assignment={assignment.data.assignment} />}
         {today.data && <TodayCard today={today.data} />}
       </div>
       {report.isError && <Alert>{t('report.loadError')}</Alert>}

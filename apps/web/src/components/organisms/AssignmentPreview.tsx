@@ -1,6 +1,7 @@
 import { estimateParts } from '@clube/games';
 import { useTranslation } from 'react-i18next';
 import { saoPauloDate } from '@clube/games';
+import { teacherWithTitle } from '../../game-text/teacher-text';
 import { dueDayText } from '../../game-text/date-text';
 import { stageTitle } from '../../game-text/trail-text';
 import { Card, Heading, Icon, Pill, ProgressBar } from '../atoms';
@@ -43,7 +44,10 @@ export function AssignmentPreview({
         <ProgressBar value={0} label={t('trail.partsDone', { done: 0, total: Math.max(substages.length, 1) })} />
         {dueDate && (
           <span className="text-base leading-6 font-semibold text-destaque-texto">
-            {t('teaching.teacherAsked', { teacher: teacherName, day: dueDayText(dueDate, saoPauloDate(new Date())) })}
+            {t('teaching.teacherAsked', {
+              teacher: teacherWithTitle(t, teacherName),
+              day: dueDayText(dueDate, saoPauloDate(new Date())),
+            })}
           </span>
         )}
       </Card>

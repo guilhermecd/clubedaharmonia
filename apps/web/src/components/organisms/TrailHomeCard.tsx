@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { saoPauloDate } from '@clube/games';
 import type { StudentAssignmentDto, TrailPositionDto } from '../../api/generated';
 import { dueDayText } from '../../game-text/date-text';
+import { teacherWithTitle } from '../../game-text/teacher-text';
 import { Icon, Pill, ProgressBar } from '../atoms';
 import { stageTitle, substageTitle } from '../../game-text/trail-text';
 
@@ -20,7 +21,7 @@ export function TrailHomeCard({
 }) {
   const { t } = useTranslation();
   const today = saoPauloDate(new Date());
-  const teacher = assignment?.teacherName ?? '';
+  const teacher = teacherWithTitle(t, assignment?.teacherName ?? '');
   return (
     <Link
       to="/student/trail"

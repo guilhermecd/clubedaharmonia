@@ -1,14 +1,18 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AssignmentDto } from '../../api/generated';
+import { type AssignmentDto, getGetCurrentAssignmentQueryKey, useCancelAssignment } from '../../api/generated';
+import { errorMessageKey } from '../../api/error-message';
 import { weekdayDayMonth } from '../../game-text/date-text';
 import { stageTitle, substageTitle } from '../../game-text/trail-text';
-import { Card, Heading, Pill } from '../atoms';
+import { Alert, Button, Card, Heading, Pill } from '../atoms';
 
 /**
  * "Tarefa da semana" on the class panel: what was asked, until when, and how many students
- * finished, are on it or have not started. The counts come from the API.
+ * finished, are on it or have not started. The counts come from the API. "Cancelar tarefa" asks
+ * before cancelling.
  */
-export function AssignmentCard({ assignment }: { assignment: AssignmentDto | null }) {
+export function AssignmentCard({ classroomId, assignment }: { classroomId: string; assignment: AssignmentDto | null }) {
   const { t } = useTranslation();
   if (!assignment) {
     return (
@@ -67,6 +71,60 @@ export function AssignmentCard({ assignment }: { assignment: AssignmentDto | nul
           </li>
         ))}
       </ul>
+      <CancelTask key={a.id} classroomId={classroomId} assignmentId={a.id} stage={a.stage} />
     </Card>
+  );
+}
+
+/** The quiet link that cancels the task, and its confirmation in the same place. */
+function CancelTask({
+  classroomId,
+  assignmentId,
+  stage,
+}: {
+  classroomId: string;
+  assignmentId: string;
+  stage: string;
+}) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const [confirming, setConfirming] = useState(false);
+  const cancel = useCancelAssignment<unknown>({
+    mutation: {
+      onSuccess: () => queryClient.invalidateQueries({ queryKey: getGetCurrentAssignmentQueryKey(classroomId) }),
+    },
+  });
+
+  if (!confirming) {
+    return (
+      <button
+        type="button"
+        onClick={() => setConfirming(true)}
+        className="min-h-12 self-start text-sm font-semibold text-texto-secundario underline underline-offset-4 hover:text-texto"
+      >
+        {t('teaching.taskCard.cancel')}
+      </button>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-3 rounded-xl bg-superficie p-3">
+      <p className="text-base text-texto">
+        <strong>{t('teaching.taskCard.cancelQuestion', { stage })}</strong> {t('teaching.taskCard.cancelText')}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="secondary"
+          onClick={() => cancel.mutate({ classroomId, assignmentId })}
+          loading={cancel.isPending}
+          className="min-h-12 px-4 text-base"
+        >
+          {t('teaching.taskCard.cancelConfirm')}
+        </Button>
+        <Button variant="ghost" onClick={() => setConfirming(false)} className="min-h-12 px-3 text-base">
+          {t('teaching.taskCard.cancelKeep')}
+        </Button>
+      </div>
+      {cancel.isError && <Alert>{t(errorMessageKey(cancel.error))}</Alert>}
+    </div>
   );
 }

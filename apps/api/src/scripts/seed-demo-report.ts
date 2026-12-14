@@ -27,6 +27,8 @@ import { addDays, startOfLocalDay, weekOf } from '../reports/week.js';
  * Nicknames are invented; nothing here is real student data.
  */
 const DEMO_EMAIL = 'demo@clube.local';
+/** Name the students see: "Prof. Ana pediu até sexta". */
+const DEMO_NAME = 'Ana';
 const CLASS_NAME = 'Relatório de demonstração';
 const PIN = '1234';
 
@@ -92,6 +94,7 @@ const prisma = app.get(PrismaService);
 const random = seededRandom(2026);
 try {
   const teacher = await prisma.user.findFirstOrThrow({ where: { email: DEMO_EMAIL, kind: 'teacher' } });
+  await prisma.user.update({ where: { id: teacher.id }, data: { name: DEMO_NAME } });
   const school = await prisma.school.findFirstOrThrow({ where: { members: { some: { usersId: teacher.id } } } });
 
   // start over: the class, its students and their rounds

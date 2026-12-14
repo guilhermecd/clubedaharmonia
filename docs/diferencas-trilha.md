@@ -252,7 +252,7 @@ Fotos: `docs/telas/trilha-E-*.png` (computador 1280×800, celular 390×844 e 360
 
 **Diferenças e decisões:**
 1. **Só tarefa da trilha.** O canvas tem também "Treino de um assunto"; o prompt não pede, e ficou fora. Só aparecem as etapas que já estão no app (T1 a T3).
-2. **Não dá para editar nem cancelar uma tarefa.** Uma tarefa nova toma o lugar da anterior no painel e no início do aluno. O painel mostra a última até 7 dias depois do prazo; o aluno, até o dia do prazo.
+2. **Não dá para editar uma tarefa** (cancelar dá, veja abaixo). Uma tarefa nova toma o lugar da anterior no painel e no início do aluno. O painel mostra a última até 7 dias depois do prazo; o aluno, até o dia do prazo.
 3. **"As que faltam marcadas":** só fica desmarcada a parte que **todos** os alunos concluíram.
 4. **"Abrir a etapa para quem ainda não chegou nela"** abre a primeira parte **marcada** (se a tarefa começa na T2.3, abre a T2.3). Vale para quem está na turma na hora; quem entra depois vê a tarefa, mas a etapa não abre sozinha.
 5. **Mudança na regra da trilha:** ao concluir uma parte aberta no meio da etapa, abre a **seguinte** (T2.3 → T2.4), e as puladas vêm no fim. Antes o aluno voltaria para a T2.1. Para quem segue a ordem normal, nada muda. A etapa continua só terminando com todas as partes.
@@ -267,3 +267,11 @@ Fotos: `docs/telas/trilha-E-*.png` (computador 1280×800, celular 390×844 e 360
 14. **Sem o menu do canvas** (Turmas, Tarefas, Trilha, Relatórios): as telas abrem pela turma.
 15. **"Prof. Ana pediu até sexta",** sem "A/O", porque o app não sabe o gênero do professor.
 16. **`pnpm test:e2e` roda um pacote por vez:** os dois geravam o cliente do Prisma ao mesmo tempo e podiam colidir.
+
+## Depois da revisão da parte E
+
+**Cancelar tarefa.** Link discreto no card "Tarefa da semana", com confirmação no próprio card. Rota nova: `DELETE /classrooms/{id}/assignments/{assignmentId}` (só o professor da turma ou a escola; testada). As partes que a tarefa abriu continuam abertas e as rodadas continuam valendo. Se havia uma tarefa anterior ainda no prazo, ela volta a aparecer, e também pode ser cancelada.
+
+**"Prof." sem repetir.** Se o nome já começa com Prof., Profa., Professor ou Professora, o app não acrescenta "Prof.". O professor de demonstração agora se chama **Ana** (`pnpm seed:demo` e `pnpm seed:pilot`).
+
+Fotos: `trilha-E-cancelar-tarefa-*.png`, e as outras da parte E refeitas.

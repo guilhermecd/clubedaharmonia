@@ -1,8 +1,9 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
   ApiForbiddenResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -65,6 +66,20 @@ export class TeachingController {
     @Param('classroomId', ParseUUIDPipe) classroomId: string,
   ): Promise<CurrentAssignmentDto> {
     return this.teaching.currentAssignment(user, classroomId);
+  }
+
+  @Delete('assignments/:assignmentId')
+  @HttpCode(204)
+  @ApiOperation({
+    summary: 'Cancels a task: students stop seeing it; opened parts and rounds already played stay',
+  })
+  @ApiNoContentResponse({ description: 'Cancelled' })
+  cancelAssignment(
+    @CurrentUser() user: AuthUser,
+    @Param('classroomId', ParseUUIDPipe) classroomId: string,
+    @Param('assignmentId', ParseUUIDPipe) assignmentId: string,
+  ): Promise<void> {
+    return this.teaching.cancelAssignment(user, classroomId, assignmentId);
   }
 
   @Get('trail')

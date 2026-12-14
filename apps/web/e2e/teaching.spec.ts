@@ -61,5 +61,16 @@ test('a teacher gives a task, the student sees it, and the teacher follows the c
   await page.getByRole('button', { name: /^Abrir a T2\.3/ }).click();
   await expect(page.getByRole('status')).toContainText('T2.3');
   await expectNoSideScroll(page);
+
+  // the teacher cancels the task: the student no longer sees it
+  await page.getByRole('link', { name: ptBR.teaching.classTrail }).click();
+  await page.getByRole('link', { name: 'Teoria 1' }).click();
+  await page.getByRole('button', { name: ptBR.teaching.taskCard.cancel }).click();
+  await expectNoSideScroll(page);
+  await page.getByRole('button', { name: ptBR.teaching.taskCard.cancelConfirm }).click();
+  await expect(page.getByText(ptBR.teaching.taskCard.none)).toBeVisible();
+  await student.reload();
+  await expect(trailCard).toContainText('T2');
+  await expect(trailCard).not.toContainText(ptBR.teaching.pill);
   await device.close();
 });

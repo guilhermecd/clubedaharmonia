@@ -161,6 +161,19 @@ export class TeachingService {
     return { assignment: await this.withProgress(latest, await this.enrolled(classroomId), now) };
   }
 
+  /**
+   * Cancels a task. Nothing the students did changes: the parts it opened stay open and the
+   * rounds count. An earlier task still on time shows again.
+   */
+  async cancelAssignment(user: AuthUser, classroomId: string, assignmentId: string, now = new Date()): Promise<void> {
+    await this.classrooms.findManaged(user, classroomId);
+    const { count } = await this.prisma.assignment.updateMany({
+      where: { id: assignmentId, classroomsId: classroomId, deletedAt: null },
+      data: { deletedAt: now },
+    });
+    if (count === 0) throw new NotFoundException('task not found in this classroom');
+  }
+
   private async withProgress(
     assignment: AssignmentWithStudents,
     students: { studentId: string; nickname: string }[],

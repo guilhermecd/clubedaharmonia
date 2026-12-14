@@ -11,6 +11,8 @@ import { PrismaService } from '../prisma/prisma.service.js';
  * to start over (the old class, its students and their rounds are deleted).
  */
 const DEMO_EMAIL = 'demo@clube.local';
+/** Name the students see: "Prof. Ana pediu até sexta". */
+const DEMO_NAME = 'Ana';
 const CLASS_NAME = 'Teste com professores';
 const STUDENTS = ['Ana', 'Beto', 'Cris'];
 const PIN = '1234';
@@ -24,6 +26,7 @@ const app = await NestFactory.createApplicationContext(AppModule, { logger: fals
 const prisma = app.get(PrismaService);
 try {
   const teacher = await prisma.user.findFirstOrThrow({ where: { email: DEMO_EMAIL, kind: 'teacher' } });
+  await prisma.user.update({ where: { id: teacher.id }, data: { name: DEMO_NAME } });
   const school = await prisma.school.findFirstOrThrow({ where: { members: { some: { usersId: teacher.id } } } });
 
   const old = await prisma.classroom.findMany({

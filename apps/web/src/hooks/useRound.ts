@@ -4,7 +4,8 @@ import type { QuestionResult } from '../components/molecules';
 /** What the API says about one answer. */
 export interface GradeResult {
   isCorrect: boolean;
-  correctIndex: number;
+  /** ✓, ~ or ✗; without it, `isCorrect` decides between ✓ and ✗. */
+  result?: string;
   finished: boolean;
 }
 
@@ -112,7 +113,7 @@ export function useRound<Q, A, R extends GradeResult>(source: RoundSource<Q, A, 
   }, [round, current]);
 
   const results = useMemo<QuestionResult[]>(
-    () => graded.map((g) => (g.result.isCorrect ? 'correct' : 'wrong')),
+    () => graded.map((g) => (g.result.isCorrect ? 'correct' : g.result.result === 'partial' ? 'partial' : 'wrong')),
     [graded],
   );
 

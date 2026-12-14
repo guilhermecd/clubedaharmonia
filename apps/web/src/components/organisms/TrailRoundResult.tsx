@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { TrailOutcomeDto } from '../../api/generated';
 import { Button, Card, Heading } from '../atoms';
-import { AnswerMarks, LevelBars, type QuestionResult } from '../molecules';
+import { AnswerMarks, LevelBars, type QuestionResult, SoundCredits } from '../molecules';
 
 /** A wrong answer of the round, already in words: "Era Lá. Você respondeu Si." */
 export interface Mistake {
@@ -122,20 +122,24 @@ export function TrailRoundResult({
         ) : (
           <>
             <Button variant="accent" fullWidth onClick={onPlay}>
-              {outcome.outcome === 'levelUp' ? t('trail.result.nextLevel') : t('trail.result.playAgain')}
+              {outcome.outcome === 'levelUp'
+                ? t('trail.result.nextLevel')
+                : outcome.outcome === 'goodRound'
+                  ? t('trail.result.oneMoreRound')
+                  : t('trail.result.playAgain')}
             </Button>
             {!passed && hasCard ? (
-              <Button fullWidth onClick={onSeeCard}>
+              <Button variant="secondary" fullWidth onClick={onSeeCard}>
                 {t('trail.result.seeCard')}
               </Button>
             ) : (
-              <Button fullWidth onClick={onBackToStage}>
+              <Button variant="secondary" fullWidth onClick={onBackToStage}>
                 {t('trail.result.backToStage')}
               </Button>
             )}
           </>
         )}
-        <p className="text-center text-base text-texto-secundario">{t('credits.piano')}</p>
+        <SoundCredits className="text-center" />
       </div>
     </main>
   );

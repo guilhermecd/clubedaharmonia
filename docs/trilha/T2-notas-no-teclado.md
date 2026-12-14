@@ -48,7 +48,7 @@ A T2 dá nome aos sons: as sete notas, de Dó a Si, no teclado. O aluno aprende 
 - **Pergunta:** "Toque o Dó" / "Toque todos os Dós".
 - **Nível 1:** 1 oitava (Dó4 a Si4), um Dó só.
 - **Nível 2:** teclado com o começo deslocado (por exemplo, de Fá3 a Mi4), para o aluno procurar o grupo de 2 e não decorar "a primeira tecla".
-- **Nível 3:** 2 oitavas: "Toque todos os Dós" (os dois precisam ser tocados; vale ✓ só com os dois, ~ com um).
+- **Nível 3:** 1 oitava e o Dó de cima (8 teclas brancas, sem rolar): "Toque todos os Dós" (os dois precisam ser tocados; vale ✓ só com os dois, ~ com um). No retorno parcial, o Dó que faltou aparece marcado.
 - **Explicação:** acerto "Isso! Dó, logo antes das 2 pretas."; erro "Esse é o Ré. O Dó fica uma tecla à esquerda."
 
 ### T2.3 Toque a nota
@@ -116,9 +116,9 @@ A T2 dá nome aos sons: as sete notas, de Dó a Si, no teclado. O aluno aprende 
 | Teclado | Teclas brancas | Largura de cada branca a 360 px | Situação |
 | --- | --- | --- | --- |
 | 1 oitava | 7 (ou 8 com o Dó de cima) | 44 a 48 px | Cabe na vertical, dentro do token `tecla-piano` |
-| 2 oitavas | 14 | cerca de 25 px | **Pequeno demais para o dedo.** Proposta: pedir para girar o celular (deitado, cerca de 45 px) ou rolar o teclado na horizontal |
+| 2 oitavas | 14 | cerca de 25 px | **Pequeno demais para o dedo.** Decidido: só na T2.6, o teclado rola na horizontal (teclas de 44 px, tecla acesa no meio). No retorno, encolhe para caber inteiro e mostrar as duas teclas |
 
-As teclas pretas ficam sem toque nas sub-etapas de nome (exceto na T2.1), para não punir um dedo que escorregou.
+Nas partes de nome, tocar uma tecla preta é erro, com a explicação "Essa tecla preta ainda não tem nome. Procure entre as brancas."
 
 **Sons:** piano Salamander, já no app. Notas de Dó3 a Si5 (dentro do alcance da T1). Nenhum som novo.
 
@@ -143,7 +143,7 @@ substages:
   - id: T2.2
     title: Ache o Dó
     game: find
-    levels: 3          # 1 oitava; início deslocado; todos os Dós em 2 oitavas
+    levels: 3          # 1 oitava; início deslocado; todos os Dós em 1 oitava + Dó de cima
   - id: T2.3
     title: Toque a nota
     game: find
@@ -207,7 +207,7 @@ Só a ordem e os assuntos vêm dos livros. Nenhum texto ou exercício foi copiad
 | chords-db, Hooktheory, Chordonomicon | Várias | Não entram na T2 (acordes e harmonia) |
 
 ## A confirmar com o César e o Renan
-- [ ] 2 oitavas no celular: pedir para deitar o celular, rolar o teclado, ou deixar a T2.6 com 1 oitava e meia?
+- [x] 2 oitavas no celular: decidido rolar o teclado, só na T2.6.
 - [ ] Teclas pretas sem nome até a T9 está bom? Ou mostrar já na T2 que "a preta tem o nome da vizinha com sustenido"?
 - [ ] Nomes escritos nas teclas no começo da T2.3 ajudam ou viram muleta?
 - [ ] Na T2.7 nível 3, a criança consegue escolher a sequência de nomes, ou fica para a T3, com pauta?

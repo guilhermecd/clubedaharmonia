@@ -87,7 +87,7 @@ export function LightningStaffRound({
       const q = round.questions[i]!;
       return g.result.isCorrect
         ? []
-        : [{ right: noteName(q.options[g.result.correctIndex]!), chosen: noteName(q.options[g.answer]!) }];
+        : [{ right: noteName(q.options[g.result.correctIndex!]!), chosen: noteName(q.options[g.answer]!) }];
     });
     return renderEnd({
       correct: game.correctCount,
@@ -120,7 +120,7 @@ export function LightningStaffRound({
   }
 
   const explanation = grade
-    ? explainAnswer({ ...question, correctIndex: grade.result.correctIndex }, question.options[grade.answer]!)
+    ? explainAnswer({ ...question, correctIndex: grade.result.correctIndex! }, question.options[grade.answer]!)
     : undefined;
   const feedbackText = explanation && trebleReadingFeedback(t, explanation);
 

@@ -11,3 +11,7 @@ export * from './SelectField';
 export * from './Staff';
 export * from './StageRow';
 export * from './StatCard';
+export * from './PianoKeyboard';
+export * from './SoundButtons';
+export * from './ContourDrawing';
+export * from './SoundCredits';

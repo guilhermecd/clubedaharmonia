@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { AnswerKey, type AnswerKeyState } from '../atoms';
 
 /**
@@ -13,8 +13,17 @@ export function AnswerGrid({
   pendingIndex,
   onChoose,
   keyboard = true,
+  renderOption,
+  columns = 2,
+  compact = false,
 }: {
+  /** The words of each option (also what screen readers say). */
   options: readonly string[];
+  /** Draws an option instead of its words: a figure, a line drawing. */
+  renderOption?: ((index: number) => ReactNode) | undefined;
+  columns?: 1 | 2 | 3;
+  /** Smaller words that may wrap. */
+  compact?: boolean;
   /** The right option, known once the answer is graded. */
   correctIndex?: number | undefined;
   /** The chosen option, once graded; undefined while the question is open. */
@@ -47,7 +56,7 @@ export function AnswerGrid({
   };
 
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className={`grid gap-3 ${columns === 1 ? 'grid-cols-1' : columns === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
       {options.map((label, index) => (
         <AnswerKey
           key={`${index}-${label}`}
@@ -55,7 +64,10 @@ export function AnswerGrid({
           shortcut={String(index + 1)}
           state={stateOf(index)}
           onChoose={() => onChoose(index)}
-        />
+          compact={compact}
+        >
+          {renderOption?.(index)}
+        </AnswerKey>
       ))}
     </div>
   );

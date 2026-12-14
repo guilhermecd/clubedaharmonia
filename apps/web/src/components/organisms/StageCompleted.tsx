@@ -2,7 +2,7 @@ import { STAGE_IDS } from '@clube/games';
 import { useTranslation } from 'react-i18next';
 import type { TrailOutcomeDto } from '../../api/generated';
 import { Button, Icon } from '../atoms';
-import { AnswerMarks, type QuestionResult } from '../molecules';
+import { SoundCredits } from '../molecules';
 import { stageTitle } from '../../game-text/trail-text';
 
 /**
@@ -11,17 +11,16 @@ import { stageTitle } from '../../game-text/trail-text';
  */
 export function StageCompleted({
   outcome,
-  results,
   onStartNext,
   onHome,
 }: {
   outcome: TrailOutcomeDto;
-  results: readonly QuestionResult[];
   onStartNext: () => void;
   onHome: () => void;
 }) {
   const { t } = useTranslation();
   const index = STAGE_IDS.indexOf(outcome.stage as (typeof STAGE_IDS)[number]);
+  const nextReady = Boolean(outcome.nextStage && outcome.nextStageReady);
   const shown = STAGE_IDS.slice(Math.max(0, index - 1), index + 2);
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-6 px-5 py-8">
@@ -74,7 +73,6 @@ export function StageCompleted({
       <p className="text-lg leading-7">
         {t('trail.result.roundsInStage', { count: outcome.roundsInStage, stage: outcome.stage })}
       </p>
-      <AnswerMarks results={results} />
 
       <div className="mt-auto flex flex-col gap-3">
         {outcome.nextStage && outcome.nextStageReady && (
@@ -82,10 +80,10 @@ export function StageCompleted({
             {t('trail.result.startStage', { stage: outcome.nextStage })}
           </Button>
         )}
-        <Button fullWidth onClick={onHome}>
+        <Button variant={nextReady ? 'secondary' : 'accent'} fullWidth onClick={onHome}>
           {t('trail.result.backHome')}
         </Button>
-        <p className="text-center text-base text-texto-secundario">{t('credits.piano')}</p>
+        <SoundCredits className="text-center" />
       </div>
     </main>
   );

@@ -1309,7 +1309,18 @@
             "minimum": 0,
             "maximum": 3,
             "example": 2,
-            "description": "Option the student chose"
+            "description": "Questions with options (staff, name): the option the student chose"
+          },
+          "keys": {
+            "example": [
+              60,
+              72
+            ],
+            "description": "Keyboard questions (find): the keys tapped, in order (MIDI numbers)",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
           },
           "timeMs": {
             "type": "number",
@@ -1319,8 +1330,7 @@
           }
         },
         "required": [
-          "position",
-          "optionIndex"
+          "position"
         ]
       },
       "TrailOutcomeDto": {
@@ -1404,13 +1414,30 @@
         "type": "object",
         "properties": {
           "isCorrect": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "True only for ✓; a partial answer (~) does not count as right"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "correct",
+              "partial",
+              "wrong"
+            ],
+            "description": "✓, ~ (some of the keys asked for) or ✗"
           },
           "correctIndex": {
             "type": "number",
             "minimum": 0,
             "maximum": 3,
-            "description": "Index of the right option, for the feedback"
+            "description": "Questions with options: the right option"
+          },
+          "correctKeys": {
+            "description": "Keyboard questions: the right keys (a group question: the group to find)",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
           },
           "finished": {
             "type": "boolean",
@@ -1433,7 +1460,7 @@
         },
         "required": [
           "isCorrect",
-          "correctIndex",
+          "result",
           "finished",
           "correctCount"
         ]
@@ -1453,6 +1480,393 @@
         },
         "required": [
           "substage"
+        ]
+      },
+      "KeyboardViewDto": {
+        "type": "object",
+        "properties": {
+          "first": {
+            "description": "First (lowest) white key",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchedNoteDto"
+              }
+            ]
+          },
+          "whiteKeys": {
+            "type": "number",
+            "example": 7,
+            "description": "White keys: 7 = one octave, 14 = two"
+          },
+          "labels": {
+            "type": "boolean",
+            "description": "Note names written on the white keys"
+          },
+          "lit": {
+            "example": [
+              64
+            ],
+            "description": "Keys lit before the answer (never the answer)",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "first",
+          "whiteKeys",
+          "labels",
+          "lit"
+        ]
+      },
+      "NameStimulusDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "key",
+              "after",
+              "before",
+              "gap"
+            ],
+            "description": "key: a lit key; after/before: \"what comes after/before\"; gap: a run of names with one missing"
+          },
+          "keyboard": {
+            "description": "key: the keyboard with the lit key",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KeyboardViewDto"
+              }
+            ]
+          },
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "after, before: the given note"
+          },
+          "sequence": {
+            "example": [
+              "C",
+              "D",
+              "",
+              "F"
+            ],
+            "description": "gap: the run of names, with an empty string where the gap is",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "FindPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "group",
+              "neighbor",
+              "note",
+              "allNotes",
+              "octave"
+            ],
+            "description": "group: any key of a group of black keys; neighbor: the white key next to a group; note: one note; allNotes: every key with that name; octave: the same name as the lit key, higher or lower"
+          },
+          "size": {
+            "type": "number",
+            "enum": [
+              2,
+              3
+            ],
+            "description": "group, neighbor: group of 2 or of 3 black keys"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right"
+            ],
+            "description": "neighbor: which side of the group"
+          },
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "note, allNotes, octave: the note asked for"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "octave: higher or lower than the lit key"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "SoundEventDto": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "number",
+            "example": 0,
+            "description": "Seconds from the start of the sound"
+          },
+          "duration": {
+            "type": "number",
+            "example": 1,
+            "description": "Seconds it lasts"
+          },
+          "gain": {
+            "type": "number",
+            "example": 0.8,
+            "description": "Force from 0 to 1 (volume)"
+          },
+          "pitch": {
+            "type": "string",
+            "example": "G4",
+            "description": "A pitched note, only to play it"
+          },
+          "instrument": {
+            "type": "string",
+            "enum": [
+              "piano",
+              "flute",
+              "guitar",
+              "violin",
+              "voice",
+              "xylophone"
+            ],
+            "description": "The instrument of the note"
+          },
+          "noise": {
+            "type": "string",
+            "enum": [
+              "claps",
+              "guiro",
+              "shaker",
+              "ocean",
+              "ratchet",
+              "snare",
+              "bassdrum"
+            ],
+            "description": "A noise without a note"
+          }
+        },
+        "required": [
+          "at",
+          "duration",
+          "gain"
+        ]
+      },
+      "SoundDto": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoundEventDto"
+            }
+          }
+        },
+        "required": [
+          "events"
+        ]
+      },
+      "ListenOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "instrument",
+              "contour",
+              "names"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "example": "sound1",
+            "description": "text, instrument: what the option says"
+          },
+          "heights": {
+            "example": [
+              0,
+              2,
+              1
+            ],
+            "description": "contour: note heights from 0",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "letters": {
+            "type": "array",
+            "description": "names: the melody by note names",
+            "items": {
+              "type": "string",
+              "enum": [
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "A",
+                "B"
+              ]
+            }
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "TrailQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "name",
+              "find",
+              "listen"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "note": {
+            "description": "staff: the note drawn on the staff",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchedNoteDto"
+              }
+            ]
+          },
+          "options": {
+            "description": "staff, name: four note names in circle order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoteDto"
+            }
+          },
+          "stimulus": {
+            "description": "name: what the question shows",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NameStimulusDto"
+              }
+            ]
+          },
+          "keyboard": {
+            "description": "find: the keyboard to tap",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KeyboardViewDto"
+              }
+            ]
+          },
+          "prompt": {
+            "description": "find: what to tap",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FindPromptDto"
+              }
+            ]
+          },
+          "taps": {
+            "type": "number",
+            "example": 1,
+            "description": "find: taps that answer the question (2 for \"todos os Dós\")"
+          },
+          "ask": {
+            "type": "string",
+            "enum": [
+              "singable",
+              "higher",
+              "lower",
+              "highest",
+              "region",
+              "direction",
+              "contour",
+              "longer",
+              "longest",
+              "louder",
+              "dynamicsChange",
+              "instrument",
+              "whatChanged",
+              "melodyDirection",
+              "whichMelody"
+            ],
+            "description": "listen: what the question asks"
+          },
+          "sounds": {
+            "description": "listen: one to three sounds (Som 1, Som 2, Som 3)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoundDto"
+            }
+          },
+          "answers": {
+            "description": "listen: the answers to choose from",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListenOptionDto"
+            }
+          },
+          "startLetter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "listen, T2.7 level 3: the first note of the melody"
+          },
+          "melodyKeys": {
+            "description": "listen, T2.7: the melody as keys, to light them after a mistake",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "index"
         ]
       },
       "TrailRoundDto": {
@@ -1488,9 +1902,10 @@
             "example": 1
           },
           "questions": {
+            "description": "The 10 questions, without their answers",
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/LightningQuestionDto"
+              "$ref": "#/components/schemas/TrailQuestionDto"
             }
           }
         },

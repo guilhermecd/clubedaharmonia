@@ -1,12 +1,20 @@
 import { findSubstage } from '@clube/games';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useStartTrailRound } from '../api/generated';
-import { RoundResult, StageCompleted, TrailRoundResult } from '../components/organisms';
-import { LightningStaffRound } from '../games/LightningStaffRound';
+import { RoundResult, StageCompleted, TrailRoundResult, VolumeCheck } from '../components/organisms';
+import { TrailRound } from '../games/TrailRound';
 import { partCardPath, stageOf, stagePath } from './trail-paths';
 import { substageTitle } from '../game-text/trail-text';
+
+const VOLUME_CHECKED = 'clube.volumeChecked';
+
+/** Parts with sounds to listen to: the volume test comes first, once per device. */
+const hasListening = (substage: string) => {
+  const part = findSubstage(substage)?.substage;
+  return part?.game === 'listen' || substage === 'T2.8';
+};
 
 /**
  * A round of one part of the trail. The API picks the level and, after the 10th answer,
@@ -23,9 +31,21 @@ export function TrailRoundPage() {
   // the card counts as seen once, on the first round opened from it
   const cardSeen = useRef(search.get('card') === '1');
   const title = `${substage} · ${substageTitle(t, substage)}`;
+  const [volumeChecked, setVolumeChecked] = useState(() => localStorage.getItem(VOLUME_CHECKED) === '1');
+
+  if (hasListening(substage) && !volumeChecked) {
+    return (
+      <VolumeCheck
+        onHeard={() => {
+          localStorage.setItem(VOLUME_CHECKED, '1');
+          setVolumeChecked(true);
+        }}
+      />
+    );
+  }
 
   return (
-    <LightningStaffRound
+    <TrailRound
       open={async () => {
         const round = await start.mutateAsync({ data: { substage, cardSeen: cardSeen.current } });
         cardSeen.current = false;
@@ -49,7 +69,6 @@ export function TrailRoundPage() {
           return (
             <StageCompleted
               outcome={outcome}
-              results={end.results}
               onStartNext={() => void navigate(stagePath(outcome.nextStage ?? stage))}
               onHome={() => void navigate('/student')}
             />

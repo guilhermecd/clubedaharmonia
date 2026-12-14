@@ -109,6 +109,8 @@ CLARO = {
     "destaque": E["laranja"][500],
     "destaque-hover": E["laranja"][400],  # 6,0:1 com o texto azul (o 600 dava 3,0:1)
     "texto-sobre-destaque": E["azul"][900],
+    # nome da nota pedida na pergunta ("Toque o Sol"): o laranja 500 não serve para texto
+    "destaque-texto": "#A65605",
     "link": E["azul"][700],
     "foco": E["laranja"][500],
     "selecao": E["laranja"][100],
@@ -150,6 +152,7 @@ ESCURO = {
     "destaque": E["laranja"][400],
     "destaque-hover": E["laranja"][300],
     "texto-sobre-destaque": E["azul"][950],
+    "destaque-texto": E["laranja"][300],
     "link": E["laranja"][300],
     "foco": E["laranja"][400],
     "selecao": E["azul"][700],
@@ -178,7 +181,7 @@ ESCURO = {
 # Conferência de contraste dos pares de texto
 PARES = [
     ("texto", "fundo"), ("texto-secundario", "fundo"), ("link", "fundo"),
-    ("texto-sobre-primaria", "primaria"), ("texto-sobre-destaque", "destaque"),
+    ("texto-sobre-primaria", "primaria"), ("texto-sobre-destaque", "destaque"), ("destaque-texto", "fundo"),
     ("texto-sobre-acerto", "acerto"), ("texto-sobre-parcial", "parcial"), ("texto-sobre-fora", "fora"),
     ("erro", "fundo"), ("aviso", "fundo"),
     ("pauta", "superficie"), ("fora-borda", "fundo"), ("parcial-borda", "fundo"), ("vazio-borda", "fundo"),

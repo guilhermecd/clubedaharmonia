@@ -24,6 +24,7 @@ export function HomePage() {
       <footer className="flex flex-col gap-2 text-base text-texto-secundario">
         <p>{t('home.footer')}</p>
         <p>{t('credits.piano')}</p>
+        <p>{t('credits.sounds')}</p>
       </footer>
     </main>
   );

@@ -52,18 +52,19 @@ const STUDENTS: [string, Plan[]][] = [
 
 /** Open parts of the trail per student: [part, level, good rounds, done, opened by the teacher]. */
 type Part = [substage: string, level: number, goodRounds: number, done: boolean, byTeacher?: boolean];
-const T1_DONE: Part[] = ['T1.2', 'T1.3', 'T1.4', 'T1.5', 'T1.7'].map((id) => [id, 1, 2, true]);
+const T1_DONE: Part[] = ['T1.1', 'T1.2', 'T1.3', 'T1.4', 'T1.5', 'T1.7'].map((id) => [id, 1, 2, true]);
 const TRAIL_PLACES: Record<string, Part[]> = {
   // T1 done, T2 at part 3, level 2
   Lia: [...T1_DONE, ['T2.1', 2, 2, true], ['T2.2', 3, 2, true], ['T2.3', 2, 0, false]],
   // in the middle of T1
   Teo: [
+    ['T1.1', 2, 2, true],
     ['T1.2', 6, 2, true],
     ['T1.3', 2, 0, false],
   ],
   // the teacher opened T3 by hand; one more good round finishes it
   Duda: [
-    ['T1.2', 1, 0, false],
+    ['T1.1', 1, 0, false],
     ['T3.1', 1, 1, false, true],
   ],
 };

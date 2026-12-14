@@ -55,6 +55,7 @@ describe('games', () => {
       );
       expect(body).toEqual({
         isCorrect: position % 2 === 0,
+        result: position % 2 === 0 ? 'correct' : 'wrong',
         correctIndex: right[position],
         finished: position === 9,
         correctCount: Math.floor(position / 2) + 1,
@@ -82,6 +83,9 @@ describe('games', () => {
     await answer(student.token, round.sessionId, { position: 0, optionIndex: 2 }).expect(409);
     await answer(student.token, round.sessionId, { position: 5, optionIndex: 2 }).expect(409);
     await answer(student.token, round.sessionId, { position: 1, optionIndex: 9 }).expect(400);
+    // an option question takes an option, not keys
+    await answer(student.token, round.sessionId, { position: 1, keys: [60] }).expect(400);
+    await answer(student.token, round.sessionId, { position: 1 }).expect(400);
   });
 
   it("a student cannot answer someone else's round", async () => {

@@ -1,4 +1,3 @@
-import { STAGE_IDS } from '@clube/games';
 import { useTranslation } from 'react-i18next';
 import { useGetTrail } from '../api/generated';
 import { useAuth } from '../auth/AuthProvider';
@@ -25,7 +24,7 @@ export function StudentHomePage() {
       </div>
       {trail.isPending && <p className="text-texto-secundario">{t('common.loading')}</p>}
       {trail.isError && <Alert>{t('trail.loadError')}</Alert>}
-      {trail.data && <TrailHomeCard current={trail.data.current} totalStages={STAGE_IDS.length} />}
+      {trail.data && <TrailHomeCard current={trail.data.current} />}
     </StudentTemplate>
   );
 }

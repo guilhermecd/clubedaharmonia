@@ -1,6 +1,6 @@
 import { pick, seededRandom } from '../random';
 import { drawTrailRound, isPlayableSubstage } from '../keyboard/rounds';
-import type { TrailQuestion } from '../keyboard/questions';
+import type { TrailAnswer, TrailQuestion } from '../keyboard/questions';
 import { findStage } from '../trail/stages';
 import { TRAIL_RULES, type Stage, type TrailGame } from '../trail/types';
 
@@ -13,9 +13,10 @@ import { TRAIL_RULES, type Stage, type TrailGame } from '../trail/types';
 export const PRACTICE_GAMES = ['find', 'lightning', 'listen'] as const satisfies readonly TrailGame[];
 export type PracticeGame = (typeof PRACTICE_GAMES)[number];
 
-/** A question of a mixed round, with the part it came from (the part says where an error goes). */
+/** A question of a mixed round, with the part and level it came from (they say where an error goes). */
 export interface PlannedQuestion {
   readonly substage: string;
+  readonly level: number;
   readonly question: TrailQuestion;
 }
 
@@ -55,7 +56,7 @@ export function drawMixedRound(parts: readonly PartLevel[], seed: number): Plann
       round = drawTrailRound(part.substage, part.level, seed + rounds.size + 1);
       rounds.set(key, round);
     }
-    questions.push({ substage: part.substage, question: { ...round[index]!, index } });
+    questions.push({ substage: part.substage, level: part.level, question: { ...round[index]!, index } });
   }
   return questions;
 }
@@ -85,6 +86,57 @@ export function questionTarget(q: TrailQuestion): string {
       return `listen:${q.prompt}:${value}`;
     }
   }
+}
+
+/**
+ * The subject of an error in the Revisão. For a note (keyboard, staff, before and after) it is
+ * the note: `questionTarget`. For Ouça e responda the right answer ("Som 2", "Desceu") changes
+ * at every draw and is not what the child must learn: the subject is the part and its level
+ * (`listen:L3`); in T1.6 also the two instruments mixed up (`listen:L4:pair:piano:voice`).
+ */
+export function reviewTarget(q: TrailQuestion, level: number, answer?: TrailAnswer): string {
+  if (q.kind !== 'listen') return questionTarget(q);
+  const right = q.options[q.correctIndex]!;
+  const chosen = answer && 'optionIndex' in answer ? q.options[answer.optionIndex] : undefined;
+  if (right.kind === 'instrument' && chosen?.kind === 'instrument' && chosen.value !== right.value) {
+    return `listen:L${level}:pair:${[right.value, chosen.value].sort().join(':')}`;
+  }
+  return `listen:L${level}`;
+}
+
+/** A Revisão subject that is a part and level (Ouça e responda), with the T1.6 pair if any. */
+export interface PartSubject {
+  readonly level: number;
+  readonly pair?: readonly [string, string];
+}
+
+/** Reads a part-and-level subject from a review target; undefined for a note subject. */
+export function partSubject(target: string): PartSubject | undefined {
+  const match = /^listen:L(\d+)(?::pair:([a-z]+):([a-z]+))?$/.exec(target);
+  if (!match) return undefined;
+  const level = Number(match[1]);
+  return match[2] && match[3] ? { level, pair: [match[2], match[3]] } : { level };
+}
+
+/**
+ * A new question for a part-and-level subject of the Revisão: drawn again from that part and
+ * level, so the child never learns "it was Som 2". For a T1.6 pair, a question about one of the
+ * two instruments with the other among the options, when the draw has one.
+ */
+export function drawReviewQuestion(substage: string, target: string, seed: number): TrailQuestion | undefined {
+  const subject = partSubject(target);
+  if (!subject) return undefined;
+  const round = drawTrailRound(substage, subject.level, seed);
+  const pair = subject.pair;
+  if (pair) {
+    const both = round.find((q) => {
+      if (q.kind !== 'listen') return false;
+      const values = q.options.map((o) => String(o.value));
+      return pair.includes(String(q.options[q.correctIndex]!.value)) && pair.every((v) => values.includes(v));
+    });
+    if (both) return both;
+  }
+  return round[0];
 }
 
 /** A string to a positive 32-bit seed (FNV-1a). */

@@ -6,7 +6,7 @@ import {
   drawTrailRound,
   drawTrebleReadingRound,
   newSeed,
-  questionTarget,
+  reviewTarget,
   saoPauloDate,
   seededRandom,
 } from '@clube/games';
@@ -191,20 +191,24 @@ try {
     ['T2.3', 1, 12, 'trail', 1, 1],
     ['T2.5', 1, 13, 'trail', 1, 0],
     ['T2.2', 1, 14, 'trail', 1, 0],
-    ['T1.2', 3, 15, 'daily_challenge', 1, 0],
+    ['T1.2', 3, 15, 'daily_challenge', 4, 0],
+    ['T1.6', 4, 17, 'trail', 2, 1],
     ['T3.1', 1, 16, 'trail', 1, 0],
   ];
   const seen = new Set<string>();
   for (const [substage, level, seed, source, misses, hits] of errors) {
-    const question = drawTrailRound(substage, level, seed).find((q) => !seen.has(`${substage}:${questionTarget(q)}`))!;
-    seen.add(`${substage}:${questionTarget(question)}`);
+    const question = drawTrailRound(substage, level, seed).find(
+      (q) => !seen.has(`${substage}:${reviewTarget(q, level, wrongAnswer(q))}`),
+    )!;
+    const target = reviewTarget(question, level, wrongAnswer(question));
+    seen.add(`${substage}:${target}`);
     await prisma.reviewItem.create({
       data: {
         studentId: lia,
         classroomsId: classroom.id,
         stage: substage.split('.')[0]!,
         substage,
-        target: questionTarget(question),
+        target,
         source,
         question: JSON.parse(JSON.stringify(question)) as object,
         lastAnswer: wrongAnswer(question),
@@ -237,7 +241,7 @@ try {
   const today = saoPauloDate(now);
   const seed = challengeSeed(classroom.id, today);
   const substage = challengePart(['T1'], seed)!;
-  const questions = drawTrailRound(substage, 1, seed).map((question) => ({ substage, question }));
+  const questions = drawTrailRound(substage, 1, seed).map((question) => ({ substage, level: 1, question }));
   for (const [nickname, correct] of [
     ['Teo', 9],
     ['Duda', 7],

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useDailyChallenge, useGetTrail, useSummary } from '../api/generated';
 import { useAuth } from '../auth/AuthProvider';
 import { Alert, Heading, Icon } from '../components/atoms';
-import { PathCard } from '../components/molecules';
+import { PathCard, SoundCredits } from '../components/molecules';
 import { ChallengeHomeCard, TrailHomeCard } from '../components/organisms';
 import { StudentTemplate } from '../components/templates';
 
@@ -52,6 +52,7 @@ export function StudentHomePage() {
         title={t('modes.home.reviewTitle')}
         line={reviewCount > 0 ? t('modes.home.reviewLine', { count: reviewCount }) : t('modes.home.reviewEmpty')}
       />
+      <SoundCredits className="mt-2 text-center" />
     </StudentTemplate>
   );
 }

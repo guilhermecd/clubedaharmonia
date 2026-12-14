@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Heading } from '../atoms';
 import { AnswerMarks, type QuestionResult, SoundCredits } from '../molecules';
-import type { Mistake } from './TrailRoundResult';
+import { type Mistake, mistakeLines } from './TrailRoundResult';
 
 /** A number with its words under it ("5 dias seguidos"). */
 export interface ResultStat {
@@ -78,9 +78,9 @@ export function ModeResult({
             {t('modes.result.toReview')}
           </Heading>
           <ul className="flex flex-col gap-1">
-            {mistakes.map((m, i) => (
-              <li key={i} className="text-base leading-6">
-                {t('trail.result.mistakeLine', { right: m.right, chosen: m.chosen })}
+            {mistakeLines(t, mistakes).map((line) => (
+              <li key={line} className="text-base leading-6">
+                {line}
               </li>
             ))}
           </ul>

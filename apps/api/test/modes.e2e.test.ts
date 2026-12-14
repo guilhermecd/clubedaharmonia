@@ -90,14 +90,30 @@ describe('Treino livre, Desafio do dia and Revisão', () => {
     }
     const { body: list } = await get(lia.token, '/review').expect(200);
     expect(list.items).toHaveLength(1);
-    expect(list.items[0]).toMatchObject({ stage: 'T1', substage: 'T1.1', source: 'trail', misses: 1, hits: 0 });
+    // a sound question: the subject is the part at its level, not "Som 2"
+    expect(list.items[0]).toMatchObject({
+      stage: 'T1',
+      substage: 'T1.1',
+      source: 'trail',
+      misses: 1,
+      hits: 0,
+      level: 1,
+      pair: null,
+    });
     expect(list.items[0].rightAnswer).toEqual({ optionIndex: (questions[0] as { correctIndex: number }).correctIndex });
 
     // wrong again in the Revisão: same item, 2 misses
     const first = (await post(lia.token, '/review/rounds').expect(200)).body;
     expect(first.questions).toHaveLength(1);
     await play(lia.token, first.sessionId, () => false);
-    expect((await get(lia.token, '/review').expect(200)).body.items).toMatchObject([{ misses: 2, hits: 0 }]);
+    // keeps where it came from
+    expect((await get(lia.token, '/review').expect(200)).body.items).toMatchObject([
+      { misses: 2, hits: 0, source: 'trail' },
+    ]);
+    // the Revisão drew a new question of T1.1 level 1 for it
+    const reviewSession = await prisma.gameSession.findUniqueOrThrow({ where: { id: first.sessionId } });
+    const stored = reviewSession.questions as { substage: string; level: number; question: unknown }[];
+    expect(stored[0]).toMatchObject({ substage: 'T1.1', level: 1, question: { kind: 'listen' } });
 
     // right twice in the Revisão: it leaves the list
     for (const hits of [1, 2]) {

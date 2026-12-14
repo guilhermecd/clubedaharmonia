@@ -90,7 +90,9 @@ describe('start screen, Treino livre, Desafio do dia and Revisão', () => {
     expect(screen.getByRole('button', { name: 'T3, ainda fechada' })).toBeDisabled();
     expect(screen.getByRole('radio', { name: /Ouça e responda/ })).toBeDisabled();
     expect(screen.getByRole('radio', { name: /Monte a sequência/ })).toBeDisabled();
-    expect(screen.getByRole('radio', { name: /Contra o relógio/ })).toBeDisabled();
+    // not a game: a separate switch, off until the stage is passed
+    expect(screen.queryByRole('radio', { name: /Contra o relógio/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'Contra o relógio' })).toBeDisabled();
     await user.click(screen.getByRole('radio', { name: /Relâmpago/ }));
     await user.click(screen.getByRole('button', { name: 'T1' }));
     expect(screen.getByRole('radio', { name: /Ouça e responda/ })).toBeChecked();
@@ -131,17 +133,37 @@ describe('start screen, Treino livre, Desafio do dia and Revisão', () => {
               lastAnswer: { keys: [q.targets[0]! + 2] },
               misses: 2,
               hits: 1,
+              level: null,
+              pair: null,
+            },
+            {
+              id: 'i2',
+              stage: 'T1',
+              substage: 'T1.3',
+              source: 'daily_challenge',
+              question,
+              rightAnswer: { optionIndex: 0 },
+              lastAnswer: { optionIndex: 1 },
+              misses: 4,
+              hits: 0,
+              level: 1,
+              pair: null,
             },
           ],
         },
       ],
     });
     renderAt('/student/review');
-    expect(await screen.findByRole('heading', { name: '1 erro para treinar' })).toBeInTheDocument();
-    const item = screen.getByRole('listitem');
+    expect(await screen.findByRole('heading', { name: '2 erros para treinar' })).toBeInTheDocument();
+    const [item, sound] = screen.getAllByRole('listitem') as [HTMLElement, HTMLElement];
     expect(item).toHaveTextContent('T2 · Toque a nota');
     expect(item).toHaveTextContent(/Você tocou (o .+|numa tecla preta) \(2 vezes\)/);
     expect(within(item).getByRole('img', { name: '1 de 2 acertos' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Revisar 1' })).toBeInTheDocument();
+    // a sound error: the part at its level, where it happened, how many times; never "Som 2"
+    expect(sound).toHaveTextContent('T1 · sons distantes');
+    expect(sound).toHaveTextContent('no Desafio do dia');
+    expect(sound).toHaveTextContent('Errou 4 vezes');
+    expect(sound).not.toHaveTextContent(/Som \d/);
+    expect(screen.getByRole('button', { name: 'Revisar os 2' })).toBeInTheDocument();
   });
 });

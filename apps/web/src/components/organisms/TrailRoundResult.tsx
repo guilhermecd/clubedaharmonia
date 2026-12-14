@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import type { TrailOutcomeDto } from '../../api/generated';
 import { Button, Card, Heading } from '../atoms';
@@ -7,6 +8,31 @@ import { AnswerMarks, LevelBars, type QuestionResult, SoundCredits } from '../mo
 export interface Mistake {
   right: string;
   chosen: string;
+  /**
+   * Ouça e responda: the part ("Subiu ou desceu"). The answer ("Som 2") changes at every draw,
+   * so these errors are told by part, not by answer.
+   */
+  subject?: string;
+}
+
+/**
+ * The mistakes of a round, one line per subject: "Subiu ou desceu: 4 erros." for sound
+ * questions, "Era Ré. Você respondeu Dó. (2 vezes)" for notes.
+ */
+export function mistakeLines(t: TFunction, mistakes: readonly Mistake[]): string[] {
+  const groups = new Map<string, { mistake: Mistake; count: number }>();
+  for (const m of mistakes) {
+    const key = m.subject !== undefined ? `subject:${m.subject}` : `note:${m.right}:${m.chosen}`;
+    const group = groups.get(key);
+    if (group) group.count++;
+    else groups.set(key, { mistake: m, count: 1 });
+  }
+  return [...groups.values()].map(({ mistake, count }) =>
+    mistake.subject !== undefined
+      ? t('trail.result.subjectLine', { subject: mistake.subject, count })
+      : t('trail.result.mistakeLine', { right: mistake.right, chosen: mistake.chosen }) +
+        (count > 1 ? ` ${t('modes.review.times', { count })}` : ''),
+  );
 }
 
 /**
@@ -105,9 +131,9 @@ export function TrailRoundResult({
             {t('trail.result.yourMistakes')}
           </Heading>
           <ul className="flex flex-col gap-1">
-            {mistakes.map((m, i) => (
-              <li key={i} className="text-base leading-6 text-texto">
-                {t('trail.result.mistakeLine', { right: m.right, chosen: m.chosen })}
+            {mistakeLines(t, mistakes).map((line) => (
+              <li key={line} className="text-base leading-6 text-texto">
+                {line}
               </li>
             ))}
           </ul>

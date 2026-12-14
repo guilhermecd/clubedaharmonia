@@ -1,12 +1,18 @@
 import { useTranslation } from 'react-i18next';
+import { TextLink } from '../atoms';
 
-/** Credits of the sounds (CC-BY asks for them on screen, not only in the README). */
+/** Path of the page with the full credits of the sounds. */
+export const CREDITS_PATH = '/credits';
+
+/**
+ * Link to the credits of the sounds. CC-BY asks for visible credit: a link at the end of each
+ * round and on the start screens, to a page with the full text (also in the README).
+ */
 export function SoundCredits({ className = '' }: { className?: string }) {
   const { t } = useTranslation();
   return (
-    <div className={`flex flex-col gap-1 text-base text-texto-secundario ${className}`}>
-      <p>{t('credits.piano')}</p>
-      <p>{t('credits.sounds')}</p>
-    </div>
+    <p className={`text-base ${className}`}>
+      <TextLink to={CREDITS_PATH}>{t('credits.link')}</TextLink>
+    </p>
   );
 }

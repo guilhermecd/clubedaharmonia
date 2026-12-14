@@ -41,6 +41,7 @@ export function TrailRoundPage() {
         return round;
       }}
       stageLabel={`${t('trail.crumbStage', { stage })} · ${substageTitle(t, substage)}`}
+      substage={substage}
       exitTo={stagePath(stage)}
       renderEnd={(end) => {
         const outcome = end.last?.trail;

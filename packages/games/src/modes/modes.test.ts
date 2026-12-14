@@ -7,6 +7,9 @@ import {
   drawMixedRound,
   practiceGamesOf,
   questionTarget,
+  reviewTarget,
+  partSubject,
+  drawReviewQuestion,
   saoPauloDate,
   streakDays,
 } from './modes';
@@ -72,5 +75,44 @@ describe('dias seguidos', () => {
     expect(streakDays(['2026-12-12', '2026-12-11'], '2026-12-13')).toBe(2);
     expect(streakDays(['2026-12-10'], '2026-12-13')).toBe(0);
     expect(streakDays([], '2026-12-13')).toBe(0);
+  });
+});
+
+describe('review subjects', () => {
+  const listen = (substage: string, level: number) => drawTrailRound(substage, level, 7);
+
+  it('a note keeps the note as its subject', () => {
+    const q = drawTrailRound('T2.3', 1, 3)[0]!;
+    expect(reviewTarget(q, 1)).toBe(questionTarget(q));
+    expect(partSubject(reviewTarget(q, 1))).toBeUndefined();
+  });
+
+  it('a sound question has the part and level as its subject, never the answer', () => {
+    for (const q of listen('T1.2', 3)) expect(reviewTarget(q, 3, { optionIndex: 0 })).toBe('listen:L3');
+    for (const q of listen('T1.3', 1)) expect(reviewTarget(q, 1)).toBe('listen:L1');
+    expect(partSubject('listen:L3')).toEqual({ level: 3 });
+  });
+
+  it('in T1.6 the two instruments mixed up are the subject', () => {
+    const q = listen('T1.6', 4).find((x) => x.kind === 'listen')!;
+    if (q.kind !== 'listen') throw new Error('listen');
+    const wrong = (q.correctIndex + 1) % q.options.length;
+    const target = reviewTarget(q, 4, { optionIndex: wrong });
+    const pair = [String(q.options[q.correctIndex]!.value), String(q.options[wrong]!.value)].sort();
+    expect(target).toBe(`listen:L4:pair:${pair.join(':')}`);
+    expect(partSubject(target)).toEqual({ level: 4, pair });
+  });
+
+  it('the Revisão draws a new question of the same part and level', () => {
+    const a = drawReviewQuestion('T1.2', 'listen:L3', 1)!;
+    const b = drawReviewQuestion('T1.2', 'listen:L3', 2)!;
+    expect(a.kind).toBe('listen');
+    expect(a).not.toEqual(b);
+    expect(drawReviewQuestion('T2.3', 'find:note:A', 1)).toBeUndefined();
+    const pairQ = drawReviewQuestion('T1.6', 'listen:L4:pair:piano:voice', 5)!;
+    if (pairQ.kind !== 'listen') throw new Error('listen');
+    const values = pairQ.options.map((o) => String(o.value));
+    expect(['piano', 'voice']).toContain(String(pairQ.options[pairQ.correctIndex]!.value));
+    expect(values).toEqual(expect.arrayContaining(['piano', 'voice']));
   });
 });

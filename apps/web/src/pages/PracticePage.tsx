@@ -93,13 +93,8 @@ export function PracticePage() {
               checked={false}
               disabled
             />
-            <GameOption
-              name={t('modes.practice.clock')}
-              line={t('modes.practice.clockLine')}
-              checked={false}
-              disabled
-            />
           </fieldset>
+          <ClockSwitch label={t('modes.practice.clock')} line={t('modes.practice.clockLine')} />
 
           <Button
             variant="accent"
@@ -116,6 +111,33 @@ export function PracticePage() {
 }
 
 /** One game to choose (a radio button with its name and one line). */
+/** "Contra o relógio": not a game but a way to play one. Off until the student passes the stage. */
+function ClockSwitch({ label, line }: { label: string; line: string }) {
+  return (
+    <div className="flex min-h-toque-min items-center justify-between gap-4 rounded-2xl bg-superficie px-4 py-3">
+      <span className="flex flex-col">
+        <span id="clock-label" className="text-lg leading-7 font-bold text-texto-secundario">
+          {label}
+        </span>
+        <span id="clock-line" className="text-base leading-6 text-texto-secundario">
+          {line}
+        </span>
+      </span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={false}
+        aria-labelledby="clock-label"
+        aria-describedby="clock-line"
+        disabled
+        className="relative h-8 w-14 shrink-0 cursor-not-allowed rounded-full bg-borda"
+      >
+        <span aria-hidden="true" className="absolute top-1 left-1 size-6 rounded-full bg-fundo shadow-sm" />
+      </button>
+    </div>
+  );
+}
+
 function GameOption({
   name,
   line,

@@ -3,6 +3,7 @@ import { RequireAuth } from './auth/RequireAuth';
 import { ChallengePage } from './pages/ChallengePage';
 import { ChallengeRoundPage } from './pages/ChallengeRoundPage';
 import { ClassroomPage } from './pages/ClassroomPage';
+import { CreditsPage } from './pages/CreditsPage';
 import { HomePage } from './pages/HomePage';
 import { LightningRoundPage } from './pages/LightningRoundPage';
 import { NewClassroomPage } from './pages/NewClassroomPage';
@@ -24,6 +25,7 @@ import { LIGHTNING_T3_PATH } from './temporary/PlayLightningCard';
 /** Every screen of the app. Paths in English, like the rest of the code. */
 export const routes: RouteObject[] = [
   { path: '/', element: <HomePage /> },
+  { path: '/credits', element: <CreditsPage /> },
   { path: '/teacher/login', element: <TeacherLoginPage /> },
   { path: '/teacher/register', element: <TeacherRegisterPage /> },
   { path: '/student/access', element: <StudentAccessPage /> },

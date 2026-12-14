@@ -220,3 +220,24 @@ Fotos em `docs/telas/trilha-D-*.png` (390×844 com página inteira; início e Tr
 ## T1.6 ligada
 
 O Guilherme aprovou a voz em 14/12/2026. A T1.6 passou para `assetsReady: true`: aparece na trilha, conta para terminar a T1 e pode ser aberta pelo professor. Fotos da T1.6 nos níveis 1 e 4 (pergunta, acerto e erro) em `docs/telas/trilha-C-T1-6-nivel-*.png`.
+
+## Depois da revisão da parte D
+
+**Revisão de perguntas de ouvido.** Para o Ouça e responda (T1 inteira e T2.7), o assunto do erro é **a parte no nível** (`listen:L3`), não a resposta: "Som 2" muda a cada sorteio e perguntar a mesma questão ensinaria a decorar. Na T1.6, o assunto é o **par trocado** (`listen:L4:pair:piano:voice`). Na rodada de Revisão, esses itens ganham uma **pergunta nova sorteada** da mesma parte e nível (na T1.6, de preferência com os dois instrumentos do par entre as opções). Perguntas de nota (teclado, pauta, antes e depois) continuam como estavam: a nota é o assunto e a pergunta se repete.
+- Na lista: etiqueta "T1 · sons próximos" (etapa e nome curto do nível), a parte em destaque ("Grave e agudo") e "Errou 4 vezes". Na T1.6: "T1 · Que instrumento é?" e "Flauta e Piano". Os nomes curtos dos níveis saíram das fichas e estão em `packages/i18n` (`modes.review.levels`); um nível sem nome aparece como "nível 3".
+- Errar de novo na Revisão soma no mesmo item e **mantém a origem** (trilha, treino ou desafio).
+- Erros de som gravados antes desta mudança (com o alvo antigo) continuam na lista como antes até saírem; no banco local de demonstração eles foram refeitos.
+
+**Etiqueta mostra a parte.** O item do desafio agora diz "T1 · …" e, embaixo, "no Desafio do dia" (ou "no Treino livre"), em 16px cinza. Erros da trilha não têm essa linha.
+
+**"Para revisar" agrupado.** No resultado (Treino, Desafio, Revisão e trilha): "Subiu ou desceu: 4 erros." para perguntas de som (o nome da parte), e "Era Ré. Você respondeu Dó. (2 vezes)" para notas repetidas.
+
+**"Contra o relógio"** virou um interruptor separado, abaixo da lista de jogos, desligado e desabilitado, com "Só aparece depois que você passa a etapa".
+
+**Créditos dos sons.** Um link "Créditos dos sons" no fim de cada rodada e nas telas de início (a de entrada e a do aluno) abre `/credits`, com o texto completo. README e `CREDITS.md` continuam iguais.
+
+**Tempo do desafio.** O "0:05" da foto veio do teste automático, que responde em décimos de segundo. O tempo é calculado pela API, do início da rodada até a 10ª resposta, com o relógio do servidor; numa rodada de verdade de som passa de 1 minuto.
+
+**Teste no celular.** O app e a API aceitam conexões da rede local (só fora de produção), o app descobre a API no mesmo computador e o botão de copiar funciona sem https. Instruções no README ("Teste no celular"). Turma limpa com `pnpm seed:pilot`.
+
+Fotos novas: `trilha-D-revisao*.png`, `trilha-D-desafio-resultado.png`, `trilha-D-treino-livre*.png`, `trilha-D-creditos.png` e `teste-rede-inicio-ana.png` (aberta pelo endereço da rede, 192.168.x.x).

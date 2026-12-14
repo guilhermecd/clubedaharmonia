@@ -121,6 +121,23 @@ export class ReviewItemDto {
 
   @ApiProperty({ example: 1, description: 'Right answers in the Revisão (2 take it off)' })
   hits: number;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    example: 3,
+    description:
+      'Ouça e responda: the subject is the part at this level (the right answer changes at every draw); null when the subject is a note',
+  })
+  level: number | null;
+
+  @ApiProperty({
+    type: [String],
+    nullable: true,
+    example: ['piano', 'voice'],
+    description: 'T1.6: the two instruments mixed up; null otherwise',
+  })
+  pair: string[] | null;
 }
 
 export class ReviewListDto {

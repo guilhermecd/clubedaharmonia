@@ -58,6 +58,7 @@ export function ReviewPage() {
                     <span className="text-base leading-6 font-semibold text-texto-secundario">{text.label}</span>
                     <HitDots hits={item.hits} label={t('modes.review.hits', { hits: item.hits })} />
                   </span>
+                  {text.origin && <span className="text-base leading-6 text-texto-secundario">{text.origin}</span>}
                   {text.context && <span className="text-base leading-6">{text.context}</span>}
                   <span className="text-2xl leading-8 font-extrabold">{text.subject}</span>
                   <span className="text-base leading-6 text-texto-secundario">{text.lastAnswer}</span>

@@ -11,7 +11,7 @@ import {
   gradeAnswer,
   newSeed,
   publicQuestion,
-  questionTarget,
+  reviewTarget,
 } from '@clube/games';
 import type { PitchedNote } from '@clube/theory';
 import {
@@ -233,7 +233,8 @@ export class GamesService {
       correctCount,
     };
     if (session.classroomsId && !session.isTeacherTrial) {
-      await this.updateReview(session, substage, question, answer, isCorrect, planned?.reviewItemId);
+      const level = planned?.level ?? session.level ?? 1;
+      await this.updateReview(session, { substage, level, question, answer, isCorrect }, planned?.reviewItemId);
     }
     // a finished trail round moves the student along the trail (abandoned rounds never get here)
     if (finished && session.mode === 'trail') {
@@ -248,12 +249,10 @@ export class GamesService {
    */
   private async updateReview(
     session: Pick<GameSession, 'studentId' | 'classroomsId' | 'mode'>,
-    substage: string,
-    question: TrailQuestion,
-    answer: TrailAnswer,
-    isCorrect: boolean,
+    graded: { substage: string; level: number; question: TrailQuestion; answer: TrailAnswer; isCorrect: boolean },
     reviewItemId: string | undefined,
   ): Promise<void> {
+    const { substage, level, question, answer, isCorrect } = graded;
     const classroomsId = session.classroomsId!;
     if (isCorrect) {
       if (session.mode !== 'review' || !reviewItemId) return;
@@ -266,12 +265,22 @@ export class GamesService {
       }
       return;
     }
-    const target = questionTarget(question);
     const data = {
       source: session.mode,
       question: JSON.parse(JSON.stringify(question)) as object,
       lastAnswer: { ...answer },
     };
+    // missed again in the Revisão: the same item (a sound question there is a new draw)
+    if (session.mode === 'review' && reviewItemId) {
+      // keeps where the error first came from (trail, practice, challenge)
+      const { source: _source, ...again } = data;
+      await this.prisma.reviewItem.update({
+        where: { id: reviewItemId },
+        data: { ...again, misses: { increment: 1 } },
+      });
+      return;
+    }
+    const target = reviewTarget(question, level, answer);
     const key = { studentId: session.studentId, classroomsId, substage, target };
     const existing = await this.prisma.reviewItem.findUnique({
       where: { studentId_classroomsId_substage_target: key },

@@ -1,5 +1,5 @@
 import { plainToInstance } from 'class-transformer';
-import { IsInt, IsNotEmpty, IsString, IsUrl, Max, Min, MinLength, validateSync } from 'class-validator';
+import { IsInt, IsNotEmpty, IsString, Max, Min, MinLength, validateSync } from 'class-validator';
 
 /** API environment variables, validated at startup. */
 export class Env {
@@ -12,7 +12,9 @@ export class Env {
   @Max(65535)
   PORT: number = 3000;
 
-  @IsUrl({ require_tld: false })
+  /** Address of the web app; several separated by commas. */
+  @IsString()
+  @IsNotEmpty()
   WEB_ORIGIN: string = 'http://localhost:5173';
 
   /** Secret used to sign access tokens. At least 32 characters. */

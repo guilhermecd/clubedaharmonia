@@ -7,6 +7,8 @@ import {
   challengePart,
   challengeSeed,
   drawMixedRound,
+  drawReviewQuestion,
+  partSubject,
   drawTrailRound,
   findStage,
   findSubstage,
@@ -158,7 +160,7 @@ export class ModesService {
         substage,
         seed,
         dailyChallengeDate: asDate(date),
-        questions: drawTrailRound(substage, 1, seed).map((question) => ({ substage, question })),
+        questions: drawTrailRound(substage, 1, seed).map((question) => ({ substage, level: 1, question })),
       });
     } catch (error) {
       // two taps at once: the database keeps one try a day
@@ -208,6 +210,7 @@ export class ModesService {
     return {
       items: items.map((item) => {
         const question = item.question as unknown as TrailQuestion;
+        const subject = partSubject(item.target);
         return {
           id: item.id,
           stage: item.stage,
@@ -218,6 +221,8 @@ export class ModesService {
           lastAnswer: item.lastAnswer as StoredAnswerDto,
           misses: item.misses,
           hits: item.hits,
+          level: subject?.level ?? null,
+          pair: subject?.pair ? [...subject.pair] : null,
         };
       }),
     };
@@ -228,18 +233,15 @@ export class ModesService {
     const classroomsId = await studentClassroom(this.prisma, user);
     const items = (await this.openItems(user.id, classroomsId)).slice(0, REVIEW_ROUND);
     if (items.length === 0) throw new ConflictException('there are no errors to review');
-    const questions: StoredQuestion[] = items.map((item) => ({
+    const seed = newSeed();
+    // a sound subject gets a new question of its part and level; a note is asked again
+    const questions: StoredQuestion[] = items.map((item, i) => ({
       substage: item.substage,
-      question: item.question as unknown as TrailQuestion,
+      level: partSubject(item.target)?.level ?? 1,
+      question: drawReviewQuestion(item.substage, item.target, seed + i) ?? (item.question as unknown as TrailQuestion),
       reviewItemId: item.id,
     }));
-    return this.games.openPlannedRound(user, {
-      classroomsId,
-      mode: 'review',
-      game: 'mixed',
-      seed: newSeed(),
-      questions,
-    });
+    return this.games.openPlannedRound(user, { classroomsId, mode: 'review', game: 'mixed', seed, questions });
   }
 
   private openItems(studentId: string, classroomsId: string) {

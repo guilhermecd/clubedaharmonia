@@ -7,7 +7,7 @@ Tempo: cerca de 40 minutos. Cada um no próprio celular, no mesmo Wi-Fi do compu
    - `pnpm db:up`, depois `pnpm dev:api` e `pnpm dev:web` (README, "Teste no celular").
    - Em `apps/api`, rode `pnpm seed:pilot` e anote o **código da turma**.
 2. Abra o endereço da linha `Network:` no **seu** celular e entre como Cris (PIN 1234). Confira se o som toca.
-3. Rode `pnpm seed:pilot` de novo, para zerar a turma.
+3. Rode `pnpm seed:pilot` de novo, para zerar a turma. **O código muda:** anote o código novo que ele mostra.
 4. Para cada um, separe um papel com: endereço, código da turma, apelido (Ana ou Beto) e PIN 1234.
 5. iPhone: chave do modo silencioso desligada. Volume alto ou fone.
 

@@ -1,10 +1,10 @@
-import { type Letter, keyboard, nextLetter, whiteKeyNote } from '@clube/theory';
+import { keyboard, nextLetter, whiteKeyNote } from '@clube/theory';
 import { describe, expect, it } from 'vitest';
 import { T2 } from '../trail/t2';
 import {
   type FindQuestion,
+  type KeyChoiceQuestion,
   type NameQuestion,
-  type TrailQuestion,
   answerFits,
   drawTrailRound,
   gradeAnswer,
@@ -14,15 +14,21 @@ import {
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => 1000 + i * 7919);
 const rounds = (substage: string, level: number) => SEEDS.map((seed) => drawTrailRound(substage, level, seed));
-const keysOf = (q: FindQuestion) => keyboard(q.keyboard.first, q.keyboard.whiteKeys).map((k) => k.midi);
+const keysOf = (q: FindQuestion | KeyChoiceQuestion) =>
+  keyboard(q.keyboard.first, q.keyboard.whiteKeys).map((k) => k.midi);
 const letterOfKey = (midi: number) => whiteKeyNote(midi)?.note.letter;
-const rightLetter = (q: NameQuestion | Extract<TrailQuestion, { kind: 'staff' }>) => q.options[q.correctIndex]!;
-
-/** The note a question is about, to check repeats. */
-function noteOf(q: TrailQuestion): string | undefined {
-  if (q.kind === 'find') return q.prompt.type === 'note' || q.prompt.type === 'octave' ? q.prompt.letter : undefined;
-  return q.kind === 'name' && q.stimulus.type === 'key' ? rightLetter(q) : undefined;
-}
+const rightLetter = (q: NameQuestion) => q.options[q.correctIndex]!;
+const finds = (substage: string, level: number) =>
+  rounds(substage, level)
+    .flat()
+    .filter((q): q is FindQuestion => q.kind === 'find');
+const choices = (substage: string, level: number) =>
+  rounds(substage, level)
+    .flat()
+    .filter((q): q is KeyChoiceQuestion => q.kind === 'keyChoice');
+/** The keys with this name on the keyboard of a question. */
+const named = (q: FindQuestion | KeyChoiceQuestion, letter: string) =>
+  keysOf(q).filter((k) => letterOfKey(k) === letter);
 
 describe('trail rounds of T2', () => {
   const levels = T2.substages
@@ -57,107 +63,143 @@ describe('trail rounds of T2', () => {
           expect(q.options).toHaveLength(4);
           q.options.forEach((o, i) => i > 0 && expect(o).toBe(nextLetter(q.options[i - 1]!)));
           if (q.stimulus.type === 'key') expect(letterOfKey(q.stimulus.keyboard.lit[0]!)).toBe(rightLetter(q));
+        } else if (q.kind === 'keyChoice') {
+          for (const lit of q.keyboard.lit) expect(keysOf(q)).toContain(lit);
+          expect(q.options).toHaveLength(2);
         }
       }
     }
   });
 
-  it.each(levels)('%s level %i: the same note never 3 times in a row', (substage, level) => {
-    if (substage === 'T2.2') return; // the part is about the Dó
-    for (const round of rounds(substage, level)) {
-      const notes = round.map(noteOf);
-      notes.forEach((n, i) => {
-        if (n && i >= 2) expect(n === notes[i - 1] && n === notes[i - 2]).toBe(false);
-      });
+  it('T2.1: groups of black keys, and the white keys around the group of 2', () => {
+    for (const q of finds('T2.1', 1)) {
+      if (q.prompt.type === 'group') expect(q.targets).toHaveLength(q.prompt.size * (q.targets.length / q.prompt.size));
+      else if (q.prompt.type === 'neighbor') expect(q.targets.map(letterOfKey)).toEqual(['C']);
+      else if (q.prompt.type === 'inside') expect(q.targets.map(letterOfKey)).toEqual(['D']);
+      else throw new Error(q.prompt.type);
+    }
+    for (const q of choices('T2.1', 1)) {
+      expect(q.ask).toBe('countBlacks');
+      expect(q.options[q.correctIndex]).toBe(String(q.keyboard.lit.length));
+      for (const key of q.keyboard.lit) expect(letterOfKey(key)).toBeUndefined();
     }
   });
 
-  it('T2.1: a group of 2 or 3 black keys; then the white key next to a group', () => {
-    for (const q of rounds('T2.1', 1).flat() as FindQuestion[]) {
-      expect(q.prompt.type).toBe('group');
-      expect(q.targets).toHaveLength(q.prompt.type === 'group' ? q.prompt.size : 0);
-    }
-    const expected: Record<string, Letter> = { left2: 'C', right2: 'E', left3: 'F', right3: 'B' };
-    for (const q of rounds('T2.1', 2).flat() as FindQuestion[]) {
-      if (q.prompt.type !== 'neighbor') throw new Error('neighbor expected');
-      expect(letterOfKey(q.targets[0]!)).toBe(expected[`${q.prompt.side}${q.prompt.size}`]);
-    }
-  });
-
-  it('T2.2: one Dó; then the keyboard moves at every question; then both Dós in 1 octave + the Dó above', () => {
-    for (const round of rounds('T2.2', 2) as FindQuestion[][]) {
-      round.forEach((q, i) => {
-        expect(keysOf(q).filter((k) => letterOfKey(k) === 'C')).toEqual(q.targets);
+  it('T2.2: one Dó on a keyboard that moves at every question and never starts on it', () => {
+    for (const round of rounds('T2.2', 1)) {
+      const starts = round.map((q) => {
+        if (q.kind !== 'find' && q.kind !== 'keyChoice') throw new Error(q.kind);
+        expect(named(q, 'C')).toHaveLength(1);
         expect(q.keyboard.first.note.letter).not.toBe('C');
-        if (i > 0) expect(q.keyboard.first).not.toEqual(round[i - 1]!.keyboard.first);
+        return JSON.stringify(q.keyboard.first);
       });
+      starts.forEach((start, i) => i > 0 && expect(start).not.toBe(starts[i - 1]));
     }
-    for (const q of rounds('T2.2', 3).flat() as FindQuestion[]) {
-      expect(q.prompt).toEqual({ type: 'allNotes', letter: 'C' });
-      expect(q.taps).toBe(2);
-      expect(q.keyboard).toMatchObject({ whiteKeys: 8, first: { note: { letter: 'C' }, octave: 4 } });
-      expect(keysOf(q).filter((k) => letterOfKey(k) === 'C')).toEqual(q.targets);
+    for (const q of finds('T2.2', 1)) {
+      const [c] = named(q, 'C');
+      const expected = q.prompt.type === 'step' ? (q.prompt.direction === 'up' ? c! + 2 : c! - 1) : c!;
+      expect(q.targets).toEqual([expected]);
+    }
+    for (const q of choices('T2.2', 1)) {
+      expect(q.options[q.correctIndex]).toBe(letterOfKey(q.keyboard.lit[0]!) === 'C' ? 'yes' : 'no');
     }
   });
 
-  it('T2.3: names on the keys in questions 1 to 5 of levels 1 and 2, never on level 3', () => {
+  it('T2.3: names on the keys up to question 5 of levels 1 and 2; "Qual delas" only after them', () => {
     for (const level of [1, 2]) {
-      for (const round of rounds('T2.3', level) as FindQuestion[][]) {
-        expect(round.map((q) => q.keyboard.labels)).toEqual([
-          true,
-          true,
-          true,
-          true,
-          true,
-          false,
-          false,
-          false,
-          false,
-          false,
-        ]);
+      for (const round of rounds('T2.3', level)) {
+        round.forEach((q, i) => {
+          if (q.kind === 'keyChoice') expect(i).toBeGreaterThanOrEqual(5);
+          if (q.kind === 'find') expect(q.keyboard.labels).toBe(i < 5);
+          if (q.kind === 'keyChoice') expect(q.keyboard.labels).toBe(false);
+        });
       }
     }
-    expect((rounds('T2.3', 3).flat() as FindQuestion[]).some((q) => q.keyboard.labels)).toBe(false);
-    const letters = (level: number) =>
-      new Set((rounds('T2.3', level).flat() as FindQuestion[]).map((q) => letterOfKey(q.targets[0]!)));
+    expect(finds('T2.3', 3).some((q) => q.keyboard.labels)).toBe(false);
+    const letters = (level: number) => new Set(finds('T2.3', level).map((q) => letterOfKey(q.targets[0]!)));
     expect([...letters(1)].sort()).toEqual(['C', 'D', 'E']);
     expect([...letters(2)].sort()).toEqual(['A', 'B', 'F', 'G']);
     expect(letters(3).size).toBe(7);
+    // "entre o Ré e o Fá": both are on the keyboard, one on each side
+    for (const q of finds('T2.3', 3)) {
+      if (q.prompt.type !== 'between') continue;
+      const [target] = q.targets;
+      expect(Math.max(...named(q, q.prompt.low))).toBeLessThan(target!);
+      expect(Math.min(...named(q, q.prompt.high))).toBeGreaterThan(target!);
+    }
   });
 
-  it('T2.5: after, then before and after going round, then a gap in a run', () => {
-    for (const q of rounds('T2.5', 1).flat() as NameQuestion[]) {
-      if (q.stimulus.type !== 'after') throw new Error('after expected');
-      expect(q.stimulus.letter).not.toBe('B');
-      expect(rightLetter(q)).toBe(nextLetter(q.stimulus.letter));
+  it('"Qual delas é o Mi?": two lit keys, the first one on the left', () => {
+    for (const [part, level] of [
+      ['T2.3', 3],
+      ['T2.4', 1],
+      ['T2.4', 3],
+    ] as const) {
+      for (const q of choices(part, level).filter((c) => c.ask === 'whichKey')) {
+        const [a, b] = q.keyboard.lit;
+        expect(a).toBeLessThan(b!);
+        expect(letterOfKey(q.correctIndex === 0 ? a! : b!)).toBe(q.letter);
+        expect(letterOfKey(q.correctIndex === 0 ? b! : a!)).not.toBe(q.letter);
+      }
     }
-    const level2 = rounds('T2.5', 2).flat() as NameQuestion[];
-    for (const q of level2) {
-      if (q.stimulus.type !== 'after' && q.stimulus.type !== 'before') throw new Error('after/before expected');
-      expect(rightLetter(q)).toBe(nextLetter(q.stimulus.letter, q.stimulus.type === 'after' ? 1 : -1));
+  });
+
+  it('T2.5: after, before and between from level 1; going round on level 2; a gap on level 3', () => {
+    const names = (level: number) => rounds('T2.5', level).flat() as NameQuestion[];
+    const answerOf = (q: NameQuestion) => {
+      const st = q.stimulus;
+      if (st.type === 'after') return nextLetter(st.letter);
+      if (st.type === 'before') return nextLetter(st.letter, -1);
+      return st.type === 'between' ? nextLetter(st.low) : undefined;
+    };
+    const goesRound = (q: NameQuestion) => {
+      const st = q.stimulus;
+      if (st.type === 'between') return rightLetter(q) === 'C' || rightLetter(q) === 'B';
+      return (st.type === 'after' && st.letter === 'B') || (st.type === 'before' && st.letter === 'C');
+    };
+    for (const level of [1, 2]) {
+      for (const q of names(level)) expect(rightLetter(q)).toBe(answerOf(q));
+      expect(new Set(names(level).map((q) => q.stimulus.type))).toEqual(new Set(['after', 'before', 'between']));
     }
-    expect(level2.some((q) => q.stimulus.type === 'after' && q.stimulus.letter === 'B')).toBe(true);
-    for (const q of rounds('T2.5', 3).flat() as NameQuestion[]) {
-      if (q.stimulus.type !== 'gap') throw new Error('gap expected');
+    expect(names(1).some(goesRound)).toBe(false);
+    expect(names(2).some(goesRound)).toBe(true);
+    const gaps = names(3).filter((q) => q.stimulus.type === 'gap');
+    expect(gaps.length).toBeGreaterThan(0);
+    for (const q of gaps) {
+      if (q.stimulus.type !== 'gap') continue;
       const { sequence } = q.stimulus;
-      const gap = sequence.indexOf(null);
-      expect([1, 2]).toContain(gap);
+      expect([1, 2]).toContain(sequence.indexOf(null));
       const known = sequence.map((l) => l ?? rightLetter(q));
       const direction = known[1] === nextLetter(known[0]!) ? 1 : -1;
       known.forEach((l, i) => i > 0 && expect(l).toBe(nextLetter(known[i - 1]!, direction)));
     }
   });
 
-  it('T2.6: a lit key and the same name an octave up or down', () => {
-    for (const q of rounds('T2.6', 2).flat() as FindQuestion[]) {
-      if (q.prompt.type !== 'octave') throw new Error('octave expected');
-      const lit = q.keyboard.lit[0]!;
-      expect(q.targets[0]! - lit).toBe(q.prompt.direction === 'up' ? 12 : -12);
-      expect(letterOfKey(lit)).toBe(q.prompt.letter);
+  it('T2.6: the same name an octave up or down; 2 or 3 Dós, all of them to tap', () => {
+    for (const level of [1, 2]) {
+      for (const q of finds('T2.6', level)) {
+        if (q.prompt.type === 'octave') {
+          const lit = q.keyboard.lit[0]!;
+          expect(q.targets[0]! - lit).toBe(q.prompt.direction === 'up' ? 12 : -12);
+          expect(letterOfKey(lit)).toBe(q.prompt.letter);
+          // only one key with that name on the side asked for
+          const { direction } = q.prompt;
+          const side = named(q, q.prompt.letter).filter((k) => (direction === 'up' ? k > lit : k < lit));
+          expect(side).toEqual(q.targets);
+        } else {
+          expect(q.prompt).toEqual({ type: 'allNotes', letter: 'C' });
+          expect(q.targets).toEqual(named(q, 'C'));
+          expect(q.taps).toBe(q.targets.length);
+        }
+      }
+      for (const q of choices('T2.6', level)) {
+        expect(q.ask).toBe('countNotes');
+        expect(q.options[q.correctIndex]).toBe(String(named(q, 'C').length));
+      }
+      expect(new Set(choices('T2.6', level).map((q) => q.correctIndex)).size).toBe(2);
     }
-    expect(
-      new Set((rounds('T2.6', 1).flat() as FindQuestion[]).map((q) => q.prompt.type === 'octave' && q.prompt.letter)),
-    ).toEqual(new Set(['C', 'G']));
+    const letters = finds('T2.6', 1).map((q) => letterOfKey(q.targets[0]!));
+    expect(new Set(letters)).toEqual(new Set(['C', 'G']));
   });
 
   it('T2.8 mixes find, name and listen (T2.7) questions', () => {
@@ -166,20 +208,22 @@ describe('trail rounds of T2', () => {
         .flat()
         .map((q) => q.kind),
     );
-    expect(kinds).toEqual(new Set(['find', 'name', 'listen']));
+    expect(kinds).toEqual(new Set(['find', 'keyChoice', 'name', 'listen']));
   });
 });
 
 describe('grading', () => {
-  const [group] = drawTrailRound('T2.1', 1, 7) as FindQuestion[];
-  const allCs = drawTrailRound('T2.2', 3, 7)[0] as FindQuestion;
-  const touch = drawTrailRound('T2.3', 3, 7)[0] as FindQuestion;
+  const ask = (substage: string, level: number, type: FindQuestion['prompt']['type']) =>
+    finds(substage, level).find((q) => q.prompt.type === type)!;
+  const group = ask('T2.1', 1, 'group');
+  const allCs = finds('T2.6', 1).find((q) => q.prompt.type === 'allNotes' && q.taps === 2)!;
+  const touch = ask('T2.3', 3, 'note');
 
   it('a group question: any key of a group of the right size; the group is shown', () => {
-    const grade = gradeAnswer(group!, { keys: [group!.targets.at(-1)!] });
+    const grade = gradeAnswer(group, { keys: [group.targets.at(-1)!] });
     expect(grade.result).toBe('correct');
-    expect(grade.correctKeys).toEqual(group!.targets);
-    expect(gradeAnswer(group!, { keys: [60] }).result).toBe('wrong');
+    expect(grade.correctKeys).toEqual(group.targets);
+    expect(gradeAnswer(group, { keys: [60] }).result).toBe('wrong');
   });
 
   it('every Dó: ✓ with both, ~ with one, ✗ with none', () => {
@@ -196,9 +240,9 @@ describe('grading', () => {
 
   it('the answer must have the shape of the question', () => {
     expect(answerFits(allCs, { keys: [60] })).toBe(false);
-    expect(answerFits(allCs, { keys: [60, 72] })).toBe(true);
+    expect(answerFits(allCs, { keys: allCs.targets })).toBe(true);
     expect(answerFits(allCs, { optionIndex: 0 })).toBe(false);
-    const nameQ = drawTrailRound('T2.4', 1, 7)[0]!;
+    const nameQ = drawTrailRound('T2.5', 1, 7)[0]!;
     expect(answerFits(nameQ, { optionIndex: 3 })).toBe(true);
     expect(answerFits(nameQ, { optionIndex: 4 })).toBe(false);
   });

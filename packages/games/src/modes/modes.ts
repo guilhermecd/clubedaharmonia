@@ -1,9 +1,18 @@
 import { toScientificPitch } from '@clube/theory';
-import { pick, seededRandom } from '../random';
-import { drawTrailRound, isPlayableSubstage } from '../keyboard/rounds';
+import { MAX_TYPE_RUN, MAX_YES_NO } from '../drawing';
+import { pick, seededRandom, shuffle } from '../random';
+import {
+  type PlannedQuestion,
+  drawTrailRound,
+  isPlayableSubstage,
+  isYesNo,
+  levelsOf,
+  noteAsked,
+  questionType,
+} from '../keyboard/rounds';
 import type { TrailAnswer, TrailQuestion } from '../keyboard/questions';
 import { findStage } from '../trail/stages';
-import { TRAIL_RULES, type Stage, type TrailGame } from '../trail/types';
+import type { Stage, TrailGame } from '../trail/types';
 
 /**
  * The other ways to play, besides the trail: Treino livre, Desafio do dia and Revisão dos
@@ -13,19 +22,6 @@ import { TRAIL_RULES, type Stage, type TrailGame } from '../trail/types';
 /** Games a student can choose in Treino livre (a review part mixes them, so it is not one). */
 export const PRACTICE_GAMES = ['find', 'lightning', 'listen'] as const satisfies readonly TrailGame[];
 export type PracticeGame = (typeof PRACTICE_GAMES)[number];
-
-/** A question of a mixed round, with the part and level it came from (they say where an error goes). */
-export interface PlannedQuestion {
-  readonly substage: string;
-  readonly level: number;
-  readonly question: TrailQuestion;
-}
-
-/** A part a mixed round may draw from, at the level the student reached. */
-export interface PartLevel {
-  readonly substage: string;
-  readonly level: number;
-}
 
 /** The parts of a stage that use a game and that the app can play. */
 export function partsWithGame(stage: Stage, game: TrailGame): string[] {
@@ -40,49 +36,30 @@ export function practiceGamesOf(stageId: string): PracticeGame[] {
 }
 
 /**
- * 10 questions drawn from several parts (Treino livre): question i comes from a part chosen
- * by the seed, as the i-th question of that part's own round, so no question repeats inside a
- * part. The same parts and seed always give the same round.
- */
-export function drawMixedRound(parts: readonly PartLevel[], seed: number): PlannedQuestion[] {
-  if (parts.length === 0) throw new Error('A mixed round needs at least one part');
-  const random = seededRandom(seed);
-  const rounds = new Map<string, TrailQuestion[]>();
-  const questions: PlannedQuestion[] = [];
-  for (let index = 0; index < TRAIL_RULES.questionsPerRound; index++) {
-    const part = pick(random, parts);
-    const key = `${part.substage}:${part.level}`;
-    let round = rounds.get(key);
-    if (!round) {
-      round = drawTrailRound(part.substage, part.level, seed + rounds.size + 1);
-      rounds.set(key, round);
-    }
-    questions.push({ substage: part.substage, level: part.level, question: { ...round[index]!, index } });
-  }
-  return questions;
-}
-
-/**
- * What a question is about, to group errors in the Revisão: one item per part and subject.
- * Two errors with the same subject (the Lá of T2.3, the Dó central on the staff) are one item.
+ * What a question is about, to group errors in the Revisão: one item per part and subject,
+ * whatever the type of the question. Touching the Mi, telling which lit key is the Mi and
+ * naming it are the same item, `note:E`.
  */
 export function questionTarget(q: TrailQuestion): string {
   switch (q.kind) {
     case 'staff':
-      return `staff:${q.note.note.letter}${q.note.octave}`;
+      return `staff:${noteAsked(q)}`;
     case 'staffText':
-      return `staff:${q.notes.map(toScientificPitch).join('-')}`;
+      return `staff:${noteAsked(q) ?? q.notes.map(toScientificPitch).join('-')}`;
     case 'name': {
       const answer = q.options[q.correctIndex];
       const st = q.stimulus;
+      if (st.type === 'key') return `note:${answer}`;
       return `name:${st.type}:${st.type === 'after' || st.type === 'before' ? `${st.letter}:` : ''}${answer}`;
     }
+    case 'keyChoice':
+      return q.letter ? `note:${q.letter}` : `find:group:${q.options[q.correctIndex]}`;
     case 'find': {
       const p = q.prompt;
-      if (p.type === 'staff') return `staff:${toScientificPitch(p.note)}`;
-      if (p.type === 'group') return `find:group:${p.size}`;
+      if (p.type === 'staff' || p.type === 'staffPair') return `staff:${noteAsked(q)}`;
+      if (p.type === 'group' || p.type === 'inside') return `find:${p.type}:${p.size}`;
       if (p.type === 'neighbor') return `find:neighbor:${p.side}:${p.size}`;
-      return `find:${p.type}:${p.letter}`;
+      return `note:${noteAsked(q)}`;
     }
     case 'listen': {
       const right = q.options[q.correctIndex]!;
@@ -93,6 +70,9 @@ export function questionTarget(q: TrailQuestion): string {
   }
 }
 
+/** Staff questions answered with words that are about a note; the others are about the part. */
+const ABOUT_A_NOTE: readonly string[] = ['isG', 'isNote', 'whichNote'];
+
 /**
  * The subject of an error in the Revisão. For a note (keyboard, staff, before and after) it is
  * the note: `questionTarget`. For Ouça e responda the right answer ("Som 2", "Desceu") changes
@@ -101,7 +81,7 @@ export function questionTarget(q: TrailQuestion): string {
  * The same for T3.1 and T3.2 (`staff:L2`): "Linha" and "Nota 2" are not subjects either.
  */
 export function reviewTarget(q: TrailQuestion, level: number, answer?: TrailAnswer): string {
-  if (q.kind === 'staffText' && q.ask !== 'isG') return `staff:L${level}`;
+  if (q.kind === 'staffText' && !ABOUT_A_NOTE.includes(q.ask)) return `staff:L${level}`;
   if (q.kind !== 'listen') return questionTarget(q);
   const right = q.options[q.correctIndex]!;
   const chosen = answer && 'optionIndex' in answer ? q.options[answer.optionIndex] : undefined;
@@ -125,31 +105,74 @@ export function partSubject(target: string): PartSubject | undefined {
   return match[2] && match[3] ? { level, pair: [match[2], match[3]] } : { level };
 }
 
-/**
- * A new question for a part-and-level subject of the Revisão: drawn again from that part and
- * level, so the child never learns "it was Som 2". For a T1.6 pair, a question about one of the
- * two instruments with the other among the options, when the draw has one.
- */
-export function drawReviewQuestion(substage: string, target: string, seed: number): TrailQuestion | undefined {
-  const subject = partSubject(target);
-  if (!subject) return undefined;
-  // a review part mixes games: draw until one is about this kind of subject
-  const kind = target.startsWith('staff:') ? 'staffText' : 'listen';
-  let round: TrailQuestion[] = [];
-  for (let tries = 0; tries < 20 && round.length === 0; tries++) {
-    round = drawTrailRound(substage, subject.level, seed + tries).filter((q) => q.kind === kind);
-  }
-  const pair = subject.pair;
-  if (pair) {
-    const both = round.find((q) => {
-      if (q.kind !== 'listen') return false;
-      const values = q.options.map((o) => String(o.value));
-      return pair.includes(String(q.options[q.correctIndex]!.value)) && pair.every((v) => values.includes(v));
-    });
-    if (both) return both;
-  }
-  return round[0];
+/** An error on the Revisão list: its part, its subject and the question last missed. */
+export interface ReviewSubject {
+  readonly substage: string;
+  readonly target: string;
+  readonly question: TrailQuestion;
 }
+
+/**
+ * A Revisão round: one new question per error, about the same subject but of any type, so the
+ * child never learns "it was Som 2". The types are mixed as in every round, as far as the
+ * errors allow. A subject no draw asks any more keeps the question that was missed.
+ */
+export function drawReviewRound(items: readonly ReviewSubject[], seed: number): PlannedQuestion[] {
+  const random = seededRandom(seed);
+  const round: PlannedQuestion[] = [];
+  let yesNo = 0;
+  items.forEach((item, index) => {
+    const candidates = shuffle(random, questionsAbout(item, seed + index * 101));
+    const lastTypes = round.slice(-MAX_TYPE_RUN).map((q) => questionType(q.question));
+    const fits = candidates.filter((q) => {
+      const type = questionType(q);
+      const fourth = lastTypes.length === MAX_TYPE_RUN && lastTypes.every((t) => t === type);
+      return !fourth && !(isYesNo(q) && yesNo >= MAX_YES_NO);
+    });
+    const question = fits[0] ?? candidates.find((q) => !isYesNo(q)) ?? item.question;
+    if (isYesNo(question)) yesNo++;
+    const level = partSubject(item.target)?.level ?? 1;
+    round.push({ substage: item.substage, level, question: { ...question, index } });
+  });
+  return round;
+}
+
+/** Rounds drawn in search of questions about a subject. */
+const REVIEW_SEARCH = 12;
+
+/** Questions about a subject, one of each type found. */
+function questionsAbout({ substage, target }: ReviewSubject, seed: number): TrailQuestion[] {
+  if (!isPlayableSubstage(substage)) return [];
+  const subject = partSubject(target);
+  const levels = levelsOf(substage);
+  const found = new Map<string, TrailQuestion>();
+  for (let tries = 0; tries < REVIEW_SEARCH; tries++) {
+    // a part-and-level subject stays on its level; a note comes from any level of the part
+    const level = subject ? Math.min(subject.level, levels) : 1 + (tries % levels);
+    for (const q of drawTrailRound(substage, level, seed + tries)) {
+      if (subject ? isAbout(q, target, subject) : questionTarget(q) === target && !namesOnKeys(q)) {
+        found.set(questionType(q), q);
+      }
+    }
+  }
+  return [...found.values()];
+}
+
+function isAbout(q: TrailQuestion, target: string, subject: PartSubject): boolean {
+  // a review part mixes games: only the ones with this kind of subject
+  if (q.kind !== (target.startsWith('staff:') ? 'staffText' : 'listen')) return false;
+  if (q.kind === 'staffText') return !ABOUT_A_NOTE.includes(q.ask);
+  const { pair } = subject;
+  if (!pair || q.kind !== 'listen') return true;
+  // the two instruments mixed up: one is heard and the other is there too
+  const heard = q.sounds.map((s) => String(s.events[0]?.instrument));
+  if (q.prompt !== 'instrument') return pair.every((i) => heard.includes(i));
+  const options = q.options.map((o) => String(o.value));
+  return pair.includes(heard[0]!) && pair.every((i) => options.includes(i));
+}
+
+/** With the names written on the keys there is nothing to remember. */
+const namesOnKeys = (q: TrailQuestion) => q.kind === 'find' && q.keyboard.labels;
 
 /** A string to a positive 32-bit seed (FNV-1a). */
 export function seedFromText(text: string): number {

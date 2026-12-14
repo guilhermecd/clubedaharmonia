@@ -43,9 +43,9 @@ const substageTitle = (id: string) => {
 
 describe('trail sheets as data', () => {
   it.each([
-    ['T1-o-som.md', T1, 25, 33],
-    ['T2-notas-no-teclado.md', T2, 21, 30],
-    ['T3-pauta-e-clave-de-sol.md', T3, 18, 27],
+    ['T1-o-som.md', T1, 24, 32],
+    ['T2-notas-no-teclado.md', T2, 18, 27],
+    ['T3-pauta-e-clave-de-sol.md', T3, 16, 25],
   ] as const)('%s matches the sheet', (file, stage: Stage, levels, rounds) => {
     const sheet = sheetConfig(file);
     expect(stage.id).toBe(sheet.stage);

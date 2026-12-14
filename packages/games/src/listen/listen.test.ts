@@ -1,7 +1,7 @@
 import { midiOf } from '@clube/theory';
 import { describe, expect, it } from 'vitest';
 import { drawTrailRound, gradeAnswer, isPlayableSubstage, publicQuestion } from '../keyboard';
-import { HIGHEST, LISTEN_DRAWERS, LOWEST, type ListenQuestion, midiOfPitchName, optionKey } from '.';
+import { HIGHEST, LISTEN_TYPES, LOWEST, type ListenQuestion, midiOfPitchName } from '.';
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => i * 7919 + 3);
 const rounds = (substage: string, level: number) =>
@@ -10,9 +10,9 @@ const pitches = (q: ListenQuestion) => q.sounds.map((s) => s.events.map((e) => m
 const right = (q: ListenQuestion) => q.options[q.correctIndex]!;
 
 describe('Ouça e responda', () => {
-  it('every T1 part and T2.7 has a drawer per level of the sheet', () => {
-    expect(Object.fromEntries(Object.entries(LISTEN_DRAWERS).map(([id, l]) => [id, l.length]))).toEqual({
-      'T1.1': 2,
+  it('every T1 part and T2.7 has its types per level of the sheet', () => {
+    expect(Object.fromEntries(Object.entries(LISTEN_TYPES).map(([id, l]) => [id, l.length]))).toEqual({
+      'T1.1': 1,
       'T1.2': 6,
       'T1.3': 4,
       'T1.4': 4,
@@ -21,11 +21,11 @@ describe('Ouça e responda', () => {
       'T1.7': 2,
       'T2.7': 3,
     });
-    for (const id of Object.keys(LISTEN_DRAWERS)) expect(isPlayableSubstage(id)).toBe(true);
+    for (const id of Object.keys(LISTEN_TYPES)) expect(isPlayableSubstage(id)).toBe(true);
   });
 
   it('notes stay from Sol3 to Dó6 (the voice sings an octave lower), and the same seed gives the same round', () => {
-    for (const [id, levels] of Object.entries(LISTEN_DRAWERS)) {
+    for (const [id, levels] of Object.entries(LISTEN_TYPES)) {
       levels.forEach((_, i) => {
         for (const round of rounds(id, i + 1)) {
           for (const q of round) {
@@ -43,28 +43,23 @@ describe('Ouça e responda', () => {
     }
   });
 
-  it('the same right answer never comes more than 3 times in a row', () => {
-    for (const [id, levels] of Object.entries(LISTEN_DRAWERS)) {
-      levels.forEach((_, i) => {
-        for (const round of rounds(id, i + 1)) {
-          const keys = round.map((q) => optionKey(right(q)));
-          for (let k = 3; k < keys.length; k++) {
-            expect(new Set(keys.slice(k - 3, k + 1)).size, `${id} nível ${i + 1}`).toBeGreaterThan(1);
-          }
-        }
-      });
-    }
-  });
-
-  it('T1.1: a piano or xylophone note can be sung; a noise or a drum cannot', () => {
-    for (const level of [1, 2]) {
-      for (const q of rounds('T1.1', level).flat()) {
-        const event = q.sounds[0]!.events[0]!;
-        expect(right(q)).toEqual({ kind: 'text', value: event.noise ? 'no' : 'yes' });
-        if (level === 2 && !event.noise) expect(event.instrument).toBe('xylophone');
-        if (level === 2 && event.noise) expect(['snare', 'bassdrum']).toContain(event.noise);
+  it('T1.1: piano and xylophone can be sung; noises and drums cannot', () => {
+    const isNoise = (s: ListenQuestion['sounds'][number]) => !!s.events[0]!.noise;
+    const heard = new Set<string>();
+    for (const q of rounds('T1.1', 1).flat()) {
+      const noises = q.sounds.map(isNoise);
+      for (const s of q.sounds) heard.add(s.events[0]!.noise ?? s.events[0]!.instrument!);
+      if (q.prompt === 'singable') expect(right(q)).toEqual({ kind: 'text', value: noises[0] ? 'no' : 'yes' });
+      else {
+        // one sound of its kind, and that is the answer
+        const wanted = q.prompt !== 'whichMusical';
+        expect(noises.filter((n) => n === wanted)).toHaveLength(1);
+        expect(noises[q.correctIndex]).toBe(wanted);
+        expect(q.sounds).toHaveLength(q.prompt === 'onlyNoise' ? 3 : 2);
       }
     }
+    // the sounds of the old level 2 are here too
+    for (const sound of ['piano', 'xylophone', 'snare', 'bassdrum', 'claps']) expect(heard).toContain(sound);
   });
 
   it('T1.2: the gap of each level, and the right sound is the higher (or lower) one', () => {
@@ -79,46 +74,106 @@ describe('Ouça e responda', () => {
         const [a, b] = pitches(q).map((p) => p[0]!) as [number, number];
         expect(Math.abs(a - b)).toBeGreaterThanOrEqual(min!);
         expect(Math.abs(a - b)).toBeLessThanOrEqual(max!);
-        const wanted = q.prompt === 'higher' ? Math.max(a, b) : Math.min(a, b);
-        expect(q.correctIndex).toBe([a, b].indexOf(wanted));
+        if (q.prompt === 'secondPitch') {
+          expect(right(q).value).toBe(b > a ? 'secondHigher' : 'secondLower');
+        } else {
+          const wanted = q.prompt === 'higher' ? Math.max(a, b) : Math.min(a, b);
+          expect(q.correctIndex).toBe([a, b].indexOf(wanted));
+        }
       }
     });
+    const places = { lowest: 0, middleOne: 1, highest: 2 } as const;
+    for (const q of rounds('T1.2', 5).flat()) {
+      const notes = pitches(q).map((p) => p[0]!);
+      const sorted = [...notes].sort((x, y) => x - y);
+      expect(notes[q.correctIndex]).toBe(sorted[places[q.prompt as keyof typeof places]]);
+    }
+    const regionOf = (m: number) => (m <= 59 ? 'low' : m <= 71 ? 'middle' : 'high');
     for (const q of rounds('T1.2', 6).flat()) {
-      const m = pitches(q)[0]![0]!;
-      const name = m <= 59 ? 'low' : m <= 71 ? 'middle' : 'high';
-      expect(right(q)).toEqual({ kind: 'text', value: name });
+      const names = pitches(q).map((p) => regionOf(p[0]!));
+      if (q.prompt === 'region') expect(right(q)).toEqual({ kind: 'text', value: names[0] });
+      else {
+        expect(new Set(names).size).toBe(3);
+        expect(names[q.correctIndex]).toBe('middle');
+      }
+    }
+  });
+
+  it('T1.3: words, arrows and drawings say the same thing; "ficou igual" only from level 3', () => {
+    for (const level of [1, 2, 3]) {
+      const questions = rounds('T1.3', level).flat();
+      for (const q of questions) {
+        const [a, b] = pitches(q)[0]! as [number, number];
+        const way = b > a ? 'up' : b < a ? 'down' : 'same';
+        const drawn = way === 'up' ? [0, 1] : [1, 0];
+        expect(right(q).value).toEqual(right(q).kind === 'contour' ? drawn : way);
+        expect(q.options).toHaveLength(level === 3 && right(q).kind !== 'contour' ? 3 : 2);
+      }
+      expect(new Set(questions.map((q) => right(q).kind))).toEqual(new Set(['text', 'arrow', 'contour']));
+      expect(questions.some((q) => right(q).value === 'same')).toBe(level === 3);
     }
   });
 
   it('T1.3 level 4: the right drawing is the shape of the notes', () => {
     for (const q of rounds('T1.3', 4).flat()) {
       const notes = pitches(q)[0]!;
-      const heights = (right(q).value as number[]).map((h) => h);
       const order = [...notes].sort((x, y) => x - y);
-      expect(notes.map((n) => order.indexOf(n))).toEqual(heights);
-      expect([2, 3]).toContain(q.options.length);
+      const heights = notes.map((n) => order.indexOf(n));
+      if (q.prompt === 'contour') {
+        expect(right(q).value).toEqual(heights);
+        expect([2, 3]).toContain(q.options.length);
+      } else {
+        const turns = notes.at(-1)! < notes.at(-2)! && notes[1]! > notes[0]!;
+        expect(right(q).value).toBe(turns ? 'upDown' : notes[1]! > notes[0]! ? 'up' : 'down');
+      }
     }
   });
 
   it('T1.4 and T1.5: only the length, or only the force, changes', () => {
+    const wantedOf = { shorter: Math.min, longer: Math.max, softer: Math.min, louder: Math.max } as const;
+    const check = (q: ListenQuestion, values: [number, number], less: string, more: string) => {
+      const [a, b] = values;
+      const wanted = wantedOf[q.prompt as keyof typeof wantedOf];
+      if (wanted) expect(q.correctIndex).toBe(values.indexOf(wanted(a, b)));
+      else expect(right(q).value).toBe(b > a ? more : less);
+    };
     for (const q of rounds('T1.4', 1).flat()) {
       const [a, b] = q.sounds.map((s) => s.events[0]!);
       expect([a!.pitch, a!.gain]).toEqual([b!.pitch, b!.gain]);
       expect([a!.duration, b!.duration].sort()).toEqual([0.5, 2]);
+      check(q, [a!.duration, b!.duration], 'lastsLess', 'lastsMore');
+    }
+    for (const q of rounds('T1.4', 4).flat()) {
+      const lengths = q.sounds.map((s) => s.events[0]!.duration);
+      expect(lengths[q.correctIndex]).toBe(q.prompt === 'shortest' ? 0.5 : 2);
     }
     for (const q of rounds('T1.5', 1).flat()) {
       const [a, b] = q.sounds.map((s) => s.events[0]!);
       expect([a!.pitch, a!.duration]).toEqual([b!.pitch, b!.duration]);
-      expect(q.sounds[q.correctIndex]!.events[0]!.gain).toBe(1);
+      check(q, [a!.gain, b!.gain], 'softer', 'louder');
+    }
+    for (const q of rounds('T1.5', 3).flat()) {
+      const grows = q.sounds.map((s) => s.events.at(-1)!.gain > s.events[0]!.gain);
+      if (q.prompt === 'dynamicsChange') expect(right(q).value).toBe(grows[0] ? 'louder' : 'softer');
+      else expect(grows[q.correctIndex]).toBe(q.prompt === 'whichGrew');
     }
   });
 
-  it('T1.6: the options include the instrument heard; level 4 shows 4 of the 5', () => {
-    for (const q of rounds('T1.6', 4).flat()) {
-      expect(right(q)).toEqual({ kind: 'instrument', value: q.sounds[0]!.events[0]!.instrument });
-      expect(q.options).toHaveLength(4);
+  it('T1.6: the figures include the instrument heard; two sounds have it once, or are compared', () => {
+    for (const level of [1, 4]) {
+      for (const q of rounds('T1.6', level).flat()) {
+        const heard = q.sounds.map((s) => s.events[0]!.instrument);
+        if (q.prompt === 'instrument') {
+          expect(right(q)).toEqual({ kind: 'instrument', value: heard[0] });
+          expect(q.options).toHaveLength(level === 1 ? 2 : 4);
+        } else if (q.prompt === 'whichInstrument') {
+          expect(heard[q.correctIndex]).toBe(q.instrument);
+          expect(heard[1 - q.correctIndex]).not.toBe(q.instrument);
+        } else {
+          expect(right(q).value).toBe(heard[0] === heard[1] ? 'isSame' : 'isOther');
+        }
+      }
     }
-    for (const q of rounds('T1.6', 1).flat()) expect(q.options.map((o) => o.value).sort()).toEqual(['flute', 'piano']);
   });
 
   it('T1.7: the two sounds differ only in what the right answer says', () => {

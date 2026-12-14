@@ -1,15 +1,15 @@
 /**
- * Stage T3 · Pauta e clave de sol (sheet `docs/trilha/T3-pauta-e-clave-de-sol.md`): how each
- * part and level draws its questions.
+ * Stage T3 · Pauta e clave de sol (sheet `docs/trilha/T3-pauta-e-clave-de-sol.md`): the
+ * question types of each part and level.
  *
  * Rules from the sheet:
  * - lines and spaces are always counted from the bottom;
  * - every note stays from Dó4 (the only extra line) to Sol5;
- * - the same note at most 2 times in a row;
- * - halves are exact in a round: line and space (T3.1), higher and lower (T3.2), Sol or not
- *   (T3.3), and the right answer changes place.
+ * - line and space, higher and lower, yes and no come in even halves, and the right answer
+ *   changes place.
  */
 import {
+  type Letter,
   type PitchedNote,
   diatonicIndex,
   diatonicShift,
@@ -19,13 +19,13 @@ import {
   toScientificPitch,
 } from '@clube/theory';
 import type { FindQuestion, StaffAnswer, StaffQuestion, StaffTextAsk, StaffTextQuestion } from '../keyboard/questions';
-import { type DrawState, pickVaried } from '../keyboard/t2';
+import { type DrawState, type QuestionType, half, pickVaried } from '../drawing';
 import { staffNameOptions } from '../lightning/treble-reading';
 import type { ListenOption, ListenQuestion, SoundEvent } from '../listen/questions';
 import { pick, randomInt } from '../random';
 
 /** Draws one question of T3. */
-export type StaffDrawer = (state: DrawState) => StaffQuestion | StaffTextQuestion | FindQuestion | ListenQuestion;
+type StaffDrawer = (state: DrawState) => StaffQuestion | StaffTextQuestion | FindQuestion | ListenQuestion;
 
 const p = parsePitchedNote;
 
@@ -36,28 +36,14 @@ function notesBetween(low: string, high: string): PitchedNote[] {
 }
 const INSIDE = notesBetween('E4', 'F5');
 
-/** An even split of the round (5 and 5), never more than 2 equal in a row. */
-function half(state: DrawState, key: string): boolean {
-  state.halves ??= new Map<string, boolean[]>();
-  let plan = state.halves.get(key);
-  if (!plan) {
-    plan = evenPlan(state);
-    state.halves.set(key, plan);
-  }
-  return plan[state.index % plan.length]!;
-}
-function evenPlan(state: DrawState): boolean[] {
-  for (;;) {
-    const plan = Array.from({ length: 10 }, (_, i) => i % 2 === 0);
-    for (let i = plan.length - 1; i > 0; i--) {
-      const j = randomInt(state.random, i + 1);
-      [plan[i], plan[j]] = [plan[j]!, plan[i]!];
-    }
-    if (!plan.some((v, i) => v === plan[i + 1] && v === plan[i + 2])) return plan;
-  }
-}
-
 const drawNote = (state: DrawState, pool: readonly PitchedNote[]) => pickVaried(state, pool, toScientificPitch);
+
+/** What else a question with words says: no clef yet, the place or the note asked for. */
+interface Asked {
+  clef?: boolean;
+  place?: StaffAnswer;
+  letter?: Letter;
+}
 
 function staffText(
   state: DrawState,
@@ -65,9 +51,10 @@ function staffText(
   notes: readonly PitchedNote[],
   options: readonly StaffAnswer[],
   right: StaffAnswer,
-  clef = true,
+  { clef = true, ...asked }: Asked = {},
 ): StaffTextQuestion {
-  return { kind: 'staffText', index: state.index, ask, clef, notes, options, correctIndex: options.indexOf(right) };
+  const correctIndex = options.indexOf(right);
+  return { kind: 'staffText', index: state.index, ask, clef, notes, ...asked, options, correctIndex };
 }
 
 /** "line3", "space2": the place of a note inside the staff, counted from the bottom. */
@@ -88,84 +75,146 @@ function fourPlaces(state: DrawState, all: readonly StaffAnswer[], right: StaffA
 const ON_LINES = INSIDE.filter((n) => staffPosition(n).kind === 'line');
 const IN_SPACES = INSIDE.filter((n) => staffPosition(n).kind === 'space');
 
+const NO_CLEF = { clef: false } as const;
+
 const lineOrSpace: StaffDrawer = (state) => {
   const line = half(state, 'line');
   const note = drawNote(state, line ? ON_LINES : IN_SPACES);
-  return staffText(state, 'lineOrSpace', [note], ['line', 'space'], line ? 'line' : 'space', false);
+  return staffText(state, 'lineOrSpace', [note], ['line', 'space'], line ? 'line' : 'space', NO_CLEF);
 };
-const whichLine: StaffDrawer = (state) => {
-  const note = drawNote(state, ON_LINES);
-  const right = placeAnswer(note);
-  return staffText(state, 'whichLine', [note], fourPlaces(state, ON_LINES.map(placeAnswer), right), right, false);
-};
-const whichPlace: StaffDrawer = (state) => {
-  const note = drawNote(state, half(state, 'line') ? ON_LINES : IN_SPACES);
-  const right = placeAnswer(note);
-  return staffText(state, 'whichPlace', [note], fourPlaces(state, INSIDE.map(placeAnswer), right), right, false);
-};
+/** One note and 4 places to choose from. */
+const wherePlace =
+  (ask: 'whichLine' | 'whichSpace' | 'whichPlace', pool: readonly PitchedNote[]): StaffDrawer =>
+  (state) => {
+    const among = ask === 'whichPlace' ? (half(state, 'line') ? ON_LINES : IN_SPACES) : pool;
+    const note = drawNote(state, among);
+    const right = placeAnswer(note);
+    return staffText(state, ask, [note], fourPlaces(state, pool.map(placeAnswer), right), right, NO_CLEF);
+  };
+
+/** The notes of a pool at most `places` away from a note, without the note itself. */
+const near = (note: PitchedNote, pool: readonly PitchedNote[], places: number) =>
+  pool.filter((n) => n.note.letter !== note.note.letter && Math.abs(diatonicIndex(n) - diatonicIndex(note)) <= places);
+
+/** Two notes side by side, the right one first or second. */
+function pairQuestion(
+  state: DrawState,
+  ask: 'noteAt' | 'whichNote',
+  right: PitchedNote,
+  other: PitchedNote,
+  asked: Asked,
+): StaffTextQuestion {
+  const first = half(state, 'rightFirst');
+  const notes = first ? [right, other] : [other, right];
+  return staffText(state, ask, notes, ['note1', 'note2'], first ? 'note1' : 'note2', asked);
+}
+
+/** Two notes, 1 to 3 places apart: "Qual está na 2ª linha?" */
+const noteAt =
+  (pool: readonly PitchedNote[]): StaffDrawer =>
+  (state) => {
+    const note = drawNote(state, pool);
+    const other = pick(state.random, near(note, INSIDE, 3));
+    return pairQuestion(state, 'noteAt', note, other, { ...NO_CLEF, place: placeAnswer(note) });
+  };
 
 // ---- T3.2 Mais agudo na pauta
 
 /** Two notes `min` to `max` places apart; the higher one first or second. */
-function twoNotes(min: number, max: number): StaffDrawer {
+function twoNotes(min: number, max: number): readonly QuestionType[] {
   const pairs = INSIDE.flatMap((low, i) => INSIDE.slice(i + min, i + max + 1).map((high) => [low, high] as const));
-  return (state) => {
-    const [low, high] = pickVaried(state, pairs, (pair) => pair.map(toScientificPitch).join('-'));
-    const higherFirst = half(state, 'higherFirst');
-    const ask = half(state, 'askHigher') ? 'higher' : 'lower';
-    const right = higherFirst === (ask === 'higher') ? 'note1' : 'note2';
-    return staffText(state, ask, higherFirst ? [high, low] : [low, high], ['note1', 'note2'], right);
-  };
+  const asking =
+    (ask: 'lower' | 'higher' | 'compare'): StaffDrawer =>
+    (state) => {
+      const [low, high] = pickVaried(state, pairs, (pair) => pair.map(toScientificPitch).join('-'));
+      const higherFirst = half(state, 'higherFirst');
+      const notes = higherFirst ? [high, low] : [low, high];
+      if (ask === 'compare') {
+        return staffText(state, ask, notes, ['lower', 'higher'], higherFirst ? 'lower' : 'higher');
+      }
+      const right = higherFirst === (ask === 'higher') ? 'note1' : 'note2';
+      return staffText(state, ask, notes, ['note1', 'note2'], right);
+    };
+  return [{ draw: asking('lower') }, { draw: asking('higher') }, { draw: asking('compare') }];
 }
 
 // ---- T3.3 to T3.5: names on the treble clef
 
-const isG: StaffDrawer = (state) => {
-  // in a review, other parts may have just asked the Sol twice
-  const again = state.recent.slice(-2).filter((n) => n === 'G4').length === 2;
-  const sol = half(state, 'isG') && !again;
-  const note = drawNote(state, sol ? [p('G4')] : [p('F4'), p('A4')]);
-  return staffText(state, 'isG', [note], ['yes', 'no'], sol ? 'yes' : 'no');
-};
-
-/** T3.3 level 2: always the same 4 names, Fá Sol Lá Si. */
-const aroundSol: StaffDrawer = (state) => {
-  const note = drawNote(state, notesBetween('F4', 'B4'));
-  const options = ['F', 'G', 'A', 'B'] as const;
-  return { kind: 'staff', index: state.index, note, options, correctIndex: options.indexOf(note.note.letter as 'F') };
-};
-
-const staffName = (state: DrawState, note: PitchedNote): StaffQuestion => {
+const staffName: StaffNamer = (state, note) => {
   const { options, correctIndex } = staffNameOptions(state.random, note);
   return { kind: 'staff', index: state.index, note, options: options.map((o) => o.letter), correctIndex };
 };
+type StaffNamer = (state: DrawState, note: PitchedNote) => StaffQuestion;
 
-const readNames = (low: string, high: string): StaffDrawer => {
-  const pool = notesBetween(low, high);
-  return (state) => staffName(state, drawNote(state, pool));
-};
+/**
+ * "Que nota é esta?", "Qual delas é o Ré?" (two notes) and "Esta nota é o Mi?". `asked` draws
+ * the note asked for; the other notes come from `pool`.
+ */
+function readNames(
+  pool: readonly PitchedNote[],
+  asked: (state: DrawState) => PitchedNote = (state) => drawNote(state, pool),
+): readonly QuestionType[] {
+  return [
+    { draw: (state) => staffName(state, asked(state)) },
+    { draw: (state) => whichNote(state, asked(state), pool) },
+    { yesNo: true, draw: (state) => isNote(state, asked(state), pool) },
+  ];
+}
+function whichNote(state: DrawState, note: PitchedNote, pool: readonly PitchedNote[]) {
+  return pairQuestion(state, 'whichNote', note, pick(state.random, near(note, pool, 3)), { letter: note.note.letter });
+}
+function isNote(state: DrawState, asked: PitchedNote, pool: readonly PitchedNote[]) {
+  const isIt = half(state, 'isNote');
+  // else a neighbour of the note asked for
+  const shown = isIt ? asked : pick(state.random, near(asked, pool, 1));
+  return staffText(state, 'isNote', [shown], ['yes', 'no'], isIt ? 'yes' : 'no', { letter: asked.note.letter });
+}
 
-/** T3.5: half of the questions on the notes this part brings (Dó central, Ré, the Sol on top). */
-const readNewNotes = (fresh: readonly string[], known: readonly PitchedNote[]): StaffDrawer => {
+/** T3.3: the 4 names are always Fá Sol Lá Si, and the other questions are about the Sol. */
+const AROUND_SOL = notesBetween('F4', 'B4');
+const T33: readonly QuestionType[] = [
+  {
+    draw: (state) => {
+      const note = drawNote(state, AROUND_SOL);
+      const options = AROUND_SOL.map((n) => n.note.letter);
+      return { kind: 'staff', index: state.index, note, options, correctIndex: options.indexOf(note.note.letter) };
+    },
+  },
+  { draw: (state) => whichNote(state, p('G4'), AROUND_SOL) },
+  { yesNo: true, draw: (state) => isNote(state, p('G4'), AROUND_SOL) },
+];
+
+/** T3.5: half of the notes asked for are the ones this part brings (Dó central, Ré, the Sol on top). */
+const freshHalf = (fresh: readonly string[], known: readonly PitchedNote[]) => {
   const freshNotes = fresh.map(p);
-  return (state) => staffName(state, drawNote(state, half(state, 'fresh') ? freshNotes : known));
+  return (state: DrawState) => drawNote(state, half(state, 'fresh') ? freshNotes : known);
 };
 
 // ---- T3.6 Leia e toque
 
-function readAndTouch(low: string, high: string, whiteKeys: number): StaffDrawer {
+function readAndTouch(low: string, high: string, whiteKeys: number): readonly QuestionType[] {
   const pool = notesBetween(low, high);
-  return (state) => {
+  const keyboard = { first: p('C4'), whiteKeys, labels: false, lit: [] };
+  const one: StaffDrawer = (state) => {
     const note = drawNote(state, pool);
-    return {
-      kind: 'find',
-      index: state.index,
-      keyboard: { first: p('C4'), whiteKeys, labels: false, lit: [] },
-      prompt: { type: 'staff', note },
-      taps: 1,
-      targets: [midiOf(note)],
-    };
+    const prompt = { type: 'staff', note } as const;
+    return { kind: 'find', index: state.index, keyboard, prompt, taps: 1, targets: [midiOf(note)] };
   };
+  /** Two notes, at least a third apart: "Toque a mais grave" / "a mais aguda". */
+  const pair =
+    (direction: 'up' | 'down'): StaffDrawer =>
+    (state) => {
+      const right = drawNote(state, direction === 'up' ? pool.slice(2) : pool.slice(0, -2));
+      const others = pool.filter((n) => {
+        const above = diatonicIndex(right) - diatonicIndex(n);
+        return (direction === 'up' ? above : -above) >= 2;
+      });
+      const other = pick(state.random, others);
+      const notes = half(state, 'rightFirst') ? [right, other] : [other, right];
+      const prompt = { type: 'staffPair', notes, direction } as const;
+      return { kind: 'find', index: state.index, keyboard, prompt, taps: 1, targets: [midiOf(right)] };
+    };
+  return [{ draw: one }, { draw: pair('down') }, { draw: pair('up') }];
 }
 
 // ---- T3.7 Ouça na pauta
@@ -196,17 +245,33 @@ function staffListen(
   };
 }
 
-/** 3 or 4 notes by step: one staff goes up, the other goes down, from the same note. */
-const staffMelody: StaffDrawer = (state) => {
-  const count = 3 + randomInt(state.random, 2);
-  // the start leaves room for both directions inside the stage (Dó4 to Sol5)
-  const start = drawNote(state, count === 4 ? notesBetween('F4', 'D5') : notesBetween('E4', 'E5'));
-  const run = (step: 1 | -1) => Array.from({ length: count }, (_, i) => diatonicShift(start, i * step));
-  const up = half(state, 'melodyUp');
-  const right = run(up ? 1 : -1);
-  const events = right.map((n, i) => pianoNote(n, i * 0.6, 0.57));
-  return staffListen(state, 'staffMelody', events, right, run(up ? -1 : 1));
-};
+type Way = 'up' | 'down' | 'upDown';
+const WAYS: readonly Way[] = ['up', 'down', 'upDown'];
+
+/** Notes by step from a start: up, down, or up and back on the last one. */
+function walk(start: PitchedNote, way: Way, count: number): PitchedNote[] {
+  const notes = [start];
+  for (let i = 1; i < count; i++) {
+    const up = way === 'up' || (way === 'upDown' && i < count - 1);
+    notes.push(diatonicShift(notes.at(-1)!, up ? 1 : -1));
+  }
+  return notes;
+}
+
+/** 3 or 4 notes by step, on two staves that start on the same note and go different ways. */
+const staffMelody =
+  (way: Way): StaffDrawer =>
+  (state) => {
+    const count = 3 + randomInt(state.random, 2);
+    // the start leaves room for both staves inside the stage (Dó4 to Sol5)
+    const start = drawNote(state, count === 4 ? notesBetween('F4', 'D5') : notesBetween('E4', 'E5'));
+    const right = walk(start, way, count);
+    // the two staves part on the second note: "sobe" and "sobe e desce" would only part on the last
+    const other = way === 'down' ? pick(state.random, ['up', 'upDown'] as const) : 'down';
+    const events = right.map((n, i) => pianoNote(n, i * 0.6, 0.57));
+    return staffListen(state, 'staffMelody', events, right, walk(start, other, count));
+  };
+const anyMelody: StaffDrawer = (state) => staffMelody(pick(state.random, WAYS))(state);
 
 /** Places between the two staves of T3.7 level 2: a fifth. */
 const FIFTH = 4;
@@ -225,21 +290,23 @@ const staffNote: StaffDrawer = (state) => {
   return staffListen(state, 'staffNote', events, [note], [pick(state.random, far)]);
 };
 
-/** Each part of T3 and its levels (level 1 first). */
-export const T3_DRAWERS: Readonly<Record<string, readonly StaffDrawer[]>> = {
-  'T3.1': [lineOrSpace, whichLine, whichPlace],
+/** The question types of each part of T3 (level 1 first). */
+export const T3_TYPES: Readonly<Record<string, readonly (readonly QuestionType[])[]>> = {
+  'T3.1': [
+    [{ draw: lineOrSpace }, { draw: wherePlace('whichLine', ON_LINES) }, { draw: noteAt(ON_LINES) }],
+    [
+      { draw: wherePlace('whichPlace', INSIDE) },
+      { draw: wherePlace('whichSpace', IN_SPACES) },
+      { draw: noteAt(IN_SPACES) },
+    ],
+  ],
   'T3.2': [twoNotes(4, 8), twoNotes(1, 1)],
-  'T3.3': [isG, aroundSol],
-  'T3.4': [readNames('E4', 'D5'), readNames('E4', 'F5')],
-  'T3.5': [readNewNotes(['C4', 'D4'], notesBetween('E4', 'G4')), readNewNotes(['C4', 'D4', 'G5'], INSIDE)],
+  'T3.3': [T33],
+  'T3.4': [readNames(notesBetween('E4', 'D5')), readNames(INSIDE)],
+  'T3.5': [
+    readNames(notesBetween('C4', 'G4'), freshHalf(['C4', 'D4'], notesBetween('E4', 'G4'))),
+    readNames(notesBetween('C4', 'G5'), freshHalf(['C4', 'D4', 'G5'], INSIDE)),
+  ],
   'T3.6': [readAndTouch('E4', 'C5', 8), readAndTouch('E4', 'F5', 12), readAndTouch('C4', 'G5', 12)],
-  'T3.7': [staffMelody, staffNote],
+  'T3.7': [WAYS.map((way) => ({ draw: staffMelody(way) })), [{ draw: anyMelody }, { draw: staffNote }]],
 };
-
-const REVIEWED = ['T3.3', 'T3.4', 'T3.5', 'T3.6', 'T3.7'];
-
-/** T3.8 Revisão: the first levels of T3.3 to T3.7 mixed, then their last levels. */
-export const T3_REVIEW_DRAWERS: readonly (readonly StaffDrawer[])[] = [
-  REVIEWED.map((id) => T3_DRAWERS[id]![0]!),
-  REVIEWED.map((id) => T3_DRAWERS[id]!.at(-1)!),
-];

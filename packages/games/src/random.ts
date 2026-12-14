@@ -29,6 +29,16 @@ export function pick<T>(random: Random, items: readonly T[]): T {
   return items[randomInt(random, items.length)] as T;
 }
 
+/** The items in another order. */
+export function shuffle<T>(random: Random, items: readonly T[]): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = randomInt(random, i + 1);
+    [out[i], out[j]] = [out[j]!, out[i]!];
+  }
+  return out;
+}
+
 /** A new seed for a round, as a positive 32-bit integer. */
 export function newSeed(): number {
   return Math.floor(Math.random() * 0x7fffffff) + 1;

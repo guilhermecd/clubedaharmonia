@@ -1,15 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { gradeAnswer } from '../keyboard/questions';
-import { drawTrailRound } from '../keyboard/rounds';
+import { drawMixedRound, drawTrailRound, noteAsked } from '../keyboard/rounds';
 import {
   challengePart,
   challengeSeed,
-  drawMixedRound,
   practiceGamesOf,
   questionTarget,
   reviewTarget,
   partSubject,
-  drawReviewQuestion,
+  drawReviewRound,
   saoPauloDate,
   streakDays,
 } from './modes';
@@ -23,7 +22,7 @@ describe('Treino livre', () => {
 
   it('draws 10 questions from the parts, the same for the same seed, numbered in order', () => {
     const parts = [
-      { substage: 'T2.1', level: 2 },
+      { substage: 'T2.1', level: 1 },
       { substage: 'T2.3', level: 1 },
     ];
     const round = drawMixedRound(parts, 42);
@@ -35,15 +34,18 @@ describe('Treino livre', () => {
 });
 
 describe('Revisão', () => {
-  it('groups errors by subject: the same note in the same kind of question', () => {
-    const round = drawTrailRound('T2.3', 1, 7);
-    for (const q of round) expect(questionTarget(q)).toMatch(/^find:note:[A-G]$/);
-    const staff = drawTrailRound('T3.1', 1, 7);
-    expect(questionTarget(staff[0]!)).toMatch(/^staff:[A-G]\d$/);
+  it('groups errors by subject, whatever the type of the question', () => {
+    for (const q of drawTrailRound('T2.3', 1, 7)) expect(questionTarget(q)).toBe(`note:${noteAsked(q)}`);
+    for (const q of drawTrailRound('T2.4', 3, 7)) expect(questionTarget(q)).toMatch(/^note:[A-G]$/);
+    for (const q of drawTrailRound('T3.5', 2, 7)) expect(questionTarget(q)).toBe(`staff:${noteAsked(q)}`);
+    // T2.2 is about the Dó, also when it asks for the key beside it
+    for (const q of drawTrailRound('T2.2', 1, 7)) expect(questionTarget(q)).toBe('note:C');
+    const groups = drawTrailRound('T2.1', 1, 7).map(questionTarget);
+    expect(new Set(groups)).toEqual(new Set(['find:group:2', 'find:group:3', 'find:neighbor:left:2', 'find:inside:2']));
   });
 
   it('a stored question can be graded again (it survives JSON)', () => {
-    const q = drawTrailRound('T2.3', 1, 3)[0]!;
+    const q = drawTrailRound('T2.3', 1, 3).find((x) => x.kind === 'find')!;
     const stored = JSON.parse(JSON.stringify(q)) as typeof q;
     expect(stored.kind).toBe('find');
     if (stored.kind === 'find') expect(gradeAnswer(stored, { keys: [stored.targets[0]!] }).result).toBe('correct');
@@ -94,7 +96,7 @@ describe('review subjects', () => {
   });
 
   it('in T1.6 the two instruments mixed up are the subject', () => {
-    const q = listen('T1.6', 4).find((x) => x.kind === 'listen')!;
+    const q = listen('T1.6', 4).find((x) => x.kind === 'listen' && x.prompt === 'instrument')!;
     if (q.kind !== 'listen') throw new Error('listen');
     const wrong = (q.correctIndex + 1) % q.options.length;
     const target = reviewTarget(q, 4, { optionIndex: wrong });
@@ -104,15 +106,20 @@ describe('review subjects', () => {
   });
 
   it('the Revisão draws a new question of the same part and level', () => {
-    const a = drawReviewQuestion('T1.2', 'listen:L3', 1)!;
-    const b = drawReviewQuestion('T1.2', 'listen:L3', 2)!;
+    const missed = listen('T1.2', 3)[0]!;
+    const review = (substage: string, target: string, seed: number) =>
+      drawReviewRound([{ substage, target, question: missed }], seed)[0]!.question;
+    const a = review('T1.2', 'listen:L3', 1);
+    const b = review('T1.2', 'listen:L3', 2);
     expect(a.kind).toBe('listen');
     expect(a).not.toEqual(b);
-    expect(drawReviewQuestion('T2.3', 'find:note:A', 1)).toBeUndefined();
-    const pairQ = drawReviewQuestion('T1.6', 'listen:L4:pair:piano:voice', 5)!;
-    if (pairQ.kind !== 'listen') throw new Error('listen');
-    const values = pairQ.options.map((o) => String(o.value));
-    expect(['piano', 'voice']).toContain(String(pairQ.options[pairQ.correctIndex]!.value));
-    expect(values).toEqual(expect.arrayContaining(['piano', 'voice']));
+    // a subject that no draw asks any more: the question that was missed
+    expect(review('T2.3', 'find:group:9', 1)).toEqual({ ...missed, index: 0 });
+    for (let seed = 1; seed <= 20; seed++) {
+      const q = review('T1.6', 'listen:L4:pair:piano:voice', seed);
+      if (q.kind !== 'listen') throw new Error('listen');
+      const there = [...q.options.map((o) => String(o.value)), ...q.sounds.map((s) => s.events[0]!.instrument!)];
+      expect(there).toEqual(expect.arrayContaining(['piano', 'voice']));
+    }
   });
 });

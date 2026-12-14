@@ -1,3 +1,4 @@
+import { useListen } from '../../settings/sound-notice';
 import { Icon } from './Icon';
 
 /**
@@ -23,12 +24,13 @@ export function ListenButton({
   showLabel?: string | false;
   className?: string;
 }) {
+  const listen = useListen();
   if (variant === 'round') {
     return (
       <button
         type="button"
         aria-label={label}
-        onClick={onListen}
+        onClick={() => listen(onListen)}
         className={[
           'flex size-botao-ouvir items-center justify-center rounded-full bg-primaria text-texto-sobre-primaria hover:bg-primaria-hover',
           playing ? 'ring-4 ring-borda ring-offset-2 ring-offset-fundo' : '',
@@ -43,7 +45,7 @@ export function ListenButton({
     <button
       type="button"
       aria-label={label}
-      onClick={onListen}
+      onClick={() => listen(onListen)}
       className={`flex min-h-toque-min min-w-toque-min items-center justify-center gap-2 rounded-xl px-3 text-lg font-bold text-link hover:bg-superficie ${className}`}
     >
       <Icon name="speaker" size={22} />

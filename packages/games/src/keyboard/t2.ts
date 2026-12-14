@@ -33,6 +33,8 @@ export interface DrawState {
   readonly recent: string[];
   /** First key of the last shifted keyboard. */
   lastFirst?: number;
+  /** Even splits of the round (T3): the plan of each one. */
+  halves?: Map<string, boolean[]>;
 }
 
 /** Draws one question of a part at a level. */
@@ -48,7 +50,7 @@ const C4 = parsePitchedNote('C4');
 const ONE_OCTAVE: KeyboardView = { first: C4, whiteKeys: 7, labels: false, lit: [] };
 
 /** Picks an item whose key was not drawn in each of the last 2 questions. */
-function pickVaried<T>(state: DrawState, items: readonly T[], key: (item: T) => string): T {
+export function pickVaried<T>(state: DrawState, items: readonly T[], key: (item: T) => string): T {
   const [a, b] = state.recent.slice(-2);
   const allowed = a !== undefined && a === b ? items.filter((item) => key(item) !== a) : items;
   const item = pick(state.random, allowed.length > 0 ? allowed : items);

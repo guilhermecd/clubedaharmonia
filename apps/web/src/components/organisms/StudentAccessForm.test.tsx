@@ -14,6 +14,8 @@ const student = {
   noteNaming: 'solfege',
   chordStyle: 'brazilian',
   colorblindMode: false,
+  theme: 'auto',
+  soundOn: true,
 };
 
 async function fill(code: string, nickname: string, pin: string) {

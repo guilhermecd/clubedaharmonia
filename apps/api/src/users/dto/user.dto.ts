@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { ChordStyle, Instrument, NoteNaming, UserKind } from '../../generated/prisma/enums.js';
+import { ChordStyle, Instrument, NoteNaming, Theme, UserKind } from '../../generated/prisma/enums.js';
 import type { User } from '../../generated/prisma/client.js';
 
 /** A user as returned by the API. Never includes password or PIN hashes. */
@@ -31,6 +31,12 @@ export class UserDto {
   @ApiProperty()
   colorblindMode: boolean;
 
+  @ApiProperty({ enum: Theme, enumName: 'Theme', description: 'auto follows the device' })
+  theme: Theme;
+
+  @ApiProperty({ description: 'false: the app plays no sound' })
+  soundOn: boolean;
+
   static from(user: User): UserDto {
     return {
       id: user.id,
@@ -42,6 +48,8 @@ export class UserDto {
       noteNaming: user.noteNaming,
       chordStyle: user.chordStyle,
       colorblindMode: user.colorblindMode,
+      theme: user.theme,
+      soundOn: user.soundOn,
     };
   }
 }

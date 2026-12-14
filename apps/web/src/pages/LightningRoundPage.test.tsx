@@ -7,7 +7,7 @@ import { session } from '../auth/session';
 import { fakeApiRoutes, renderAt, teacherUser } from '../testing/render';
 
 vi.mock('../audio/piano', () => ({ playNote: vi.fn(async () => {}), preloadPiano: vi.fn() }));
-vi.mock('../components/molecules/staff-drawing', () => ({ drawStaff: vi.fn(async () => {}), STAFF_VIEWBOX: {} }));
+vi.mock('../components/molecules/staff-drawing', () => ({ drawStaff: vi.fn(async () => {}), staffHeight: () => 84 }));
 
 const SEED = 2026;
 const questions = drawTrebleReadingRound(SEED);

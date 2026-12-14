@@ -77,10 +77,12 @@ const TRAIL_PLACES: Record<string, Part[]> = {
     ['T1.2', 6, 2, true],
     ['T1.3', 2, 0, false],
   ],
-  // the teacher opened T3 by hand; one more good round finishes it
+  // the teacher opened T3 by hand: two parts done, on the last level of the third
   Duda: [
     ['T1.1', 1, 0, false],
-    ['T3.1', 1, 1, false, true],
+    ['T3.1', 3, 2, true, true],
+    ['T3.2', 2, 2, true],
+    ['T3.3', 2, 1, false],
   ],
   // the teacher opened T2 by hand (Gui already knows the sounds of T1)
   Gui: [
@@ -203,7 +205,8 @@ try {
     ['T2.2', 1, 14, 'trail', 1, 0],
     ['T1.2', 3, 15, 'daily_challenge', 4, 0],
     ['T1.6', 4, 17, 'trail', 2, 1],
-    ['T3.1', 1, 16, 'trail', 1, 0],
+    ['T3.5', 2, 16, 'trail', 1, 0],
+    ['T3.1', 3, 18, 'trail', 1, 0],
   ];
   const seen = new Set<string>();
   for (const [substage, level, seed, source, misses, hits] of errors) {

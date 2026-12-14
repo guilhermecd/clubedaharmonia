@@ -18,3 +18,5 @@ export * from './SoundButtons';
 export * from './ContourDrawing';
 export * from './SoundCredits';
 export * from './PathCard';
+export * from './SettingsLink';
+export * from './SwitchField';

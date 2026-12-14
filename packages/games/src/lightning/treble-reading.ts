@@ -76,14 +76,18 @@ export function drawTrebleReadingRound(seed: number): TrebleReadingQuestion[] {
  * The right note plus its neighbours: a window of 4 consecutive scale notes with the right one
  * at a random place, slid inward when it would leave the stage range.
  */
-function buildQuestion(index: number, drawn: PitchedNote, random: Random): TrebleReadingQuestion {
+export function staffNameOptions(random: Random, drawn: PitchedNote): { options: Note[]; correctIndex: number } {
   const low = diatonicIndex(STAGE_RANGE.low);
   const high = diatonicIndex(STAGE_RANGE.high);
   const wanted = diatonicIndex(drawn) - randomInt(random, OPTION_COUNT);
   const start = Math.min(Math.max(wanted, low), high - (OPTION_COUNT - 1));
   const first = diatonicShift(drawn, start - diatonicIndex(drawn));
   const options = Array.from({ length: OPTION_COUNT }, (_, i) => diatonicShift(first, i).note);
-  return { index, note: drawn, options, correctIndex: diatonicIndex(drawn) - start };
+  return { options, correctIndex: diatonicIndex(drawn) - start };
+}
+
+function buildQuestion(index: number, drawn: PitchedNote, random: Random): TrebleReadingQuestion {
+  return { index, note: drawn, ...staffNameOptions(random, drawn) };
 }
 
 /** True when the chosen name is the name of the note on the staff. */

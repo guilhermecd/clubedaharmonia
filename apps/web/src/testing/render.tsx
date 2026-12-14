@@ -51,4 +51,6 @@ export const teacherUser = {
   noteNaming: 'solfege',
   chordStyle: 'brazilian',
   colorblindMode: false,
+  theme: 'auto',
+  soundOn: true,
 } as const;

@@ -1,6 +1,6 @@
 import { PRACTICE_GAMES, STAGE_IDS } from '@clube/games';
-import { ApiProperty } from '@nestjs/swagger';
-import { IsIn } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsBoolean, IsIn, IsOptional } from 'class-validator';
 import { TrailQuestionDto } from '../../games/dto/trail-question.dto.js';
 
 const STAGES = [...STAGE_IDS];
@@ -138,6 +138,13 @@ export class ReviewItemDto {
     description: 'T1.6: the two instruments mixed up; null otherwise',
   })
   pair: string[] | null;
+}
+
+export class StartReviewDto {
+  @ApiPropertyOptional({ description: 'true: leaves out the errors that need sound (the sound of the app is off)' })
+  @IsOptional()
+  @IsBoolean()
+  withoutSound?: boolean;
 }
 
 export class ReviewListDto {

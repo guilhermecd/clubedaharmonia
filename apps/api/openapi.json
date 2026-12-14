@@ -202,6 +202,46 @@
         ]
       }
     },
+    "/users/me/settings": {
+      "patch": {
+        "operationId": "updateSettings",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Changes the theme and the sound of the logged-in user",
+        "tags": [
+          "users"
+        ]
+      }
+    },
     "/schools": {
       "post": {
         "operationId": "createSchool",
@@ -943,6 +983,16 @@
       "post": {
         "operationId": "openReview",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartReviewDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
@@ -958,7 +1008,7 @@
             "description": "Only students; or a token without a class"
           },
           "409": {
-            "description": "No errors to review"
+            "description": "No errors to review (or only sound errors, with `withoutSound`)"
           }
         },
         "security": [
@@ -1431,6 +1481,15 @@
           "american"
         ]
       },
+      "Theme": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "light",
+          "dark"
+        ],
+        "description": "auto follows the device"
+      },
       "UserDto": {
         "type": "object",
         "properties": {
@@ -1484,6 +1543,18 @@
           },
           "colorblindMode": {
             "type": "boolean"
+          },
+          "theme": {
+            "description": "auto follows the device",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              }
+            ]
+          },
+          "soundOn": {
+            "type": "boolean",
+            "description": "false: the app plays no sound"
           }
         },
         "required": [
@@ -1495,7 +1566,9 @@
           "instrument",
           "noteNaming",
           "chordStyle",
-          "colorblindMode"
+          "colorblindMode",
+          "theme",
+          "soundOn"
         ]
       },
       "AuthResponseDto": {
@@ -1604,6 +1677,23 @@
           "status",
           "database"
         ]
+      },
+      "UpdateSettingsDto": {
+        "type": "object",
+        "properties": {
+          "theme": {
+            "description": "auto follows the device",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Theme"
+              }
+            ]
+          },
+          "soundOn": {
+            "type": "boolean",
+            "description": "false: the app plays no sound"
+          }
+        }
       },
       "CreateSchoolDto": {
         "type": "object",
@@ -2171,9 +2261,10 @@
               "neighbor",
               "note",
               "allNotes",
-              "octave"
+              "octave",
+              "staff"
             ],
-            "description": "group: any key of a group of black keys; neighbor: the white key next to a group; note: one note; allNotes: every key with that name; octave: the same name as the lit key, higher or lower"
+            "description": "group: any key of a group of black keys; neighbor: the white key next to a group; note: one note; allNotes: every key with that name; octave: the same name as the lit key, higher or lower; staff: the note shown on the staff, in its octave"
           },
           "size": {
             "type": "number",
@@ -2211,6 +2302,14 @@
               "down"
             ],
             "description": "octave: higher or lower than the lit key"
+          },
+          "note": {
+            "description": "staff: the note to read on the treble staff",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchedNoteDto"
+              }
+            ]
           }
         },
         "required": [
@@ -2295,7 +2394,8 @@
               "text",
               "instrument",
               "contour",
-              "names"
+              "names",
+              "staff"
             ]
           },
           "value": {
@@ -2330,6 +2430,13 @@
                 "B"
               ]
             }
+          },
+          "notes": {
+            "description": "staff: 1 to 4 notes on a small treble staff",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchedNoteDto"
+            }
           }
         },
         "required": [
@@ -2343,6 +2450,7 @@
             "type": "string",
             "enum": [
               "staff",
+              "staffText",
               "name",
               "find",
               "listen"
@@ -2366,6 +2474,30 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/NoteDto"
+            }
+          },
+          "notes": {
+            "description": "staffText: one note, or two side by side",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchedNoteDto"
+            }
+          },
+          "clef": {
+            "type": "boolean",
+            "description": "staffText: false while the clef was not taught (T3.1)"
+          },
+          "choices": {
+            "example": [
+              "space2",
+              "line3",
+              "space3",
+              "line4"
+            ],
+            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, yes, no",
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           },
           "stimulus": {
@@ -2414,9 +2546,15 @@
               "instrument",
               "whatChanged",
               "melodyDirection",
-              "whichMelody"
+              "whichMelody",
+              "staffMelody",
+              "staffNote",
+              "lineOrSpace",
+              "whichLine",
+              "whichPlace",
+              "isG"
             ],
-            "description": "listen: what the question asks"
+            "description": "listen, staffText: what the question asks"
           },
           "sounds": {
             "description": "listen: one to three sounds (Som 1, Som 2, Som 3)",
@@ -3141,6 +3279,7 @@
             "type": "string",
             "enum": [
               "staff",
+              "staffText",
               "name",
               "find",
               "listen"
@@ -3164,6 +3303,30 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/NoteDto"
+            }
+          },
+          "notes": {
+            "description": "staffText: one note, or two side by side",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchedNoteDto"
+            }
+          },
+          "clef": {
+            "type": "boolean",
+            "description": "staffText: false while the clef was not taught (T3.1)"
+          },
+          "choices": {
+            "example": [
+              "space2",
+              "line3",
+              "space3",
+              "line4"
+            ],
+            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, yes, no",
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           },
           "stimulus": {
@@ -3212,9 +3375,15 @@
               "instrument",
               "whatChanged",
               "melodyDirection",
-              "whichMelody"
+              "whichMelody",
+              "staffMelody",
+              "staffNote",
+              "lineOrSpace",
+              "whichLine",
+              "whichPlace",
+              "isG"
             ],
-            "description": "listen: what the question asks"
+            "description": "listen, staffText: what the question asks"
           },
           "sounds": {
             "description": "listen: one to three sounds (Som 1, Som 2, Som 3)",
@@ -3474,6 +3643,15 @@
         "required": [
           "items"
         ]
+      },
+      "StartReviewDto": {
+        "type": "object",
+        "properties": {
+          "withoutSound": {
+            "type": "boolean",
+            "description": "true: leaves out the errors that need sound (the sound of the app is off)"
+          }
+        }
       },
       "StudentSummaryDto": {
         "type": "object",

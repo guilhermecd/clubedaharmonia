@@ -1,4 +1,4 @@
-import { type TrailQuestion, drawTrailRound, findSubstage } from '@clube/games';
+import { type TrailQuestion, drawTrailRound, findStage, findSubstage } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
@@ -110,17 +110,37 @@ describe('trail', () => {
     const first = await playRound(lia.token, 'T3.1', 7);
     let grade = first.grade;
     const round = first.round;
-    expect(round).toMatchObject({ stage: 'T3', substage: 'T3.1', level: 1, levels: 1, game: 'lightning' });
+    expect(round).toMatchObject({ stage: 'T3', substage: 'T3.1', level: 1, levels: 3, game: 'lightning' });
     expect(grade.trail).toMatchObject({ outcome: 'repeat', level: 1, goodRounds: 0, roundsNeeded: 2, passScore: 8 });
+    // the parts before the review, done: the last level of the review is left
+    await app.get(PrismaService).stageProgress.createMany({
+      data: findStage('T3')!
+        .substages.slice(1)
+        .map((s) => ({
+          studentId: lia.studentId,
+          classroomsId: classroomId,
+          stage: 'T3',
+          substage: s.id,
+          level: s.levels,
+          goodRounds: 2,
+          completedAt: s.id === 'T3.8' ? null : new Date(),
+        })),
+    });
+    await app.get(PrismaService).stageProgress.updateMany({
+      where: { studentId: lia.studentId, substage: 'T3.1' },
+      data: { level: 3 },
+    });
 
     // an abandoned round does not count
     const { body: abandoned } = await post(lia.token, '/trail/rounds', { substage: 'T3.1' }).expect(200);
-    expect(abandoned.level).toBe(1);
+    expect(abandoned.level).toBe(3);
 
     ({ grade } = await playRound(lia.token, 'T3.1', 9));
     expect(grade.trail).toMatchObject({ outcome: 'goodRound', goodRounds: 1 });
 
     ({ grade } = await playRound(lia.token, 'T3.1', 10));
+    expect(grade.trail).toMatchObject({ outcome: 'substageDone' });
+    ({ grade } = await playRound(lia.token, 'T3.8', 10));
     // once T3 is done, the start screen goes back to her place in the trail
     expect((await get(lia.token, '/trail').expect(200)).body.current).toMatchObject({ stage: 'T1' });
     // T3 is done; T4 has no parts yet: coming soon
@@ -129,11 +149,11 @@ describe('trail', () => {
       stage: 'T3',
       nextStage: 'T4',
       nextStageReady: false,
-      roundsInStage: 3,
+      roundsInStage: 4,
     });
 
     const { body: map } = await get(lia.token, '/trail').expect(200);
-    expect(map.stages[2]).toMatchObject({ stage: 'T3', state: 'done', doneCount: 1, openedByTeacher: true });
+    expect(map.stages[2]).toMatchObject({ stage: 'T3', state: 'done', doneCount: 8, openedByTeacher: true });
     await post(lia.token, '/trail/rounds', { substage: 'T3.1' }).expect(409);
   });
 

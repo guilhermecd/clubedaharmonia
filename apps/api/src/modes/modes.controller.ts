@@ -16,6 +16,7 @@ import {
   PracticeOptionsDto,
   ReviewListDto,
   StartPracticeDto,
+  StartReviewDto,
   StudentSummaryDto,
 } from './dto/modes.dto.js';
 import { ModesService } from './modes.service.js';
@@ -78,9 +79,9 @@ export class ModesController {
   @ApiOperation({ summary: 'Revisão dos erros: a round with up to 10 of the errors on the list' })
   @ApiOkResponse({ type: MixedRoundDto })
   @ApiForbiddenResponse({ description: FORBIDDEN })
-  @ApiConflictResponse({ description: 'No errors to review' })
-  openReview(@CurrentUser() user: AuthUser): Promise<MixedRoundDto> {
-    return this.modes.openReview(user);
+  @ApiConflictResponse({ description: 'No errors to review (or only sound errors, with `withoutSound`)' })
+  openReview(@CurrentUser() user: AuthUser, @Body() body: StartReviewDto): Promise<MixedRoundDto> {
+    return this.modes.openReview(user, body?.withoutSound ?? false);
   }
 
   @Get('students/me/summary')

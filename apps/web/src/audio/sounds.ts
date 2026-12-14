@@ -1,5 +1,6 @@
 import type { Instrument, Noise, Sound } from '@clube/games';
 import type { Players, Sampler } from 'tone';
+import { settings } from '../settings/settings';
 
 /**
  * The sounds of the app, kept in public/audio (see the README for the credits):
@@ -47,6 +48,16 @@ const base = `${import.meta.env.BASE_URL}audio/`;
 const samplers = new Map<Instrument, Promise<Sampler>>();
 let players: Promise<Players> | undefined;
 
+/**
+ * The sound of the Configurações. Everything that sounds in the app goes through this folder
+ * (`playSound` here, `playNote` and `playKey` in piano.ts), and only here it is turned off.
+ */
+export const isSoundOn = () => settings.get().soundOn;
+
+settings.subscribe(() => {
+  if (!isSoundOn()) void stopSounds();
+});
+
 /** The sampler of an instrument, loaded once. */
 export function loadInstrument(instrument: Instrument): Promise<Sampler> {
   let loading = samplers.get(instrument);
@@ -85,6 +96,7 @@ function loadNoises(): Promise<Players> {
 
 /** Downloads what these sounds need, before the first one plays. */
 export async function preloadSounds(sounds: readonly Sound[]): Promise<void> {
+  if (!isSoundOn()) return;
   const events = sounds.flatMap((s) => s.events);
   const instruments = new Set(events.flatMap((e) => (e.instrument ? [e.instrument] : [])));
   await Promise.all([...[...instruments].map(loadInstrument), ...(events.some((e) => e.noise) ? [loadNoises()] : [])]);
@@ -105,15 +117,26 @@ export async function stopSounds(): Promise<void> {
 
 /**
  * Plays a sound now. `onEvent(i)` runs when its i-th note starts (to light keys). Resolves
- * when the sound ends. Must follow a tap (browsers block sound before that).
+ * when the sound ends. Must follow a tap (browsers block sound before that). With the sound
+ * off, the notes still light up at the same pace, in silence.
  */
 export async function playSound(sound: Sound, onEvent?: (index: number) => void): Promise<void> {
+  if (isSoundOn()) await schedule(sound);
+  if (onEvent) {
+    for (const [i, e] of sound.events.entries()) window.setTimeout(() => onEvent(i), (e.at + 0.05) * 1000);
+  }
+  await new Promise((resolve) => window.setTimeout(resolve, (soundLength(sound) + 0.1) * 1000));
+}
+
+/** Hands every note to Tone.js, to sound from now on. */
+async function schedule(sound: Sound): Promise<void> {
   const Tone = await import('tone');
   await Tone.start();
   await preloadSounds([sound]);
+  // turned off while it loaded
+  if (!isSoundOn()) return;
   const start = Tone.now() + 0.05;
-  const timers: number[] = [];
-  for (const [i, e] of sound.events.entries()) {
+  for (const e of sound.events) {
     if (e.instrument && e.pitch) {
       const sampler = await loadInstrument(e.instrument);
       sampler.triggerAttackRelease(e.pitch, e.duration, start + e.at, e.gain);
@@ -122,7 +145,5 @@ export async function playSound(sound: Sound, onEvent?: (index: number) => void)
       player.volume.value = toDecibels(e.gain);
       player.start(start + e.at, 0, e.duration);
     }
-    if (onEvent) timers.push(window.setTimeout(() => onEvent(i), (e.at + 0.05) * 1000));
   }
-  await new Promise((resolve) => window.setTimeout(resolve, (soundLength(sound) + 0.1) * 1000));
 }

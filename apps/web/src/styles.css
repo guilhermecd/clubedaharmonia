@@ -44,6 +44,17 @@
   --color-tecla-preta: var(--cor-tecla-preta);
   --color-veu: var(--cor-veu);
 
+  /* the treble clef card (T3.3): the drawing appears from left to right */
+  --animate-draw: draw 1.4s ease-out both;
+  @keyframes draw {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
   /* game piece sizes (identidade-visual/tokens/tamanhos.css) */
   --spacing-tecla-resposta: var(--tecla-resposta);
   --spacing-botao-ouvir: var(--botao-ouvir);

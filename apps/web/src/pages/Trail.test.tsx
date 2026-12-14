@@ -7,7 +7,7 @@ import { session } from '../auth/session';
 import { fakeApiRoutes, renderAt } from '../testing/render';
 
 vi.mock('../audio/piano', () => ({ playNote: vi.fn(async () => {}), preloadPiano: vi.fn() }));
-vi.mock('../components/molecules/staff-drawing', () => ({ drawStaff: vi.fn(async () => {}), STAFF_VIEWBOX: {} }));
+vi.mock('../components/molecules/staff-drawing', () => ({ drawStaff: vi.fn(async () => {}), staffHeight: () => 84 }));
 
 const student = { id: 's1', kind: 'student', name: null, nickname: 'Lia', email: null };
 
@@ -25,7 +25,7 @@ const trail = {
   stages: [
     stage('T1', 'A', 'done', { substageCount: 7, doneCount: 5 }),
     stage('T2', 'A', 'open', { substageCount: 8, doneCount: 2, currentNumber: 3 }),
-    stage('T3', 'A', 'locked', { substageCount: 1 }),
+    stage('T3', 'A', 'locked', { substageCount: 8 }),
     ...['T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12'].map((id, i) =>
       stage(id, i === 0 ? 'A' : i < 3 ? 'B' : 'C', 'comingSoon'),
     ),
@@ -120,7 +120,7 @@ describe('trail round', () => {
   const round = {
     sessionId: SESSION,
     stage: 'T3',
-    substage: 'T3.1',
+    substage: 'T3.5',
     game: 'lightning',
     level: 1,
     levels: 1,
@@ -133,7 +133,7 @@ describe('trail round', () => {
   };
   const outcome = (extra: object) => ({
     stage: 'T3',
-    substage: 'T3.1',
+    substage: 'T3.5',
     level: 1,
     levels: 1,
     goodRounds: 0,
@@ -170,7 +170,7 @@ describe('trail round', () => {
       },
     });
     const user = userEvent.setup();
-    renderAt('/student/trail/part/T3.1/play');
+    renderAt('/student/trail/part/T3.5/play');
     await screen.findByRole('heading', { name: 'Que nota é esta?' });
     for (let i = 0; i < 10; i++) {
       const q = questions[i]!;
@@ -182,7 +182,7 @@ describe('trail round', () => {
 
   it('fewer than 8: "Quase lá!", the level stays and the notes missed most', async () => {
     const sent = await play(outcome({ outcome: 'repeat' }), 6);
-    expect(sent).toEqual([{ substage: 'T3.1', cardSeen: false }]);
+    expect(sent).toEqual([{ substage: 'T3.5', cardSeen: false }]);
     expect(await screen.findByRole('heading', { name: 'Quase lá!' })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Você acertou 6 de 10. Para passar, são 8.');
     expect(screen.getByText(/Você continua no nível 1/)).toBeInTheDocument();

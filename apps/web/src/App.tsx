@@ -1,10 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { RouterProvider } from 'react-router';
 import { ApiError } from './api/http';
 import { AuthProvider } from './auth/AuthProvider';
 import { createRouter } from './router';
+import { SoundNoticeProvider } from './settings/SoundNoticeProvider';
+import { settings } from './settings/settings';
 
 /** Providers shared by the app and the tests: server data (TanStack Query) and login. */
 export function AppProviders({ children }: { children: ReactNode }) {
@@ -19,13 +21,16 @@ export function AppProviders({ children }: { children: ReactNode }) {
   );
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>{children}</AuthProvider>
+      <AuthProvider>
+        <SoundNoticeProvider>{children}</SoundNoticeProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
 
 export function App() {
   const [router] = useState(createRouter);
+  useEffect(() => settings.connect(), []);
   return (
     <AppProviders>
       <RouterProvider router={router} />

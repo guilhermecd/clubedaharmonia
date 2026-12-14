@@ -17,7 +17,7 @@ import {
 describe('Treino livre', () => {
   it('lists the games each stage has', () => {
     expect(practiceGamesOf('T2')).toEqual(['find', 'lightning', 'listen']);
-    expect(practiceGamesOf('T3')).toEqual(['lightning']);
+    expect(practiceGamesOf('T3')).toEqual(['find', 'lightning', 'listen']);
     expect(practiceGamesOf('T9')).toEqual([]);
   });
 

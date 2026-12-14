@@ -25,3 +25,6 @@ export * from './AssignmentPreview';
 export * from './ClassTrailTable';
 export * from './StudentRoundsTable';
 export * from './TodayCard';
+export * from './StaffCardExample';
+export * from './SettingsForm';
+export * from './SoundGate';

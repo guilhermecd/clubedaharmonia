@@ -32,11 +32,11 @@ test('a student opens T3 on the trail and plays a whole round, with nothing scro
   // the teacher opens T3 by hand for the class (the students in it now)
   const unlock = await request.post(`${E2E_API_URL}/classrooms/${classroom.id}/trail/unlock`, {
     headers: auth,
-    data: { stage: 'T3' },
+    data: { substage: 'T3.4' },
   });
   expect((await unlock.json()).opened).toBe(1);
 
-  // start → trail → T3 → the only part
+  // start → trail → T3 → the part the teacher opened
   await page.getByRole('link', { name: /Trilha/ }).click();
   await page.getByRole('link', { name: /T3 · Pauta e clave de sol/ }).click();
   await expect(page.getByText(new RegExp(ptBR.trail.openedByTeacherShort))).toBeVisible();
@@ -75,7 +75,7 @@ test('a student opens T3 on the trail and plays a whole round, with nothing scro
       .first()
       .click();
     await expect(page.getByRole('status')).toContainText(/^(Isso! É|Era) /);
-    await expect(page.getByRole('img', { name: /^A nota / })).toBeVisible();
+    await expect(page.getByRole('img', { name: /^(A nota|As notas) / })).toBeVisible();
     await noScroll();
     await page.getByRole('button', { name: ptBR.round.continue }).click();
   }

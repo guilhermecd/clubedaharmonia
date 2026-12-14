@@ -3,16 +3,15 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useStartTrailRound } from '../api/generated';
-import { RoundResult, StageCompleted, TrailRoundResult } from '../components/organisms';
+import { RoundResult, SoundGate, StageCompleted, TrailRoundResult } from '../components/organisms';
 import { TrailRound } from '../games/TrailRound';
-import { useVolumeCheck } from '../hooks/useVolumeCheck';
 import { partCardPath, stageOf, stagePath } from './trail-paths';
 import { substageTitle } from '../game-text/trail-text';
 
-/** Parts with sounds to listen to: the volume test comes first, once per device. */
+/** Parts with sounds to listen to: the sound must be on (SoundGate). */
 const hasListening = (substage: string) => {
   const part = findSubstage(substage)?.substage;
-  return part?.game === 'listen' || substage === 'T2.8';
+  return part?.game === 'listen' || part?.game === 'mixed';
 };
 
 /**
@@ -30,54 +29,54 @@ export function TrailRoundPage() {
   // the card counts as seen once, on the first round opened from it
   const cardSeen = useRef(search.get('card') === '1');
   const title = `${substage} · ${substageTitle(t, substage)}`;
-  const volumeCheck = useVolumeCheck(hasListening(substage));
-  if (volumeCheck) return volumeCheck;
 
   return (
-    <TrailRound
-      open={async () => {
-        const round = await start.mutateAsync({ data: { substage, cardSeen: cardSeen.current } });
-        cardSeen.current = false;
-        return round;
-      }}
-      stageLabel={`${t('trail.crumbStage', { stage })} · ${substageTitle(t, substage)}`}
-      substage={substage}
-      exitTo={stagePath(stage)}
-      renderEnd={(end) => {
-        const outcome = end.last?.trail;
-        if (!outcome) {
+    <SoundGate needsSound={hasListening(substage)} exitTo={stagePath(stage)}>
+      <TrailRound
+        open={async () => {
+          const round = await start.mutateAsync({ data: { substage, cardSeen: cardSeen.current } });
+          cardSeen.current = false;
+          return round;
+        }}
+        stageLabel={`${t('trail.crumbStage', { stage })} · ${substageTitle(t, substage)}`}
+        substage={substage}
+        exitTo={stagePath(stage)}
+        renderEnd={(end) => {
+          const outcome = end.last?.trail;
+          if (!outcome) {
+            return (
+              <RoundResult
+                correct={end.correct}
+                total={end.total}
+                onPlayAgain={end.restart}
+                onBack={() => void navigate(stagePath(stage))}
+              />
+            );
+          }
+          if (outcome.outcome === 'stageDone') {
+            return (
+              <StageCompleted
+                outcome={outcome}
+                onStartNext={() => void navigate(stagePath(outcome.nextStage ?? stage))}
+                onHome={() => void navigate('/student')}
+              />
+            );
+          }
           return (
-            <RoundResult
-              correct={end.correct}
-              total={end.total}
-              onPlayAgain={end.restart}
-              onBack={() => void navigate(stagePath(stage))}
-            />
-          );
-        }
-        if (outcome.outcome === 'stageDone') {
-          return (
-            <StageCompleted
+            <TrailRoundResult
               outcome={outcome}
-              onStartNext={() => void navigate(stagePath(outcome.nextStage ?? stage))}
-              onHome={() => void navigate('/student')}
+              correct={end.correct}
+              results={end.results}
+              mistakes={end.mistakes}
+              title={title}
+              hasCard={hasCard}
+              onPlay={end.restart}
+              onBackToStage={() => void navigate(stagePath(stage))}
+              onSeeCard={() => void navigate(partCardPath(substage))}
             />
           );
-        }
-        return (
-          <TrailRoundResult
-            outcome={outcome}
-            correct={end.correct}
-            results={end.results}
-            mistakes={end.mistakes}
-            title={title}
-            hasCard={hasCard}
-            onPlay={end.restart}
-            onBackToStage={() => void navigate(stagePath(stage))}
-            onSeeCard={() => void navigate(partCardPath(substage))}
-          />
-        );
-      }}
-    />
+        }}
+      />
+    </SoundGate>
   );
 }

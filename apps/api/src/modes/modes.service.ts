@@ -212,10 +212,15 @@ export class ModesService {
     return { items: items.map(toReviewItemDto) };
   }
 
-  /** A Revisão round: one question for each of the first (up to 10) errors on the list. */
-  async openReview(user: AuthUser): Promise<MixedRoundDto> {
+  /**
+   * A Revisão round: one question for each of the first (up to 10) errors on the list.
+   * With the sound of the app off, the sound errors stay on the list for later.
+   */
+  async openReview(user: AuthUser, withoutSound = false): Promise<MixedRoundDto> {
     const classroomsId = await studentClassroom(this.prisma, user);
-    const items = (await this.openItems(user.id, classroomsId)).slice(0, REVIEW_ROUND);
+    const items = (await this.openItems(user.id, classroomsId))
+      .filter((i) => !withoutSound || (i.question as unknown as TrailQuestion).kind !== 'listen')
+      .slice(0, REVIEW_ROUND);
     if (items.length === 0) throw new ConflictException('there are no errors to review');
     const seed = newSeed();
     // a sound subject gets a new question of its part and level; a note is asked again

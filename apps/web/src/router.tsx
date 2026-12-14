@@ -14,6 +14,7 @@ import { PracticePage } from './pages/PracticePage';
 import { PracticeRoundPage } from './pages/PracticeRoundPage';
 import { ReviewPage } from './pages/ReviewPage';
 import { ReviewRoundPage } from './pages/ReviewRoundPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { StagePage } from './pages/StagePage';
 import { StudentAccessPage } from './pages/StudentAccessPage';
 import { StudentHomePage } from './pages/StudentHomePage';
@@ -23,7 +24,7 @@ import { TeacherLoginPage } from './pages/TeacherLoginPage';
 import { TeacherRegisterPage } from './pages/TeacherRegisterPage';
 import { TrailPage } from './pages/TrailPage';
 import { TrailRoundPage } from './pages/TrailRoundPage';
-import { LIGHTNING_T3_PATH } from './temporary/PlayLightningCard';
+import { LIGHTNING_T3_PATH } from './temporary/trial-paths';
 
 /** Every screen of the app. Paths in English, like the rest of the code. */
 export const routes: RouteObject[] = [
@@ -32,6 +33,14 @@ export const routes: RouteObject[] = [
   { path: '/teacher/login', element: <TeacherLoginPage /> },
   { path: '/teacher/register', element: <TeacherRegisterPage /> },
   { path: '/student/access', element: <StudentAccessPage /> },
+  {
+    path: '/settings',
+    element: (
+      <RequireAuth kind={['student', 'teacher']}>
+        <SettingsPage />
+      </RequireAuth>
+    ),
+  },
   {
     path: '/teacher',
     element: (

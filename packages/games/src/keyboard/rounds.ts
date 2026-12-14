@@ -3,6 +3,7 @@ import { seededRandom } from '../random';
 import { TRAIL_RULES } from '../trail/types';
 import type { TrailQuestion } from './questions';
 import { LISTEN_DRAWERS } from '../listen/draw';
+import { T3_DRAWERS, T3_REVIEW_DRAWERS } from '../staff/t3';
 import { type DrawState, type QuestionDrawer, T2_DRAWERS, T2_REVIEW_DRAWERS } from './t2';
 
 type AnyDrawer = QuestionDrawer | ((state: DrawState) => TrailQuestion);
@@ -10,7 +11,7 @@ type AnyDrawer = QuestionDrawer | ((state: DrawState) => TrailQuestion);
 /** Each part that can be played, and how each of its levels draws a question. */
 const DRAWERS: Readonly<Record<string, readonly (readonly AnyDrawer[])[]>> = {
   ...Object.fromEntries(
-    Object.entries({ ...T2_DRAWERS, ...LISTEN_DRAWERS }).map(([id, levels]) => [
+    Object.entries({ ...T2_DRAWERS, ...LISTEN_DRAWERS, ...T3_DRAWERS }).map(([id, levels]) => [
       id,
       (levels as readonly AnyDrawer[]).map((d) => [d]),
     ]),
@@ -20,11 +21,29 @@ const DRAWERS: Readonly<Record<string, readonly (readonly AnyDrawer[])[]>> = {
     [...T2_REVIEW_DRAWERS[0]!, ...LISTEN_DRAWERS['T2.7']!.slice(0, 2)],
     [...T2_REVIEW_DRAWERS[1]!, LISTEN_DRAWERS['T2.7']!.at(-1)!],
   ],
+  'T3.8': T3_REVIEW_DRAWERS,
 };
 
 /** True when the app has the game of this part (the others show "em breve"). */
 export function isPlayableSubstage(substage: string): boolean {
-  return substage === 'T3.1' || substage in DRAWERS;
+  return substage in DRAWERS;
+}
+
+/**
+ * The free Relâmpago on the treble clef (temporary entry, outside the trail). It asks what
+ * T3.5 level 2 asks, so its errors go to that part.
+ */
+export const FREE_READING = { substage: 'T3.5', level: 2 } as const;
+
+/** The round of the free Relâmpago as trail questions. */
+export function drawFreeReadingRound(seed: number): TrailQuestion[] {
+  return drawTrebleReadingRound(seed).map((q) => ({
+    kind: 'staff',
+    index: q.index,
+    note: q.note,
+    options: q.options.map((o) => o.letter),
+    correctIndex: q.correctIndex,
+  }));
 }
 
 /**
@@ -32,15 +51,6 @@ export function isPlayableSubstage(substage: string): boolean {
  * three always give the same round, so the API grades each answer by drawing again.
  */
 export function drawTrailRound(substage: string, level: number, seed: number): TrailQuestion[] {
-  if (substage === 'T3.1') {
-    return drawTrebleReadingRound(seed).map((q) => ({
-      kind: 'staff',
-      index: q.index,
-      note: q.note,
-      options: q.options.map((o) => o.letter),
-      correctIndex: q.correctIndex,
-    }));
-  }
   const levels = DRAWERS[substage];
   const drawers = levels?.[level - 1];
   if (!drawers) throw new Error(`No questions for ${substage} level ${level}`);

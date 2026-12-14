@@ -1,3 +1,4 @@
+import { Note as TonalNote, Scale } from 'tonal';
 import { describe, expect, it } from 'vitest';
 import {
   diatonicDistance,
@@ -75,6 +76,21 @@ describe('treble clef staff positions', () => {
     expect(staffPosition(p('G5'))).toMatchObject({ kind: 'space', region: 'above', number: 0, ledgerLines: 0 });
     expect(staffPosition(p('A5'))).toMatchObject({ kind: 'line', region: 'above', number: 1, ledgerLines: 1 });
     expect(staffPosition(p('B5'))).toMatchObject({ kind: 'space', region: 'above', number: 1, ledgerLines: 1 });
+  });
+
+  it('agrees with Tonal.js from Dó4 to Sol5: one place per scale note, counted from the 1st line', () => {
+    const names = Scale.rangeOf('C major')('C4', 'G5') as string[];
+    expect(names).toHaveLength(12);
+    const places = names.map((name, i) => {
+      const position = staffPosition(p(name));
+      expect(midiOf(p(name))).toBe(TonalNote.midi(name));
+      expect(position.step).toBe(i - names.indexOf('E4'));
+      return position.region === 'inside' ? `${position.kind} ${position.number}` : position.region;
+    });
+    expect(places).toEqual([
+      ...['below', 'below', 'line 1', 'space 1', 'line 2', 'space 2', 'line 3'],
+      ...['space 3', 'line 4', 'space 4', 'line 5', 'above'],
+    ]);
   });
 
   it('ignores the accidental: C♯4 sits where C4 sits', () => {

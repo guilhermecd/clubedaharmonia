@@ -30,7 +30,9 @@ export type FindPrompt =
   /** "Toque todos os Dós": every key with that name on the keyboard. */
   | { readonly type: 'allNotes'; readonly letter: Letter }
   /** A key is lit: "Toque outro Sol, mais agudo" (or "mais grave"). */
-  | { readonly type: 'octave'; readonly letter: Letter; readonly direction: 'up' | 'down' };
+  | { readonly type: 'octave'; readonly letter: Letter; readonly direction: 'up' | 'down' }
+  /** A note on the treble staff: "Toque esta nota no teclado". The octave counts. */
+  | { readonly type: 'staff'; readonly note: PitchedNote };
 
 /** Ache no instrumento: tap a key, a group, or every key with a name. */
 export interface FindQuestion {
@@ -71,8 +73,34 @@ export interface StaffQuestion {
   readonly correctIndex: number;
 }
 
+/** What a question with words as answers asks about the staff (T3.1, T3.2 and T3.3 level 1). */
+export type StaffTextAsk =
+  | 'lineOrSpace' // "A nota está numa linha ou num espaço?"
+  | 'whichLine' // "Em que linha está a nota?"
+  | 'whichPlace' // "Onde está a nota?"
+  | 'higher' // two notes: "Qual nota é mais aguda?"
+  | 'lower' // two notes: "Qual nota é mais grave?"
+  | 'isG'; // "Esta nota é o Sol?"
+
+/** Words that answer a staff question; lines and spaces are counted from the bottom. */
+export type StaffAnswer =
+  'line' | 'space' | `line${1 | 2 | 3 | 4 | 5}` | `space${1 | 2 | 3 | 4}` | 'note1' | 'note2' | 'yes' | 'no';
+
+/** Relâmpago on the staff with words as answers. */
+export interface StaffTextQuestion {
+  readonly kind: 'staffText';
+  readonly index: number;
+  readonly ask: StaffTextAsk;
+  /** False before the clef is taught (T3.1). */
+  readonly clef: boolean;
+  /** One note, or two side by side ("1" and "2"). */
+  readonly notes: readonly PitchedNote[];
+  readonly options: readonly StaffAnswer[];
+  readonly correctIndex: number;
+}
+
 /** Any question of a trail round. */
-export type TrailQuestion = FindQuestion | NameQuestion | StaffQuestion | ListenQuestion;
+export type TrailQuestion = FindQuestion | NameQuestion | StaffQuestion | StaffTextQuestion | ListenQuestion;
 
 /** An answer: the option chosen, or the keys tapped in order. */
 export type TrailAnswer = { readonly optionIndex: number } | { readonly keys: readonly number[] };
@@ -132,6 +160,7 @@ export type PublicQuestion =
   | Omit<FindQuestion, 'targets'>
   | Omit<NameQuestion, 'correctIndex'>
   | Omit<StaffQuestion, 'correctIndex'>
+  | Omit<StaffTextQuestion, 'correctIndex'>
   | Omit<ListenQuestion, 'correctIndex'>;
 
 /** Removes the right answer from a question. */

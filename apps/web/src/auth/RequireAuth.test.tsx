@@ -24,6 +24,8 @@ describe('protected screens', () => {
         noteNaming: 'solfege',
         chordStyle: 'brazilian',
         colorblindMode: false,
+        theme: 'auto',
+        soundOn: true,
       },
     });
     const router = renderAt('/teacher');

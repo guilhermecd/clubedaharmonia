@@ -1,4 +1,4 @@
-import { type TrailQuestion, drawTrailRound } from '@clube/games';
+import { type TrailQuestion, drawTrailRound, findSubstage } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
@@ -59,14 +59,13 @@ describe('trail', () => {
     });
 
     const { body: t1 } = await get(student.token, '/trail/stages/T1').expect(200);
-    // T1.6 waits for the voice to be approved
     expect(t1.substages.map((s: { state: string }) => s.state)).toEqual([
       'open',
       'locked',
       'locked',
       'locked',
       'locked',
-      'comingSoon',
+      'locked',
       'locked',
     ]);
     expect(t1.substages[0]).toMatchObject({ game: 'listen', playable: true });
@@ -144,8 +143,8 @@ describe('trail', () => {
     await joinAsStudent(app, inviteCode, 'Teo');
     expect((await unlock(teacher, classroomId, { substage: 'T2.1' }).expect(200)).body).toEqual({ opened: 2 });
     expect((await unlock(teacher, classroomId, { substage: 'T2.1' }).expect(200)).body).toEqual({ opened: 0 });
-    // not ready (the voice of T1.6 waits), both or none of stage/substage, unknown part
-    await unlock(teacher, classroomId, { substage: 'T1.6' }).expect(400);
+    // both or none of stage/substage, unknown part
+    expect((await unlock(teacher, classroomId, { substage: 'T1.6' }).expect(200)).body).toEqual({ opened: 2 });
     await unlock(teacher, classroomId, {}).expect(400);
     await unlock(teacher, classroomId, { stage: 'T2', substage: 'T2.1' }).expect(400);
     await unlock(teacher, classroomId, { stage: 'T5' }).expect(404);
@@ -165,6 +164,19 @@ describe('trail', () => {
     // teachers have no trail of their own
     await get(mine.token, '/trail').expect(403);
     await post(mine.token, '/trail/rounds', { substage: 'T3.1' }).expect(403);
+  });
+
+  it('opened in the middle of a stage, the next part is the one after it, not the first skipped', async () => {
+    const { token: teacher, classroomId, inviteCode } = await teacherWithClassroom(app, 'mid');
+    const lia = await joinAsStudent(app, inviteCode, 'Lia');
+    await unlock(teacher, classroomId, { substage: 'T2.3' }).expect(200);
+    const last = findSubstage('T2.3')!.substage.levels;
+    await app.get(PrismaService).stageProgress.updateMany({
+      where: { substage: 'T2.3' },
+      data: { level: last, goodRounds: 1 },
+    });
+    const { grade } = await playRound(lia.token, 'T2.3', 10);
+    expect(grade.trail).toMatchObject({ outcome: 'substageDone', nextSubstage: 'T2.4' });
   });
 
   it('remembers that the card was seen', async () => {

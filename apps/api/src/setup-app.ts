@@ -1,13 +1,19 @@
 import { type INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
+import { isAllowedOrigin } from './common/cors.js';
 import type { Env } from './config/env.js';
 
 /** Setup shared by the running API and the tests. */
 export function setupApp(app: INestApplication): void {
   const config = app.get<ConfigService<Env, true>>(ConfigService);
 
-  app.enableCors({ origin: config.get('WEB_ORIGIN', { infer: true }) });
+  const webOrigin = config.get('WEB_ORIGIN', { infer: true });
+  const production = process.env.NODE_ENV === 'production';
+  app.enableCors({
+    origin: (origin: string | undefined, done: (error: Error | null, allow?: boolean) => void) =>
+      done(null, isAllowedOrigin(origin, webOrigin, production)),
+  });
 
   // Every input DTO is validated; fields outside the DTO are rejected.
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));

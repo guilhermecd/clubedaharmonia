@@ -18,7 +18,7 @@ export async function createTestApp(): Promise<INestApplication> {
 export async function resetDatabase(app: INestApplication): Promise<void> {
   const prisma = app.get(PrismaService);
   await prisma.$executeRawUnsafe(
-    'truncate table answers, game_sessions, stage_progress, assignments, enrollments, classrooms, schools_has_users, schools, users cascade',
+    'truncate table review_items, answers, game_sessions, stage_progress, assignments_has_users, assignments, enrollments, classrooms, schools_has_users, schools, users cascade',
   );
 }
 

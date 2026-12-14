@@ -772,6 +772,595 @@
           "reports"
         ]
       }
+    },
+    "/practice": {
+      "get": {
+        "operationId": "practiceOptions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeOptionsDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only students; or a token without a class"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Treino livre: the stages the student opened and the games of each",
+        "tags": [
+          "modes"
+        ]
+      }
+    },
+    "/practice/rounds": {
+      "post": {
+        "operationId": "openPractice",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartPracticeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MixedRoundDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only students; or a token without a class"
+          },
+          "409": {
+            "description": "No open part of the stage uses this game"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Treino livre: 10 questions of a game from the open parts of a stage (not for the trail)",
+        "tags": [
+          "modes"
+        ]
+      }
+    },
+    "/daily-challenge": {
+      "get": {
+        "operationId": "dailyChallenge",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyChallengeDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only students; or a token without a class"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Desafio do dia: today's part for the class, classmates who played, the student's try",
+        "tags": [
+          "modes"
+        ]
+      }
+    },
+    "/daily-challenge/rounds": {
+      "post": {
+        "operationId": "openDailyChallenge",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MixedRoundDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only students; or a token without a class"
+          },
+          "409": {
+            "description": "Already played today, or no part to ask yet"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Desafio do dia: the same 10 questions for the class today, 1 try a day",
+        "tags": [
+          "modes"
+        ]
+      }
+    },
+    "/review": {
+      "get": {
+        "operationId": "reviewList",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewListDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only students; or a token without a class"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revisão dos erros: the errors still to train",
+        "tags": [
+          "modes"
+        ]
+      }
+    },
+    "/review/rounds": {
+      "post": {
+        "operationId": "openReview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MixedRoundDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only students; or a token without a class"
+          },
+          "409": {
+            "description": "No errors to review"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revisão dos erros: a round with up to 10 of the errors on the list",
+        "tags": [
+          "modes"
+        ]
+      }
+    },
+    "/students/me/summary": {
+      "get": {
+        "operationId": "summary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentSummaryDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only students; or a token without a class"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start screen: days in a row and the number of errors to review",
+        "tags": [
+          "modes"
+        ]
+      }
+    },
+    "/classrooms/{classroomId}/assignments/draft": {
+      "get": {
+        "operationId": "getAssignmentDraft",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "stage",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "T2",
+              "type": "string",
+              "enum": [
+                "T1",
+                "T2",
+                "T3",
+                "T4",
+                "T5",
+                "T6",
+                "T7",
+                "T8",
+                "T9",
+                "T10",
+                "T11",
+                "T12"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentDraftDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Only teachers"
+          },
+          "404": {
+            "description": "Classroom not found (or not managed by this teacher)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The parts of a stage for the task form, and the students to choose",
+        "tags": [
+          "teaching"
+        ]
+      }
+    },
+    "/classrooms/{classroomId}/assignments": {
+      "post": {
+        "operationId": "createAssignment",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAssignmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedAssignmentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A part outside the stage or not ready, or a past due day"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Only teachers"
+          },
+          "404": {
+            "description": "Classroom not found (or not managed by this teacher)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gives a task: parts of a stage, until a day, for the class or some students",
+        "tags": [
+          "teaching"
+        ]
+      }
+    },
+    "/classrooms/{classroomId}/assignments/current": {
+      "get": {
+        "operationId": "getCurrentAssignment",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentAssignmentDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Only teachers"
+          },
+          "404": {
+            "description": "Classroom not found (or not managed by this teacher)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The class's current task, with how far each student got",
+        "tags": [
+          "teaching"
+        ]
+      }
+    },
+    "/classrooms/{classroomId}/assignments/{assignmentId}": {
+      "delete": {
+        "operationId": "cancelAssignment",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "assignmentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Cancelled"
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Only teachers"
+          },
+          "404": {
+            "description": "Classroom not found (or not managed by this teacher)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancels a task: students stop seeing it; opened parts and rounds already played stay",
+        "tags": [
+          "teaching"
+        ]
+      }
+    },
+    "/classrooms/{classroomId}/trail": {
+      "get": {
+        "operationId": "getClassTrail",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassTrailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Only teachers"
+          },
+          "404": {
+            "description": "Classroom not found (or not managed by this teacher)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The trail of the class: each student × T1…T12",
+        "tags": [
+          "teaching"
+        ]
+      }
+    },
+    "/classrooms/{classroomId}/students/{studentId}/report": {
+      "get": {
+        "operationId": "getStudentReport",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "studentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentReportDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Only teachers"
+          },
+          "404": {
+            "description": "Classroom not found (or not managed by this teacher)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One student: place, task, this week, Revisão and last rounds",
+        "tags": [
+          "teaching"
+        ]
+      }
+    },
+    "/classrooms/{classroomId}/today": {
+      "get": {
+        "operationId": "getClassToday",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassTodayDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Only teachers"
+          },
+          "404": {
+            "description": "Classroom not found (or not managed by this teacher)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Today's challenge of the class: its part and how many finished it",
+        "tags": [
+          "teaching"
+        ]
+      }
     }
   },
   "info": {
@@ -1986,6 +2575,63 @@
           "openedByTeacher"
         ]
       },
+      "StudentAssignmentDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "T1",
+              "T2",
+              "T3",
+              "T4",
+              "T5",
+              "T6",
+              "T7",
+              "T8",
+              "T9",
+              "T10",
+              "T11",
+              "T12"
+            ],
+            "example": "T2"
+          },
+          "substages": {
+            "example": [
+              "T2.3",
+              "T2.4"
+            ],
+            "description": "Parts to finish, in trail order",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dueDate": {
+            "type": "string",
+            "example": "2026-12-18",
+            "description": "Due day (São Paulo)"
+          },
+          "teacherName": {
+            "type": "string",
+            "nullable": true,
+            "example": "Ana",
+            "description": "Name of the teacher who gave it"
+          },
+          "doneCount": {
+            "type": "number",
+            "example": 2,
+            "description": "Parts of the task already finished"
+          }
+        },
+        "required": [
+          "stage",
+          "substages",
+          "dueDate",
+          "teacherName",
+          "doneCount"
+        ]
+      },
       "TrailPositionDto": {
         "type": "object",
         "properties": {
@@ -2035,6 +2681,16 @@
               "$ref": "#/components/schemas/TrailStageDto"
             }
           },
+          "assignment": {
+            "nullable": true,
+            "description": "The teacher's running task for this student, newest first; null without one",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentAssignmentDto"
+              }
+            ]
+          },
           "current": {
             "nullable": true,
             "description": "First open stage and its current part; null when nothing is open",
@@ -2048,6 +2704,7 @@
         },
         "required": [
           "stages",
+          "assignment",
           "current"
         ]
       },
@@ -2358,6 +3015,1207 @@
           "hasAnyAnswer",
           "hardestNotes",
           "students"
+        ]
+      },
+      "PracticeGameDto": {
+        "type": "object",
+        "properties": {
+          "game": {
+            "type": "string",
+            "enum": [
+              "find",
+              "lightning",
+              "listen"
+            ]
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "blocked": {
+            "type": "string",
+            "enum": [
+              "notInStage",
+              "notOpenYet"
+            ],
+            "nullable": true,
+            "description": "notInStage: the stage has no part with this game; notOpenYet: none of them is open yet"
+          }
+        },
+        "required": [
+          "game",
+          "available",
+          "blocked"
+        ]
+      },
+      "PracticeStageDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "T1",
+              "T2",
+              "T3",
+              "T4",
+              "T5",
+              "T6",
+              "T7",
+              "T8",
+              "T9",
+              "T10",
+              "T11",
+              "T12"
+            ]
+          },
+          "open": {
+            "type": "boolean",
+            "description": "The student has opened at least one part of it"
+          },
+          "games": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeGameDto"
+            }
+          }
+        },
+        "required": [
+          "stage",
+          "open",
+          "games"
+        ]
+      },
+      "PracticeOptionsDto": {
+        "type": "object",
+        "properties": {
+          "stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeStageDto"
+            }
+          }
+        },
+        "required": [
+          "stages"
+        ]
+      },
+      "StartPracticeDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "T1",
+              "T2",
+              "T3",
+              "T4",
+              "T5",
+              "T6",
+              "T7",
+              "T8",
+              "T9",
+              "T10",
+              "T11",
+              "T12"
+            ],
+            "example": "T2"
+          },
+          "game": {
+            "type": "string",
+            "enum": [
+              "find",
+              "lightning",
+              "listen"
+            ],
+            "example": "find"
+          }
+        },
+        "required": [
+          "stage",
+          "game"
+        ]
+      },
+      "MixedQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "name",
+              "find",
+              "listen"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "note": {
+            "description": "staff: the note drawn on the staff",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchedNoteDto"
+              }
+            ]
+          },
+          "options": {
+            "description": "staff, name: four note names in circle order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoteDto"
+            }
+          },
+          "stimulus": {
+            "description": "name: what the question shows",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NameStimulusDto"
+              }
+            ]
+          },
+          "keyboard": {
+            "description": "find: the keyboard to tap",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KeyboardViewDto"
+              }
+            ]
+          },
+          "prompt": {
+            "description": "find: what to tap",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FindPromptDto"
+              }
+            ]
+          },
+          "taps": {
+            "type": "number",
+            "example": 1,
+            "description": "find: taps that answer the question (2 for \"todos os Dós\")"
+          },
+          "ask": {
+            "type": "string",
+            "enum": [
+              "singable",
+              "higher",
+              "lower",
+              "highest",
+              "region",
+              "direction",
+              "contour",
+              "longer",
+              "longest",
+              "louder",
+              "dynamicsChange",
+              "instrument",
+              "whatChanged",
+              "melodyDirection",
+              "whichMelody"
+            ],
+            "description": "listen: what the question asks"
+          },
+          "sounds": {
+            "description": "listen: one to three sounds (Som 1, Som 2, Som 3)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoundDto"
+            }
+          },
+          "answers": {
+            "description": "listen: the answers to choose from",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListenOptionDto"
+            }
+          },
+          "startLetter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "listen, T2.7 level 3: the first note of the melody"
+          },
+          "melodyKeys": {
+            "description": "listen, T2.7: the melody as keys, to light them after a mistake",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "substage": {
+            "type": "string",
+            "example": "T2.3",
+            "description": "Part the question comes from"
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "substage"
+        ]
+      },
+      "MixedRoundDto": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "questions": {
+            "description": "Up to 10 questions, without their answers",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MixedQuestionDto"
+            }
+          }
+        },
+        "required": [
+          "sessionId",
+          "questions"
+        ]
+      },
+      "ChallengePlayedDto": {
+        "type": "object",
+        "properties": {
+          "correctCount": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number",
+            "example": 10
+          },
+          "finished": {
+            "type": "boolean",
+            "description": "False when the round was left before the end"
+          },
+          "durationSeconds": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "correctCount",
+          "total",
+          "finished",
+          "durationSeconds"
+        ]
+      },
+      "DailyChallengeDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-14",
+            "description": "Day in São Paulo"
+          },
+          "substage": {
+            "type": "string",
+            "nullable": true,
+            "example": "T2.5",
+            "description": "Null when there is no part to ask yet"
+          },
+          "game": {
+            "type": "string",
+            "nullable": true,
+            "example": "lightning"
+          },
+          "questionCount": {
+            "type": "number",
+            "example": 10
+          },
+          "classmatesPlayed": {
+            "type": "number",
+            "description": "Classmates who finished it today (not counting the student)"
+          },
+          "played": {
+            "nullable": true,
+            "description": "The student's try today, if any",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChallengePlayedDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "date",
+          "substage",
+          "game",
+          "questionCount",
+          "classmatesPlayed",
+          "played"
+        ]
+      },
+      "StoredAnswerDto": {
+        "type": "object",
+        "properties": {
+          "optionIndex": {
+            "type": "number"
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "ReviewItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stage": {
+            "type": "string",
+            "example": "T2"
+          },
+          "substage": {
+            "type": "string",
+            "example": "T2.3"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "trail",
+              "free_practice",
+              "daily_challenge",
+              "review",
+              "assignment"
+            ]
+          },
+          "question": {
+            "description": "The question missed, as it was asked",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrailQuestionDto"
+              }
+            ]
+          },
+          "rightAnswer": {
+            "description": "The right answer (the subject to train)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoredAnswerDto"
+              }
+            ]
+          },
+          "lastAnswer": {
+            "description": "The last wrong answer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoredAnswerDto"
+              }
+            ]
+          },
+          "misses": {
+            "type": "number",
+            "example": 2
+          },
+          "hits": {
+            "type": "number",
+            "example": 1,
+            "description": "Right answers in the Revisão (2 take it off)"
+          },
+          "level": {
+            "type": "number",
+            "nullable": true,
+            "example": 3,
+            "description": "Ouça e responda: the subject is the part at this level (the right answer changes at every draw); null when the subject is a note"
+          },
+          "pair": {
+            "nullable": true,
+            "example": [
+              "piano",
+              "voice"
+            ],
+            "description": "T1.6: the two instruments mixed up; null otherwise",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "stage",
+          "substage",
+          "source",
+          "question",
+          "rightAnswer",
+          "lastAnswer",
+          "misses",
+          "hits",
+          "level",
+          "pair"
+        ]
+      },
+      "ReviewListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Errors still to train, most missed first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewItemDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "StudentSummaryDto": {
+        "type": "object",
+        "properties": {
+          "streakDays": {
+            "type": "number",
+            "example": 4,
+            "description": "Days in a row with a finished round (São Paulo days)"
+          },
+          "reviewCount": {
+            "type": "number",
+            "example": 6,
+            "description": "Errors on the Revisão list"
+          }
+        },
+        "required": [
+          "streakDays",
+          "reviewCount"
+        ]
+      },
+      "DraftPartDto": {
+        "type": "object",
+        "properties": {
+          "substage": {
+            "type": "string",
+            "example": "T2.3"
+          },
+          "ready": {
+            "type": "boolean",
+            "description": "Its sounds are in the app: it can be part of a task"
+          },
+          "doneByAll": {
+            "type": "boolean",
+            "description": "Every student of the class finished it (left unchecked by default)"
+          },
+          "rounds": {
+            "type": "number",
+            "example": 4,
+            "description": "Fewest rounds to finish it, from the sheet"
+          }
+        },
+        "required": [
+          "substage",
+          "ready",
+          "doneByAll",
+          "rounds"
+        ]
+      },
+      "DraftStudentDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nickname": {
+            "type": "string",
+            "example": "Lia"
+          },
+          "reachedStage": {
+            "type": "boolean",
+            "description": "Has an open part in this stage already"
+          }
+        },
+        "required": [
+          "studentId",
+          "nickname",
+          "reachedStage"
+        ]
+      },
+      "AssignmentDraftDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "T1",
+              "T2",
+              "T3",
+              "T4",
+              "T5",
+              "T6",
+              "T7",
+              "T8",
+              "T9",
+              "T10",
+              "T11",
+              "T12"
+            ]
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DraftPartDto"
+            }
+          },
+          "students": {
+            "description": "Students of the class, to choose some",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DraftStudentDto"
+            }
+          }
+        },
+        "required": [
+          "stage",
+          "parts",
+          "students"
+        ]
+      },
+      "CreateAssignmentDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "T1",
+              "T2",
+              "T3",
+              "T4",
+              "T5",
+              "T6",
+              "T7",
+              "T8",
+              "T9",
+              "T10",
+              "T11",
+              "T12"
+            ],
+            "example": "T2"
+          },
+          "substages": {
+            "example": [
+              "T2.3",
+              "T2.4"
+            ],
+            "description": "Parts of the stage to finish",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dueDate": {
+            "type": "string",
+            "example": "2026-12-18",
+            "description": "Due day (São Paulo), today or later"
+          },
+          "studentIds": {
+            "description": "Students it is for; leave out for the whole class",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "openStage": {
+            "type": "boolean",
+            "description": "Open the first part for the students who have not reached the stage"
+          }
+        },
+        "required": [
+          "stage",
+          "substages",
+          "dueDate",
+          "openStage"
+        ]
+      },
+      "EstimateDto": {
+        "type": "object",
+        "properties": {
+          "parts": {
+            "type": "number",
+            "example": 6
+          },
+          "rounds": {
+            "type": "number",
+            "example": 22,
+            "description": "Fewest rounds to finish the parts"
+          },
+          "minMinutes": {
+            "type": "number",
+            "example": 35
+          },
+          "maxMinutes": {
+            "type": "number",
+            "example": 45
+          }
+        },
+        "required": [
+          "parts",
+          "rounds",
+          "minMinutes",
+          "maxMinutes"
+        ]
+      },
+      "AssignmentStudentDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nickname": {
+            "type": "string",
+            "example": "Lia"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "done",
+              "inProgress",
+              "notStarted"
+            ]
+          },
+          "doneParts": {
+            "type": "number",
+            "example": 2,
+            "description": "Parts of the task finished"
+          }
+        },
+        "required": [
+          "studentId",
+          "nickname",
+          "status",
+          "doneParts"
+        ]
+      },
+      "CreatedAssignmentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "T1",
+              "T2",
+              "T3",
+              "T4",
+              "T5",
+              "T6",
+              "T7",
+              "T8",
+              "T9",
+              "T10",
+              "T11",
+              "T12"
+            ]
+          },
+          "substages": {
+            "description": "Parts to finish, in trail order",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dueDate": {
+            "type": "string",
+            "example": "2026-12-18"
+          },
+          "overdue": {
+            "type": "boolean",
+            "description": "The due day has passed"
+          },
+          "allStudents": {
+            "type": "boolean",
+            "description": "For the whole class (false: chosen students)"
+          },
+          "estimate": {
+            "$ref": "#/components/schemas/EstimateDto"
+          },
+          "doneCount": {
+            "type": "number",
+            "example": 9
+          },
+          "inProgressCount": {
+            "type": "number",
+            "example": 3
+          },
+          "notStartedCount": {
+            "type": "number",
+            "example": 3
+          },
+          "students": {
+            "description": "Each student it is for",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssignmentStudentDto"
+            }
+          },
+          "opened": {
+            "type": "number",
+            "example": 2,
+            "description": "Students for whom the first part was opened now"
+          }
+        },
+        "required": [
+          "id",
+          "stage",
+          "substages",
+          "dueDate",
+          "overdue",
+          "allStudents",
+          "estimate",
+          "doneCount",
+          "inProgressCount",
+          "notStartedCount",
+          "students",
+          "opened"
+        ]
+      },
+      "AssignmentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "T1",
+              "T2",
+              "T3",
+              "T4",
+              "T5",
+              "T6",
+              "T7",
+              "T8",
+              "T9",
+              "T10",
+              "T11",
+              "T12"
+            ]
+          },
+          "substages": {
+            "description": "Parts to finish, in trail order",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dueDate": {
+            "type": "string",
+            "example": "2026-12-18"
+          },
+          "overdue": {
+            "type": "boolean",
+            "description": "The due day has passed"
+          },
+          "allStudents": {
+            "type": "boolean",
+            "description": "For the whole class (false: chosen students)"
+          },
+          "estimate": {
+            "$ref": "#/components/schemas/EstimateDto"
+          },
+          "doneCount": {
+            "type": "number",
+            "example": 9
+          },
+          "inProgressCount": {
+            "type": "number",
+            "example": 3
+          },
+          "notStartedCount": {
+            "type": "number",
+            "example": 3
+          },
+          "students": {
+            "description": "Each student it is for",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssignmentStudentDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "stage",
+          "substages",
+          "dueDate",
+          "overdue",
+          "allStudents",
+          "estimate",
+          "doneCount",
+          "inProgressCount",
+          "notStartedCount",
+          "students"
+        ]
+      },
+      "CurrentAssignmentDto": {
+        "type": "object",
+        "properties": {
+          "assignment": {
+            "nullable": true,
+            "description": "Newest task due today or later, or due in the last 7 days; null without one",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AssignmentDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "assignment"
+        ]
+      },
+      "ClassTrailCellDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "T1",
+              "T2",
+              "T3",
+              "T4",
+              "T5",
+              "T6",
+              "T7",
+              "T8",
+              "T9",
+              "T10",
+              "T11",
+              "T12"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "done",
+              "current",
+              "openedByTeacher",
+              "open",
+              "locked",
+              "comingSoon"
+            ],
+            "description": "done; current (where the student is); openedByTeacher; open (opened by the trail, not current); locked; comingSoon (not in the app yet)"
+          },
+          "substage": {
+            "type": "string",
+            "nullable": true,
+            "example": "T2.3",
+            "description": "Current part, in the current stage"
+          },
+          "openedByTeacher": {
+            "type": "boolean",
+            "description": "A teacher opened something in this stage by hand"
+          }
+        },
+        "required": [
+          "stage",
+          "state",
+          "substage",
+          "openedByTeacher"
+        ]
+      },
+      "ClassTrailStudentDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nickname": {
+            "type": "string",
+            "example": "Lia"
+          },
+          "stages": {
+            "description": "T1 to T12",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassTrailCellDto"
+            }
+          },
+          "nextSubstage": {
+            "type": "string",
+            "nullable": true,
+            "example": "T2.4",
+            "description": "Next part the teacher can open"
+          }
+        },
+        "required": [
+          "studentId",
+          "nickname",
+          "stages",
+          "nextSubstage"
+        ]
+      },
+      "ClassTrailDto": {
+        "type": "object",
+        "properties": {
+          "students": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassTrailStudentDto"
+            }
+          }
+        },
+        "required": [
+          "students"
+        ]
+      },
+      "StudentPlaceDto": {
+        "type": "object",
+        "properties": {
+          "substage": {
+            "type": "string",
+            "example": "T2.3"
+          },
+          "level": {
+            "type": "number",
+            "example": 2
+          }
+        },
+        "required": [
+          "substage",
+          "level"
+        ]
+      },
+      "StudentTaskDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "T1",
+              "T2",
+              "T3",
+              "T4",
+              "T5",
+              "T6",
+              "T7",
+              "T8",
+              "T9",
+              "T10",
+              "T11",
+              "T12"
+            ]
+          },
+          "doneParts": {
+            "type": "number",
+            "example": 2
+          },
+          "totalParts": {
+            "type": "number",
+            "example": 6
+          },
+          "dueDate": {
+            "type": "string",
+            "example": "2026-12-18"
+          }
+        },
+        "required": [
+          "stage",
+          "doneParts",
+          "totalParts",
+          "dueDate"
+        ]
+      },
+      "StudentRoundDto": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When it finished"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "trail",
+              "free_practice",
+              "daily_challenge",
+              "review",
+              "assignment"
+            ]
+          },
+          "substage": {
+            "type": "string",
+            "nullable": true,
+            "example": "T2.3"
+          },
+          "level": {
+            "type": "number",
+            "nullable": true,
+            "example": 2
+          },
+          "stage": {
+            "type": "string",
+            "nullable": true,
+            "example": "T1",
+            "description": "Stage of a practice round"
+          },
+          "correct": {
+            "type": "number",
+            "example": 8
+          },
+          "total": {
+            "type": "number",
+            "example": 10
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "passed",
+              "repeat",
+              "practice"
+            ],
+            "description": "Trail: passed (8 or more) or repeat; any other round: practice"
+          }
+        },
+        "required": [
+          "at",
+          "mode",
+          "substage",
+          "level",
+          "stage",
+          "correct",
+          "total",
+          "result"
+        ]
+      },
+      "StudentReportDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nickname": {
+            "type": "string",
+            "example": "Lia",
+            "description": "Only the nickname: the app stores no names of students"
+          },
+          "classroomName": {
+            "type": "string",
+            "example": "Teoria 1 · sábado 9h"
+          },
+          "place": {
+            "nullable": true,
+            "description": "Current part and level",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentPlaceDto"
+              }
+            ]
+          },
+          "task": {
+            "nullable": true,
+            "description": "The running task for this student",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentTaskDto"
+              }
+            ]
+          },
+          "daysThisWeek": {
+            "type": "number",
+            "example": 5,
+            "description": "Days this week (Monday to Sunday) with a round"
+          },
+          "minutesThisWeek": {
+            "type": "number",
+            "example": 22,
+            "description": "Minutes this week"
+          },
+          "reviewCount": {
+            "type": "number",
+            "example": 6,
+            "description": "Errors on the Revisão list"
+          },
+          "mostMissed": {
+            "description": "Most missed subjects (up to 3)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewItemDto"
+            }
+          },
+          "rounds": {
+            "description": "Last finished rounds in this class (up to 10)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentRoundDto"
+            }
+          },
+          "nextSubstage": {
+            "type": "string",
+            "nullable": true,
+            "example": "T2.4",
+            "description": "Next part the teacher can open"
+          }
+        },
+        "required": [
+          "studentId",
+          "nickname",
+          "classroomName",
+          "place",
+          "task",
+          "daysThisWeek",
+          "minutesThisWeek",
+          "reviewCount",
+          "mostMissed",
+          "rounds",
+          "nextSubstage"
+        ]
+      },
+      "ClassTodayDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-14",
+            "description": "Today in São Paulo"
+          },
+          "challengeSubstage": {
+            "type": "string",
+            "nullable": true,
+            "example": "T1.3",
+            "description": "Part of today's challenge"
+          },
+          "challengePlayed": {
+            "type": "number",
+            "example": 10,
+            "description": "Students who finished today's challenge"
+          },
+          "enrolledCount": {
+            "type": "number",
+            "example": 15
+          }
+        },
+        "required": [
+          "date",
+          "challengeSubstage",
+          "challengePlayed",
+          "enrolledCount"
         ]
       }
     }

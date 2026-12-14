@@ -65,7 +65,7 @@ describe('Lightning round (T3)', () => {
       await user.keyboard('{Enter}');
     }
     expect(await screen.findByText('Você acertou 9 de 10')).toBeInTheDocument();
-    expect(screen.getByText(/Salamander Grand Piano, de Alexander Holm/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Créditos dos sons' })).toHaveAttribute('href', '/credits');
   });
 
   it('shows the 4 neighbour names in scale order, in Dó-Ré-Mi', async () => {

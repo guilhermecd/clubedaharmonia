@@ -92,6 +92,8 @@ model User {
   assignments      Assignment[]
   gameSessions     GameSession[]
   stageProgress    StageProgress[] @relation("StageProgressStudent")
+  reviewItems      ReviewItem[]
+  assignedTasks    AssignmentStudent[]
   unlockedProgress StageProgress[] @relation("StageProgressUnlockedBy")
 
   @@map("users")
@@ -152,6 +154,7 @@ model Classroom {
   assignments   Assignment[]
   gameSessions  GameSession[]
   stageProgress StageProgress[]
+  reviewItems   ReviewItem[]
 
   @@index([schoolsId])
   @@index([teacherId])
@@ -182,28 +185,53 @@ model Enrollment {
   @@map("enrollments")
 }
 
-/// A challenge a teacher gives to a classroom.
+/// A task a teacher gives to a classroom ("Passar tarefa"): parts of a trail stage, until a date,
+/// for the whole class or for some students.
 model Assignment {
   id           String    @id @default(uuid()) @db.Uuid
   classroomsId String    @map("classrooms_id") @db.Uuid
   createdBy    String    @map("created_by") @db.Uuid
   title        String
-  /// Game key from packages/jogos.
+  /// "trail": parts of a stage of the trail.
   game         String
   /// Trail stage key, e.g. "T4".
   stage        String?
+  /// Trail parts to finish, e.g. ["T2.3", "T2.4"], in trail order.
+  substages    String[]  @default([])
+  /// True: every student of the class (also those who join later); false: the students linked.
+  allStudents  Boolean   @default(true) @map("all_students")
+  /// The first part was opened for the students who had not reached the stage.
+  opensStage   Boolean   @default(false) @map("opens_stage")
   settings     Json      @default("{}")
+  /// End of the due day (São Paulo).
   dueAt        DateTime? @map("due_at") @db.Timestamptz
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt    DateTime? @map("deleted_at") @db.Timestamptz
 
-  classroom    Classroom     @relation(fields: [classroomsId], references: [id], onDelete: Cascade)
-  author       User          @relation(fields: [createdBy], references: [id])
+  classroom    Classroom           @relation(fields: [classroomsId], references: [id], onDelete: Cascade)
+  author       User                @relation(fields: [createdBy], references: [id])
   gameSessions GameSession[]
+  students     AssignmentStudent[]
 
-  @@index([classroomsId])
+  @@index([classroomsId, createdAt])
   @@map("assignments")
+}
+
+/// The students an assignment is for, when it is not for the whole class.
+model AssignmentStudent {
+  assignmentsId String    @map("assignments_id") @db.Uuid
+  studentId     String    @map("student_id") @db.Uuid
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz
+
+  assignment Assignment @relation(fields: [assignmentsId], references: [id], onDelete: Cascade)
+  student    User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@id([assignmentsId, studentId])
+  @@index([studentId])
+  @@map("assignments_has_users")
 }
 
 /// Every round played, from any of the student's paths. Score is computed by the API.
@@ -222,6 +250,9 @@ model GameSession {
   substage           String?
   /// Level of the part played (trail rounds only).
   level              Int?      @db.SmallInt
+  /// Questions of a round drawn from several parts or from the review (practice, daily
+  /// challenge, review), with their answers and parts: graded from here. Never sent out.
+  questions          Json?
   mode               GameMode
   assignmentsId      String?   @map("assignments_id") @db.Uuid
   dailyChallengeDate DateTime? @map("daily_challenge_date") @db.Date
@@ -310,4 +341,39 @@ model StageProgress {
   @@unique([studentId, classroomsId, substage])
   @@index([classroomsId, stage])
   @@map("stage_progress")
+}
+
+/// An error to train again (Revisão dos erros): one per student, class, part and subject.
+/// Created by any wrong answer (trail, practice, challenge); it leaves the list after 2 right
+/// answers given in the Revisão.
+model ReviewItem {
+  id           String    @id @default(uuid()) @db.Uuid
+  studentId    String    @map("student_id") @db.Uuid
+  classroomsId String    @map("classrooms_id") @db.Uuid
+  /// Stage key, e.g. "T2".
+  stage        String
+  /// Part key, e.g. "T2.3".
+  substage     String
+  /// The subject inside the part, e.g. "find:note:A" (the Lá of T2.3). See questionTarget.
+  target       String
+  /// Where the last error happened.
+  source       GameMode
+  /// The last question missed, with its answer: the Revisão asks it again.
+  question     Json
+  /// The last wrong answer given ({ optionIndex } or { keys }).
+  lastAnswer   Json      @map("last_answer")
+  misses       Int       @default(1) @db.SmallInt
+  /// Right answers given in the Revisão; at 2 the item is done.
+  hits         Int       @default(0) @db.SmallInt
+  resolvedAt   DateTime? @map("resolved_at") @db.Timestamptz
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz
+
+  student   User      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  classroom Classroom @relation(fields: [classroomsId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, classroomsId, substage, target])
+  @@index([studentId, classroomsId, resolvedAt])
+  @@map("review_items")
 }

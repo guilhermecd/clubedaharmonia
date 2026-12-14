@@ -1,0 +1,76 @@
+import { ptBR } from '@clube/i18n';
+import { type Page, expect, test } from '@playwright/test';
+
+/** The page itself never scrolls sideways: wide tables scroll inside their own box. */
+async function expectNoSideScroll(page: Page) {
+  const [content, screen] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+  expect(content).toBeLessThanOrEqual(screen!);
+}
+
+test('a teacher gives a task, the student sees it, and the teacher follows the class', async ({
+  page,
+  browser,
+}, info) => {
+  // teacher, school and class
+  await page.goto('/teacher/register');
+  await page.getByLabel(ptBR.fields.name).fill('Bia');
+  await page.getByLabel(ptBR.fields.email).fill(`task-${info.project.name}-${Date.now()}@test.local`);
+  await page.getByLabel(ptBR.fields.password).fill('uma senha longa');
+  await page.getByRole('button', { name: ptBR.teacherRegister.submit }).click();
+  await page.getByLabel(ptBR.createSchool.name).fill('Escola da Bia');
+  await page.getByRole('button', { name: ptBR.createSchool.submit }).click();
+  await page.getByRole('button', { name: ptBR.teacherHome.newClassroom }).click();
+  await page.getByLabel(ptBR.createClassroom.name).fill('Teoria 1');
+  await page.getByRole('button', { name: ptBR.createClassroom.submit }).click();
+  const inviteCode = (await page.getByTestId('invite-code').textContent())?.trim() ?? '';
+
+  // a student joins on another device: no task yet
+  const device = await browser.newContext();
+  const student = await device.newPage();
+  await student.goto('/student/access');
+  await student.getByLabel(ptBR.fields.inviteCode).fill(inviteCode);
+  await student.getByLabel(ptBR.fields.nickname).fill('Téo');
+  await student.getByLabel(ptBR.fields.pin).fill('1111');
+  await student.getByRole('button', { name: ptBR.studentAccess.submitJoin }).click();
+  const trailCard = student.getByRole('link', { name: /Trilha/ });
+  await expect(trailCard).toContainText('T1');
+  await expect(trailCard).not.toContainText(ptBR.teaching.pill);
+
+  // Passar tarefa: T2 without its first part
+  await page.getByRole('link', { name: ptBR.teaching.giveTask }).click();
+  await page.getByRole('checkbox', { name: /^T2\.1/ }).uncheck();
+  await expectNoSideScroll(page);
+  await page.getByRole('button', { name: ptBR.teaching.task.submit }).click();
+  await expect(page.getByRole('heading', { name: ptBR.teaching.taskCard.title })).toBeVisible();
+  await expect(page.getByText(`${ptBR.teaching.taskCard.notStarted}: 1`)).toBeVisible();
+  await expectNoSideScroll(page);
+
+  // the student's card leads to the task's stage, opened for them
+  await student.reload();
+  await expect(trailCard).toContainText(ptBR.teaching.pill);
+  await expect(trailCard).toContainText('T2');
+  await expect(trailCard).toContainText('Prof. Bia pediu até');
+
+  // the class trail, then the student's report
+  await page.getByRole('link', { name: ptBR.teaching.classTrail }).click();
+  await expect(page.getByRole('img', { name: 'T2: na parte T2.2, aberta pelo professor' })).toBeVisible();
+  await expectNoSideScroll(page);
+  await page.getByRole('link', { name: 'Téo' }).click();
+  await expect(page.getByRole('heading', { name: 'Téo', level: 1 })).toBeVisible();
+  await expect(page.getByText('T2.2 · nível 1')).toBeVisible();
+  await page.getByRole('button', { name: /^Abrir a T2\.3/ }).click();
+  await expect(page.getByRole('status')).toContainText('T2.3');
+  await expectNoSideScroll(page);
+
+  // the teacher cancels the task: the student no longer sees it
+  await page.getByRole('link', { name: ptBR.teaching.classTrail }).click();
+  await page.getByRole('link', { name: 'Teoria 1' }).click();
+  await page.getByRole('button', { name: ptBR.teaching.taskCard.cancel }).click();
+  await expectNoSideScroll(page);
+  await page.getByRole('button', { name: ptBR.teaching.taskCard.cancelConfirm }).click();
+  await expect(page.getByText(ptBR.teaching.taskCard.none)).toBeVisible();
+  await student.reload();
+  await expect(trailCard).toContainText('T2');
+  await expect(trailCard).not.toContainText(ptBR.teaching.pill);
+  await device.close();
+});

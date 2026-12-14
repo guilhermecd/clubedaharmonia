@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { Button, Logo } from '../components/atoms';
+import { SoundCredits } from '../components/molecules';
 
 /** Home screen: choose between entering as a student or as a teacher. */
 export function HomePage() {
@@ -23,8 +24,7 @@ export function HomePage() {
       </div>
       <footer className="flex flex-col gap-2 text-base text-texto-secundario">
         <p>{t('home.footer')}</p>
-        <p>{t('credits.piano')}</p>
-        <p>{t('credits.sounds')}</p>
+        <SoundCredits />
       </footer>
     </main>
   );

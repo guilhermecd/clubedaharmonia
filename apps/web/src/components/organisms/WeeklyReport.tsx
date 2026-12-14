@@ -1,14 +1,23 @@
 import { Trans, useTranslation } from 'react-i18next';
-import type { WeeklyReportDto } from '../../api/generated';
+import type { AssignmentDto, WeeklyReportDto } from '../../api/generated';
 import { lastPlayedText, reportNoteLabel, weekLabel } from '../../game-text/report-text';
-import { Card, Heading } from '../atoms';
+import { Card, Heading, Pill, type PillTone } from '../atoms';
 import { DayDots, ErrorBar, StatCard } from '../molecules';
 
 /**
  * "Esta semana" in a classroom: who studied, the average time, where the class gets stuck
  * and one row per student. Everything is computed by the API; this only shows it.
  */
-export function WeeklyReport({ report, inviteCode }: { report: WeeklyReportDto; inviteCode: string }) {
+export function WeeklyReport({
+  report,
+  inviteCode,
+  assignment = null,
+}: {
+  report: WeeklyReportDto;
+  inviteCode: string;
+  /** The class's current task: one more column with each student's status. */
+  assignment?: AssignmentDto | null;
+}) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
 
@@ -66,7 +75,7 @@ export function WeeklyReport({ report, inviteCode }: { report: WeeklyReportDto; 
             )}
           </Card>
 
-          <StudentWeekTable report={report} />
+          <StudentWeekTable report={report} assignment={assignment} />
         </>
       )}
     </section>
@@ -74,7 +83,16 @@ export function WeeklyReport({ report, inviteCode }: { report: WeeklyReportDto; 
 }
 
 /** One row per student; it scrolls sideways inside its box on a phone. */
-function StudentWeekTable({ report }: { report: WeeklyReportDto }) {
+const TASK_TONE: Record<string, PillTone> = { done: 'done', inProgress: 'partial', notStarted: 'neutral' };
+const TASK_LABEL: Record<string, string> = {
+  done: 'teaching.taskCard.one.done',
+  inProgress: 'teaching.taskCard.one.inProgress',
+  notStarted: 'teaching.taskCard.one.notStarted',
+};
+
+function StudentWeekTable({ report, assignment }: { report: WeeklyReportDto; assignment: AssignmentDto | null }) {
+  const tr = useTranslation().t as unknown as (key: string) => string;
+  const taskOf = (studentId: string) => assignment?.students.find((s) => s.studentId === studentId);
   const { t, i18n } = useTranslation();
   const head = 'px-4 py-3 text-left text-sm leading-5 font-semibold text-texto-secundario';
   const cell = 'h-14 px-4 text-base leading-6 text-texto';
@@ -105,9 +123,14 @@ function StudentWeekTable({ report }: { report: WeeklyReportDto }) {
               <th scope="col" className={head}>
                 {t('report.columnWeakest')}
               </th>
-              <th scope="col" className={`${head} pr-6`}>
+              <th scope="col" className={assignment ? head : `${head} pr-6`}>
                 {t('report.columnLast')}
               </th>
+              {assignment && (
+                <th scope="col" className={`${head} pr-6`}>
+                  {t('teaching.task.columnTask', { stage: assignment.stage })}
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -134,9 +157,20 @@ function StudentWeekTable({ report }: { report: WeeklyReportDto }) {
                   <td className={`${cell} whitespace-nowrap text-texto-secundario`}>
                     {s.weakestNote ? reportNoteLabel(t, s.weakestNote) : t('report.noValue')}
                   </td>
-                  <td className={`${cell} pr-6 whitespace-nowrap`}>
+                  <td className={`${cell} whitespace-nowrap ${assignment ? '' : 'pr-6'}`}>
                     {lastPlayedText(t, i18n.language, s.lastPlayedOn, s.lastPlayedDaysAgo)}
                   </td>
+                  {assignment && (
+                    <td className={`${cell} pr-6`}>
+                      {taskOf(s.studentId) ? (
+                        <Pill tone={TASK_TONE[taskOf(s.studentId)!.status] ?? 'neutral'}>
+                          {tr(TASK_LABEL[taskOf(s.studentId)!.status] ?? '')}
+                        </Pill>
+                      ) : (
+                        <span className="text-texto-secundario">{t('report.noValue')}</span>
+                      )}
+                    </td>
+                  )}
                 </tr>
               );
             })}

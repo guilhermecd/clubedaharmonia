@@ -9,7 +9,15 @@ const PATHS = {
   back: ['M15 5l-7 7 7 7'],
   forward: ['M9 5l7 7-7 7'],
   lock: ['M7 11V8a5 5 0 0110 0v3', 'M5.5 11h13v9h-13z'],
+  'lock-open': ['M7 11V8a5 5 0 019.6-2', 'M5.5 11h13v9h-13z'],
+  task: ['M8 4h8v3H8z', 'M6 5.5H5v15h14v-15h-1', 'M8.5 13l2.5 2.5 4.5-5'],
   trail: ['M5 16a2 2 0 110 4 2 2 0 010-4zM19 4a2 2 0 110 4 2 2 0 010-4z', 'M7 18h6a3 3 0 000-6h-2a3 3 0 010-6h6'],
+  // the student's paths on the start screen
+  practice: ['M4 6h10', 'M18 6h2', 'M4 12h4', 'M12 12h8', 'M4 18h12', 'M20 18h0', 'M16 4v4M10 10v4M18 16v4'],
+  review: ['M4 12a8 8 0 1 0 2.3-5.6', 'M4 4v4h4'],
+  challenge: ['M8 4h8v5a4 4 0 01-8 0z', 'M8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4', 'M12 13v4M8 20h8'],
+  calendar: ['M4 6h16v14H4z', 'M4 10h16', 'M8 3v5M16 3v5'],
+  info: ['M12 3a9 9 0 110 18 9 9 0 010-18z', 'M12 11v6', 'M12 7.5v.01'],
   // instruments of Ouça e responda (figure next to the name)
   piano: ['M3 5h18v14H3z', 'M8 5v8h2.5V5', 'M13.5 5v8H16V5', 'M9.25 13v6', 'M14.75 13v6'],
   flute: ['M2 10.5h20v3H2z', 'M7.5 12h.01', 'M11 12h.01', 'M14.5 12h.01', 'M18 12h.01'],

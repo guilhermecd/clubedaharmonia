@@ -1,8 +1,19 @@
 import 'reflect-metadata';
-import { drawTrebleReadingRound, newSeed, seededRandom } from '@clube/games';
+import {
+  type TrailQuestion,
+  challengePart,
+  challengeSeed,
+  drawTrailRound,
+  drawTrebleReadingRound,
+  newSeed,
+  reviewTarget,
+  saoPauloDate,
+  seededRandom,
+} from '@clube/games';
 import { NestFactory } from '@nestjs/core';
 import argon2 from 'argon2';
 import { AppModule } from '../app.module.js';
+import { dueAtOf } from '../common/assignments.js';
 import { generateInviteCode, nicknameKey } from '../common/codes.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { addDays, startOfLocalDay, weekOf } from '../reports/week.js';
@@ -10,10 +21,14 @@ import { addDays, startOfLocalDay, weekOf } from '../reports/week.js';
 /**
  * DEVELOPMENT ONLY. Creates, for the demo teacher (demo@clube.local), a class with 6 made-up
  * students, rounds spread over this week (for the weekly report) and students at different places
- * of the trail (for the trail screens). Run again to redo it.
+ * of the trail (for the trail screens), errors in Lia's Revisão, 4 days in a row for Lia,
+ * today's Desafio do dia played by 3 classmates, T2 opened by hand for Gui, Lia's last trail
+ * rounds and a task (T2.3 to T2.8, due in 4 days) for the teacher's screens. Run again to redo it.
  * Nicknames are invented; nothing here is real student data.
  */
 const DEMO_EMAIL = 'demo@clube.local';
+/** Name the students see: "Prof. Ana pediu até sexta". */
+const DEMO_NAME = 'Ana';
 const CLASS_NAME = 'Relatório de demonstração';
 const PIN = '1234';
 
@@ -52,7 +67,7 @@ const STUDENTS: [string, Plan[]][] = [
 
 /** Open parts of the trail per student: [part, level, good rounds, done, opened by the teacher]. */
 type Part = [substage: string, level: number, goodRounds: number, done: boolean, byTeacher?: boolean];
-const T1_DONE: Part[] = ['T1.1', 'T1.2', 'T1.3', 'T1.4', 'T1.5', 'T1.7'].map((id) => [id, 1, 2, true]);
+const T1_DONE: Part[] = ['T1.1', 'T1.2', 'T1.3', 'T1.4', 'T1.5', 'T1.6', 'T1.7'].map((id) => [id, 1, 2, true]);
 const TRAIL_PLACES: Record<string, Part[]> = {
   // T1 done, T2 at part 3, level 2
   Lia: [...T1_DONE, ['T2.1', 2, 2, true], ['T2.2', 3, 2, true], ['T2.3', 2, 0, false]],
@@ -67,6 +82,11 @@ const TRAIL_PLACES: Record<string, Part[]> = {
     ['T1.1', 1, 0, false],
     ['T3.1', 1, 1, false, true],
   ],
+  // the teacher opened T2 by hand (Gui already knows the sounds of T1)
+  Gui: [
+    ['T1.1', 1, 0, false],
+    ['T2.1', 1, 0, false, true],
+  ],
 };
 
 const app = await NestFactory.createApplicationContext(AppModule, { logger: false });
@@ -74,6 +94,7 @@ const prisma = app.get(PrismaService);
 const random = seededRandom(2026);
 try {
   const teacher = await prisma.user.findFirstOrThrow({ where: { email: DEMO_EMAIL, kind: 'teacher' } });
+  await prisma.user.update({ where: { id: teacher.id }, data: { name: DEMO_NAME } });
   const school = await prisma.school.findFirstOrThrow({ where: { members: { some: { usersId: teacher.id } } } });
 
   // start over: the class, its students and their rounds
@@ -92,8 +113,10 @@ try {
   const now = new Date();
   const week = weekOf(now);
 
+  const ids = new Map<string, string>();
   for (const [nickname, plans] of STUDENTS) {
     const student = await prisma.user.create({ data: { kind: 'student', nickname, pinHash } });
+    ids.set(nickname, student.id);
     await prisma.enrollment.create({
       data: { classroomsId: classroom.id, studentId: student.id, nickname, nicknameKey: nicknameKey(nickname) },
     });
@@ -159,6 +182,144 @@ try {
       });
     }
   }
+
+  // Lia: errors to review, from the trail and from a challenge
+  const lia = ids.get('Lia')!;
+  const wrongAnswer = (q: TrailQuestion) =>
+    q.kind === 'find'
+      ? { keys: [Math.min(...q.targets) - 2] }
+      : { optionIndex: (q.correctIndex + 1) % q.options.length };
+  const errors: [
+    substage: string,
+    level: number,
+    seed: number,
+    source: 'trail' | 'daily_challenge',
+    misses: number,
+    hits: number,
+  ][] = [
+    ['T2.3', 1, 11, 'trail', 2, 0],
+    ['T2.3', 1, 12, 'trail', 1, 1],
+    ['T2.5', 1, 13, 'trail', 1, 0],
+    ['T2.2', 1, 14, 'trail', 1, 0],
+    ['T1.2', 3, 15, 'daily_challenge', 4, 0],
+    ['T1.6', 4, 17, 'trail', 2, 1],
+    ['T3.1', 1, 16, 'trail', 1, 0],
+  ];
+  const seen = new Set<string>();
+  for (const [substage, level, seed, source, misses, hits] of errors) {
+    const question = drawTrailRound(substage, level, seed).find(
+      (q) => !seen.has(`${substage}:${reviewTarget(q, level, wrongAnswer(q))}`),
+    )!;
+    const target = reviewTarget(question, level, wrongAnswer(question));
+    seen.add(`${substage}:${target}`);
+    await prisma.reviewItem.create({
+      data: {
+        studentId: lia,
+        classroomsId: classroom.id,
+        stage: substage.split('.')[0]!,
+        substage,
+        target,
+        source,
+        question: JSON.parse(JSON.stringify(question)) as object,
+        lastAnswer: wrongAnswer(question),
+        misses,
+        hits,
+      },
+    });
+  }
+  // Lia: a round on each of the last 4 days (not today yet): "4 dias seguidos"
+  for (const back of [1, 2, 3, 4]) {
+    // 4 p.m. in São Paulo, `back` days ago
+    const at = new Date(startOfLocalDay(addDays(saoPauloDate(now), -back)).getTime() + 16 * 3_600_000);
+    await prisma.gameSession.create({
+      data: {
+        studentId: lia,
+        classroomsId: classroom.id,
+        game: 'listen',
+        stage: 'T1',
+        mode: 'free_practice',
+        startedAt: at,
+        finishedAt: new Date(at.getTime() + 90_000),
+        durationSeconds: 90,
+        correctCount: 9,
+        wrongCount: 1,
+        score: 9,
+      },
+    });
+  }
+  // today's challenge, played by 3 classmates (Lia has not played it yet)
+  const today = saoPauloDate(now);
+  const seed = challengeSeed(classroom.id, today);
+  const substage = challengePart(['T1'], seed)!;
+  const questions = drawTrailRound(substage, 1, seed).map((question) => ({ substage, level: 1, question }));
+  for (const [nickname, correct] of [
+    ['Teo', 9],
+    ['Duda', 7],
+    ['Gui', 6],
+  ] as const) {
+    await prisma.gameSession.create({
+      data: {
+        studentId: ids.get(nickname)!,
+        classroomsId: classroom.id,
+        seed,
+        game: 'listen',
+        stage: 'T1',
+        substage,
+        mode: 'daily_challenge',
+        dailyChallengeDate: new Date(`${today}T00:00:00Z`),
+        questions: JSON.parse(JSON.stringify(questions)) as object,
+        startedAt: new Date(now.getTime() - 3_600_000),
+        finishedAt: new Date(now.getTime() - 3_500_000),
+        durationSeconds: 100,
+        correctCount: correct,
+        wrongCount: 10 - correct,
+        score: correct,
+      },
+    });
+  }
+  // Lia's last trail rounds on T2.3: one under 8 (repeat), one good (level 1 → 2)
+  for (const [minutesAgo, level, correct] of [
+    [50, 1, 6],
+    [40, 1, 9],
+  ] as const) {
+    const startedAt = new Date(now.getTime() - minutesAgo * 60_000);
+    await prisma.gameSession.create({
+      data: {
+        studentId: lia,
+        classroomsId: classroom.id,
+        seed: newSeed(),
+        game: 'find',
+        stage: 'T2',
+        substage: 'T2.3',
+        level,
+        mode: 'trail',
+        startedAt,
+        finishedAt: new Date(startedAt.getTime() + 150_000),
+        durationSeconds: 150,
+        correctCount: correct,
+        wrongCount: 10 - correct,
+        score: correct,
+      },
+    });
+  }
+
+  // the task of the week: T2 from part 3 on, for the whole class, due in 4 days
+  const taskParts = ['T2.3', 'T2.4', 'T2.5', 'T2.6', 'T2.7', 'T2.8'];
+  await prisma.assignment.create({
+    data: {
+      classroomsId: classroom.id,
+      createdBy: teacher.id,
+      title: 'T2',
+      game: 'trail',
+      stage: 'T2',
+      substages: taskParts,
+      allStudents: true,
+      opensStage: false,
+      dueAt: dueAtOf(addDays(today, 4)),
+      createdAt: startOfLocalDay(week.days[0]!),
+    },
+  });
+
   console.log(`Turma "${CLASS_NAME}" (código ${classroom.inviteCode}) com ${STUDENTS.length} alunos, PIN ${PIN}.`);
 } finally {
   await app.close();

@@ -17,10 +17,12 @@ import type { AuthUser } from '../common/auth/auth-user.js';
 import { studentClassroom } from '../common/student-classroom.js';
 import { ClassroomsService } from '../classrooms/classrooms.service.js';
 import type { StageProgress } from '../generated/prisma/client.js';
+import { dueDateOf, isFor, runningAssignments } from '../common/assignments.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type {
   StageDetailDto,
   StageState,
+  StudentAssignmentDto,
   SubstageDto,
   TrailDto,
   TrailOutcomeDto,
@@ -75,7 +77,8 @@ export class TrailService {
     const classroomsId = await studentClassroom(this.prisma, user);
     const rows = await this.rows(user.id, classroomsId);
     const stages = TRAIL.map((stage) => stageSummary(stage, rows));
-    const index = currentStageIndex(stages, rows);
+    const assignment = await this.studentAssignment(user.id, classroomsId, rows);
+    const index = currentStageIndex(stages, rows, assignment?.stage);
     const open = stages[index];
     const current =
       open && open.currentNumber !== null
@@ -88,7 +91,28 @@ export class TrailService {
             doneCount: open.doneCount,
           }
         : null;
-    return { stages, current };
+    return { stages, assignment, current };
+  }
+
+  /** The newest running task of the class that is for this student. */
+  private async studentAssignment(
+    studentId: string,
+    classroomsId: string,
+    rows: Rows,
+    now = new Date(),
+  ): Promise<StudentAssignmentDto | null> {
+    const running = await runningAssignments(this.prisma, classroomsId, now);
+    const mine = running.find((a) => isFor(a, studentId));
+    if (!mine || !mine.stage) return null;
+    const author = await this.prisma.user.findUnique({ where: { id: mine.createdBy }, select: { name: true } });
+    const done = new Set(rows.filter((r) => r.completedAt).map((r) => r.substage));
+    return {
+      stage: mine.stage,
+      substages: mine.substages,
+      dueDate: dueDateOf(mine.dueAt)!,
+      teacherName: author?.name ?? null,
+      doneCount: mine.substages.filter((s) => done.has(s)).length,
+    };
   }
 
   /** The parts of one stage, with the student's place in each. */
@@ -175,7 +199,11 @@ export class TrailService {
     if (progress.completed && !before.completed) {
       const rows = await this.rows(session.studentId, session.classroomsId);
       const opened = new Set(rows.map((r) => r.substage));
-      const following = readySubstages(stage).find((s) => !opened.has(s.id));
+      // forward from here first: a teacher may have opened the stage in the middle (a task
+      // from T2.3 on); the parts skipped come at the end
+      const ready = readySubstages(stage);
+      const after = ready.findIndex((s) => s.id === substage.id) + 1;
+      const following = [...ready.slice(after), ...ready.slice(0, after)].find((s) => !opened.has(s.id));
       if (following) {
         await this.open(session.studentId, session.classroomsId, following.id, stage.id);
         nextSubstage = following.id;
@@ -279,6 +307,10 @@ export class TrailService {
   }
 
   /** The student's open parts in this class (starting the trail if needed). */
+  progress(studentId: string, classroomsId: string): Promise<Rows> {
+    return this.rows(studentId, classroomsId);
+  }
+
   private async rows(studentId: string, classroomsId: string): Promise<Rows> {
     await this.ensureStarted(studentId, classroomsId);
     return this.prisma.stageProgress.findMany({
@@ -297,11 +329,19 @@ export class TrailService {
 }
 
 /**
- * The stage the start screen leads to: the stage a teacher opened by hand most recently and
- * that is not done yet (the teacher opened it for the student to go there); otherwise the
- * first open stage of the trail. An active assignment will come first (part E).
+ * The stage the start screen leads to: the stage of the teacher's running task, if it is open
+ * and not done; else the stage a teacher opened by hand most recently and that is not done yet
+ * (the teacher opened it for the student to go there); otherwise the first open stage.
  */
-export function currentStageIndex(stages: readonly TrailStageDto[], rows: Rows): number {
+export function currentStageIndex(
+  stages: readonly TrailStageDto[],
+  rows: Rows,
+  assignmentStage?: string | undefined,
+): number {
+  const assigned = stages.findIndex((s) => s.stage === assignmentStage);
+  if (assigned >= 0 && stages[assigned]!.state === 'open' && stages[assigned]!.currentNumber !== null) {
+    return assigned;
+  }
   let latest: { index: number; at: number } | undefined;
   for (const row of rows) {
     if (row.unlockedBy !== 'teacher' || row.completedAt) continue;

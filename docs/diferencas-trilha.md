@@ -183,3 +183,95 @@ Fotos em `docs/telas/trilha-C-*.png` (390×844; T1.7 também em 360×800 e T1.2 
 8. **Os sons tocam sozinhos só depois do primeiro toque** na página (regra do navegador). Como o aluno sempre toca em "Jogar" ou em "Sim, estou ouvindo" antes, na prática tocam sempre.
 9. **Respostas longas** ("Grave ou agudo", "Curto ou longo") usam letra menor (20px) e podem quebrar em duas linhas, para caber em 360px.
 10. **O teste de volume aparece uma vez por aparelho** (guardado no navegador), não uma vez por aluno.
+
+## Depois da revisão da parte C
+
+1. Os botões de ouvir agora dizem **"Ouvir 1 / Ouvir 2 / Ouvir 3"**, com o ícone de som. As respostas continuam "Som 1 / Som 2 / Som 3". A foto `trilha-C-T1-2-dois-sons.png` é de antes da troca; as fotos da parte D já mostram o texto novo.
+
+## Parte D: Treino livre, Desafio do dia e Revisão dos erros
+
+Fotos em `docs/telas/trilha-D-*.png` (390×844 com página inteira; início e Treino livre também em 360×800; Revisão em 1280×800), tiradas jogando pela API. Nada rola de lado e o console não mostrou erros.
+
+**O que entrou:**
+- **Início do aluno** com "N dias seguidos", o card do Desafio do dia em cima e, em "Outros caminhos", Trilha, Treino livre e Revisão (com o número de erros).
+- **Treino livre:** escolhe uma etapa já aberta (as fechadas aparecem com cadeado) e um jogo. Os jogos que a etapa não tem aparecem desabilitados com "Não tem na T2"; os que ela tem mas o aluno ainda não abriu, com "Abra na trilha uma parte com este jogo". "Monte a sequência" e "Contra o relógio" ficam desabilitados. São 10 perguntas sorteadas entre as partes abertas daquele jogo, cada uma no nível em que o aluno está (a parte concluída usa o último nível). Não conta para a trilha.
+- **Desafio do dia:** as mesmas 10 perguntas para a turma inteira no dia (semente = turma + data de São Paulo), de uma etapa que toda a turma já abriu, no nível 1. Uma tentativa por dia (o banco garante). Depois de jogar, o card do início mostra só o resultado do próprio aluno. Mostra "N colegas já jogaram hoje". Sem ranking e sem botão de WhatsApp. Não conta para a trilha.
+- **Revisão dos erros:** todo erro (trilha, treino ou desafio) vira um item por assunto (etapa + parte + alvo, por exemplo o Lá da T2.3). Erro repetido no mesmo assunto não duplica: soma "(2 vezes)". O item sai da lista com **2 acertos feitos na Revisão**. A tela mostra até 5 itens, "e mais N", 2 bolinhas por item e "Revisar os N" (até 10 por rodada).
+- **Resultado** do Treino, do Desafio e da Revisão: "Mandou bem! / Bom treino! / Continue treinando!", acertos, tempo (no desafio), dias seguidos e colegas (no desafio), e "Para revisar" com "Vai para a sua Revisão".
+- **Dias seguidos:** dias com pelo menos uma rodada completa, no fuso de São Paulo. Hoje ainda sem rodada não quebra a sequência (conta a partir de ontem).
+
+**Banco (migração `20261214130000_review_items_and_mixed_rounds`):**
+- `game_sessions.questions` (JSON): as perguntas do Treino, do Desafio e da Revisão, com as respostas e a parte de cada uma. Fica só no servidor; a correção é feita a partir dele. A trilha continua corrigindo pela semente.
+- Tabela nova **`review_items`**: um erro por aluno, turma, parte e assunto (`target`, por exemplo `find:note:A`). Guarda a última pergunta errada (para perguntar de novo), a última resposta errada, quantas vezes errou (`misses`), os acertos na Revisão (`hits`) e quando saiu da lista (`resolved_at`). Some junto com o aluno (LGPD).
+
+**Rotas novas (Swagger, só aluno):** `GET /practice`, `POST /practice/rounds`, `GET /daily-challenge`, `POST /daily-challenge/rounds`, `GET /review`, `POST /review/rounds`, `GET /students/me/summary`. Testes de ponta a ponta cobrem professor (403), sem login (401) e aluno respondendo a rodada de outro (403).
+
+**Diferenças e decisões:**
+1. **Treino livre usa as partes abertas, não só as concluídas.** "As partes já feitas" deixaria a T1 de um aluno novo sem treino. A parte em andamento entra no nível em que o aluno está.
+2. **Desafio do dia no nível 1** da parte escolhida, para todos conseguirem. A parte vem da etapa mais adiantada que toda a turma já abriu (aluno que nunca jogou conta como tendo a T1). O primeiro aluno a abrir o desafio fixa a parte do dia, para ela não mudar se alguém avançar durante o dia.
+3. **Abrir o desafio gasta a tentativa**, mesmo saindo antes do fim ("Você saiu antes do fim hoje"). É a regra de 1 tentativa por dia do banco.
+4. **Erro numa pergunta já resolvida** traz o assunto de volta à lista, com os acertos zerados. Errar na Revisão um item ainda na lista não zera os acertos que ele já tinha.
+5. **A Revisão mostra a resposta certa na lista** ("Ré", "Dó"). É o assunto a treinar; a rodada pergunta de novo a mesma questão.
+6. **"Colegas jogaram hoje"** conta só quem terminou o desafio.
+7. **A barra de baixo (Início, Minha turma, Ajustes) e o card da Tarefa** continuam fora: a Tarefa é da parte E.
+8. **Resultado sem botão de WhatsApp**, como pedido; o texto para colar fica para depois.
+9. **Teste de volume** também antes de Treino e Desafio de Ouça e responda, e da Revisão quando a lista tem pergunta de som.
+
+## T1.6 ligada
+
+O Guilherme aprovou a voz em 14/12/2026. A T1.6 passou para `assetsReady: true`: aparece na trilha, conta para terminar a T1 e pode ser aberta pelo professor. Fotos da T1.6 nos níveis 1 e 4 (pergunta, acerto e erro) em `docs/telas/trilha-C-T1-6-nivel-*.png`.
+
+## Depois da revisão da parte D
+
+**Revisão de perguntas de ouvido.** Para o Ouça e responda (T1 inteira e T2.7), o assunto do erro é **a parte no nível** (`listen:L3`), não a resposta: "Som 2" muda a cada sorteio e perguntar a mesma questão ensinaria a decorar. Na T1.6, o assunto é o **par trocado** (`listen:L4:pair:piano:voice`). Na rodada de Revisão, esses itens ganham uma **pergunta nova sorteada** da mesma parte e nível (na T1.6, de preferência com os dois instrumentos do par entre as opções). Perguntas de nota (teclado, pauta, antes e depois) continuam como estavam: a nota é o assunto e a pergunta se repete.
+- Na lista: etiqueta "T1 · sons próximos" (etapa e nome curto do nível), a parte em destaque ("Grave e agudo") e "Errou 4 vezes". Na T1.6: "T1 · Que instrumento é?" e "Flauta e Piano". Os nomes curtos dos níveis saíram das fichas e estão em `packages/i18n` (`modes.review.levels`); um nível sem nome aparece como "nível 3".
+- Errar de novo na Revisão soma no mesmo item e **mantém a origem** (trilha, treino ou desafio).
+- Erros de som gravados antes desta mudança (com o alvo antigo) continuam na lista como antes até saírem; no banco local de demonstração eles foram refeitos.
+
+**Etiqueta mostra a parte.** O item do desafio agora diz "T1 · …" e, embaixo, "no Desafio do dia" (ou "no Treino livre"), em 16px cinza. Erros da trilha não têm essa linha.
+
+**"Para revisar" agrupado.** No resultado (Treino, Desafio, Revisão e trilha): "Subiu ou desceu: 4 erros." para perguntas de som (o nome da parte), e "Era Ré. Você respondeu Dó. (2 vezes)" para notas repetidas.
+
+**"Contra o relógio"** virou um interruptor separado, abaixo da lista de jogos, desligado e desabilitado, com "Só aparece depois que você passa a etapa".
+
+**Créditos dos sons.** Um link "Créditos dos sons" no fim de cada rodada e nas telas de início (a de entrada e a do aluno) abre `/credits`, com o texto completo. README e `CREDITS.md` continuam iguais.
+
+**Tempo do desafio.** O "0:05" da foto veio do teste automático, que responde em décimos de segundo. O tempo é calculado pela API, do início da rodada até a 10ª resposta, com o relógio do servidor; numa rodada de verdade de som passa de 1 minuto.
+
+**Teste no celular.** O app e a API aceitam conexões da rede local (só fora de produção), o app descobre a API no mesmo computador e o botão de copiar funciona sem https. Instruções no README ("Teste no celular"). Turma limpa com `pnpm seed:pilot`.
+
+Fotos novas: `trilha-D-revisao*.png`, `trilha-D-desafio-resultado.png`, `trilha-D-treino-livre*.png`, `trilha-D-creditos.png` e `teste-rede-inicio-ana.png` (aberta pelo endereço da rede, 192.168.x.x).
+
+## Parte E: telas do professor
+
+Fotos: `docs/telas/trilha-E-*.png` (computador 1280×800, celular 390×844 e 360×800).
+
+**Banco:** `assignments` ganhou `substages`, `all_students` e `opens_stage`. Tabela nova `assignments_has_users`: os alunos de uma tarefa que não é para a turma toda.
+
+**Rotas novas (Swagger, só o professor da turma ou a escola dele), em `/classrooms/{id}`:** `GET assignments/draft`, `POST assignments`, `GET assignments/current`, `GET trail`, `GET students/{id}/report`, `GET today`. Testes de ponta a ponta cobrem outro professor (404), aluno (403), sem login (401) e aluno de outra turma (404). `GET /trail` do aluno devolve também a tarefa.
+
+**Diferenças e decisões:**
+1. **Só tarefa da trilha.** O canvas tem também "Treino de um assunto"; o prompt não pede, e ficou fora. Só aparecem as etapas que já estão no app (T1 a T3).
+2. **Não dá para editar uma tarefa** (cancelar dá, veja abaixo). Uma tarefa nova toma o lugar da anterior no painel e no início do aluno. O painel mostra a última até 7 dias depois do prazo; o aluno, até o dia do prazo.
+3. **"As que faltam marcadas":** só fica desmarcada a parte que **todos** os alunos concluíram.
+4. **"Abrir a etapa para quem ainda não chegou nela"** abre a primeira parte **marcada** (se a tarefa começa na T2.3, abre a T2.3). Vale para quem está na turma na hora; quem entra depois vê a tarefa, mas a etapa não abre sozinha.
+5. **Mudança na regra da trilha:** ao concluir uma parte aberta no meio da etapa, abre a **seguinte** (T2.3 → T2.4), e as puladas vêm no fim. Antes o aluno voltaria para a T2.1. Para quem segue a ordem normal, nada muda. A etapa continua só terminando com todas as partes.
+6. **O cartão da Trilha leva à etapa da tarefa** quando ela está aberta para o aluno, antes de qualquer etapa aberta à mão.
+7. **Estimativa:** mínimo de rodadas pelas fichas (uma por nível, mais as do último) e de 1,5 a 2 minutos por rodada. A T2.3 à T2.8 dá cerca de 22 rodadas, como no canvas.
+8. **"Em andamento"** é quem concluiu alguma parte da tarefa ou jogou uma delas depois que a tarefa foi passada.
+9. **Trilha da turma:** a etapa atual fica azul, com o código da parte, quando foi o professor que abriu. Há um estado a mais na legenda, "Aberta, mas o aluno está em outra". T4 a T12 aparecem apagadas: ainda não estão no app.
+10. **"Abrir próxima"** abre a primeira parte fechada **depois** de onde o aluno está; se não houver, a primeira que ficou para trás.
+11. **Resultado das rodadas:** "Passou" é 8 ou mais numa rodada da trilha; "Repetir", menos de 8. Treino, desafio e Revisão aparecem como "Treino".
+12. **"O que mais erra"** vem da lista de Revisão (os 3 assuntos com mais erros), então some quando o aluno acerta 2 vezes lá.
+13. **"Copiar código" deixou de ser laranja,** porque o laranja da tela agora é "Passar tarefa".
+14. **Sem o menu do canvas** (Turmas, Tarefas, Trilha, Relatórios): as telas abrem pela turma.
+15. **"Prof. Ana pediu até sexta",** sem "A/O", porque o app não sabe o gênero do professor.
+16. **`pnpm test:e2e` roda um pacote por vez:** os dois geravam o cliente do Prisma ao mesmo tempo e podiam colidir.
+
+## Depois da revisão da parte E
+
+**Cancelar tarefa.** Link discreto no card "Tarefa da semana", com confirmação no próprio card. Rota nova: `DELETE /classrooms/{id}/assignments/{assignmentId}` (só o professor da turma ou a escola; testada). As partes que a tarefa abriu continuam abertas e as rodadas continuam valendo. Se havia uma tarefa anterior ainda no prazo, ela volta a aparecer, e também pode ser cancelada.
+
+**"Prof." sem repetir.** Se o nome já começa com Prof., Profa., Professor ou Professora, o app não acrescenta "Prof.". O professor de demonstração agora se chama **Ana** (`pnpm seed:demo` e `pnpm seed:pilot`).
+
+Fotos: `trilha-E-cancelar-tarefa-*.png`, e as outras da parte E refeitas.

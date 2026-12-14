@@ -17,7 +17,9 @@
     "test:e2e": "prisma generate && vitest run --project e2e",
     "openapi": "nest build --path tsconfig.build.json && node dist/scripts/export-openapi.js",
     "serve:web-e2e": "node scripts/e2e-server.ts",
-    "seed:demo": "nest build --path tsconfig.build.json && node --env-file=.env dist/scripts/seed-demo-report.js"
+    "seed:demo": "nest build --path tsconfig.build.json && node --env-file=.env dist/scripts/seed-demo-report.js",
+    "seed:pilot": "nest build --path tsconfig.build.json && node --env-file=.env dist/scripts/seed-pilot-class.js",
+    "pilot:open": "nest build --path tsconfig.build.json && node --env-file=.env dist/scripts/pilot-open-stages.js"
   },
   "dependencies": {
     "@clube/games": "workspace:*",

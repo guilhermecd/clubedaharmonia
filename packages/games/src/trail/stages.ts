@@ -56,3 +56,37 @@ export function minimumRounds(substage: Substage): number {
 export function readySubstages(stage: Stage): Substage[] {
   return stage.substages.filter((s) => s.assetsReady);
 }
+
+/** How long a set of parts takes, for a teacher's assignment: from the sheets' levels. */
+export interface PartsEstimate {
+  parts: number;
+  /** Fewest rounds to finish them (every round with 8 or more). */
+  rounds: number;
+  /** 1.5 to 2 minutes a round, rounded to 5 minutes. */
+  minMinutes: number;
+  maxMinutes: number;
+}
+
+const toFive = (minutes: number) => Math.max(5, Math.round(minutes / 5) * 5);
+
+/** The estimate shown next to the assignment form ("6 partes · cerca de 22 rodadas"). */
+export function estimateParts(substageIds: readonly string[]): PartsEstimate {
+  const parts = substageIds.map((id) => findSubstage(id)?.substage).filter((s): s is Substage => s !== undefined);
+  const rounds = parts.reduce((sum, s) => sum + minimumRounds(s), 0);
+  return {
+    parts: parts.length,
+    rounds,
+    minMinutes: rounds === 0 ? 0 : toFive(rounds * 1.5),
+    maxMinutes: rounds === 0 ? 0 : toFive(rounds * 2),
+  };
+}
+
+/**
+ * The next part a teacher can open for a student: the first closed part after the one they
+ * are on (`currentId`), else the first closed one of the trail. Undefined when all are open.
+ */
+export function nextClosedPart(openIds: ReadonlySet<string>, currentId?: string | null): Substage | undefined {
+  const ready = TRAIL.flatMap(readySubstages);
+  const after = ready.findIndex((s) => s.id === currentId) + 1;
+  return [...ready.slice(after), ...ready.slice(0, after)].find((s) => !openIds.has(s.id));
+}

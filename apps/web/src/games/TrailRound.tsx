@@ -38,6 +38,7 @@ import {
   nameQuestionText,
 } from '../game-text/keyboard-text';
 import { listenFeedback, listenQuestionText, optionLabel } from '../game-text/listen-text';
+import { substageTitle } from '../game-text/trail-text';
 import { noteName, trebleReadingFeedback } from '../game-text/treble-reading-text';
 import { useRound } from '../hooks';
 import type { RoundEnd } from './LightningStaffRound';
@@ -137,11 +138,14 @@ function textAnswerKeys(stimulus: NameStimulus, right: Letter): { given?: number
 export function TrailRound({
   open,
   stageLabel,
+  substage,
   exitTo,
   renderEnd,
 }: {
-  open: () => Promise<{ sessionId: string; questions: TrailQuestionDto[] }>;
+  open: () => Promise<{ sessionId: string; questions: (TrailQuestionDto & { substage?: string })[] }>;
   stageLabel: string;
+  /** The trail part played; mixed rounds (practice, challenge, review) say it per question. */
+  substage?: string;
   exitTo: string;
   renderEnd: (end: RoundEnd) => ReactNode;
 }) {
@@ -151,10 +155,13 @@ export function TrailRound({
   const [exitOpen, setExitOpen] = useState(false);
   // keys tapped on the question on screen, before the answer is sent
   const [taps, setTaps] = useState<{ question: number; keys: number[] }>({ question: -1, keys: [] });
+  // the part of each question (mixed rounds), to tell sound errors by part
+  const [parts, setParts] = useState<(string | undefined)[]>([]);
   const game = useRound<PublicQuestion, TrailAnswer, AnswerResultDto>({
     open: async () => {
       preloadPiano();
       const opened = await open();
+      setParts(opened.questions.map((q) => q.substage));
       return { sessionId: opened.sessionId, questions: opened.questions.map(toQuestion) };
     },
     submit: ({ sessionId, position, answer, timeMs }) =>
@@ -237,7 +244,9 @@ export function TrailRound({
       if (q.kind === 'listen' && 'optionIndex' in g.answer) {
         const right = q.options[g.result.correctIndex ?? -1];
         const chosen = q.options[g.answer.optionIndex];
-        return right && chosen ? [{ right: optionLabel(t, right), chosen: optionLabel(t, chosen) }] : [];
+        const part = parts[i] ?? substage;
+        const subject = part ? substageTitle(t, part) : listenQuestionText(t, q).title;
+        return right && chosen ? [{ right: optionLabel(t, right), chosen: optionLabel(t, chosen), subject }] : [];
       }
       const chosen = 'optionIndex' in g.answer ? optionLetter(q, g.answer.optionIndex) : undefined;
       const right = optionLetter(q, g.result.correctIndex ?? -1);

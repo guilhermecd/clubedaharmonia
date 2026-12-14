@@ -11,8 +11,8 @@ export const T1: Stage = {
     { id: 'T1.3', game: 'listen', levels: 4, assetsReady: true, hasCard: false },
     { id: 'T1.4', game: 'listen', levels: 4, assetsReady: true, hasCard: false },
     { id: 'T1.5', game: 'listen', levels: 3, assetsReady: true, hasCard: false },
-    // on when the voice is approved (3 examples in docs/telas)
-    { id: 'T1.6', game: 'listen', levels: 4, assetsReady: false, hasCard: false },
+    // the voice was approved on 2026-12-14 (3 examples in docs/telas)
+    { id: 'T1.6', game: 'listen', levels: 4, assetsReady: true, hasCard: false },
     { id: 'T1.7', game: 'listen', levels: 2, finalRoundsToPass: 3, assetsReady: true, hasCard: false },
   ],
 };

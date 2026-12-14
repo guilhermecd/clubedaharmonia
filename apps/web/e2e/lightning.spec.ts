@@ -83,8 +83,11 @@ test('a student opens T3 on the trail and plays a whole round, with nothing scro
   // the trail result: the API says how the part went
   await expect(page.getByText(/^Você acertou \d+ de 10\./)).toBeVisible();
   await expect(page.getByRole('list', { name: 'Respostas da rodada' }).getByRole('listitem')).toHaveCount(10);
-  await expect(page.getByText(ptBR.credits.piano)).toBeVisible();
   await noScroll();
   await page.getByRole('button', { name: ptBR.trail.result.backToStage }).click();
   await expect(page).toHaveURL(/\/student\/trail\/T3$/);
+  // the credits of the sounds: a link on the student start screen, to the full text
+  await page.goto('/student');
+  await page.getByRole('link', { name: ptBR.credits.link }).click();
+  await expect(page.getByText(ptBR.credits.piano)).toBeVisible();
 });

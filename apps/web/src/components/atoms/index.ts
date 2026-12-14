@@ -7,6 +7,7 @@ export * from './Icon';
 export * from './IconButton';
 export * from './Label';
 export * from './ListenButton';
+export * from './Pill';
 export * from './Logo';
 export * from './ProgressBar';
 export * from './Select';

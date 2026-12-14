@@ -11,3 +11,4 @@ export * from './lightning/treble-reading';
 export * from './trail';
 export * from './keyboard';
 export * from './listen';
+export * from './modes';

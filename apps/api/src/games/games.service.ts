@@ -1,5 +1,6 @@
 import {
   type KeyboardView,
+  type PlannedQuestion,
   type PublicQuestion,
   type TrailAnswer,
   type TrailQuestion,
@@ -10,6 +11,7 @@ import {
   gradeAnswer,
   newSeed,
   publicQuestion,
+  reviewTarget,
 } from '@clube/games';
 import type { PitchedNote } from '@clube/theory';
 import {
@@ -21,12 +23,34 @@ import {
 } from '@nestjs/common';
 import type { AuthUser } from '../common/auth/auth-user.js';
 import { isUniqueViolation } from '../common/prisma-errors.js';
+import type { GameMode, GameSession } from '../generated/prisma/client.js';
 import { studentClassroom } from '../common/student-classroom.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { TrailRoundDto } from '../trail/dto/trail.dto.js';
 import { TrailService } from '../trail/trail.service.js';
 import type { AnswerResultDto, LightningRoundDto, LightningStage, SubmitAnswerDto } from './dto/lightning-round.dto.js';
+import type { MixedRoundDto } from './dto/mixed-round.dto.js';
 import type { KeyboardViewDto, TrailQuestionDto } from './dto/trail-question.dto.js';
+
+/** A question of a round stored with the session: its part and, in the Revisão, its item. */
+export interface StoredQuestion extends PlannedQuestion {
+  readonly reviewItemId?: string;
+}
+
+/** What a round drawn from several parts or from the review needs to start. */
+export interface PlannedRound {
+  classroomsId: string;
+  mode: Extract<GameMode, 'free_practice' | 'daily_challenge' | 'review'>;
+  game: string;
+  stage?: string;
+  substage?: string;
+  seed: number;
+  questions: readonly StoredQuestion[];
+  dailyChallengeDate?: Date;
+}
+
+/** Right answers in the Revisão that take an error off the list. */
+export const REVIEW_HITS_TO_CLEAR = 2;
 
 /** Game id stored in `game_sessions.game`. */
 export const LIGHTNING_GAME = 'lightning';
@@ -76,6 +100,34 @@ export class GamesService {
     };
   }
 
+  /**
+   * Opens a round whose questions are kept with the session (Treino livre, Desafio do dia,
+   * Revisão): the device gets them without answers, and each answer is graded from the copy
+   * kept here. These rounds never move the student on the trail.
+   */
+  async openPlannedRound(user: AuthUser, round: PlannedRound): Promise<MixedRoundDto> {
+    const session = await this.prisma.gameSession.create({
+      data: {
+        studentId: user.id,
+        classroomsId: round.classroomsId,
+        seed: round.seed,
+        game: round.game,
+        stage: round.stage ?? null,
+        substage: round.substage ?? null,
+        mode: round.mode,
+        dailyChallengeDate: round.dailyChallengeDate ?? null,
+        questions: JSON.parse(JSON.stringify(round.questions)) as object,
+      },
+    });
+    return {
+      sessionId: session.id,
+      questions: round.questions.map((q, index) => ({
+        ...questionDto(publicQuestion({ ...q.question, index })),
+        substage: q.substage,
+      })),
+    };
+  }
+
   /** Opens a Lightning round: records the game session and returns the questions without answers. */
   async openLightningRound(
     user: AuthUser,
@@ -114,8 +166,14 @@ export class GamesService {
       throw new ConflictException(`expected the answer to question ${session._count.answers}`);
     }
 
+    const stored = session.questions as StoredQuestion[] | null;
+    const total = stored ? stored.length : ROUND_LENGTH;
+    const planned = stored?.[dto.position];
     // free Lightning rounds have no part: they are the T3 staff reading
-    const question = drawTrailRound(session.substage ?? 'T3.1', session.level ?? 1, session.seed)[dto.position];
+    const substage = planned?.substage ?? session.substage ?? 'T3.1';
+    const question = planned
+      ? planned.question
+      : drawTrailRound(substage, session.level ?? 1, session.seed)[dto.position];
     if (!question) throw new ConflictException('no such question');
     const answer: TrailAnswer | undefined =
       dto.keys !== undefined
@@ -133,7 +191,7 @@ export class GamesService {
     const correctCount = session.correctCount + (isCorrect ? 1 : 0);
     const wrongCount = session.wrongCount + (isCorrect ? 0 : 1);
     const now = new Date();
-    const finished = dto.position === ROUND_LENGTH - 1;
+    const finished = dto.position === total - 1;
 
     try {
       await this.prisma.$transaction([
@@ -174,11 +232,68 @@ export class GamesService {
       finished,
       correctCount,
     };
+    if (session.classroomsId && !session.isTeacherTrial) {
+      const level = planned?.level ?? session.level ?? 1;
+      await this.updateReview(session, { substage, level, question, answer, isCorrect }, planned?.reviewItemId);
+    }
     // a finished trail round moves the student along the trail (abandoned rounds never get here)
     if (finished && session.mode === 'trail') {
       result.trail = await this.trail.applyFinishedRound({ ...session, correctCount });
     }
     return result;
+  }
+
+  /**
+   * Keeps the Revisão up to date: a wrong answer adds its subject to the list (or counts it
+   * again); a right answer given in the Revisão counts towards taking it off.
+   */
+  private async updateReview(
+    session: Pick<GameSession, 'studentId' | 'classroomsId' | 'mode'>,
+    graded: { substage: string; level: number; question: TrailQuestion; answer: TrailAnswer; isCorrect: boolean },
+    reviewItemId: string | undefined,
+  ): Promise<void> {
+    const { substage, level, question, answer, isCorrect } = graded;
+    const classroomsId = session.classroomsId!;
+    if (isCorrect) {
+      if (session.mode !== 'review' || !reviewItemId) return;
+      const item = await this.prisma.reviewItem.update({
+        where: { id: reviewItemId },
+        data: { hits: { increment: 1 } },
+      });
+      if (item.hits >= REVIEW_HITS_TO_CLEAR && !item.resolvedAt) {
+        await this.prisma.reviewItem.update({ where: { id: item.id }, data: { resolvedAt: new Date() } });
+      }
+      return;
+    }
+    const data = {
+      source: session.mode,
+      question: JSON.parse(JSON.stringify(question)) as object,
+      lastAnswer: { ...answer },
+    };
+    // missed again in the Revisão: the same item (a sound question there is a new draw)
+    if (session.mode === 'review' && reviewItemId) {
+      // keeps where the error first came from (trail, practice, challenge)
+      const { source: _source, ...again } = data;
+      await this.prisma.reviewItem.update({
+        where: { id: reviewItemId },
+        data: { ...again, misses: { increment: 1 } },
+      });
+      return;
+    }
+    const target = reviewTarget(question, level, answer);
+    const key = { studentId: session.studentId, classroomsId, substage, target };
+    const existing = await this.prisma.reviewItem.findUnique({
+      where: { studentId_classroomsId_substage_target: key },
+    });
+    if (!existing) {
+      await this.prisma.reviewItem.create({ data: { ...key, stage: substage.split('.')[0]!, ...data } });
+      return;
+    }
+    await this.prisma.reviewItem.update({
+      where: { id: existing.id },
+      // a subject already cleared comes back to the list from zero; one still on it keeps its hits
+      data: { ...data, misses: { increment: 1 }, ...(existing.resolvedAt ? { resolvedAt: null, hits: 0 } : {}) },
+    });
   }
 }
 

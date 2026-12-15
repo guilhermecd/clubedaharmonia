@@ -9,6 +9,7 @@ import {
   T1,
   T2,
   T3,
+  T4,
   TRAIL,
   applyRound,
   estimateParts,
@@ -31,7 +32,14 @@ function sheetConfig(file: string) {
     title: string;
     game?: string;
     games?: string[];
-    substages: { id: string; title: string; game?: string; levels: number; finalRoundsToPass?: number }[];
+    substages: {
+      id: string;
+      title: string;
+      game?: string;
+      levels: number;
+      finalRoundsToPass?: number;
+      extraGames?: string[];
+    }[];
   };
 }
 
@@ -46,6 +54,7 @@ describe('trail sheets as data', () => {
     ['T1-o-som.md', T1, 24, 32],
     ['T2-notas-no-teclado.md', T2, 18, 27],
     ['T3-pauta-e-clave-de-sol.md', T3, 16, 25],
+    ['T4-clave-de-fa-e-linhas-suplementares.md', T4, 14, 24],
   ] as const)('%s matches the sheet', (file, stage: Stage, levels, rounds) => {
     const sheet = sheetConfig(file);
     expect(stage.id).toBe(sheet.stage);
@@ -58,6 +67,7 @@ describe('trail sheets as data', () => {
       expect(data.levels, data.id).toBe(fromSheet.levels);
       expect(data.game, data.id).toBe(fromSheet.game ?? sheet.game);
       expect(data.finalRoundsToPass, data.id).toBe(fromSheet.finalRoundsToPass);
+      expect(data.extraGames, data.id).toEqual(fromSheet.extraGames);
     });
     // "Resumo para programar" of the sheet
     expect(sum(stage.substages.map((s) => s.levels))).toBe(levels);
@@ -72,7 +82,7 @@ describe('trail sheets as data', () => {
 
   it('every part has a title, and a card text when it says so', () => {
     const cards = ptBR.trail.card as unknown as Record<string, Record<string, { title: string; text: string }>>;
-    for (const stage of TRAIL)
+    for (const stage of [...TRAIL, T4])
       for (const s of stage.substages) {
         expect(substageTitle(s.id), s.id).toBeTruthy();
         const [st, n] = s.id.split('.') as [string, string];
@@ -140,7 +150,7 @@ describe('passing rule', () => {
   });
 
   it('each sheet can be finished in exactly its minimum rounds', () => {
-    for (const stage of [T1, T2, T3])
+    for (const stage of [T1, T2, T3, T4])
       for (const s of stage.substages) {
         let progress = NEW_PROGRESS;
         let rounds = 0;

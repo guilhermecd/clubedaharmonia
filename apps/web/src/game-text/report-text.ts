@@ -1,4 +1,4 @@
-import { type Accidental, type Letter, staffPosition } from '@clube/theory';
+import { type Accidental, type Clef, type Letter, staffPosition } from '@clube/theory';
 import type { TFunction } from 'i18next';
 import { noteName } from './treble-reading-text';
 
@@ -7,25 +7,33 @@ interface PlainNote {
   letter: string;
   accidental: number;
   octave: number;
+  /** Without it, treble. */
+  clef?: string | undefined;
 }
 
 /**
  * A note for the teacher's report, with where it sits, since "Mi" alone could be two notes:
+ * On the bass clef, the clef too: "Ré · 3ª linha · clave de fá".
  * "Dó central", "Ré · embaixo da pauta", "Mi · 1ª linha", "Mi · 4º espaço", "Sol · em cima da pauta".
  */
 export function reportNoteLabel(t: TFunction, plain: PlainNote): string {
   const note = { letter: plain.letter as Letter, accidental: plain.accidental as Accidental };
-  if (note.letter === 'C' && note.accidental === 0 && plain.octave === 4) return t('report.middleC');
-  const { kind, region, number } = staffPosition({ note, octave: plain.octave });
+  const clef = (plain.clef ?? 'treble') as Clef;
+  const withClef = (label: string) =>
+    clef === 'bass' ? t('report.inClef', { label, clef: t('staff.clefs.bass') }) : label;
+  if (note.letter === 'C' && note.accidental === 0 && plain.octave === 4) return withClef(t('report.middleC'));
+  const { kind, region, number } = staffPosition({ note, octave: plain.octave }, clef);
   let place: string;
   if (region === 'inside') {
     place = kind === 'line' ? t('report.placeLine', { number }) : t('report.placeSpace', { number });
   } else if (kind === 'line') {
-    place = region === 'below' ? t('report.placeLedgerBelow') : t('report.placeLedgerAbove');
+    place = region === 'below' ? t('report.placeLedgerBelow', { number }) : t('report.placeLedgerAbove', { number });
+  } else if (number > 0) {
+    place = region === 'below' ? t('report.placeBeyondBelow', { number }) : t('report.placeBeyondAbove', { number });
   } else {
     place = region === 'below' ? t('report.placeBelow') : t('report.placeAbove');
   }
-  return t('report.noteAt', { note: noteName(note), place });
+  return withClef(t('report.noteAt', { note: noteName(note), place }));
 }
 
 /** Calendar dates (YYYY-MM-DD) are shown as they are, with no time zone shift. */

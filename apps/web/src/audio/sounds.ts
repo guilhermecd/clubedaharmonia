@@ -13,6 +13,10 @@ import { settings } from '../settings/settings';
  */
 const SAMPLES: Readonly<Record<Instrument, Readonly<Record<string, string>>>> = {
   piano: {
+    C2: 'C2.mp3',
+    'D#2': 'Ds2.mp3',
+    'F#2': 'Fs2.mp3',
+    A2: 'A2.mp3',
     C3: 'C3.mp3',
     'D#3': 'Ds3.mp3',
     'F#3': 'Fs3.mp3',

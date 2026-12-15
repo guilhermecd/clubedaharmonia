@@ -164,6 +164,6 @@ describe('the teacher tries the trail', () => {
     await open(token, classroomId, 'T2.1', 3).expect(400);
     await open(token, classroomId, 'T2.1', 0).expect(400);
     await open(token, classroomId, 'T2.99').expect(404);
-    await open(token, classroomId, 'T4.1').expect(404);
+    await open(token, classroomId, 'T9.1').expect(404);
   });
 });

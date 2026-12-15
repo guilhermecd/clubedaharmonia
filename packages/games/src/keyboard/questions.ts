@@ -4,7 +4,7 @@
  * the right answer, and grades each answer here.
  */
 
-import type { Letter, PitchedNote } from '@clube/theory';
+import type { Clef, Letter, PitchedNote } from '@clube/theory';
 import type { ListenQuestion } from '../listen/questions';
 
 /** A keyboard on screen: where it starts, how many white keys, and what shows on it. */
@@ -96,16 +96,18 @@ export interface KeyChoiceQuestion {
   readonly correctIndex: number;
 }
 
-/** Relâmpago on the treble staff (stage T3). */
+/** Relâmpago on the staff: 4 names (stages T3 and T4). */
 export interface StaffQuestion {
   readonly kind: 'staff';
   readonly index: number;
   readonly note: PitchedNote;
+  /** Clef of the staff; without it, treble (every question before T4). */
+  readonly clefSign?: Clef;
   readonly options: readonly Letter[];
   readonly correctIndex: number;
 }
 
-/** What a question with words as answers asks about the staff (T3.1 to T3.5). */
+/** What a question with words as answers asks about the staff (T3.1 to T3.5, T4.1 to T4.4). */
 export type StaffTextAsk =
   | 'lineOrSpace' // "A nota está numa linha ou num espaço?"
   | 'whichLine' // "Em que linha está a nota?"
@@ -116,15 +118,22 @@ export type StaffTextAsk =
   | 'lower' // two notes: "Qual nota é mais grave?"
   | 'compare' // two notes: "A Nota 2 é mais grave ou mais aguda que a Nota 1?"
   | 'whichNote' // two notes: "Qual delas é o Ré?" (`letter`)
+  | 'whichClef' // a staff without its clef, with the name under the note: "Qual é a clave?"
+  | 'whichLedger' // "Em que linha suplementar está a nota?"
   | 'isNote' // "Esta nota é o Mi?" (`letter`)
   | 'isG'; // `isNote` of the Sol, as rounds before 2026-12-14 stored it
 
-/** Words that answer a staff question; lines and spaces are counted from the bottom. */
+/**
+ * Words that answer a staff question; lines and spaces are counted from the bottom, ledger
+ * lines (`above1`, `below2`) from the staff.
+ */
 export type StaffAnswer =
   | 'line'
   | 'space'
   | `line${1 | 2 | 3 | 4 | 5}`
   | `space${1 | 2 | 3 | 4}`
+  | `${'above' | 'below'}${1 | 2}`
+  | Clef
   | 'note1'
   | 'note2'
   | 'lower'
@@ -137,13 +146,18 @@ export interface StaffTextQuestion {
   readonly kind: 'staffText';
   readonly index: number;
   readonly ask: StaffTextAsk;
-  /** False before the clef is taught (T3.1). */
+  /** False when no clef is drawn: before it is taught (T3.1), or because it is the question (`whichClef`). */
   readonly clef: boolean;
-  /** One note, or two side by side ("1" and "2"). */
+  /** Which clef; without it, treble (every question before T4). */
+  readonly clefSign?: Clef;
+  /**
+   * One note, or two side by side ("1" and "2"). `whichClef`: the place of the note, as the
+   * treble clef reads it whatever the answer, since the octave would give the clef away.
+   */
   readonly notes: readonly PitchedNote[];
   /** noteAt: the line or space asked for. */
   readonly place?: StaffAnswer;
-  /** whichNote, isNote: the note asked for. */
+  /** whichNote, isNote: the note asked for; whichClef: the name written under the note. */
   readonly letter?: Letter;
   readonly options: readonly StaffAnswer[];
   readonly correctIndex: number;

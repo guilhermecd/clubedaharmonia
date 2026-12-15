@@ -1,11 +1,8 @@
-import { type PitchedNote, midiOf, parsePitchedNote, toScientificPitch } from '@clube/theory';
-import { useCallback, useEffect, useState } from 'react';
+import { type PitchedNote, midiOf, parsePitchedNote } from '@clube/theory';
 import { useTranslation } from 'react-i18next';
-import { playSound, stopSounds } from '../../audio/sounds';
 import { noteName } from '../../game-text/treble-reading-text';
-import { useListen } from '../../settings/sound-notice';
-import { Button, Icon } from '../atoms';
 import { PianoKeyboard, Staff } from '../molecules';
+import { useCardSound } from './useCardSound';
 
 const p = parsePitchedNote;
 /** Notes each card plays: a low and a high one (T3.2), the Sol (T3.3), the Dó central (T3.5). */
@@ -22,33 +19,8 @@ const CARD_NOTES: Readonly<Record<string, readonly PitchedNote[]>> = {
  */
 export function StaffCardExample({ substage }: { substage: string }) {
   const { t } = useTranslation();
-  const askToListen = useListen();
-  const [sounding, setSounding] = useState<number | undefined>();
   const notes = CARD_NOTES[substage];
-
-  const play = useCallback(async () => {
-    if (!notes) return;
-    const events = notes.map((n, i) => ({
-      at: i * 0.9,
-      duration: 0.85,
-      gain: 0.8,
-      pitch: toScientificPitch(n),
-      instrument: 'piano' as const,
-    }));
-    await stopSounds().catch(() => undefined);
-    await playSound({ events }, setSounding).catch(() => undefined);
-    setSounding(undefined);
-  }, [notes]);
-
-  useEffect(() => {
-    // browsers block sound before the first tap: then the button plays it
-    const activated = (navigator as { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive;
-    const timer = activated ? window.setTimeout(() => void play(), 400) : undefined;
-    return () => {
-      window.clearTimeout(timer);
-      void stopSounds().catch(() => undefined);
-    };
-  }, [play]);
+  const { sounding, button: listen } = useCardSound(notes);
 
   if (substage === 'T3.1') {
     return (
@@ -66,14 +38,6 @@ export function StaffCardExample({ substage }: { substage: string }) {
   }
   if (!notes) return null;
   const staffNotes = notes.map((note, i) => ({ note, tone: sounding === i ? ('lit' as const) : undefined }));
-  const listen = (
-    <Button variant="secondary" fullWidth onClick={() => askToListen(() => void play())}>
-      <span className="flex items-center justify-center gap-2">
-        <Icon name="speaker" size={24} />
-        {t('trail.card.listenExample')}
-      </span>
-    </Button>
-  );
   if (substage === 'T3.3') {
     return (
       <>

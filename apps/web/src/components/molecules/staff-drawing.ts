@@ -26,6 +26,8 @@ export interface StaffDrawing {
   litLine?: { number: number; color: string } | undefined;
   /** Numbers from the bottom: beside the 5 lines, or inside the 4 spaces. */
   numbers?: StaffNumbers | undefined;
+  /** Room for 2 ledger lines above and below. */
+  tall?: boolean | undefined;
 }
 
 /** Units between staff lines, and where the top and the bottom line are drawn. */
@@ -34,6 +36,9 @@ const TOP_LINE = 40;
 const BOTTOM_LINE = TOP_LINE + 4 * GAP;
 /** First unit shown: what VexFlow leaves above the staff is cut. */
 const VIEW_TOP = 20;
+/** The same with 2 ledger lines above, and how much lower a tall staff goes. */
+const TALL_VIEW_TOP = 10;
+const TALL_EXTRA = 12;
 /** Text size in units on a card 1.8× as big as the drawing, and the smallest size on screen, in px. */
 const TEXT_SIZE = 9;
 const MIN_TEXT_PX = 16;
@@ -42,9 +47,9 @@ const MIN_TEXT_PX = 16;
 const NUMBERED_MARGIN = 8;
 
 /** Height shown, in units: with words under the staff it is taller. */
-export function staffHeight(withText: boolean, numbers?: StaffNumbers): number {
+export function staffHeight(withText: boolean, numbers?: StaffNumbers, tall = false): number {
   if (numbers) return 4 * GAP + 2 * NUMBERED_MARGIN;
-  return withText ? 100 : 84;
+  return (withText ? 100 : 84) + (tall ? VIEW_TOP - TALL_VIEW_TOP + TALL_EXTRA : 0);
 }
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -75,11 +80,11 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
   const { Accidental, Formatter, Renderer, Stave, StaveNote } = await import('vexflow/bravura');
   await document.fonts?.load('30px Bravura');
 
-  const { width, lineColor, numbers } = drawing;
+  const { width, lineColor, numbers, tall = false } = drawing;
   const withText = drawing.notes.some((n) => n.label);
   container.replaceChildren();
   const renderer = new Renderer(container as HTMLDivElement, Renderer.Backends.SVG);
-  renderer.resize(width, VIEW_TOP + staffHeight(withText));
+  renderer.resize(width, VIEW_TOP + staffHeight(withText, undefined, tall));
   const context = renderer.getContext();
   context.setFillStyle(lineColor);
   context.setStrokeStyle(lineColor);
@@ -120,7 +125,7 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
     if (opacity !== undefined) staveNote.getSVGElement()?.setAttribute('opacity', String(opacity));
     if (label) {
       const x = staveNote.getAbsoluteX() + staveNote.getGlyphWidth() / 2;
-      addText(svg, textSize, label, x, BOTTOM_LINE + 32, lineColor);
+      addText(svg, textSize, label, x, BOTTOM_LINE + 32 + (tall ? TALL_EXTRA : 0), lineColor);
     }
   });
   if (drawing.litLine) {
@@ -141,8 +146,8 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
     }
   }
 
-  const top = numbers ? TOP_LINE - NUMBERED_MARGIN : VIEW_TOP;
-  svg.setAttribute('viewBox', `0 ${top} ${width} ${staffHeight(withText, numbers)}`);
+  const top = numbers ? TOP_LINE - NUMBERED_MARGIN : tall ? TALL_VIEW_TOP : VIEW_TOP;
+  svg.setAttribute('viewBox', `0 ${top} ${width} ${staffHeight(withText, numbers, tall)}`);
   svg.removeAttribute('width');
   svg.removeAttribute('height');
   svg.setAttribute('aria-hidden', 'true');

@@ -127,3 +127,34 @@ export function staffPosition(p: PitchedNote, clef: Clef = 'treble'): StaffPosit
   const ledgerLines = Math.floor((step - 8) / 2);
   return { step, kind, region: 'above', number: ledgerLines, ledgerLines };
 }
+
+/** The other of the two clefs. */
+export const otherClef = (clef: Clef): Clef => (clef === 'treble' ? 'bass' : 'treble');
+
+/** The natural note at a place of the staff, in steps above the bottom line: the opposite of `staffPosition`. */
+export function noteAtStep(step: number, clef: Clef): PitchedNote {
+  return diatonicShift(BOTTOM_LINE[clef], step);
+}
+
+/** The note another clef would show at the same place: the 3rd line is D3 in the bass clef and B4 in the treble clef. */
+export function samePlaceInOtherClef(p: PitchedNote, clef: Clef): PitchedNote {
+  return noteAtStep(staffPosition(p, clef).step, otherClef(clef));
+}
+
+/** The ledger line a note sits on, counted from the staff (1 = the closest), or undefined when it sits on none. */
+export function ledgerLineOf(p: PitchedNote, clef: Clef): { side: 'above' | 'below'; number: number } | undefined {
+  const { kind, region, number } = staffPosition(p, clef);
+  return kind === 'line' && region !== 'inside' ? { side: region, number } : undefined;
+}
+
+/** Which way a stem goes; on the 3rd line it may go either way. */
+export type StemDirection = 'up' | 'down' | 'either';
+
+/** Below the 3rd line the stem goes up; above it, down. */
+export function stemDirection(p: PitchedNote, clef: Clef): StemDirection {
+  const { step } = staffPosition(p, clef);
+  return step === 4 ? 'either' : step < 4 ? 'up' : 'down';
+}
+
+/** The side of the note head a stem is on: right when it goes up, left when it goes down. */
+export const stemSide = (direction: 'up' | 'down'): 'right' | 'left' => (direction === 'up' ? 'right' : 'left');

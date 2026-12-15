@@ -2681,7 +2681,15 @@
           },
           "clef": {
             "type": "boolean",
-            "description": "staffText: false while the clef was not taught (T3.1)"
+            "description": "staffText: false when no clef is drawn: not taught yet (T3.1), or it is the question (whichClef)"
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "staff, staffText: which clef; treble when missing"
           },
           "choices": {
             "example": [
@@ -2690,7 +2698,7 @@
               "space3",
               "line4"
             ],
-            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no; keyChoice: 2, 3, key1, key2, yes, no",
+            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass; keyChoice: 2, 3, key1, key2, yes, no",
             "type": "array",
             "items": {
               "type": "string"
@@ -2707,7 +2715,7 @@
               "A",
               "B"
             ],
-            "description": "keyChoice, staffText: the note asked for (\"Qual delas é o Mi?\")"
+            "description": "keyChoice, staffText: the note asked for (\"Qual delas é o Mi?\"); whichClef: the name under the note"
           },
           "place": {
             "type": "string",
@@ -2789,6 +2797,8 @@
               "whichNote",
               "isNote",
               "isG",
+              "whichClef",
+              "whichLedger",
               "countBlacks",
               "countNotes",
               "whichKey",
@@ -3320,11 +3330,54 @@
           "substages"
         ]
       },
+      "ReportNoteDto": {
+        "type": "object",
+        "properties": {
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "example": "A"
+          },
+          "accidental": {
+            "type": "number",
+            "minimum": -2,
+            "maximum": 2,
+            "example": 0,
+            "description": "-1 = flat, 0 = natural, 1 = sharp"
+          },
+          "octave": {
+            "type": "number",
+            "example": 4,
+            "description": "Scientific pitch octave: middle C is C4"
+          },
+          "clef": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "Treble when missing"
+          }
+        },
+        "required": [
+          "letter",
+          "accidental",
+          "octave"
+        ]
+      },
       "HardNoteDto": {
         "type": "object",
         "properties": {
           "note": {
-            "$ref": "#/components/schemas/PitchedNoteDto"
+            "$ref": "#/components/schemas/ReportNoteDto"
           },
           "answers": {
             "type": "number",
@@ -3382,7 +3435,7 @@
             "type": "object",
             "allOf": [
               {
-                "$ref": "#/components/schemas/PitchedNoteDto"
+                "$ref": "#/components/schemas/ReportNoteDto"
               }
             ]
           },
@@ -3627,7 +3680,15 @@
           },
           "clef": {
             "type": "boolean",
-            "description": "staffText: false while the clef was not taught (T3.1)"
+            "description": "staffText: false when no clef is drawn: not taught yet (T3.1), or it is the question (whichClef)"
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "staff, staffText: which clef; treble when missing"
           },
           "choices": {
             "example": [
@@ -3636,7 +3697,7 @@
               "space3",
               "line4"
             ],
-            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no; keyChoice: 2, 3, key1, key2, yes, no",
+            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass; keyChoice: 2, 3, key1, key2, yes, no",
             "type": "array",
             "items": {
               "type": "string"
@@ -3653,7 +3714,7 @@
               "A",
               "B"
             ],
-            "description": "keyChoice, staffText: the note asked for (\"Qual delas é o Mi?\")"
+            "description": "keyChoice, staffText: the note asked for (\"Qual delas é o Mi?\"); whichClef: the name under the note"
           },
           "place": {
             "type": "string",
@@ -3735,6 +3796,8 @@
               "whichNote",
               "isNote",
               "isG",
+              "whichClef",
+              "whichLedger",
               "countBlacks",
               "countNotes",
               "whichKey",

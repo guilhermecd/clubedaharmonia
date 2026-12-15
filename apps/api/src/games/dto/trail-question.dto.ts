@@ -49,6 +49,8 @@ const ASKS = [
   'whichNote',
   'isNote',
   'isG',
+  'whichClef',
+  'whichLedger',
   // keyChoice
   'countBlacks',
   'countNotes',
@@ -188,7 +190,7 @@ export class ListenOptionDto {
 
 /**
  * One question of a trail round, without its answer. `kind` says which fields are there:
- * staff (note on the treble staff + 4 options), staffText (1 or 2 notes on a staff + words), name (a lit key or a text + 4 options),
+ * staff (note on the staff + 4 options), staffText (1 or 2 notes on a staff + words), name (a lit key or a text + 4 options),
  * find (a keyboard to tap: prompt and number of taps), keyChoice (a keyboard to look at + 2 answers), listen (1 to 3 sounds + options).
  */
 export class TrailQuestionDto {
@@ -207,21 +209,27 @@ export class TrailQuestionDto {
   @ApiPropertyOptional({ type: [PitchedNoteDto], description: 'staffText: one note, or two side by side' })
   notes?: PitchedNoteDto[];
 
-  @ApiPropertyOptional({ description: 'staffText: false while the clef was not taught (T3.1)' })
+  @ApiPropertyOptional({
+    description: 'staffText: false when no clef is drawn: not taught yet (T3.1), or it is the question (whichClef)',
+  })
   clef?: boolean;
+
+  @ApiPropertyOptional({ enum: ['treble', 'bass'], description: 'staff, staffText: which clef; treble when missing' })
+  clefSign?: string;
 
   @ApiPropertyOptional({
     type: [String],
     example: ['space2', 'line3', 'space3', 'line4'],
     description:
-      'staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no; ' +
+      'staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, ' +
+      'above1, above2, below1, below2 (ledger lines, from the staff), treble, bass; ' +
       'keyChoice: 2, 3, key1, key2, yes, no',
   })
   choices?: string[];
 
   @ApiPropertyOptional({
     enum: LETTERS,
-    description: 'keyChoice, staffText: the note asked for ("Qual delas é o Mi?")',
+    description: 'keyChoice, staffText: the note asked for ("Qual delas é o Mi?"); whichClef: the name under the note',
   })
   letter?: string;
 

@@ -69,6 +69,12 @@ describe('buildWeeklyReport', () => {
     expect(report.hardestNotes).toEqual([{ note: C4, answers: 6, wrong: 6, errorPercent: 100 }]);
   });
 
+  it('the Dó central of each clef is a note of its own; without a clef it is the treble one', () => {
+    const bass = { ...C4, clef: 'bass' };
+    const mixed = [round('lia', '2026-12-15T10:00', [...times(6, [C4, false]), ...times(5, [bass, false])] as never)];
+    expect(buildWeeklyReport(WEEK, NOW, students, mixed).hardestNotes.map((n) => n.note)).toEqual([C4, bass]);
+  });
+
   it('puts first who did not play, then the lowest accuracy', () => {
     expect(report.students.map((s) => s.nickname)).toEqual(['Caio', 'Nina', 'Lia', 'Teo']);
   });

@@ -12,7 +12,7 @@ export type StageId = (typeof STAGE_IDS)[number];
 export type TrailBlock = 'A' | 'B' | 'C';
 
 /** Games a part can use. `mixed` is a review part that draws from several games. */
-export type TrailGame = 'listen' | 'find' | 'lightning' | 'mixed';
+export type TrailGame = 'listen' | 'find' | 'lightning' | 'spot' | 'pairs' | 'place' | 'sequence' | 'mixed';
 
 /** What the Lightning game shows as the question. */
 export type LightningStimulus = 'staff' | 'staff-no-clef' | 'staff-two-notes' | 'key' | 'text';
@@ -32,6 +32,8 @@ export interface Substage {
   hasCard: boolean;
   stimulus?: LightningStimulus;
   octaves?: 1 | 2;
+  /** Other games that come in the rounds of the part, besides its own. */
+  extraGames?: readonly TrailGame[];
 }
 
 /** A stage of the trail. Stages without parts are listed on the map as "em breve". */

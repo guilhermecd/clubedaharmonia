@@ -9,6 +9,7 @@ import {
   drawTrailRound,
   findSubstage,
   gradeAnswer,
+  isPlayableSubstage,
   newSeed,
   publicQuestion,
   reviewTarget,
@@ -21,13 +22,15 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { ClassroomsService } from '../classrooms/classrooms.service.js';
 import type { AuthUser } from '../common/auth/auth-user.js';
 import { isUniqueViolation } from '../common/prisma-errors.js';
+import type { Env } from '../config/env.js';
 import type { GameMode, GameSession } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { TrailRoundDto } from '../trail/dto/trail.dto.js';
-import { TrailService, isPlayable } from '../trail/trail.service.js';
+import { TrailService } from '../trail/trail.service.js';
 import type { AnswerResultDto, SubmitAnswerDto } from './dto/answer.dto.js';
 import type { MixedRoundDto } from './dto/mixed-round.dto.js';
 import type { KeyboardViewDto, TrailQuestionDto } from './dto/trail-question.dto.js';
@@ -63,6 +66,7 @@ export class GamesService {
     private readonly prisma: PrismaService,
     private readonly trail: TrailService,
     private readonly classrooms: ClassroomsService,
+    private readonly config: ConfigService<Env, true>,
   ) {}
 
   /**
@@ -109,7 +113,8 @@ export class GamesService {
     const found = findSubstage(substageId);
     if (!found) throw new NotFoundException('no such part');
     const { stage, substage } = found;
-    if (!substage.assetsReady || !isPlayable(substage)) throw new ConflictException('this part is not ready yet');
+    const ready = substage.assetsReady || this.config.get('PREVIEW_PARTS', { infer: true });
+    if (!ready || !isPlayableSubstage(substage.id)) throw new ConflictException('this part is not ready yet');
     if (level > substage.levels) throw new BadRequestException(`${substage.id} has ${substage.levels} level(s)`);
     const questions = trailQuestions(substage.id, level, seed);
     const session = await this.prisma.gameSession.create({
@@ -336,13 +341,20 @@ const keyboardDto = (k: KeyboardView): KeyboardViewDto => ({
 /** A trail question as the API sends it (no answer in it). */
 export function questionDto(q: PublicQuestion): TrailQuestionDto {
   if (q.kind === 'staff')
-    return { kind: q.kind, index: q.index, note: pitched(q.note), options: q.options.map(natural) };
+    return {
+      kind: q.kind,
+      index: q.index,
+      note: pitched(q.note),
+      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
+      options: q.options.map(natural),
+    };
   if (q.kind === 'staffText') {
     return {
       kind: q.kind,
       index: q.index,
       ask: q.ask,
       clef: q.clef,
+      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
       notes: q.notes.map(pitched),
       ...(q.place ? { place: q.place } : {}),
       ...(q.letter ? { letter: q.letter } : {}),
@@ -403,10 +415,10 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
   };
 }
 
-/** The note a question asks to read on the treble staff, if it does. */
+/** The note a question asks to read on the staff, if it does. */
 function noteRead(q: TrailQuestion): PitchedNote | undefined {
   if (q.kind === 'staff') return q.note;
-  if (q.kind === 'staffText' && (q.ask === 'isNote' || q.ask === 'isG')) return q.notes[0];
+  if (q.kind === 'staffText' && (q.ask === 'isNote' || q.ask === 'isG' || q.ask === 'whichLedger')) return q.notes[0];
   if (q.kind === 'staffText' && q.ask === 'whichNote') return q.notes[q.correctIndex];
   if (q.kind === 'find' && q.prompt.type === 'staff') return q.prompt.note;
   return undefined;
@@ -414,9 +426,11 @@ function noteRead(q: TrailQuestion): PitchedNote | undefined {
 
 /**
  * What is stored in `answers.question`: the whole question with its answer. Questions that
- * read a note on the staff keep it at the top as `note`, which the weekly report counts.
+ * read a note on the staff keep it at the top as `note`, which the weekly report counts; on the
+ * bass clef the note says so (without `clef`, treble).
  */
 function questionJson(q: TrailQuestion) {
   const note = noteRead(q);
-  return JSON.parse(JSON.stringify(note ? { ...q, note: pitched(note) } : q)) as object;
+  const clef = 'clefSign' in q && q.clefSign ? { clef: q.clefSign } : {};
+  return JSON.parse(JSON.stringify(note ? { ...q, note: { ...pitched(note), ...clef } } : q)) as object;
 }

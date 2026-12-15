@@ -50,10 +50,11 @@ function dto(q: TrailQuestion) {
           : p;
     return { kind: q.kind, index: q.index, keyboard: keyboard(q.keyboard), prompt, taps: q.taps };
   }
-  if (q.kind === 'staff') return { kind: q.kind, index: q.index, note: pitched(q.note), options: names(q.options) };
+  if (q.kind === 'staff')
+    return { kind: q.kind, index: q.index, note: pitched(q.note), clefSign: q.clefSign, options: names(q.options) };
   if (q.kind === 'staffText') {
-    const { kind, index, ask, clef, place, letter } = q;
-    return { kind, index, ask, clef, place, letter, notes: q.notes.map(pitched), choices: q.options };
+    const { kind, index, ask, clef, clefSign, place, letter } = q;
+    return { kind, index, ask, clef, clefSign, place, letter, notes: q.notes.map(pitched), choices: q.options };
   }
   if (q.kind === 'keyChoice') {
     const { kind, index, ask, letter } = q;
@@ -497,5 +498,27 @@ describe('T3: the staff', () => {
     for (const b of buttons) expect(b).not.toHaveAccessibleName(/Dó|Ré|Mi|Fá|Sol|Lá|Si/);
     await user.click(buttons[q.correctIndex]!);
     expect(await screen.findByRole('heading', { name: 'Isso!' })).toBeInTheDocument();
+  });
+
+  it('T4.1 "Qual é a clave?": two clefs to choose from; the feedback names the place in both', async () => {
+    const { q } = await answerFirst('T4.1', 1, false, asks('whichClef'));
+    if (q.kind !== 'staffText') throw new Error('staffText');
+    expect(screen.getByRole('heading', { name: 'Qual é a clave?' })).toBeInTheDocument();
+    const feedback = await screen.findByRole('status');
+    expect(screen.getByText('No computador, as teclas 1 e 2 também respondem.')).toBeInTheDocument();
+    const right = q.options[q.correctIndex] === 'bass' ? 'clave de fá' : 'clave de sol';
+    expect(within(feedback).getByRole('heading')).toHaveTextContent(`Era a ${right}.`);
+    expect(feedback).toHaveTextContent(`na ${right}. Na clave de`);
+    expect(screen.getByRole('button', { name: /Clave de sol/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Clave de fá/ })).toBeInTheDocument();
+  });
+
+  it('T4.3 "Em que linha suplementar…?": 4 places, counted from the staff', async () => {
+    await answerFirst('T4.3', 1, false, asks('whichLedger'));
+    expect(screen.getByRole('heading', { name: 'Em que linha suplementar está a nota?' })).toBeInTheDocument();
+    for (const name of [/1ª em cima/, /2ª em cima/, /1ª embaixo/, /2ª embaixo/]) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    }
+    expect(await screen.findByText('Conte as linhas pequenas a partir da pauta.')).toBeInTheDocument();
   });
 });

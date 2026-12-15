@@ -9,6 +9,7 @@
  *   changes place.
  */
 import {
+  type Clef,
   type Letter,
   type PitchedNote,
   diatonicIndex,
@@ -30,22 +31,23 @@ type StaffDrawer = (state: DrawState) => StaffQuestion | StaffTextQuestion | Fin
 const p = parsePitchedNote;
 
 /** Natural notes from one to the other, both included. */
-function notesBetween(low: string, high: string): PitchedNote[] {
+export function notesBetween(low: string, high: string): PitchedNote[] {
   const from = p(low);
   return Array.from({ length: diatonicIndex(p(high)) - diatonicIndex(from) + 1 }, (_, i) => diatonicShift(from, i));
 }
 const INSIDE = notesBetween('E4', 'F5');
 
-const drawNote = (state: DrawState, pool: readonly PitchedNote[]) => pickVaried(state, pool, toScientificPitch);
+export const drawNote = (state: DrawState, pool: readonly PitchedNote[]) => pickVaried(state, pool, toScientificPitch);
 
 /** What else a question with words says: no clef yet, the place or the note asked for. */
-interface Asked {
+export interface Asked {
   clef?: boolean;
+  clefSign?: Clef;
   place?: StaffAnswer;
   letter?: Letter;
 }
 
-function staffText(
+export function staffText(
   state: DrawState,
   ask: StaffTextAsk,
   notes: readonly PitchedNote[],
@@ -160,14 +162,30 @@ function readNames(
     { yesNo: true, draw: (state) => isNote(state, asked(state), pool) },
   ];
 }
-function whichNote(state: DrawState, note: PitchedNote, pool: readonly PitchedNote[]) {
-  return pairQuestion(state, 'whichNote', note, pick(state.random, near(note, pool, 3)), { letter: note.note.letter });
+/** "Qual delas é o Ré?": the note and another of the pool, at most 3 places away. */
+export function whichNote(
+  state: DrawState,
+  note: PitchedNote,
+  pool: readonly PitchedNote[],
+  clef: Pick<Asked, 'clefSign'> = {},
+) {
+  const other = pick(state.random, near(note, pool, 3));
+  return pairQuestion(state, 'whichNote', note, other, { letter: note.note.letter, ...clef });
 }
-function isNote(state: DrawState, asked: PitchedNote, pool: readonly PitchedNote[]) {
+/** "Esta nota é o Mi?": the note asked for, or a neighbour of it. */
+export function isNote(
+  state: DrawState,
+  asked: PitchedNote,
+  pool: readonly PitchedNote[],
+  clef: Pick<Asked, 'clefSign'> = {},
+) {
   const isIt = half(state, 'isNote');
   // else a neighbour of the note asked for
   const shown = isIt ? asked : pick(state.random, near(asked, pool, 1));
-  return staffText(state, 'isNote', [shown], ['yes', 'no'], isIt ? 'yes' : 'no', { letter: asked.note.letter });
+  return staffText(state, 'isNote', [shown], ['yes', 'no'], isIt ? 'yes' : 'no', {
+    letter: asked.note.letter,
+    ...clef,
+  });
 }
 
 /** T3.3: the 4 names are always Fá Sol Lá Si, and the other questions are about the Sol. */

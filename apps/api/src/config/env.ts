@@ -1,5 +1,5 @@
-import { plainToInstance } from 'class-transformer';
-import { IsInt, IsNotEmpty, IsOptional, IsString, Max, Min, MinLength, validateSync } from 'class-validator';
+import { Transform, plainToInstance } from 'class-transformer';
+import { IsBoolean, IsInt, IsNotEmpty, IsOptional, IsString, Max, Min, MinLength, validateSync } from 'class-validator';
 
 /** API environment variables, validated at startup. */
 export class Env {
@@ -30,6 +30,11 @@ export class Env {
   /** Access token lifetime, e.g. "7d" or "12h". */
   @IsString()
   JWT_EXPIRES_IN: string = '7d';
+
+  /** "true" only in development: a teacher may try parts of the trail that are still being built. */
+  @Transform(({ obj, key }: { obj: Record<string, unknown>; key: string }) => String(obj[key]) === 'true')
+  @IsBoolean()
+  PREVIEW_PARTS: boolean = false;
 }
 
 export function validateEnv(config: Record<string, unknown>): Env {

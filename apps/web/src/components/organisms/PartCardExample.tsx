@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { playSound } from '../../audio/sounds';
 import { useListen } from '../../settings/sound-notice';
 import { Icon } from '../atoms';
+import { ClefCardExample } from './ClefCardExample';
 import { StaffCardExample } from './StaffCardExample';
 
 const note = (pitch: string): Sound => ({ events: [{ at: 0, duration: 1.5, gain: 0.8, pitch, instrument: 'piano' }] });
@@ -53,5 +54,6 @@ function CardSounds({ substage }: { substage: string }) {
 
 /** What there is to see or hear on the example card of a part: the same for the student and the teacher. */
 export function PartCardExample({ substage }: { substage: string }) {
+  if (substage.startsWith('T4.')) return <ClefCardExample substage={substage} />;
   return substage.startsWith('T3.') ? <StaffCardExample substage={substage} /> : <CardSounds substage={substage} />;
 }

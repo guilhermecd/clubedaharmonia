@@ -1,0 +1,101 @@
+import type {
+  FindPrompt,
+  Instrument,
+  KeyAnswer,
+  KeyAsk,
+  KeyboardView,
+  ListenOption,
+  ListenPrompt,
+  NameStimulus,
+  PublicQuestion,
+  Sound,
+  StaffAnswer,
+  StaffTextAsk,
+} from '@clube/games';
+import type { Clef, Letter } from '@clube/theory';
+import type { TrailQuestionDto } from '../api/generated';
+import { pitchedFrom } from '../game-text/staff-game-text';
+
+const keyboardView = (k: NonNullable<TrailQuestionDto['keyboard']>): KeyboardView => ({
+  first: pitchedFrom(k.first),
+  whiteKeys: k.whiteKeys,
+  labels: k.labels,
+  lit: k.lit,
+});
+
+/** The API's question (one shape with optional fields) as the game rules' types. */
+export function toQuestion(q: TrailQuestionDto): PublicQuestion {
+  if (q.kind === 'listen') {
+    return {
+      kind: 'listen',
+      index: q.index,
+      prompt: q.ask as ListenPrompt,
+      sounds: (q.sounds ?? []) as Sound[],
+      options: (q.answers ?? []).map((o): ListenOption =>
+        o.kind === 'contour'
+          ? { kind: 'contour', value: o.heights ?? [] }
+          : o.kind === 'names'
+            ? { kind: 'names', value: (o.letters ?? []) as Letter[] }
+            : o.kind === 'staff'
+              ? { kind: 'staff', value: (o.notes ?? []).map(pitchedFrom) }
+              : ({ kind: o.kind, value: o.value } as ListenOption),
+      ),
+      ...(q.instrument ? { instrument: q.instrument as Instrument } : {}),
+      ...(q.startLetter ? { startLetter: q.startLetter as Letter } : {}),
+      ...(q.melodyKeys ? { melodyKeys: q.melodyKeys } : {}),
+    };
+  }
+  const sign = q.clefSign ? { clefSign: q.clefSign as Clef } : {};
+  if (q.kind === 'staffText') {
+    return {
+      kind: 'staffText',
+      index: q.index,
+      ask: q.ask as StaffTextAsk,
+      clef: q.clef ?? true,
+      ...sign,
+      notes: (q.notes ?? []).map(pitchedFrom),
+      ...(q.place ? { place: q.place as StaffAnswer } : {}),
+      ...(q.letter ? { letter: q.letter as Letter } : {}),
+      options: (q.choices ?? []) as StaffAnswer[],
+    };
+  }
+  if (q.kind === 'keyChoice') {
+    return {
+      kind: 'keyChoice',
+      index: q.index,
+      ask: q.ask as KeyAsk,
+      keyboard: keyboardView(q.keyboard!),
+      ...(q.letter ? { letter: q.letter as Letter } : {}),
+      options: (q.choices ?? []) as KeyAnswer[],
+    };
+  }
+  const options = (q.options ?? []).map((o) => o.letter as Letter);
+  if (q.kind === 'staff') return { kind: 'staff', index: q.index, note: pitchedFrom(q.note!), ...sign, options };
+  if (q.kind === 'find') {
+    return {
+      kind: 'find',
+      index: q.index,
+      keyboard: keyboardView(q.keyboard!),
+      prompt: q.prompt?.note
+        ? { type: 'staff', note: pitchedFrom(q.prompt.note) }
+        : q.prompt?.notes
+          ? {
+              type: 'staffPair',
+              notes: q.prompt.notes.map(pitchedFrom),
+              direction: q.prompt.direction as 'up' | 'down',
+            }
+          : (q.prompt as unknown as FindPrompt),
+      taps: q.taps ?? 1,
+    };
+  }
+  const st = q.stimulus!;
+  const stimulus: NameStimulus =
+    st.type === 'key'
+      ? { type: 'key', keyboard: keyboardView(st.keyboard!) }
+      : st.type === 'gap'
+        ? { type: 'gap', sequence: (st.sequence ?? []).map((l) => (l ? (l as Letter) : null)) }
+        : st.type === 'between'
+          ? { type: 'between', low: st.low as Letter, high: st.high as Letter }
+          : { type: st.type as 'after' | 'before', letter: st.letter as Letter };
+  return { kind: 'name', index: q.index, stimulus, options };
+}

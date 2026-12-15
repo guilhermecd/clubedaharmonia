@@ -1,5 +1,6 @@
 import type { StaffAnswer, StaffTextQuestion } from '@clube/games';
 import {
+  type Clef,
   type Letter,
   type PitchedNote,
   diatonicDistance,
@@ -11,22 +12,19 @@ import {
   whiteKeyNote,
 } from '@clube/theory';
 import type { TFunction } from 'i18next';
-import { positionText } from './staff-text';
+import { placeInClef, readReason, readsWithClefs, sitsText, whichClefFeedback } from './clef-text';
+import { MIDDLE_C, positionText, staffNoteName } from './staff-text';
 import { noteName } from './treble-reading-text';
 
-/** Texts of stage T3 (sheet `docs/trilha/T3-pauta-e-clave-de-sol.md`). */
+export { staffNoteName } from './staff-text';
+
+/** Texts of the staff questions of T3 and T4 (sheets in `docs/trilha`). */
 interface FeedbackText {
   title: string;
   line: string;
 }
 
 const SOL = parsePitchedNote('G4');
-const MIDDLE_C = parsePitchedNote('C4');
-
-/** "Lá", or "Dó central" for the Dó under the staff (only after the answer). */
-export function staffNoteName(t: TFunction, note: PitchedNote): string {
-  return samePitchedNote(note, MIDDLE_C) ? t('staff.names.middleC') : noteName(note.note);
-}
 
 /** "Sol da 2ª linha", "Sol em cima da pauta": the name alone fits two notes of the staff. */
 export function staffNoteWithPlace(t: TFunction, pitched: PitchedNote): string {
@@ -39,12 +37,15 @@ export function staffNoteWithPlace(t: TFunction, pitched: PitchedNote): string {
 
 /** The words of an answer: "Linha", "3ª linha", "2º espaço", "Nota 1", "Sim". */
 export function staffAnswerText(t: TFunction, answer: StaffAnswer): string {
-  const place = /^(line|space)(\d)$/.exec(answer);
+  const place = /^(line|space|above|below)(\d)$/.exec(answer);
   if (place) {
     const number = Number(place[2]);
+    if (place[1] === 'above' || place[1] === 'below') return t(`staff.answers.${place[1]}`, { number });
     return place[1] === 'line' ? t('staff.answers.lineNumber', { number }) : t('staff.answers.spaceNumber', { number });
   }
-  return t(`staff.answers.${answer as 'line' | 'space' | 'note1' | 'note2' | 'lower' | 'higher' | 'yes' | 'no'}`);
+  return t(
+    `staff.answers.${answer as 'line' | 'space' | 'note1' | 'note2' | 'lower' | 'higher' | 'yes' | 'no' | Clef}`,
+  );
 }
 
 /** "na 2ª linha", "no 3º espaço", for the place a question asks about. */
@@ -67,7 +68,8 @@ export const noteOfStaffText = (q: Omit<StaffTextQuestion, 'correctIndex'>, righ
   q.notes[q.options[right] === 'note2' ? 1 : 0]!;
 
 /** Where a note sits, as a full sentence about it. */
-function sitsLine(t: TFunction, note: PitchedNote): string {
+function sitsLine(t: TFunction, note: PitchedNote, substage?: string, clef: Clef = 'treble'): string {
+  if (readsWithClefs(substage)) return sitsText(t, note, clef);
   const { region, kind } = staffPosition(note);
   if (samePitchedNote(note, MIDDLE_C)) return t('staff.names.middleCLine');
   if (samePitchedNote(note, SOL)) return t('staff.names.solLine');
@@ -94,13 +96,22 @@ export function staffNameFeedback(
   note: PitchedNote,
   correct: boolean,
   substage: string | undefined,
+  /** T4: the clef of the staff and the name the student chose. */
+  { clef = 'treble', chosen }: { clef?: Clef | undefined; chosen?: Letter | undefined } = {},
 ): FeedbackText {
   const name = staffNoteName(t, note);
-  if (correct) return { title: t('staff.names.right', { note: name }), line: sitsLine(t, note) };
-  return { title: t('staff.names.wrong', { note: name }), line: staffNameReason(t, note, substage) };
+  if (correct) return { title: t('staff.names.right', { note: name }), line: sitsLine(t, note, substage, clef) };
+  return { title: t('staff.names.wrong', { note: name }), line: staffNameReason(t, note, substage, clef, chosen) };
 }
 
-function staffNameReason(t: TFunction, note: PitchedNote, substage: string | undefined): string {
+function staffNameReason(
+  t: TFunction,
+  note: PitchedNote,
+  substage: string | undefined,
+  clef: Clef = 'treble',
+  chosen?: Letter,
+): string {
+  if (readsWithClefs(substage)) return readReason(t, note, clef, { substage, chosen });
   const steps = diatonicDistance(SOL, note);
   if (substage === 'T3.3' && Math.abs(steps) === 1) {
     return t(steps > 0 ? 'staff.names.aboveSol' : 'staff.names.belowSol');
@@ -181,14 +192,29 @@ export function staffTextFeedback(
     case 'whichNote': {
       const number = right === 'note1' ? 1 : 2;
       return correct
-        ? { title: t('staff.names.whichRight', { number }), line: sitsLine(t, note) }
-        : { title: t('staff.pair.wrong', { number }), line: staffNameReason(t, note, substage) };
+        ? { title: t('staff.names.whichRight', { number }), line: sitsLine(t, note, substage, q.clefSign) }
+        : { title: t('staff.pair.wrong', { number }), line: staffNameReason(t, note, substage, q.clefSign) };
     }
     case 'isNote':
     case 'isG': {
       const name = staffNoteName(t, note);
       const title = t(correct ? 'staff.names.right' : 'staff.names.isNote', { note: name });
-      return { title, line: right === 'yes' ? sitsLine(t, note) : staffNameReason(t, note, substage) };
+      return {
+        title,
+        line:
+          right === 'yes' ? sitsLine(t, note, substage, q.clefSign) : staffNameReason(t, note, substage, q.clefSign),
+      };
+    }
+    case 'whichClef':
+      return whichClefFeedback(t, q, right as Clef, correct);
+    case 'whichLedger': {
+      const answer = staffAnswerText(t, right);
+      return correct
+        ? {
+            title: t('staff.correct'),
+            line: t('staff.read.ledgerAt', { place: placeInClef(t, note, q.clefSign ?? 'treble') }),
+          }
+        : { title: t('staff.read.ledgerWrong', { answer }), line: t('staff.read.ledgerCount') };
     }
   }
 }

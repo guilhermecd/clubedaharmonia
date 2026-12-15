@@ -1,9 +1,15 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { PitchedNoteDto } from '../../games/dto/answer.dto.js';
 
+/** A note read on the staff, with its clef. */
+export class ReportNoteDto extends PitchedNoteDto {
+  @ApiPropertyOptional({ enum: ['treble', 'bass'], description: 'Treble when missing' })
+  clef?: string;
+}
+
 export class HardNoteDto {
-  @ApiProperty({ type: PitchedNoteDto })
-  note: PitchedNoteDto;
+  @ApiProperty({ type: ReportNoteDto })
+  note: ReportNoteDto;
 
   @ApiProperty({ description: 'Answers to this note this week (at least 5)' })
   answers: number;
@@ -31,8 +37,8 @@ export class StudentWeekDto {
   @ApiProperty({ type: Number, nullable: true, example: 85, description: 'Null without answers this week' })
   correctPercent: number | null;
 
-  @ApiProperty({ type: PitchedNoteDto, nullable: true, description: 'Note with the most wrong answers this week' })
-  weakestNote: PitchedNoteDto | null;
+  @ApiProperty({ type: ReportNoteDto, nullable: true, description: 'Note with the most wrong answers this week' })
+  weakestNote: ReportNoteDto | null;
 
   @ApiProperty({ type: String, format: 'date', nullable: true, description: 'Last day played, any week (São Paulo)' })
   lastPlayedOn: string | null;

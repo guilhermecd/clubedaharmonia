@@ -3,6 +3,7 @@
  * Rules of the stage sheets ("Variedade na rodada"):
  * - a round mixes the types of its level, as evenly as it can;
  * - the same type at most 3 times in a row;
+ * - some types have a limit of their own in a round (`limit`);
  * - at most 2 yes-or-no questions in a round (guessing gets half of them right).
  */
 import { type Random, pick, shuffle } from './random';
@@ -10,6 +11,8 @@ import type { TrailQuestion } from './keyboard/questions';
 
 export const MAX_TYPE_RUN = 3;
 export const MAX_YES_NO = 2;
+/** Questions "Qual é a clave?" in a round: it has only 2 answers. */
+export const MAX_WHICH_CLEF = 3;
 
 /** State kept while a round is drawn, so questions do not repeat too much. */
 export interface DrawState {
@@ -31,6 +34,8 @@ export interface QuestionType {
   readonly draw: (state: DrawState) => TrailQuestion;
   /** Answered with yes or no. */
   readonly yesNo?: boolean;
+  /** A limit for a round, shared by every type with the same key. */
+  readonly limit?: { readonly key: string; readonly max: number };
   /** First position (from 0) where it may come. */
   readonly from?: number;
 }
@@ -73,19 +78,22 @@ function shares<T extends QuestionType>(random: Random, groups: readonly (readon
   const queues = shuffle(random, groups).map((types) => shuffle(random, types));
   const plan: T[] = [];
   let yesNo = 0;
+  const used = new Map<string, number>();
+  const full = ({ limit }: T) => limit !== undefined && (used.get(limit.key) ?? 0) >= limit.max;
   while (plan.length < count) {
     const before = plan.length;
     for (const queue of queues) {
       if (plan.length === count) break;
-      const at = queue.findIndex((type) => !type.yesNo || yesNo < MAX_YES_NO);
+      const at = queue.findIndex((type) => (!type.yesNo || yesNo < MAX_YES_NO) && !full(type));
       if (at < 0) continue;
       const [type] = queue.splice(at, 1);
       // back to the end of its group's queue
       queue.push(type!);
       plan.push(type!);
       if (type!.yesNo) yesNo++;
+      if (type!.limit) used.set(type!.limit.key, (used.get(type!.limit.key) ?? 0) + 1);
     }
-    if (plan.length === before) throw new Error('A round needs a type that is not yes or no');
+    if (plan.length === before) throw new Error('A round needs a type without a limit');
   }
   return plan;
 }

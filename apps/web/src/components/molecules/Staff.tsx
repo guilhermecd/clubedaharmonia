@@ -1,4 +1,4 @@
-import { type Clef, type PitchedNote, toScientificPitch } from '@clube/theory';
+import { type Clef, type PitchedNote, staffPosition, toScientificPitch } from '@clube/theory';
 import { useEffect, useRef } from 'react';
 import { useIsDark } from '../../settings/useSettings';
 import { type StaffNumbers, drawStaff, staffHeight } from './staff-drawing';
@@ -26,15 +26,23 @@ const TONE_COLOR: Record<NoteTone, string> = {
 const FADED = 0.35;
 const CARD_WIDTH = 180;
 const OPTION_WIDTH = 150;
+/** Only the clef, in an answer button. */
+const CLEF_WIDTH = 60;
 /** Narrower, so the lines stand further apart: 18px or more (`--pauta-espaco`) on a 360px phone. */
 const NUMBERED_WIDTH = 130;
+
+/** Notes that need the tall staff: past the 1st ledger line. */
+const isFarOut = (note: PitchedNote, clef: Clef | null) => {
+  const { step } = staffPosition(note, clef ?? 'treble');
+  return step > 10 || step < -2;
+};
 
 function cssColor(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || 'currentColor';
 }
 
 /**
- * A staff with 0 to 7 whole notes (VexFlow), with or without the treble clef. As a card it is
+ * A staff with 0 to 7 whole notes (VexFlow), on either clef or on none. As a card it is
  * the question on the screen; with `option` it is drawn inside an answer button, in the color
  * of the button's text. The label must name the note only after the answer.
  */
@@ -45,6 +53,8 @@ export function Staff({
   option = false,
   numbers,
   litLine,
+  clefOnly = false,
+  tall: alwaysTall = false,
 }: {
   notes: readonly StaffNote[];
   /** null: no clef yet (T3.1). */
@@ -55,11 +65,16 @@ export function Staff({
   numbers?: StaffNumbers | undefined;
   /** A line in orange, from 1 (the bottom one). */
   litLine?: number | undefined;
+  /** A short staff with only its clef, for "Qual é a clave?" (with `option`). */
+  clefOnly?: boolean;
+  /** Room for 2 ledger lines on each side even when this note has none, so the screen does not jump. */
+  tall?: boolean;
 }) {
+  const tall = alwaysTall || notes.some((n) => isFarOut(n.note, clef));
   const ref = useRef<HTMLDivElement>(null);
   // the colors are read when it is drawn: another theme, another drawing
   const dark = useIsDark();
-  const width = numbers ? NUMBERED_WIDTH : option ? OPTION_WIDTH : CARD_WIDTH;
+  const width = numbers ? NUMBERED_WIDTH : clefOnly ? CLEF_WIDTH : option ? OPTION_WIDTH : CARD_WIDTH;
   const withText = notes.some((n) => n.label);
   const key = JSON.stringify([
     notes.map((n) => [toScientificPitch(n.note), n.tone, n.label]),
@@ -67,6 +82,8 @@ export function Staff({
     option,
     numbers,
     litLine,
+    clefOnly,
+    tall,
     dark,
   ]);
 
@@ -87,6 +104,7 @@ export function Staff({
       width,
       screenWidth: container.clientWidth,
       numbers,
+      tall,
       litLine: litLine === undefined ? undefined : { number: litLine, color: cssColor('--cor-destaque') },
     })
       .then(() => {
@@ -105,8 +123,14 @@ export function Staff({
       ref={ref}
       role="img"
       aria-label={label}
-      style={{ aspectRatio: `${width} / ${staffHeight(withText, numbers)}` }}
-      className={option ? 'w-full max-w-[210px]' : `w-full max-w-[324px] ${numbers ? '' : 'md:max-w-[420px]'}`}
+      style={{ aspectRatio: `${width} / ${staffHeight(withText, numbers, tall)}` }}
+      className={
+        clefOnly
+          ? 'w-[84px]'
+          : option
+            ? 'w-full max-w-[210px]'
+            : `w-full max-w-[324px] ${numbers ? '' : 'md:max-w-[420px]'}`
+      }
     />
   );
   if (option) return drawing;

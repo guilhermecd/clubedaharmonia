@@ -1,8 +1,8 @@
 import type { PublicQuestion } from '@clube/games';
-import type { Letter, PitchedNote } from '@clube/theory';
+import type { Clef, Letter, PitchedNote } from '@clube/theory';
 import type { TFunction } from 'i18next';
 import type { ReviewItemDto } from '../api/generated';
-import { toQuestion } from '../games/TrailRound';
+import { toQuestion } from '../games/to-question';
 import { listenQuestionText, optionLabel } from './listen-text';
 import { findPromptText, keyName, letterName, nameQuestionText, noteToTap } from './keyboard-text';
 import { reportNoteLabel } from './report-text';
@@ -34,7 +34,8 @@ function optionText(t: TFunction, q: PublicQuestion, index: number): string {
 }
 
 /** A note on the staff, as in the report: "Ré · embaixo da pauta". */
-const onStaff = (t: TFunction, p: PitchedNote) => reportNoteLabel(t, { ...p.note, octave: p.octave });
+const onStaff = (t: TFunction, p: PitchedNote, clef?: Clef) =>
+  reportNoteLabel(t, { ...p.note, octave: p.octave, clef });
 
 /** The words of an error on the Revisão list; `forTeacher`: about the student ("Tocou o Dó"), not to them. */
 export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = false): ReviewItemText {
@@ -91,12 +92,12 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
   }
   if (q.kind === 'staffText') {
     const note = noteOfStaffText(q, item.rightAnswer.optionIndex ?? 0);
-    return { label, origin, subject: onStaff(t, note), lastAnswer: missed };
+    return { label, origin, subject: onStaff(t, note, q.clefSign), lastAnswer: missed };
   }
   const right = optionText(t, q, item.rightAnswer.optionIndex ?? -1);
   const chosen = optionText(t, q, item.lastAnswer.optionIndex ?? -1);
   const lastAnswer = tr(`${said}.youChose`, { answer: chosen }) + times;
-  if (q.kind === 'staff') return { label, origin, subject: onStaff(t, q.note), lastAnswer };
+  if (q.kind === 'staff') return { label, origin, subject: onStaff(t, q.note, q.clefSign), lastAnswer };
   if (q.kind === 'name') return { label, origin, subject: right, context: nameQuestionText(t, q.stimulus), lastAnswer };
   return { label, origin, subject: right, context: listenQuestionText(t, q).title, lastAnswer };
 }

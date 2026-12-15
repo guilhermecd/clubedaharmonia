@@ -1,4 +1,4 @@
-import { findSubstage } from '@clube/games';
+import { findSubstage, isPlayableSubstage } from '@clube/games';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
@@ -18,7 +18,9 @@ export function TryLevelPage() {
   const [level, setLevel] = useState(() => levelFrom(search, part?.levels ?? 1));
   const back = { to: classTrailPath(classroomId, stageOf(substage)), label: t('teaching.trail.title') };
 
-  if (!part?.assetsReady) {
+  // in development, parts still being built can be tried too (the API needs PREVIEW_PARTS)
+  const preview = import.meta.env.DEV && isPlayableSubstage(substage);
+  if (!part || !(part.assetsReady || preview)) {
     return (
       <TeacherTemplate title={substage} back={back}>
         <Alert>{t('trial.notFound')}</Alert>

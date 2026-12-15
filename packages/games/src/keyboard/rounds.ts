@@ -1,9 +1,10 @@
-import { toScientificPitch, whiteKeyNote } from '@clube/theory';
+import { type Clef, toScientificPitch, whiteKeyNote } from '@clube/theory';
 import { MAX_TYPE_RUN, type QuestionType, newDrawState, planTypes } from '../drawing';
 import { LISTEN_TYPES } from '../listen/draw';
 import { optionKey } from '../listen/questions';
 import { seededRandom } from '../random';
 import { T3_TYPES } from '../staff/t3';
+import { T4_TYPES, noteInClef } from '../staff/t4';
 import { TRAIL_RULES } from '../trail/types';
 import type { TrailQuestion } from './questions';
 import { T2_TYPES } from './t2';
@@ -13,6 +14,7 @@ const TYPES: Readonly<Record<string, readonly (readonly QuestionType[])[]>> = {
   ...T2_TYPES,
   ...LISTEN_TYPES,
   ...T3_TYPES,
+  ...T4_TYPES,
 };
 
 /** The parts a review mixes: level 1 asks their first levels, level 2 their last ones. */
@@ -197,6 +199,7 @@ export function noteAsked(q: TrailQuestion): string | undefined {
       return toScientificPitch(q.note);
     case 'staffText': {
       if (q.ask === 'lower' || q.ask === 'higher' || q.ask === 'compare') return undefined;
+      if (q.ask === 'whichClef') return toScientificPitch(noteInClef(q, q.options[q.correctIndex] as Clef));
       return toScientificPitch(q.notes[q.options[q.correctIndex] === 'note2' ? 1 : 0]!);
     }
     case 'listen':

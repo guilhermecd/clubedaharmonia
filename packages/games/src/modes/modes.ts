@@ -1,4 +1,4 @@
-import { toScientificPitch } from '@clube/theory';
+import { type Clef, toScientificPitch } from '@clube/theory';
 import { MAX_TYPE_RUN, MAX_YES_NO } from '../drawing';
 import { pick, seededRandom, shuffle } from '../random';
 import {
@@ -43,9 +43,9 @@ export function practiceGamesOf(stageId: string): PracticeGame[] {
 export function questionTarget(q: TrailQuestion): string {
   switch (q.kind) {
     case 'staff':
-      return `staff:${noteAsked(q)}`;
+      return `${staffOf(q)}:${noteAsked(q)}`;
     case 'staffText':
-      return `staff:${noteAsked(q) ?? q.notes.map(toScientificPitch).join('-')}`;
+      return `${staffOf(q)}:${noteAsked(q) ?? q.notes.map(toScientificPitch).join('-')}`;
     case 'name': {
       const answer = q.options[q.correctIndex];
       const st = q.stimulus;
@@ -70,15 +70,21 @@ export function questionTarget(q: TrailQuestion): string {
   }
 }
 
+/**
+ * The staff a subject is on. The treble clef has no name in it, as in every error recorded
+ * before T4: `staff:D4`, and `staff:bass:D3`.
+ */
+const staffOf = (q: { readonly clefSign?: Clef }) => (q.clefSign === 'bass' ? 'staff:bass' : 'staff');
+
 /** Staff questions answered with words that are about a note; the others are about the part. */
-const ABOUT_A_NOTE: readonly string[] = ['isG', 'isNote', 'whichNote'];
+const ABOUT_A_NOTE: readonly string[] = ['isG', 'isNote', 'whichNote', 'whichLedger'];
 
 /**
  * The subject of an error in the Revisão. For a note (keyboard, staff, before and after) it is
  * the note: `questionTarget`. For Ouça e responda the right answer ("Som 2", "Desceu") changes
  * at every draw and is not what the child must learn: the subject is the part and its level
  * (`listen:L3`); in T1.6 also the two instruments mixed up (`listen:L4:pair:piano:voice`).
- * The same for T3.1 and T3.2 (`staff:L2`): "Linha" and "Nota 2" are not subjects either.
+ * The same for T3.1, T3.2 and "Qual é a clave?" (`staff:L2`): "Linha" and "Nota 2" are not subjects either.
  */
 export function reviewTarget(q: TrailQuestion, level: number, answer?: TrailAnswer): string {
   if (q.kind === 'staffText' && !ABOUT_A_NOTE.includes(q.ask)) return `staff:L${level}`;

@@ -123,12 +123,13 @@ describe('teacher: task, class trail, student report', () => {
     expect(router.state.location.pathname).toBe(`/teacher/classrooms/${id}`);
   });
 
-  it('the class trail: a row per student, and "Abrir próxima" opens the next part for that one', async () => {
+  it('the class trail, "Ver alunos": a row per student, and "Abrir próxima" opens the next part for that one', async () => {
     const fetchMock = fakeApiRoutes({
       [`GET /classrooms/${id}`]: [200, classroom],
       [`GET /classrooms/${id}/trail`]: [
         200,
         {
+          stages: [],
           students: [
             { studentId: lia, nickname: 'Lia', stages: cells(1, 'T2.3'), nextSubstage: 'T2.4' },
             { studentId: teo, nickname: 'Teo', stages: cells(0, 'T1.1'), nextSubstage: 'T1.2' },
@@ -138,7 +139,11 @@ describe('teacher: task, class trail, student report', () => {
       [`POST /classrooms/${id}/trail/unlock`]: [200, { opened: 1 }],
     });
     renderAt(`/teacher/classrooms/${id}/trail`);
-    const table = await screen.findByRole('table');
+    const open = await screen.findByRole('button', { name: ptBR.teaching.trail.showStudents });
+    expect(open).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('link', { name: 'Lia' })).not.toBeInTheDocument();
+    await userEvent.click(open);
+    const table = within(screen.getByRole('region', { name: ptBR.teaching.trail.title })).getByRole('table');
     expect(within(table).getByRole('img', { name: 'T2: na parte T2.3' })).toHaveTextContent('2.3');
     expect(within(table).getAllByRole('img', { name: 'T1: concluída' })).toHaveLength(1);
     expect(within(table).getByRole('link', { name: 'Lia' })).toHaveAttribute(
@@ -148,6 +153,7 @@ describe('teacher: task, class trail, student report', () => {
     await userEvent.click(within(table).getByRole('button', { name: 'Abrir a T1.2 para Teo' }));
     const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST');
     expect(JSON.parse(String(post?.[1]?.body))).toEqual({ substage: 'T1.2', studentIds: [teo] });
+    expect(await screen.findByText(/T1\.2.*Teo/)).toBeInTheDocument();
   });
 
   it('Tarefas: every task, newest first, with who finished and what is late', async () => {

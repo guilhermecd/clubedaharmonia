@@ -24,6 +24,7 @@ import { studentClassroom } from '../common/student-classroom.js';
 import type { MixedRoundDto } from '../games/dto/mixed-round.dto.js';
 import { GamesService, type StoredQuestion, questionDto } from '../games/games.service.js';
 import type { ReviewItem } from '../generated/prisma/client.js';
+import { isOwn, releasedParts } from '../common/open-parts.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { TrailService } from '../trail/trail.service.js';
 import type {
@@ -203,21 +204,25 @@ export class ModesService {
       select: { substage: true },
     });
     if (first?.substage) return first.substage;
-    const [students, rows] = await Promise.all([
+    const [students, rows, released] = await Promise.all([
       this.prisma.enrollment.findMany({
         where: { classroomsId, leftAt: null, deletedAt: null },
         select: { studentId: true },
       }),
       this.prisma.stageProgress.findMany({
         where: { classroomsId, deletedAt: null },
-        select: { studentId: true, stage: true },
+        select: { studentId: true, stage: true, unlockedBy: true, completedAt: true },
       }),
+      releasedParts(this.prisma, classroomsId),
     ]);
     const byStudent = new Map<string, Set<string>>();
-    for (const r of rows) byStudent.set(r.studentId, (byStudent.get(r.studentId) ?? new Set()).add(r.stage));
+    for (const r of rows.filter(isOwn))
+      byStudent.set(r.studentId, (byStudent.get(r.studentId) ?? new Set()).add(r.stage));
+    const forAll = new Set([...released.keys()].map((id) => findSubstage(id)?.stage.id));
     // a student who has not played yet has the first stage open
-    const common = TRAIL.map((s) => s.id).filter((stage) =>
-      students.every((s) => (byStudent.get(s.studentId) ?? new Set([TRAIL[0]!.id])).has(stage)),
+    const common = TRAIL.map((s) => s.id).filter(
+      (stage) =>
+        forAll.has(stage) || students.every((s) => (byStudent.get(s.studentId) ?? new Set([TRAIL[0]!.id])).has(stage)),
     );
     return challengePart(common, challengeSeed(classroomsId, date)) ?? null;
   }

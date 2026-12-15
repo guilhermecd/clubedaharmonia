@@ -99,14 +99,15 @@ model User {
   deletedAt      DateTime?   @map("deleted_at") @db.Timestamptz
 
   schools          SchoolMember[]
-  classroomsTaught Classroom[]     @relation("ClassroomTeacher")
+  classroomsTaught Classroom[]         @relation("ClassroomTeacher")
   enrollments      Enrollment[]
   assignments      Assignment[]
   gameSessions     GameSession[]
-  stageProgress    StageProgress[] @relation("StageProgressStudent")
+  stageProgress    StageProgress[]     @relation("StageProgressStudent")
   reviewItems      ReviewItem[]
   assignedTasks    AssignmentStudent[]
-  unlockedProgress StageProgress[] @relation("StageProgressUnlockedBy")
+  unlockedProgress StageProgress[]     @relation("StageProgressUnlockedBy")
+  trailReleases    TrailRelease[]
 
   @@map("users")
 }
@@ -166,6 +167,7 @@ model Classroom {
   assignments   Assignment[]
   gameSessions  GameSession[]
   stageProgress StageProgress[]
+  trailReleases TrailRelease[]
   reviewItems   ReviewItem[]
 
   @@index([schoolsId])
@@ -317,6 +319,8 @@ enum TrailUnlock {
   trail
   /// A teacher opened it by hand.
   teacher
+  /// Only because the class has it released: open while the release lasts.
+  classroom
 
   @@map("trail_unlock")
 }
@@ -353,6 +357,30 @@ model StageProgress {
   @@unique([studentId, classroomsId, substage])
   @@index([classroomsId, stage])
   @@map("stage_progress")
+}
+
+/// A part the teacher released to a whole class: open to every student in it, also to who joins
+/// later. Closing sets `deleted_at`; the progress of the students is never touched.
+model TrailRelease {
+  id               String    @id @default(uuid()) @db.Uuid
+  classroomsId     String    @map("classrooms_id") @db.Uuid
+  /// Stage key, e.g. "T2".
+  stage            String
+  /// Part key, e.g. "T2.3".
+  substage         String
+  /// The teacher who released it last.
+  releasedByUserId String?   @map("released_by_user_id") @db.Uuid
+  /// Changes when it is released again.
+  releasedAt       DateTime  @default(now()) @map("released_at") @db.Timestamptz
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt        DateTime? @map("deleted_at") @db.Timestamptz
+
+  classroom      Classroom @relation(fields: [classroomsId], references: [id], onDelete: Cascade)
+  releasedByUser User?     @relation(fields: [releasedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([classroomsId, substage])
+  @@map("trail_releases")
 }
 
 /// An error to train again (Revisão dos erros): one per student, class, part and subject.

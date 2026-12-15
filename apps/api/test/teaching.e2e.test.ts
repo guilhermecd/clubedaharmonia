@@ -155,6 +155,38 @@ describe('teaching: tasks, the class trail, a student report, today', () => {
     await remove(teacher, `${base}/${task.id}`).expect(404);
   });
 
+  it('the class trail: what is released, and how many finished, are playing or have not started', async () => {
+    const { token: teacher, classroomId, inviteCode } = await teacherWithClassroom(app, 'counts');
+    const [lia, teo] = [await joinAsStudent(app, inviteCode, 'Lia'), await joinAsStudent(app, inviteCode, 'Teo')];
+    await joinAsStudent(app, inviteCode, 'Nina');
+    await api(app)
+      .put(`/classrooms/${classroomId}/trail/released`)
+      .auth(teacher, { type: 'bearer' })
+      .send({ substages: ['T2.1', 'T2.2'], released: true })
+      .expect(200);
+    await post(teo.token, '/trail/rounds', { substage: 'T2.1' }).expect(200);
+    await app.get(PrismaService).stageProgress.create({
+      data: {
+        studentId: lia.studentId,
+        classroomsId: classroomId,
+        stage: 'T2',
+        substage: 'T2.1',
+        completedAt: new Date(),
+      },
+    });
+    const { body } = await get(teacher, `/classrooms/${classroomId}/trail`).expect(200);
+    const t2 = body.stages[1];
+    expect(t2).toMatchObject({ stage: 'T2', doneCount: 0, inProgressCount: 2, notStartedCount: 1 });
+    expect(t2.parts.slice(0, 3)).toEqual([
+      { substage: 'T2.1', ready: true, released: true, doneCount: 1, inProgressCount: 1, notStartedCount: 1 },
+      { substage: 'T2.2', ready: true, released: true, doneCount: 0, inProgressCount: 0, notStartedCount: 3 },
+      { substage: 'T2.3', ready: true, released: false, doneCount: 0, inProgressCount: 0, notStartedCount: 3 },
+    ]);
+    const nina = body.students.find((s: { nickname: string }) => s.nickname === 'Nina');
+    expect(nina.stages[1]).toMatchObject({ state: 'current', substage: 'T2.1', openedByTeacher: true });
+    expect(nina.nextSubstage).toBe('T2.3');
+  });
+
   it('the class trail and a student report', async () => {
     const { token: teacher, classroomId, inviteCode } = await teacherWithClassroom(app, 'class');
     const lia = await joinAsStudent(app, inviteCode, 'Lia');
@@ -165,6 +197,8 @@ describe('teaching: tasks, the class trail, a student report, today', () => {
 
     const { body: trail } = await get(teacher, `/classrooms/${classroomId}/trail`).expect(200);
     const [liaRow, teoRow] = trail.students;
+    expect(trail.stages).toHaveLength(12);
+    expect(trail.stages[3]).toMatchObject({ stage: 'T4', parts: [], doneCount: 0, notStartedCount: 2 });
     expect(liaRow.nickname).toBe('Lia');
     expect(liaRow.stages).toHaveLength(12);
     // the stage the teacher opened by hand is where Lia goes; T1 stays open

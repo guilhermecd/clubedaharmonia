@@ -2,6 +2,7 @@ import { STAGE_IDS } from '@clube/games';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
+  ArrayMinSize,
   IsArray,
   IsBoolean,
   IsIn,
@@ -233,6 +234,25 @@ export class UnlockTrailDto {
   @ArrayMaxSize(200)
   @IsUUID('4', { each: true })
   studentIds?: string[];
+}
+
+export class ReleaseTrailDto {
+  @ApiProperty({ type: [String], example: ['T2.1', 'T2.2'], description: 'Parts to release or close, in one go' })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(200)
+  @IsString({ each: true })
+  @Matches(SUBSTAGE_PATTERN, { each: true })
+  substages: string[];
+
+  @ApiProperty({ description: 'true: open to the whole class; false: close' })
+  @IsBoolean()
+  released: boolean;
+}
+
+export class ReleasedPartsDto {
+  @ApiProperty({ type: [String], description: 'Every part released to the class now, in trail order' })
+  substages: string[];
 }
 
 export class UnlockResultDto {

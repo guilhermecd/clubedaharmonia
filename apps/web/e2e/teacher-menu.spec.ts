@@ -3,7 +3,7 @@ import { type Locator, expect, test } from '@playwright/test';
 import { E2E_API_URL } from '../playwright.config';
 
 const M = ptBR.teacherMenu;
-const NAMES = [M.home, M.classrooms, M.assignments, M.trail, M.reports];
+const NAMES = [M.home, M.classrooms, M.assignments, M.trails, M.reports];
 
 async function expectTapTargets(targets: Locator) {
   for (const target of await targets.all()) {
@@ -38,7 +38,7 @@ test.describe("the teacher's menu", () => {
     const menu = page.getByRole('navigation', { name: M.label });
     const title = page.getByRole('heading', { level: 1 });
     const width = async () => Math.round((await menu.boundingBox())!.width);
-    const label = menu.getByText(M.trail, { exact: true });
+    const label = menu.getByText(M.trails, { exact: true });
     expect(await width()).toBe(72);
     await expect(label).toHaveCSS('opacity', '0');
     await expect(page.getByRole('button', { name: M.open })).toBeHidden();
@@ -90,8 +90,8 @@ test.describe("the teacher's menu", () => {
     await expect(drawer).toHaveCount(0);
 
     await open.click();
-    await drawer.getByRole('link', { name: M.trail }).click();
-    await expect(page).toHaveURL(new RegExp(`/teacher/classrooms/${classroom.id}/trail$`));
+    await drawer.getByRole('link', { name: M.trails }).click();
+    await expect(page).toHaveURL(/\/teacher\/trails$/);
     await expect(drawer).toHaveCount(0);
 
     const sideways = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

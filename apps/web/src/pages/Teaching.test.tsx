@@ -150,6 +150,46 @@ describe('teacher: task, class trail, student report', () => {
     expect(JSON.parse(String(post?.[1]?.body))).toEqual({ substage: 'T1.2', studentIds: [teo] });
   });
 
+  it('Tarefas: every task, newest first, with who finished and what is late', async () => {
+    const task = (n: number, stage: string, extra: object) => ({
+      id: `a${n}`,
+      stage,
+      substages: [`${stage}.1`, `${stage}.2`],
+      dueDate: '2026-12-18',
+      overdue: false,
+      allStudents: true,
+      studentCount: 6,
+      doneCount: 0,
+      createdAt: `2026-12-0${n}T13:00:00.000Z`,
+      ...extra,
+    });
+    fakeApiRoutes({
+      [`GET /classrooms/${id}/assignments`]: [
+        200,
+        [
+          task(3, 'T2', { doneCount: 3 }),
+          task(2, 'T1', { overdue: true, dueDate: '2026-12-10', allStudents: false, studentCount: 1 }),
+          task(1, 'T3', { overdue: true, doneCount: 6 }),
+        ],
+      ],
+    });
+    renderAt(`/teacher/classrooms/${id}/assignments`);
+    const table = within(await screen.findByRole('table', { name: ptBR.teaching.tasks.title }));
+    const [, t2, t1, t3] = table.getAllByRole('row');
+    for (const text of ['T2 · ', 'A turma toda', '3 de 6', 'No prazo', '18/12/2026', '03/12/2026'])
+      expect(t2).toHaveTextContent(text);
+    for (const text of ['T1 · ', '1 aluno', '0 de 1', 'Venceu', '10/12/2026']) expect(t1).toHaveTextContent(text);
+    expect(t3).toHaveTextContent('Todos concluíram');
+    expect(t3).not.toHaveTextContent('Venceu');
+    expect(screen.getByRole('link', { name: ptBR.teaching.giveTask })).toHaveAttribute(
+      'href',
+      `/teacher/classrooms/${id}/assignments/new`,
+    );
+    // a part of the task finds it too
+    await userEvent.type(screen.getByRole('searchbox', { name: ptBR.teaching.tasks.search }), 't3.2');
+    expect(table.getAllByRole('rowheader')).toHaveLength(1);
+  });
+
   it('a student report: the four numbers, the last rounds and what they miss most', async () => {
     fakeApiRoutes({
       [`GET /classrooms/${id}/students/${lia}/report`]: [
@@ -199,5 +239,8 @@ describe('teacher: task, class trail, student report', () => {
     expect(screen.getByText(ptBR.teaching.student.passed)).toBeInTheDocument();
     expect(screen.getByText(ptBR.teaching.student.practice)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Abrir a T2\.4/ })).toBeInTheDocument();
+    expect(screen.getByText('14/12/2026 10:00')).toBeInTheDocument(); // São Paulo
+    await userEvent.type(screen.getByRole('searchbox', { name: ptBR.teaching.student.searchRounds }), 'desafio');
+    expect(screen.getAllByRole('rowheader').map((h) => h.textContent)).toEqual(['Desafio do dia']);
   });
 });

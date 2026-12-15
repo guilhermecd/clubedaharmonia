@@ -51,6 +51,23 @@ test('a teacher gives a task, the student sees it, and the teacher follows the c
   await expect(trailCard).toContainText('T2');
   await expect(trailCard).toContainText('Prof. Bia pediu até');
 
+  // the list of tasks, in a table that fits or in cards
+  await page.goto(`${page.url()}/assignments`);
+  await expect(page.getByText('1 tarefa', { exact: true })).toBeVisible();
+  await expect(page.getByText('0 de 1', { exact: true })).toBeVisible();
+  await expect(page.getByText(ptBR.teaching.tasks.onTime)).toBeVisible();
+  await expectNoSideScroll(page);
+  if (info.project.name === 'desktop') {
+    for (const width of [701, 1101, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const cut = await page
+        .getByRole('table')
+        .evaluate((table) => table.parentElement!.scrollWidth - table.parentElement!.clientWidth);
+      expect(cut, `table at ${width}px`).toBeLessThanOrEqual(0);
+    }
+  }
+  await page.goBack();
+
   // the class trail, then the student's report
   await page.getByRole('link', { name: ptBR.teaching.classTrail }).click();
   await expect(page.getByRole('img', { name: 'T2: na parte T2.2, aberta pelo professor' })).toBeVisible();

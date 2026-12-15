@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { SHOWN_DAYS_AFTER_DUE, dueDateOf, isOverdue, newestRunning } from '../common/assignments.js';
 import type { AuthUser } from '../common/auth/auth-user.js';
+import { lastAnsweredAt } from '../common/last-activity.js';
 import { generateInviteCode, generatePin } from '../common/codes.js';
 import { isUniqueViolation } from '../common/prisma-errors.js';
 import type { Classroom } from '../generated/prisma/client.js';
@@ -107,11 +108,19 @@ export class ClassroomsService {
 
   async listStudents(user: AuthUser, classroomId: string): Promise<ClassroomStudentDto[]> {
     await this.findManaged(user, classroomId);
-    const enrollments = await this.prisma.enrollment.findMany({
-      where: { classroomsId: classroomId, leftAt: null, deletedAt: null },
-      orderBy: { nicknameKey: 'asc' },
-    });
-    return enrollments.map((e) => ({ studentId: e.studentId, nickname: e.nickname, joinedAt: e.joinedAt }));
+    const [enrollments, lastActivity] = await Promise.all([
+      this.prisma.enrollment.findMany({
+        where: { classroomsId: classroomId, leftAt: null, deletedAt: null },
+        orderBy: { nicknameKey: 'asc' },
+      }),
+      lastAnsweredAt(this.prisma, classroomId),
+    ]);
+    return enrollments.map((e) => ({
+      studentId: e.studentId,
+      nickname: e.nickname,
+      joinedAt: e.joinedAt,
+      lastActivityAt: lastActivity.get(e.studentId) ?? null,
+    }));
   }
 
   /** The teacher gives a student a new PIN (forgotten PIN or locked account). */

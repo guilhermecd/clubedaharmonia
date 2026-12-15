@@ -29,6 +29,7 @@ import { currentStageIndex, stageSummary, TrailService } from '../trail/trail.se
 import type {
   AssignmentDraftDto,
   AssignmentDto,
+  AssignmentListItemDto,
   AssignmentStatus,
   ClassTodayDto,
   ClassTrailCellDto,
@@ -152,6 +153,44 @@ export class TeachingService {
       }
     }
     return { ...(await this.withProgress(created, students, now)), opened };
+  }
+
+  /** Every task of the class, newest first; the cancelled ones do not show. */
+  async listAssignments(user: AuthUser, classroomId: string, now = new Date()): Promise<AssignmentListItemDto[]> {
+    await this.classrooms.findManaged(user, classroomId);
+    const students = await this.enrolled(classroomId);
+    const [assignments, rows] = await Promise.all([
+      this.prisma.assignment.findMany({
+        where: {
+          classroomsId: classroomId,
+          deletedAt: null,
+          game: 'trail',
+          stage: { not: null },
+          dueAt: { not: null },
+        },
+        include: { students: { where: { deletedAt: null }, select: { studentId: true } } },
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.rowsOf(
+        classroomId,
+        students.map((s) => s.studentId),
+      ),
+    ]);
+    const completed = new Set(rows.filter((r) => r.completedAt).map((r) => `${r.studentId} ${r.substage}`));
+    return assignments.map((a) => {
+      const targets = students.filter((s) => isFor(a, s.studentId));
+      return {
+        id: a.id,
+        stage: a.stage!,
+        substages: a.substages,
+        dueDate: dueDateOf(a.dueAt)!,
+        overdue: isOverdue(a.dueAt!, now),
+        allStudents: a.allStudents,
+        studentCount: targets.length,
+        doneCount: targets.filter((s) => a.substages.every((id) => completed.has(`${s.studentId} ${id}`))).length,
+        createdAt: a.createdAt,
+      };
+    });
   }
 
   /** The task shown on the class panel: the newest one due today or later (or a few days ago). */

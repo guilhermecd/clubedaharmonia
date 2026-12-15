@@ -14,6 +14,7 @@ import type { AuthUser } from '../common/auth/auth-user.js';
 import { CurrentUser, Roles } from '../common/auth/decorators.js';
 import {
   AssignmentDraftDto,
+  AssignmentListItemDto,
   AssignmentDraftQueryDto,
   ClassTodayDto,
   ClassTrailDto,
@@ -56,6 +57,16 @@ export class TeachingController {
     @Body() body: CreateAssignmentDto,
   ): Promise<CreatedAssignmentDto> {
     return this.teaching.createAssignment(user, classroomId, body);
+  }
+
+  @Get('assignments')
+  @ApiOperation({ summary: "The class's tasks, newest first, with how many students finished each one" })
+  @ApiOkResponse({ type: AssignmentListItemDto, isArray: true })
+  listAssignments(
+    @CurrentUser() user: AuthUser,
+    @Param('classroomId', ParseUUIDPipe) classroomId: string,
+  ): Promise<AssignmentListItemDto[]> {
+    return this.teaching.listAssignments(user, classroomId);
   }
 
   @Get('assignments/current')

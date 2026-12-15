@@ -1,10 +1,10 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ClassroomListItemDto } from '../../api/generated';
 import { classroomPath } from '../../pages/teacher-paths';
 import { ButtonLink, DateText, Pill } from '../atoms';
-import { CopyIconButton, SearchEmpty, SearchField, matchesSearch } from '../molecules';
-import { type Column, DataTable } from './DataTable';
+import { CopyIconButton } from '../molecules';
+import type { Column } from './DataTable';
+import { SearchableTable } from './SearchableTable';
 
 /** "2026-12-20" → "20/12" */
 const dayAndMonth = (date: string) => date.slice(5).split('-').reverse().join('/');
@@ -27,8 +27,6 @@ function CurrentTask({ task }: { task: ClassroomListItemDto['currentAssignment']
 /** The teacher's classrooms: search by name or invite code, and a table, newest first. */
 export function ClassroomsTable({ classrooms }: { classrooms: readonly ClassroomListItemDto[] }) {
   const { t } = useTranslation();
-  const [search, setSearch] = useState('');
-  const found = classrooms.filter((c) => matchesSearch(c.name, search) || matchesSearch(c.inviteCode, search));
 
   const columns: Column<ClassroomListItemDto>[] = [
     {
@@ -87,23 +85,20 @@ export function ClassroomsTable({ classrooms }: { classrooms: readonly Classroom
   ];
 
   return (
-    <div className="flex flex-col gap-4">
-      <SearchField
-        value={search}
-        onChange={setSearch}
-        label={t('classrooms.search')}
-        placeholder={t('classrooms.searchPlaceholder')}
-        count={t('classrooms.count', { count: found.length })}
-      />
-      <DataTable
-        rows={found}
-        columns={columns}
-        getRowId={(c) => c.id}
-        defaultSort={{ by: 'createdAt', dir: 'desc' }}
-        rowHref={(c) => classroomPath(c.id)}
-        caption={t('classrooms.title')}
-        empty={<SearchEmpty title={t('classrooms.notFound')} help={t('classrooms.notFoundHelp')} />}
-      />
-    </div>
+    <SearchableTable
+      rows={classrooms}
+      columns={columns}
+      getRowId={(c) => c.id}
+      defaultSort={{ by: 'createdAt', dir: 'desc' }}
+      rowHref={(c) => classroomPath(c.id)}
+      caption={t('classrooms.title')}
+      searchIn={(c) => [c.name, c.inviteCode]}
+      search={{
+        label: t('classrooms.search'),
+        placeholder: t('classrooms.searchPlaceholder'),
+        count: (count) => t('classrooms.count', { count }),
+        notFound: t('classrooms.notFound'),
+      }}
+    />
   );
 }

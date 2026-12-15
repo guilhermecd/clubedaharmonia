@@ -1194,6 +1194,52 @@
         "tags": [
           "teaching"
         ]
+      },
+      "get": {
+        "operationId": "listAssignments",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AssignmentListItemDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in"
+          },
+          "403": {
+            "description": "Only teachers"
+          },
+          "404": {
+            "description": "Classroom not found (or not managed by this teacher)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The class's tasks, newest first, with how many students finished each one",
+        "tags": [
+          "teaching"
+        ]
       }
     },
     "/classrooms/{classroomId}/assignments/current": {
@@ -1913,12 +1959,19 @@
           "joinedAt": {
             "format": "date-time",
             "type": "string"
+          },
+          "lastActivityAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "Last answer in this class; null: has not played yet"
           }
         },
         "required": [
           "studentId",
           "nickname",
-          "joinedAt"
+          "joinedAt",
+          "lastActivityAt"
         ]
       },
       "NewPinDto": {
@@ -4188,6 +4241,76 @@
           "notStartedCount",
           "students",
           "opened"
+        ]
+      },
+      "AssignmentListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "T1",
+              "T2",
+              "T3",
+              "T4",
+              "T5",
+              "T6",
+              "T7",
+              "T8",
+              "T9",
+              "T10",
+              "T11",
+              "T12"
+            ]
+          },
+          "substages": {
+            "description": "Parts to finish, in trail order",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dueDate": {
+            "type": "string",
+            "example": "2026-12-18"
+          },
+          "overdue": {
+            "type": "boolean",
+            "description": "The due day has passed"
+          },
+          "allStudents": {
+            "type": "boolean",
+            "description": "For the whole class (false: chosen students)"
+          },
+          "doneCount": {
+            "type": "number",
+            "example": 9
+          },
+          "studentCount": {
+            "type": "number",
+            "example": 15,
+            "description": "Students it is for, of those in the class now"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When the teacher gave it"
+          }
+        },
+        "required": [
+          "id",
+          "stage",
+          "substages",
+          "dueDate",
+          "overdue",
+          "allStudents",
+          "doneCount",
+          "studentCount",
+          "createdAt"
         ]
       },
       "AssignmentDto": {

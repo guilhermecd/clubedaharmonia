@@ -76,6 +76,9 @@ export class ClassroomStudentDto {
 
   @ApiProperty()
   joinedAt: Date;
+
+  @ApiProperty({ type: Date, nullable: true, description: 'Last answer in this class; null: has not played yet' })
+  lastActivityAt: Date | null;
 }
 
 export class NewPinDto {

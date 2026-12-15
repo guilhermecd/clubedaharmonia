@@ -9,7 +9,7 @@ import {
   useListClassroomStudents,
 } from '../api/generated';
 import { Alert, ButtonLink, CreateButton, Heading } from '../components/atoms';
-import { AssignmentCard, InviteCodePanel, StudentList, TodayCard, WeeklyReport } from '../components/organisms';
+import { AssignmentCard, InviteCodePanel, StudentsTable, TodayCard, WeeklyReport } from '../components/organisms';
 import { TeacherTemplate } from '../components/templates';
 import { WEEKLY_REPORT_ID } from './teacher-paths';
 
@@ -69,18 +69,11 @@ export function ClassroomPage() {
         )}
       </div>
       <section className="flex flex-col gap-3">
-        <div className="flex items-baseline justify-between gap-3">
-          <Heading level={2} size="section">
-            {t('classroom.students')}
-          </Heading>
-          {students.data && (
-            <span className="text-base text-texto-secundario">
-              {t('classroom.studentsCount', { count: students.data.length })}
-            </span>
-          )}
-        </div>
+        <Heading level={2} size="section">
+          {t('classroom.students')}
+        </Heading>
         {students.isPending && <p className="text-texto-secundario">{t('common.loading')}</p>}
-        {students.data && <StudentList classroomId={classroomId} students={students.data} />}
+        {students.data && <StudentsTable classroomId={classroomId} students={students.data} />}
       </section>
     </TeacherTemplate>
   );

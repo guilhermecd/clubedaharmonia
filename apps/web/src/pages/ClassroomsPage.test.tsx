@@ -66,7 +66,7 @@ describe('Turmas', () => {
     expect(names()).toEqual(['Coral infantil']);
     await userEvent.type(search, 'x');
     expect(screen.getByText(C.notFound)).toBeInTheDocument();
-    expect(screen.getByText(C.notFoundHelp)).toBeInTheDocument();
+    expect(screen.getByText(ptBR.search.notFoundHelp)).toBeInTheDocument();
     expect(count()).toHaveTextContent('Nenhuma turma');
     await userEvent.keyboard('{Escape}');
     expect(names()).toHaveLength(3);

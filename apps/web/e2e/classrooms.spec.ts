@@ -31,7 +31,7 @@ test('wide screen: a table, newest first, that sorts by its headers', async ({ p
   expect((await page.getByRole('row').nth(1).boundingBox())!.height).toBeGreaterThanOrEqual(64);
 
   // between the phone and the wide screen, nothing is cut
-  for (const width of [701, 769, 961, 1024]) {
+  for (const width of [701, 769, 1101]) {
     await page.setViewportSize({ width, height: 800 });
     const table = page.getByRole('table');
     await expect(table).toBeVisible();

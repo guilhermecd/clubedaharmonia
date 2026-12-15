@@ -1,75 +1,71 @@
 import { useTranslation } from 'react-i18next';
 import type { StudentRoundDto } from '../../api/generated';
-import { Card, Heading, Pill, type PillTone } from '../atoms';
+import { Card, DateText, Heading, Pill, type PillTone } from '../atoms';
+import type { Column } from './DataTable';
+import { SearchableTable } from './SearchableTable';
 
 const RESULT_TONE: Record<string, PillTone> = { passed: 'done', repeat: 'partial', practice: 'neutral' };
 
-/** "Últimas rodadas" of one student: when, which part, how many right, and the result. */
-export function StudentRoundsTable({ rounds }: { rounds: StudentRoundDto[] }) {
+/** "Últimas rodadas" of one student: which part, when, how many right, and the result. */
+export function StudentRoundsTable({ rounds }: { rounds: readonly StudentRoundDto[] }) {
   const { t } = useTranslation();
   const tr = t as unknown as (key: string, o?: Record<string, unknown>) => string;
-  const head = 'px-4 py-3 text-left text-sm leading-5 font-semibold text-texto-secundario';
-  const cell = 'h-12 px-4 text-sm leading-5 text-texto';
-  const when = (at: string) =>
-    new Date(at).toLocaleString('pt-BR', {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZone: 'America/Sao_Paulo',
-    });
+  const part = (r: StudentRoundDto) =>
+    tr(`teaching.student.modes.${r.mode}`, { part: r.substage ?? '', level: r.level ?? 1, stage: r.stage ?? '' });
+  const result = (r: StudentRoundDto) => tr(`teaching.student.${r.result}`);
+
+  const columns: Column<StudentRoundDto>[] = [
+    { id: 'part', header: t('teaching.student.columnPart'), cell: part, sortValue: part, primary: true },
+    {
+      id: 'at',
+      header: t('teaching.student.columnWhen'),
+      cell: (r) => <DateText date={r.at} time />,
+      sortValue: (r) => new Date(r.at),
+    },
+    {
+      id: 'correct',
+      header: t('teaching.student.columnCorrect'),
+      cell: (r) => t('teaching.student.correct', { correct: r.correct, total: r.total }),
+      sortValue: (r) => r.correct / Math.max(1, r.total),
+      align: 'right',
+    },
+    {
+      id: 'result',
+      header: t('teaching.student.columnResult'),
+      cell: (r) => (
+        <Pill tone={RESULT_TONE[r.result] ?? 'neutral'} className="text-base!">
+          {result(r)}
+        </Pill>
+      ),
+    },
+  ];
+
   return (
-    <Card padding="none">
-      <Heading level={2} size="section" className="border-b border-borda px-6 py-5">
+    <section className="flex flex-col gap-4">
+      <Heading level={2} size="section">
         {t('teaching.student.rounds')}
       </Heading>
       {rounds.length === 0 ? (
-        <p className="px-6 py-5 text-base text-texto-secundario">{t('teaching.student.noRounds')}</p>
+        <Card>
+          <p className="text-base text-texto-secundario">{t('teaching.student.noRounds')}</p>
+        </Card>
       ) : (
-        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t('teaching.student.rounds')}>
-          <table className="w-full min-w-[560px] border-collapse">
-            <thead>
-              <tr>
-                <th scope="col" className={`${head} pl-6`}>
-                  {t('teaching.student.columnWhen')}
-                </th>
-                <th scope="col" className={head}>
-                  {t('teaching.student.columnPart')}
-                </th>
-                <th scope="col" className={head}>
-                  {t('teaching.student.columnCorrect')}
-                </th>
-                <th scope="col" className={`${head} pr-6`}>
-                  {t('teaching.student.columnResult')}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rounds.map((r, i) => (
-                // rounds of the list never reorder
-                <tr key={`${r.at}-${i}`} className="border-t border-borda">
-                  <td className={`${cell} pl-6 whitespace-nowrap`}>{when(String(r.at))}</td>
-                  <td className={`${cell} whitespace-nowrap`}>
-                    {tr(`teaching.student.modes.${r.mode}`, {
-                      part: r.substage ?? '',
-                      level: r.level ?? 1,
-                      stage: r.stage ?? '',
-                    })}
-                  </td>
-                  <td className={`${cell} font-semibold`}>
-                    {t('teaching.student.correct', { correct: r.correct, total: r.total })}
-                  </td>
-                  <td className={`${cell} pr-6`}>
-                    <Pill tone={RESULT_TONE[r.result] ?? 'neutral'}>{tr(`teaching.student.${r.result}`)}</Pill>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <SearchableTable
+          rows={rounds}
+          columns={columns}
+          // one student finishes one round at a time
+          getRowId={(r) => r.at}
+          defaultSort={{ by: 'at', dir: 'desc' }}
+          caption={t('teaching.student.rounds')}
+          searchIn={(r) => [part(r), result(r)]}
+          search={{
+            label: t('teaching.student.searchRounds'),
+            placeholder: t('teaching.student.searchRoundsPlaceholder'),
+            count: (count) => t('teaching.student.roundsCount', { count }),
+            notFound: t('teaching.student.roundNotFound'),
+          }}
+        />
       )}
-    </Card>
+    </section>
   );
 }

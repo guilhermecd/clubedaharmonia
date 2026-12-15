@@ -19,7 +19,7 @@ export function teacherNav(classroomId: string | undefined): TeacherNavItem[] {
   return [
     { key: 'home', icon: 'home', to: TEACHER_HOME_PATH },
     { key: 'classrooms', icon: 'people', to: CLASSROOMS_PATH },
-    { key: 'assignments', icon: 'task', to: inClass('/assignments/new') },
+    { key: 'assignments', icon: 'task', to: inClass('/assignments') },
     { key: 'trail', icon: 'trail', to: inClass('/trail') },
     { key: 'reports', icon: 'report', to: inClass(`#${WEEKLY_REPORT_ID}`) },
   ];

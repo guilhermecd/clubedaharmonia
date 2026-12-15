@@ -101,7 +101,7 @@ describe('the current classroom', () => {
   it('is the one on screen, then the last one opened, saved as an id only', async () => {
     const router = renderAt('/teacher/classrooms/c1/trail');
     expect(await screen.findByRole('link', { name: 'Teoria 1' })).toHaveAttribute('href', '/teacher/classrooms/c1');
-    expect(href(M.assignments)).toBe('/teacher/classrooms/c1/assignments/new');
+    expect(href(M.assignments)).toBe('/teacher/classrooms/c1/assignments');
     expect(href(M.reports)).toBe('/teacher/classrooms/c1#weekly-report');
     expect(menu().getByRole('link', { name: M.trail })).toHaveAttribute('aria-current', 'page');
     expect(localStorage.getItem('clube.classroom')).toBe('c1');
@@ -167,6 +167,7 @@ describe('the current classroom', () => {
     ['/teacher/classrooms/new', M.classrooms],
     ['/teacher/classrooms/c1', M.classrooms],
     ['/teacher/classrooms/c1#weekly-report', M.reports],
+    ['/teacher/classrooms/c1/assignments', M.assignments],
     ['/teacher/classrooms/c1/assignments/new', M.assignments],
     ['/teacher/classrooms/c1/try/T2.3', M.trail],
     ['/teacher/classrooms/c1/students/s1', M.reports],

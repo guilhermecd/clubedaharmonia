@@ -23,4 +23,5 @@ Fotos em `docs/telas/menu-professor-*.png`: `fechado`, `aberto`, `conta`, `turma
 9. **Trocar de tela pelo menu leva ao topo da página nova.** Como o menu está sempre à mão, dava para sair do fim de uma página comprida e cair no meio da outra.
 10. **768px exatos** (tablet em pé) usa a gaveta, como pedido ("até 768px"). Num tablet mais largo, sem mouse, o menu lateral mostra só os ícones: tocar leva direto à tela.
 11. **A logo leva ao Início** (no menu e na gaveta). Não estava no pedido; o Guilherme pediu ao testar.
-12. **O nome da turma some da barra na página da própria turma**, onde já é o título (decidido pelo Guilherme).
+12. **Tarefas leva à lista de tarefas da turma** desde a parte 5 da tabela (veja `diferencas-tabela-busca.md`).
+13. **O nome da turma some da barra na página da própria turma**, onde já é o título (decidido pelo Guilherme).

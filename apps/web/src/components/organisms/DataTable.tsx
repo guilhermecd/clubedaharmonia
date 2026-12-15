@@ -15,7 +15,7 @@ export interface Column<T> {
   /** Numbers go to the right. */
   align?: 'left' | 'right';
   hideOnMobile?: boolean;
-  /** Leaves the table while it is narrow (701 to 960px: a tablet held upright). */
+  /** Leaves the table while it is narrow (701 to 1100px: a tablet). */
   hideOnMedium?: boolean;
   /** Names the row: in bold, and the title of the card on phones. With `rowHref`, its text is the link. */
   primary?: boolean;
@@ -43,23 +43,7 @@ function sortRows<T>(rows: readonly T[], column: Column<T> | undefined, dir: Sor
   return [...rows].sort((a, b) => sign * compare(value(a), value(b)));
 }
 
-/**
- * A table for the teacher's lists. Each screen says its columns, and one of them is a date: the
- * list starts by it, newest first (`defaultSort`). A click on a header sorts by that column, and
- * another one inverts it. Up to 700px wide, each row is a card.
- *
- * Sorting and searching happen in the browser, with no pages: enough for the classes and students
- * of a teacher. A list that can pass about 200 rows must sort, search and page in the API.
- */
-export function DataTable<T>({
-  rows,
-  columns,
-  getRowId,
-  defaultSort,
-  rowHref,
-  empty,
-  caption,
-}: {
+export interface DataTableProps<T> {
   rows: readonly T[];
   columns: readonly Column<T>[];
   getRowId: (row: T) => string;
@@ -70,7 +54,17 @@ export function DataTable<T>({
   empty: ReactNode;
   /** Accessible name of the table. */
   caption: string;
-}) {
+}
+
+/**
+ * A table for the teacher's lists. Each screen says its columns, and one of them is a date: the
+ * list starts by it, newest first (`defaultSort`). A click on a header sorts by that column, and
+ * another one inverts it. Up to 700px wide, each row is a card.
+ *
+ * Sorting and searching happen in the browser, with no pages: enough for the classes and students
+ * of a teacher. A list that can pass about 200 rows must sort, search and page in the API.
+ */
+export function DataTable<T>({ rows, columns, getRowId, defaultSort, rowHref, empty, caption }: DataTableProps<T>) {
   const [sort, setSort] = useState(defaultSort);
   const asCards = useMediaQuery('(max-width: 700px)');
   const navigate = useNavigate();
@@ -135,7 +129,7 @@ export function DataTable<T>({
   }
 
   const cellStyle = (c: Column<T>) =>
-    `px-3 min-[961px]:px-4 ${c.align === 'right' ? 'text-right' : 'text-left'} ${c.hideOnMedium ? 'max-[960px]:hidden' : ''}`;
+    `px-3 min-[1101px]:px-4 ${c.align === 'right' ? 'text-right' : 'text-left'} ${c.hideOnMedium ? 'max-[1100px]:hidden' : ''}`;
   return (
     <Card padding="none">
       <div className="overflow-x-auto">
@@ -149,7 +143,7 @@ export function DataTable<T>({
                     key={c.id}
                     scope="col"
                     aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}
-                    className={`h-13 ${cellStyle(c)} text-sm font-bold tracking-wide text-texto-secundario uppercase min-[961px]:whitespace-nowrap`}
+                    className={`h-13 ${cellStyle(c)} text-sm font-bold tracking-wide text-texto-secundario uppercase min-[1101px]:whitespace-nowrap`}
                   >
                     {c.sortValue ? (
                       <button

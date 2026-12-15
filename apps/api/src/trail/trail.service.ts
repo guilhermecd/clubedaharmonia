@@ -16,10 +16,12 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import type { AuthUser } from '../common/auth/auth-user.js';
 import { studentClassroom } from '../common/student-classroom.js';
 import { ClassroomsService } from '../classrooms/classrooms.service.js';
-import type { StageProgress } from '../generated/prisma/client.js';
 import { dueDateOf, isFor, runningAssignments } from '../common/assignments.js';
+import { type PartRow, isOwn, openParts, releasedParts } from '../common/open-parts.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type {
+  ReleaseTrailDto,
+  ReleasedPartsDto,
   StageDetailDto,
   StageState,
   StudentAssignmentDto,
@@ -58,15 +60,16 @@ interface FinishedTrailSession {
   correctCount: number;
 }
 
-type Rows = Pick<
-  StageProgress,
-  'substage' | 'level' | 'goodRounds' | 'completedAt' | 'unlockedBy' | 'cardSeenAt' | 'createdAt'
->[];
+type Rows = PartRow[];
+
+/** Opening again this soon undoes the closing: the part keeps the date it had. */
+const UNDO_MS = 60_000;
 
 /**
  * The trail of phase 1: the student's map, the parts of each stage, the passing rule after
  * each round and the parts a teacher opens by hand. Content comes from `packages/games`
- * (the sheets in `docs/trilha`); the database keeps one row per open part.
+ * (the sheets in `docs/trilha`); the database keeps one row per part of a student, and the
+ * parts released to a whole class in their own table.
  */
 @Injectable()
 export class TrailService {
@@ -139,7 +142,7 @@ export class TrailService {
         hasCard: s.hasCard,
         cardSeen: Boolean(row?.cardSeenAt),
         playable: isPlayable(s),
-        openedByTeacher: row?.unlockedBy === 'teacher',
+        openedByTeacher: row !== undefined && row.unlockedBy !== 'trail',
       };
     });
     return {
@@ -159,10 +162,18 @@ export class TrailService {
     if (!found) throw new NotFoundException('no such part');
     const classroomsId = await studentClassroom(this.prisma, user);
     await this.ensureStarted(user.id, classroomsId);
-    const row = await this.prisma.stageProgress.findUnique({
-      where: { studentId_classroomsId_substage: { studentId: user.id, classroomsId, substage: substageId } },
-    });
-    if (!row || !found.substage.assetsReady) throw new ConflictException('this part is not open');
+    const key = { studentId: user.id, classroomsId, substage: substageId };
+    const released = (await releasedParts(this.prisma, classroomsId)).has(substageId);
+    // the first round of a released part: from now on there is progress to keep
+    if (released) {
+      await this.prisma.stageProgress.createMany({
+        data: [{ ...key, stage: found.stage.id, unlockedBy: 'classroom' }],
+        skipDuplicates: true,
+      });
+    }
+    const row = await this.prisma.stageProgress.findUnique({ where: { studentId_classroomsId_substage: key } });
+    if (!row || !(released || isOwn(row)) || !found.substage.assetsReady)
+      throw new ConflictException('this part is not open');
     if (row.completedAt) throw new ConflictException('this part is already done');
     if (!isPlayable(found.substage)) throw new ConflictException('the game of this part is not ready yet');
     if (cardSeen && !row.cardSeenAt) {
@@ -201,7 +212,8 @@ export class TrailService {
     let stageDone = false;
     if (progress.completed && !before.completed) {
       const rows = await this.rows(session.studentId, session.classroomsId);
-      const opened = new Set(rows.map((r) => r.substage));
+      // a part only released to the class is still to be reached: reaching it keeps it open
+      const opened = new Set(rows.filter(isOwn).map((r) => r.substage));
       // forward from here first: a teacher may have opened the stage in the middle (a task
       // from T2.3 on); the parts skipped come at the end
       const ready = readySubstages(stage);
@@ -290,7 +302,58 @@ export class TrailService {
       })),
       skipDuplicates: true,
     });
-    return { opened: created.count };
+    const kept = await this.prisma.stageProgress.updateMany({
+      where: {
+        classroomsId: classroomId,
+        studentId: { in: enrollments.map((e) => e.studentId) },
+        substage: target.substage.id,
+        unlockedBy: 'classroom',
+      },
+      data: { unlockedBy: 'teacher', unlockedByUserId: user.id },
+    });
+    return { opened: created.count + kept.count };
+  }
+
+  /**
+   * The checkboxes of "Trilha da turma": releases parts to the whole class, or closes them. It
+   * is kept on the class, so who joins later has them too. Closing only takes the release away:
+   * what the students did stays, and so do the parts they reached or were opened for them.
+   */
+  async setReleased(
+    user: AuthUser,
+    classroomId: string,
+    dto: ReleaseTrailDto,
+    now = new Date(),
+  ): Promise<ReleasedPartsDto> {
+    await this.classrooms.findManaged(user, classroomId);
+    const parts = [...new Set(dto.substages)].map((id) => {
+      const found = findSubstage(id);
+      if (!found) throw new NotFoundException('no such part');
+      if (!found.substage.assetsReady) throw new BadRequestException(`${id} is not ready yet`);
+      return { substage: id, stage: found.stage.id };
+    });
+    const where = { classroomsId: classroomId, substage: { in: parts.map((p) => p.substage) } };
+    if (dto.released) {
+      const by = { releasedByUserId: user.id };
+      await this.prisma.$transaction([
+        this.prisma.trailRelease.createMany({
+          data: parts.map((p) => ({ ...p, ...by, classroomsId: classroomId, releasedAt: now })),
+          skipDuplicates: true,
+        }),
+        this.prisma.trailRelease.updateMany({
+          where: { ...where, deletedAt: { gte: new Date(now.getTime() - UNDO_MS) } },
+          data: { ...by, deletedAt: null },
+        }),
+        this.prisma.trailRelease.updateMany({
+          where: { ...where, deletedAt: { not: null } },
+          data: { ...by, deletedAt: null, releasedAt: now },
+        }),
+      ]);
+    } else {
+      await this.prisma.trailRelease.updateMany({ where: { ...where, deletedAt: null }, data: { deletedAt: now } });
+    }
+    const released = await releasedParts(this.prisma, classroomId);
+    return { substages: TRAIL.flatMap((s) => s.substages.map((p) => p.id)).filter((id) => released.has(id)) };
   }
 
   /** Every student starts with the first ready part of T1 open. */
@@ -302,10 +365,13 @@ export class TrailService {
     });
   }
 
+  /** The student reached this part: it is theirs, even if the class had it released already. */
   private async open(studentId: string, classroomsId: string, substage: string, stage: string): Promise<void> {
-    await this.prisma.stageProgress.createMany({
-      data: [{ studentId, classroomsId, stage, substage }],
-      skipDuplicates: true,
+    const key = { studentId, classroomsId, substage };
+    await this.prisma.stageProgress.createMany({ data: [{ ...key, stage }], skipDuplicates: true });
+    await this.prisma.stageProgress.updateMany({
+      where: { ...key, unlockedBy: 'classroom' },
+      data: { unlockedBy: 'trail' },
     });
   }
 
@@ -316,7 +382,7 @@ export class TrailService {
 
   private async rows(studentId: string, classroomsId: string): Promise<Rows> {
     await this.ensureStarted(studentId, classroomsId);
-    return this.prisma.stageProgress.findMany({
+    const rows = await this.prisma.stageProgress.findMany({
       where: { studentId, classroomsId, deletedAt: null },
       select: {
         substage: true,
@@ -328,13 +394,15 @@ export class TrailService {
         createdAt: true,
       },
     });
+    return openParts(rows, await releasedParts(this.prisma, classroomsId));
   }
 }
 
 /**
  * The stage the start screen leads to: the stage of the teacher's running task, if it is open
- * and not done; else the stage a teacher opened by hand most recently and that is not done yet
- * (the teacher opened it for the student to go there); otherwise the first open stage.
+ * and not done; else the stage a teacher opened most recently, for the student or for the class,
+ * and that is not done yet (the teacher opened it for the student to go there; of the ones opened
+ * together, the first); otherwise the first open stage.
  */
 export function currentStageIndex(
   stages: readonly TrailStageDto[],
@@ -347,11 +415,11 @@ export function currentStageIndex(
   }
   let latest: { index: number; at: number } | undefined;
   for (const row of rows) {
-    if (row.unlockedBy !== 'teacher' || row.completedAt) continue;
+    if (row.unlockedBy === 'trail' || row.completedAt) continue;
     const index = TRAIL.findIndex((stage) => stage.substages.some((s) => s.id === row.substage));
     if (stages[index]?.state !== 'open' || stages[index]?.currentNumber === null) continue;
     const at = row.createdAt.getTime();
-    if (!latest || at > latest.at) latest = { index, at };
+    if (!latest || at > latest.at || (at === latest.at && index < latest.index)) latest = { index, at };
   }
   return latest?.index ?? stages.findIndex((s) => s.state === 'open');
 }
@@ -375,6 +443,6 @@ export function stageSummary(stage: Stage, rows: Rows): TrailStageDto {
     substageCount: stage.substages.length,
     doneCount: done.size,
     currentNumber: state === 'open' && current >= 0 ? current + 1 : null,
-    openedByTeacher: inStage.some((r) => r.unlockedBy === 'teacher'),
+    openedByTeacher: inStage.some((r) => r.unlockedBy !== 'trail'),
   };
 }

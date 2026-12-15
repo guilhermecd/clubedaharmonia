@@ -25,3 +25,7 @@ Fotos em `docs/telas/menu-professor-*.png`: `fechado`, `aberto`, `conta`, `turma
 11. **A logo leva ao Início** (no menu e na gaveta). Não estava no pedido; o Guilherme pediu ao testar.
 12. **Tarefas leva à lista de tarefas da turma** desde a parte 5 da tabela (veja `diferencas-tabela-busca.md`).
 13. **O nome da turma some da barra na página da própria turma**, onde já é o título (decidido pelo Guilherme).
+
+## Atualização de 15/12/2026
+
+O item "Trilha" virou "Trilhas", só de consulta, e a Trilha da turma se abre dentro da turma. Veja `docs/diferencas-trilha-tabela.md`.

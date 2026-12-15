@@ -1,118 +1,170 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { type FormEvent, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import {
+  type ClassTrailDto,
   type ClassTrailStudentDto,
   getGetClassTrailQueryKey,
   useGetClassTrail,
+  useReleaseTrail,
   useUnlockTrail,
 } from '../api/generated';
-import { stageTitle } from '../game-text/trail-text';
-import { Alert, Button, Card } from '../components/atoms';
-import { SelectField } from '../components/molecules';
-import { ClassTrailLegend, ClassTrailTable, TASK_STAGES, type TaskStage, TryPartsList } from '../components/organisms';
+import { Alert, Icon } from '../components/atoms';
+import { type Notice, UndoNotice } from '../components/molecules';
+import { ClassTrailLegend, ClassTrailTable, ReleaseTable, type ReleaseTarget } from '../components/organisms';
 import { TeacherTemplate } from '../components/templates';
-import { tryLevelPath } from './trial-paths';
+import { TRAILS } from '../game-text/trails';
+
+/** The trail with these parts released or closed, before the API answers. */
+function withReleased(trail: ClassTrailDto, substages: readonly string[], released: boolean): ClassTrailDto {
+  return {
+    ...trail,
+    stages: trail.stages.map((s) => ({
+      ...s,
+      parts: s.parts.map((p) => (substages.includes(p.substage) ? { ...p, released } : p)),
+    })),
+  };
+}
 
 /**
- * "Trilha da turma": every student × T1…T12, opening the next part or a stage for the class.
- * A click on T1, T2 or T3 lists its parts, for the teacher to try them (the stage is in the
- * address: leaving a round comes back to the same list).
+ * "Trilha da turma": checking a part, a stage or a trail releases it to the whole class at once.
+ * The last stage opened is in the address, so leaving a trial comes back to the same parts.
  */
 export function ClassTrailPage() {
   const { t } = useTranslation();
   const { classroomId = '' } = useParams();
   const queryClient = useQueryClient();
+  const queryKey = getGetClassTrailQueryKey(classroomId);
   const trail = useGetClassTrail(classroomId);
-  const navigate = useNavigate();
   const [search, setSearch] = useSearchParams();
-  const shown = TASK_STAGES.find((s) => s === search.get('stage'));
+  const [openStages, setOpenStages] = useState<ReadonlySet<string>>(() => new Set(search.getAll('stage')));
+  const [showStudents, setShowStudents] = useState(false);
   const [openingFor, setOpeningFor] = useState<string>();
-  const [showOpen, setShowOpen] = useState(false);
-  const [stage, setStage] = useState<TaskStage>(TASK_STAGES[1]);
-  const [message, setMessage] = useState<string>();
+  const [notice, setNotice] = useState<Notice>();
+  const closeNotice = useCallback(() => setNotice(undefined), []);
+  const say = (text: string, undo?: () => void) => setNotice(undo ? { text, undo } : { text });
+  const pending = useRef(0);
+
+  // one at a time, in the order of the clicks
+  const release = useReleaseTrail<unknown>({ mutation: { scope: { id: `release ${classroomId}` } } });
   const unlock = useUnlockTrail<unknown>({
     mutation: {
-      onSuccess: async (result, variables) => {
-        await queryClient.invalidateQueries({ queryKey: getGetClassTrailQueryKey(classroomId) });
+      onSettled: () => {
         setOpeningFor(undefined);
-        const student = trail.data?.students.find((s) => s.studentId === variables.data.studentIds?.[0]);
-        setMessage(
-          student
-            ? t('teaching.student.openedNext', { part: variables.data.substage ?? '', nickname: student.nickname })
-            : t('teaching.trail.opened', { count: result.opened }),
-        );
+        return queryClient.invalidateQueries({ queryKey });
       },
-      onError: () => setOpeningFor(undefined),
     },
   });
 
-  const openNext = (student: ClassTrailStudentDto) => {
-    if (!student.nextSubstage) return;
-    setOpeningFor(student.studentId);
-    unlock.mutate({ classroomId, data: { substage: student.nextSubstage, studentIds: [student.studentId] } });
-  };
-  const openForClass = (event: FormEvent) => {
-    event.preventDefault();
-    unlock.mutate({ classroomId, data: { stage } });
+  /** Changes the screen now and the API next; `changed` are the parts that were not like that yet. */
+  async function send(substages: string[], changed: string[], released: boolean) {
+    const show = (value: boolean) =>
+      queryClient.setQueryData<ClassTrailDto>(queryKey, (data) => data && withReleased(data, changed, value));
+    // an answer on its way would bring the old boxes back
+    void queryClient.cancelQueries({ queryKey });
+    show(released);
+    pending.current++;
+    try {
+      await release.mutateAsync({ classroomId, data: { substages, released } });
+    } catch {
+      show(!released);
+      say(t('teaching.trail.releaseError'));
+    } finally {
+      pending.current--;
+      // after the last click: what the students have open changed too
+      if (pending.current === 0) void queryClient.invalidateQueries({ queryKey });
+    }
+  }
+
+  function toggle({ name, parts }: ReleaseTarget) {
+    const released = !parts.every((p) => p.released);
+    const changed = parts.filter((p) => p.released !== released).map((p) => p.substage);
+    const all = parts.map((p) => p.substage);
+    say(t(released ? 'teaching.trail.releasedNotice' : 'teaching.trail.closedNotice', { name }), () => {
+      say(t('teaching.trail.undone'));
+      void send(changed, changed, !released);
+    });
+    void send(all, changed, released);
+  }
+
+  function toggleStage(stage: string) {
+    const next = new Set(openStages);
+    if (!next.delete(stage)) next.add(stage);
+    setOpenStages(next);
+    const last = [...next].at(-1);
+    setSearch(last ? { stage: last } : {}, { replace: true });
+  }
+
+  // coming back from a trial: its stage in view
+  const returnedTo = useRef(search.get('stage'));
+  const loaded = trail.data !== undefined;
+  useEffect(() => {
+    if (!loaded || !returnedTo.current) return;
+    // jsdom has no scrollIntoView
+    document.getElementById(`row-${returnedTo.current}`)?.scrollIntoView?.({ block: 'start' });
+    returnedTo.current = null;
+  }, [loaded]);
+
+  const openNext = ({ studentId, nickname, nextSubstage }: ClassTrailStudentDto) => {
+    if (!nextSubstage) return;
+    setOpeningFor(studentId);
+    unlock.mutate(
+      { classroomId, data: { substage: nextSubstage, studentIds: [studentId] } },
+      {
+        onSuccess: () => say(t('teaching.student.openedNext', { part: nextSubstage, nickname })),
+        onError: () => say(t('teaching.trail.releaseError')),
+      },
+    );
   };
 
   return (
-    <TeacherTemplate
-      title={t('teaching.trail.title')}
-      action={
-        <Button variant="secondary" onClick={() => setShowOpen((v) => !v)} aria-expanded={showOpen}>
-          {t('teaching.trail.openForClass')}
-        </Button>
-      }
-    >
-      <p className="-mt-3 max-w-prose text-base text-texto-secundario">{t('teaching.trail.subtitle')}</p>
-      {showOpen && (
-        <Card className="max-w-prose">
-          <form onSubmit={openForClass} className="flex flex-wrap items-end gap-3">
-            <div className="min-w-60 flex-1">
-              <SelectField
-                label={t('teaching.trail.openStage')}
-                value={stage}
-                onChange={(e) => setStage(e.target.value as TaskStage)}
-              >
-                {TASK_STAGES.map((s) => (
-                  <option key={s} value={s}>
-                    {t('teaching.task.stageOption', { stage: s, title: stageTitle(t, s) })}
-                  </option>
-                ))}
-              </SelectField>
-            </div>
-            <Button type="submit" loading={unlock.isPending && !openingFor}>
-              {t('teaching.trail.openStageSubmit')}
-            </Button>
-          </form>
-        </Card>
-      )}
-      {message && (
-        <p role="status" className="text-base font-semibold text-texto">
-          {message}
-        </p>
-      )}
-      <ClassTrailLegend />
-      <p className="max-w-prose text-base leading-6 text-texto">{t('trial.tableHint')}</p>
-      {trail.isError && <Alert>{t('teaching.trail.loadError')}</Alert>}
+    <TeacherTemplate title={t('teaching.trail.title')} subtitle={t('teaching.trail.subtitle')}>
+      {trail.isError && !trail.data && <Alert>{t('teaching.trail.loadError')}</Alert>}
       {trail.isPending && <p className="text-texto-secundario">{t('common.loading')}</p>}
       {trail.data && (
-        <ClassTrailTable
-          classroomId={classroomId}
-          students={trail.data.students}
-          onOpenNext={openNext}
-          opening={openingFor}
-          shownStage={shown}
-          onShowStage={(s) => setSearch(s === shown ? {} : { stage: s }, { replace: true })}
-        />
+        <>
+          {TRAILS.map((tr) => (
+            <ReleaseTable
+              key={tr.number}
+              classroomId={classroomId}
+              trail={tr}
+              stages={trail.data.stages}
+              openStages={openStages}
+              onToggleStage={toggleStage}
+              onToggle={toggle}
+            />
+          ))}
+          <section className="flex flex-col gap-4">
+            <h2>
+              <button
+                type="button"
+                aria-expanded={showStudents}
+                onClick={() => setShowStudents((v) => !v)}
+                className="-ml-2 flex min-h-12 items-center gap-2 rounded-xl px-2 text-lg font-bold text-texto hover:bg-superficie"
+              >
+                <Icon name="down" className={showStudents ? '' : '-rotate-90'} />
+                {t('teaching.trail.showStudents')}
+              </button>
+            </h2>
+            {showStudents && (
+              <>
+                <ClassTrailLegend />
+                <ClassTrailTable
+                  classroomId={classroomId}
+                  students={trail.data.students}
+                  onOpenNext={openNext}
+                  opening={openingFor}
+                />
+                <p className="max-w-prose text-base leading-6 text-texto-secundario">{t('teaching.trail.note')}</p>
+              </>
+            )}
+          </section>
+        </>
       )}
-      {trail.data && shown && (
-        <TryPartsList stage={shown} onTry={(part) => void navigate(tryLevelPath(classroomId, part))} />
-      )}
-      <p className="max-w-prose text-sm leading-5 text-texto-secundario">{t('teaching.trail.note')}</p>
+      {/* room for the notice, so it never covers the last row */}
+      <div aria-hidden="true" className="h-16" />
+      <UndoNotice notice={notice} onClose={closeNotice} />
     </TeacherTemplate>
   );
 }

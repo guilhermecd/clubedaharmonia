@@ -230,7 +230,40 @@ export class ClassTrailStudentDto {
   nextSubstage: string | null;
 }
 
+class ClassCountsDto {
+  @ApiProperty({ description: 'Students who finished it' })
+  doneCount: number;
+
+  @ApiProperty({ description: 'Students who played it and have not finished' })
+  inProgressCount: number;
+
+  @ApiProperty({ description: 'Students who have not played it' })
+  notStartedCount: number;
+}
+
+export class ClassTrailPartDto extends ClassCountsDto {
+  @ApiProperty({ example: 'T2.3' })
+  substage: string;
+
+  @ApiProperty({ description: 'The part is in the app and can be released' })
+  ready: boolean;
+
+  @ApiProperty({ description: 'Released by the teacher to the whole class' })
+  released: boolean;
+}
+
+export class ClassTrailStageDto extends ClassCountsDto {
+  @ApiProperty({ enum: STAGES })
+  stage: string;
+
+  @ApiProperty({ type: [ClassTrailPartDto], description: 'Empty: the stage is not in the app yet' })
+  parts: ClassTrailPartDto[];
+}
+
 export class ClassTrailDto {
+  @ApiProperty({ type: [ClassTrailStageDto], description: 'T1 to T12, for the class as a whole' })
+  stages: ClassTrailStageDto[];
+
   @ApiProperty({ type: [ClassTrailStudentDto] })
   students: ClassTrailStudentDto[];
 }

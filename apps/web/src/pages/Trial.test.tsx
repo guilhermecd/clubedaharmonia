@@ -53,9 +53,23 @@ const grade = (body: unknown): [number, unknown] => {
 const name = (i: number, option: number) =>
   formatNote({ letter: questions[i]!.options[option]!, accidental: 0 }, { naming: 'solfege' });
 const PLAY = `/teacher/classrooms/${CLASS}/try/T3.5/play?level=2`;
+const stages = TRAIL.map((stage) => ({
+  stage: stage.id,
+  doneCount: 0,
+  inProgressCount: 0,
+  notStartedCount: 0,
+  parts: stage.substages.map((p) => ({
+    substage: p.id,
+    ready: p.assetsReady,
+    released: false,
+    doneCount: 0,
+    inProgressCount: 0,
+    notStartedCount: 0,
+  })),
+}));
 const classRoutes = (students: object[] = []) => ({
   [`GET /classrooms/${CLASS}`]: [200, { id: CLASS, name: 'Teoria 1', inviteCode: 'ABC234' }] as [number, unknown],
-  [`GET /classrooms/${CLASS}/trail`]: [200, { students }] as [number, unknown],
+  [`GET /classrooms/${CLASS}/trail`]: [200, { stages, students }] as [number, unknown],
 });
 
 describe('the teacher tries the trail', () => {
@@ -73,21 +87,21 @@ describe('the teacher tries the trail', () => {
     fakeApiRoutes(classRoutes());
     const user = userEvent.setup();
     const router = renderAt(`/teacher/classrooms/${CLASS}/trail`);
-    const t2 = await screen.findByRole('button', { name: 'T2: ver as partes' });
-    expect(screen.getByText(ptBR.teaching.trail.noStudents)).toBeInTheDocument();
+    const t2 = await screen.findByRole('button', { name: 'T2 · Notas no teclado' });
     expect(t2).toHaveAttribute('aria-expanded', 'false');
-    // stages still without content are not buttons
-    expect(screen.queryByRole('button', { name: 'T4: ver as partes' })).not.toBeInTheDocument();
+    // stages still without content do not open
+    expect(screen.queryByRole('button', { name: /^T4 · / })).not.toBeInTheDocument();
 
     await user.click(t2);
-    expect(screen.getByRole('heading', { name: 'T2 · Notas no teclado' })).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: /^Experimentar a T2\.\d$/ })).toHaveLength(8);
+    expect(t2).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getAllByRole('link', { name: /^Experimentar a T2\.\d$/ })).toHaveLength(8);
     expect(router.state.location.search).toBe('?stage=T2');
     await user.click(t2);
-    expect(screen.queryByRole('button', { name: /^Experimentar a/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^Experimentar a/ })).not.toBeInTheDocument();
+    expect(router.state.location.search).toBe('');
 
     await user.click(t2);
-    await user.click(screen.getByRole('button', { name: 'Experimentar a T2.3' }));
+    await user.click(screen.getByRole('link', { name: 'Experimentar a T2.3' }));
     expect(router.state.location.pathname).toBe(`/teacher/classrooms/${CLASS}/try/T2.3`);
   });
 
@@ -171,6 +185,7 @@ describe('the teacher tries the trail', () => {
     // back to the class's trail, with the same stage open
     expect(router.state.location.pathname).toBe(`/teacher/classrooms/${CLASS}/trail`);
     expect(router.state.location.search).toBe('?stage=T3');
+    expect(await screen.findByRole('link', { name: 'Experimentar a T3.5' })).toBeInTheDocument();
 
     await router.navigate(PLAY);
     await screen.findByRole('heading', { name: 'Que nota é esta?' });

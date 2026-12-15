@@ -3,6 +3,7 @@ export * from './AnswerKey';
 export * from './Button';
 export * from './ButtonLink';
 export * from './Card';
+export * from './Checkbox';
 export * from './CreateButton';
 export * from './DateText';
 export * from './Heading';

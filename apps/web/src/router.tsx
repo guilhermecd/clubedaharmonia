@@ -23,6 +23,7 @@ import { StudentReportPage } from './pages/StudentReportPage';
 import { TeacherHomePage } from './pages/TeacherHomePage';
 import { TeacherLoginPage } from './pages/TeacherLoginPage';
 import { TeacherRegisterPage } from './pages/TeacherRegisterPage';
+import { TrailsPage } from './pages/TrailsPage';
 import { TrailPage } from './pages/TrailPage';
 import { TrailRoundPage } from './pages/TrailRoundPage';
 import { TryCardPage } from './pages/TryCardPage';
@@ -73,6 +74,14 @@ export const routes: RouteObject[] = [
     element: (
       <RequireAuth kind="teacher">
         <ClassroomPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/teacher/trails',
+    element: (
+      <RequireAuth kind="teacher">
+        <TrailsPage />
       </RequireAuth>
     ),
   },

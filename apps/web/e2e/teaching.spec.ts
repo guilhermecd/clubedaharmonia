@@ -70,16 +70,41 @@ test('a teacher gives a task, the student sees it, and the teacher follows the c
 
   // the class trail, then the student's report
   await page.getByRole('link', { name: ptBR.teaching.classTrail }).click();
+  await page.getByRole('button', { name: ptBR.teaching.trail.showStudents }).click();
   await expect(page.getByRole('img', { name: 'T2: na parte T2.2, aberta pelo professor' })).toBeVisible();
   await expectNoSideScroll(page);
 
   // the teacher tries T1.2, closed for the class: level, card, a whole round, and back to the same list
   const mode = page.getByText(ptBR.trial.mode);
   await page.evaluate(() => localStorage.setItem('clube.volumeChecked', '1'));
-  await page.getByRole('button', { name: 'T1: ver as partes' }).click();
-  await expect(page.getByRole('heading', { name: `T1 · ${ptBR.trail.stages.T1}` })).toBeInViewport();
+  await page.getByRole('button', { name: `T1 · ${ptBR.trail.stages.T1}` }).click();
+  await expect(page.getByRole('link', { name: 'Experimentar a T1.2' })).toBeVisible();
+
+  // checking a part releases it to the class at once: the student plays it; closing locks it again
+  const part = page.getByRole('checkbox', { name: 'Liberar T1.4 para a turma toda' });
+  const saved = () => page.waitForResponse((r) => r.url().endsWith('/trail/released') && r.ok());
+  const studentPart = student.getByRole('button', { name: `${ptBR.trail.continue}: ${ptBR.trail.substages.T1[4]}` });
+  for (const released of [true, false]) {
+    await Promise.all([saved(), part.click()]);
+    await expect(page.getByRole('status')).toHaveText(
+      released ? 'T1.4 liberada para a turma toda.' : 'T1.4 fechada para a turma.',
+    );
+    await student.goto('/student/trail/T1');
+    await expect(studentPart).toHaveCount(released ? 1 : 0);
+  }
+  await student.goto('/student');
+  if (info.project.name === 'desktop') {
+    for (const width of [701, 900, 1101, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const cut = await page
+        .getByRole('table')
+        .first()
+        .evaluate((table) => table.parentElement!.scrollWidth - table.parentElement!.clientWidth);
+      expect(cut, `trail at ${width}px`).toBeLessThanOrEqual(0);
+    }
+  }
   await expectNoSideScroll(page);
-  await page.getByRole('button', { name: 'Experimentar a T1.2' }).click();
+  await page.getByRole('link', { name: 'Experimentar a T1.2' }).click();
   await expect(page.getByRole('radio', { name: /^Nível 1/ })).toBeChecked();
   await expectNoSideScroll(page);
   await page.getByRole('button', { name: ptBR.trial.next }).click();
@@ -94,7 +119,8 @@ test('a teacher gives a task, the student sees it, and the teacher follows the c
   await expect(mode).toBeVisible();
   await expectNoSideScroll(page);
   await page.getByRole('button', { name: ptBR.trial.backToClass }).click();
-  await expect(page.getByRole('button', { name: 'Experimentar a T1.2' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Experimentar a T1.2' })).toBeVisible();
+  await page.getByRole('button', { name: ptBR.teaching.trail.showStudents }).click();
   await expect(page.getByRole('img', { name: 'T2: na parte T2.2, aberta pelo professor' })).toBeVisible();
 
   await page.getByRole('link', { name: 'Téo' }).click();

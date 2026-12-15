@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -10,7 +10,14 @@ import {
 } from '@nestjs/swagger';
 import type { AuthUser } from '../common/auth/auth-user.js';
 import { CurrentUser, Roles } from '../common/auth/decorators.js';
-import { StageDetailDto, TrailDto, UnlockResultDto, UnlockTrailDto } from './dto/trail.dto.js';
+import {
+  ReleaseTrailDto,
+  ReleasedPartsDto,
+  StageDetailDto,
+  TrailDto,
+  UnlockResultDto,
+  UnlockTrailDto,
+} from './dto/trail.dto.js';
 import { TrailService } from './trail.service.js';
 
 @ApiTags('trail')
@@ -52,5 +59,21 @@ export class TrailController {
     @Body() body: UnlockTrailDto,
   ): Promise<UnlockResultDto> {
     return this.trail.unlock(user, classroomId, body);
+  }
+
+  @Roles('teacher')
+  @Put('classrooms/:classroomId/trail/released')
+  @ApiOperation({
+    summary: 'Releases parts to the whole class (who joins later too), or closes them; no progress is lost',
+  })
+  @ApiOkResponse({ type: ReleasedPartsDto })
+  @ApiBadRequestResponse({ description: 'A part that is not ready yet' })
+  @ApiNotFoundResponse({ description: 'Classroom not found, or no such part' })
+  releaseTrail(
+    @CurrentUser() user: AuthUser,
+    @Param('classroomId', ParseUUIDPipe) classroomId: string,
+    @Body() body: ReleaseTrailDto,
+  ): Promise<ReleasedPartsDto> {
+    return this.trail.setReleased(user, classroomId, body);
   }
 }

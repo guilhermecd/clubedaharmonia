@@ -6,6 +6,7 @@ import {
   findSubstage,
   nextClosedPart,
   minimumRounds,
+  readySubstages,
   saoPauloDate,
 } from '@clube/games';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
@@ -23,6 +24,7 @@ import {
 import type { AuthUser } from '../common/auth/auth-user.js';
 import { toReviewItemDto } from '../modes/modes.service.js';
 import { ModesService } from '../modes/modes.service.js';
+import { type PartRow, openParts, releasedParts } from '../common/open-parts.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { localDate, weekOf } from '../reports/week.js';
 import { currentStageIndex, stageSummary, TrailService } from '../trail/trail.service.js';
@@ -41,16 +43,7 @@ import type {
   StudentRoundDto,
 } from './dto/teaching.dto.js';
 
-type ProgressRow = {
-  studentId: string;
-  substage: string;
-  level: number;
-  goodRounds: number;
-  completedAt: Date | null;
-  unlockedBy: 'trail' | 'teacher';
-  cardSeenAt: Date | null;
-  createdAt: Date;
-};
+type ProgressRow = PartRow & { studentId: string };
 
 const LAST_ROUNDS = 10;
 const MOST_MISSED = 3;
@@ -269,16 +262,47 @@ export class TeachingService {
 
   // ---- Trilha da turma
 
-  /** Every student × T1…T12: done, where they are, opened by the teacher, closed. */
+  /** What is released and how far the class is in each part; and every student × T1…T12: done, where they are, opened by the teacher, closed. */
   async classTrail(user: AuthUser, classroomId: string): Promise<ClassTrailDto> {
     await this.classrooms.findManaged(user, classroomId);
     const students = await this.enrolled(classroomId);
-    const rows = await this.rowsOf(
-      classroomId,
-      students.map((s) => s.studentId),
-    );
-    const running = await runningAssignments(this.prisma, classroomId, new Date());
+    const ids = students.map((s) => s.studentId);
+    const [rows, running, released, played] = await Promise.all([
+      this.rowsOf(classroomId, ids),
+      runningAssignments(this.prisma, classroomId, new Date()),
+      releasedParts(this.prisma, classroomId),
+      this.prisma.gameSession.findMany({
+        where: {
+          classroomsId: classroomId,
+          studentId: { in: ids },
+          mode: 'trail',
+          substage: { not: null },
+          isTeacherTrial: false,
+          deletedAt: null,
+        },
+        select: { studentId: true, substage: true },
+        distinct: ['studentId', 'substage'],
+      }),
+    ]);
+    const completed = new Set(rows.filter((r) => r.completedAt).map((r) => `${r.studentId} ${r.substage}`));
+    const started = new Set([...completed, ...played.map((p) => `${p.studentId} ${p.substage}`)]);
+    /** Done: every one of these parts. In progress: played any of them. */
+    const countsOf = (parts: string[]) => {
+      const done = ids.filter((id) => parts.length > 0 && parts.every((p) => completed.has(`${id} ${p}`))).length;
+      const begun = ids.filter((id) => parts.some((p) => started.has(`${id} ${p}`))).length;
+      return { doneCount: done, inProgressCount: begun - done, notStartedCount: ids.length - begun };
+    };
     return {
+      stages: TRAIL.map((stage) => ({
+        stage: stage.id,
+        ...countsOf(readySubstages(stage).map((s) => s.id)),
+        parts: stage.substages.map((s) => ({
+          substage: s.id,
+          ready: s.assetsReady,
+          released: released.has(s.id),
+          ...countsOf([s.id]),
+        })),
+      })),
       students: students.map((s) => {
         const mine = rowsWithStart(rows.filter((r) => r.studentId === s.studentId));
         const task = running.find((a) => isFor(a, s.studentId));
@@ -420,20 +444,30 @@ export class TeachingService {
     });
   }
 
-  private rowsOf(classroomId: string, studentIds: string[]): Promise<ProgressRow[]> {
-    return this.prisma.stageProgress.findMany({
-      where: { classroomsId: classroomId, studentId: { in: studentIds }, deletedAt: null },
-      select: {
-        studentId: true,
-        substage: true,
-        level: true,
-        goodRounds: true,
-        completedAt: true,
-        unlockedBy: true,
-        cardSeenAt: true,
-        createdAt: true,
-      },
-    });
+  /** The open parts of each student, the ones released to the class included. */
+  private async rowsOf(classroomId: string, studentIds: string[]): Promise<ProgressRow[]> {
+    const [rows, released] = await Promise.all([
+      this.prisma.stageProgress.findMany({
+        where: { classroomsId: classroomId, studentId: { in: studentIds }, deletedAt: null },
+        select: {
+          studentId: true,
+          substage: true,
+          level: true,
+          goodRounds: true,
+          completedAt: true,
+          unlockedBy: true,
+          cardSeenAt: true,
+          createdAt: true,
+        },
+      }),
+      releasedParts(this.prisma, classroomId),
+    ]);
+    return studentIds.flatMap((studentId) =>
+      openParts(
+        rows.filter((r) => r.studentId === studentId),
+        released,
+      ).map((r) => ({ ...r, studentId })),
+    );
   }
 }
 

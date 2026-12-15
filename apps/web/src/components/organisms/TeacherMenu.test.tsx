@@ -23,7 +23,7 @@ const routes = {
   'GET /classrooms': [200, [one, two]] as [number, unknown],
   'GET /classrooms/c1': [200, one] as [number, unknown],
   'GET /classrooms/c2': [200, two] as [number, unknown],
-  'GET /classrooms/c1/trail': [200, { students: [] }] as [number, unknown],
+  'GET /classrooms/c1/trail': [200, { stages: [], students: [] }] as [number, unknown],
 };
 const menu = () => within(screen.getByRole('navigation', { name: M.label }));
 /** The five places, without the logo. */
@@ -84,17 +84,17 @@ describe('the current classroom', () => {
     fakeApiRoutes(routes);
   });
 
-  it('with none yet, Tarefas, Trilha and Relatórios lead to the list of classrooms', async () => {
+  it('with none yet, Tarefas and Relatórios lead to the list of classrooms', async () => {
     renderAt('/teacher');
     expect(places().map((a) => a.getAttribute('aria-label'))).toEqual([
       M.home,
       M.classrooms,
       M.assignments,
-      M.trail,
+      M.trails,
       M.reports,
     ]);
-    for (const name of [M.classrooms, M.assignments, M.trail, M.reports])
-      expect(href(name)).toBe('/teacher/classrooms');
+    expect(href(M.trails)).toBe('/teacher/trails');
+    for (const name of [M.classrooms, M.assignments, M.reports]) expect(href(name)).toBe('/teacher/classrooms');
     expect(menu().getByRole('link', { name: M.home })).toHaveAttribute('aria-current', 'page');
   });
 
@@ -103,16 +103,16 @@ describe('the current classroom', () => {
     expect(await screen.findByRole('link', { name: 'Teoria 1' })).toHaveAttribute('href', '/teacher/classrooms/c1');
     expect(href(M.assignments)).toBe('/teacher/classrooms/c1/assignments');
     expect(href(M.reports)).toBe('/teacher/classrooms/c1#weekly-report');
-    expect(menu().getByRole('link', { name: M.trail })).toHaveAttribute('aria-current', 'page');
+    expect(menu().getByRole('link', { name: M.classrooms })).toHaveAttribute('aria-current', 'page');
     expect(localStorage.getItem('clube.classroom')).toBe('c1');
 
     await userEvent.click(menu().getByRole('link', { name: M.home }));
     expect(router.state.location.pathname).toBe('/teacher');
-    expect(href(M.trail)).toBe('/teacher/classrooms/c1/trail');
+    expect(href(M.assignments)).toBe('/teacher/classrooms/c1/assignments');
     // the saved classroom never wins over the one on screen
     await router.navigate('/teacher/classrooms/c2');
     await waitFor(() => expect(localStorage.getItem('clube.classroom')).toBe('c2'));
-    expect(href(M.trail)).toBe('/teacher/classrooms/c2/trail');
+    expect(href(M.assignments)).toBe('/teacher/classrooms/c2/assignments');
   });
 
   it('the logo goes back to the start, from the menu and from the drawer', async () => {
@@ -147,7 +147,7 @@ describe('the current classroom', () => {
     }
     expect(await screen.findByRole('heading', { level: 1, name: ptBR.settings.title })).toBeInTheDocument();
     expect(places()).toHaveLength(5);
-    expect(href(M.trail)).toBe('/teacher/classrooms/c1/trail');
+    expect(href(M.assignments)).toBe('/teacher/classrooms/c1/assignments');
     await user.click(screen.getByRole('link', { name: ptBR.common.back }));
     expect(router.state.location.pathname).toBe('/teacher/classrooms/c1/trail');
   });
@@ -155,7 +155,7 @@ describe('the current classroom', () => {
   it('forgets a classroom that is gone or belongs to another teacher', async () => {
     localStorage.setItem('clube.classroom', 'other');
     renderAt('/teacher/classrooms');
-    await waitFor(() => expect(href(M.trail)).toBe('/teacher/classrooms'));
+    await waitFor(() => expect(href(M.assignments)).toBe('/teacher/classrooms'));
     expect(localStorage.getItem('clube.classroom')).toBeNull();
     expect(screen.getByRole('heading', { level: 1, name: ptBR.classrooms.title })).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'Teoria 2' })).toBeInTheDocument();
@@ -169,7 +169,9 @@ describe('the current classroom', () => {
     ['/teacher/classrooms/c1#weekly-report', M.reports],
     ['/teacher/classrooms/c1/assignments', M.assignments],
     ['/teacher/classrooms/c1/assignments/new', M.assignments],
-    ['/teacher/classrooms/c1/try/T2.3', M.trail],
+    ['/teacher/classrooms/c1/trail', M.classrooms],
+    ['/teacher/classrooms/c1/try/T2.3', M.classrooms],
+    ['/teacher/trails', M.trails],
     ['/teacher/classrooms/c1/students/s1', M.reports],
   ])('%s marks %s', (path, name) => {
     renderAt(path);

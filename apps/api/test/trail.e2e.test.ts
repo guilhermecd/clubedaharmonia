@@ -181,6 +181,110 @@ describe('trail', () => {
     await post(mine.token, '/trail/rounds', { substage: 'T3.1' }).expect(403);
   });
 
+  describe('released to the whole class', () => {
+    const release = (token: string, classroomId: string, substages: string[], released = true) =>
+      api(app)
+        .put(`/classrooms/${classroomId}/trail/released`)
+        .auth(token, { type: 'bearer' })
+        .send({ substages, released });
+    const stateOf = async (token: string, substage: string) => {
+      const { body } = await get(token, `/trail/stages/${substage.split('.')[0]}`).expect(200);
+      return body.substages.find((s: { substage: string }) => s.substage === substage).state;
+    };
+
+    it('opens and closes many parts in one call; who joins later has them too', async () => {
+      const { token: teacher, classroomId, inviteCode } = await teacherWithClassroom(app, 'rel1');
+      const lia = await joinAsStudent(app, inviteCode, 'Lia');
+      const { body } = await release(teacher, classroomId, ['T2.3', 'T2.1', 'T2.2', 'T2.1']).expect(200);
+      expect(body).toEqual({ substages: ['T2.1', 'T2.2', 'T2.3'] });
+      const late = await joinAsStudent(app, inviteCode, 'Teo');
+      for (const student of [lia, late]) {
+        expect(await stateOf(student.token, 'T2.3')).toBe('open');
+        expect(await stateOf(student.token, 'T2.4')).toBe('locked');
+        expect((await get(student.token, '/trail').expect(200)).body.current).toMatchObject({ substage: 'T2.1' });
+      }
+      // kept on the class, not one row per student
+      const prisma = app.get(PrismaService);
+      expect(await prisma.stageProgress.count({ where: { classroomsId: classroomId, stage: 'T2' } })).toBe(0);
+
+      expect((await release(teacher, classroomId, ['T2.1', 'T2.3'], false).expect(200)).body).toEqual({
+        substages: ['T2.2'],
+      });
+      expect(await stateOf(late.token, 'T2.3')).toBe('locked');
+      await post(late.token, '/trail/rounds', { substage: 'T2.3' }).expect(409);
+    });
+
+    it('closing keeps what was played; it opens again where the student stopped', async () => {
+      const { token: teacher, classroomId, inviteCode } = await teacherWithClassroom(app, 'rel2');
+      const lia = await joinAsStudent(app, inviteCode, 'Lia');
+      await release(teacher, classroomId, ['T2.4']).expect(200);
+      await playRound(lia.token, 'T2.4', 9); // on to level 2
+      const prisma = app.get(PrismaService);
+      const kept = () =>
+        prisma.stageProgress.findFirstOrThrow({ where: { studentId: lia.studentId, substage: 'T2.4' } });
+      const before = await kept();
+      expect(before).toMatchObject({ level: 2, unlockedBy: 'classroom' });
+
+      await release(teacher, classroomId, ['T2.4'], false).expect(200);
+      expect(await stateOf(lia.token, 'T2.4')).toBe('locked');
+      await post(lia.token, '/trail/rounds', { substage: 'T2.4' }).expect(409);
+      expect(await kept()).toEqual(before);
+      expect(await prisma.gameSession.count({ where: { studentId: lia.studentId } })).toBe(1);
+
+      await release(teacher, classroomId, ['T2.4']).expect(200);
+      const { body: round } = await post(lia.token, '/trail/rounds', { substage: 'T2.4' }).expect(200);
+      expect(round.level).toBe(2);
+    });
+
+    it('closing does not touch a part the student reached, or one opened only for them', async () => {
+      const { token: teacher, classroomId, inviteCode } = await teacherWithClassroom(app, 'rel3');
+      const lia = await joinAsStudent(app, inviteCode, 'Lia');
+      const all = ['T2.1', 'T2.2', 'T2.3', 'T2.4', 'T2.5'];
+      await release(teacher, classroomId, all).expect(200);
+      await unlock(teacher, classroomId, { substage: 'T2.5', studentIds: [lia.studentId] }).expect(200);
+      // Lia finishes T2.2 and reaches T2.3 by herself
+      await post(lia.token, '/trail/rounds', { substage: 'T2.2' }).expect(200);
+      await app.get(PrismaService).stageProgress.updateMany({
+        where: { studentId: lia.studentId, substage: 'T2.2' },
+        data: { level: findSubstage('T2.2')!.substage.levels, goodRounds: 1 },
+      });
+      const { grade } = await playRound(lia.token, 'T2.2', 10);
+      expect(grade.trail).toMatchObject({ outcome: 'substageDone', nextSubstage: 'T2.3' });
+
+      await release(teacher, classroomId, all, false).expect(200);
+      const states = await Promise.all(all.map((id) => stateOf(lia.token, id)));
+      expect(states).toEqual(['locked', 'done', 'open', 'locked', 'open']);
+    });
+
+    it('the first stage of the ones released together comes first; undoing a closing keeps the date', async () => {
+      const { token: teacher, classroomId, inviteCode } = await teacherWithClassroom(app, 'rel4');
+      const lia = await joinAsStudent(app, inviteCode, 'Lia');
+      const current = async () => (await get(lia.token, '/trail').expect(200)).body.current.substage;
+      await release(teacher, classroomId, ['T3.1', 'T2.1']).expect(200);
+      expect(await current()).toBe('T2.1');
+      await release(teacher, classroomId, ['T3.2']).expect(200);
+      expect(await current()).toBe('T3.1');
+      await release(teacher, classroomId, ['T2.1'], false).expect(200);
+      await release(teacher, classroomId, ['T2.1']).expect(200);
+      expect(await current()).toBe('T3.1');
+    });
+
+    it('only the class teacher, and only parts that are ready', async () => {
+      const mine = await teacherWithClassroom(app, 'rel5');
+      const other = await teacherWithClassroom(app, 'rel6');
+      const lia = await joinAsStudent(app, mine.inviteCode, 'Lia');
+      await release(other.token, mine.classroomId, ['T2.1']).expect(404);
+      await release(lia.token, mine.classroomId, ['T2.1']).expect(403);
+      await release(mine.token, mine.classroomId, ['T9.1']).expect(404);
+      await release(mine.token, mine.classroomId, []).expect(400);
+      await release(mine.token, mine.classroomId, ['anything']).expect(400);
+      await api(app)
+        .put(`/classrooms/${mine.classroomId}/trail/released`)
+        .send({ substages: ['T2.1'], released: true })
+        .expect(401);
+    });
+  });
+
   it('opened in the middle of a stage, the next part is the one after it, not the first skipped', async () => {
     const { token: teacher, classroomId, inviteCode } = await teacherWithClassroom(app, 'mid');
     const lia = await joinAsStudent(app, inviteCode, 'Lia');

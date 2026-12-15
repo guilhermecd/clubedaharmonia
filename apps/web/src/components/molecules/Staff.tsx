@@ -5,9 +5,9 @@ import { type StaffNumbers, drawStaff, staffHeight } from './staff-drawing';
 
 /**
  * How a note shows: `plain` as the lines; `correct` green (the right answer); `lit` orange,
- * sounding now; `tapped` grey, the key tapped by mistake; `faded` while another note sounds.
+ * sounding now; `moving` blue, the note the student moves; `tapped` grey, given by mistake; `faded` while another note sounds.
  */
-export type NoteTone = 'plain' | 'correct' | 'lit' | 'tapped' | 'faded';
+export type NoteTone = 'plain' | 'correct' | 'lit' | 'moving' | 'tapped' | 'faded';
 
 export interface StaffNote {
   note: PitchedNote;
@@ -20,7 +20,8 @@ const TONE_COLOR: Record<NoteTone, string> = {
   plain: '--cor-pauta',
   correct: '--cor-acerto',
   lit: '--cor-destaque',
-  tapped: '--cor-vazio-borda',
+  moving: '--cor-nota-movel',
+  tapped: '--cor-nota-dada',
   faded: '--cor-pauta',
 };
 const FADED = 0.35;

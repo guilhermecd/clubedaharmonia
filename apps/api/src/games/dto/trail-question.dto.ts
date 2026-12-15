@@ -197,14 +197,53 @@ export class SpotCardDto {
   letter: string;
 }
 
+/** What a Ponha na pauta asks the student to write. */
+export class PlacePromptDto {
+  @ApiProperty({
+    enum: ['note', 'key', 'step', 'otherClef'],
+    description:
+      'note: a note by its name, in any octave or on one side of the staff; key: the note of the lit key; ' +
+      'step: the place right above or below `reference`; otherClef: `reference`, written on the other clef',
+  })
+  type: string;
+
+  @ApiPropertyOptional({ enum: LETTERS, description: 'note: its name' })
+  letter?: string;
+
+  @ApiPropertyOptional({ enum: ['above', 'below'], description: 'note: which side of the staff; either when missing' })
+  side?: string;
+
+  @ApiPropertyOptional({ enum: ['up', 'down'], description: 'step: right above or right below' })
+  direction?: string;
+
+  @ApiPropertyOptional({
+    type: PitchedNoteDto,
+    description: 'step: a note on the same staff; otherClef: a note on the clef that `clefSign` is not',
+  })
+  reference?: PitchedNoteDto;
+
+  @ApiPropertyOptional({ type: KeyboardViewDto, description: 'key: the keyboard, with the Dó central on it' })
+  keyboard?: KeyboardViewDto;
+}
+
+/** A note of Pares, on its own small staff. */
+export class PairCardDto {
+  @ApiProperty({ type: PitchedNoteDto })
+  note: PitchedNoteDto;
+
+  @ApiPropertyOptional({ enum: ['treble', 'bass'], description: 'treble when missing' })
+  clefSign?: string;
+}
+
 /**
  * One question of a trail round, without its answer. `kind` says which fields are there:
  * staff (note on the staff + 4 options), staffText (1 or 2 notes on a staff + words), name (a lit key or a text + 4 options),
  * find (a keyboard to tap: prompt and number of taps), keyChoice (a keyboard to look at + 2 answers), listen (1 to 3 sounds + options),
- * spot (4 cards with a note and a name, 1 of them wrong: the answer is its optionIndex).
+ * spot (4 cards with a note and a name, 1 of them wrong: the answer is its optionIndex),
+ * place (a note to move on the staff: the answer is its step), pairs (3 notes and 3 names to link: the answer is `pairs`).
  */
 export class TrailQuestionDto {
-  @ApiProperty({ enum: ['staff', 'staffText', 'name', 'find', 'keyChoice', 'listen', 'spot'] })
+  @ApiProperty({ enum: ['staff', 'staffText', 'name', 'find', 'keyChoice', 'listen', 'spot', 'place', 'pairs'] })
   kind: string;
 
   @ApiProperty({ example: 0, description: 'Position in the round, from 0' })
@@ -229,9 +268,27 @@ export class TrailQuestionDto {
 
   @ApiPropertyOptional({
     enum: ['treble', 'bass'],
-    description: 'staff, staffText, spot: which clef; treble when missing',
+    description: 'staff, staffText, spot, place: which clef; treble when missing',
   })
   clefSign?: string;
+
+  @ApiPropertyOptional({ type: PlacePromptDto, description: 'place: what to write' })
+  write?: PlacePromptDto;
+
+  @ApiPropertyOptional({ example: 2, description: 'place: where the note starts, in steps above the bottom line (0)' })
+  start?: number;
+
+  @ApiPropertyOptional({ example: -4, description: 'place: the lowest step the note goes to' })
+  minStep?: number;
+
+  @ApiPropertyOptional({ example: 12, description: 'place: the highest step the note goes to' })
+  maxStep?: number;
+
+  @ApiPropertyOptional({ type: [PairCardDto], description: 'pairs: the 3 notes' })
+  pairCards?: PairCardDto[];
+
+  @ApiPropertyOptional({ enum: LETTERS, isArray: true, description: 'pairs: the 3 names, in another order' })
+  names?: string[];
 
   @ApiPropertyOptional({
     type: [String],

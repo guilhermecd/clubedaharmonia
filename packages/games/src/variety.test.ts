@@ -13,6 +13,8 @@ import {
   drawReviewRound,
   drawTrailRound,
   gradeAnswer,
+  hasOptions,
+  rightAnswerOf,
   isYesNo,
   noteAsked,
   questionType,
@@ -63,10 +65,10 @@ describe('variety in a round', () => {
 
   it.each(LEVELS)('%s level %i: every question has one right answer of the right shape', (substage, level) => {
     for (const q of rounds(substage, level).slice(0, 100).flat()) {
-      const right = q.kind === 'find' ? { keys: q.targets.slice(0, q.taps) } : { optionIndex: q.correctIndex };
+      const right = q.kind === 'find' ? { keys: q.targets.slice(0, q.taps) } : rightAnswerOf(q);
       expect(answerFits(q, right)).toBe(true);
       expect(gradeAnswer(q, right).result).toBe('correct');
-      if (q.kind !== 'find') {
+      if (hasOptions(q)) {
         expect(new Set(q.options.map((o) => JSON.stringify(o))).size).toBe(q.options.length);
       }
     }

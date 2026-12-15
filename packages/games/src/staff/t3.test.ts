@@ -12,6 +12,8 @@ import {
   drawReviewRound,
   drawTrailRound,
   gradeAnswer,
+  hasOptions,
+  rightAnswerOf,
   noteAsked,
   partSubject,
   placeAnswer,
@@ -57,9 +59,8 @@ describe('T3 rounds', () => {
           expect(diatonicIndex(n)).toBeGreaterThanOrEqual(low);
           expect(diatonicIndex(n)).toBeLessThanOrEqual(high);
         }
-        const right = q.kind === 'find' ? { keys: q.targets } : { optionIndex: q.correctIndex };
-        expect(gradeAnswer(q, right).result).toBe('correct');
-        if (q.kind !== 'find') {
+        expect(gradeAnswer(q, rightAnswerOf(q)).result).toBe('correct');
+        if (hasOptions(q)) {
           expect(q.correctIndex).toBeGreaterThanOrEqual(0);
           expect(new Set(q.options.map((o) => JSON.stringify(o))).size).toBe(q.options.length);
         }

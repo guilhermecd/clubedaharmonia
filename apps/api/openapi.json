@@ -2067,6 +2067,25 @@
               "type": "number"
             }
           },
+          "step": {
+            "type": "number",
+            "minimum": -4,
+            "maximum": 12,
+            "example": 3,
+            "description": "Ponha na pauta (place): where the note was left, in steps above the bottom line (0)"
+          },
+          "pairs": {
+            "example": [
+              2,
+              0,
+              1
+            ],
+            "description": "Pares (pairs): for each card, the position of the name linked to it",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
           "timeMs": {
             "type": "number",
             "minimum": 0,
@@ -2169,7 +2188,7 @@
               "partial",
               "wrong"
             ],
-            "description": "✓, ~ (some of the keys asked for) or ✗"
+            "description": "✓, ~ (some of the keys or pairs, the right name in another octave) or ✗"
           },
           "correctIndex": {
             "type": "number",
@@ -2179,6 +2198,20 @@
           },
           "correctKeys": {
             "description": "Keyboard questions: the right keys (a group question: the group to find)",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "correctSteps": {
+            "description": "Ponha na pauta: the right places (2 when any octave will do)",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "correctPairs": {
+            "description": "Pares: for each card, the position of its name",
             "type": "array",
             "items": {
               "type": "number"
@@ -2357,6 +2390,88 @@
           "whiteKeys",
           "labels",
           "lit"
+        ]
+      },
+      "PlacePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "note",
+              "key",
+              "step",
+              "otherClef"
+            ],
+            "description": "note: a note by its name, in any octave or on one side of the staff; key: the note of the lit key; step: the place right above or below `reference`; otherClef: `reference`, written on the other clef"
+          },
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "note: its name"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "above",
+              "below"
+            ],
+            "description": "note: which side of the staff; either when missing"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "step: right above or right below"
+          },
+          "reference": {
+            "description": "step: a note on the same staff; otherClef: a note on the clef that `clefSign` is not",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchedNoteDto"
+              }
+            ]
+          },
+          "keyboard": {
+            "description": "key: the keyboard, with the Dó central on it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KeyboardViewDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "PairCardDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "$ref": "#/components/schemas/PitchedNoteDto"
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "treble when missing"
+          }
+        },
+        "required": [
+          "note"
         ]
       },
       "NameStimulusDto": {
@@ -2680,7 +2795,9 @@
               "find",
               "keyChoice",
               "listen",
-              "spot"
+              "spot",
+              "place",
+              "pairs"
             ]
           },
           "index": {
@@ -2727,7 +2844,53 @@
               "treble",
               "bass"
             ],
-            "description": "staff, staffText, spot: which clef; treble when missing"
+            "description": "staff, staffText, spot, place: which clef; treble when missing"
+          },
+          "write": {
+            "description": "place: what to write",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlacePromptDto"
+              }
+            ]
+          },
+          "start": {
+            "type": "number",
+            "example": 2,
+            "description": "place: where the note starts, in steps above the bottom line (0)"
+          },
+          "minStep": {
+            "type": "number",
+            "example": -4,
+            "description": "place: the lowest step the note goes to"
+          },
+          "maxStep": {
+            "type": "number",
+            "example": 12,
+            "description": "place: the highest step the note goes to"
+          },
+          "pairCards": {
+            "description": "pairs: the 3 notes",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PairCardDto"
+            }
+          },
+          "names": {
+            "type": "array",
+            "description": "pairs: the 3 names, in another order",
+            "items": {
+              "type": "string",
+              "enum": [
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "A",
+                "B"
+              ]
+            }
           },
           "choices": {
             "example": [
@@ -3687,7 +3850,9 @@
               "find",
               "keyChoice",
               "listen",
-              "spot"
+              "spot",
+              "place",
+              "pairs"
             ]
           },
           "index": {
@@ -3734,7 +3899,53 @@
               "treble",
               "bass"
             ],
-            "description": "staff, staffText, spot: which clef; treble when missing"
+            "description": "staff, staffText, spot, place: which clef; treble when missing"
+          },
+          "write": {
+            "description": "place: what to write",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlacePromptDto"
+              }
+            ]
+          },
+          "start": {
+            "type": "number",
+            "example": 2,
+            "description": "place: where the note starts, in steps above the bottom line (0)"
+          },
+          "minStep": {
+            "type": "number",
+            "example": -4,
+            "description": "place: the lowest step the note goes to"
+          },
+          "maxStep": {
+            "type": "number",
+            "example": 12,
+            "description": "place: the highest step the note goes to"
+          },
+          "pairCards": {
+            "description": "pairs: the 3 notes",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PairCardDto"
+            }
+          },
+          "names": {
+            "type": "array",
+            "description": "pairs: the 3 names, in another order",
+            "items": {
+              "type": "string",
+              "enum": [
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "A",
+                "B"
+              ]
+            }
           },
           "choices": {
             "example": [
@@ -4009,6 +4220,15 @@
             "type": "number"
           },
           "keys": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "step": {
+            "type": "number"
+          },
+          "pairs": {
             "type": "array",
             "items": {
               "type": "number"

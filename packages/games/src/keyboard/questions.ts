@@ -4,7 +4,7 @@
  * the right answer, and grades each answer here.
  */
 
-import type { Clef, Letter, PitchedNote } from '@clube/theory';
+import { type Clef, type Letter, type PitchedNote, noteAtStep } from '@clube/theory';
 import type { ListenQuestion } from '../listen/questions';
 
 /** A keyboard on screen: where it starts, how many white keys, and what shows on it. */
@@ -179,14 +179,81 @@ export interface SpotQuestion {
   readonly correctIndex: number;
 }
 
+/** What a Ponha na pauta asks the student to write. */
+export type PlacePrompt =
+  /** "Ponha o Lá" (any octave on the staff), or "Ponha o Lá em cima da pauta" (`side`). */
+  | { readonly type: 'note'; readonly letter: Letter; readonly side?: 'above' | 'below' }
+  /** "Ponha a nota desta tecla": the lit key; the octave counts, told by the marked Dó central. */
+  | { readonly type: 'key'; readonly keyboard: KeyboardView }
+  /** "Ponha a nota logo acima desta" (up) or "logo abaixo" (down). */
+  | { readonly type: 'step'; readonly direction: 'up' | 'down'; readonly reference: PitchedNote }
+  /** "Escreva esta mesma nota na outra clave": `reference` is written on the clef the question is not on. */
+  | { readonly type: 'otherClef'; readonly reference: PitchedNote };
+
+/** Ponha na pauta: the student moves a note up and down the staff. Places are steps above the bottom line. */
+export interface PlaceQuestion {
+  readonly kind: 'place';
+  readonly index: number;
+  /** Clef of the staff to write on; without it, treble. */
+  readonly clefSign?: Clef;
+  readonly prompt: PlacePrompt;
+  /** Where the note starts: never a right place. */
+  readonly start: number;
+  /** The lowest and the highest place the note goes to. */
+  readonly minStep: number;
+  readonly maxStep: number;
+  /** Right places, from the lowest. Secret until the answer. */
+  readonly targets: readonly number[];
+}
+
+/** A note of Pares, on its own small staff. */
+export interface PairCard {
+  readonly note: PitchedNote;
+  /** Without it, treble. */
+  readonly clefSign?: Clef;
+}
+
+/** Pares: link each of 3 notes to its name. */
+export interface PairsQuestion {
+  readonly kind: 'pairs';
+  readonly index: number;
+  readonly cards: readonly PairCard[];
+  /** The 3 names, in another order. */
+  readonly names: readonly Letter[];
+  /** For each card, the position of its name. Secret until the answer. */
+  readonly matches: readonly number[];
+}
+
 /** Any question of a trail round. */
 export type TrailQuestion =
-  FindQuestion | KeyChoiceQuestion | NameQuestion | StaffQuestion | StaffTextQuestion | ListenQuestion | SpotQuestion;
+  | FindQuestion
+  | KeyChoiceQuestion
+  | NameQuestion
+  | StaffQuestion
+  | StaffTextQuestion
+  | ListenQuestion
+  | SpotQuestion
+  | PlaceQuestion
+  | PairsQuestion;
 
-/** An answer: the option chosen, or the keys tapped in order. */
-export type TrailAnswer = { readonly optionIndex: number } | { readonly keys: readonly number[] };
+/** The questions answered by choosing one of the options. */
+export type OptionQuestion = Exclude<TrailQuestion, { kind: 'find' | 'place' | 'pairs' }>;
 
-/** ✓ right, ~ part of it (some of the keys asked for), ✗ wrong. */
+/** True for a question answered by choosing one of its options. */
+export const hasOptions = (q: TrailQuestion): q is OptionQuestion =>
+  q.kind !== 'find' && q.kind !== 'place' && q.kind !== 'pairs';
+
+/**
+ * An answer: the option chosen, the keys tapped in order, the place on the staff, or the
+ * position of the name linked to each card.
+ */
+export type TrailAnswer =
+  | { readonly optionIndex: number }
+  | { readonly keys: readonly number[] }
+  | { readonly step: number }
+  | { readonly pairs: readonly number[] };
+
+/** ✓ right, ~ part of it (some of the keys, the name in another octave, some pairs), ✗ wrong. */
 export type GradeResult = 'correct' | 'partial' | 'wrong';
 
 /** The grade of one answer and what the screen needs to explain it. */
@@ -196,16 +263,34 @@ export interface TrailGrade {
   readonly correctIndex?: number;
   /** Key questions: the right keys (a group question: the group the student should have found). */
   readonly correctKeys?: readonly number[];
+  /** Ponha na pauta: the right places. */
+  readonly correctSteps?: readonly number[];
+  /** Pares: the position of the name of each card. */
+  readonly correctPairs?: readonly number[];
 }
 
 /** True when the answer has the shape the question expects. */
 export function answerFits(question: TrailQuestion, answer: TrailAnswer): boolean {
   if (question.kind === 'find') return 'keys' in answer && answer.keys.length === question.taps;
+  if (question.kind === 'place') {
+    return 'step' in answer && answer.step >= question.minStep && answer.step <= question.maxStep;
+  }
+  if (question.kind === 'pairs') {
+    // each name linked to one card
+    return 'pairs' in answer && [...answer.pairs].sort().join() === question.names.map((_, i) => i).join();
+  }
   return 'optionIndex' in answer && answer.optionIndex >= 0 && answer.optionIndex < question.options.length;
 }
 
 /** Grades one answer. The answer must fit the question (see `answerFits`). */
 export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): TrailGrade {
+  if (question.kind === 'place') return gradePlace(question, 'step' in answer ? answer.step : undefined);
+  if (question.kind === 'pairs') {
+    const linked = 'pairs' in answer ? answer.pairs : [];
+    const right = question.matches.filter((name, card) => linked[card] === name).length;
+    const result = right === question.matches.length ? 'correct' : right > 0 ? 'partial' : 'wrong';
+    return { result, correctPairs: question.matches };
+  }
   if (question.kind !== 'find') {
     const chosen = 'optionIndex' in answer ? answer.optionIndex : -1;
     return { result: chosen === question.correctIndex ? 'correct' : 'wrong', correctIndex: question.correctIndex };
@@ -223,6 +308,37 @@ export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): Trail
   const right = new Set(keys.filter((k) => targets.has(k)));
   const result = right.size === targets.size ? 'correct' : right.size > 0 ? 'partial' : 'wrong';
   return { result, correctKeys: question.targets };
+}
+
+/** The right answer of a question; on a keyboard, every right key, and on the staff the lowest right place. */
+export function rightAnswerOf(question: TrailQuestion): TrailAnswer {
+  if (question.kind === 'find') return { keys: question.targets };
+  if (question.kind === 'place') return { step: question.targets[0]! };
+  if (question.kind === 'pairs') return { pairs: question.matches };
+  return { optionIndex: question.correctIndex };
+}
+
+/** The right place is ✓; the right name in another octave is ~. */
+function gradePlace({ targets, clefSign = 'treble' }: PlaceQuestion, step: number | undefined): TrailGrade {
+  const nameAt = (at: number) => noteAtStep(at, clefSign).note.letter;
+  const result =
+    step === undefined
+      ? 'wrong'
+      : targets.includes(step)
+        ? 'correct'
+        : nameAt(step) === nameAt(targets[0]!)
+          ? 'partial'
+          : 'wrong';
+  return { result, correctSteps: targets };
+}
+
+/** The first card of a Pares linked to a wrong name; with none, or no answer, the first card. */
+export function missedCard(matches: readonly number[], answer?: TrailAnswer): number {
+  if (!answer || !('pairs' in answer)) return 0;
+  return Math.max(
+    0,
+    matches.findIndex((name, card) => answer.pairs[card] !== name),
+  );
 }
 
 /** Splits group targets (black keys) into groups: keys at most 2 semitones apart belong together. */
@@ -244,12 +360,18 @@ export type PublicQuestion =
   | Omit<StaffQuestion, 'correctIndex'>
   | Omit<StaffTextQuestion, 'correctIndex'>
   | Omit<ListenQuestion, 'correctIndex'>
-  | Omit<SpotQuestion, 'correctIndex'>;
+  | Omit<SpotQuestion, 'correctIndex'>
+  | Omit<PlaceQuestion, 'targets'>
+  | Omit<PairsQuestion, 'matches'>;
 
 /** Removes the right answer from a question. */
 export function publicQuestion(question: TrailQuestion): PublicQuestion {
-  if (question.kind === 'find') {
+  if (question.kind === 'find' || question.kind === 'place') {
     const { targets: _targets, ...rest } = question;
+    return rest;
+  }
+  if (question.kind === 'pairs') {
+    const { matches: _matches, ...rest } = question;
     return rest;
   }
   const { correctIndex: _correct, ...rest } = question;

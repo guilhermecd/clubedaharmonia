@@ -1,4 +1,11 @@
-import { type TrailQuestion, drawTrailRound, gradeAnswer } from '@clube/games';
+import {
+  type PlaceQuestion,
+  type TrailAnswer,
+  type TrailQuestion,
+  drawTrailRound,
+  gradeAnswer,
+  hasOptions,
+} from '@clube/games';
 import { whiteKeyNote } from '@clube/theory';
 import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -55,6 +62,19 @@ function dto(q: TrailQuestion) {
   if (q.kind === 'spot') {
     const { kind, index, clefSign } = q;
     return { kind, index, clefSign, cards: q.options.map((c) => ({ note: pitched(c.note), letter: c.letter })) };
+  }
+  if (q.kind === 'pairs') {
+    const { kind, index, names: written } = q;
+    return { kind, index, names: written, pairCards: q.cards.map((c) => ({ ...c, note: pitched(c.note) })) };
+  }
+  if (q.kind === 'place') {
+    const { kind, index, clefSign, start, minStep, maxStep, prompt: p } = q;
+    const write = {
+      ...p,
+      ...('keyboard' in p ? { keyboard: keyboard(p.keyboard) } : {}),
+      ...('reference' in p ? { reference: pitched(p.reference) } : {}),
+    };
+    return { kind, index, clefSign, start, minStep, maxStep, write };
   }
   if (q.kind === 'staffText') {
     const { kind, index, ask, clef, clefSign, place, letter } = q;
@@ -114,11 +134,8 @@ function serve(substage: string, level: number, fits: (q: TrailQuestion) => bool
     ],
     [ANSWERS]: (body) => {
       sent.push(body);
-      const { position, ...answer } = body as { position: number; keys?: number[]; optionIndex?: number };
-      const grade = gradeAnswer(
-        questions[position]!,
-        answer.keys ? { keys: answer.keys } : { optionIndex: answer.optionIndex! },
-      );
+      const { position, timeMs: _time, ...answer } = body as { position: number; timeMs: number } & TrailAnswer;
+      const grade = gradeAnswer(questions[position]!, answer as TrailAnswer);
       return [200, { isCorrect: grade.result === 'correct', ...grade, finished: position === 9, correctCount: 0 }];
     },
   });
@@ -413,7 +430,7 @@ describe('T3: the staff', () => {
     const user = userEvent.setup();
     renderAt(`/student/trail/part/${substage}/play`);
     await screen.findByRole('region', { name: 'Respostas' });
-    if (q.kind !== 'find') {
+    if (hasOptions(q)) {
       await user.keyboard(String((right ? q.correctIndex : (q.correctIndex + 1) % q.options.length) + 1));
     }
     return { q, user };
@@ -547,5 +564,111 @@ describe('T3: the staff', () => {
       expect(screen.getByRole('button', { name })).toBeInTheDocument();
     }
     expect(await screen.findByText('Conte as linhas pequenas a partir da pauta.')).toBeInTheDocument();
+  });
+});
+
+describe('T4: writing and linking notes', () => {
+  beforeEach(() => {
+    session.set({ accessToken: 'token', user: student as never });
+    localStorage.setItem('clube.volumeChecked', '1');
+    sounds.playSound.mockClear();
+  });
+
+  async function open(part: string, level: number, fits: (q: TrailQuestion) => boolean) {
+    const { questions, sent } = serve(part, level, fits);
+    const user = userEvent.setup();
+    renderAt(`/student/trail/part/${part}/play`);
+    await screen.findByRole('region', { name: 'Respostas' });
+    return { q: questions[0]!, sent, user };
+  }
+  const writes =
+    (side: 'above' | 'below') =>
+    (q: TrailQuestion): q is PlaceQuestion =>
+      q.kind === 'place' && q.prompt.type === 'note' && q.prompt.side === side && q.start < q.targets[0]!;
+
+  it('T4.6: "Pronto" waits for the first move; the arrows say the place, never the name', async () => {
+    const { q, sent, user } = await open('T4.6', 2, writes('above'));
+    if (q.kind !== 'place') throw new Error('place');
+    expect(screen.getByRole('button', { name: 'Pronto' })).toBeDisabled();
+    const up = screen.getByRole('button', { name: 'Subir a nota' });
+    for (let step = q.start; step < q.targets[0]!; step++) await user.click(up);
+    const said = document.querySelector('[aria-live=polite].sr-only')!;
+    expect(said).toHaveTextContent(/linha|espaço|pauta/);
+    expect(said).not.toHaveTextContent(/Dó|Ré|Mi|Fá|Sol|Lá|Si/);
+    expect(sounds.playSound).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Pronto' }));
+    expect(await screen.findByRole('heading', { name: 'Isso!' })).toBeInTheDocument();
+    expect(sent[0]).toMatchObject({ position: 0, step: q.targets[0] });
+  });
+
+  it('T4.6: on a computer, the arrow keys move the note and Enter sends it; another octave is ~', async () => {
+    const { q, sent, user } = await open('T4.6', 2, writes('above'));
+    if (q.kind !== 'place') throw new Error('place');
+    const almost = q.targets[0]! - 7;
+    const key = almost < q.start ? '{ArrowDown}' : '{ArrowUp}';
+    await user.keyboard(key.repeat(Math.abs(almost - q.start)) + '{Enter}');
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveAttribute('data-result', 'partial');
+    expect(feedback).toHaveTextContent('mas o pedido era o de cima da pauta.');
+    expect(sent[0]).toMatchObject({ step: almost });
+  });
+
+  it('T4.6: the Dó central is marked on the keyboard, and said to screen readers', async () => {
+    await open('T4.6', 1, (q) => q.kind === 'place' && q.prompt.type === 'key');
+    expect(screen.getByRole('heading', { name: 'Ponha a nota desta tecla' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /O Dó central é a \dª, e a tecla acesa é a \dª/ })).toBeInTheDocument();
+    expect(document.querySelectorAll('[data-middle-c]')).toHaveLength(1);
+    expect(document.querySelector('[data-midi="60"] [data-middle-c]')).toBeInTheDocument();
+  });
+
+  const isPairs = (q: TrailQuestion) => q.kind === 'pairs';
+  const cards = () => [...document.querySelectorAll<HTMLButtonElement>('button[data-look]')];
+
+  it('T4.5 Pares: a line and the same number on both cards; a tap undoes it; "Pronto" waits for the 3', async () => {
+    const { q, sent, user } = await open('T4.5', 1, isPairs);
+    if (q.kind !== 'pairs') throw new Error('pairs');
+    const ready = screen.getByRole('button', { name: 'Pronto' });
+    // name first, then note: either side may start
+    await user.click(cards()[3 + q.matches[0]!]!);
+    await user.click(cards()[0]!);
+    await user.click(cards()[1]!);
+    await user.click(cards()[3 + q.matches[1]!]!);
+    expect(document.querySelectorAll('[data-link]')).toHaveLength(2);
+    expect(cards()[1]).toHaveTextContent('2');
+    expect(cards()[3 + q.matches[1]!]).toHaveTextContent('2');
+    await user.click(cards()[1]!);
+    expect(document.querySelectorAll('[data-link]')).toHaveLength(1);
+    await user.click(cards()[1]!);
+    await user.click(cards()[3 + q.matches[1]!]!);
+    expect(ready).toBeDisabled();
+    await user.click(cards()[2]!);
+    await user.click(cards()[3 + q.matches[2]!]!);
+    await user.click(ready);
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveTextContent('Os 3 pares estão certos.');
+    expect(sent[0]).toMatchObject({ position: 0, pairs: q.matches });
+    const sound = sounds.playSound.mock.calls[0]![0] as { events: unknown[] };
+    expect(sound.events).toHaveLength(3);
+  });
+
+  it('T4.5 Pares: with one pair right, ~ and the right pairs, the mistakes with ✗', async () => {
+    const { q, user } = await open('T4.5', 1, isPairs);
+    if (q.kind !== 'pairs') throw new Error('pairs');
+    const [a, b, c] = q.matches as [number, number, number];
+    for (const [card, name] of [a, c, b].entries()) {
+      await user.click(cards()[card]!);
+      await user.click(cards()[3 + name]!);
+    }
+    await user.click(screen.getByRole('button', { name: 'Pronto' }));
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveAttribute('data-result', 'partial');
+    expect(within(feedback).getByRole('heading')).toHaveTextContent('Quase! Um par está certo.');
+    expect(feedback).toHaveTextContent(/Na clave de (sol|fá), [ao] .+ é o /);
+    expect(cards().map((card) => card.dataset.look)).toEqual([
+      'correct',
+      'wrong',
+      'wrong',
+      ...q.names.map((_, i) => (i === a ? 'correct' : 'missed')),
+    ]);
   });
 });

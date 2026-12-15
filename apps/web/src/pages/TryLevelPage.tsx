@@ -1,4 +1,4 @@
-import { findSubstage, isPlayableSubstage } from '@clube/games';
+import { findSubstage, isPlayableSubstage, levelsOf } from '@clube/games';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
@@ -41,7 +41,7 @@ export function TryLevelPage() {
       >
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-3 text-xl leading-7 font-bold">{t('trial.chooseLevel')}</legend>
-          {Array.from({ length: part.levels }, (_, i) => i + 1).map((n) => (
+          {Array.from({ length: part.assetsReady ? part.levels : levelsOf(part.id) }, (_, i) => i + 1).map((n) => (
             <label
               key={n}
               className={`grid min-h-15 cursor-pointer grid-cols-[auto_1fr] items-center gap-x-3 rounded-2xl border-2 px-4 py-1.5 ${

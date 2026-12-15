@@ -7,6 +7,7 @@ import type {
   ListenOption,
   ListenPrompt,
   NameStimulus,
+  PlacePrompt,
   PublicQuestion,
   Sound,
   StaffAnswer,
@@ -49,6 +50,23 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
   if (q.kind === 'spot') {
     const options = (q.cards ?? []).map((card) => ({ note: pitchedFrom(card.note), letter: card.letter as Letter }));
     return { kind: 'spot', index: q.index, ...sign, options };
+  }
+  if (q.kind === 'pairs') {
+    const cards = (q.pairCards ?? []).map((card) => ({
+      note: pitchedFrom(card.note),
+      ...(card.clefSign ? { clefSign: card.clefSign as Clef } : {}),
+    }));
+    return { kind: 'pairs', index: q.index, cards, names: (q.names ?? []) as Letter[] };
+  }
+  if (q.kind === 'place') {
+    const { keyboard, reference, ...asked } = q.write!;
+    const prompt = {
+      ...asked,
+      ...(keyboard ? { keyboard: keyboardView(keyboard) } : {}),
+      ...(reference ? { reference: pitchedFrom(reference) } : {}),
+    } as PlacePrompt;
+    const { start = 0, minStep = 0, maxStep = 8 } = q;
+    return { kind: 'place', index: q.index, ...sign, prompt, start, minStep, maxStep };
   }
   if (q.kind === 'staffText') {
     return {

@@ -1,5 +1,9 @@
 import { parsePitchedNote, samePitchedNote } from '@clube/theory';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { clefName } from '../../game-text/clef-text';
+import { letterName } from '../../game-text/keyboard-text';
+import { Icon } from '../atoms';
 import { Staff } from '../molecules';
 import { useCardSound } from './useCardSound';
 
@@ -12,7 +16,13 @@ const PLAYED: Readonly<Record<string, ReturnType<typeof notes>>> = {
   'T4.2': notes('F3 G3 A3 F3 E3 D3 C3'),
   'T4.3': notes('F5 G5 A5 B5 C6'),
   'T4.4': notes('C4'),
+  // the 3rd line on each clef
+  'T4.5': notes('B4 D3'),
+  'T4.6': notes('G4'),
 };
+/** The way of the note on the card of T4.6, one place at a time. */
+const CLIMB = notes('E4 F4 G4');
+const CLIMB_MS = 800;
 /** The notes drawn, when they are not the ones played in the same order. */
 const DRAWN: typeof PLAYED = { 'T4.2': notes('C3 D3 E3 F3 G3 A3') };
 /** The Sol of the treble clef, next to the Fá of the bass clef. */
@@ -20,10 +30,39 @@ const TREBLE_NOTE = [{ note: parsePitchedNote('G4') }];
 /** Seconds between the notes of the cards with a run of them. */
 const RUN_STEP = 0.6;
 
+/** T4.6: a note goes up to the Sol with ↑, and then "Pronto". With less motion, it is already there. */
+function WritingExample() {
+  const { t } = useTranslation();
+  const last = CLIMB.length - 1;
+  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const [at, setAt] = useState(still ? last : 0);
+  const done = at === last;
+  useEffect(() => {
+    if (done) return;
+    const timer = window.setTimeout(() => setAt(at + 1), CLIMB_MS);
+    return () => window.clearTimeout(timer);
+  }, [at, done]);
+  const pressed = 'bg-primaria text-texto-sobre-primaria';
+  const resting = 'border-2 border-primaria text-primaria';
+  return (
+    <>
+      <Staff notes={[{ note: CLIMB[at]!, tone: done ? 'correct' : 'moving' }]} label={t('staff.card.writing')} />
+      <div aria-hidden="true" className="flex justify-center gap-3">
+        <span className={`flex h-12 w-16 items-center justify-center rounded-xl ${done ? resting : pressed}`}>
+          <Icon name="arrow-up" />
+        </span>
+        <span className={`flex h-12 items-center rounded-xl px-6 text-lg font-bold ${done ? pressed : resting}`}>
+          {t('staff.write.ready')}
+        </span>
+      </div>
+    </>
+  );
+}
+
 /**
  * The pictures of the example cards of T4: the treble clef, already known, and the bass clef
  * drawing itself on the Fá line; the notes counted from the Fá; the ledger lines appearing;
- * the Dó central on the two clefs. The notes light up as they sound.
+ * the Dó central on the two clefs; the same line on both, with its two names; a note being written. The notes light up as they sound.
  */
 export function ClefCardExample({ substage }: { substage: string }) {
   const { t } = useTranslation();
@@ -57,6 +96,33 @@ export function ClefCardExample({ substage }: { substage: string }) {
       <>
         <Staff notes={shown} label={t('staff.card.middleC')} />
         <Staff notes={shown} clef="bass" label={t('staff.card.middleCAbove')} />
+        {button}
+      </>
+    );
+  }
+  if (substage === 'T4.5') {
+    return (
+      <>
+        {(['treble', 'bass'] as const).map((clef, i) => {
+          const name = letterName(played[i]!.note.letter);
+          return (
+            <Staff
+              key={clef}
+              notes={[{ note: played[i]!, label: name, tone: sounding === i ? 'lit' : undefined }]}
+              clef={clef}
+              litLine={3}
+              label={t('staff.card.bothClefs', { clef: clefName(t, clef), note: name })}
+            />
+          );
+        })}
+        {button}
+      </>
+    );
+  }
+  if (substage === 'T4.6') {
+    return (
+      <>
+        <WritingExample />
         {button}
       </>
     );

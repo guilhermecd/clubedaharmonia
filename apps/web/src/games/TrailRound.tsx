@@ -1,4 +1,5 @@
-import { type PublicQuestion, type TrailAnswer, findSubstage } from '@clube/games';
+import { type PublicQuestion, type TrailAnswer, findSubstage, missedCard } from '@clube/games';
+import { noteAtStep } from '@clube/theory';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -7,16 +8,19 @@ import { preloadPiano } from '../audio/piano';
 import { Alert, Button } from '../components/atoms';
 import { RoundBar } from '../components/molecules';
 import { ExitDialog, type Mistake } from '../components/organisms';
-import { findMistake, keyChoiceMistake } from '../game-text/keyboard-text';
+import { findMistake, keyChoiceMistake, letterName } from '../game-text/keyboard-text';
 import { listenQuestionText, optionLabel } from '../game-text/listen-text';
 import { optionWords } from '../game-text/option-words';
 import { noteOfStaffText } from '../game-text/staff-game-text';
 import { gameName, substageTitle } from '../game-text/trail-text';
 import { noteName } from '../game-text/treble-reading-text';
+import { nearestStep } from '../game-text/write-text';
 import { useRound } from '../hooks';
 import { FindView } from './FindView';
 import { LightningView } from './LightningView';
 import { ListenView } from './ListenView';
+import { PairsView } from './PairsView';
+import { PlaceView } from './PlaceView';
 import type { RoundEnd } from './round-end';
 import { SpotView } from './SpotView';
 import { toQuestion } from './to-question';
@@ -60,7 +64,15 @@ export function TrailRound({
     submit: ({ sessionId, position, answer, timeMs }) =>
       submit.mutateAsync({
         sessionId,
-        data: 'keys' in answer ? { position, keys: [...answer.keys], timeMs } : { position, ...answer, timeMs },
+        data: {
+          position,
+          timeMs,
+          ...('keys' in answer
+            ? { keys: [...answer.keys] }
+            : 'pairs' in answer
+              ? { pairs: [...answer.pairs] }
+              : answer),
+        },
       }),
   });
   const { round, question, current } = game;
@@ -85,6 +97,20 @@ export function TrailRound({
         return right && chosen ? [{ right: optionLabel(t, right), chosen: optionLabel(t, chosen), subject }] : [];
       }
       if (q.kind === 'spot') return [{ right: '', chosen: '', subject: gameName(t, 'spot') }];
+      if (q.kind === 'place') {
+        const step = 'step' in g.answer ? g.answer.step : 0;
+        const nameAt = (at: number) => letterName(noteAtStep(at, q.clefSign ?? 'treble').note.letter);
+        const right = nameAt(nearestStep(g.result.correctSteps ?? [step], step));
+        const chosen = nameAt(step);
+        // in another octave, "Era Lá. Você respondeu Lá." would say nothing
+        return [{ right, chosen, ...(right === chosen ? { subject: gameName(t, 'place') } : {}) }];
+      }
+      if (q.kind === 'pairs') {
+        const card = missedCard(g.result.correctPairs ?? [], g.answer);
+        const linked = 'pairs' in g.answer ? (g.answer.pairs[card] ?? 0) : 0;
+        return [{ right: letterName(q.cards[card]!.note.note.letter), chosen: letterName(q.names[linked]!) }];
+      }
+      if (q.kind === 'find') return [];
       const rightAt = g.result.correctIndex ?? -1;
       const chosenAt = 'optionIndex' in g.answer ? g.answer.optionIndex : -1;
       if (q.kind === 'keyChoice') return [keyChoiceMistake(t, q, q.options[rightAt]!, q.options[chosenAt]!)];
@@ -137,8 +163,9 @@ export function TrailRound({
   // the game of the part; a review part mixes games, and other parts bring an extra one now and then
   const part = parts[current] ?? substage;
   const partGame = part ? findSubstage(part)?.substage.game : undefined;
+  const { kind } = question;
   const kindGame =
-    question.kind === 'find' || question.kind === 'listen' || question.kind === 'spot' ? question.kind : 'lightning';
+    kind === 'name' || kind === 'keyChoice' || kind === 'staff' || kind === 'staffText' ? 'lightning' : kind;
   const extra = part !== undefined && findSubstage(part)?.substage.extraGames?.includes(kindGame);
   const bar = (
     <RoundBar
@@ -161,5 +188,7 @@ export function TrailRound({
   if (question.kind === 'find') return <FindView question={question} {...shared} />;
   if (question.kind === 'listen') return <ListenView question={question} {...shared} />;
   if (question.kind === 'spot') return <SpotView question={question} {...shared} />;
+  if (question.kind === 'place') return <PlaceView question={question} {...shared} />;
+  if (question.kind === 'pairs') return <PairsView question={question} {...shared} />;
   return <LightningView question={question} {...shared} />;
 }

@@ -10,7 +10,7 @@ import {
   noteAsked,
   questionType,
 } from '../keyboard/rounds';
-import type { TrailAnswer, TrailQuestion } from '../keyboard/questions';
+import { type TrailAnswer, type TrailQuestion, missedCard } from '../keyboard/questions';
 import { findStage } from '../trail/stages';
 import type { Stage, TrailGame } from '../trail/types';
 
@@ -40,9 +40,15 @@ export function practiceGamesOf(stageId: string): PracticeGame[] {
  * whatever the type of the question. Touching the Mi, telling which lit key is the Mi and
  * naming it are the same item, `note:E`.
  */
-export function questionTarget(q: TrailQuestion): string {
+export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
   switch (q.kind) {
+    // the first note missed
+    case 'pairs': {
+      const card = q.cards[missedCard(q.matches, answer)]!;
+      return `${staffOf(card)}:${toScientificPitch(card.note)}`;
+    }
     case 'staff':
+    case 'place':
     case 'spot':
       return `${staffOf(q)}:${noteAsked(q)}`;
     case 'staffText':
@@ -89,7 +95,7 @@ const ABOUT_A_NOTE: readonly string[] = ['isG', 'isNote', 'whichNote', 'whichLed
  */
 export function reviewTarget(q: TrailQuestion, level: number, answer?: TrailAnswer): string {
   if (q.kind === 'staffText' && !ABOUT_A_NOTE.includes(q.ask)) return `staff:L${level}`;
-  if (q.kind !== 'listen') return questionTarget(q);
+  if (q.kind !== 'listen') return questionTarget(q, answer);
   const right = q.options[q.correctIndex]!;
   const chosen = answer && 'optionIndex' in answer ? q.options[answer.optionIndex] : undefined;
   if (right.kind === 'instrument' && chosen?.kind === 'instrument' && chosen.value !== right.value) {
@@ -144,8 +150,9 @@ export function drawReviewRound(items: readonly ReviewSubject[], seed: number): 
   return round;
 }
 
-/** Rounds drawn in search of questions about a subject. */
+/** Rounds drawn in search of questions about a subject, and how many more while none is found. */
 const REVIEW_SEARCH = 12;
+const REVIEW_SEARCH_MORE = 80;
 
 /** Questions about a subject, one of each type found. */
 function questionsAbout({ substage, target }: ReviewSubject, seed: number): TrailQuestion[] {
@@ -153,11 +160,13 @@ function questionsAbout({ substage, target }: ReviewSubject, seed: number): Trai
   const subject = partSubject(target);
   const levels = levelsOf(substage);
   const found = new Map<string, TrailQuestion>();
-  for (let tries = 0; tries < REVIEW_SEARCH; tries++) {
+  for (let tries = 0; tries < (found.size > 0 ? REVIEW_SEARCH : REVIEW_SEARCH_MORE); tries++) {
     // a part-and-level subject stays on its level; a note comes from any level of the part
     const level = subject ? Math.min(subject.level, levels) : 1 + (tries % levels);
     for (const q of drawTrailRound(substage, level, seed + tries)) {
-      if (subject ? isAbout(q, target, subject) : questionTarget(q) === target && !namesOnKeys(q)) {
+      // a board is about three notes: the Revisão asks about one
+      if (q.kind === 'pairs') continue;
+      if (subject ? isAbout(q, target, subject) : reviewTarget(q, level) === target && !namesOnKeys(q)) {
         found.set(questionType(q), q);
       }
     }

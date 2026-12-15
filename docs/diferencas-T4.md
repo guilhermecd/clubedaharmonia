@@ -33,3 +33,28 @@ Só no computador de desenvolvimento, com `PREVIEW_PARTS=true` em `apps/api/.env
 - **Depois da resposta, no celular,** a etiqueta da etapa some, como na T3.6, para os cartões e o retorno caberem sem rolar.
 - **Nome do jogo no alto, no computador:** muda para "Ache o erro" só nessas perguntas; nas outras continua "Relâmpago".
 - **Resultado da rodada:** os erros deste jogo aparecem juntos ("Ache o erro: 2 erros."). Na Revisão e no relatório, o assunto é a nota do cartão errado.
+
+## Parte C: Ponha na pauta (T4.6) e Pares nível 1 (T4.5)
+
+**Esperam o César e o Renan:** a T4.5 nível 2 e a T4.8. As duas pautas lado a lado também, porque só a T4.5 nível 2 usa. Quem tentar abrir a T4.5 no nível 2 recebe "não está pronto" da API.
+
+### Ponha na pauta
+- **"Pronto" só acende depois do primeiro movimento.** A nota nunca começa na resposta certa, então confirmar sem mexer seria sempre erro.
+- **Ponto de partida:** de 2 a 5 toques da resposta certa, para não ser óbvio nem cansativo.
+- **Até onde a nota vai:** no nível 1, só dentro da pauta; no nível 2, até a 2ª linha suplementar de cada lado.
+- **"Escreva esta mesma nota na outra clave"** mostra a nota numa pauta menor, em cima, e a pauta para escrever embaixo. Não é a peça das duas pautas lado a lado.
+- **No erro**, as duas notas têm legenda ("a sua" e "a certa"), para não depender só do verde e do cinza.
+- **Duas cores novas na paleta:** `--cor-nota-movel` (azul) e `--cor-nota-dada` (cinza). No tema escuro, o azul dos links é laranja e o cinza das notas era azulado. A segunda vale também para a nota tocada da T3.6.
+- **Leitor de tela:** diz a posição a cada movimento; no teclado, diz qual branca é o Dó central e qual está acesa.
+
+### Pares
+- **Depois da resposta** aparecem sempre os 3 pares certos. Os que o aluno acertou ficam verdes, com ✓ e linha cheia. Nos que ele errou, a nota fica cinza, com ✗, e a linha até o nome certo é tracejada.
+- **Metade dos tabuleiros** tem a mesma posição nas duas claves, que é a confusão que a parte ensina.
+- **Até 4 tabuleiros por rodada**, como a ficha permite para o jogo principal.
+- **Cartão de exemplo da T4.5 em 360×800:** rola 29 px, porque tem duas pautas. "Começar" já aparece inteiro.
+- **Na Revisão**, o erro volta como pergunta de uma nota só ("Que nota é esta?"), e não como outro tabuleiro.
+
+### Ajustes da revisão (15/12/2026)
+- **Sem teclado nem outra pauta em cima**, a pauta de escrever fica logo abaixo da pergunta, como no Relâmpago. ↑, ↓ e "Pronto" continuam embaixo.
+- **Textos aprovados**, com uma troca: "É Mi, mas a nota pedida é mais aguda." (ou "mais grave").
+- **O "quase" (~) não conta para os 8 acertos**, igual a "toque todos os Dós". A nota volta na Revisão.

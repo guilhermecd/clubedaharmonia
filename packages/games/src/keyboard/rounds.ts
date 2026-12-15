@@ -1,4 +1,4 @@
-import { type Clef, toScientificPitch, whiteKeyNote } from '@clube/theory';
+import { type Clef, noteAtStep, toScientificPitch, whiteKeyNote } from '@clube/theory';
 import { MAX_TYPE_RUN, type QuestionType, newDrawState, planTypes } from '../drawing';
 import { LISTEN_TYPES } from '../listen/draw';
 import { optionKey } from '../listen/questions';
@@ -6,7 +6,7 @@ import { seededRandom } from '../random';
 import { T3_TYPES } from '../staff/t3';
 import { T4_TYPES, noteInClef } from '../staff/t4';
 import { TRAIL_RULES } from '../trail/types';
-import type { TrailQuestion } from './questions';
+import { type TrailQuestion, hasOptions } from './questions';
 import { T2_TYPES } from './t2';
 
 /** The question types of each part that is not a review, level by level. */
@@ -124,7 +124,7 @@ export const levelsOf = (substage: string): number => (substage in REVIEWS ? 2 :
 
 /** True for a question answered with yes or no ("Dá" and "Não dá" too). */
 export function isYesNo(q: TrailQuestion): boolean {
-  if (q.kind === 'find' || q.kind === 'spot') return false;
+  if (!hasOptions(q) || q.kind === 'spot') return false;
   return q.options.some((o) => {
     const value = typeof o === 'string' ? o : o.value;
     return value === 'yes' || value === 'isSame';
@@ -154,7 +154,10 @@ export function questionType(q: TrailQuestion): string {
       return `${q.kind}:${q.ask}`;
     case 'staff':
     case 'spot':
+    case 'pairs':
       return q.kind;
+    case 'place':
+      return `place:${q.prompt.type}`;
     case 'listen': {
       const right = q.options[q.correctIndex]!;
       if (right.kind === 'staff' || right.kind === 'names') return `listen:${q.prompt}:${shapeOf(right.value)}`;
@@ -172,9 +175,10 @@ function shapeOf(notes: readonly unknown[]): string {
   return steps.filter((s, i) => s !== steps[i - 1]).join('-') || 'one';
 }
 
-/** The right answer, to keep it from repeating; undefined when the answer is a key. */
+/** The right answer, to keep it from repeating; undefined when the answer is a key or a place. */
 export function rightAnswerKey(q: TrailQuestion): string | undefined {
-  if (q.kind === 'find') return undefined;
+  if (q.kind === 'pairs') return q.matches.join('-');
+  if (!hasOptions(q)) return undefined;
   if (q.kind === 'spot') return `option${q.correctIndex}`;
   const option = q.options[q.correctIndex]!;
   if (typeof option === 'string') return option;
@@ -206,6 +210,10 @@ export function noteAsked(q: TrailQuestion): string | undefined {
       if (q.ask === 'whichClef') return toScientificPitch(noteInClef(q, q.options[q.correctIndex] as Clef));
       return toScientificPitch(q.notes[q.options[q.correctIndex] === 'note2' ? 1 : 0]!);
     }
+    case 'place':
+      return toScientificPitch(noteAtStep(q.targets[0]!, q.clefSign ?? 'treble'));
+    // three notes
+    case 'pairs':
     case 'listen':
       return undefined;
   }

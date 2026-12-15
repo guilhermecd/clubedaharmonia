@@ -1,5 +1,5 @@
-import type { PublicQuestion } from '@clube/games';
-import type { Clef, Letter, PitchedNote } from '@clube/theory';
+import { type PublicQuestion, missedCard } from '@clube/games';
+import { type Clef, type Letter, type PitchedNote, noteAtStep } from '@clube/theory';
 import type { TFunction } from 'i18next';
 import type { ReviewItemDto } from '../api/generated';
 import { toQuestion } from '../games/to-question';
@@ -28,14 +28,30 @@ export interface ReviewItemText {
 
 function optionText(t: TFunction, q: PublicQuestion, index: number): string {
   if (q.kind === 'listen') return q.options[index] ? optionLabel(t, q.options[index]) : '';
-  if (q.kind === 'find' || q.kind === 'spot' || q.kind === 'staffText' || q.kind === 'keyChoice') return '';
-  const letter = q.options[index] as Letter | undefined;
+  if (q.kind !== 'staff' && q.kind !== 'name') return '';
+  const letter = q.options[index];
   return letter ? letterName(letter) : '';
 }
 
 /** A note on the staff, as in the report: "Ré · embaixo da pauta". */
 const onStaff = (t: TFunction, p: PitchedNote, clef?: Clef) =>
   reportNoteLabel(t, { ...p.note, octave: p.octave, clef });
+
+/** The note to write, or the first one of the board linked to a wrong name, and the name given to it. */
+function writtenNote(
+  q: Extract<PublicQuestion, { kind: 'place' | 'pairs' }>,
+  { rightAnswer, lastAnswer }: ReviewItemDto,
+): { note: PitchedNote; clef: Clef | undefined; given: Letter | undefined } {
+  if (q.kind === 'place') {
+    const at = (step: number) => noteAtStep(step, q.clefSign ?? 'treble');
+    const note = at(rightAnswer.step ?? 0);
+    return { note, clef: q.clefSign, given: at(lastAnswer.step ?? rightAnswer.step ?? 0).note.letter };
+  }
+  const pairs = lastAnswer.pairs ?? [];
+  const missed = missedCard(rightAnswer.pairs ?? [], { pairs });
+  const { note, clefSign } = q.cards[missed]!;
+  return { note, clef: clefSign, given: q.names[pairs[missed] ?? -1] };
+}
 
 /** The words of an error on the Revisão list; `forTeacher`: about the student ("Tocou o Dó"), not to them. */
 export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = false): ReviewItemText {
@@ -97,6 +113,13 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
   if (q.kind === 'staffText') {
     const note = noteOfStaffText(q, item.rightAnswer.optionIndex ?? 0);
     return { label, origin, subject: onStaff(t, note, q.clefSign), lastAnswer: missed };
+  }
+  if (q.kind === 'place' || q.kind === 'pairs') {
+    const { note, clef, given } = writtenNote(q, item);
+    // the right name in another octave would look right
+    const told = given && given !== note.note.letter;
+    const lastAnswer = told ? tr(`${said}.youChose`, { answer: letterName(given) }) + times : missed;
+    return { label, origin, subject: onStaff(t, note, clef), lastAnswer };
   }
   const right = optionText(t, q, item.rightAnswer.optionIndex ?? -1);
   const chosen = optionText(t, q, item.lastAnswer.optionIndex ?? -1);

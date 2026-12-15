@@ -5,6 +5,7 @@ import {
   challengeSeed,
   drawTrailRound,
   drawTrebleReadingRound,
+  hasOptions,
   newSeed,
   reviewTarget,
   saoPauloDate,
@@ -188,9 +189,9 @@ try {
   // Lia: errors to review, from the trail and from a challenge
   const lia = ids.get('Lia')!;
   const wrongAnswer = (q: TrailQuestion) =>
-    q.kind === 'find'
-      ? { keys: [Math.min(...q.targets) - 2] }
-      : { optionIndex: (q.correctIndex + 1) % q.options.length };
+    hasOptions(q)
+      ? { optionIndex: (q.correctIndex + 1) % q.options.length }
+      : { keys: [Math.min(...(q.kind === 'find' ? q.targets : [])) - 2] };
   const errors: [
     substage: string,
     level: number,

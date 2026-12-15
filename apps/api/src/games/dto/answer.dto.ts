@@ -50,6 +50,32 @@ export class SubmitAnswerDto {
   @Max(108, { each: true })
   keys?: number[];
 
+  @ApiPropertyOptional({
+    minimum: -4,
+    maximum: 12,
+    example: 3,
+    description: 'Ponha na pauta (place): where the note was left, in steps above the bottom line (0)',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(-4)
+  @Max(12)
+  step?: number;
+
+  @ApiPropertyOptional({
+    type: [Number],
+    example: [2, 0, 1],
+    description: 'Pares (pairs): for each card, the position of the name linked to it',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(3)
+  @ArrayMaxSize(3)
+  @IsInt({ each: true })
+  @Min(0, { each: true })
+  @Max(2, { each: true })
+  pairs?: number[];
+
   @ApiProperty({ required: false, minimum: 0, example: 2400, description: 'Time to answer, in milliseconds' })
   @IsOptional()
   @IsInt()
@@ -62,7 +88,10 @@ export class AnswerResultDto {
   @ApiProperty({ description: 'True only for ✓; a partial answer (~) does not count as right' })
   isCorrect: boolean;
 
-  @ApiProperty({ enum: ['correct', 'partial', 'wrong'], description: '✓, ~ (some of the keys asked for) or ✗' })
+  @ApiProperty({
+    enum: ['correct', 'partial', 'wrong'],
+    description: '✓, ~ (some of the keys or pairs, the right name in another octave) or ✗',
+  })
   result: string;
 
   @ApiPropertyOptional({ minimum: 0, maximum: 3, description: 'Questions with options: the right option' })
@@ -73,6 +102,12 @@ export class AnswerResultDto {
     description: 'Keyboard questions: the right keys (a group question: the group to find)',
   })
   correctKeys?: number[];
+
+  @ApiPropertyOptional({ type: [Number], description: 'Ponha na pauta: the right places (2 when any octave will do)' })
+  correctSteps?: number[];
+
+  @ApiPropertyOptional({ type: [Number], description: 'Pares: for each card, the position of its name' })
+  correctPairs?: number[];
 
   @ApiProperty({ description: 'True after the last answer: the round is closed' })
   finished: boolean;

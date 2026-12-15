@@ -19,6 +19,8 @@ export interface KeyboardViewProps {
 /** Widest a white key gets, and the narrowest before the keyboard scrolls sideways (token tecla-piano). */
 const MAX_WHITE = 64;
 const MIN_WHITE = 44;
+/** MIDI number of the Dó central. */
+const MIDDLE_C = 60;
 
 const KEY_FACE: Record<KeyMark | 'lit' | 'plain', { white: string; black: string }> = {
   plain: { white: 'bg-tecla-branca text-texto', black: 'bg-tecla-preta' },
@@ -39,6 +41,7 @@ const KEY_FACE: Record<KeyMark | 'lit' | 'plain', { white: string; black: string
  * Two octaves on a phone are too narrow for a finger: the keyboard scrolls sideways,
  * starting with the lit key in view. With `fit` (an answered question, no more taps) it
  * shrinks to show every key at once: 44px is the size for a finger, not for the eye.
+ * `middleC` puts a dot on the Dó central, so the octave of a lit key can be told.
  * `numbers` writes "1" and "2" under two lit keys, for "Qual delas é o Mi?".
  */
 export function PianoKeyboard({
@@ -51,6 +54,7 @@ export function PianoKeyboard({
   fit = false,
   reveal,
   numbers,
+  middleC = false,
 }: {
   view: KeyboardViewProps;
   marks?: Readonly<Record<number, KeyMark>>;
@@ -69,6 +73,8 @@ export function PianoKeyboard({
   reveal?: number | undefined;
   /** A number under each of these white keys, in order: 1, 2. */
   numbers?: readonly number[] | undefined;
+  /** Marks the Dó central with a dot. */
+  middleC?: boolean;
 }) {
   const { t } = useTranslation();
   const keys = useMemo(() => keyboard(view.first, view.whiteKeys), [view.first, view.whiteKeys]);
@@ -150,6 +156,7 @@ export function PianoKeyboard({
                 ].join(' ')}
               >
                 {icon && <Icon name={icon} size={marks[key.midi] === 'missed' ? 16 : 22} />}
+                {middleC && key.midi === MIDDLE_C && <span data-middle-c className="size-3 rounded-full bg-current" />}
                 {view.labels && <span>{noteName(key.note!)}</span>}
               </Key>
             );

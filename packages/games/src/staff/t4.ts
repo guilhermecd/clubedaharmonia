@@ -16,12 +16,32 @@ import {
   diatonicIndex,
   diatonicShift,
   ledgerLineOf,
+  midiOf,
   noteAtStep,
   parsePitchedNote,
   samePlaceInOtherClef,
+  staffPosition,
 } from '@clube/theory';
-import { type DrawState, type QuestionType, MAX_LONG, MAX_WHICH_CLEF, half, pickVaried } from '../drawing';
-import type { SpotCard, SpotQuestion, StaffAnswer, StaffQuestion, StaffTextQuestion } from '../keyboard/questions';
+import {
+  type DrawState,
+  type QuestionType,
+  MAX_LONG,
+  MAX_LONG_MAIN,
+  MAX_WHICH_CLEF,
+  half,
+  pickVaried,
+} from '../drawing';
+import type {
+  PairCard,
+  PairsQuestion,
+  PlacePrompt,
+  PlaceQuestion,
+  SpotCard,
+  SpotQuestion,
+  StaffAnswer,
+  StaffQuestion,
+  StaffTextQuestion,
+} from '../keyboard/questions';
 import { pick, randomInt, shuffle } from '../random';
 import { type Asked, drawNote, isNote, notesBetween, staffText, whichNote } from './t3';
 
@@ -144,10 +164,169 @@ function outside(clef: Clef, below: readonly PitchedNote[], above: readonly Pitc
   ];
 }
 
+// ---- T4.5 As duas claves
+
+/** The steps inside the staff, and where the Dó central is on each clef. */
+const INSIDE_STEPS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+const MIDDLE_C_STEP: Readonly<Record<Clef, number>> = { treble: -2, bass: 10 };
+
+const readBothClefs = (clef: Clef) => [...INSIDE_STEPS, MIDDLE_C_STEP[clef]].map((step) => noteAtStep(step, clef));
+
+const clefOf = (state: DrawState): Clef => (half(state, 'clef') ? 'bass' : 'treble');
+
+/**
+ * Pares, level 1: 3 notes on the two clefs and their 3 names. Half of the boards have the
+ * same place on both clefs, the mistake this part is about.
+ */
+function notesAndNames(state: DrawState): PairsQuestion {
+  const samePlace = half(state, 'samePlace');
+  const clefs: readonly Clef[] = ['treble', 'bass', clefOf(state)];
+  const step = pick(state.random, INSIDE_STEPS);
+  const cards: PairCard[] = [];
+  clefs.forEach((clef, i) => {
+    const used = cards.map((card) => card.note.note.letter);
+    const pool =
+      samePlace && i < 2
+        ? [noteAtStep(step, clef)]
+        : readBothClefs(clef).filter((note) => !used.includes(note.note.letter));
+    cards.push({ note: pick(state.random, pool), ...signOf(clef) });
+  });
+  const shown = shuffle(state.random, cards);
+  const letters = shown.map((card) => card.note.note.letter);
+  const names = shuffle(state.random, letters);
+  return {
+    kind: 'pairs',
+    index: state.index,
+    cards: shown,
+    names,
+    matches: letters.map((letter) => names.indexOf(letter)),
+  };
+}
+
+const T45: readonly QuestionType[] = [
+  { limit: { key: 'pairs', max: MAX_LONG_MAIN }, draw: notesAndNames },
+  WHICH_CLEF,
+  {
+    draw: (state) => {
+      const clef = clefOf(state);
+      return staffName(state, drawNote(state, readBothClefs(clef)), clef);
+    },
+  },
+];
+
+// ---- T4.6 Escreva a nota
+
+/** Places from the 2nd ledger line below to the 2nd above. */
+const WITH_LEDGERS = { minStep: -4, maxStep: 12 };
+const INSIDE_STAFF = { minStep: 0, maxStep: 8 };
+type Range = typeof WITH_LEDGERS;
+
+const stepsOf = ({ minStep, maxStep }: Range) => Array.from({ length: maxStep - minStep + 1 }, (_, i) => minStep + i);
+
+/** Taps from the start to the nearest right place: never there already, never too many. */
+const NEAREST_START = 2;
+const FARTHEST_START = 5;
+
+function place(
+  state: DrawState,
+  clef: Clef,
+  range: Range,
+  prompt: PlacePrompt,
+  targets: readonly number[],
+): PlaceQuestion {
+  const starts = stepsOf(range).filter((step) => {
+    const taps = Math.min(...targets.map((target) => Math.abs(target - step)));
+    return taps >= NEAREST_START && taps <= FARTHEST_START;
+  });
+  const start = pick(state.random, starts);
+  return { kind: 'place', index: state.index, ...signOf(clef), prompt, start, ...range, targets };
+}
+
+/** The 8 white keys of "Ponha a nota desta tecla" for each clef: the Dó central is on both. */
+const KEYS_FROM: Readonly<Record<Clef, PitchedNote>> = {
+  treble: parsePitchedNote('B3'),
+  bass: parsePitchedNote('E3'),
+};
+const KEY_COUNT = 8;
+
+/** "Ponha a nota desta tecla". */
+const fromKey =
+  (range: Range): QuestionType['draw'] =>
+  (state) => {
+    const clef = clefOf(state);
+    const first = KEYS_FROM[clef];
+    const keys = Array.from({ length: KEY_COUNT }, (_, i) => diatonicShift(first, i));
+    const stepOf = (note: PitchedNote) => staffPosition(note, clef).step;
+    const note = drawNote(
+      state,
+      keys.filter((key) => stepOf(key) >= range.minStep && stepOf(key) <= range.maxStep),
+    );
+    const keyboard = { first, whiteKeys: KEY_COUNT, labels: false, lit: [midiOf(note)] };
+    return place(state, clef, range, { type: 'key', keyboard }, [stepOf(note)]);
+  };
+
+const INSIDE_PLACES: readonly QuestionType[] = [
+  {
+    // "Ponha o Lá": when the staff has two, both are right
+    draw: (state) => {
+      const clef = clefOf(state);
+      const { letter } = drawNote(
+        state,
+        INSIDE_STEPS.slice(0, 7).map((step) => noteAtStep(step, clef)),
+      ).note;
+      const targets = INSIDE_STEPS.filter((step) => noteAtStep(step, clef).note.letter === letter);
+      return place(state, clef, INSIDE_STAFF, { type: 'note', letter }, targets);
+    },
+  },
+  { draw: fromKey(INSIDE_STAFF) },
+  {
+    draw: (state) => {
+      const clef = clefOf(state);
+      const up = half(state, 'stepUp');
+      const note = drawNote(
+        state,
+        INSIDE_STEPS.slice(up ? 1 : 0, up ? undefined : -1).map((step) => noteAtStep(step, clef)),
+      );
+      const reference = diatonicShift(note, up ? -1 : 1);
+      const prompt: PlacePrompt = { type: 'step', direction: up ? 'up' : 'down', reference };
+      return place(state, clef, INSIDE_STAFF, prompt, [staffPosition(note, clef).step]);
+    },
+  },
+];
+
+const OUTSIDE_PLACES: readonly QuestionType[] = [
+  {
+    draw: (state) => {
+      const clef = clefOf(state);
+      const side = half(state, 'side') ? 'above' : 'below';
+      const steps = side === 'above' ? [9, 10, 11, 12] : [-4, -3, -2, -1];
+      const note = drawNote(
+        state,
+        steps.map((step) => noteAtStep(step, clef)),
+      );
+      const prompt: PlacePrompt = { type: 'note', letter: note.note.letter, side };
+      return place(state, clef, WITH_LEDGERS, prompt, [staffPosition(note, clef).step]);
+    },
+  },
+  { draw: fromKey(WITH_LEDGERS) },
+  {
+    // the notes both clefs write with at most 2 ledger lines
+    draw: (state) => {
+      const clef = clefOf(state);
+      const reference = drawNote(state, notesBetween('A3', 'E4'));
+      const { step } = staffPosition(reference, clef);
+      return place(state, clef, WITH_LEDGERS, { type: 'otherClef', reference }, [step]);
+    },
+  },
+];
+
 /** The question types of each part of T4 that is built (level 1 first). */
 export const T4_TYPES: Readonly<Record<string, readonly (readonly QuestionType[])[]>> = {
   'T4.1': [T41],
   'T4.2': [readNames(notesBetween('C3', 'A3'), 'bass'), readNames(notesBetween('G2', 'A3'), 'bass')],
   'T4.3': [outside('treble', notesBetween('A3', 'D4'), notesBetween('G5', 'C6'))],
   'T4.4': [outside('bass', notesBetween('C2', 'F2'), notesBetween('B3', 'E4'))],
+  // level 2 (the same note on both clefs) waits for the teachers
+  'T4.5': [T45],
+  'T4.6': [INSIDE_PLACES, OUTSIDE_PLACES],
 };

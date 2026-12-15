@@ -1,8 +1,10 @@
-/** T4, parts read with Relâmpago (T4.1 to T4.4): 1,000 rounds of every part and level. */
+/** T4, the parts that are built: 1,000 rounds of every part and level. */
 import {
   type Clef,
   diatonicShift,
   ledgerLineOf,
+  midiOf,
+  noteAtStep,
   parsePitchedNote,
   samePlaceInOtherClef,
   staffPosition,
@@ -11,6 +13,8 @@ import {
 import { describe, expect, it } from 'vitest';
 import { longestRun } from '../keyboard/rounds';
 import {
+  type PairsQuestion,
+  type PlaceQuestion,
   type SpotQuestion,
   type TrailQuestion,
   T4_TYPES,
@@ -18,6 +22,9 @@ import {
   drawTrailRound,
   isYesNo,
   gradeAnswer,
+  answerFits,
+  hasOptions,
+  levelsOf,
   noteAsked,
   noteInClef,
   partSubject,
@@ -45,6 +52,7 @@ type StaffKind = Extract<TrailQuestion, { kind: 'staff' | 'staffText' | 'spot' }
 const staffQuestions = (part: string, level: number) => rounds(part, level).flat() as StaffKind[];
 const shown = (q: StaffKind) =>
   q.kind === 'staff' ? [q.note] : q.kind === 'spot' ? q.options.map((card) => card.note) : q.notes;
+const isPairs = (q: TrailQuestion): q is PairsQuestion => q.kind === 'pairs';
 const isSpot = (q: TrailQuestion): q is SpotQuestion => q.kind === 'spot';
 const isClefQuestion = (q: TrailQuestion) => q.kind === 'staffText' && q.ask === 'whichClef';
 
@@ -60,12 +68,13 @@ describe('T4: the limits of a round', () => {
       expect(round.filter(isYesNo).length).toBeLessThanOrEqual(2);
       expect(round.filter(isClefQuestion).length).toBeLessThanOrEqual(3);
       expect(round.filter(isSpot).length).toBeLessThanOrEqual(3);
+      expect(round.filter(isPairs).length).toBeLessThanOrEqual(4);
     }
   });
 
   it.each(LEVELS)('%s level %i: the right answer changes place', (part, level) => {
     const places = new Map<string, number[]>();
-    for (const q of staffQuestions(part, level)) {
+    for (const q of rounds(part, level).flat().filter(hasOptions)) {
       expect(new Set<unknown>(q.options).size).toBe(q.options.length);
       const key = `${questionType(q)}:${q.options.length}`;
       const counts = places.get(key) ?? q.options.map(() => 0);
@@ -185,5 +194,155 @@ describe('T4: the Revisão', () => {
       const again = drawReviewRound(items, seed);
       expect(again.map((q) => reviewTarget(q.question, q.level))).toEqual(items.map((i) => i.target));
     }
+  });
+});
+
+describe('T4.5 Pares, the note and its name', () => {
+  const boards = rounds('T4.5', 1).flat().filter(isPairs);
+
+  it('has only level 1 until the teachers answer about level 2', () => {
+    expect(levelsOf('T4.5')).toBe(1);
+  });
+
+  it('3 notes on the two clefs, inside the staff or the Dó central, with 3 different names', () => {
+    const places = new Set<string>();
+    for (const q of boards) {
+      expect(q.cards).toHaveLength(3);
+      expect(new Set(q.cards.map((card) => card.clefSign ?? 'treble')).size).toBe(2);
+      expect(new Set(q.names).size).toBe(3);
+      q.cards.forEach((card, i) => {
+        expect(q.names[q.matches[i]!]).toBe(card.note.note.letter);
+        expect(staffPosition(card.note, card.clefSign).region === 'inside' || sci(card.note) === 'C4').toBe(true);
+        places.add(`${card.clefSign ?? 'treble'}:${sci(card.note)}`);
+      });
+      expect(publicQuestion(q)).not.toHaveProperty('matches');
+    }
+    expect(places.size).toBe(20);
+  });
+
+  it('half of the boards have the same place on both clefs; a name is never always on the same row', () => {
+    const steps = (q: PairsQuestion) => q.cards.map((card) => staffPosition(card.note, card.clefSign).step);
+    const same = boards.filter((q) => new Set(steps(q)).size < 3).length / boards.length;
+    expect(same).toBeGreaterThan(0.5);
+    expect(same).toBeLessThan(0.7);
+    for (const row of [0, 1, 2]) {
+      const first = boards.filter((q) => q.matches[0] === row).length / boards.length;
+      expect(first).toBeLessThan(0.4);
+    }
+  });
+
+  it('3 pairs are right, 1 is almost, none is wrong; the Revisão keeps the first note missed', () => {
+    const q = boards[0]!;
+    const [a, b, c] = q.matches as [number, number, number];
+    expect(gradeAnswer(q, { pairs: q.matches })).toEqual({ result: 'correct', correctPairs: q.matches });
+    expect(gradeAnswer(q, { pairs: [a, c, b] }).result).toBe('partial');
+    expect(gradeAnswer(q, { pairs: [b, c, a] }).result).toBe('wrong');
+    const { note, clefSign } = q.cards[1]!;
+    expect(reviewTarget(q, 1, { pairs: [a, c, b] })).toBe(`staff:${clefSign ? 'bass:' : ''}${sci(note)}`);
+    expect(answerFits(q, { pairs: [0, 1, 2] })).toBe(true);
+    for (const pairs of [
+      [0, 1],
+      [0, 0, 1],
+      [1, 2, 3],
+    ])
+      expect(answerFits(q, { pairs })).toBe(false);
+    expect(answerFits(q, { optionIndex: 0 })).toBe(false);
+  });
+
+  it('the Revisão asks about the one note that was missed, not about a whole board again', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const question = boards[seed * 7]!;
+      const answer = { pairs: [...question.matches.slice(1), question.matches[0]!] };
+      const target = reviewTarget(question, 1, answer);
+      const [again] = drawReviewRound([{ substage: 'T4.5', target, question }], seed);
+      expect(again!.question.kind).not.toBe('pairs');
+      expect(reviewTarget(again!.question, 1)).toBe(target);
+    }
+  });
+});
+
+describe('T4.6 Ponha na pauta', () => {
+  const questions = (level: number) => rounds('T4.6', level).flat() as PlaceQuestion[];
+  const clefIn = (q: PlaceQuestion) => q.clefSign ?? 'treble';
+
+  it.each([1, 2])('level %i: starts 2 to 5 taps from the answer, never on it, and stays on the staff', (level) => {
+    for (const q of questions(level)) {
+      const taps = Math.min(...q.targets.map((step) => Math.abs(step - q.start)));
+      expect(taps >= 2 && taps <= 5).toBe(true);
+      expect([q.minStep, q.maxStep]).toEqual(level === 1 ? [0, 8] : [-4, 12]);
+      for (const step of [q.start, ...q.targets]) expect(step >= q.minStep && step <= q.maxStep).toBe(true);
+      expect(publicQuestion(q)).not.toHaveProperty('targets');
+    }
+  });
+
+  it.each([1, 2])('level %i: half of the questions on each clef, never 4 in a row on the same', (level) => {
+    for (const round of rounds('T4.6', level) as PlaceQuestion[][]) {
+      expect(round.filter((q) => q.clefSign).length).toBe(5);
+      expect(longestRun(round.map(clefIn))).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it('the key asked for is on the keyboard, which has the Dó central', () => {
+    const asked = new Map<string, Set<string>>();
+    for (const level of [1, 2]) {
+      for (const q of questions(level)) {
+        if (q.prompt.type !== 'key') continue;
+        const { first, whiteKeys, lit } = q.prompt.keyboard;
+        const keys = Array.from({ length: whiteKeys }, (_, i) => sci(diatonicShift(first, i)));
+        const note = noteAtStep(q.targets[0]!, clefIn(q));
+        expect(whiteKeys).toBe(8);
+        expect(keys).toContain('C4');
+        expect(keys).toContain(sci(note));
+        expect(lit).toEqual([midiOf(note)]);
+        const key = `${clefIn(q)}${level}`;
+        asked.set(key, (asked.get(key) ?? new Set()).add(sci(note)));
+      }
+    }
+    const list = (key: string) => [...asked.get(key)!].sort().join(' ');
+    expect(list('treble1')).toBe('A4 B4 E4 F4 G4');
+    expect(list('treble2')).toBe('A4 B3 B4 C4 D4 E4 F4 G4');
+    expect(list('bass1')).toBe('A3 E3 F3 G3');
+    expect(list('bass2')).toBe('A3 B3 C4 D4 E3 E4 F3 G3');
+  });
+
+  it('"Ponha o Lá" takes both octaves; with "em cima da pauta", only that one', () => {
+    for (const level of [1, 2]) {
+      for (const q of questions(level)) {
+        if (q.prompt.type !== 'note') continue;
+        const { letter, side } = q.prompt;
+        const inRange = Array.from({ length: q.maxStep - q.minStep + 1 }, (_, i) => q.minStep + i);
+        const named = inRange.filter((step) => noteAtStep(step, clefIn(q)).note.letter === letter);
+        const right = named.filter((step) => !side || (side === 'above' ? step > 8 : step < 0));
+        expect(side === undefined).toBe(level === 1);
+        expect(q.targets).toEqual(right);
+        for (const step of inRange) {
+          const expected = right.includes(step) ? 'correct' : named.includes(step) ? 'partial' : 'wrong';
+          expect(gradeAnswer(q, { step }).result).toBe(expected);
+        }
+      }
+    }
+  });
+
+  it('"logo acima desta" is the next place; "na outra clave" is the same note, from Lá3 to Mi4', () => {
+    const others = new Set<string>();
+    for (const q of [...questions(1), ...questions(2)]) {
+      const note = noteAtStep(q.targets[0]!, clefIn(q));
+      if (q.prompt.type === 'step') {
+        expect(sci(diatonicShift(q.prompt.reference, q.prompt.direction === 'up' ? 1 : -1))).toBe(sci(note));
+        expect(staffPosition(q.prompt.reference, clefIn(q)).region).toBe('inside');
+      }
+      if (q.prompt.type === 'otherClef') {
+        expect(sci(q.prompt.reference)).toBe(sci(note));
+        others.add(`${clefIn(q)}:${sci(note)}`);
+      }
+    }
+    expect(others.size).toBe(10);
+  });
+
+  it('an answer outside the staff shown does not fit', () => {
+    const q = questions(1)[0]!;
+    expect(answerFits(q, { step: 8 })).toBe(true);
+    expect(answerFits(q, { step: 9 })).toBe(false);
+    expect(answerFits(q, { optionIndex: 0 })).toBe(false);
   });
 });

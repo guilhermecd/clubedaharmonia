@@ -108,12 +108,13 @@ export class GamesService {
    */
   async openTrialRound(
     user: AuthUser,
-    classroomId: string,
+    classroomId: string | undefined,
     substageId: string,
     level: number,
     seed: number = newSeed(),
   ): Promise<TrailRoundDto> {
-    await this.classrooms.findManaged(user, classroomId);
+    // from Trilhas there is no class; from a class, it must be theirs
+    if (classroomId) await this.classrooms.findManaged(user, classroomId);
     const found = findSubstage(substageId);
     if (!found) throw new NotFoundException('no such part');
     const { stage, substage } = found;

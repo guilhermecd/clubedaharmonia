@@ -377,7 +377,7 @@ export const ptBR = {
   trails: {
     title: 'Trilhas',
     subtitle:
-      'Tudo o que existe no app, para consultar. Para liberar ou experimentar uma parte, abra a turma e toque em Trilha da turma.',
+      'Tudo o que existe no app, para consultar e experimentar. Para liberar uma parte aos alunos, abra a turma e toque em Trilha da turma.',
     name: 'Trilha {{number}} · {{title}}',
     short: 'Trilha {{number}}',
     titles: {
@@ -401,10 +401,11 @@ export const ptBR = {
     columnContent: 'Conteúdo',
     columnRounds: 'Rodadas, no mínimo',
     columnStatus: 'Situação',
+    columnAction: 'Ação',
   },
   trial: {
     mode: 'Modo professor · não conta para a turma',
-    needsClass: 'Crie uma turma para experimentar a trilha.',
+    withoutClass: 'Para experimentar os jogos sem criar uma turma, abra Trilhas no menu.',
     try: 'Experimentar',
     tryPart: 'Experimentar a {{part}}',
     levelCount_one: '{{count}} nível',
@@ -417,6 +418,7 @@ export const ptBR = {
     resultTitle: '{{part}} · {{title}} · nível {{level}}',
     otherLevel: 'Outro nível',
     backToClass: 'Voltar à turma',
+    backToTrails: 'Voltar às Trilhas',
   },
   settings: {
     title: 'Configurações',

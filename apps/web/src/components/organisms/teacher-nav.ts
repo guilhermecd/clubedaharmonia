@@ -37,7 +37,7 @@ export function activeNav({ pathname, hash }: { pathname: string; hash: string }
   const at = (path: string) => matchPath(path, pathname) !== null;
   if (at(TEACHER_HOME_PATH)) return 'home';
   if (at('/teacher/classrooms/:id/assignments/*')) return 'assignments';
-  if (at(TRAILS_PATH)) return 'trails';
+  if (at(`${TRAILS_PATH}/*`)) return 'trails';
   if (at('/teacher/classrooms/:id/students/*')) return 'reports';
   if (at('/teacher/classrooms/:id') && hash === `#${WEEKLY_REPORT_ID}`) return 'reports';
   return at('/teacher/classrooms/*') ? 'classrooms' : undefined;

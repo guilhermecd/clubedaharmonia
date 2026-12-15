@@ -671,6 +671,55 @@
         ]
       }
     },
+    "/trail/trial-rounds": {
+      "post": {
+        "operationId": "startTrialRoundWithoutClass",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartTrialRoundDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrailRoundDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The part has no such level"
+          },
+          "403": {
+            "description": "Only teachers"
+          },
+          "404": {
+            "description": "No such part"
+          },
+          "409": {
+            "description": "The part is not ready yet"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The same, from Trilhas: the teacher tries a ready part without a class, even before creating one",
+        "tags": [
+          "trail"
+        ]
+      }
+    },
     "/trail": {
       "get": {
         "operationId": "getTrail",

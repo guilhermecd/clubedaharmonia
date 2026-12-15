@@ -139,7 +139,7 @@ describe('Trilha da turma: checked is released', () => {
   });
 });
 
-describe('Trilhas: only to consult', () => {
+describe('Trilhas: to consult and to try', () => {
   beforeEach(() => session.set({ accessToken: 'token', user: teacherUser }));
 
   it('shows the stages and parts of the app, with nothing to release', async () => {
@@ -150,6 +150,7 @@ describe('Trilhas: only to consult', () => {
     expect(screen.getByText('12 etapas · 4 prontas')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'T2 · Notas no teclado' }));
     expect(screen.getAllByRole('rowheader', { name: /^T2\.\d / })).toHaveLength(8);
+    expect(screen.getAllByRole('link', { name: /^Experimentar a T2\.\d$/ })).toHaveLength(8);
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 });

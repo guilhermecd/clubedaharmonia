@@ -49,6 +49,33 @@ describe('the teacher tries the trail', () => {
     }
   });
 
+  it('from Trilhas, a teacher with no class yet tries a part; a student cannot', async () => {
+    const { body: teacher } = await api(app)
+      .post('/auth/teachers/register')
+      .send({ name: 'Bia', email: 'x0@test.local', password: 'long password' })
+      .expect(201);
+    const start = (token: string, substage: string, level = 1) =>
+      api(app).post('/trail/trial-rounds').auth(token, { type: 'bearer' }).send({ substage, level });
+    const { body: round } = await start(teacher.accessToken, 'T4.2', 2).expect(200);
+    expect(round).toMatchObject({ substage: 'T4.2', level: 2 });
+    expect(JSON.stringify(round)).not.toMatch(/correctIndex|targets|seed/);
+    expect(await answerRound(app, teacher.accessToken, round.sessionId, 9)).toMatchObject({
+      finished: true,
+      correctCount: 9,
+    });
+    expect(await prisma.gameSession.findUniqueOrThrow({ where: { id: round.sessionId } })).toMatchObject({
+      isTeacherTrial: true,
+      classroomsId: null,
+    });
+    await start(teacher.accessToken, 'T4.1', 2).expect(400);
+    await start(teacher.accessToken, 'T9.9').expect(404);
+    await api(app).post('/trail/trial-rounds').send({ substage: 'T1.1', level: 1 }).expect(401);
+
+    const { inviteCode } = await teacherWithClassroom(app, 'x8');
+    const lia = await joinAsStudent(app, inviteCode, 'Lia');
+    await start(lia.token, 'T1.1').expect(403);
+  });
+
   it('is recorded as a trial, graded like any round, and ends without a place on the trail', async () => {
     const { token, classroomId, teacherId } = await teacherWithClassroom(app, 'x2');
     const { round, grade } = await tryPart(token, classroomId, 'T2.3', 7);

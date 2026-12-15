@@ -6,17 +6,20 @@ import { Alert, Button } from '../components/atoms';
 import { TeacherTemplate } from '../components/templates';
 import { gameName, levelText, substageTitle } from '../game-text/trail-text';
 import { stageOf } from './trail-paths';
-import { classTrailPath, levelFrom, tryCardPath, tryPlayPath } from './trial-paths';
+import { levelFrom, trialExitPath, tryCardPath, tryPlayPath } from './trial-paths';
 
 /** The teacher picks the level of the part to try, each with what it asks. Starts on level 1. */
 export function TryLevelPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { classroomId = '', substage = '' } = useParams();
+  const { classroomId, substage = '' } = useParams();
   const [search] = useSearchParams();
   const part = findSubstage(substage)?.substage;
   const [level, setLevel] = useState(() => levelFrom(search, part?.levels ?? 1));
-  const back = { to: classTrailPath(classroomId, stageOf(substage)), label: t('teaching.trail.title') };
+  const back = {
+    to: trialExitPath(classroomId, stageOf(substage)),
+    label: t(classroomId ? 'teaching.trail.title' : 'trails.title'),
+  };
 
   // in development, parts still being built can be tried too (the API needs PREVIEW_PARTS)
   const preview = import.meta.env.DEV && isPlayableSubstage(substage);

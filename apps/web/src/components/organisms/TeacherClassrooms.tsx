@@ -28,7 +28,7 @@ export function TeacherClassrooms({
     return (
       <>
         <CreateSchoolForm />
-        <p className="max-w-prose text-texto-secundario">{t('trial.needsClass')}</p>
+        <p className="max-w-prose text-texto-secundario">{t('trial.withoutClass')}</p>
       </>
     );
   }
@@ -36,7 +36,7 @@ export function TeacherClassrooms({
     return (
       <div className="flex flex-col gap-3">
         <p className="max-w-prose text-texto-secundario">{t('teacherHome.noClassrooms')}</p>
-        <p className="max-w-prose text-texto-secundario">{t('trial.needsClass')}</p>
+        <p className="max-w-prose text-texto-secundario">{t('trial.withoutClass')}</p>
       </div>
     );
   }

@@ -11,7 +11,7 @@ import { levelFrom, tryLevelPath, tryPlayPath } from './trial-paths';
 export function TryCardPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { classroomId = '', substage = '' } = useParams();
+  const { classroomId, substage = '' } = useParams();
   const [search] = useSearchParams();
   const level = levelFrom(search, findSubstage(substage)?.substage.levels ?? 1);
   const card = cardText(t, substage);

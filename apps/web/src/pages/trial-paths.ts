@@ -1,20 +1,28 @@
+import { TRAILS_PATH } from './teacher-paths';
+
 /**
- * Paths of the teacher trying the trail. The level goes in the address, so reloading or going
- * back keeps it; `stage` keeps the list of parts open on the class's trail.
+ * Paths of the teacher trying the trail, from a class or, without one, from Trilhas. The level
+ * goes in the address, so reloading or going back keeps it; `stage` keeps the list of parts open
+ * on the screen they came from.
  */
 export const classTrailPath = (classroomId: string, stage?: string) =>
   `/teacher/classrooms/${classroomId}/trail${stage ? `?stage=${stage}` : ''}`;
 
-const tryPath = (classroomId: string, substage: string) => `/teacher/classrooms/${classroomId}/try/${substage}`;
+/** Where trying a part started, and where it ends. */
+export const trialExitPath = (classroomId: string | undefined, stage: string) =>
+  classroomId ? classTrailPath(classroomId, stage) : `${TRAILS_PATH}?stage=${stage}`;
+
+const tryPath = (classroomId: string | undefined, substage: string) =>
+  `${classroomId ? `/teacher/classrooms/${classroomId}` : TRAILS_PATH}/try/${substage}`;
 
 /** Choosing the level. `again`: from the end of a round, so the card was just seen. */
-export const tryLevelPath = (classroomId: string, substage: string, again?: { level: number }) =>
+export const tryLevelPath = (classroomId: string | undefined, substage: string, again?: { level: number }) =>
   `${tryPath(classroomId, substage)}${again ? `?level=${again.level}&again=1` : ''}`;
 
-export const tryCardPath = (classroomId: string, substage: string, level: number) =>
+export const tryCardPath = (classroomId: string | undefined, substage: string, level: number) =>
   `${tryPath(classroomId, substage)}/card?level=${level}`;
 
-export const tryPlayPath = (classroomId: string, substage: string, level: number) =>
+export const tryPlayPath = (classroomId: string | undefined, substage: string, level: number) =>
   `${tryPath(classroomId, substage)}/play?level=${level}`;
 
 /** The level in the address, kept inside the levels of the part. */

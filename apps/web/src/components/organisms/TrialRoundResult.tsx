@@ -5,7 +5,7 @@ import { type Mistake, mistakeLines } from './TrailRoundResult';
 
 /**
  * End of a round the teacher was trying: right and wrong answers, then again, another level or
- * back to the class. No passing, no levels earned: the teacher has no place on the trail.
+ * back to where they came from. No passing, no levels earned: the teacher has no place on the trail.
  */
 export function TrialRoundResult({
   title,
@@ -14,6 +14,7 @@ export function TrialRoundResult({
   mistakes,
   onPlayAgain,
   onOtherLevel,
+  backLabel,
   onBack,
 }: {
   /** "T2.3 · Toque a nota · nível 2". */
@@ -23,6 +24,8 @@ export function TrialRoundResult({
   mistakes: readonly Mistake[];
   onPlayAgain: () => void;
   onOtherLevel: () => void;
+  /** "Voltar à turma" or "Voltar às Trilhas". */
+  backLabel: string;
   onBack: () => void;
 }) {
   const { t } = useTranslation();
@@ -61,7 +64,7 @@ export function TrialRoundResult({
           {t('trial.otherLevel')}
         </Button>
         <Button variant="secondary" fullWidth onClick={onBack}>
-          {t('trial.backToClass')}
+          {backLabel}
         </Button>
         <SoundCredits className="text-center" />
       </div>

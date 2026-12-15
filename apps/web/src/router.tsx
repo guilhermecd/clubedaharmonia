@@ -134,6 +134,30 @@ export const routes: RouteObject[] = [
     ),
   },
   {
+    path: '/teacher/trails/try/:substage',
+    element: (
+      <RequireAuth kind="teacher">
+        <TryLevelPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/teacher/trails/try/:substage/card',
+    element: (
+      <RequireAuth kind="teacher">
+        <TryCardPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/teacher/trails/try/:substage/play',
+    element: (
+      <RequireAuth kind="teacher">
+        <TryRoundPage />
+      </RequireAuth>
+    ),
+  },
+  {
     path: '/teacher/classrooms/:classroomId/students/:studentId',
     element: (
       <RequireAuth kind="teacher">

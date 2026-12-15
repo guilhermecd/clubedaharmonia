@@ -172,6 +172,7 @@ describe('the current classroom', () => {
     ['/teacher/classrooms/c1/trail', M.classrooms],
     ['/teacher/classrooms/c1/try/T2.3', M.classrooms],
     ['/teacher/trails', M.trails],
+    ['/teacher/trails/try/T2.3', M.trails],
     ['/teacher/classrooms/c1/students/s1', M.reports],
   ])('%s marks %s', (path, name) => {
     renderAt(path);

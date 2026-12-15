@@ -15,6 +15,7 @@ import {
   newSeed,
   publicQuestion,
   reviewTarget,
+  type PairCard,
 } from '@clube/games';
 import { type PitchedNote, noteAtStep } from '@clube/theory';
 import {
@@ -352,6 +353,11 @@ const keyboardDto = (k: KeyboardView): KeyboardViewDto => ({
   lit: [...k.lit],
 });
 
+const pairCard = (card: PairCard) => ({
+  note: pitched(card.note),
+  ...(card.clefSign ? { clefSign: card.clefSign } : {}),
+});
+
 /** A trail question as the API sends it (no answer in it). */
 export function questionDto(q: PublicQuestion): TrailQuestionDto {
   if (q.kind === 'staff')
@@ -369,6 +375,13 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...(q.clefSign ? { clefSign: q.clefSign } : {}),
       cards: q.options.map((card) => ({ note: pitched(card.note), letter: card.letter })),
     };
+  }
+  if (q.kind === 'stemSpot') {
+    const stemCards = q.options.map((card) => ({ note: pitched(card.note), stem: { ...card.stem } }));
+    return { kind: q.kind, index: q.index, stemCards };
+  }
+  if (q.kind === 'sameNote') {
+    return { kind: q.kind, index: q.index, note: pitched(q.note), staves: q.options.map(pitched) };
   }
   if (q.kind === 'place') {
     const { prompt: p } = q;
@@ -393,11 +406,9 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
     return {
       kind: q.kind,
       index: q.index,
-      pairCards: q.cards.map((card) => ({
-        note: pitched(card.note),
-        ...(card.clefSign ? { clefSign: card.clefSign } : {}),
-      })),
+      pairCards: q.cards.map(pairCard),
       names: [...q.names],
+      ...(q.partners ? { partners: q.partners.map(pairCard) } : {}),
     };
   }
   if (q.kind === 'staffText') {
@@ -410,6 +421,8 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       notes: q.notes.map(pitched),
       ...(q.place ? { place: q.place } : {}),
       ...(q.letter ? { letter: q.letter } : {}),
+      ...(q.stems ? { stems: q.stems.map((stem) => ({ ...stem })) } : {}),
+      ...(q.direction ? { direction: q.direction } : {}),
       choices: [...q.options],
     };
   }
@@ -469,7 +482,7 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
 
 /** The note a question asks to read or to write on the staff, if it does. In Pares, the first one missed. */
 function noteRead(q: TrailQuestion, answer: TrailAnswer): PitchedNote | undefined {
-  if (q.kind === 'staff') return q.note;
+  if (q.kind === 'staff' || q.kind === 'sameNote') return q.note;
   if (q.kind === 'place') return noteAtStep(q.targets[0]!, q.clefSign ?? 'treble');
   if (q.kind === 'pairs') return q.cards[missedCard(q.matches, answer)]!.note;
   if (q.kind === 'spot') return q.options[q.correctIndex]?.note;

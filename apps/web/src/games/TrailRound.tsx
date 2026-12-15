@@ -22,7 +22,9 @@ import { ListenView } from './ListenView';
 import { PairsView } from './PairsView';
 import { PlaceView } from './PlaceView';
 import type { RoundEnd } from './round-end';
+import { SameNoteView } from './SameNoteView';
 import { SpotView } from './SpotView';
+import { StemSpotView } from './StemSpotView';
 import { toQuestion } from './to-question';
 
 /**
@@ -97,6 +99,14 @@ export function TrailRound({
         return right && chosen ? [{ right: optionLabel(t, right), chosen: optionLabel(t, chosen), subject }] : [];
       }
       if (q.kind === 'spot') return [{ right: '', chosen: '', subject: gameName(t, 'spot') }];
+      if (q.kind === 'stemSpot') return [{ right: '', chosen: '', subject: substageTitle(t, parts[i] ?? 'T4.8') }];
+      if (q.kind === 'sameNote') {
+        const chosen = 'optionIndex' in g.answer ? q.options[g.answer.optionIndex]! : q.note;
+        // the same name an octave lower would say "Era Lá. Você respondeu Lá."
+        const same = chosen.note.letter === q.note.note.letter;
+        const names = { right: letterName(q.note.note.letter), chosen: letterName(chosen.note.letter) };
+        return [{ ...names, ...(same ? { subject: substageTitle(t, parts[i] ?? 'T4.5') } : {}) }];
+      }
       if (q.kind === 'place') {
         const step = 'step' in g.answer ? g.answer.step : 0;
         const nameAt = (at: number) => letterName(noteAtStep(at, q.clefSign ?? 'treble').note.letter);
@@ -108,7 +118,12 @@ export function TrailRound({
       if (q.kind === 'pairs') {
         const card = missedCard(g.result.correctPairs ?? [], g.answer);
         const linked = 'pairs' in g.answer ? (g.answer.pairs[card] ?? 0) : 0;
-        return [{ right: letterName(q.cards[card]!.note.note.letter), chosen: letterName(q.names[linked]!) }];
+        return [
+          {
+            right: letterName(q.cards[card]!.note.note.letter),
+            chosen: letterName(q.partners?.[linked]?.note.note.letter ?? q.names[linked]!),
+          },
+        ];
       }
       if (q.kind === 'find') return [];
       const rightAt = g.result.correctIndex ?? -1;
@@ -165,7 +180,11 @@ export function TrailRound({
   const partGame = part ? findSubstage(part)?.substage.game : undefined;
   const { kind } = question;
   const kindGame =
-    kind === 'name' || kind === 'keyChoice' || kind === 'staff' || kind === 'staffText' ? 'lightning' : kind;
+    kind === 'find' || kind === 'listen' || kind === 'spot' || kind === 'place' || kind === 'pairs'
+      ? kind
+      : kind === 'stemSpot'
+        ? 'spot'
+        : 'lightning';
   const extra = part !== undefined && findSubstage(part)?.substage.extraGames?.includes(kindGame);
   const bar = (
     <RoundBar
@@ -188,6 +207,8 @@ export function TrailRound({
   if (question.kind === 'find') return <FindView question={question} {...shared} />;
   if (question.kind === 'listen') return <ListenView question={question} {...shared} />;
   if (question.kind === 'spot') return <SpotView question={question} {...shared} />;
+  if (question.kind === 'stemSpot') return <StemSpotView question={question} {...shared} />;
+  if (question.kind === 'sameNote') return <SameNoteView question={question} {...shared} />;
   if (question.kind === 'place') return <PlaceView question={question} {...shared} />;
   if (question.kind === 'pairs') return <PairsView question={question} {...shared} />;
   return <LightningView question={question} {...shared} />;

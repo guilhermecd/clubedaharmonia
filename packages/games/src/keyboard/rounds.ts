@@ -6,7 +6,7 @@ import { seededRandom } from '../random';
 import { T3_TYPES } from '../staff/t3';
 import { T4_TYPES, noteInClef } from '../staff/t4';
 import { TRAIL_RULES } from '../trail/types';
-import { type TrailQuestion, hasOptions } from './questions';
+import { type OptionQuestion, type TrailQuestion, hasOptions } from './questions';
 import { T2_TYPES } from './t2';
 
 /** The question types of each part that is not a review, level by level. */
@@ -122,9 +122,13 @@ export function drawMixedRound(parts: readonly PartLevel[], seed: number): Plann
 /** Levels the questions of a part have. */
 export const levelsOf = (substage: string): number => (substage in REVIEWS ? 2 : (TYPES[substage]?.length ?? 0));
 
+/** True when the options are notes to look at, not words. */
+const drawnOptions = (q: OptionQuestion): q is Extract<OptionQuestion, { kind: 'spot' | 'stemSpot' | 'sameNote' }> =>
+  q.kind === 'spot' || q.kind === 'stemSpot' || q.kind === 'sameNote';
+
 /** True for a question answered with yes or no ("Dá" and "Não dá" too). */
 export function isYesNo(q: TrailQuestion): boolean {
-  if (!hasOptions(q) || q.kind === 'spot') return false;
+  if (!hasOptions(q) || drawnOptions(q)) return false;
   return q.options.some((o) => {
     const value = typeof o === 'string' ? o : o.value;
     return value === 'yes' || value === 'isSame';
@@ -154,6 +158,8 @@ export function questionType(q: TrailQuestion): string {
       return `${q.kind}:${q.ask}`;
     case 'staff':
     case 'spot':
+    case 'stemSpot':
+    case 'sameNote':
     case 'pairs':
       return q.kind;
     case 'place':
@@ -179,7 +185,7 @@ function shapeOf(notes: readonly unknown[]): string {
 export function rightAnswerKey(q: TrailQuestion): string | undefined {
   if (q.kind === 'pairs') return q.matches.join('-');
   if (!hasOptions(q)) return undefined;
-  if (q.kind === 'spot') return `option${q.correctIndex}`;
+  if (drawnOptions(q)) return `option${q.correctIndex}`;
   const option = q.options[q.correctIndex]!;
   if (typeof option === 'string') return option;
   // a drawing changes place: what repeats is the button
@@ -202,11 +208,14 @@ export function noteAsked(q: TrailQuestion): string | undefined {
     case 'keyChoice':
       return q.letter;
     case 'staff':
+    case 'sameNote':
       return toScientificPitch(q.note);
     case 'spot':
+    case 'stemSpot':
       return toScientificPitch(q.options[q.correctIndex]!.note);
     case 'staffText': {
-      if (q.ask === 'lower' || q.ask === 'higher' || q.ask === 'compare') return undefined;
+      if (q.ask === 'lower' || q.ask === 'higher') return undefined;
+      if (q.ask === 'compare' || q.ask === 'compareClefs') return undefined;
       if (q.ask === 'whichClef') return toScientificPitch(noteInClef(q, q.options[q.correctIndex] as Clef));
       return toScientificPitch(q.notes[q.options[q.correctIndex] === 'note2' ? 1 : 0]!);
     }

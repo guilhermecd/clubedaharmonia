@@ -1,7 +1,7 @@
-import { type Clef, type PitchedNote, staffPosition, toScientificPitch } from '@clube/theory';
+import { type Clef, type PitchedNote, type Stem, staffPosition, toScientificPitch } from '@clube/theory';
 import { useEffect, useRef } from 'react';
 import { useIsDark } from '../../settings/useSettings';
-import { type StaffNumbers, drawStaff, staffHeight } from './staff-drawing';
+import { type StaffNumbers, type TallStaff, drawStaff, staffHeight } from './staff-drawing';
 
 /**
  * How a note shows: `plain` as the lines; `correct` green (the right answer); `lit` orange,
@@ -14,6 +14,10 @@ export interface StaffNote {
   tone?: NoteTone | undefined;
   /** A word or a number under the note. */
   label?: string | undefined;
+  /** T4.8: a note with a filled head and this stem; null for no stem yet. */
+  stem?: Stem | null | undefined;
+  /** The wrong stem, dashed, next to the right one. */
+  oldStem?: Stem | undefined;
 }
 
 const TONE_COLOR: Record<NoteTone, string> = {
@@ -73,8 +77,8 @@ export function Staff({
   clefOnly?: boolean;
   /** A short staff for one note (with `option`). */
   oneNote?: boolean;
-  /** Room for 2 ledger lines on each side even when this note has none, so the screen does not jump. */
-  tall?: boolean;
+  /** Room for 2 ledger lines, on both sides or on one, even when this note has none: the screen does not jump. */
+  tall?: TallStaff;
 }) {
   const tall = alwaysTall || notes.some((n) => isFarOut(n.note, clef));
   const ref = useRef<HTMLDivElement>(null);
@@ -90,8 +94,10 @@ export function Staff({
           ? OPTION_WIDTH
           : CARD_WIDTH;
   const withText = notes.some((n) => n.label);
+  // with stems, the same height in every question
+  const stems = notes.some((n) => n.stem !== undefined);
   const key = JSON.stringify([
-    notes.map((n) => [toScientificPitch(n.note), n.tone, n.label]),
+    notes.map((n) => [toScientificPitch(n.note), n.tone, n.label, n.stem, n.oldStem]),
     clef,
     option,
     numbers,
@@ -108,10 +114,12 @@ export function Staff({
     let cancelled = false;
     const target = document.createElement('div');
     drawStaff(target, {
-      notes: notes.map(({ note, tone = 'plain', label: text }) => ({
+      notes: notes.map(({ note, tone = 'plain', label: text, stem, oldStem }) => ({
         note,
         color: option ? 'currentColor' : cssColor(TONE_COLOR[tone]),
         label: text,
+        stem,
+        oldStem,
         ...(tone === 'faded' ? { opacity: FADED } : {}),
       })),
       clef,
@@ -120,6 +128,7 @@ export function Staff({
       screenWidth: container.clientWidth,
       numbers,
       tall,
+      stems,
       litLine: litLine === undefined ? undefined : { number: litLine, color: cssColor('--cor-destaque') },
     })
       .then(() => {
@@ -138,7 +147,7 @@ export function Staff({
       ref={ref}
       role="img"
       aria-label={label}
-      style={{ aspectRatio: `${width} / ${staffHeight(withText, numbers, tall)}` }}
+      style={{ aspectRatio: `${width} / ${staffHeight(withText, numbers, tall, stems)}` }}
       className={
         clefOnly
           ? 'w-[84px]'

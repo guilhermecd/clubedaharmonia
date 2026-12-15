@@ -1,9 +1,10 @@
 import { noteInClef } from '@clube/games';
-import type { Clef, PitchedNote } from '@clube/theory';
+import { type Clef, type PitchedNote, otherClef, stemOf } from '@clube/theory';
 import { type ReactNode, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { playKey, playNote } from '../audio/piano';
-import { AnswerGrid, type KeyMark, PianoKeyboard, Staff, type StaffNote } from '../components/molecules';
+import { Icon } from '../components/atoms';
+import { AnswerGrid, type KeyMark, PianoKeyboard, Staff, type StaffNote, TwoStaves } from '../components/molecules';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import {
@@ -17,6 +18,7 @@ import {
 } from '../game-text/keyboard-text';
 import { clefName, countToNote, readsWithClefs } from '../game-text/clef-text';
 import { optionWords } from '../game-text/option-words';
+import { stemStaffText } from '../game-text/stem-text';
 import {
   countFromSol,
   staffNameFeedback,
@@ -94,6 +96,8 @@ export function LightningView({
   const answerWords = question.options.map((_, i) => optionWords(t, question, i) ?? '');
   // notes far from the staff come in these parts: the same height in every question
   const tall = part === 'T4.3' || part === 'T4.4';
+  // 3 narrow answers: ✓ and ✗ go over the words
+  const threeWords = question.options.length === 3;
   let title: ReactNode;
   let stimulus: ReactNode;
   let feedbackText: { title: string; line: string } | undefined;
@@ -141,7 +145,13 @@ export function LightningView({
         : staffTextQuestion(t, question);
     const two = notes.length > 1;
     const writtenName = question.ask === 'whichClef' && question.letter ? letterName(question.letter) : undefined;
-    stimulus = (
+    // the missing stem comes with the answer; two stems are there from the start
+    const asksStem = question.ask === 'stemDirection' || question.ask === 'stemSide';
+    const stems = question.stems ?? (asksStem ? [grade ? stemOf(question.notes[0]!, 'treble') : null] : undefined);
+    const twoClefs = question.ask === 'compareClefs';
+    stimulus = twoClefs ? (
+      <TwoStaves notes={notes.map((note, i) => ({ note, clef: i ? otherClef(clef) : clef }))} sounding={litEvent} />
+    ) : (
       <Staff
         clef={question.clef || (writtenName && rightClef) ? (rightClef ?? null) : null}
         tall={tall}
@@ -154,15 +164,18 @@ export function LightningView({
                 ? 'correct'
                 : undefined,
           label: two ? String(i + 1) : writtenName,
+          ...(stems ? { stem: stems[i] } : {}),
         }))}
         label={
-          two
-            ? t('staff.twoNotesLabel')
-            : writtenName && !grade
-              ? t('staff.namedNoClefLabel', { note: writtenName })
-              : question.clef || writtenName
-                ? t('lightning.staffLabel', { clef: clefName(t, rightClef ?? 'treble') })
-                : t('staff.noClefLabel')
+          stems
+            ? stemStaffText(t, question, Boolean(grade))
+            : two
+              ? t('staff.twoNotesLabel')
+              : writtenName && !grade
+                ? t('staff.namedNoClefLabel', { note: writtenName })
+                : question.clef || writtenName
+                  ? t('lightning.staffLabel', { clef: clefName(t, rightClef ?? 'treble') })
+                  : t('staff.noClefLabel')
         }
       />
     );
@@ -251,21 +264,41 @@ export function LightningView({
           <AnswerGrid
             key={current}
             options={answerWords}
-            compact={answerWords.some((w) => w.length > 8)}
+            compact={
+              answerWords.some((w) => w.length > 8) || (question.kind === 'staffText' && question.ask === 'stemSide')
+            }
             correctIndex={grade?.result.correctIndex}
             chosenIndex={chosenIndex}
             pendingIndex={pendingIndex}
             onChoose={choose}
+            columns={threeWords ? 3 : 2}
             cornerMark={question.kind === 'staffText' && question.ask === 'whichClef'}
+            plain={threeWords}
             renderOption={
-              question.kind === 'staffText' && question.ask === 'whichClef'
+              question.kind === 'staffText' && question.ask === 'stemDirection'
                 ? (i) => (
-                    <span className="flex flex-col items-center" aria-hidden="true">
-                      <Staff option clefOnly notes={[]} clef={question.options[i] as Clef} label="" />
+                    <span className="flex items-center gap-2" aria-hidden="true">
+                      {/* after the answer, ✓ and ✗ take the place of the arrow */}
+                      {!grade && <Icon name={question.options[i] === 'up' ? 'arrow-up' : 'arrow-down'} />}
                       {answerWords[i]}
                     </span>
                   )
-                : undefined
+                : threeWords && grade
+                  ? (i) => (
+                      <span className="flex flex-col items-center" aria-hidden="true">
+                        {i === grade.result.correctIndex && <Icon name="check" />}
+                        {i === chosenIndex && !grade.result.isCorrect && <Icon name="cross" />}
+                        {answerWords[i]}
+                      </span>
+                    )
+                  : question.kind === 'staffText' && question.ask === 'whichClef'
+                    ? (i) => (
+                        <span className="flex flex-col items-center" aria-hidden="true">
+                          <Staff option clefOnly notes={[]} clef={question.options[i] as Clef} label="" />
+                          {answerWords[i]}
+                        </span>
+                      )
+                    : undefined
             }
             keyboard={!paused}
           />

@@ -28,10 +28,18 @@ export interface DrawState {
   /** First key of the last keyboard that moved. */
   lastFirst?: number;
   /** Even splits still to use, by name (see `half`). */
-  readonly halves: Map<string, boolean[]>;
+  readonly halves: Map<string, unknown[]>;
+  /** What cannot come twice in the round (see `pickNew`). */
+  readonly used: Set<string>;
 }
 
-export const newDrawState = (random: Random): DrawState => ({ random, index: 0, recent: [], halves: new Map() });
+export const newDrawState = (random: Random): DrawState => ({
+  random,
+  index: 0,
+  recent: [],
+  halves: new Map(),
+  used: new Set(),
+});
 
 /** One type of question of a level. */
 export interface QuestionType {
@@ -54,11 +62,22 @@ export function pickVaried<T>(state: DrawState, items: readonly T[], key: (item:
 }
 
 /** An even split: of every two questions that use it, one is true. Never 3 equal in a row. */
-export function half(state: DrawState, key: string): boolean {
-  const left = state.halves.get(key) ?? [];
-  if (left.length === 0) left.push(...shuffle(state.random, [true, false]));
+export const half = (state: DrawState, key: string): boolean => evenly(state, key, [true, false]);
+
+/** The same with more values: each comes once before any comes again. */
+export function evenly<T>(state: DrawState, key: string, values: readonly T[]): T {
+  const left = (state.halves.get(key) as T[] | undefined) ?? [];
+  if (left.length === 0) left.push(...shuffle(state.random, values));
   state.halves.set(key, left);
   return left.pop()!;
+}
+
+/** Picks an item that has not come in this round; with none left, any of them. */
+export function pickNew<T>(state: DrawState, items: readonly T[], key: (item: T) => string): T {
+  const fresh = items.filter((item) => !state.used.has(key(item)));
+  const item = pick(state.random, fresh.length > 0 ? fresh : items);
+  state.used.add(key(item));
+  return item;
 }
 
 /**

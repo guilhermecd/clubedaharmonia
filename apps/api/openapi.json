@@ -2354,6 +2354,56 @@
           "letter"
         ]
       },
+      "StemDto": {
+        "type": "object",
+        "properties": {
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "Which way it goes"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right"
+            ],
+            "description": "The side of the note it is on"
+          }
+        },
+        "required": [
+          "direction",
+          "side"
+        ]
+      },
+      "StemCardDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "description": "The note on the small treble staff",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchedNoteDto"
+              }
+            ]
+          },
+          "stem": {
+            "description": "Its stem, right or wrong",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StemDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "note",
+          "stem"
+        ]
+      },
       "KeyboardViewDto": {
         "type": "object",
         "properties": {
@@ -2796,6 +2846,8 @@
               "keyChoice",
               "listen",
               "spot",
+              "stemSpot",
+              "sameNote",
               "place",
               "pairs"
             ]
@@ -2806,7 +2858,7 @@
             "description": "Position in the round, from 0"
           },
           "note": {
-            "description": "staff: the note drawn on the staff",
+            "description": "staff, sameNote: the note drawn on the staff",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PitchedNoteDto"
@@ -2838,13 +2890,42 @@
               "$ref": "#/components/schemas/SpotCardDto"
             }
           },
+          "stemCards": {
+            "description": "stemSpot: the 4 cards; which one is wrong is not said",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StemCardDto"
+            }
+          },
+          "staves": {
+            "description": "sameNote: the note of each small staff, on the bass clef",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchedNoteDto"
+            }
+          },
+          "stems": {
+            "description": "staffText, whichStem: the stem of each note",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StemDto"
+            }
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "staffText, stemSide: the way the stem goes"
+          },
           "clefSign": {
             "type": "string",
             "enum": [
               "treble",
               "bass"
             ],
-            "description": "staff, staffText, spot, place: which clef; treble when missing"
+            "description": "staff, staffText, spot, place: which clef; treble when missing. In compareClefs it is the clef of the first note"
           },
           "write": {
             "description": "place: what to write",
@@ -2892,6 +2973,13 @@
               ]
             }
           },
+          "partners": {
+            "description": "pairs: instead of the names, the same 3 notes on the other clef, in another order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PairCardDto"
+            }
+          },
           "choices": {
             "example": [
               "space2",
@@ -2899,7 +2987,7 @@
               "space3",
               "line4"
             ],
-            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass; keyChoice: 2, 3, key1, key2, yes, no",
+            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; keyChoice: 2, 3, key1, key2, yes, no",
             "type": "array",
             "items": {
               "type": "string"
@@ -3000,6 +3088,10 @@
               "isG",
               "whichClef",
               "whichLedger",
+              "compareClefs",
+              "stemDirection",
+              "stemSide",
+              "whichStem",
               "countBlacks",
               "countNotes",
               "whichKey",
@@ -3851,6 +3943,8 @@
               "keyChoice",
               "listen",
               "spot",
+              "stemSpot",
+              "sameNote",
               "place",
               "pairs"
             ]
@@ -3861,7 +3955,7 @@
             "description": "Position in the round, from 0"
           },
           "note": {
-            "description": "staff: the note drawn on the staff",
+            "description": "staff, sameNote: the note drawn on the staff",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PitchedNoteDto"
@@ -3893,13 +3987,42 @@
               "$ref": "#/components/schemas/SpotCardDto"
             }
           },
+          "stemCards": {
+            "description": "stemSpot: the 4 cards; which one is wrong is not said",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StemCardDto"
+            }
+          },
+          "staves": {
+            "description": "sameNote: the note of each small staff, on the bass clef",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchedNoteDto"
+            }
+          },
+          "stems": {
+            "description": "staffText, whichStem: the stem of each note",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StemDto"
+            }
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "staffText, stemSide: the way the stem goes"
+          },
           "clefSign": {
             "type": "string",
             "enum": [
               "treble",
               "bass"
             ],
-            "description": "staff, staffText, spot, place: which clef; treble when missing"
+            "description": "staff, staffText, spot, place: which clef; treble when missing. In compareClefs it is the clef of the first note"
           },
           "write": {
             "description": "place: what to write",
@@ -3947,6 +4070,13 @@
               ]
             }
           },
+          "partners": {
+            "description": "pairs: instead of the names, the same 3 notes on the other clef, in another order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PairCardDto"
+            }
+          },
           "choices": {
             "example": [
               "space2",
@@ -3954,7 +4084,7 @@
               "space3",
               "line4"
             ],
-            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass; keyChoice: 2, 3, key1, key2, yes, no",
+            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; keyChoice: 2, 3, key1, key2, yes, no",
             "type": "array",
             "items": {
               "type": "string"
@@ -4055,6 +4185,10 @@
               "isG",
               "whichClef",
               "whichLedger",
+              "compareClefs",
+              "stemDirection",
+              "stemSide",
+              "whichStem",
               "countBlacks",
               "countNotes",
               "whichKey",

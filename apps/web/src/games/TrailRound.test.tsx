@@ -6,7 +6,7 @@ import {
   gradeAnswer,
   hasOptions,
 } from '@clube/games';
-import { whiteKeyNote } from '@clube/theory';
+import { stemOf, whiteKeyNote } from '@clube/theory';
 import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -63,9 +63,23 @@ function dto(q: TrailQuestion) {
     const { kind, index, clefSign } = q;
     return { kind, index, clefSign, cards: q.options.map((c) => ({ note: pitched(c.note), letter: c.letter })) };
   }
+  if (q.kind === 'stemSpot') {
+    const { kind, index } = q;
+    return { kind, index, stemCards: q.options.map((c) => ({ note: pitched(c.note), stem: c.stem })) };
+  }
+  if (q.kind === 'sameNote') {
+    return { kind: q.kind, index: q.index, note: pitched(q.note), staves: q.options.map(pitched) };
+  }
   if (q.kind === 'pairs') {
-    const { kind, index, names: written } = q;
-    return { kind, index, names: written, pairCards: q.cards.map((c) => ({ ...c, note: pitched(c.note) })) };
+    const { kind, index, names: written, partners } = q;
+    const cards = (list: typeof q.cards) => list.map((c) => ({ ...c, note: pitched(c.note) }));
+    return {
+      kind,
+      index,
+      names: written,
+      pairCards: cards(q.cards),
+      ...(partners ? { partners: cards(partners) } : {}),
+    };
   }
   if (q.kind === 'place') {
     const { kind, index, clefSign, start, minStep, maxStep, prompt: p } = q;
@@ -670,5 +684,76 @@ describe('T4: writing and linking notes', () => {
       'wrong',
       ...q.names.map((_, i) => (i === a ? 'correct' : 'missed')),
     ]);
+  });
+
+  it('T4.5 level 2: links the same note on the two clefs; after a mistake, where it is on the other', async () => {
+    const { q, sent, user } = await open('T4.5', 2, isPairs);
+    if (q.kind !== 'pairs') throw new Error('pairs');
+    expect(screen.getByRole('heading', { name: 'Ligue as notas iguais' })).toBeInTheDocument();
+    // the cards say their place, never the name
+    for (const card of cards()) expect(card.getAttribute('aria-label')).not.toMatch(/Dó|Ré|Mi|Lá|Si/);
+    const [a, b, c] = q.matches as [number, number, number];
+    for (const [card, partner] of [b, c, a].entries()) {
+      await user.click(cards()[card]!);
+      await user.click(cards()[3 + partner]!);
+    }
+    await user.click(screen.getByRole('button', { name: 'Pronto' }));
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveAttribute('data-result', 'wrong');
+    expect(feedback).toHaveTextContent(/Na clave de fá, o .+ fica .+\./);
+    expect(sent[0]).toMatchObject({ pairs: [b, c, a] });
+  });
+
+  it('T4.5 level 2: "Qual pauta mostra a mesma nota?" tells what the other staff is', async () => {
+    const octave = (q: TrailQuestion) =>
+      q.kind === 'sameNote' && q.options.every((o) => o.note.letter === q.note.note.letter) && q.note.octave === 3;
+    const { q, user } = await open('T4.5', 2, octave);
+    if (q.kind !== 'sameNote') throw new Error('sameNote');
+    const other = 2 - q.correctIndex;
+    await user.click(screen.getByRole('button', { name: new RegExp(`^.*Pauta ${other}: nota`) }));
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveTextContent(`Era a Pauta ${q.correctIndex + 1}.`);
+    expect(feedback).toHaveTextContent(/Na Pauta \d, o (Lá|Si) é mais grave\./);
+  });
+
+  it('T4.5 level 2: compares a note on each clef, and the same key is "Igual"', async () => {
+    const same = (q: TrailQuestion) => q.kind === 'staffText' && q.options[q.correctIndex] === 'same';
+    const { user } = await open('T4.5', 2, same);
+    const title = 'A Nota 2 é igual, mais grave ou mais aguda que a Nota 1?';
+    expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /^Nota 1: .* na clave de/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /^Nota 2: .* na clave de/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Igual/ }));
+    expect(await screen.findByRole('status')).toHaveTextContent(/As duas são o .+: a mesma tecla\./);
+  });
+
+  it('T4.8 Ache o erro: says the mistake of the stem, its way or its side', async () => {
+    for (const way of [true, false]) {
+      const wrong = (q: TrailQuestion) => {
+        if (q.kind !== 'stemSpot') return false;
+        const { note, stem } = q.options[q.correctIndex]!;
+        return (stemOf(note, 'treble').direction !== stem.direction) === way;
+      };
+      const { q, user } = await open('T4.8', 1, wrong);
+      if (q.kind !== 'stemSpot') throw new Error('stemSpot');
+      await user.click(screen.getByRole('button', { name: new RegExp(`Cartão ${q.correctIndex + 1}:`) }));
+      const feedback = await screen.findByRole('status');
+      expect(feedback).toHaveTextContent('Isso!');
+      expect(feedback).toHaveTextContent(
+        way ? /A nota está (abaixo|acima) da 3ª linha: a haste vai/ : /Haste para (cima|baixo) fica do lado/,
+      );
+      cleanup();
+    }
+  });
+
+  it('T4.8: the missing stem is said only after the answer', async () => {
+    const asks = (q: TrailQuestion) => q.kind === 'staffText' && q.ask === 'stemDirection';
+    const { q, user } = await open('T4.8', 1, asks);
+    if (q.kind !== 'staffText') throw new Error('staffText');
+    expect(screen.getByRole('img', { name: 'Uma nota na pauta, sem haste' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: q.correctIndex === 0 ? /Para baixo/ : /Para cima/ }));
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveTextContent(q.correctIndex === 0 ? 'Vai para cima.' : 'Vai para baixo.');
+    expect(screen.getByRole('img', { name: 'Uma nota na pauta, com a haste certa' })).toBeInTheDocument();
   });
 });

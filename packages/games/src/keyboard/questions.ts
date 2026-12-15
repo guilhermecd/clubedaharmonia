@@ -4,7 +4,7 @@
  * the right answer, and grades each answer here.
  */
 
-import { type Clef, type Letter, type PitchedNote, noteAtStep } from '@clube/theory';
+import { type Clef, type Letter, type PitchedNote, type Stem, noteAtStep } from '@clube/theory';
 import type { ListenQuestion } from '../listen/questions';
 
 /** A keyboard on screen: where it starts, how many white keys, and what shows on it. */
@@ -120,6 +120,10 @@ export type StaffTextAsk =
   | 'whichNote' // two notes: "Qual delas é o Ré?" (`letter`)
   | 'whichClef' // a staff without its clef, with the name under the note: "Qual é a clave?"
   | 'whichLedger' // "Em que linha suplementar está a nota?"
+  | 'compareClefs' // Nota 1 on `clefSign`, Nota 2 on the other clef: "A Nota 2 é igual, mais grave ou mais aguda…?"
+  | 'stemDirection' // a note without its stem: "Para onde vai a haste?"
+  | 'stemSide' // the same, with the way it goes (`direction`): "De que lado ela fica?"
+  | 'whichStem' // two notes with stems (`stems`): "Qual está com a haste certa?"
   | 'isNote' // "Esta nota é o Mi?" (`letter`)
   | 'isG'; // `isNote` of the Sol, as rounds before 2026-12-14 stored it
 
@@ -136,8 +140,11 @@ export type StaffAnswer =
   | Clef
   | 'note1'
   | 'note2'
+  | 'same'
   | 'lower'
   | 'higher'
+  | Stem['direction']
+  | Stem['side']
   | 'yes'
   | 'no';
 
@@ -159,6 +166,10 @@ export interface StaffTextQuestion {
   readonly place?: StaffAnswer;
   /** whichNote, isNote: the note asked for; whichClef: the name written under the note. */
   readonly letter?: Letter;
+  /** whichStem: the stem of each note, right or wrong. */
+  readonly stems?: readonly Stem[];
+  /** stemSide: the way the stem goes. */
+  readonly direction?: Stem['direction'];
   readonly options: readonly StaffAnswer[];
   readonly correctIndex: number;
 }
@@ -176,6 +187,29 @@ export interface SpotQuestion {
   /** Clef of the 4 staves; without it, treble. */
   readonly clefSign?: Clef;
   readonly options: readonly SpotCard[];
+  readonly correctIndex: number;
+}
+
+/** A card of Ache o erro about stems: a note and its stem, right or wrong. */
+export interface StemCard {
+  readonly note: PitchedNote;
+  readonly stem: Stem;
+}
+
+/** Ache o erro: 4 notes on the treble clef, 1 of them with a wrong stem, which is the answer. */
+export interface StemSpotQuestion {
+  readonly kind: 'stemSpot';
+  readonly index: number;
+  readonly options: readonly StemCard[];
+  readonly correctIndex: number;
+}
+
+/** "Qual pauta mostra a mesma nota?": a note on the treble clef and 2 small staves on the bass clef. */
+export interface SameNoteQuestion {
+  readonly kind: 'sameNote';
+  readonly index: number;
+  readonly note: PitchedNote;
+  readonly options: readonly PitchedNote[];
   readonly correctIndex: number;
 }
 
@@ -213,14 +247,16 @@ export interface PairCard {
   readonly clefSign?: Clef;
 }
 
-/** Pares: link each of 3 notes to its name. */
+/** Pares: link each of 3 notes to its name, or to the same note on the other clef (`partners`). */
 export interface PairsQuestion {
   readonly kind: 'pairs';
   readonly index: number;
   readonly cards: readonly PairCard[];
-  /** The 3 names, in another order. */
+  /** The 3 names, in another order; empty with `partners`. */
   readonly names: readonly Letter[];
-  /** For each card, the position of its name. Secret until the answer. */
+  /** The same 3 notes on the other clef, in another order. */
+  readonly partners?: readonly PairCard[];
+  /** For each card, the position of its name or partner. Secret until the answer. */
   readonly matches: readonly number[];
 }
 
@@ -233,6 +269,8 @@ export type TrailQuestion =
   | StaffTextQuestion
   | ListenQuestion
   | SpotQuestion
+  | StemSpotQuestion
+  | SameNoteQuestion
   | PlaceQuestion
   | PairsQuestion;
 
@@ -276,8 +314,8 @@ export function answerFits(question: TrailQuestion, answer: TrailAnswer): boolea
     return 'step' in answer && answer.step >= question.minStep && answer.step <= question.maxStep;
   }
   if (question.kind === 'pairs') {
-    // each name linked to one card
-    return 'pairs' in answer && [...answer.pairs].sort().join() === question.names.map((_, i) => i).join();
+    // each name or partner linked to one card
+    return 'pairs' in answer && [...answer.pairs].sort().join() === question.cards.map((_, i) => i).join();
   }
   return 'optionIndex' in answer && answer.optionIndex >= 0 && answer.optionIndex < question.options.length;
 }
@@ -361,6 +399,8 @@ export type PublicQuestion =
   | Omit<StaffTextQuestion, 'correctIndex'>
   | Omit<ListenQuestion, 'correctIndex'>
   | Omit<SpotQuestion, 'correctIndex'>
+  | Omit<StemSpotQuestion, 'correctIndex'>
+  | Omit<SameNoteQuestion, 'correctIndex'>
   | Omit<PlaceQuestion, 'targets'>
   | Omit<PairsQuestion, 'matches'>;
 

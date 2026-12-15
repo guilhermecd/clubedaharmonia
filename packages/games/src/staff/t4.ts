@@ -28,7 +28,9 @@ import {
   MAX_LONG,
   MAX_LONG_MAIN,
   MAX_WHICH_CLEF,
+  evenly,
   half,
+  pickNew,
   pickVaried,
 } from '../drawing';
 import type {
@@ -36,6 +38,7 @@ import type {
   PairsQuestion,
   PlacePrompt,
   PlaceQuestion,
+  SameNoteQuestion,
   SpotCard,
   SpotQuestion,
   StaffAnswer,
@@ -43,6 +46,7 @@ import type {
   StaffTextQuestion,
 } from '../keyboard/questions';
 import { pick, randomInt, shuffle } from '../random';
+import { STEM_TYPES } from './stems';
 import { type Asked, drawNote, isNote, notesBetween, staffText, whichNote } from './t3';
 
 type T4Drawer = (state: DrawState) => StaffTextQuestion;
@@ -214,6 +218,63 @@ const T45: readonly QuestionType[] = [
   },
 ];
 
+/** The notes both clefs write with at most 2 ledger lines. */
+const ON_BOTH_CLEFS = notesBetween('A3', 'E4');
+
+/** Every group of 3 of them: 10 boards that never repeat in a round. */
+const TRIOS = ON_BOTH_CLEFS.flatMap((a, i) =>
+  ON_BOTH_CLEFS.slice(i + 1).flatMap((b, j) => ON_BOTH_CLEFS.slice(i + j + 2).map((c) => [a, b, c])),
+);
+
+/** Pares, level 2: a note on the treble clef and the same one on the bass clef. */
+function sameNotes(state: DrawState): PairsQuestion {
+  const trio = pickNew(state, TRIOS, (notes) => `trio:${notes.map((n) => n.note.letter).join('')}`);
+  const left = shuffle(state.random, trio);
+  const right = shuffle(state.random, trio);
+  return {
+    kind: 'pairs',
+    index: state.index,
+    cards: left.map((note) => ({ note })),
+    names: [],
+    partners: right.map((note) => ({ note, clefSign: 'bass' })),
+    matches: left.map((note) => right.indexOf(note)),
+  };
+}
+
+/** "Qual pauta mostra a mesma nota?": the wrong one has the same name an octave lower, or is a neighbour. */
+function sameNote(state: DrawState): SameNoteQuestion {
+  const note = drawNote(state, ON_BOTH_CLEFS);
+  const step = half(state, 'octave') ? -7 : pick(state.random, [-1, 1]);
+  const correctIndex = half(state, 'sameNote') ? 0 : 1;
+  const wrong = diatonicShift(note, step);
+  return {
+    kind: 'sameNote',
+    index: state.index,
+    note,
+    options: correctIndex === 0 ? [note, wrong] : [wrong, note],
+    correctIndex,
+  };
+}
+
+const COMPARED: readonly StaffAnswer[] = ['same', 'lower', 'higher'];
+
+/** "A Nota 2 é igual, mais grave ou mais aguda que a Nota 1?": one on each clef, the 3 answers evenly. */
+const compareClefs: T4Drawer = (state) => {
+  const right = evenly(state, 'compareClefs', COMPARED);
+  const low = randomInt(state.random, ON_BOTH_CLEFS.length - 1);
+  const high = low + 1 + randomInt(state.random, ON_BOTH_CLEFS.length - 1 - low);
+  const same = pick(state.random, ON_BOTH_CLEFS);
+  const [a, b] = [ON_BOTH_CLEFS[low]!, ON_BOTH_CLEFS[high]!];
+  const notes = right === 'same' ? [same, same] : right === 'higher' ? [a, b] : [b, a];
+  return staffText(state, 'compareClefs', notes, COMPARED, right, signOf(clefOf(state)));
+};
+
+const T45_SAME: readonly QuestionType[] = [
+  { limit: { key: 'pairs', max: MAX_LONG_MAIN }, draw: sameNotes },
+  { draw: sameNote },
+  { draw: compareClefs },
+];
+
 // ---- T4.6 Escreva a nota
 
 /** Places from the 2nd ledger line below to the 2nd above. */
@@ -310,10 +371,9 @@ const OUTSIDE_PLACES: readonly QuestionType[] = [
   },
   { draw: fromKey(WITH_LEDGERS) },
   {
-    // the notes both clefs write with at most 2 ledger lines
     draw: (state) => {
       const clef = clefOf(state);
-      const reference = drawNote(state, notesBetween('A3', 'E4'));
+      const reference = drawNote(state, ON_BOTH_CLEFS);
       const { step } = staffPosition(reference, clef);
       return place(state, clef, WITH_LEDGERS, { type: 'otherClef', reference }, [step]);
     },
@@ -326,7 +386,7 @@ export const T4_TYPES: Readonly<Record<string, readonly (readonly QuestionType[]
   'T4.2': [readNames(notesBetween('C3', 'A3'), 'bass'), readNames(notesBetween('G2', 'A3'), 'bass')],
   'T4.3': [outside('treble', notesBetween('A3', 'D4'), notesBetween('G5', 'C6'))],
   'T4.4': [outside('bass', notesBetween('C2', 'F2'), notesBetween('B3', 'E4'))],
-  // level 2 (the same note on both clefs) waits for the teachers
-  'T4.5': [T45],
+  'T4.5': [T45, T45_SAME],
   'T4.6': [INSIDE_PLACES, OUTSIDE_PLACES],
+  'T4.8': [STEM_TYPES],
 };

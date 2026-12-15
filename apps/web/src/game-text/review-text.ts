@@ -50,7 +50,8 @@ function writtenNote(
   const pairs = lastAnswer.pairs ?? [];
   const missed = missedCard(rightAnswer.pairs ?? [], { pairs });
   const { note, clefSign } = q.cards[missed]!;
-  return { note, clef: clefSign, given: q.names[pairs[missed] ?? -1] };
+  const linked = pairs[missed] ?? -1;
+  return { note, clef: clefSign, given: q.partners?.[linked]?.note.note.letter ?? q.names[linked] };
 }
 
 /** The words of an error on the Revisão list; `forTeacher`: about the student ("Tocou o Dó"), not to them. */
@@ -110,6 +111,8 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
     const card = q.options[item.rightAnswer.optionIndex ?? 0]!;
     return { label, origin, subject: onStaff(t, card.note, q.clefSign), lastAnswer: missed };
   }
+  if (q.kind === 'sameNote') return { label, origin, subject: onStaff(t, q.note), lastAnswer: missed };
+  if (q.kind === 'stemSpot') return { label, origin, subject: title, lastAnswer: missed };
   if (q.kind === 'staffText') {
     const note = noteOfStaffText(q, item.rightAnswer.optionIndex ?? 0);
     return { label, origin, subject: onStaff(t, note, q.clefSign), lastAnswer: missed };

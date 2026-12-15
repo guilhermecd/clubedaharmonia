@@ -12,6 +12,7 @@ import {
   type Clef,
   type Letter,
   type PitchedNote,
+  type Stem,
   diatonicIndex,
   diatonicShift,
   midiOf,
@@ -45,6 +46,8 @@ export interface Asked {
   clefSign?: Clef;
   place?: StaffAnswer;
   letter?: Letter;
+  stems?: readonly Stem[];
+  direction?: Stem['direction'];
 }
 
 export function staffText(

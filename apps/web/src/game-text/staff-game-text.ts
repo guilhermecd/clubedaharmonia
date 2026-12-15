@@ -13,6 +13,7 @@ import {
 } from '@clube/theory';
 import type { TFunction } from 'i18next';
 import { placeInClef, readReason, readsWithClefs, sitsText, whichClefFeedback } from './clef-text';
+import { stemFeedback } from './stem-text';
 import { MIDDLE_C, positionText, staffNoteName } from './staff-text';
 import { noteName } from './treble-reading-text';
 
@@ -43,9 +44,7 @@ export function staffAnswerText(t: TFunction, answer: StaffAnswer): string {
     if (place[1] === 'above' || place[1] === 'below') return t(`staff.answers.${place[1]}`, { number });
     return place[1] === 'line' ? t('staff.answers.lineNumber', { number }) : t('staff.answers.spaceNumber', { number });
   }
-  return t(
-    `staff.answers.${answer as 'line' | 'space' | 'note1' | 'note2' | 'lower' | 'higher' | 'yes' | 'no' | Clef}`,
-  );
+  return t(`staff.answers.${answer as Exclude<StaffAnswer, `${'line' | 'space' | 'above' | 'below'}${number}`>}`);
 }
 
 /** "na 2ª linha", "no 3º espaço", for the place a question asks about. */
@@ -56,6 +55,7 @@ function placeText(t: TFunction, place: StaffAnswer | undefined): string {
 
 /** The question of a staff answered with words: "Qual delas é o Ré?", "Qual está na 2ª linha?" */
 export function staffTextQuestion(t: TFunction, q: Omit<StaffTextQuestion, 'correctIndex'>): string {
+  if (q.ask === 'stemSide') return t(`staff.questions.stemSide.${q.direction ?? 'up'}`);
   const letter = q.ask === 'isG' ? 'G' : q.letter;
   return t(`staff.questions.${q.ask === 'isG' ? 'isNote' : q.ask}`, {
     note: letter ? noteName({ letter, accidental: 0 }) : '',
@@ -205,6 +205,23 @@ export function staffTextFeedback(
           right === 'yes' ? sitsLine(t, note, substage, q.clefSign) : staffNameReason(t, note, substage, q.clefSign),
       };
     }
+    case 'compareClefs': {
+      const first = staffNoteName(t, q.notes[0]!);
+      const second = staffNoteName(t, q.notes[1]!);
+      if (right === 'same') {
+        const line = t('staff.sameNote.sameKey', { note: first });
+        return { title: t(correct ? 'staff.correct' : 'staff.sameNote.isSame'), line };
+      }
+      const high = right === 'higher';
+      return {
+        title: correct ? t('staff.correct') : t(high ? 'staff.pair.isHigher' : 'staff.pair.isLower'),
+        line: t(high ? 'staff.sameNote.higher' : 'staff.sameNote.lower', { first, second }),
+      };
+    }
+    case 'stemDirection':
+    case 'stemSide':
+    case 'whichStem':
+      return stemFeedback(t, q, right, correct);
     case 'whichClef':
       return whichClefFeedback(t, q, right as Clef, correct);
     case 'whichLedger': {

@@ -51,6 +51,10 @@ const ASKS = [
   'isG',
   'whichClef',
   'whichLedger',
+  'compareClefs',
+  'stemDirection',
+  'stemSide',
+  'whichStem',
   // keyChoice
   'countBlacks',
   'countNotes',
@@ -197,6 +201,24 @@ export class SpotCardDto {
   letter: string;
 }
 
+/** The stem of a note. */
+export class StemDto {
+  @ApiProperty({ enum: ['up', 'down'], description: 'Which way it goes' })
+  direction: string;
+
+  @ApiProperty({ enum: ['left', 'right'], description: 'The side of the note it is on' })
+  side: string;
+}
+
+/** A card of Ache o erro about stems. */
+export class StemCardDto {
+  @ApiProperty({ type: PitchedNoteDto, description: 'The note on the small treble staff' })
+  note: PitchedNoteDto;
+
+  @ApiProperty({ type: StemDto, description: 'Its stem, right or wrong' })
+  stem: StemDto;
+}
+
 /** What a Ponha na pauta asks the student to write. */
 export class PlacePromptDto {
   @ApiProperty({
@@ -240,16 +262,32 @@ export class PairCardDto {
  * staff (note on the staff + 4 options), staffText (1 or 2 notes on a staff + words), name (a lit key or a text + 4 options),
  * find (a keyboard to tap: prompt and number of taps), keyChoice (a keyboard to look at + 2 answers), listen (1 to 3 sounds + options),
  * spot (4 cards with a note and a name, 1 of them wrong: the answer is its optionIndex),
- * place (a note to move on the staff: the answer is its step), pairs (3 notes and 3 names to link: the answer is `pairs`).
+ * stemSpot (4 cards with a note and its stem, 1 of them wrong), sameNote (a note on the treble clef and 2 staves on the bass clef),
+ * place (a note to move on the staff: the answer is its step),
+ * pairs (3 notes to link to 3 names, or to 3 notes on the other clef: the answer is `pairs`).
  */
 export class TrailQuestionDto {
-  @ApiProperty({ enum: ['staff', 'staffText', 'name', 'find', 'keyChoice', 'listen', 'spot', 'place', 'pairs'] })
+  @ApiProperty({
+    enum: [
+      'staff',
+      'staffText',
+      'name',
+      'find',
+      'keyChoice',
+      'listen',
+      'spot',
+      'stemSpot',
+      'sameNote',
+      'place',
+      'pairs',
+    ],
+  })
   kind: string;
 
   @ApiProperty({ example: 0, description: 'Position in the round, from 0' })
   index: number;
 
-  @ApiPropertyOptional({ type: PitchedNoteDto, description: 'staff: the note drawn on the staff' })
+  @ApiPropertyOptional({ type: PitchedNoteDto, description: 'staff, sameNote: the note drawn on the staff' })
   note?: PitchedNoteDto;
 
   @ApiPropertyOptional({ type: [NoteDto], description: 'staff, name: four note names in circle order' })
@@ -266,9 +304,25 @@ export class TrailQuestionDto {
   @ApiPropertyOptional({ type: [SpotCardDto], description: 'spot: the 4 cards; which one is wrong is not said' })
   cards?: SpotCardDto[];
 
+  @ApiPropertyOptional({ type: [StemCardDto], description: 'stemSpot: the 4 cards; which one is wrong is not said' })
+  stemCards?: StemCardDto[];
+
+  @ApiPropertyOptional({
+    type: [PitchedNoteDto],
+    description: 'sameNote: the note of each small staff, on the bass clef',
+  })
+  staves?: PitchedNoteDto[];
+
+  @ApiPropertyOptional({ type: [StemDto], description: 'staffText, whichStem: the stem of each note' })
+  stems?: StemDto[];
+
+  @ApiPropertyOptional({ enum: ['up', 'down'], description: 'staffText, stemSide: the way the stem goes' })
+  direction?: string;
+
   @ApiPropertyOptional({
     enum: ['treble', 'bass'],
-    description: 'staff, staffText, spot, place: which clef; treble when missing',
+    description:
+      'staff, staffText, spot, place: which clef; treble when missing. In compareClefs it is the clef of the first note',
   })
   clefSign?: string;
 
@@ -291,11 +345,17 @@ export class TrailQuestionDto {
   names?: string[];
 
   @ApiPropertyOptional({
+    type: [PairCardDto],
+    description: 'pairs: instead of the names, the same 3 notes on the other clef, in another order',
+  })
+  partners?: PairCardDto[];
+
+  @ApiPropertyOptional({
     type: [String],
     example: ['space2', 'line3', 'space3', 'line4'],
     description:
       'staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, ' +
-      'above1, above2, below1, below2 (ledger lines, from the staff), treble, bass; ' +
+      'above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; ' +
       'keyChoice: 2, 3, key1, key2, yes, no',
   })
   choices?: string[];

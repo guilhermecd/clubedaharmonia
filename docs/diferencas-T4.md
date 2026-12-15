@@ -58,3 +58,26 @@ Só no computador de desenvolvimento, com `PREVIEW_PARTS=true` em `apps/api/.env
 - **Sem teclado nem outra pauta em cima**, a pauta de escrever fica logo abaixo da pergunta, como no Relâmpago. ↑, ↓ e "Pronto" continuam embaixo.
 - **Textos aprovados**, com uma troca: "É Mi, mas a nota pedida é mais aguda." (ou "mais grave").
 - **O "quase" (~) não conta para os 8 acertos**, igual a "toque todos os Dós". A nota volta na Revisão.
+
+## Entrega 1: T4.5 nível 2 e T4.8 (15/12/2026, aprovada)
+
+Liberadas pelo Guilherme sem esperar o César e o Renan. A T4 continua "Em breve".
+
+### O que está pronto
+- **T4.5 nível 2:** Pares da mesma nota nas duas claves, "Qual pauta mostra a mesma nota?" e "A Nota 2 é igual, mais grave ou mais aguda que a Nota 1?", com as duas pautas lado a lado. O trio de notas não se repete na rodada, e as 3 respostas saem em quantidades iguais.
+- **T4.8:** Ache o erro das hastes e 3 perguntas de Relâmpago. A 3ª linha nunca aparece. Metade dos erros é de direção e metade é de lado, nunca os dois juntos.
+- **Mover as hastes para a T5:** o sorteio está em `packages/games/src/staff/stems.ts` e os textos das respostas em `apps/web/src/game-text/stem-text.ts`. Muda a linha `'T4.8': [STEM_TYPES]`, a ficha e o cartão de exemplo.
+
+### O que ficou diferente da ficha
+- **"Ligue as notas iguais"** é o título dos Pares do nível 2. A ficha não dava o texto.
+- **Erro nos Pares do nível 2:** "Na clave de fá, o Dó central fica na 1ª linha suplementar em cima." Com as duas claves na frase, o retorno cobria o tabuleiro em 360×800.
+- **Erro em "Qual pauta":** "Era a Pauta 2." e "Na Pauta 1, o Si é mais grave." (ou "Na Pauta 1 está o Lá.").
+- **Haste errada, depois da resposta:** o cartão mostra a haste certa, com a errada em tracejado ao lado.
+- **Erro de lado:** "Haste para cima fica do lado direito." A frase da ficha só serve para o erro de direção.
+- **Título do erro em "Para onde vai a haste?":** "Vai para baixo.", seguido da frase da ficha.
+- **A curiosidade da 3ª linha** (a haste pode ir para os dois lados) não entrou: a ficha deixa como opção, e a 3ª linha nunca é perguntada.
+- **Haste desenhada por nós:** o VexFlow não desenha haste do lado errado.
+- **3 respostas lado a lado** em "igual, mais grave ou mais aguda": em duas linhas, o retorno cobria a última em 360×800.
+
+### Defeito antigo corrigido
+Enquanto as notas soam uma por uma, as outras deviam ficar mais claras na pauta. Isso não funcionava desde a T3. Agora funciona em todos os jogos com pauta.

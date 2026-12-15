@@ -13,8 +13,8 @@ import type {
   StaffAnswer,
   StaffTextAsk,
 } from '@clube/games';
-import type { Clef, Letter } from '@clube/theory';
-import type { TrailQuestionDto } from '../api/generated';
+import type { Clef, Letter, Stem } from '@clube/theory';
+import type { PairCardDto, TrailQuestionDto } from '../api/generated';
 import { pitchedFrom } from '../game-text/staff-game-text';
 
 const keyboardView = (k: NonNullable<TrailQuestionDto['keyboard']>): KeyboardView => ({
@@ -22,6 +22,11 @@ const keyboardView = (k: NonNullable<TrailQuestionDto['keyboard']>): KeyboardVie
   whiteKeys: k.whiteKeys,
   labels: k.labels,
   lit: k.lit,
+});
+
+const pairCard = (card: PairCardDto) => ({
+  note: pitchedFrom(card.note),
+  ...(card.clefSign ? { clefSign: card.clefSign as Clef } : {}),
 });
 
 /** The API's question (one shape with optional fields) as the game rules' types. */
@@ -51,12 +56,21 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
     const options = (q.cards ?? []).map((card) => ({ note: pitchedFrom(card.note), letter: card.letter as Letter }));
     return { kind: 'spot', index: q.index, ...sign, options };
   }
+  if (q.kind === 'stemSpot') {
+    const options = (q.stemCards ?? []).map((card) => ({ note: pitchedFrom(card.note), stem: card.stem as Stem }));
+    return { kind: 'stemSpot', index: q.index, options };
+  }
+  if (q.kind === 'sameNote') {
+    return { kind: 'sameNote', index: q.index, note: pitchedFrom(q.note!), options: (q.staves ?? []).map(pitchedFrom) };
+  }
   if (q.kind === 'pairs') {
-    const cards = (q.pairCards ?? []).map((card) => ({
-      note: pitchedFrom(card.note),
-      ...(card.clefSign ? { clefSign: card.clefSign as Clef } : {}),
-    }));
-    return { kind: 'pairs', index: q.index, cards, names: (q.names ?? []) as Letter[] };
+    return {
+      kind: 'pairs',
+      index: q.index,
+      cards: (q.pairCards ?? []).map(pairCard),
+      names: (q.names ?? []) as Letter[],
+      ...(q.partners ? { partners: q.partners.map(pairCard) } : {}),
+    };
   }
   if (q.kind === 'place') {
     const { keyboard, reference, ...asked } = q.write!;
@@ -78,6 +92,8 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
       notes: (q.notes ?? []).map(pitchedFrom),
       ...(q.place ? { place: q.place as StaffAnswer } : {}),
       ...(q.letter ? { letter: q.letter as Letter } : {}),
+      ...(q.stems ? { stems: q.stems as Stem[] } : {}),
+      ...(q.direction ? { direction: q.direction as Stem['direction'] } : {}),
       options: (q.choices ?? []) as StaffAnswer[],
     };
   }

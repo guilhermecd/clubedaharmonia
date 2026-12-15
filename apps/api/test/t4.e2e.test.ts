@@ -56,14 +56,13 @@ describe('stage T4', () => {
   it('with the preview on, a teacher tries the parts with their game, never the others', async () => {
     preview();
     const { token, classroomId } = await teacherWithClassroom(app, 'p2');
-    for (const part of ['T4.1', 'T4.2', 'T4.3', 'T4.4', 'T4.5', 'T4.6']) {
-      const { body } = await tryPart(token, classroomId, part).expect(200);
+    const ready = ['T4.1', 'T4.2', 'T4.3', 'T4.4', 'T4.5', 'T4.6', 'T4.8'].map((part) => [part, 1] as const);
+    for (const [part, level] of [...ready, ['T4.5', 2] as const]) {
+      const { body } = await tryPart(token, classroomId, part, level).expect(200);
       expect(body.questions).toHaveLength(10);
       expect(JSON.stringify(body)).not.toMatch(/correctIndex|targets|matches|seed/);
     }
     await tryPart(token, classroomId, 'T4.7').expect(409);
-    // level 2 of the T4.5 waits for the teachers
-    await tryPart(token, classroomId, 'T4.5', 2).expect(409);
   });
 
   it('"Qual é a clave?" goes without the clef, and the answer is told only after it', async () => {
@@ -133,6 +132,36 @@ describe('stage T4', () => {
     };
     return { drawn: drawTrailRound(part, level, seed)[0]!, question: round.questions[0]!, answer, stored };
   };
+
+  it('Pares, level 2: the same 3 notes on the other clef, and the answer is the pairs', async () => {
+    const { drawn, question, answer, stored } = await openAt('p8', 'T4.5', 2, (q) => q.kind === 'pairs');
+    if (drawn.kind !== 'pairs') throw new Error('pairs');
+    expect(question).toMatchObject({ kind: 'pairs', names: [] });
+    expect(question.partners!.map((card) => card.clefSign)).toEqual(['bass', 'bass', 'bass']);
+    const { body } = await answer(answerTo(drawn, false)).expect(200);
+    expect(body).toMatchObject({ isCorrect: false, correctPairs: drawn.matches });
+    expect((await stored()).note).toMatchObject({ letter: drawn.cards[0]!.note.note.letter });
+  });
+
+  it('"Qual pauta mostra a mesma nota?" and the two clefs compared', async () => {
+    const same = await openAt('p9', 'T4.5', 2, (q) => q.kind === 'sameNote');
+    expect(same.question.staves).toHaveLength(2);
+    const { body } = await same.answer(answerTo(same.drawn, true)).expect(200);
+    expect(body).toMatchObject({ isCorrect: true });
+    const compared = await openAt('p10', 'T4.5', 2, (q) => q.kind === 'staffText');
+    expect(compared.question).toMatchObject({ ask: 'compareClefs', choices: ['same', 'lower', 'higher'] });
+  });
+
+  it('T4.8: the cards have stems, and nothing says which one is wrong', async () => {
+    const { drawn, question, answer } = await openAt('p11', 'T4.8', 1, (q) => q.kind === 'stemSpot');
+    expect(question.stemCards).toHaveLength(4);
+    expect(Object.keys(question).sort()).toEqual(['index', 'kind', 'stemCards']);
+    const { body } = await answer(answerTo(drawn, false)).expect(200);
+    expect(body).toMatchObject({ isCorrect: false, result: 'wrong' });
+    const side = await openAt('p12', 'T4.8', 1, (q) => q.kind === 'staffText' && q.ask === 'stemSide');
+    expect(side.question).toMatchObject({ choices: ['left', 'right'] });
+    expect(side.question.direction).toMatch(/up|down/);
+  });
 
   it('Ponha na pauta: the answer is a place; the right name in another octave is ~ and does not count', async () => {
     const { drawn, question, answer, stored } = await openAt(

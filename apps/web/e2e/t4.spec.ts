@@ -7,6 +7,8 @@ interface Question {
   kind: string;
   cards?: { note: { letter: string }; letter: string }[];
   pairCards?: { note: { letter: string } }[];
+  partners?: { note: { letter: string } }[];
+  ask?: string;
   names?: string[];
   start?: number;
   minStep?: number;
@@ -146,4 +148,49 @@ test('Ponha na pauta: every question fits the screen, and the note is sent with 
     await page.getByRole('button', { name: ptBR.round.continue }).click();
   }
   await expect(page.getByRole('button', { name: ptBR.trial.backToClass })).toBeVisible();
+});
+
+test('Pares, level 2: links the same note on the two clefs, and answers the other questions', async ({
+  page,
+  request,
+}, info) => {
+  const questions = await tryPart(page, request, info, 'T4.5', 2);
+  const seen = new Set<string>();
+  for (const { kind, pairCards, partners } of questions) {
+    seen.add(kind);
+    if (kind === 'pairs') {
+      const cards = page.locator('button[data-look]');
+      for (const [i, { note }] of pairCards!.entries()) {
+        await cards.nth(i).click();
+        await cards.nth(3 + partners!.findIndex((p) => p.note.letter === note.letter)).click();
+      }
+      await page.getByRole('button', { name: ptBR.staff.pairs.ready }).click();
+      await expect(page.getByRole('status')).toContainText(ptBR.staff.pairs.rightLine);
+    } else {
+      await fits(page, info);
+      await page.locator('button[data-state=idle]').first().click();
+    }
+    await expect(page.getByRole('status')).toHaveAttribute('data-result', /correct|wrong/);
+    await fits(page, info);
+    await page.getByRole('button', { name: ptBR.round.continue }).click();
+  }
+  expect([...seen].sort()).toEqual(['pairs', 'sameNote', 'staffText']);
+});
+
+test('Hastes: every question fits, and the wrong stem shows next to the right one', async ({ page, request }, info) => {
+  const questions = await tryPart(page, request, info, 'T4.8');
+  for (const { kind, ask } of questions) {
+    await expect(page.locator('main .vf-stavenote').first()).toBeVisible();
+    // the stem asked about is not drawn before the answer; VexFlow's own stems never are
+    const stems = kind === 'stemSpot' ? 4 : ask === 'whichStem' ? 2 : 0;
+    await expect(page.locator('main line.stem')).toHaveCount(stems);
+    await expect(page.locator('main .vf-stem')).toHaveCount(0);
+    await fits(page, info);
+    await page.locator('button[data-state=idle]').first().click();
+    await expect(page.getByRole('status')).toBeVisible();
+    await expect(page.locator('main line.stem-old')).toHaveCount(kind === 'stemSpot' ? 1 : 0);
+    await expect(page.locator('main line.stem')).toHaveCount(stems || 1);
+    await fits(page, info);
+    await page.getByRole('button', { name: ptBR.round.continue }).click();
+  }
 });

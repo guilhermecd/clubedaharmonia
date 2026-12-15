@@ -51,6 +51,10 @@ export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
     case 'place':
     case 'spot':
       return `${staffOf(q)}:${noteAsked(q)}`;
+    // always on the treble clef
+    case 'sameNote':
+    case 'stemSpot':
+      return `staff:${noteAsked(q)}`;
     case 'staffText':
       return `${staffOf(q)}:${noteAsked(q) ?? q.notes.map(toScientificPitch).join('-')}`;
     case 'name': {
@@ -86,15 +90,19 @@ const staffOf = (q: { readonly clefSign?: Clef }) => (q.clefSign === 'bass' ? 's
 /** Staff questions answered with words that are about a note; the others are about the part. */
 const ABOUT_A_NOTE: readonly string[] = ['isG', 'isNote', 'whichNote', 'whichLedger'];
 
+/** A staff question whose subject is its part and level: places, clefs, comparisons and stems. */
+const isAboutPart = (q: TrailQuestion) =>
+  q.kind === 'stemSpot' || (q.kind === 'staffText' && !ABOUT_A_NOTE.includes(q.ask));
+
 /**
  * The subject of an error in the Revisão. For a note (keyboard, staff, before and after) it is
  * the note: `questionTarget`. For Ouça e responda the right answer ("Som 2", "Desceu") changes
  * at every draw and is not what the child must learn: the subject is the part and its level
  * (`listen:L3`); in T1.6 also the two instruments mixed up (`listen:L4:pair:piano:voice`).
- * The same for T3.1, T3.2 and "Qual é a clave?" (`staff:L2`): "Linha" and "Nota 2" are not subjects either.
+ * The same for T3.1, T3.2, the stems and "Qual é a clave?" (`staff:L2`): "Linha" and "Nota 2" are not subjects either.
  */
 export function reviewTarget(q: TrailQuestion, level: number, answer?: TrailAnswer): string {
-  if (q.kind === 'staffText' && !ABOUT_A_NOTE.includes(q.ask)) return `staff:L${level}`;
+  if (isAboutPart(q)) return `staff:L${level}`;
   if (q.kind !== 'listen') return questionTarget(q, answer);
   const right = q.options[q.correctIndex]!;
   const chosen = answer && 'optionIndex' in answer ? q.options[answer.optionIndex] : undefined;
@@ -176,10 +184,10 @@ function questionsAbout({ substage, target }: ReviewSubject, seed: number): Trai
 
 function isAbout(q: TrailQuestion, target: string, subject: PartSubject): boolean {
   // a review part mixes games: only the ones with this kind of subject
-  if (q.kind !== (target.startsWith('staff:') ? 'staffText' : 'listen')) return false;
-  if (q.kind === 'staffText') return !ABOUT_A_NOTE.includes(q.ask);
+  if (target.startsWith('staff:')) return isAboutPart(q);
+  if (q.kind !== 'listen') return false;
   const { pair } = subject;
-  if (!pair || q.kind !== 'listen') return true;
+  if (!pair) return true;
   // the two instruments mixed up: one is heard and the other is there too
   const heard = q.sounds.map((s) => String(s.events[0]?.instrument));
   if (q.prompt !== 'instrument') return pair.every((i) => heard.includes(i));

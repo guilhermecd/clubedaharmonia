@@ -8,6 +8,7 @@ import {
   parsePitchedNote,
   samePlaceInOtherClef,
   staffPosition,
+  stemOf,
   toScientificPitch as sci,
 } from '@clube/theory';
 import { describe, expect, it } from 'vitest';
@@ -16,6 +17,7 @@ import {
   type PairsQuestion,
   type PlaceQuestion,
   type SpotQuestion,
+  type StemCard,
   type TrailQuestion,
   T4_TYPES,
   drawReviewRound,
@@ -24,7 +26,6 @@ import {
   gradeAnswer,
   answerFits,
   hasOptions,
-  levelsOf,
   noteAsked,
   noteInClef,
   partSubject,
@@ -68,6 +69,7 @@ describe('T4: the limits of a round', () => {
       expect(round.filter(isYesNo).length).toBeLessThanOrEqual(2);
       expect(round.filter(isClefQuestion).length).toBeLessThanOrEqual(3);
       expect(round.filter(isSpot).length).toBeLessThanOrEqual(3);
+      expect(round.filter((q) => q.kind === 'stemSpot').length).toBeLessThanOrEqual(4);
       expect(round.filter(isPairs).length).toBeLessThanOrEqual(4);
     }
   });
@@ -199,10 +201,6 @@ describe('T4: the Revisão', () => {
 
 describe('T4.5 Pares, the note and its name', () => {
   const boards = rounds('T4.5', 1).flat().filter(isPairs);
-
-  it('has only level 1 until the teachers answer about level 2', () => {
-    expect(levelsOf('T4.5')).toBe(1);
-  });
 
   it('3 notes on the two clefs, inside the staff or the Dó central, with 3 different names', () => {
     const places = new Set<string>();
@@ -344,5 +342,142 @@ describe('T4.6 Ponha na pauta', () => {
     expect(answerFits(q, { step: 8 })).toBe(true);
     expect(answerFits(q, { step: 9 })).toBe(false);
     expect(answerFits(q, { optionIndex: 0 })).toBe(false);
+  });
+});
+
+describe('T4.5 level 2, the same note on both clefs', () => {
+  const all = rounds('T4.5', 2);
+  const inRange = ['A3', 'B3', 'C4', 'D4', 'E4'];
+
+  it('Pares: 3 notes on the treble clef and the same 3 on the bass clef; no trio twice in a round', () => {
+    const trios = new Set<string>();
+    for (const round of all) {
+      const boards = round.filter(isPairs);
+      const seen = boards.map((q) =>
+        q.cards
+          .map((card) => sci(card.note))
+          .sort()
+          .join(),
+      );
+      expect(new Set(seen).size).toBe(boards.length);
+      for (const trio of seen) trios.add(trio);
+      for (const q of boards) {
+        expect(q.names).toEqual([]);
+        q.cards.forEach((card, i) => {
+          const partner = q.partners![q.matches[i]!]!;
+          expect([card.clefSign, partner.clefSign]).toEqual([undefined, 'bass']);
+          expect(sci(partner.note)).toBe(sci(card.note));
+          expect(inRange).toContain(sci(card.note));
+        });
+        expect(gradeAnswer(q, { pairs: q.matches }).result).toBe('correct');
+        expect(answerFits(q, { pairs: [0, 0, 1] })).toBe(false);
+      }
+    }
+    expect(trios.size).toBe(10);
+  });
+
+  it('"Qual pauta mostra a mesma nota?": the other one has the same name in another octave, or is a neighbour', () => {
+    const kinds = new Map<number, number>();
+    const questions = all.flat().filter((q) => q.kind === 'sameNote');
+    for (const q of questions) {
+      expect(inRange).toContain(sci(q.note));
+      expect(sci(q.options[q.correctIndex]!)).toBe(sci(q.note));
+      const steps = staffPosition(q.options[1 - q.correctIndex]!, 'bass').step - staffPosition(q.note, 'bass').step;
+      kinds.set(steps, (kinds.get(steps) ?? 0) + 1);
+      expect(reviewTarget(q, 2)).toBe(`staff:${sci(q.note)}`);
+    }
+    expect([...kinds.keys()].sort((a, b) => a - b)).toEqual([-7, -1, 1]);
+    expect(kinds.get(-7)! / questions.length).toBeGreaterThan(0.45);
+    expect(kinds.get(-7)! / questions.length).toBeLessThan(0.55);
+  });
+
+  it('"Igual, mais grave ou mais aguda": the 3 answers in even amounts, the Nota 1 on either clef', () => {
+    const counts: Record<string, number> = { same: 0, higher: 0, lower: 0 };
+    const clefs = new Set<string>();
+    for (const round of all) {
+      const asked = round.filter((q) => q.kind === 'staffText').map((q) => q.options[q.correctIndex]!);
+      // never the same answer again before the other two
+      expect(new Set(asked.slice(0, 3)).size).toBe(Math.min(3, asked.length));
+    }
+    for (const q of all.flat()) {
+      if (q.kind !== 'staffText') continue;
+      expect(q.ask).toBe('compareClefs');
+      clefs.add(q.clefSign ?? 'treble');
+      const [first, second] = q.notes.map(midiOf) as [number, number];
+      const answer = first === second ? 'same' : second > first ? 'higher' : 'lower';
+      expect(q.options[q.correctIndex]).toBe(answer);
+      for (const note of q.notes) expect(inRange).toContain(sci(note));
+      counts[answer]!++;
+      expect(reviewTarget(q, 2)).toBe('staff:L2');
+    }
+    const total = counts.same! + counts.higher! + counts.lower!;
+    for (const count of Object.values(counts)) expect(Math.abs(count / total - 1 / 3)).toBeLessThan(0.02);
+    expect(clefs.size).toBe(2);
+  });
+});
+
+describe('T4.8 Hastes', () => {
+  const questions = rounds('T4.8', 1).flat();
+  /** What is wrong in a stem: the way it goes, or its side; never both. */
+  const mistake = ({ note, stem }: StemCard) => {
+    const good = stemOf(note, 'treble');
+    const sideOfWay = stem.direction === 'up' ? 'right' : 'left';
+    return [stem.direction !== good.direction && 'way', stem.side !== sideOfWay && 'side'].filter(Boolean).join('+');
+  };
+  const fitsDrawing = ({ note, stem }: StemCard) => {
+    const { step } = staffPosition(note);
+    return stem.direction === 'up' ? step <= 8 : step >= 0;
+  };
+
+  it('is on the treble clef, from Dó4 to Lá5, and never asks about the 3rd line', () => {
+    const asked = new Set(
+      questions.flatMap((q) =>
+        q.kind === 'stemSpot'
+          ? q.options.map((card) => sci(card.note))
+          : q.kind === 'staffText'
+            ? q.notes.map(sci)
+            : [],
+      ),
+    );
+    expect([...asked].sort().join(' ')).toBe('A4 A5 C4 C5 D4 D5 E4 E5 F4 F5 G4 G5');
+    for (const q of questions) expect('clefSign' in q).toBe(false);
+  });
+
+  it('Ache o erro: 4 different notes, stems up and down among the right ones, one mistake of one kind', () => {
+    const kinds = { way: 0, side: 0 };
+    for (const q of questions) {
+      if (q.kind !== 'stemSpot') continue;
+      expect(new Set(q.options.map((card) => sci(card.note))).size).toBe(4);
+      const mistakes = q.options.map(mistake);
+      expect(mistakes.filter(Boolean)).toHaveLength(1);
+      kinds[mistakes[q.correctIndex] as 'way' | 'side']++;
+      const others = q.options.filter((_, i) => i !== q.correctIndex);
+      expect(new Set(others.map((card) => card.stem.direction)).size).toBe(2);
+      expect(q.options.every(fitsDrawing)).toBe(true);
+      expect(publicQuestion(q)).not.toHaveProperty('correctIndex');
+    }
+    expect(Math.abs(kinds.way / (kinds.way + kinds.side) - 0.5)).toBeLessThan(0.03);
+  });
+
+  it('the other questions follow the rule of the stems', () => {
+    for (const q of questions) {
+      if (q.kind !== 'staffText') continue;
+      const answer = q.options[q.correctIndex]!;
+      const good = stemOf(q.notes[0]!, 'treble');
+      if (q.ask === 'stemDirection') expect(answer).toBe(good.direction);
+      if (q.ask === 'stemSide') expect([q.direction, answer]).toEqual([good.direction, good.side]);
+      if (q.ask === 'whichStem') {
+        const mistakes = q.notes.map((note, i) => mistake({ note, stem: q.stems![i]! }));
+        expect(mistakes.filter(Boolean)).toHaveLength(1);
+        expect(mistakes[answer === 'note1' ? 0 : 1]).toBe('');
+        expect(q.notes.every((note, i) => fitsDrawing({ note, stem: q.stems![i]! }))).toBe(true);
+      }
+    }
+  });
+
+  it('in the Revisão the subject is the part, asked again with any of its questions', () => {
+    for (const q of questions.slice(0, 200)) expect(reviewTarget(q, 1)).toBe('staff:L1');
+    const [again] = drawReviewRound([{ substage: 'T4.8', target: 'staff:L1', question: questions[0]! }], 5);
+    expect(['stemSpot', 'staffText']).toContain(again!.question.kind);
   });
 });

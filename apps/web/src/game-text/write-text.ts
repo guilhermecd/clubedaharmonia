@@ -83,17 +83,47 @@ function pairReason(t: TFunction, note: PitchedNote, clef: Clef, chosen: Letter)
   return `${is} ${other}`;
 }
 
-/** The feedback of Pares: after a mistake, why the first note missed has its name. */
+/** "Na clave de fá, o Si fica logo em cima da pauta.": the side of the board the note was not linked to. */
+const partnerPlace = (t: TFunction, note: PitchedNote): string =>
+  t('staff.pairs.sits', {
+    note: staffNoteName(t, note),
+    place: placeInClef(t, note, 'bass'),
+  });
+
+type SameNote = Extract<PublicQuestion, { kind: 'sameNote' }>;
+
+/** The feedback of "Qual pauta mostra a mesma nota?": after a mistake, what the other staff shows. */
+export function sameNoteFeedback(
+  t: TFunction,
+  { note, options }: SameNote,
+  right: number,
+  correct: boolean,
+): { title: string; line: string } {
+  if (correct) {
+    return { title: t('staff.correct'), line: t('staff.sameNote.sameKey', { note: staffNoteName(t, note) }) };
+  }
+  const other = options[1 - right]!;
+  const words = { number: 2 - right, note: letterName(other.note.letter) };
+  return {
+    title: t('staff.sameNote.wrong', { number: right + 1 }),
+    line:
+      other.note.letter === note.note.letter
+        ? t('staff.sameNote.otherLower', words)
+        : t('staff.sameNote.otherNote', { ...words, note: staffNoteName(t, other) }),
+  };
+}
+
+/** The feedback of Pares: after a mistake, why the first note missed has its name or its partner. */
 export function pairsFeedback(
   t: TFunction,
   question: Pairs,
-  { missed, chosen }: { missed: number; chosen: Letter },
+  { missed, chosen }: { missed: number; chosen: Letter | undefined },
   result: Result,
 ): { title: string; line: string } {
   if (result === 'correct') return { title: t('staff.correct'), line: t('staff.pairs.rightLine') };
   const { note, clefSign = 'treble' } = question.cards[missed]!;
   return {
     title: t(result === 'partial' ? 'staff.pairs.partial' : 'staff.pairs.wrong'),
-    line: pairReason(t, note, clefSign, chosen),
+    line: question.partners || !chosen ? partnerPlace(t, note) : pairReason(t, note, clefSign, chosen),
   };
 }

@@ -66,7 +66,7 @@ A T4 completa a leitura de notas que começou na T3. O aluno aprende:
 | T4.2 | "Que nota é esta?" · duas notas: "Qual delas é o Ré?" · Ache o erro: "Qual está com o nome errado?" |
 | T4.3 e T4.4 | "Que nota é esta?" · "Em que linha suplementar está a nota?" · duas notas: "Qual delas é o Lá?" · Ache o erro |
 | T4.5 nível 1 | Pares nota e nome · "Qual é a clave?" · "Que nota é esta?", trocando de clave |
-| T4.5 nível 2 | Pares da mesma nota nas duas claves · "Qual pauta mostra a mesma nota?" · "A Nota 2 é igual, mais aguda ou mais grave que a Nota 1?" |
+| T4.5 nível 2 | Pares da mesma nota nas duas claves · "Qual pauta mostra a mesma nota?" · "A Nota 2 é igual, mais grave ou mais aguda que a Nota 1?" |
 | T4.6 nível 1 | "Ponha o Lá" · "Ponha a nota desta tecla" · "Ponha a nota logo acima desta" (ou logo abaixo) |
 | T4.6 nível 2 | "Ponha o Lá em cima da pauta" (ou embaixo) · "Ponha a nota desta tecla" · "Escreva esta mesma nota na outra clave" |
 | T4.7 | "Toque esta nota" · duas notas: "Toque a mais grave" (ou aguda) · "Monte a sequência" |
@@ -146,7 +146,7 @@ A T4 completa a leitura de notas que começou na T3. O aluno aprende:
 - **Nível 1:** ligar cada nota ao nome. As pautas misturam as duas claves, com notas dentro da pauta e o Dó central. Os 3 nomes são diferentes.
 - **Nível 2:** ligar a nota na clave de sol à **mesma nota** na clave de fá, entre Lá3, Si3, Dó4, Ré4 e Mi4. São 3 por tabuleiro, e o mesmo trio não se repete na rodada.
 - **"Qual pauta mostra a mesma nota?":** uma nota na clave de sol e 2 pautas pequenas na de fá. A errada tem o mesmo nome em outra oitava, ou é vizinha.
-- **"A Nota 2 é igual, mais aguda ou mais grave que a Nota 1?":** uma pauta em cada clave, com notas de Lá3 a Mi4 nas duas. As 3 respostas aparecem em quantidades parecidas.
+- **"A Nota 2 é igual, mais grave ou mais aguda que a Nota 1?":** uma pauta em cada clave, com notas de Lá3 a Mi4 nas duas. As 3 respostas aparecem em quantidades parecidas.
 - **Explicação:** acerto "Isso! As duas são o Dó central: a mesma tecla."; erro "Na clave de fá, a 3ª linha é o Ré. O Si da 3ª linha é na clave de sol."
 
 ### T4.6 Escreva a nota

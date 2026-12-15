@@ -13,6 +13,7 @@ import {
   samePlaceInOtherClef,
   staffPosition,
   stemDirection,
+  stemOf,
   stemSide,
   toScientificPitch,
 } from './index';
@@ -155,5 +156,7 @@ describe('bass clef, ledger lines and stems (T4)', () => {
     ]);
     expect(stemDirection(p('D3'), 'bass')).toBe('either');
     expect([stemSide('up'), stemSide('down')]).toEqual(['right', 'left']);
+    expect(stemOf(p('E4'), 'treble')).toEqual({ direction: 'up', side: 'right' });
+    expect(stemOf(p('F5'), 'treble')).toEqual({ direction: 'down', side: 'left' });
   });
 });

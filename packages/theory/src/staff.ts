@@ -158,3 +158,15 @@ export function stemDirection(p: PitchedNote, clef: Clef): StemDirection {
 
 /** The side of the note head a stem is on: right when it goes up, left when it goes down. */
 export const stemSide = (direction: 'up' | 'down'): 'right' | 'left' => (direction === 'up' ? 'right' : 'left');
+
+/** A stem: which way it goes and the side of the note head it is on. */
+export interface Stem {
+  readonly direction: 'up' | 'down';
+  readonly side: 'left' | 'right';
+}
+
+/** The right stem of a note. On the 3rd line, where both ways are right, it goes down (the usual way). */
+export function stemOf(p: PitchedNote, clef: Clef): Stem {
+  const direction = stemDirection(p, clef) === 'up' ? 'up' : 'down';
+  return { direction, side: stemSide(direction) };
+}

@@ -70,6 +70,8 @@ test('Ache o erro: find the wrong card, miss it, and go on', async ({ page, requ
       await expect(buttons).toHaveCount(4);
       await fits(page, info);
       await buttons.nth(right ? wrongCard : (wrongCard + 1) % 4).click();
+      // while a card sounds, the notes of the others step back
+      if (right) await expect(page.locator('main .vf-stavenote[opacity]')).toHaveCount(3);
       await expect(feedback).toHaveAttribute('data-result', right ? 'correct' : 'wrong');
       await expect(feedback).toContainText(right ? 'Aqui está escrito' : ptBR.staff.spot.wrong);
       await expect(buttons.nth(wrongCard)).toHaveAttribute('data-state', 'correct');

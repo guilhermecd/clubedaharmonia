@@ -120,9 +120,11 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
   const textSize = numbers ? minSize || TEXT_SIZE : Math.max(TEXT_SIZE, minSize);
   // the middle of the text on the line
   const middle = textSize * 0.36;
+  // not `getSVGElement()`: it only finds drawings already on the page
+  const groups = [...svg.querySelectorAll<SVGGElement>('.vf-stavenote')];
   drawing.notes.forEach(({ opacity, label }, i) => {
     const staveNote = staveNotes[i]!;
-    if (opacity !== undefined) staveNote.getSVGElement()?.setAttribute('opacity', String(opacity));
+    if (opacity !== undefined) groups[i]?.setAttribute('opacity', String(opacity));
     if (label) {
       const x = staveNote.getAbsoluteX() + staveNote.getGlyphWidth() / 2;
       addText(svg, textSize, label, x, BOTTOM_LINE + 32 + (tall ? TALL_EXTRA : 0), lineColor);

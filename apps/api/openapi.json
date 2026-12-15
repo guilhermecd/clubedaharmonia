@@ -2291,6 +2291,36 @@
           "accidental"
         ]
       },
+      "SpotCardDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "description": "The note on the small staff",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchedNoteDto"
+              }
+            ]
+          },
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "The name written under it, right or wrong"
+          }
+        },
+        "required": [
+          "note",
+          "letter"
+        ]
+      },
       "KeyboardViewDto": {
         "type": "object",
         "properties": {
@@ -2649,7 +2679,8 @@
               "name",
               "find",
               "keyChoice",
-              "listen"
+              "listen",
+              "spot"
             ]
           },
           "index": {
@@ -2683,13 +2714,20 @@
             "type": "boolean",
             "description": "staffText: false when no clef is drawn: not taught yet (T3.1), or it is the question (whichClef)"
           },
+          "cards": {
+            "description": "spot: the 4 cards; which one is wrong is not said",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpotCardDto"
+            }
+          },
           "clefSign": {
             "type": "string",
             "enum": [
               "treble",
               "bass"
             ],
-            "description": "staff, staffText: which clef; treble when missing"
+            "description": "staff, staffText, spot: which clef; treble when missing"
           },
           "choices": {
             "example": [
@@ -3648,7 +3686,8 @@
               "name",
               "find",
               "keyChoice",
-              "listen"
+              "listen",
+              "spot"
             ]
           },
           "index": {
@@ -3682,13 +3721,20 @@
             "type": "boolean",
             "description": "staffText: false when no clef is drawn: not taught yet (T3.1), or it is the question (whichClef)"
           },
+          "cards": {
+            "description": "spot: the 4 cards; which one is wrong is not said",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpotCardDto"
+            }
+          },
           "clefSign": {
             "type": "string",
             "enum": [
               "treble",
               "bass"
             ],
-            "description": "staff, staffText: which clef; treble when missing"
+            "description": "staff, staffText, spot: which clef; treble when missing"
           },
           "choices": {
             "example": [

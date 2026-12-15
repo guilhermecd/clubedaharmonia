@@ -28,7 +28,7 @@ export interface ReviewItemText {
 
 function optionText(t: TFunction, q: PublicQuestion, index: number): string {
   if (q.kind === 'listen') return q.options[index] ? optionLabel(t, q.options[index]) : '';
-  if (q.kind === 'find' || q.kind === 'staffText' || q.kind === 'keyChoice') return '';
+  if (q.kind === 'find' || q.kind === 'spot' || q.kind === 'staffText' || q.kind === 'keyChoice') return '';
   const letter = q.options[index] as Letter | undefined;
   return letter ? letterName(letter) : '';
 }
@@ -83,12 +83,16 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
     const answer = name ? tr(`${said}.youTapped`, { answer: name }) : tr(`${said}.youTappedBlack`);
     return { label, origin, subject, lastAnswer: answer + times };
   }
-  // "Tecla 1", "Nota 2" and "Sim" say nothing without the drawing: only how many times
+  // "Tecla 1", "Nota 2", a card and "Sim" say nothing without the drawing: only how many times
   const missed = t('modes.review.missed', { count: item.misses });
   if (q.kind === 'keyChoice') {
     const size = q.keyboard.lit.length === 2 ? 2 : 3;
     const subject = q.letter ? letterName(q.letter) : findPromptText(t, { type: 'group', size }, 1).title;
     return { label, origin, subject, lastAnswer: missed };
+  }
+  if (q.kind === 'spot') {
+    const card = q.options[item.rightAnswer.optionIndex ?? 0]!;
+    return { label, origin, subject: onStaff(t, card.note, q.clefSign), lastAnswer: missed };
   }
   if (q.kind === 'staffText') {
     const note = noteOfStaffText(q, item.rightAnswer.optionIndex ?? 0);

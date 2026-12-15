@@ -9,7 +9,6 @@ Só no computador de desenvolvimento, com `PREVIEW_PARTS=true` em `apps/api/.env
 ## Parte A: pauta, teoria e Relâmpago
 
 - **Nome da clave de sol entre as opções:** aparece em 3 de cada 4 perguntas da clave de fá, não em todas. Como os nomes ficam em ordem, se ele aparecesse sempre, a resposta certa seria sempre o 3º ou o 4º botão, e a ficha pede no máximo 40% por posição.
-- **Ache o erro** (T4.2, T4.3 e T4.4) entra na parte B. Até lá, a T4.2 tem só 2 tipos de pergunta.
 - **Duas pautas lado a lado** ficam para a parte C, junto com a T4.5, a primeira tela que usa. A pauta já aceita as duas claves.
 - **Retorno em título e frase**, como na T3: "Isso! É o Ré." e "O Ré fica na 3ª linha.".
 - **T4.4, erro:** usa a mesma contagem da T4.3 ("Fá, Mi: é o Mi, na 1ª linha suplementar embaixo."), e não só a posição.
@@ -23,3 +22,14 @@ Só no computador de desenvolvimento, com `PREVIEW_PARTS=true` em `apps/api/.env
 - **Título da etapa** no mapa: "Clave de fá e linhas suplementares" (era "Clave de fá"), igual à ficha.
 - **Piano:** entraram Dó2, Ré♯2, Fá♯2 e Lá2 do Salamander (CC-BY 3.0), como vêm da fonte.
 - **`TrailRound.tsx`** foi dividido em um arquivo por jogo (`FindView`, `ListenView`, `LightningView`), sem mudar o comportamento.
+
+## Parte B: Ache o erro (T4.2, T4.3 e T4.4)
+
+- **T4.8 (hastes) não foi feita:** espera a resposta do César e do Renan.
+- **Os 4 nomes escritos também são diferentes**, e o nome certo do cartão errado não aparece em nenhum outro. A ficha pede só 4 notas diferentes, mas dois cartões com o mesmo nome dariam uma pista.
+- **Nome da outra clave:** vale também na clave de sol (T4.3): o nome errado pode ser o que a posição teria na clave de fá.
+- **Retorno:** o cartão certo fica verde, com o nome errado riscado e o certo ao lado. As 4 notas soam na ordem dos cartões.
+- **Textos** (aprovados em 15/12/2026): no acerto, "Isso!" e "Aqui está escrito Ré, mas é o Mi."; no erro, "Era outro cartão." e "Está escrito Ré, mas é o Dó: 2ª linha suplementar em cima.".
+- **Depois da resposta, no celular,** a etiqueta da etapa some, como na T3.6, para os cartões e o retorno caberem sem rolar.
+- **Nome do jogo no alto, no computador:** muda para "Ache o erro" só nessas perguntas; nas outras continua "Relâmpago".
+- **Resultado da rodada:** os erros deste jogo aparecem juntos ("Ache o erro: 2 erros."). Na Revisão e no relatório, o assunto é a nota do cartão errado.

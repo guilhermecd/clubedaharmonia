@@ -52,6 +52,10 @@ function dto(q: TrailQuestion) {
   }
   if (q.kind === 'staff')
     return { kind: q.kind, index: q.index, note: pitched(q.note), clefSign: q.clefSign, options: names(q.options) };
+  if (q.kind === 'spot') {
+    const { kind, index, clefSign } = q;
+    return { kind, index, clefSign, cards: q.options.map((c) => ({ note: pitched(c.note), letter: c.letter })) };
+  }
   if (q.kind === 'staffText') {
     const { kind, index, ask, clef, clefSign, place, letter } = q;
     return { kind, index, ask, clef, clefSign, place, letter, notes: q.notes.map(pitched), choices: q.options };
@@ -512,6 +516,29 @@ describe('T3: the staff', () => {
     expect(screen.getByRole('button', { name: /Clave de sol/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Clave de fá/ })).toBeInTheDocument();
   });
+
+  it.each([true, false])(
+    'T4.2 Ache o erro (right: %s): the wrong card shows its right name, the 4 notes sound',
+    async (right) => {
+      const { q } = await answerFirst('T4.2', 1, right, (first) => first.kind === 'spot');
+      if (q.kind !== 'spot') throw new Error('spot');
+      const name = (letter: string) => ({ C: 'Dó', D: 'Ré', E: 'Mi', F: 'Fá', G: 'Sol', A: 'Lá', B: 'Si' })[letter]!;
+      const card = q.options[q.correctIndex]!;
+      expect(screen.getByRole('heading', { name: 'Qual está com o nome errado?' })).toBeInTheDocument();
+      const feedback = await screen.findByRole('status');
+      expect(feedback).toHaveAttribute('data-result', right ? 'correct' : 'wrong');
+      expect(feedback).toHaveTextContent(
+        right
+          ? `Aqui está escrito ${name(card.letter)}, mas é o ${name(card.note.note.letter)}.`
+          : `Está escrito ${name(card.letter)}, mas é o ${name(card.note.note.letter)}: `,
+      );
+      const cards = screen.getAllByRole('button', { name: /^Cartão \d/ });
+      expect(cards).toHaveLength(4);
+      expect(cards[q.correctIndex]).toHaveTextContent(`${name(card.letter)}${name(card.note.note.letter)}`);
+      const sound = sounds.playSound.mock.calls[0]![0] as { events: unknown[] };
+      expect(sound.events).toHaveLength(4);
+    },
+  );
 
   it('T4.3 "Em que linha suplementar…?": 4 places, counted from the staff', async () => {
     await answerFirst('T4.3', 1, false, asks('whichLedger'));

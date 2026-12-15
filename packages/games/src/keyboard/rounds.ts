@@ -124,7 +124,7 @@ export const levelsOf = (substage: string): number => (substage in REVIEWS ? 2 :
 
 /** True for a question answered with yes or no ("Dá" and "Não dá" too). */
 export function isYesNo(q: TrailQuestion): boolean {
-  if (q.kind === 'find') return false;
+  if (q.kind === 'find' || q.kind === 'spot') return false;
   return q.options.some((o) => {
     const value = typeof o === 'string' ? o : o.value;
     return value === 'yes' || value === 'isSame';
@@ -153,7 +153,8 @@ export function questionType(q: TrailQuestion): string {
     case 'staffText':
       return `${q.kind}:${q.ask}`;
     case 'staff':
-      return 'staff';
+    case 'spot':
+      return q.kind;
     case 'listen': {
       const right = q.options[q.correctIndex]!;
       if (right.kind === 'staff' || right.kind === 'names') return `listen:${q.prompt}:${shapeOf(right.value)}`;
@@ -174,6 +175,7 @@ function shapeOf(notes: readonly unknown[]): string {
 /** The right answer, to keep it from repeating; undefined when the answer is a key. */
 export function rightAnswerKey(q: TrailQuestion): string | undefined {
   if (q.kind === 'find') return undefined;
+  if (q.kind === 'spot') return `option${q.correctIndex}`;
   const option = q.options[q.correctIndex]!;
   if (typeof option === 'string') return option;
   // a drawing changes place: what repeats is the button
@@ -197,6 +199,8 @@ export function noteAsked(q: TrailQuestion): string | undefined {
       return q.letter;
     case 'staff':
       return toScientificPitch(q.note);
+    case 'spot':
+      return toScientificPitch(q.options[q.correctIndex]!.note);
     case 'staffText': {
       if (q.ask === 'lower' || q.ask === 'higher' || q.ask === 'compare') return undefined;
       if (q.ask === 'whichClef') return toScientificPitch(noteInClef(q, q.options[q.correctIndex] as Clef));

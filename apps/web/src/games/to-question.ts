@@ -46,6 +46,10 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
     };
   }
   const sign = q.clefSign ? { clefSign: q.clefSign as Clef } : {};
+  if (q.kind === 'spot') {
+    const options = (q.cards ?? []).map((card) => ({ note: pitchedFrom(card.note), letter: card.letter as Letter }));
+    return { kind: 'spot', index: q.index, ...sign, options };
+  }
   if (q.kind === 'staffText') {
     return {
       kind: 'staffText',

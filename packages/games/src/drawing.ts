@@ -14,6 +14,9 @@ export const MAX_YES_NO = 2;
 /** Questions "Qual é a clave?" in a round: it has only 2 answers. */
 export const MAX_WHICH_CLEF = 3;
 
+/** Questions of a long game (Ache o erro, Pares...) in a trail round. */
+export const MAX_LONG = 3;
+
 /** State kept while a round is drawn, so questions do not repeat too much. */
 export interface DrawState {
   readonly random: Random;

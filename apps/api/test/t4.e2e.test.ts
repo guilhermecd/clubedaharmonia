@@ -77,6 +77,35 @@ describe('stage T4', () => {
     expect(body).toMatchObject({ isCorrect: true, correctIndex: 1 });
   });
 
+  it('Ache o erro: 4 cards, not told which is wrong; the answer is the card, about its note', async () => {
+    preview();
+    const { token, classroomId, teacherId } = await teacherWithClassroom(app, 'p5');
+    const seed = Array.from({ length: 500 }, (_, i) => i + 1).find(
+      (s) => drawTrailRound('T4.4', 1, s)[0]!.kind === 'spot',
+    )!;
+    const drawn = drawTrailRound('T4.4', 1, seed)[0]!;
+    if (drawn.kind !== 'spot') throw new Error('spot');
+    const user = { id: teacherId, kind: 'teacher' } as never;
+    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T4.4', 1, seed);
+    expect(round.questions[0]).toMatchObject({ kind: 'spot', clefSign: 'bass' });
+    expect(round.questions[0]!.cards).toHaveLength(4);
+    expect(round.questions[0]).not.toHaveProperty('correctIndex');
+    const answer = (optionIndex: number) =>
+      api(app)
+        .post(`/games/sessions/${round.sessionId}/answers`)
+        .auth(token, { type: 'bearer' })
+        .send({ position: 0, optionIndex });
+    const { body } = await answer((drawn.correctIndex + 1) % 4).expect(200);
+    expect(body).toMatchObject({ isCorrect: false, result: 'wrong', correctIndex: drawn.correctIndex });
+    const stored = await prisma.answer.findFirstOrThrow({ where: { gameSessionsId: round.sessionId } });
+    const { note } = drawn.options[drawn.correctIndex]!;
+    expect((stored.question as { note: object }).note).toMatchObject({
+      ...note.note,
+      octave: note.octave,
+      clef: 'bass',
+    });
+  });
+
   it('a note read on the bass clef is recorded with its clef; on the treble clef, as before', async () => {
     preview();
     const { token, classroomId, teacherId } = await teacherWithClassroom(app, 'p4');

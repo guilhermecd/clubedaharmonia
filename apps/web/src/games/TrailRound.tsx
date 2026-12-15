@@ -18,6 +18,7 @@ import { FindView } from './FindView';
 import { LightningView } from './LightningView';
 import { ListenView } from './ListenView';
 import type { RoundEnd } from './round-end';
+import { SpotView } from './SpotView';
 import { toQuestion } from './to-question';
 
 /**
@@ -83,6 +84,7 @@ export function TrailRound({
         const subject = part ? substageTitle(t, part) : listenQuestionText(t, q).title;
         return right && chosen ? [{ right: optionLabel(t, right), chosen: optionLabel(t, chosen), subject }] : [];
       }
+      if (q.kind === 'spot') return [{ right: '', chosen: '', subject: gameName(t, 'spot') }];
       const rightAt = g.result.correctIndex ?? -1;
       const chosenAt = 'optionIndex' in g.answer ? g.answer.optionIndex : -1;
       if (q.kind === 'keyChoice') return [keyChoiceMistake(t, q, q.options[rightAt]!, q.options[chosenAt]!)];
@@ -132,13 +134,15 @@ export function TrailRound({
     );
   }
 
-  // the game of the part, the same in the whole round; a review part mixes games
+  // the game of the part; a review part mixes games, and other parts bring an extra one now and then
   const part = parts[current] ?? substage;
   const partGame = part ? findSubstage(part)?.substage.game : undefined;
-  const kindGame = question.kind === 'find' || question.kind === 'listen' ? question.kind : 'lightning';
+  const kindGame =
+    question.kind === 'find' || question.kind === 'listen' || question.kind === 'spot' ? question.kind : 'lightning';
+  const extra = part !== undefined && findSubstage(part)?.substage.extraGames?.includes(kindGame);
   const bar = (
     <RoundBar
-      title={gameName(t, partGame && partGame !== 'mixed' ? partGame : kindGame)}
+      title={gameName(t, partGame && partGame !== 'mixed' && !extra ? partGame : kindGame)}
       results={game.results}
       current={current}
       total={round?.questions.length ?? 0}
@@ -156,5 +160,6 @@ export function TrailRound({
   const shared = { game, part, paused: exitOpen, errorLine, frame: { bar, note, stageLabel, dialog } };
   if (question.kind === 'find') return <FindView question={question} {...shared} />;
   if (question.kind === 'listen') return <ListenView question={question} {...shared} />;
+  if (question.kind === 'spot') return <SpotView question={question} {...shared} />;
   return <LightningView question={question} {...shared} />;
 }

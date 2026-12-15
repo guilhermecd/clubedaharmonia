@@ -348,6 +348,14 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...(q.clefSign ? { clefSign: q.clefSign } : {}),
       options: q.options.map(natural),
     };
+  if (q.kind === 'spot') {
+    return {
+      kind: q.kind,
+      index: q.index,
+      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
+      cards: q.options.map((card) => ({ note: pitched(card.note), letter: card.letter })),
+    };
+  }
   if (q.kind === 'staffText') {
     return {
       kind: q.kind,
@@ -418,6 +426,7 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
 /** The note a question asks to read on the staff, if it does. */
 function noteRead(q: TrailQuestion): PitchedNote | undefined {
   if (q.kind === 'staff') return q.note;
+  if (q.kind === 'spot') return q.options[q.correctIndex]?.note;
   if (q.kind === 'staffText' && (q.ask === 'isNote' || q.ask === 'isG' || q.ask === 'whichLedger')) return q.notes[0];
   if (q.kind === 'staffText' && q.ask === 'whichNote') return q.notes[q.correctIndex];
   if (q.kind === 'find' && q.prompt.type === 'staff') return q.prompt.note;

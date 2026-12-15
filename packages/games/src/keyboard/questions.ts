@@ -163,9 +163,25 @@ export interface StaffTextQuestion {
   readonly correctIndex: number;
 }
 
+/** A card of Ache o erro: a note on a small staff and the name written under it. */
+export interface SpotCard {
+  readonly note: PitchedNote;
+  readonly letter: Letter;
+}
+
+/** Ache o erro: 4 cards, 3 with the right name and 1 with the wrong one, which is the answer. */
+export interface SpotQuestion {
+  readonly kind: 'spot';
+  readonly index: number;
+  /** Clef of the 4 staves; without it, treble. */
+  readonly clefSign?: Clef;
+  readonly options: readonly SpotCard[];
+  readonly correctIndex: number;
+}
+
 /** Any question of a trail round. */
 export type TrailQuestion =
-  FindQuestion | KeyChoiceQuestion | NameQuestion | StaffQuestion | StaffTextQuestion | ListenQuestion;
+  FindQuestion | KeyChoiceQuestion | NameQuestion | StaffQuestion | StaffTextQuestion | ListenQuestion | SpotQuestion;
 
 /** An answer: the option chosen, or the keys tapped in order. */
 export type TrailAnswer = { readonly optionIndex: number } | { readonly keys: readonly number[] };
@@ -227,7 +243,8 @@ export type PublicQuestion =
   | Omit<NameQuestion, 'correctIndex'>
   | Omit<StaffQuestion, 'correctIndex'>
   | Omit<StaffTextQuestion, 'correctIndex'>
-  | Omit<ListenQuestion, 'correctIndex'>;
+  | Omit<ListenQuestion, 'correctIndex'>
+  | Omit<SpotQuestion, 'correctIndex'>;
 
 /** Removes the right answer from a question. */
 export function publicQuestion(question: TrailQuestion): PublicQuestion {

@@ -1,13 +1,23 @@
 /** T4, parts read with Relâmpago (T4.1 to T4.4): 1,000 rounds of every part and level. */
-import { type Clef, ledgerLineOf, samePlaceInOtherClef, staffPosition, toScientificPitch as sci } from '@clube/theory';
+import {
+  type Clef,
+  diatonicShift,
+  ledgerLineOf,
+  parsePitchedNote,
+  samePlaceInOtherClef,
+  staffPosition,
+  toScientificPitch as sci,
+} from '@clube/theory';
 import { describe, expect, it } from 'vitest';
 import { longestRun } from '../keyboard/rounds';
 import {
+  type SpotQuestion,
   type TrailQuestion,
   T4_TYPES,
   drawReviewRound,
   drawTrailRound,
   isYesNo,
+  gradeAnswer,
   noteAsked,
   noteInClef,
   partSubject,
@@ -31,9 +41,11 @@ function rounds(part: string, level: number): TrailQuestion[][] {
   return drawn.get(key)!;
 }
 
-type StaffKind = Extract<TrailQuestion, { kind: 'staff' | 'staffText' }>;
+type StaffKind = Extract<TrailQuestion, { kind: 'staff' | 'staffText' | 'spot' }>;
 const staffQuestions = (part: string, level: number) => rounds(part, level).flat() as StaffKind[];
-const shown = (q: StaffKind) => (q.kind === 'staff' ? [q.note] : q.notes);
+const shown = (q: StaffKind) =>
+  q.kind === 'staff' ? [q.note] : q.kind === 'spot' ? q.options.map((card) => card.note) : q.notes;
+const isSpot = (q: TrailQuestion): q is SpotQuestion => q.kind === 'spot';
 const isClefQuestion = (q: TrailQuestion) => q.kind === 'staffText' && q.ask === 'whichClef';
 
 describe('T4: the limits of a round', () => {
@@ -47,13 +59,14 @@ describe('T4: the limits of a round', () => {
       expect(longestRun(round.map(noteAsked))).toBeLessThanOrEqual(2);
       expect(round.filter(isYesNo).length).toBeLessThanOrEqual(2);
       expect(round.filter(isClefQuestion).length).toBeLessThanOrEqual(3);
+      expect(round.filter(isSpot).length).toBeLessThanOrEqual(3);
     }
   });
 
   it.each(LEVELS)('%s level %i: the right answer changes place', (part, level) => {
     const places = new Map<string, number[]>();
     for (const q of staffQuestions(part, level)) {
-      expect(new Set(q.options).size).toBe(q.options.length);
+      expect(new Set<unknown>(q.options).size).toBe(q.options.length);
       const key = `${questionType(q)}:${q.options.length}`;
       const counts = places.get(key) ?? q.options.map(() => 0);
       counts[q.correctIndex]!++;
@@ -82,8 +95,7 @@ describe('T4: each kind of question', () => {
   it.each(['T4.3', 'T4.4'])('%s: half above the staff, half below', (part) => {
     for (const round of rounds(part, 1)) {
       const above = (round as StaffKind[]).filter((q) => {
-        const note = q.kind === 'staffText' ? q.notes[q.options[q.correctIndex] === 'note2' ? 1 : 0]! : q.note;
-        return staffPosition(note, q.clefSign).region === 'above';
+        return staffPosition(parsePitchedNote(noteAsked(q)!), q.clefSign).region === 'above';
       });
       expect(above).toHaveLength(5);
     }
@@ -97,6 +109,33 @@ describe('T4: each kind of question', () => {
     for (const q of asked) {
       const { side, number } = ledgerLineOf(shown(q)[0]!, q.clefSign ?? 'treble')!;
       expect(q.options[q.correctIndex]).toBe(`${side}${number}`);
+    }
+  });
+
+  it.each([
+    ['T4.2', 1],
+    ['T4.2', 2],
+    ['T4.3', 1],
+    ['T4.4', 1],
+  ] as const)('Ache o erro, %s level %i: exactly 1 error, a likely one, and nothing to compare', (part, level) => {
+    const questions = staffQuestions(part, level).filter(isSpot);
+    expect(questions.length).toBeGreaterThan(1000);
+    for (const q of questions) {
+      const wrong = q.options.filter((card) => card.letter !== card.note.note.letter);
+      expect(wrong).toEqual([q.options[q.correctIndex]]);
+      const { note, letter } = wrong[0]!;
+      const names = [-1, 1].map((steps) => diatonicShift(note, steps).note.letter);
+      names.push(samePlaceInOtherClef(note, q.clefSign ?? 'treble').note.letter);
+      expect(names).toContain(letter);
+      expect(q.options).toHaveLength(4);
+      expect(new Set(q.options.map((card) => sci(card.note))).size).toBe(4);
+      expect(new Set(q.options.map((card) => card.letter)).size).toBe(4);
+      expect(q.options.map((card) => card.letter)).not.toContain(note.note.letter);
+      expect(publicQuestion(q)).not.toHaveProperty('correctIndex');
+      expect(gradeAnswer(q, { optionIndex: q.correctIndex }).result).toBe('correct');
+      expect(gradeAnswer(q, { optionIndex: (q.correctIndex + 1) % 4 }).result).toBe('wrong');
+      // the Revisão asks about the note of the wrong card
+      expect(reviewTarget(q, level)).toBe(`staff:${q.clefSign ? 'bass:' : ''}${sci(note)}`);
     }
   });
 

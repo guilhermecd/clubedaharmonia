@@ -26,6 +26,8 @@ const TONE_COLOR: Record<NoteTone, string> = {
 const FADED = 0.35;
 const CARD_WIDTH = 180;
 const OPTION_WIDTH = 150;
+/** One note in a card of Ache o erro: shorter, so its lines stand further apart. */
+const ONE_NOTE_WIDTH = 110;
 /** Only the clef, in an answer button. */
 const CLEF_WIDTH = 60;
 /** Narrower, so the lines stand further apart: 18px or more (`--pauta-espaco`) on a 360px phone. */
@@ -54,6 +56,7 @@ export function Staff({
   numbers,
   litLine,
   clefOnly = false,
+  oneNote = false,
   tall: alwaysTall = false,
 }: {
   notes: readonly StaffNote[];
@@ -67,6 +70,8 @@ export function Staff({
   litLine?: number | undefined;
   /** A short staff with only its clef, for "Qual é a clave?" (with `option`). */
   clefOnly?: boolean;
+  /** A short staff for one note (with `option`). */
+  oneNote?: boolean;
   /** Room for 2 ledger lines on each side even when this note has none, so the screen does not jump. */
   tall?: boolean;
 }) {
@@ -74,7 +79,15 @@ export function Staff({
   const ref = useRef<HTMLDivElement>(null);
   // the colors are read when it is drawn: another theme, another drawing
   const dark = useIsDark();
-  const width = numbers ? NUMBERED_WIDTH : clefOnly ? CLEF_WIDTH : option ? OPTION_WIDTH : CARD_WIDTH;
+  const width = numbers
+    ? NUMBERED_WIDTH
+    : clefOnly
+      ? CLEF_WIDTH
+      : oneNote
+        ? ONE_NOTE_WIDTH
+        : option
+          ? OPTION_WIDTH
+          : CARD_WIDTH;
   const withText = notes.some((n) => n.label);
   const key = JSON.stringify([
     notes.map((n) => [toScientificPitch(n.note), n.tone, n.label]),
@@ -83,6 +96,7 @@ export function Staff({
     numbers,
     litLine,
     clefOnly,
+    oneNote,
     tall,
     dark,
   ]);

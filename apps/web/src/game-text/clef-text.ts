@@ -43,6 +43,16 @@ export function placeInClef(t: TFunction, note: PitchedNote, clef: Clef): string
   return t(above ? 'staff.read.beyondAbove' : 'staff.read.beyondBelow', { number });
 }
 
+/** The place alone, after a colon: "3ª linha", "2ª linha suplementar em cima", "logo embaixo da pauta". */
+export function barePlace(t: TFunction, note: PitchedNote, clef: Clef): string {
+  const { kind, region, number } = staffPosition(note, clef);
+  if (region === 'inside') {
+    return t(kind === 'line' ? 'staff.answers.lineNumber' : 'staff.answers.spaceNumber', { number });
+  }
+  if (kind === 'line') return t(region === 'above' ? 'staff.read.bareAbove' : 'staff.read.bareBelow', { number });
+  return placeInClef(t, note, clef);
+}
+
 /** "O Ré fica na 3ª linha." */
 export function sitsText(t: TFunction, note: PitchedNote, clef: Clef): string {
   if (clef === 'bass' && samePitchedNote(note, CLEF_NOTE.bass)) return t('staff.read.fa');

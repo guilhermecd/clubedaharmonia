@@ -1353,6 +1353,9 @@ export const ptBR = {
       trebleNameSpace: 'Seria {{other}} na clave de sol. Na clave de fá, o {{number}}º espaço é o {{note}}.',
       trebleNameOutside: 'Seria {{other}} na clave de sol. Na clave de fá, {{place}} fica o {{note}}.',
       countTo: '{{names}}: é o {{note}}, {{place}}.',
+      // the place alone, after a colon
+      bareAbove: '{{number}}ª linha suplementar em cima',
+      bareBelow: '{{number}}ª linha suplementar embaixo',
       ledgerAbove: 'na {{number}}ª linha suplementar em cima',
       ledgerBelow: 'na {{number}}ª linha suplementar embaixo',
       beyondAbove: 'logo acima da {{number}}ª linha suplementar',
@@ -1362,6 +1365,14 @@ export const ptBR = {
       ledgerWrong: 'Era a {{answer}}.',
       ledgerAt: 'A nota está {{place}} da pauta.',
       ledgerCount: 'Conte as linhas pequenas a partir da pauta.',
+    },
+    // Ache o erro
+    spot: {
+      question: 'Qual está com o nome errado?',
+      card: 'Cartão {{number}}: nota {{place}}, com o nome {{note}}',
+      rightLine: 'Aqui está escrito {{written}}, mas é o {{note}}.',
+      wrong: 'Era outro cartão.',
+      wrongLine: 'Está escrito {{written}}, mas é o {{note}}: {{place}}.',
     },
     touch: {
       black: 'Você tocou uma tecla preta. Esta nota é uma tecla branca.',

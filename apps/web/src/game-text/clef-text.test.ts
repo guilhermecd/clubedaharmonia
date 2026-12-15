@@ -1,7 +1,7 @@
 import { type Letter, parsePitchedNote as p, toScientificPitch } from '@clube/theory';
 import { describe, expect, it } from 'vitest';
 import i18n from '../i18n';
-import { countToNote, readReason, sitsText } from './clef-text';
+import { barePlace, countToNote, readReason, sitsText } from './clef-text';
 
 const t = i18n.t.bind(i18n);
 const reason = (note: string, clef: 'treble' | 'bass', substage: string, chosen?: Letter) =>
@@ -27,6 +27,12 @@ describe('T4 texts', () => {
     );
     expect(reason('B5', 'treble', 'T4.3')).toBe('Sol, Lá, Si: é o Si, logo acima da 1ª linha suplementar.');
     expect(reason('E2', 'bass', 'T4.4')).toBe('Fá, Mi: é o Mi, na 1ª linha suplementar embaixo.');
+  });
+
+  it('names the place alone, for Ache o erro', () => {
+    expect(barePlace(t, p('C6'), 'treble')).toBe('2ª linha suplementar em cima');
+    expect(barePlace(t, p('D4'), 'treble')).toBe('logo embaixo da pauta');
+    expect(barePlace(t, p('D3'), 'bass')).toBe('3ª linha');
   });
 
   it('says where a note sits', () => {

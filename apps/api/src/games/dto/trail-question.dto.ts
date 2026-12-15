@@ -188,13 +188,23 @@ export class ListenOptionDto {
   notes?: PitchedNoteDto[];
 }
 
+/** A card of Ache o erro. */
+export class SpotCardDto {
+  @ApiProperty({ type: PitchedNoteDto, description: 'The note on the small staff' })
+  note: PitchedNoteDto;
+
+  @ApiProperty({ enum: LETTERS, description: 'The name written under it, right or wrong' })
+  letter: string;
+}
+
 /**
  * One question of a trail round, without its answer. `kind` says which fields are there:
  * staff (note on the staff + 4 options), staffText (1 or 2 notes on a staff + words), name (a lit key or a text + 4 options),
- * find (a keyboard to tap: prompt and number of taps), keyChoice (a keyboard to look at + 2 answers), listen (1 to 3 sounds + options).
+ * find (a keyboard to tap: prompt and number of taps), keyChoice (a keyboard to look at + 2 answers), listen (1 to 3 sounds + options),
+ * spot (4 cards with a note and a name, 1 of them wrong: the answer is its optionIndex).
  */
 export class TrailQuestionDto {
-  @ApiProperty({ enum: ['staff', 'staffText', 'name', 'find', 'keyChoice', 'listen'] })
+  @ApiProperty({ enum: ['staff', 'staffText', 'name', 'find', 'keyChoice', 'listen', 'spot'] })
   kind: string;
 
   @ApiProperty({ example: 0, description: 'Position in the round, from 0' })
@@ -214,7 +224,13 @@ export class TrailQuestionDto {
   })
   clef?: boolean;
 
-  @ApiPropertyOptional({ enum: ['treble', 'bass'], description: 'staff, staffText: which clef; treble when missing' })
+  @ApiPropertyOptional({ type: [SpotCardDto], description: 'spot: the 4 cards; which one is wrong is not said' })
+  cards?: SpotCardDto[];
+
+  @ApiPropertyOptional({
+    enum: ['treble', 'bass'],
+    description: 'staff, staffText, spot: which clef; treble when missing',
+  })
   clefSign?: string;
 
   @ApiPropertyOptional({

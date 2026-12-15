@@ -11,19 +11,21 @@
  */
 import {
   type Clef,
+  type Letter,
   type PitchedNote,
   diatonicIndex,
   diatonicShift,
   ledgerLineOf,
   noteAtStep,
   parsePitchedNote,
+  samePlaceInOtherClef,
 } from '@clube/theory';
-import { type DrawState, type QuestionType, MAX_WHICH_CLEF, half, pickVaried } from '../drawing';
-import type { StaffAnswer, StaffQuestion, StaffTextQuestion } from '../keyboard/questions';
-import { randomInt } from '../random';
+import { type DrawState, type QuestionType, MAX_LONG, MAX_WHICH_CLEF, half, pickVaried } from '../drawing';
+import type { SpotCard, SpotQuestion, StaffAnswer, StaffQuestion, StaffTextQuestion } from '../keyboard/questions';
+import { pick, randomInt, shuffle } from '../random';
 import { type Asked, drawNote, isNote, notesBetween, staffText, whichNote } from './t3';
 
-type T4Drawer = (state: DrawState) => StaffQuestion | StaffTextQuestion;
+type T4Drawer = (state: DrawState) => StaffTextQuestion;
 
 /** The clef as a question carries it: without it, treble. */
 const signOf = (clef: Clef): Pick<Asked, 'clefSign'> => (clef === 'bass' ? { clefSign: clef } : {});
@@ -47,6 +49,33 @@ function staffName(state: DrawState, note: PitchedNote, clef: Clef): StaffQuesti
   const options = Array.from({ length: 4 }, (_, i) => diatonicShift(note, i - correctIndex).note.letter);
   return { kind: 'staff', index: state.index, note, ...signOf(clef), options, correctIndex };
 }
+
+/**
+ * Ache o erro, "Qual está com o nome errado?": the wrong name is a neighbour's or the one the
+ * place has in the other clef. The 4 notes and the 4 names written are different, and the right
+ * name of the wrong card is on no other: nobody finds it by comparing names.
+ */
+function spotName(state: DrawState, wrongNote: PitchedNote, pool: readonly PitchedNote[], clef: Clef): SpotQuestion {
+  const wrongName = pick<Letter>(state.random, [
+    diatonicShift(wrongNote, -1).note.letter,
+    diatonicShift(wrongNote, 1).note.letter,
+    samePlaceInOtherClef(wrongNote, clef).note.letter,
+  ]);
+  const used = new Set<Letter>([wrongNote.note.letter, wrongName]);
+  const right: SpotCard[] = [];
+  for (const note of shuffle(state.random, pool)) {
+    if (right.length === 3) break;
+    if (used.has(note.note.letter)) continue;
+    used.add(note.note.letter);
+    right.push({ note, letter: note.note.letter });
+  }
+  const correctIndex = randomInt(state.random, 4);
+  const options = [...right];
+  options.splice(correctIndex, 0, { note: wrongNote, letter: wrongName });
+  return { kind: 'spot', index: state.index, ...signOf(clef), options, correctIndex };
+}
+
+const SPOT_LIMIT = { key: 'spot', max: MAX_LONG };
 
 // ---- T4.1 A clave de fá
 
@@ -82,11 +111,12 @@ const T41: readonly QuestionType[] = [
 
 // ---- T4.2 As notas na clave de fá
 
-/** "Que nota é esta?" and "Qual delas é o Ré?" */
+/** "Que nota é esta?", "Qual delas é o Ré?" and Ache o erro. */
 function readNames(pool: readonly PitchedNote[], clef: Clef): readonly QuestionType[] {
   return [
     { draw: (state) => staffName(state, drawNote(state, pool), clef) },
     { draw: (state) => whichNote(state, drawNote(state, pool), pool, signOf(clef)) },
+    { limit: SPOT_LIMIT, draw: (state) => spotName(state, drawNote(state, pool), pool, clef) },
   ];
 }
 
@@ -110,6 +140,7 @@ function outside(clef: Clef, below: readonly PitchedNote[], above: readonly Pitc
         return staffText(state, 'whichLedger', [note], LEDGER_PLACES, right, signOf(clef));
       },
     },
+    { limit: SPOT_LIMIT, draw: (state) => spotName(state, draw(state), [...below, ...above], clef) },
   ];
 }
 

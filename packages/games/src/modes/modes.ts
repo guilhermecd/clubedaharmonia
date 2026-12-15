@@ -43,6 +43,7 @@ export function practiceGamesOf(stageId: string): PracticeGame[] {
 export function questionTarget(q: TrailQuestion): string {
   switch (q.kind) {
     case 'staff':
+    case 'spot':
       return `${staffOf(q)}:${noteAsked(q)}`;
     case 'staffText':
       return `${staffOf(q)}:${noteAsked(q) ?? q.notes.map(toScientificPitch).join('-')}`;

@@ -85,13 +85,22 @@ export class DailyChallengeDto {
   played: ChallengePlayedDto | null;
 }
 
-/** An answer as stored: the option chosen or the keys tapped. */
+/** An answer as stored: the option chosen, the keys tapped, the place on the staff, the pairs linked or the names in order. */
 export class StoredAnswerDto {
   @ApiProperty({ required: false })
   optionIndex?: number;
 
   @ApiProperty({ required: false, type: [Number] })
   keys?: number[];
+
+  @ApiProperty({ required: false })
+  step?: number;
+
+  @ApiProperty({ required: false, type: [Number] })
+  pairs?: number[];
+
+  @ApiProperty({ required: false, type: [String] })
+  names?: string[];
 }
 
 export class ReviewItemDto {

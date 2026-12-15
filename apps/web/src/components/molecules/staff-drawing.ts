@@ -1,4 +1,4 @@
-import type { Clef, PitchedNote } from '@clube/theory';
+import type { Clef, PitchedNote, Stem } from '@clube/theory';
 
 /** A note to draw: whole note (no stem), with its color and, if any, a word under it. */
 export interface DrawnNote {
@@ -8,7 +8,14 @@ export interface DrawnNote {
   opacity?: number;
   /** "1", "2", "pedida": written under the staff. */
   label?: string | undefined;
+  /** T4.8: a quarter note with this stem; null for its head alone. */
+  stem?: Stem | null | undefined;
+  /** Another stem, dashed: the wrong one, next to the right one. */
+  oldStem?: Stem | undefined;
 }
+
+/** Which sides of the staff have room for 2 ledger lines. */
+export type TallStaff = boolean | 'above' | 'below';
 
 export type StaffNumbers = 'lines' | 'spaces';
 
@@ -26,6 +33,10 @@ export interface StaffDrawing {
   litLine?: { number: number; color: string } | undefined;
   /** Numbers from the bottom: beside the 5 lines, or inside the 4 spaces. */
   numbers?: StaffNumbers | undefined;
+  /** Room for 2 ledger lines: on both sides, or only on one. */
+  tall?: TallStaff | undefined;
+  /** Room for a stem going out of the staff, up or down. */
+  stems?: boolean | undefined;
 }
 
 /** Units between staff lines, and where the top and the bottom line are drawn. */
@@ -34,17 +45,70 @@ const TOP_LINE = 40;
 const BOTTOM_LINE = TOP_LINE + 4 * GAP;
 /** First unit shown: what VexFlow leaves above the staff is cut. */
 const VIEW_TOP = 20;
+/** The same with 2 ledger lines above, and how much lower a tall staff goes. */
+const TALL_VIEW_TOP = 10;
+const TALL_EXTRA = 12;
+/** First unit shown with room on one side only: hardly higher than a staff without ledger lines. */
+const ONE_SIDE_TOP = { above: 8, below: 24 };
+/** What one side needs more: the end of the treble clef, under the staff, or the note under 2 ledger lines. */
+const TREBLE_CLEF_END = 8;
+const LOWEST_NOTE_END = 4;
+/** A stem is 3 and a half spaces long; the one going out of the staff needs this room on each side. */
+const STEM_LENGTH = 3.5 * GAP;
+const STEM_MARGIN = 38;
 /** Text size in units on a card 1.8× as big as the drawing, and the smallest size on screen, in px. */
 const TEXT_SIZE = 9;
 const MIN_TEXT_PX = 16;
 
+/** From the bottom line to the words, for each kind of tall staff: with room above only, the view ends sooner. */
+const TEXT_BELOW: Readonly<Record<string, number>> = { false: 32, true: 44, below: 44, above: 24 };
+
 /** Units above and below a numbered staff, which has no clef and no notes. */
 const NUMBERED_MARGIN = 8;
 
-/** Height shown, in units: with words under the staff it is taller. */
-export function staffHeight(withText: boolean, numbers?: StaffNumbers): number {
+/**
+ * Height shown, in units: with words under the staff it is taller. No clef and no note may be
+ * cut (`e2e/staff-drawing.spec.ts` checks every size and place).
+ */
+export function staffHeight(
+  withText: boolean,
+  numbers?: StaffNumbers,
+  tall: TallStaff = false,
+  stems = false,
+  clef: Clef | null = null,
+): number {
+  if (stems) return 4 * GAP + 2 * STEM_MARGIN + (withText ? 12 : 0);
   if (numbers) return 4 * GAP + 2 * NUMBERED_MARGIN;
-  return withText ? 100 : 84;
+  if (withText && tall === 'below') return 100 + 8;
+  if (!withText && tall === 'below') return 84 + LOWEST_NOTE_END;
+  if (!withText && tall === 'above') return 84 + (clef === 'treble' ? TREBLE_CLEF_END : 0);
+  return (withText ? 100 : 84) + (tall === true ? VIEW_TOP - TALL_VIEW_TOP + TALL_EXTRA : 0);
+}
+
+/** A stem, from the middle of the head, over or under it. */
+function addStem(
+  svg: SVGElement,
+  stem: Stem,
+  head: { left: number; right: number; y: number },
+  color: string,
+  old: boolean,
+) {
+  const line = document.createElementNS(SVG, 'line');
+  // inside the edge of the head, so they touch
+  const x = stem.side === 'left' ? head.left + 0.75 : head.right - 0.75;
+  const way = stem.direction === 'up' ? -1 : 1;
+  const attributes = {
+    class: old ? 'stem-old' : 'stem',
+    x1: x,
+    x2: x,
+    y1: head.y,
+    y2: head.y + way * STEM_LENGTH,
+    stroke: color,
+    'stroke-width': old ? 1.2 : 1.6,
+    ...(old ? { 'stroke-dasharray': '3 2.5' } : { pathLength: 1 }),
+  };
+  for (const [name, value] of Object.entries(attributes)) line.setAttribute(name, String(value));
+  svg.append(line);
 }
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -75,11 +139,11 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
   const { Accidental, Formatter, Renderer, Stave, StaveNote } = await import('vexflow/bravura');
   await document.fonts?.load('30px Bravura');
 
-  const { width, lineColor, numbers } = drawing;
+  const { width, lineColor, numbers, tall = false, stems = false } = drawing;
   const withText = drawing.notes.some((n) => n.label);
   container.replaceChildren();
   const renderer = new Renderer(container as HTMLDivElement, Renderer.Backends.SVG);
-  renderer.resize(width, VIEW_TOP + staffHeight(withText));
+  renderer.resize(width, VIEW_TOP + staffHeight(withText, undefined, tall, stems, drawing.clef));
   const context = renderer.getContext();
   context.setFillStyle(lineColor);
   context.setStrokeStyle(lineColor);
@@ -90,11 +154,11 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
   if (drawing.clef) stave.addClef(drawing.clef);
   stave.setContext(context).draw();
 
-  const staveNotes = drawing.notes.map(({ note, color }) => {
+  const staveNotes = drawing.notes.map(({ note, color, stem }) => {
     const { letter, accidental } = note.note;
     const staveNote = new StaveNote({
       keys: [`${letter.toLowerCase()}/${note.octave}`],
-      duration: 'w',
+      duration: stem === undefined ? 'w' : 'q',
       clef: drawing.clef ?? 'treble',
     });
     if (accidental !== 0) {
@@ -115,12 +179,26 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
   const textSize = numbers ? minSize || TEXT_SIZE : Math.max(TEXT_SIZE, minSize);
   // the middle of the text on the line
   const middle = textSize * 0.36;
-  drawing.notes.forEach(({ opacity, label }, i) => {
+  // not `getSVGElement()`: it only finds drawings already on the page
+  const groups = [...svg.querySelectorAll<SVGGElement>('.vf-stavenote')];
+  drawing.notes.forEach(({ opacity, label, stem, oldStem, color }, i) => {
     const staveNote = staveNotes[i]!;
-    if (opacity !== undefined) staveNote.getSVGElement()?.setAttribute('opacity', String(opacity));
+    const group = groups[i];
+    if (stem !== undefined && group) {
+      // our own stem: VexFlow has no stem on the wrong side
+      group.querySelector('.vf-stem')?.remove();
+      const head = {
+        left: staveNote.getNoteHeadBeginX(),
+        right: staveNote.getNoteHeadEndX(),
+        y: staveNote.getYs()[0]!,
+      };
+      if (oldStem) addStem(group, oldStem, head, color, true);
+      if (stem) addStem(group, stem, head, color, false);
+    }
+    if (opacity !== undefined) group?.setAttribute('opacity', String(opacity));
     if (label) {
       const x = staveNote.getAbsoluteX() + staveNote.getGlyphWidth() / 2;
-      addText(svg, textSize, label, x, BOTTOM_LINE + 32, lineColor);
+      addText(svg, textSize, label, x, BOTTOM_LINE + (stems ? STEM_MARGIN + 6 : TEXT_BELOW[String(tall)]!), lineColor);
     }
   });
   if (drawing.litLine) {
@@ -141,8 +219,11 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
     }
   }
 
-  const top = numbers ? TOP_LINE - NUMBERED_MARGIN : VIEW_TOP;
-  svg.setAttribute('viewBox', `0 ${top} ${width} ${staffHeight(withText, numbers)}`);
+  let top = VIEW_TOP;
+  if (numbers) top = TOP_LINE - NUMBERED_MARGIN;
+  else if (stems) top = TOP_LINE - STEM_MARGIN;
+  else if (tall) top = tall === true ? TALL_VIEW_TOP : ONE_SIDE_TOP[tall];
+  svg.setAttribute('viewBox', `0 ${top} ${width} ${staffHeight(withText, numbers, tall, stems, drawing.clef)}`);
   svg.removeAttribute('width');
   svg.removeAttribute('height');
   svg.setAttribute('aria-hidden', 'true');

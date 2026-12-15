@@ -1,5 +1,4 @@
 import type { StoredQuestion } from '../src/games/games.service.js';
-import type { TrailQuestion } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
@@ -8,6 +7,7 @@ import {
   createTestApp,
   joinAsStudent,
   resetDatabase,
+  answerTo,
   teacherWithClassroom,
   questionsOf,
 } from './support/test-app.js';
@@ -25,12 +25,6 @@ describe('Treino livre, Desafio do dia and Revisão', () => {
   const get = (token: string, path: string) => api(app).get(path).auth(token, { type: 'bearer' });
   const post = (token: string, path: string, body: object = {}) =>
     api(app).post(path).auth(token, { type: 'bearer' }).send(body);
-
-  const answerTo = (q: TrailQuestion, right: boolean) => {
-    if (q.kind !== 'find') return { optionIndex: right ? q.correctIndex : (q.correctIndex + 1) % q.options.length };
-    if (right) return { keys: q.targets.slice(0, q.taps) };
-    return { keys: Array.from({ length: q.taps }, () => Math.min(...q.targets) - 1) };
-  };
 
   /** Answers a whole opened round: `right(position)` says which answers are right. */
   const play = async (token: string, sessionId: string, right: (position: number) => boolean) => {
@@ -58,6 +52,10 @@ describe('Treino livre, Desafio do dia and Revisão', () => {
       { game: 'find', available: false, blocked: 'notInStage' },
       { game: 'lightning', available: false, blocked: 'notInStage' },
       { game: 'listen', available: true, blocked: null },
+      { game: 'spot', available: false, blocked: 'notInStage' },
+      { game: 'pairs', available: false, blocked: 'notInStage' },
+      { game: 'place', available: false, blocked: 'notInStage' },
+      { game: 'sequence', available: false, blocked: 'notInStage' },
     ]);
     expect(t2.open).toBe(false);
 

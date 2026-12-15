@@ -40,7 +40,7 @@ describe('Revisão', () => {
     for (const q of drawTrailRound('T3.5', 2, 7)) expect(questionTarget(q)).toBe(`staff:${noteAsked(q)}`);
     // T2.2 is about the Dó, also when it asks for the key beside it
     for (const q of drawTrailRound('T2.2', 1, 7)) expect(questionTarget(q)).toBe('note:C');
-    const groups = drawTrailRound('T2.1', 1, 7).map(questionTarget);
+    const groups = drawTrailRound('T2.1', 1, 7).map((q) => questionTarget(q));
     expect(new Set(groups)).toEqual(new Set(['find:group:2', 'find:group:3', 'find:neighbor:left:2', 'find:inside:2']));
   });
 

@@ -10,13 +10,7 @@ import {
 } from '../api/generated';
 import { useAuth } from '../auth/AuthProvider';
 import { Alert } from '../components/atoms';
-import {
-  AssignmentForm,
-  AssignmentPreview,
-  TASK_STAGES,
-  type TaskStage,
-  defaultDueDate,
-} from '../components/organisms';
+import { AssignmentForm, AssignmentPreview, type TaskStage, defaultDueDate } from '../components/organisms';
 import { TeacherTemplate } from '../components/templates';
 
 /** "Passar tarefa": the form on the left, what the student sees on the right. */
@@ -26,7 +20,7 @@ export function NewAssignmentPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user } = useAuth();
-  const [stage, setStage] = useState<TaskStage>(TASK_STAGES[1]);
+  const [stage, setStage] = useState<TaskStage>('T2');
   const [preview, setPreview] = useState<{ substages: string[]; dueDate: string } | null>(null);
   const draft = useGetAssignmentDraft(classroomId, { stage });
   const backTo = `/teacher/classrooms/${classroomId}`;

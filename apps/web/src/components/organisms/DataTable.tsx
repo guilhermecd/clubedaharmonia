@@ -196,7 +196,7 @@ export function DataTable<T>({
   }
 
   const cellStyle = (c: Column<T>) =>
-    `px-3 min-[1101px]:px-4 ${c.align === 'right' ? 'text-right' : 'text-left'} ${c.hideOnMedium ? 'max-[1100px]:hidden' : ''}`;
+    `px-2 min-[800px]:px-3 min-[1101px]:px-4 ${c.align === 'right' ? 'text-right' : 'text-left'} ${c.hideOnMedium ? 'max-[1100px]:hidden' : ''}`;
   return (
     <Card padding="none">
       <div className="overflow-x-auto">

@@ -16,12 +16,12 @@ import { GamesService } from './games.service.js';
 
 @ApiTags('trail')
 @ApiBearerAuth()
-@Controller('classrooms/:classroomId/trail/trial-rounds')
+@Controller()
 export class TrialRoundsController {
   constructor(private readonly games: GamesService) {}
 
   @Roles('teacher')
-  @Post()
+  @Post('classrooms/:classroomId/trail/trial-rounds')
   @HttpCode(200)
   @ApiOperation({
     summary:
@@ -38,5 +38,20 @@ export class TrialRoundsController {
     @Body() body: StartTrialRoundDto,
   ): Promise<TrailRoundDto> {
     return this.games.openTrialRound(user, classroomId, body.substage, body.level);
+  }
+
+  @Roles('teacher')
+  @Post('trail/trial-rounds')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'The same, from Trilhas: the teacher tries a ready part without a class, even before creating one',
+  })
+  @ApiOkResponse({ type: TrailRoundDto })
+  @ApiBadRequestResponse({ description: 'The part has no such level' })
+  @ApiForbiddenResponse({ description: 'Only teachers' })
+  @ApiNotFoundResponse({ description: 'No such part' })
+  @ApiConflictResponse({ description: 'The part is not ready yet' })
+  startTrialRoundWithoutClass(@CurrentUser() user: AuthUser, @Body() body: StartTrialRoundDto): Promise<TrailRoundDto> {
+    return this.games.openTrialRound(user, undefined, body.substage, body.level);
   }
 }

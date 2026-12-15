@@ -135,6 +135,9 @@ CLARO = {
     "vazio-borda": E["cinza"][500],  # 3,6:1 sobre branco (o 400 tinha 2,6:1)
     # pauta e teclado
     "pauta": E["azul"][900],
+    # Ponha na pauta: a nota que o aluno move, e a que ele deu por engano
+    "nota-movel": E["azul"][600],
+    "nota-dada": E["cinza"][500],
     "tecla-branca": "#FFFFFF",
     "tecla-preta": E["azul"][900],
     # fundo escurecido atrás de diálogos: azul da marca a 50%
@@ -176,6 +179,8 @@ ESCURO = {
     "parcial-borda": E["ambar"][400],
     "vazio-borda": E["azul"][600],
     "pauta": E["cinza"][50],
+    "nota-movel": E["azul"][300],
+    "nota-dada": E["cinza"][400],
     "tecla-branca": E["cinza"][50],
     "tecla-preta": E["azul"][950],
     "veu": "rgba(15, 28, 55, 0.7)",
@@ -187,7 +192,7 @@ PARES = [
     ("texto-sobre-primaria", "primaria"), ("texto-sobre-destaque", "destaque"), ("destaque-texto", "fundo"),
     ("texto-sobre-acerto", "acerto"), ("texto-sobre-parcial", "parcial"), ("texto-sobre-fora", "fora"),
     ("erro", "fundo"), ("aviso", "fundo"),
-    ("pauta", "superficie"), ("fora-borda", "fundo"), ("parcial-borda", "fundo"), ("vazio-borda", "fundo"),
+    ("pauta", "superficie"), ("nota-movel", "superficie"), ("nota-dada", "superficie"), ("fora-borda", "fundo"), ("parcial-borda", "fundo"), ("vazio-borda", "fundo"),
 ]
 relatorio = []
 for nome_tema, tema in (("claro", CLARO), ("escuro", ESCURO)):

@@ -1,0 +1,58 @@
+import { ptBR } from '@clube/i18n';
+import { type TrailAnswer, type TrailQuestion, rightAnswerOf } from '@clube/games';
+import type { Page } from '@playwright/test';
+import pg from 'pg';
+
+/** The database of these tests (`apps/api/scripts/e2e-server.ts`). */
+const DATABASE_URL = 'postgresql://clube:clube@localhost:5433/clube_web_test';
+
+/** One query on the database of these tests. */
+export async function query(sql: string, values: unknown[]): Promise<pg.QueryResult> {
+  const db = new pg.Client({ connectionString: DATABASE_URL });
+  await db.connect();
+  try {
+    return await db.query(sql, values);
+  } finally {
+    await db.end();
+  }
+}
+
+/** The right answers of a round. Only the database has them: the app never gets one before its answer. */
+export async function rightAnswers(sessionId: string): Promise<{ question: TrailQuestion; answer: TrailAnswer }[]> {
+  const { rows } = await query('select questions from game_sessions where id = $1', [sessionId]);
+  const drawn = (rows as { questions: { question: TrailQuestion }[] }[])[0]!.questions;
+  return drawn.map(({ question }) => {
+    const answer = rightAnswerOf(question);
+    // "toque qualquer Dó": as many keys as the question asks for
+    if (question.kind === 'find' && 'keys' in answer) {
+      return { question, answer: { keys: answer.keys.slice(0, question.taps) } };
+    }
+    return { question, answer };
+  });
+}
+
+/** Gives an answer on the screen, as a student does. */
+export async function giveAnswer(page: Page, question: TrailQuestion, answer: TrailAnswer): Promise<void> {
+  const answers = page.getByRole('region', { name: ptBR.round.answersRegion });
+  if ('optionIndex' in answer) {
+    await answers.getByRole('button').nth(answer.optionIndex).click();
+  } else if ('keys' in answer) {
+    for (const key of answer.keys) await answers.locator(`button[data-midi="${key}"]`).click();
+  } else if ('step' in answer && question.kind === 'place') {
+    const moves = answer.step - question.start;
+    const arrow = page.getByRole('button', { name: moves > 0 ? ptBR.staff.write.up : ptBR.staff.write.down });
+    for (let i = 0; i < Math.abs(moves); i++) await arrow.click();
+    await page.getByRole('button', { name: ptBR.staff.write.ready }).click();
+  } else if ('pairs' in answer) {
+    const cards = answers.locator('button[data-look]');
+    for (const [card, name] of answer.pairs.entries()) {
+      await cards.nth(card).click();
+      await cards.nth(answer.pairs.length + name).click();
+    }
+    await page.getByRole('button', { name: ptBR.staff.pairs.ready }).click();
+  } else if ('names' in answer && question.kind === 'sequence') {
+    const cards = page.getByRole('group', { name: ptBR.sequence.cards }).getByRole('button');
+    for (const name of answer.names) await cards.nth(question.cards.indexOf(name)).click();
+    await page.getByRole('button', { name: ptBR.sequence.ready }).click();
+  }
+}

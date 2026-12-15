@@ -1,8 +1,8 @@
-import type { PublicQuestion } from '@clube/games';
-import type { Letter, PitchedNote } from '@clube/theory';
+import { type PublicQuestion, missedCard, missedNote } from '@clube/games';
+import { type Clef, type Letter, type PitchedNote, noteAtStep } from '@clube/theory';
 import type { TFunction } from 'i18next';
 import type { ReviewItemDto } from '../api/generated';
-import { toQuestion } from '../games/TrailRound';
+import { toQuestion } from '../games/to-question';
 import { listenQuestionText, optionLabel } from './listen-text';
 import { findPromptText, keyName, letterName, nameQuestionText, noteToTap } from './keyboard-text';
 import { reportNoteLabel } from './report-text';
@@ -28,13 +28,36 @@ export interface ReviewItemText {
 
 function optionText(t: TFunction, q: PublicQuestion, index: number): string {
   if (q.kind === 'listen') return q.options[index] ? optionLabel(t, q.options[index]) : '';
-  if (q.kind === 'find' || q.kind === 'staffText' || q.kind === 'keyChoice') return '';
-  const letter = q.options[index] as Letter | undefined;
+  if (q.kind !== 'staff' && q.kind !== 'name') return '';
+  const letter = q.options[index];
   return letter ? letterName(letter) : '';
 }
 
 /** A note on the staff, as in the report: "Ré · embaixo da pauta". */
-const onStaff = (t: TFunction, p: PitchedNote) => reportNoteLabel(t, { ...p.note, octave: p.octave });
+const onStaff = (t: TFunction, p: PitchedNote, clef?: Clef) =>
+  reportNoteLabel(t, { ...p.note, octave: p.octave, clef });
+
+/** The note to write, or the first one of the board or of the sequence with a wrong name, and the name given to it. */
+function writtenNote(
+  q: Extract<PublicQuestion, { kind: 'place' | 'pairs' | 'sequence' }>,
+  { rightAnswer, lastAnswer }: ReviewItemDto,
+): { note: PitchedNote; clef: Clef | undefined; given: Letter | undefined } {
+  if (q.kind === 'place') {
+    const at = (step: number) => noteAtStep(step, q.clefSign ?? 'treble');
+    const note = at(rightAnswer.step ?? 0);
+    return { note, clef: q.clefSign, given: at(lastAnswer.step ?? rightAnswer.step ?? 0).note.letter };
+  }
+  if (q.kind === 'sequence') {
+    const names = (lastAnswer.names ?? []) as Letter[];
+    const at = missedNote((rightAnswer.names ?? []) as Letter[], { names });
+    return { note: q.notes[at]!, clef: q.clefSign, given: names[at] };
+  }
+  const pairs = lastAnswer.pairs ?? [];
+  const missed = missedCard(rightAnswer.pairs ?? [], { pairs });
+  const { note, clefSign } = q.cards[missed]!;
+  const linked = pairs[missed] ?? -1;
+  return { note, clef: clefSign, given: q.partners?.[linked]?.note.note.letter ?? q.names[linked] };
+}
 
 /** The words of an error on the Revisão list; `forTeacher`: about the student ("Tocou o Dó"), not to them. */
 export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = false): ReviewItemText {
@@ -69,7 +92,7 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
     const p = q.prompt;
     const asked = noteToTap(p);
     const subject = asked
-      ? onStaff(t, asked)
+      ? onStaff(t, asked, 'clefSign' in p ? p.clefSign : undefined)
       : p.type === 'between'
         ? (keyName(item.rightAnswer.keys?.[0] ?? 0) ?? '')
         : 'letter' in p
@@ -82,21 +105,34 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
     const answer = name ? tr(`${said}.youTapped`, { answer: name }) : tr(`${said}.youTappedBlack`);
     return { label, origin, subject, lastAnswer: answer + times };
   }
-  // "Tecla 1", "Nota 2" and "Sim" say nothing without the drawing: only how many times
+  // "Tecla 1", "Nota 2", a card and "Sim" say nothing without the drawing: only how many times
   const missed = t('modes.review.missed', { count: item.misses });
   if (q.kind === 'keyChoice') {
     const size = q.keyboard.lit.length === 2 ? 2 : 3;
     const subject = q.letter ? letterName(q.letter) : findPromptText(t, { type: 'group', size }, 1).title;
     return { label, origin, subject, lastAnswer: missed };
   }
+  if (q.kind === 'spot') {
+    const card = q.options[item.rightAnswer.optionIndex ?? 0]!;
+    return { label, origin, subject: onStaff(t, card.note, q.clefSign), lastAnswer: missed };
+  }
+  if (q.kind === 'sameNote') return { label, origin, subject: onStaff(t, q.note), lastAnswer: missed };
+  if (q.kind === 'stemSpot') return { label, origin, subject: title, lastAnswer: missed };
   if (q.kind === 'staffText') {
     const note = noteOfStaffText(q, item.rightAnswer.optionIndex ?? 0);
-    return { label, origin, subject: onStaff(t, note), lastAnswer: missed };
+    return { label, origin, subject: onStaff(t, note, q.clefSign), lastAnswer: missed };
+  }
+  if (q.kind === 'place' || q.kind === 'pairs' || q.kind === 'sequence') {
+    const { note, clef, given } = writtenNote(q, item);
+    // the right name in another octave would look right
+    const told = given && given !== note.note.letter;
+    const lastAnswer = told ? tr(`${said}.youChose`, { answer: letterName(given) }) + times : missed;
+    return { label, origin, subject: onStaff(t, note, clef), lastAnswer };
   }
   const right = optionText(t, q, item.rightAnswer.optionIndex ?? -1);
   const chosen = optionText(t, q, item.lastAnswer.optionIndex ?? -1);
   const lastAnswer = tr(`${said}.youChose`, { answer: chosen }) + times;
-  if (q.kind === 'staff') return { label, origin, subject: onStaff(t, q.note), lastAnswer };
+  if (q.kind === 'staff') return { label, origin, subject: onStaff(t, q.note, q.clefSign), lastAnswer };
   if (q.kind === 'name') return { label, origin, subject: right, context: nameQuestionText(t, q.stimulus), lastAnswer };
   return { label, origin, subject: right, context: listenQuestionText(t, q).title, lastAnswer };
 }

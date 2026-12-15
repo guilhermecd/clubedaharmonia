@@ -1,0 +1,196 @@
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { playSound, preloadSounds, stopSounds } from '../audio/sounds';
+import { Icon } from '../components/atoms';
+import { AnswerGrid, ContourDrawing, PianoKeyboard, SoundButtons, Staff, WayArrows } from '../components/molecules';
+import { Feedback } from '../components/organisms';
+import { RoundTemplate } from '../components/templates';
+import { listenFeedback, listenQuestionText, optionLabel } from '../game-text/listen-text';
+import { noteName } from '../game-text/treble-reading-text';
+import { type QuestionViewProps, shortcutsHint } from './question-view';
+import { COUNT_DELAY } from './staff-player';
+import { TEXT_KEYBOARD } from './text-keyboard';
+
+/** Seconds between the sounds that play on their own ("meio segundo entre eles"). */
+const SOUND_GAP = 0.5;
+
+/** Ouça e responda: 1 to 3 sounds and the answers. */
+export function ListenView({ question, game, paused, errorLine, frame }: QuestionViewProps<'listen'>) {
+  const { t } = useTranslation();
+  const { grade, current } = game;
+
+  // Ouça e responda: the sounds play on their own once, half a second apart; any can play again
+  const [playing, setPlaying] = useState<number | undefined>();
+  // after the answer, the note sounding now: it lights on the keyboard (T2.7) or on the staff (T3)
+  const [litEvent, setLitEvent] = useState<number | undefined>();
+  const playToken = useRef(0);
+  const listenSounds = question.sounds;
+  const play = async (indexes: readonly number[], light = false) => {
+    const token = ++playToken.current;
+    await stopSounds().catch(() => undefined);
+    for (const [n, i] of indexes.entries()) {
+      if (n > 0) await new Promise((r) => window.setTimeout(r, SOUND_GAP * 1000));
+      // answered, moved on or left meanwhile: nothing else plays
+      if (token !== playToken.current) return;
+      setPlaying(i);
+      await playSound(listenSounds[i]!, light ? (e) => token === playToken.current && setLitEvent(e) : undefined).catch(
+        () => undefined,
+      );
+    }
+    if (token === playToken.current) {
+      setPlaying(undefined);
+      setLitEvent(undefined);
+    }
+  };
+  useEffect(() => {
+    let alive = true;
+    void preloadSounds(listenSounds)
+      .catch(() => undefined)
+      .then(() => {
+        if (alive) void play(listenSounds.map((_, i) => i));
+      });
+    const token = playToken;
+    return () => {
+      alive = false;
+      token.current++;
+      setPlaying(undefined);
+      setLitEvent(undefined);
+      void stopSounds().catch(() => undefined);
+    };
+    // play once per question
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listenSounds]);
+
+  // T3.7: after a mistake, the melody plays again with its notes lighting one by one
+  const replayOnMistake = Boolean(grade && !grade.result.isCorrect && question.options[0]?.kind === 'staff');
+  useEffect(() => {
+    if (!replayOnMistake) return;
+    const timer = window.setTimeout(() => void play([0], true), COUNT_DELAY * 1000);
+    const token = playToken;
+    return () => {
+      window.clearTimeout(timer);
+      token.current++;
+      setLitEvent(undefined);
+      void stopSounds().catch(() => undefined);
+    };
+    // once per mistake
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [replayOnMistake, current]);
+
+  const text = listenQuestionText(t, question);
+  const labels = question.options.map((o, i) =>
+    o.kind === 'staff' ? `${t('listen.staffOption', { number: i + 1 })}: ${optionLabel(t, o)}` : optionLabel(t, o),
+  );
+  const chosenAt = grade && 'optionIndex' in grade.answer ? grade.answer.optionIndex : undefined;
+  const pendingAt = game.pending && 'optionIndex' in game.pending ? game.pending.optionIndex : undefined;
+  const right = grade ? question.options[grade.result.correctIndex ?? 0] : undefined;
+  const kinds = new Set(question.options.map((o) => o.kind));
+  const melodyKeys = question.melodyKeys;
+  const replayLit = () => void play([0], true);
+  // T3.7 level 2: the first note heard is the Dó central, which is not on the staff
+  const litOnStaff = litEvent === undefined ? undefined : question.prompt === 'staffNote' ? litEvent - 1 : litEvent;
+  const replayAll = () => void play(question.sounds.map((_, i) => i));
+  const feedbackText =
+    grade && right && chosenAt !== undefined
+      ? listenFeedback(t, question, right, question.options[chosenAt]!, grade.result.isCorrect)
+      : undefined;
+  // T2.7: after a mistake, the melody plays again with its keys lighting up
+  const showKeys = Boolean(grade && !grade.result.isCorrect && melodyKeys);
+  return (
+    <RoundTemplate
+      {...frame}
+      question={text.title}
+      questionHint={text.hint}
+      stimulus={
+        showKeys && melodyKeys ? (
+          <PianoKeyboard
+            view={{ ...TEXT_KEYBOARD, lit: litEvent !== undefined ? [melodyKeys[litEvent]!] : [] }}
+            marks={{}}
+            label={t('listen.melodyKeys')}
+            noteName={(n) => noteName(n.note)}
+          />
+        ) : (
+          <SoundButtons count={question.sounds.length} playing={playing} onPlay={(i) => void play([i])} />
+        )
+      }
+      answers={
+        <>
+          <AnswerGrid
+            key={current}
+            options={labels}
+            correctIndex={grade?.result.correctIndex}
+            chosenIndex={chosenAt}
+            pendingIndex={pendingAt}
+            onChoose={(index) => {
+              playToken.current++;
+              void stopSounds();
+              setPlaying(undefined);
+              game.answer({ optionIndex: index });
+            }}
+            keyboard={!paused}
+            columns={kinds.has('names') ? 1 : question.options.length === 3 && !kinds.has('instrument') ? 3 : 2}
+            compact={labels.some((l) => l.length > 8) || kinds.has('instrument')}
+            plain={kinds.has('staff')}
+            renderOption={
+              kinds.has('instrument') || kinds.has('contour') || kinds.has('staff') || kinds.has('arrow')
+                ? (i) => {
+                    const o = question.options[i]!;
+                    if (o.kind === 'staff') {
+                      const lit = grade && i === grade.result.correctIndex ? litOnStaff : undefined;
+                      return (
+                        <span className="flex w-full flex-col items-center gap-1" aria-hidden="true">
+                          <Staff
+                            option
+                            label=""
+                            notes={o.value.map((note, n) => ({
+                              note,
+                              tone: lit === undefined || lit === n ? 'plain' : 'faded',
+                            }))}
+                          />
+                          <span className="flex items-center gap-1 text-lg leading-6">
+                            {grade && i === grade.result.correctIndex && <Icon name="check" size={20} />}
+                            {grade && i === chosenAt && !grade.result.isCorrect && <Icon name="cross" size={20} />}
+                            {t('listen.staffOption', { number: i + 1 })}
+                          </span>
+                        </span>
+                      );
+                    }
+                    if (o.kind === 'arrow')
+                      return (
+                        <WayArrows way={o.value} label={labels[i]!} compact={Boolean(grade) && labels.length > 3} />
+                      );
+                    if (o.kind === 'contour') return <ContourDrawing heights={o.value} label={labels[i]!} />;
+                    if (o.kind === 'instrument') {
+                      return (
+                        <span className="flex flex-col items-center gap-1" aria-hidden="true">
+                          <Icon name={o.value} size={36} />
+                          {labels[i]}
+                        </span>
+                      );
+                    }
+                    return undefined;
+                  }
+                : undefined
+            }
+          />
+          {errorLine}
+        </>
+      }
+      answersHint={shortcutsHint(t, question.options.length)}
+      feedback={
+        grade &&
+        feedbackText && (
+          // JSX, not feedbackPanel(): the listen button reaches a ref, so it is only passed, never run here
+          <Feedback
+            key={current}
+            result={grade.result.isCorrect ? 'correct' : 'wrong'}
+            title={feedbackText.title}
+            line={feedbackText.line}
+            onListen={showKeys || kinds.has('staff') ? replayLit : replayAll}
+            onContinue={game.next}
+          />
+        )
+      }
+    />
+  );
+}

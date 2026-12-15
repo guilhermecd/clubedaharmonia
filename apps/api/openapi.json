@@ -671,6 +671,55 @@
         ]
       }
     },
+    "/trail/trial-rounds": {
+      "post": {
+        "operationId": "startTrialRoundWithoutClass",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartTrialRoundDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrailRoundDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The part has no such level"
+          },
+          "403": {
+            "description": "Only teachers"
+          },
+          "404": {
+            "description": "No such part"
+          },
+          "409": {
+            "description": "The part is not ready yet"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The same, from Trilhas: the teacher tries a ready part without a class, even before creating one",
+        "tags": [
+          "trail"
+        ]
+      }
+    },
     "/trail": {
       "get": {
         "operationId": "getTrail",
@@ -2067,6 +2116,46 @@
               "type": "number"
             }
           },
+          "step": {
+            "type": "number",
+            "minimum": -4,
+            "maximum": 12,
+            "example": 3,
+            "description": "Ponha na pauta (place): where the note was left, in steps above the bottom line (0)"
+          },
+          "pairs": {
+            "example": [
+              2,
+              0,
+              1
+            ],
+            "description": "Pares (pairs): for each card, the position of the name linked to it",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "names": {
+            "type": "array",
+            "example": [
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "Monte a sequência (sequence): the names in the order they were put, one for each place",
+            "items": {
+              "type": "string",
+              "enum": [
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "A",
+                "B"
+              ]
+            }
+          },
           "timeMs": {
             "type": "number",
             "minimum": 0,
@@ -2169,7 +2258,7 @@
               "partial",
               "wrong"
             ],
-            "description": "✓, ~ (some of the keys asked for) or ✗"
+            "description": "✓, ~ (some of the keys or pairs, half of the names in order or more, the right name in another octave) or ✗"
           },
           "correctIndex": {
             "type": "number",
@@ -2182,6 +2271,36 @@
             "type": "array",
             "items": {
               "type": "number"
+            }
+          },
+          "correctSteps": {
+            "description": "Ponha na pauta: the right places (2 when any octave will do)",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "correctPairs": {
+            "description": "Pares: for each card, the position of its name",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "correctNames": {
+            "type": "array",
+            "description": "Monte a sequência: the names in order",
+            "items": {
+              "type": "string",
+              "enum": [
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "A",
+                "B"
+              ]
             }
           },
           "finished": {
@@ -2291,6 +2410,86 @@
           "accidental"
         ]
       },
+      "SpotCardDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "description": "The note on the small staff",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchedNoteDto"
+              }
+            ]
+          },
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "The name written under it, right or wrong"
+          }
+        },
+        "required": [
+          "note",
+          "letter"
+        ]
+      },
+      "StemDto": {
+        "type": "object",
+        "properties": {
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "Which way it goes"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right"
+            ],
+            "description": "The side of the note it is on"
+          }
+        },
+        "required": [
+          "direction",
+          "side"
+        ]
+      },
+      "StemCardDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "description": "The note on the small treble staff",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchedNoteDto"
+              }
+            ]
+          },
+          "stem": {
+            "description": "Its stem, right or wrong",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StemDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "note",
+          "stem"
+        ]
+      },
       "KeyboardViewDto": {
         "type": "object",
         "properties": {
@@ -2327,6 +2526,88 @@
           "whiteKeys",
           "labels",
           "lit"
+        ]
+      },
+      "PlacePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "note",
+              "key",
+              "step",
+              "otherClef"
+            ],
+            "description": "note: a note by its name, in any octave or on one side of the staff; key: the note of the lit key; step: the place right above or below `reference`; otherClef: `reference`, written on the other clef"
+          },
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "note: its name"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "above",
+              "below"
+            ],
+            "description": "note: which side of the staff; either when missing"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "step: right above or right below"
+          },
+          "reference": {
+            "description": "step: a note on the same staff; otherClef: a note on the clef that `clefSign` is not",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchedNoteDto"
+              }
+            ]
+          },
+          "keyboard": {
+            "description": "key: the keyboard, with the Dó central on it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KeyboardViewDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "PairCardDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "$ref": "#/components/schemas/PitchedNoteDto"
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "treble when missing"
+          }
+        },
+        "required": [
+          "note"
         ]
       },
       "NameStimulusDto": {
@@ -2491,7 +2772,7 @@
             "description": "between: the neighbour above"
           },
           "note": {
-            "description": "staff: the note to read on the treble staff",
+            "description": "staff: the note to read on the staff",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PitchedNoteDto"
@@ -2504,6 +2785,14 @@
             "items": {
               "$ref": "#/components/schemas/PitchedNoteDto"
             }
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "staff, staffPair: which clef; treble when missing"
           }
         },
         "required": [
@@ -2649,7 +2938,13 @@
               "name",
               "find",
               "keyChoice",
-              "listen"
+              "listen",
+              "spot",
+              "stemSpot",
+              "sameNote",
+              "place",
+              "pairs",
+              "sequence"
             ]
           },
           "index": {
@@ -2658,7 +2953,7 @@
             "description": "Position in the round, from 0"
           },
           "note": {
-            "description": "staff: the note drawn on the staff",
+            "description": "staff, sameNote: the note drawn on the staff",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PitchedNoteDto"
@@ -2673,7 +2968,7 @@
             }
           },
           "notes": {
-            "description": "staffText: one note, or two side by side",
+            "description": "staffText: one note, or two side by side; sequence: the notes to name, in order",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PitchedNoteDto"
@@ -2681,7 +2976,104 @@
           },
           "clef": {
             "type": "boolean",
-            "description": "staffText: false while the clef was not taught (T3.1)"
+            "description": "staffText: false when no clef is drawn: not taught yet (T3.1), or it is the question (whichClef)"
+          },
+          "cards": {
+            "description": "spot: the 4 cards; which one is wrong is not said",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpotCardDto"
+            }
+          },
+          "stemCards": {
+            "description": "stemSpot: the 4 cards; which one is wrong is not said",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StemCardDto"
+            }
+          },
+          "staves": {
+            "description": "sameNote: the note of each small staff, on the bass clef",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchedNoteDto"
+            }
+          },
+          "stems": {
+            "description": "staffText, whichStem: the stem of each note",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StemDto"
+            }
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "staffText, stemSide: the way the stem goes"
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "staff, staffText, spot, place, sequence: which clef; treble when missing. In compareClefs it is the clef of the first note"
+          },
+          "write": {
+            "description": "place: what to write",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlacePromptDto"
+              }
+            ]
+          },
+          "start": {
+            "type": "number",
+            "example": 2,
+            "description": "place: where the note starts, in steps above the bottom line (0)"
+          },
+          "minStep": {
+            "type": "number",
+            "example": -4,
+            "description": "place: the lowest step the note goes to"
+          },
+          "maxStep": {
+            "type": "number",
+            "example": 12,
+            "description": "place: the highest step the note goes to"
+          },
+          "pairCards": {
+            "description": "pairs: the 3 notes",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PairCardDto"
+            }
+          },
+          "names": {
+            "type": "array",
+            "description": "pairs: the 3 names, in another order; sequence: the names to choose from, 1 more than the notes",
+            "items": {
+              "type": "string",
+              "enum": [
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "A",
+                "B"
+              ]
+            }
+          },
+          "partners": {
+            "description": "pairs: instead of the names, the same 3 notes on the other clef, in another order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PairCardDto"
+            }
           },
           "choices": {
             "example": [
@@ -2690,7 +3082,7 @@
               "space3",
               "line4"
             ],
-            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no; keyChoice: 2, 3, key1, key2, yes, no",
+            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; keyChoice: 2, 3, key1, key2, yes, no",
             "type": "array",
             "items": {
               "type": "string"
@@ -2707,7 +3099,7 @@
               "A",
               "B"
             ],
-            "description": "keyChoice, staffText: the note asked for (\"Qual delas é o Mi?\")"
+            "description": "keyChoice, staffText: the note asked for (\"Qual delas é o Mi?\"); whichClef: the name under the note"
           },
           "place": {
             "type": "string",
@@ -2789,6 +3181,12 @@
               "whichNote",
               "isNote",
               "isG",
+              "whichClef",
+              "whichLedger",
+              "compareClefs",
+              "stemDirection",
+              "stemSide",
+              "whichStem",
               "countBlacks",
               "countNotes",
               "whichKey",
@@ -3320,11 +3718,54 @@
           "substages"
         ]
       },
+      "ReportNoteDto": {
+        "type": "object",
+        "properties": {
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "example": "A"
+          },
+          "accidental": {
+            "type": "number",
+            "minimum": -2,
+            "maximum": 2,
+            "example": 0,
+            "description": "-1 = flat, 0 = natural, 1 = sharp"
+          },
+          "octave": {
+            "type": "number",
+            "example": 4,
+            "description": "Scientific pitch octave: middle C is C4"
+          },
+          "clef": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "Treble when missing"
+          }
+        },
+        "required": [
+          "letter",
+          "accidental",
+          "octave"
+        ]
+      },
       "HardNoteDto": {
         "type": "object",
         "properties": {
           "note": {
-            "$ref": "#/components/schemas/PitchedNoteDto"
+            "$ref": "#/components/schemas/ReportNoteDto"
           },
           "answers": {
             "type": "number",
@@ -3382,7 +3823,7 @@
             "type": "object",
             "allOf": [
               {
-                "$ref": "#/components/schemas/PitchedNoteDto"
+                "$ref": "#/components/schemas/ReportNoteDto"
               }
             ]
           },
@@ -3475,7 +3916,11 @@
             "enum": [
               "find",
               "lightning",
-              "listen"
+              "listen",
+              "spot",
+              "pairs",
+              "place",
+              "sequence"
             ]
           },
           "available": {
@@ -3574,7 +4019,11 @@
             "enum": [
               "find",
               "lightning",
-              "listen"
+              "listen",
+              "spot",
+              "pairs",
+              "place",
+              "sequence"
             ],
             "example": "find"
           }
@@ -3595,7 +4044,13 @@
               "name",
               "find",
               "keyChoice",
-              "listen"
+              "listen",
+              "spot",
+              "stemSpot",
+              "sameNote",
+              "place",
+              "pairs",
+              "sequence"
             ]
           },
           "index": {
@@ -3604,7 +4059,7 @@
             "description": "Position in the round, from 0"
           },
           "note": {
-            "description": "staff: the note drawn on the staff",
+            "description": "staff, sameNote: the note drawn on the staff",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PitchedNoteDto"
@@ -3619,7 +4074,7 @@
             }
           },
           "notes": {
-            "description": "staffText: one note, or two side by side",
+            "description": "staffText: one note, or two side by side; sequence: the notes to name, in order",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PitchedNoteDto"
@@ -3627,7 +4082,104 @@
           },
           "clef": {
             "type": "boolean",
-            "description": "staffText: false while the clef was not taught (T3.1)"
+            "description": "staffText: false when no clef is drawn: not taught yet (T3.1), or it is the question (whichClef)"
+          },
+          "cards": {
+            "description": "spot: the 4 cards; which one is wrong is not said",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpotCardDto"
+            }
+          },
+          "stemCards": {
+            "description": "stemSpot: the 4 cards; which one is wrong is not said",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StemCardDto"
+            }
+          },
+          "staves": {
+            "description": "sameNote: the note of each small staff, on the bass clef",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchedNoteDto"
+            }
+          },
+          "stems": {
+            "description": "staffText, whichStem: the stem of each note",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StemDto"
+            }
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "staffText, stemSide: the way the stem goes"
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "staff, staffText, spot, place, sequence: which clef; treble when missing. In compareClefs it is the clef of the first note"
+          },
+          "write": {
+            "description": "place: what to write",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlacePromptDto"
+              }
+            ]
+          },
+          "start": {
+            "type": "number",
+            "example": 2,
+            "description": "place: where the note starts, in steps above the bottom line (0)"
+          },
+          "minStep": {
+            "type": "number",
+            "example": -4,
+            "description": "place: the lowest step the note goes to"
+          },
+          "maxStep": {
+            "type": "number",
+            "example": 12,
+            "description": "place: the highest step the note goes to"
+          },
+          "pairCards": {
+            "description": "pairs: the 3 notes",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PairCardDto"
+            }
+          },
+          "names": {
+            "type": "array",
+            "description": "pairs: the 3 names, in another order; sequence: the names to choose from, 1 more than the notes",
+            "items": {
+              "type": "string",
+              "enum": [
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "A",
+                "B"
+              ]
+            }
+          },
+          "partners": {
+            "description": "pairs: instead of the names, the same 3 notes on the other clef, in another order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PairCardDto"
+            }
           },
           "choices": {
             "example": [
@@ -3636,7 +4188,7 @@
               "space3",
               "line4"
             ],
-            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no; keyChoice: 2, 3, key1, key2, yes, no",
+            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; keyChoice: 2, 3, key1, key2, yes, no",
             "type": "array",
             "items": {
               "type": "string"
@@ -3653,7 +4205,7 @@
               "A",
               "B"
             ],
-            "description": "keyChoice, staffText: the note asked for (\"Qual delas é o Mi?\")"
+            "description": "keyChoice, staffText: the note asked for (\"Qual delas é o Mi?\"); whichClef: the name under the note"
           },
           "place": {
             "type": "string",
@@ -3735,6 +4287,12 @@
               "whichNote",
               "isNote",
               "isG",
+              "whichClef",
+              "whichLedger",
+              "compareClefs",
+              "stemDirection",
+              "stemSide",
+              "whichStem",
               "countBlacks",
               "countNotes",
               "whichKey",
@@ -3903,6 +4461,21 @@
             "type": "array",
             "items": {
               "type": "number"
+            }
+          },
+          "step": {
+            "type": "number"
+          },
+          "pairs": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           }
         }

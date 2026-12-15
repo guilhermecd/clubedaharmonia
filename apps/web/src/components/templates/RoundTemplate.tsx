@@ -33,7 +33,7 @@ export function RoundTemplate({
   stimulus?: ReactNode;
   answers: ReactNode;
   /** Short note under the answers, shown on computers only (keyboard shortcuts). */
-  answersHint?: string;
+  answersHint?: string | undefined;
   /** Feedback panel after an answer. */
   feedback?: ReactNode;
   /** A dialog over the round, such as the exit confirmation. */

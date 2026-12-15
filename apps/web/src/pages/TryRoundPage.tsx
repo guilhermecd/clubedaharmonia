@@ -1,12 +1,12 @@
 import { findSubstage } from '@clube/games';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
-import { useStartTrialRound } from '../api/generated';
+import { useStartTrialRound, useStartTrialRoundWithoutClass } from '../api/generated';
 import { SoundGate, TrialRoundResult } from '../components/organisms';
 import { substageTitle } from '../game-text/trail-text';
 import { TrailRound } from '../games/TrailRound';
 import { needsListening, stageOf } from './trail-paths';
-import { classTrailPath, levelFrom, tryLevelPath } from './trial-paths';
+import { levelFrom, trialExitPath, tryLevelPath } from './trial-paths';
 
 /**
  * A round of any part, for the teacher to know what they will give the class: the same round
@@ -15,18 +15,22 @@ import { classTrailPath, levelFrom, tryLevelPath } from './trial-paths';
 export function TryRoundPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { classroomId = '', substage = '' } = useParams();
+  const { classroomId, substage = '' } = useParams();
   const [search] = useSearchParams();
-  const start = useStartTrialRound();
+  const inClass = useStartTrialRound();
+  const withoutClass = useStartTrialRoundWithoutClass();
   const stage = stageOf(substage);
   const level = levelFrom(search, findSubstage(substage)?.substage.levels ?? 1);
   const title = substageTitle(t, substage);
-  const back = classTrailPath(classroomId, stage);
+  const back = trialExitPath(classroomId, stage);
 
   return (
     <SoundGate needsSound={needsListening(substage)} exitTo={back}>
       <TrailRound
-        open={() => start.mutateAsync({ classroomId, data: { substage, level } })}
+        open={() => {
+          const data = { substage, level };
+          return classroomId ? inClass.mutateAsync({ classroomId, data }) : withoutClass.mutateAsync({ data });
+        }}
         note={t('trial.mode')}
         stageLabel={`${t('trail.crumbStage', { stage })} · ${title}`}
         substage={substage}
@@ -39,6 +43,7 @@ export function TryRoundPage() {
             mistakes={end.mistakes}
             onPlayAgain={end.restart}
             onOtherLevel={() => void navigate(tryLevelPath(classroomId, substage, { level }))}
+            backLabel={t(classroomId ? 'trial.backToClass' : 'trial.backToTrails')}
             onBack={() => void navigate(back)}
           />
         )}

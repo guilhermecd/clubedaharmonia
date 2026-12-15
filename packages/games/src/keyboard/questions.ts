@@ -4,7 +4,7 @@
  * the right answer, and grades each answer here.
  */
 
-import type { Letter, PitchedNote } from '@clube/theory';
+import { type Clef, type Letter, type PitchedNote, type Stem, noteAtStep } from '@clube/theory';
 import type { ListenQuestion } from '../listen/questions';
 
 /** A keyboard on screen: where it starts, how many white keys, and what shows on it. */
@@ -37,10 +37,18 @@ export type FindPrompt =
   | { readonly type: 'allNotes'; readonly letter: Letter }
   /** A key is lit: "Toque outro Sol, mais agudo" (or "mais grave"). */
   | { readonly type: 'octave'; readonly letter: Letter; readonly direction: 'up' | 'down' }
-  /** A note on the treble staff: "Toque esta nota no teclado". The octave counts. */
-  | { readonly type: 'staff'; readonly note: PitchedNote }
+  /**
+   * A note on the staff: "Toque esta nota no teclado". The octave counts, unless the question
+   * has two right keys (T4.7, level 1). Without `clefSign`, the treble clef.
+   */
+  | { readonly type: 'staff'; readonly note: PitchedNote; readonly clefSign?: Clef }
   /** Two notes on the staff: "Toque a mais grave" (down) or "a mais aguda" (up). */
-  | { readonly type: 'staffPair'; readonly notes: readonly PitchedNote[]; readonly direction: 'up' | 'down' };
+  | {
+      readonly type: 'staffPair';
+      readonly notes: readonly PitchedNote[];
+      readonly direction: 'up' | 'down';
+      readonly clefSign?: Clef;
+    };
 
 /** Ache no instrumento: tap a key, a group, or every key with a name. */
 export interface FindQuestion {
@@ -50,7 +58,10 @@ export interface FindQuestion {
   readonly prompt: FindPrompt;
   /** Taps that answer the question: 1, or the number of keys asked for ("todos os Dós"). */
   readonly taps: number;
-  /** Right keys (MIDI numbers). Secret until the answer. On a group question, any one is right. */
+  /**
+   * Right keys (MIDI numbers). Secret until the answer. With more keys than `taps`, any one is
+   * right: a group question, or the two Fás of T4.7 (the note on the staff comes first).
+   */
   readonly targets: readonly number[];
 }
 
@@ -96,16 +107,18 @@ export interface KeyChoiceQuestion {
   readonly correctIndex: number;
 }
 
-/** Relâmpago on the treble staff (stage T3). */
+/** Relâmpago on the staff: 4 names (stages T3 and T4). */
 export interface StaffQuestion {
   readonly kind: 'staff';
   readonly index: number;
   readonly note: PitchedNote;
+  /** Clef of the staff; without it, treble (every question before T4). */
+  readonly clefSign?: Clef;
   readonly options: readonly Letter[];
   readonly correctIndex: number;
 }
 
-/** What a question with words as answers asks about the staff (T3.1 to T3.5). */
+/** What a question with words as answers asks about the staff (T3.1 to T3.5, T4.1 to T4.4). */
 export type StaffTextAsk =
   | 'lineOrSpace' // "A nota está numa linha ou num espaço?"
   | 'whichLine' // "Em que linha está a nota?"
@@ -116,19 +129,33 @@ export type StaffTextAsk =
   | 'lower' // two notes: "Qual nota é mais grave?"
   | 'compare' // two notes: "A Nota 2 é mais grave ou mais aguda que a Nota 1?"
   | 'whichNote' // two notes: "Qual delas é o Ré?" (`letter`)
+  | 'whichClef' // a staff without its clef, with the name under the note: "Qual é a clave?"
+  | 'whichLedger' // "Em que linha suplementar está a nota?"
+  | 'compareClefs' // Nota 1 on `clefSign`, Nota 2 on the other clef: "A Nota 2 é igual, mais grave ou mais aguda…?"
+  | 'stemDirection' // a note without its stem: "Para onde vai a haste?"
+  | 'stemSide' // the same, with the way it goes (`direction`): "De que lado ela fica?"
+  | 'whichStem' // two notes with stems (`stems`): "Qual está com a haste certa?"
   | 'isNote' // "Esta nota é o Mi?" (`letter`)
   | 'isG'; // `isNote` of the Sol, as rounds before 2026-12-14 stored it
 
-/** Words that answer a staff question; lines and spaces are counted from the bottom. */
+/**
+ * Words that answer a staff question; lines and spaces are counted from the bottom, ledger
+ * lines (`above1`, `below2`) from the staff.
+ */
 export type StaffAnswer =
   | 'line'
   | 'space'
   | `line${1 | 2 | 3 | 4 | 5}`
   | `space${1 | 2 | 3 | 4}`
+  | `${'above' | 'below'}${1 | 2}`
+  | Clef
   | 'note1'
   | 'note2'
+  | 'same'
   | 'lower'
   | 'higher'
+  | Stem['direction']
+  | Stem['side']
   | 'yes'
   | 'no';
 
@@ -137,26 +164,163 @@ export interface StaffTextQuestion {
   readonly kind: 'staffText';
   readonly index: number;
   readonly ask: StaffTextAsk;
-  /** False before the clef is taught (T3.1). */
+  /** False when no clef is drawn: before it is taught (T3.1), or because it is the question (`whichClef`). */
   readonly clef: boolean;
-  /** One note, or two side by side ("1" and "2"). */
+  /** Which clef; without it, treble (every question before T4). */
+  readonly clefSign?: Clef;
+  /**
+   * One note, or two side by side ("1" and "2"). `whichClef`: the place of the note, as the
+   * treble clef reads it whatever the answer, since the octave would give the clef away.
+   */
   readonly notes: readonly PitchedNote[];
   /** noteAt: the line or space asked for. */
   readonly place?: StaffAnswer;
-  /** whichNote, isNote: the note asked for. */
+  /** whichNote, isNote: the note asked for; whichClef: the name written under the note. */
   readonly letter?: Letter;
+  /** whichStem: the stem of each note, right or wrong. */
+  readonly stems?: readonly Stem[];
+  /** stemSide: the way the stem goes. */
+  readonly direction?: Stem['direction'];
   readonly options: readonly StaffAnswer[];
   readonly correctIndex: number;
 }
 
+/** A card of Ache o erro: a note on a small staff and the name written under it. */
+export interface SpotCard {
+  readonly note: PitchedNote;
+  readonly letter: Letter;
+}
+
+/** Ache o erro: 4 cards, 3 with the right name and 1 with the wrong one, which is the answer. */
+export interface SpotQuestion {
+  readonly kind: 'spot';
+  readonly index: number;
+  /** Clef of the 4 staves; without it, treble. */
+  readonly clefSign?: Clef;
+  readonly options: readonly SpotCard[];
+  readonly correctIndex: number;
+}
+
+/** A card of Ache o erro about stems: a note and its stem, right or wrong. */
+export interface StemCard {
+  readonly note: PitchedNote;
+  readonly stem: Stem;
+}
+
+/** Ache o erro: 4 notes on the treble clef, 1 of them with a wrong stem, which is the answer. */
+export interface StemSpotQuestion {
+  readonly kind: 'stemSpot';
+  readonly index: number;
+  readonly options: readonly StemCard[];
+  readonly correctIndex: number;
+}
+
+/** "Qual pauta mostra a mesma nota?": a note on the treble clef and 2 small staves on the bass clef. */
+export interface SameNoteQuestion {
+  readonly kind: 'sameNote';
+  readonly index: number;
+  readonly note: PitchedNote;
+  readonly options: readonly PitchedNote[];
+  readonly correctIndex: number;
+}
+
+/** What a Ponha na pauta asks the student to write. */
+export type PlacePrompt =
+  /** "Ponha o Lá" (any octave on the staff), or "Ponha o Lá em cima da pauta" (`side`). */
+  | { readonly type: 'note'; readonly letter: Letter; readonly side?: 'above' | 'below' }
+  /** "Ponha a nota desta tecla": the lit key; the octave counts, told by the marked Dó central. */
+  | { readonly type: 'key'; readonly keyboard: KeyboardView }
+  /** "Ponha a nota logo acima desta" (up) or "logo abaixo" (down). */
+  | { readonly type: 'step'; readonly direction: 'up' | 'down'; readonly reference: PitchedNote }
+  /** "Escreva esta mesma nota na outra clave": `reference` is written on the clef the question is not on. */
+  | { readonly type: 'otherClef'; readonly reference: PitchedNote };
+
+/** Ponha na pauta: the student moves a note up and down the staff. Places are steps above the bottom line. */
+export interface PlaceQuestion {
+  readonly kind: 'place';
+  readonly index: number;
+  /** Clef of the staff to write on; without it, treble. */
+  readonly clefSign?: Clef;
+  readonly prompt: PlacePrompt;
+  /** Where the note starts: never a right place. */
+  readonly start: number;
+  /** The lowest and the highest place the note goes to. */
+  readonly minStep: number;
+  readonly maxStep: number;
+  /** Right places, from the lowest. Secret until the answer. */
+  readonly targets: readonly number[];
+}
+
+/** A note of Pares, on its own small staff. */
+export interface PairCard {
+  readonly note: PitchedNote;
+  /** Without it, treble. */
+  readonly clefSign?: Clef;
+}
+
+/** Pares: link each of 3 notes to its name, or to the same note on the other clef (`partners`). */
+export interface PairsQuestion {
+  readonly kind: 'pairs';
+  readonly index: number;
+  readonly cards: readonly PairCard[];
+  /** The 3 names, in another order; empty with `partners`. */
+  readonly names: readonly Letter[];
+  /** The same 3 notes on the other clef, in another order. */
+  readonly partners?: readonly PairCard[];
+  /** For each card, the position of its name or partner. Secret until the answer. */
+  readonly matches: readonly number[];
+}
+
+/**
+ * Monte a sequência: notes on a staff, one empty place for each and cards with names, one more
+ * than the places. The student puts the names in order.
+ */
+export interface SequenceQuestion {
+  readonly kind: 'sequence';
+  readonly index: number;
+  /** Clef of the staff; without it, treble. */
+  readonly clefSign?: Clef;
+  readonly notes: readonly PitchedNote[];
+  /** The names to choose from, shuffled; one of them does not fit. */
+  readonly cards: readonly Letter[];
+  /** The names in order. Secret until the answer. */
+  readonly answer: readonly Letter[];
+}
+
 /** Any question of a trail round. */
 export type TrailQuestion =
-  FindQuestion | KeyChoiceQuestion | NameQuestion | StaffQuestion | StaffTextQuestion | ListenQuestion;
+  | FindQuestion
+  | KeyChoiceQuestion
+  | NameQuestion
+  | StaffQuestion
+  | StaffTextQuestion
+  | ListenQuestion
+  | SpotQuestion
+  | StemSpotQuestion
+  | SameNoteQuestion
+  | PlaceQuestion
+  | PairsQuestion
+  | SequenceQuestion;
 
-/** An answer: the option chosen, or the keys tapped in order. */
-export type TrailAnswer = { readonly optionIndex: number } | { readonly keys: readonly number[] };
+/** The questions answered by choosing one of the options. */
+export type OptionQuestion = Exclude<TrailQuestion, { kind: 'find' | 'place' | 'pairs' | 'sequence' }>;
 
-/** ✓ right, ~ part of it (some of the keys asked for), ✗ wrong. */
+/** True for a question answered by choosing one of its options. */
+export const hasOptions = (q: TrailQuestion): q is OptionQuestion =>
+  q.kind !== 'find' && q.kind !== 'place' && q.kind !== 'pairs' && q.kind !== 'sequence';
+
+/**
+ * An answer: the option chosen, the keys tapped in order, the place on the staff, the
+ * position of the name linked to each card, or the names in order.
+ */
+export type TrailAnswer =
+  | { readonly optionIndex: number }
+  | { readonly keys: readonly number[] }
+  | { readonly step: number }
+  | { readonly pairs: readonly number[] }
+  | { readonly names: readonly Letter[] };
+
+/** ✓ right, ~ part of it (some of the keys, the name in another octave, some pairs), ✗ wrong. */
 export type GradeResult = 'correct' | 'partial' | 'wrong';
 
 /** The grade of one answer and what the screen needs to explain it. */
@@ -166,16 +330,53 @@ export interface TrailGrade {
   readonly correctIndex?: number;
   /** Key questions: the right keys (a group question: the group the student should have found). */
   readonly correctKeys?: readonly number[];
+  /** Ponha na pauta: the right places. */
+  readonly correctSteps?: readonly number[];
+  /** Pares: the position of the name of each card. */
+  readonly correctPairs?: readonly number[];
+  /** Monte a sequência: the names in order. */
+  readonly correctNames?: readonly Letter[];
 }
 
 /** True when the answer has the shape the question expects. */
 export function answerFits(question: TrailQuestion, answer: TrailAnswer): boolean {
   if (question.kind === 'find') return 'keys' in answer && answer.keys.length === question.taps;
+  if (question.kind === 'place') {
+    return 'step' in answer && answer.step >= question.minStep && answer.step <= question.maxStep;
+  }
+  if (question.kind === 'pairs') {
+    // each name or partner linked to one card
+    return 'pairs' in answer && [...answer.pairs].sort().join() === question.cards.map((_, i) => i).join();
+  }
+  if (question.kind === 'sequence') {
+    if (!('names' in answer) || answer.names.length !== question.notes.length) return false;
+    // each card goes to one place only
+    const left = [...question.cards];
+    return answer.names.every((name) => {
+      const at = left.indexOf(name);
+      if (at >= 0) left.splice(at, 1);
+      return at >= 0;
+    });
+  }
   return 'optionIndex' in answer && answer.optionIndex >= 0 && answer.optionIndex < question.options.length;
 }
 
 /** Grades one answer. The answer must fit the question (see `answerFits`). */
 export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): TrailGrade {
+  if (question.kind === 'place') return gradePlace(question, 'step' in answer ? answer.step : undefined);
+  if (question.kind === 'pairs') {
+    const linked = 'pairs' in answer ? answer.pairs : [];
+    const right = question.matches.filter((name, card) => linked[card] === name).length;
+    const result = right === question.matches.length ? 'correct' : right > 0 ? 'partial' : 'wrong';
+    return { result, correctPairs: question.matches };
+  }
+  if (question.kind === 'sequence') {
+    const names = 'names' in answer ? answer.names : [];
+    const right = question.answer.filter((name, i) => names[i] === name).length;
+    const { length } = question.answer;
+    const result = right === length ? 'correct' : right >= length / 2 ? 'partial' : 'wrong';
+    return { result, correctNames: question.answer };
+  }
   if (question.kind !== 'find') {
     const chosen = 'optionIndex' in answer ? answer.optionIndex : -1;
     return { result: chosen === question.correctIndex ? 'correct' : 'wrong', correctIndex: question.correctIndex };
@@ -191,8 +392,54 @@ export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): Trail
     return { result: hit ? 'correct' : 'wrong', correctKeys: group ?? [] };
   }
   const right = new Set(keys.filter((k) => targets.has(k)));
+  // any of the right keys will do: the one tapped, or all of them after a mistake
+  if (targets.size > question.taps) {
+    const hit = right.size === question.taps;
+    return { result: hit ? 'correct' : 'wrong', correctKeys: hit ? keys : question.targets };
+  }
   const result = right.size === targets.size ? 'correct' : right.size > 0 ? 'partial' : 'wrong';
   return { result, correctKeys: question.targets };
+}
+
+/** The right answer of a question; on a keyboard, every right key, and on the staff the lowest right place. */
+export function rightAnswerOf(question: TrailQuestion): TrailAnswer {
+  if (question.kind === 'find') return { keys: question.targets };
+  if (question.kind === 'place') return { step: question.targets[0]! };
+  if (question.kind === 'pairs') return { pairs: question.matches };
+  if (question.kind === 'sequence') return { names: question.answer };
+  return { optionIndex: question.correctIndex };
+}
+
+/** The right place is ✓; the right name in another octave is ~. */
+function gradePlace({ targets, clefSign = 'treble' }: PlaceQuestion, step: number | undefined): TrailGrade {
+  const nameAt = (at: number) => noteAtStep(at, clefSign).note.letter;
+  const result =
+    step === undefined
+      ? 'wrong'
+      : targets.includes(step)
+        ? 'correct'
+        : nameAt(step) === nameAt(targets[0]!)
+          ? 'partial'
+          : 'wrong';
+  return { result, correctSteps: targets };
+}
+
+/** The first card of a Pares linked to a wrong name; with none, or no answer, the first card. */
+export function missedCard(matches: readonly number[], answer?: TrailAnswer): number {
+  if (!answer || !('pairs' in answer)) return 0;
+  return Math.max(
+    0,
+    matches.findIndex((name, card) => answer.pairs[card] !== name),
+  );
+}
+
+/** The first place of a Monte a sequência with a wrong name; with none, or no answer, the first place. */
+export function missedNote(names: readonly Letter[], answer?: TrailAnswer): number {
+  if (!answer || !('names' in answer)) return 0;
+  return Math.max(
+    0,
+    names.findIndex((name, i) => answer.names[i] !== name),
+  );
 }
 
 /** Splits group targets (black keys) into groups: keys at most 2 semitones apart belong together. */
@@ -213,12 +460,26 @@ export type PublicQuestion =
   | Omit<NameQuestion, 'correctIndex'>
   | Omit<StaffQuestion, 'correctIndex'>
   | Omit<StaffTextQuestion, 'correctIndex'>
-  | Omit<ListenQuestion, 'correctIndex'>;
+  | Omit<ListenQuestion, 'correctIndex'>
+  | Omit<SpotQuestion, 'correctIndex'>
+  | Omit<StemSpotQuestion, 'correctIndex'>
+  | Omit<SameNoteQuestion, 'correctIndex'>
+  | Omit<PlaceQuestion, 'targets'>
+  | Omit<PairsQuestion, 'matches'>
+  | Omit<SequenceQuestion, 'answer'>;
 
 /** Removes the right answer from a question. */
 export function publicQuestion(question: TrailQuestion): PublicQuestion {
-  if (question.kind === 'find') {
+  if (question.kind === 'find' || question.kind === 'place') {
     const { targets: _targets, ...rest } = question;
+    return rest;
+  }
+  if (question.kind === 'pairs') {
+    const { matches: _matches, ...rest } = question;
+    return rest;
+  }
+  if (question.kind === 'sequence') {
+    const { answer: _answer, ...rest } = question;
     return rest;
   }
   const { correctIndex: _correct, ...rest } = question;

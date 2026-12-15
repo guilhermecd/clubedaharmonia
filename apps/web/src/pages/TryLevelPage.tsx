@@ -1,4 +1,4 @@
-import { findSubstage } from '@clube/games';
+import { findSubstage, isPlayableSubstage, levelsOf } from '@clube/games';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
@@ -6,19 +6,24 @@ import { Alert, Button } from '../components/atoms';
 import { TeacherTemplate } from '../components/templates';
 import { gameName, levelText, substageTitle } from '../game-text/trail-text';
 import { stageOf } from './trail-paths';
-import { classTrailPath, levelFrom, tryCardPath, tryPlayPath } from './trial-paths';
+import { levelFrom, trialExitPath, tryCardPath, tryPlayPath } from './trial-paths';
 
 /** The teacher picks the level of the part to try, each with what it asks. Starts on level 1. */
 export function TryLevelPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { classroomId = '', substage = '' } = useParams();
+  const { classroomId, substage = '' } = useParams();
   const [search] = useSearchParams();
   const part = findSubstage(substage)?.substage;
   const [level, setLevel] = useState(() => levelFrom(search, part?.levels ?? 1));
-  const back = { to: classTrailPath(classroomId, stageOf(substage)), label: t('teaching.trail.title') };
+  const back = {
+    to: trialExitPath(classroomId, stageOf(substage)),
+    label: t(classroomId ? 'teaching.trail.title' : 'trails.title'),
+  };
 
-  if (!part?.assetsReady) {
+  // in development, parts still being built can be tried too (the API needs PREVIEW_PARTS)
+  const preview = import.meta.env.DEV && isPlayableSubstage(substage);
+  if (!part || !(part.assetsReady || preview)) {
     return (
       <TeacherTemplate title={substage} back={back}>
         <Alert>{t('trial.notFound')}</Alert>
@@ -39,7 +44,7 @@ export function TryLevelPage() {
       >
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-3 text-xl leading-7 font-bold">{t('trial.chooseLevel')}</legend>
-          {Array.from({ length: part.levels }, (_, i) => i + 1).map((n) => (
+          {Array.from({ length: part.assetsReady ? part.levels : levelsOf(part.id) }, (_, i) => i + 1).map((n) => (
             <label
               key={n}
               className={`grid min-h-15 cursor-pointer grid-cols-[auto_1fr] items-center gap-x-3 rounded-2xl border-2 px-4 py-1.5 ${

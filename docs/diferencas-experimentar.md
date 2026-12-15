@@ -103,3 +103,10 @@ No celular de 360×800, depois da resposta, dois jogos ficavam altos demais e as
 - **T2.7 nível 3 (Qual foi a melodia?):** depois da resposta ficam só a opção escolhida e a certa, só no celular.
 
 Medi uma rodada inteira de cada nível das 23 partes a 360×800, e as partes mais altas (T2.7, T2.8, T3.6 e T3.8) a 390×844: nenhuma resposta fica coberta. O teste do navegador passou a conferir isso na T3.
+
+## Experimentar a partir de Trilhas (15/12/2026)
+
+- O botão **Experimentar** também aparece em cada parte da tela **Trilhas**, do menu.
+- **Não precisa de turma:** vale para o professor que ainda não criou nenhuma. A rodada continua sem contar para ninguém.
+- Na saída, volta para Trilhas, com a mesma etapa aberta. O botão do resultado diz "Voltar às Trilhas".
+- A frase "Crie uma turma para experimentar a trilha." virou "Para experimentar os jogos sem criar uma turma, abra Trilhas no menu."

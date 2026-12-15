@@ -30,14 +30,18 @@ const challenge = {
   played: null,
 };
 const games = (open: boolean, available: string[], notInStage: string[]) =>
-  ['find', 'lightning', 'listen'].map((game) => ({
+  ['find', 'lightning', 'listen', 'spot', 'pairs', 'place', 'sequence'].map((game) => ({
     game,
     available: open && available.includes(game),
     blocked: notInStage.includes(game) ? 'notInStage' : available.includes(game) ? null : 'notOpenYet',
   }));
 const practice = {
   stages: [
-    { stage: 'T1', open: true, games: games(true, ['listen'], ['find', 'lightning']) },
+    {
+      stage: 'T1',
+      open: true,
+      games: games(true, ['listen'], ['find', 'lightning', 'spot', 'pairs', 'place', 'sequence']),
+    },
     { stage: 'T2', open: true, games: games(true, ['find', 'lightning'], []) },
     { stage: 'T3', open: false, games: games(false, [], ['find', 'listen']) },
   ],

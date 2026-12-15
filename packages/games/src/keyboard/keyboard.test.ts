@@ -39,7 +39,7 @@ describe('trail rounds of T2', () => {
     expect(T2.substages.filter((s) => !isPlayableSubstage(s.id)).map((s) => s.id)).toEqual([]);
     expect(isPlayableSubstage('T3.1')).toBe(true);
     expect(isPlayableSubstage('T1.2')).toBe(true);
-    expect(isPlayableSubstage('T4.1')).toBe(false);
+    expect(isPlayableSubstage('T5.1')).toBe(false);
   });
 
   it.each(levels)('%s level %i: 10 questions, the same for the same seed', (substage, level) => {

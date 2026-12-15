@@ -49,6 +49,12 @@ const ASKS = [
   'whichNote',
   'isNote',
   'isG',
+  'whichClef',
+  'whichLedger',
+  'compareClefs',
+  'stemDirection',
+  'stemSide',
+  'whichStem',
   // keyChoice
   'countBlacks',
   'countNotes',
@@ -105,11 +111,14 @@ export class FindPromptDto {
   @ApiPropertyOptional({ enum: LETTERS, description: 'between: the neighbour above' })
   high?: string;
 
-  @ApiPropertyOptional({ type: PitchedNoteDto, description: 'staff: the note to read on the treble staff' })
+  @ApiPropertyOptional({ type: PitchedNoteDto, description: 'staff: the note to read on the staff' })
   note?: PitchedNoteDto;
 
   @ApiPropertyOptional({ type: [PitchedNoteDto], description: 'staffPair: the two notes, side by side' })
   notes?: PitchedNoteDto[];
+
+  @ApiPropertyOptional({ enum: ['treble', 'bass'], description: 'staff, staffPair: which clef; treble when missing' })
+  clefSign?: string;
 }
 
 export class NameStimulusDto {
@@ -186,42 +195,186 @@ export class ListenOptionDto {
   notes?: PitchedNoteDto[];
 }
 
+/** A card of Ache o erro. */
+export class SpotCardDto {
+  @ApiProperty({ type: PitchedNoteDto, description: 'The note on the small staff' })
+  note: PitchedNoteDto;
+
+  @ApiProperty({ enum: LETTERS, description: 'The name written under it, right or wrong' })
+  letter: string;
+}
+
+/** The stem of a note. */
+export class StemDto {
+  @ApiProperty({ enum: ['up', 'down'], description: 'Which way it goes' })
+  direction: string;
+
+  @ApiProperty({ enum: ['left', 'right'], description: 'The side of the note it is on' })
+  side: string;
+}
+
+/** A card of Ache o erro about stems. */
+export class StemCardDto {
+  @ApiProperty({ type: PitchedNoteDto, description: 'The note on the small treble staff' })
+  note: PitchedNoteDto;
+
+  @ApiProperty({ type: StemDto, description: 'Its stem, right or wrong' })
+  stem: StemDto;
+}
+
+/** What a Ponha na pauta asks the student to write. */
+export class PlacePromptDto {
+  @ApiProperty({
+    enum: ['note', 'key', 'step', 'otherClef'],
+    description:
+      'note: a note by its name, in any octave or on one side of the staff; key: the note of the lit key; ' +
+      'step: the place right above or below `reference`; otherClef: `reference`, written on the other clef',
+  })
+  type: string;
+
+  @ApiPropertyOptional({ enum: LETTERS, description: 'note: its name' })
+  letter?: string;
+
+  @ApiPropertyOptional({ enum: ['above', 'below'], description: 'note: which side of the staff; either when missing' })
+  side?: string;
+
+  @ApiPropertyOptional({ enum: ['up', 'down'], description: 'step: right above or right below' })
+  direction?: string;
+
+  @ApiPropertyOptional({
+    type: PitchedNoteDto,
+    description: 'step: a note on the same staff; otherClef: a note on the clef that `clefSign` is not',
+  })
+  reference?: PitchedNoteDto;
+
+  @ApiPropertyOptional({ type: KeyboardViewDto, description: 'key: the keyboard, with the Dó central on it' })
+  keyboard?: KeyboardViewDto;
+}
+
+/** A note of Pares, on its own small staff. */
+export class PairCardDto {
+  @ApiProperty({ type: PitchedNoteDto })
+  note: PitchedNoteDto;
+
+  @ApiPropertyOptional({ enum: ['treble', 'bass'], description: 'treble when missing' })
+  clefSign?: string;
+}
+
 /**
  * One question of a trail round, without its answer. `kind` says which fields are there:
- * staff (note on the treble staff + 4 options), staffText (1 or 2 notes on a staff + words), name (a lit key or a text + 4 options),
- * find (a keyboard to tap: prompt and number of taps), keyChoice (a keyboard to look at + 2 answers), listen (1 to 3 sounds + options).
+ * staff (note on the staff + 4 options), staffText (1 or 2 notes on a staff + words), name (a lit key or a text + 4 options),
+ * find (a keyboard to tap: prompt and number of taps), keyChoice (a keyboard to look at + 2 answers), listen (1 to 3 sounds + options),
+ * spot (4 cards with a note and a name, 1 of them wrong: the answer is its optionIndex),
+ * stemSpot (4 cards with a note and its stem, 1 of them wrong), sameNote (a note on the treble clef and 2 staves on the bass clef),
+ * place (a note to move on the staff: the answer is its step),
+ * pairs (3 notes to link to 3 names, or to 3 notes on the other clef: the answer is `pairs`),
+ * sequence (3 or 4 notes on a staff and cards with names, 1 more than the notes: the answer is `names`, in order).
  */
 export class TrailQuestionDto {
-  @ApiProperty({ enum: ['staff', 'staffText', 'name', 'find', 'keyChoice', 'listen'] })
+  @ApiProperty({
+    enum: [
+      'staff',
+      'staffText',
+      'name',
+      'find',
+      'keyChoice',
+      'listen',
+      'spot',
+      'stemSpot',
+      'sameNote',
+      'place',
+      'pairs',
+      'sequence',
+    ],
+  })
   kind: string;
 
   @ApiProperty({ example: 0, description: 'Position in the round, from 0' })
   index: number;
 
-  @ApiPropertyOptional({ type: PitchedNoteDto, description: 'staff: the note drawn on the staff' })
+  @ApiPropertyOptional({ type: PitchedNoteDto, description: 'staff, sameNote: the note drawn on the staff' })
   note?: PitchedNoteDto;
 
   @ApiPropertyOptional({ type: [NoteDto], description: 'staff, name: four note names in circle order' })
   options?: NoteDto[];
 
-  @ApiPropertyOptional({ type: [PitchedNoteDto], description: 'staffText: one note, or two side by side' })
+  @ApiPropertyOptional({
+    type: [PitchedNoteDto],
+    description: 'staffText: one note, or two side by side; sequence: the notes to name, in order',
+  })
   notes?: PitchedNoteDto[];
 
-  @ApiPropertyOptional({ description: 'staffText: false while the clef was not taught (T3.1)' })
+  @ApiPropertyOptional({
+    description: 'staffText: false when no clef is drawn: not taught yet (T3.1), or it is the question (whichClef)',
+  })
   clef?: boolean;
+
+  @ApiPropertyOptional({ type: [SpotCardDto], description: 'spot: the 4 cards; which one is wrong is not said' })
+  cards?: SpotCardDto[];
+
+  @ApiPropertyOptional({ type: [StemCardDto], description: 'stemSpot: the 4 cards; which one is wrong is not said' })
+  stemCards?: StemCardDto[];
+
+  @ApiPropertyOptional({
+    type: [PitchedNoteDto],
+    description: 'sameNote: the note of each small staff, on the bass clef',
+  })
+  staves?: PitchedNoteDto[];
+
+  @ApiPropertyOptional({ type: [StemDto], description: 'staffText, whichStem: the stem of each note' })
+  stems?: StemDto[];
+
+  @ApiPropertyOptional({ enum: ['up', 'down'], description: 'staffText, stemSide: the way the stem goes' })
+  direction?: string;
+
+  @ApiPropertyOptional({
+    enum: ['treble', 'bass'],
+    description:
+      'staff, staffText, spot, place, sequence: which clef; treble when missing. In compareClefs it is the clef of the first note',
+  })
+  clefSign?: string;
+
+  @ApiPropertyOptional({ type: PlacePromptDto, description: 'place: what to write' })
+  write?: PlacePromptDto;
+
+  @ApiPropertyOptional({ example: 2, description: 'place: where the note starts, in steps above the bottom line (0)' })
+  start?: number;
+
+  @ApiPropertyOptional({ example: -4, description: 'place: the lowest step the note goes to' })
+  minStep?: number;
+
+  @ApiPropertyOptional({ example: 12, description: 'place: the highest step the note goes to' })
+  maxStep?: number;
+
+  @ApiPropertyOptional({ type: [PairCardDto], description: 'pairs: the 3 notes' })
+  pairCards?: PairCardDto[];
+
+  @ApiPropertyOptional({
+    enum: LETTERS,
+    isArray: true,
+    description: 'pairs: the 3 names, in another order; sequence: the names to choose from, 1 more than the notes',
+  })
+  names?: string[];
+
+  @ApiPropertyOptional({
+    type: [PairCardDto],
+    description: 'pairs: instead of the names, the same 3 notes on the other clef, in another order',
+  })
+  partners?: PairCardDto[];
 
   @ApiPropertyOptional({
     type: [String],
     example: ['space2', 'line3', 'space3', 'line4'],
     description:
-      'staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no; ' +
+      'staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, ' +
+      'above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; ' +
       'keyChoice: 2, 3, key1, key2, yes, no',
   })
   choices?: string[];
 
   @ApiPropertyOptional({
     enum: LETTERS,
-    description: 'keyChoice, staffText: the note asked for ("Qual delas é o Mi?")',
+    description: 'keyChoice, staffText: the note asked for ("Qual delas é o Mi?"); whichClef: the name under the note',
   })
   letter?: string;
 

@@ -1,0 +1,129 @@
+import { type ReactNode, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button, Icon } from '../atoms';
+
+const PLACE =
+  'flex h-14 w-full items-center justify-center gap-1 rounded-xl text-[22px] leading-7 font-extrabold md:h-16 md:text-2xl';
+
+/**
+ * Monte a sequência: empty places and cards with words, some of them extra. A card tapped goes
+ * to the first empty place, the one in orange; a place tapped gives its card back. "Pronto"
+ * waits for every place. It knows nothing about notes: T4.7 orders names of notes, T8 will build
+ * scales. The places and the cards come apart, so the screen says where each one goes. Keeps
+ * what was put: use it in a component with a `key` per question.
+ */
+export function useSequenceBoard({
+  cards,
+  places,
+  disabled = false,
+  answer,
+  onReady,
+}: {
+  /** The words on the cards, shuffled. */
+  cards: readonly string[];
+  /** How many places there are to fill. */
+  places: number;
+  disabled?: boolean;
+  /** The right word of each place, once graded: it shows under each one missed. */
+  answer?: readonly string[] | undefined;
+  /** The position of the card in each place, in order. */
+  onReady: (order: number[]) => void;
+}): { places: ReactNode; cards: ReactNode } {
+  const { t } = useTranslation();
+  // the card in each place
+  const [put, setPut] = useState<readonly (number | undefined)[]>(() =>
+    Array.from({ length: places }, () => undefined),
+  );
+  const locked = disabled || Boolean(answer);
+  const order = put.filter((card) => card !== undefined);
+  const next = put.indexOf(undefined);
+  const set = (place: number, card: number | undefined) => setPut(put.map((c, i) => (i === place ? card : c)));
+
+  const missed = answer?.some((word, i) => cards[put[i] ?? -1] !== word);
+  const columns = (count: number) => ({ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` });
+
+  const row = (
+    <ol aria-label={t('sequence.places')} className="grid gap-2" style={columns(places)}>
+      {put.map((card, i) => {
+        const word = card === undefined ? undefined : cards[card]!;
+        const number = i + 1;
+        if (answer) {
+          const right = word === answer[i];
+          return (
+            <li key={i} className="flex flex-col gap-1.5" data-result={right ? 'correct' : 'wrong'}>
+              <span
+                className={`${PLACE} ${right ? 'bg-acerto text-texto-sobre-acerto' : 'bg-fora text-texto-sobre-fora'}`}
+              >
+                {word}
+                <Icon name={right ? 'check' : 'cross'} size={18} />
+                <span className="sr-only">{t(right ? 'sequence.right' : 'sequence.wrong')}</span>
+              </span>
+              {missed && (
+                <span
+                  // under a right name, only its room: the row keeps one height
+                  className={`${PLACE} border-2 ${right ? 'invisible' : 'border-acerto bg-fundo text-texto'}`}
+                  aria-hidden={right}
+                >
+                  <span className="sr-only">{t('sequence.was')}</span>
+                  {answer[i]}
+                </span>
+              )}
+            </li>
+          );
+        }
+        return (
+          <li key={i}>
+            {word === undefined ? (
+              <span
+                className={`${PLACE} bg-fundo ${i === next ? 'border-[3px] border-destaque' : 'border-2 border-dashed border-vazio-borda'}`}
+              >
+                <span className="sr-only">{t('sequence.empty', { number })}</span>
+              </span>
+            ) : (
+              <button
+                type="button"
+                aria-label={t('sequence.filled', { number, word })}
+                disabled={locked}
+                onClick={() => set(i, undefined)}
+                className={`${PLACE} border-2 border-primaria bg-item-ativo text-texto transition-transform enabled:active:scale-[0.97]`}
+              >
+                {word}
+              </button>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+
+  const controls = !answer && (
+    <div className="flex flex-col gap-3">
+      <div role="group" aria-label={t('sequence.cards')} className="grid gap-2" style={columns(cards.length)}>
+        {cards.map((word, card) => {
+          const used = put.includes(card);
+          return (
+            <button
+              key={card}
+              type="button"
+              disabled={locked || used || next < 0}
+              onClick={() => set(next, card)}
+              className={[
+                'flex h-16 items-center justify-center rounded-xl border-2 text-2xl leading-7 font-extrabold transition-transform enabled:active:scale-[0.97]',
+                // the card left its room empty, where it goes back to
+                used
+                  ? 'border-dashed border-borda text-transparent'
+                  : 'border-borda bg-superficie text-texto enabled:hover:border-primaria',
+              ].join(' ')}
+            >
+              {word}
+            </button>
+          );
+        })}
+      </div>
+      <Button fullWidth disabled={locked || order.length < places} onClick={() => onReady(order)}>
+        {t('sequence.ready')}
+      </Button>
+    </div>
+  );
+  return { places: row, cards: controls };
+}

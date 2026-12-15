@@ -15,6 +15,7 @@ import {
   newSeed,
   partsWithGame,
   publicQuestion,
+  rightAnswerOf,
   saoPauloDate,
   streakDays,
 } from '@clube/games';
@@ -99,7 +100,7 @@ export class ModesService {
       game,
       stage: stage.id,
       seed,
-      questions: drawMixedRound(parts, seed),
+      questions: drawMixedRound(parts, seed, game),
     });
   }
 
@@ -296,15 +297,11 @@ export function toReviewItemDto(item: ReviewItem): ReviewItemDto {
     substage: item.substage,
     source: item.source,
     question: questionDto(publicQuestion(question)),
-    rightAnswer: rightAnswer(question),
+    rightAnswer: { ...rightAnswerOf(question) } as StoredAnswerDto,
     lastAnswer: item.lastAnswer as StoredAnswerDto,
     misses: item.misses,
     hits: item.hits,
     level: subject?.level ?? null,
     pair: subject?.pair ? [...subject.pair] : null,
   };
-}
-
-function rightAnswer(q: TrailQuestion): StoredAnswerDto {
-  return q.kind === 'find' ? { keys: [...q.targets] } : { optionIndex: q.correctIndex };
 }

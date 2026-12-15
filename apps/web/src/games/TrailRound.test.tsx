@@ -1,5 +1,12 @@
-import { type TrailQuestion, drawTrailRound, gradeAnswer } from '@clube/games';
-import { whiteKeyNote } from '@clube/theory';
+import {
+  type PlaceQuestion,
+  type TrailAnswer,
+  type TrailQuestion,
+  drawTrailRound,
+  gradeAnswer,
+  hasOptions,
+} from '@clube/games';
+import { stemOf, whiteKeyNote } from '@clube/theory';
 import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,6 +27,7 @@ vi.mock('../audio/sounds', () => sounds);
 vi.mock('../components/molecules/staff-drawing', () => ({ drawStaff: vi.fn(async () => {}), staffHeight: () => 84 }));
 
 const student = { id: 's1', kind: 'student', name: null, nickname: 'Lia', email: null };
+const NAMES: Record<string, string> = { C: 'Dó', D: 'Ré', E: 'Mi', F: 'Fá', G: 'Sol', A: 'Lá', B: 'Si' };
 const SESSION = '33333333-3333-4333-8333-333333333333';
 const ANSWERS = `POST /games/sessions/${SESSION}/answers`;
 
@@ -44,16 +52,48 @@ function dto(q: TrailQuestion) {
     const p = q.prompt;
     const prompt =
       p.type === 'staff'
-        ? { type: p.type, note: pitched(p.note) }
+        ? { ...p, note: pitched(p.note) }
         : p.type === 'staffPair'
           ? { ...p, notes: p.notes.map(pitched) }
           : p;
     return { kind: q.kind, index: q.index, keyboard: keyboard(q.keyboard), prompt, taps: q.taps };
   }
-  if (q.kind === 'staff') return { kind: q.kind, index: q.index, note: pitched(q.note), options: names(q.options) };
+  if (q.kind === 'staff')
+    return { kind: q.kind, index: q.index, note: pitched(q.note), clefSign: q.clefSign, options: names(q.options) };
+  if (q.kind === 'spot') {
+    const { kind, index, clefSign } = q;
+    return { kind, index, clefSign, cards: q.options.map((c) => ({ note: pitched(c.note), letter: c.letter })) };
+  }
+  if (q.kind === 'stemSpot') {
+    const { kind, index } = q;
+    return { kind, index, stemCards: q.options.map((c) => ({ note: pitched(c.note), stem: c.stem })) };
+  }
+  if (q.kind === 'sameNote') {
+    return { kind: q.kind, index: q.index, note: pitched(q.note), staves: q.options.map(pitched) };
+  }
+  if (q.kind === 'pairs') {
+    const { kind, index, names: written, partners } = q;
+    const cards = (list: typeof q.cards) => list.map((c) => ({ ...c, note: pitched(c.note) }));
+    return {
+      kind,
+      index,
+      names: written,
+      pairCards: cards(q.cards),
+      ...(partners ? { partners: cards(partners) } : {}),
+    };
+  }
+  if (q.kind === 'place') {
+    const { kind, index, clefSign, start, minStep, maxStep, prompt: p } = q;
+    const write = {
+      ...p,
+      ...('keyboard' in p ? { keyboard: keyboard(p.keyboard) } : {}),
+      ...('reference' in p ? { reference: pitched(p.reference) } : {}),
+    };
+    return { kind, index, clefSign, start, minStep, maxStep, write };
+  }
   if (q.kind === 'staffText') {
-    const { kind, index, ask, clef, place, letter } = q;
-    return { kind, index, ask, clef, place, letter, notes: q.notes.map(pitched), choices: q.options };
+    const { kind, index, ask, clef, clefSign, place, letter } = q;
+    return { kind, index, ask, clef, clefSign, place, letter, notes: q.notes.map(pitched), choices: q.options };
   }
   if (q.kind === 'keyChoice') {
     const { kind, index, ask, letter } = q;
@@ -78,6 +118,10 @@ function dto(q: TrailQuestion) {
       ...(q.startLetter ? { startLetter: q.startLetter } : {}),
       ...(q.melodyKeys ? { melodyKeys: q.melodyKeys } : {}),
     };
+  }
+  if (q.kind === 'sequence') {
+    const { kind, index, clefSign, notes, cards } = q;
+    return { kind, index, clefSign, notes: notes.map(pitched), names: cards };
   }
   const st = q.stimulus;
   return {
@@ -109,11 +153,8 @@ function serve(substage: string, level: number, fits: (q: TrailQuestion) => bool
     ],
     [ANSWERS]: (body) => {
       sent.push(body);
-      const { position, ...answer } = body as { position: number; keys?: number[]; optionIndex?: number };
-      const grade = gradeAnswer(
-        questions[position]!,
-        answer.keys ? { keys: answer.keys } : { optionIndex: answer.optionIndex! },
-      );
+      const { position, timeMs: _time, ...answer } = body as { position: number; timeMs: number } & TrailAnswer;
+      const grade = gradeAnswer(questions[position]!, answer as TrailAnswer);
       return [200, { isCorrect: grade.result === 'correct', ...grade, finished: position === 9, correctCount: 0 }];
     },
   });
@@ -408,7 +449,7 @@ describe('T3: the staff', () => {
     const user = userEvent.setup();
     renderAt(`/student/trail/part/${substage}/play`);
     await screen.findByRole('region', { name: 'Respostas' });
-    if (q.kind !== 'find') {
+    if (hasOptions(q)) {
       await user.keyboard(String((right ? q.correctIndex : (q.correctIndex + 1) % q.options.length) + 1));
     }
     return { q, user };
@@ -497,5 +538,286 @@ describe('T3: the staff', () => {
     for (const b of buttons) expect(b).not.toHaveAccessibleName(/Dó|Ré|Mi|Fá|Sol|Lá|Si/);
     await user.click(buttons[q.correctIndex]!);
     expect(await screen.findByRole('heading', { name: 'Isso!' })).toBeInTheDocument();
+  });
+
+  it('T4.1 "Qual é a clave?": two clefs to choose from; the feedback names the place in both', async () => {
+    const { q } = await answerFirst('T4.1', 1, false, asks('whichClef'));
+    if (q.kind !== 'staffText') throw new Error('staffText');
+    expect(screen.getByRole('heading', { name: 'Qual é a clave?' })).toBeInTheDocument();
+    const feedback = await screen.findByRole('status');
+    expect(screen.getByText('No computador, as teclas 1 e 2 também respondem.')).toBeInTheDocument();
+    const right = q.options[q.correctIndex] === 'bass' ? 'clave de fá' : 'clave de sol';
+    expect(within(feedback).getByRole('heading')).toHaveTextContent(`Era a ${right}.`);
+    expect(feedback).toHaveTextContent(`na ${right}. Na clave de`);
+    expect(screen.getByRole('button', { name: /Clave de sol/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Clave de fá/ })).toBeInTheDocument();
+  });
+
+  it.each([true, false])(
+    'T4.2 Ache o erro (right: %s): the wrong card shows its right name, the 4 notes sound',
+    async (right) => {
+      const { q } = await answerFirst('T4.2', 1, right, (first) => first.kind === 'spot');
+      if (q.kind !== 'spot') throw new Error('spot');
+      const name = (letter: string) => ({ C: 'Dó', D: 'Ré', E: 'Mi', F: 'Fá', G: 'Sol', A: 'Lá', B: 'Si' })[letter]!;
+      const card = q.options[q.correctIndex]!;
+      expect(screen.getByRole('heading', { name: 'Qual está com o nome errado?' })).toBeInTheDocument();
+      const feedback = await screen.findByRole('status');
+      expect(feedback).toHaveAttribute('data-result', right ? 'correct' : 'wrong');
+      expect(feedback).toHaveTextContent(
+        right
+          ? `Aqui está escrito ${name(card.letter)}, mas é o ${name(card.note.note.letter)}.`
+          : `Está escrito ${name(card.letter)}, mas é o ${name(card.note.note.letter)}: `,
+      );
+      const cards = screen.getAllByRole('button', { name: /^Cartão \d/ });
+      expect(cards).toHaveLength(4);
+      expect(cards[q.correctIndex]).toHaveTextContent(`${name(card.letter)}${name(card.note.note.letter)}`);
+      const sound = sounds.playSound.mock.calls[0]![0] as { events: unknown[] };
+      expect(sound.events).toHaveLength(4);
+    },
+  );
+
+  it('T4.3 "Em que linha suplementar…?": 4 places, counted from the staff', async () => {
+    await answerFirst('T4.3', 1, false, asks('whichLedger'));
+    expect(screen.getByRole('heading', { name: 'Em que linha suplementar está a nota?' })).toBeInTheDocument();
+    for (const name of [/1ª em cima/, /2ª em cima/, /1ª embaixo/, /2ª embaixo/]) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    }
+    expect(await screen.findByText('Conte as linhas pequenas a partir da pauta.')).toBeInTheDocument();
+  });
+});
+
+describe('T4: writing and linking notes', () => {
+  beforeEach(() => {
+    session.set({ accessToken: 'token', user: student as never });
+    localStorage.setItem('clube.volumeChecked', '1');
+    sounds.playSound.mockClear();
+  });
+
+  async function open(part: string, level: number, fits: (q: TrailQuestion) => boolean) {
+    const { questions, sent } = serve(part, level, fits);
+    const user = userEvent.setup();
+    renderAt(`/student/trail/part/${part}/play`);
+    await screen.findByRole('region', { name: 'Respostas' });
+    return { q: questions[0]!, sent, user };
+  }
+  const writes =
+    (side: 'above' | 'below') =>
+    (q: TrailQuestion): q is PlaceQuestion =>
+      q.kind === 'place' && q.prompt.type === 'note' && q.prompt.side === side && q.start < q.targets[0]!;
+
+  it('T4.6: "Pronto" waits for the first move; the arrows say the place, never the name', async () => {
+    const { q, sent, user } = await open('T4.6', 2, writes('above'));
+    if (q.kind !== 'place') throw new Error('place');
+    expect(screen.getByRole('button', { name: 'Pronto' })).toBeDisabled();
+    const up = screen.getByRole('button', { name: 'Subir a nota' });
+    for (let step = q.start; step < q.targets[0]!; step++) await user.click(up);
+    const said = document.querySelector('[aria-live=polite].sr-only')!;
+    expect(said).toHaveTextContent(/linha|espaço|pauta/);
+    expect(said).not.toHaveTextContent(/Dó|Ré|Mi|Fá|Sol|Lá|Si/);
+    expect(sounds.playSound).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Pronto' }));
+    expect(await screen.findByRole('heading', { name: 'Isso!' })).toBeInTheDocument();
+    expect(sent[0]).toMatchObject({ position: 0, step: q.targets[0] });
+  });
+
+  it('T4.6: on a computer, the arrow keys move the note and Enter sends it; another octave is ~', async () => {
+    const { q, sent, user } = await open('T4.6', 2, writes('above'));
+    if (q.kind !== 'place') throw new Error('place');
+    const almost = q.targets[0]! - 7;
+    const key = almost < q.start ? '{ArrowDown}' : '{ArrowUp}';
+    await user.keyboard(key.repeat(Math.abs(almost - q.start)) + '{Enter}');
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveAttribute('data-result', 'partial');
+    expect(feedback).toHaveTextContent('mas o pedido era o de cima da pauta.');
+    expect(sent[0]).toMatchObject({ step: almost });
+  });
+
+  it('T4.6: the Dó central is marked on the keyboard, and said to screen readers', async () => {
+    await open('T4.6', 1, (q) => q.kind === 'place' && q.prompt.type === 'key');
+    expect(screen.getByRole('heading', { name: 'Ponha a nota desta tecla' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /O Dó central é a \dª, e a tecla acesa é a \dª/ })).toBeInTheDocument();
+    expect(document.querySelectorAll('[data-middle-c]')).toHaveLength(1);
+    expect(document.querySelector('[data-midi="60"] [data-middle-c]')).toBeInTheDocument();
+  });
+
+  const isPairs = (q: TrailQuestion) => q.kind === 'pairs';
+  const cards = () => [...document.querySelectorAll<HTMLButtonElement>('button[data-look]')];
+
+  it('T4.5 Pares: a line and the same number on both cards; a tap undoes it; "Pronto" waits for the 3', async () => {
+    const { q, sent, user } = await open('T4.5', 1, isPairs);
+    if (q.kind !== 'pairs') throw new Error('pairs');
+    const ready = screen.getByRole('button', { name: 'Pronto' });
+    // name first, then note: either side may start
+    await user.click(cards()[3 + q.matches[0]!]!);
+    await user.click(cards()[0]!);
+    await user.click(cards()[1]!);
+    await user.click(cards()[3 + q.matches[1]!]!);
+    expect(document.querySelectorAll('[data-link]')).toHaveLength(2);
+    expect(cards()[1]).toHaveTextContent('2');
+    expect(cards()[3 + q.matches[1]!]).toHaveTextContent('2');
+    await user.click(cards()[1]!);
+    expect(document.querySelectorAll('[data-link]')).toHaveLength(1);
+    await user.click(cards()[1]!);
+    await user.click(cards()[3 + q.matches[1]!]!);
+    expect(ready).toBeDisabled();
+    await user.click(cards()[2]!);
+    await user.click(cards()[3 + q.matches[2]!]!);
+    await user.click(ready);
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveTextContent('Os 3 pares estão certos.');
+    expect(sent[0]).toMatchObject({ position: 0, pairs: q.matches });
+    const sound = sounds.playSound.mock.calls[0]![0] as { events: unknown[] };
+    expect(sound.events).toHaveLength(3);
+  });
+
+  it('T4.5 Pares: with one pair right, ~ and the right pairs, the mistakes with ✗', async () => {
+    const { q, user } = await open('T4.5', 1, isPairs);
+    if (q.kind !== 'pairs') throw new Error('pairs');
+    const [a, b, c] = q.matches as [number, number, number];
+    for (const [card, name] of [a, c, b].entries()) {
+      await user.click(cards()[card]!);
+      await user.click(cards()[3 + name]!);
+    }
+    await user.click(screen.getByRole('button', { name: 'Pronto' }));
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveAttribute('data-result', 'partial');
+    expect(within(feedback).getByRole('heading')).toHaveTextContent('Quase! Um par está certo.');
+    expect(feedback).toHaveTextContent(/Na clave de (sol|fá), [ao] .+ é o /);
+    expect(cards().map((card) => card.dataset.look)).toEqual([
+      'correct',
+      'wrong',
+      'wrong',
+      ...q.names.map((_, i) => (i === a ? 'correct' : 'missed')),
+    ]);
+  });
+
+  it('T4.5 level 2: links the same note on the two clefs; after a mistake, where it is on the other', async () => {
+    const { q, sent, user } = await open('T4.5', 2, isPairs);
+    if (q.kind !== 'pairs') throw new Error('pairs');
+    expect(screen.getByRole('heading', { name: 'Ligue as notas iguais' })).toBeInTheDocument();
+    // the cards say their place, never the name
+    for (const card of cards()) expect(card.getAttribute('aria-label')).not.toMatch(/Dó|Ré|Mi|Lá|Si/);
+    const [a, b, c] = q.matches as [number, number, number];
+    for (const [card, partner] of [b, c, a].entries()) {
+      await user.click(cards()[card]!);
+      await user.click(cards()[3 + partner]!);
+    }
+    await user.click(screen.getByRole('button', { name: 'Pronto' }));
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveAttribute('data-result', 'wrong');
+    expect(feedback).toHaveTextContent(/Na clave de fá, o .+ fica .+\./);
+    expect(sent[0]).toMatchObject({ pairs: [b, c, a] });
+  });
+
+  it('T4.5 level 2: "Qual pauta mostra a mesma nota?" tells what the other staff is', async () => {
+    const octave = (q: TrailQuestion) =>
+      q.kind === 'sameNote' && q.options.every((o) => o.note.letter === q.note.note.letter) && q.note.octave === 3;
+    const { q, user } = await open('T4.5', 2, octave);
+    if (q.kind !== 'sameNote') throw new Error('sameNote');
+    const other = 2 - q.correctIndex;
+    await user.click(screen.getByRole('button', { name: new RegExp(`^.*Pauta ${other}: nota`) }));
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveTextContent(`Era a Pauta ${q.correctIndex + 1}.`);
+    expect(feedback).toHaveTextContent(/Na Pauta \d, o (Lá|Si) é mais grave\./);
+  });
+
+  it('T4.5 level 2: compares a note on each clef, and the same key is "Igual"', async () => {
+    const same = (q: TrailQuestion) => q.kind === 'staffText' && q.options[q.correctIndex] === 'same';
+    const { user } = await open('T4.5', 2, same);
+    const title = 'A Nota 2 é igual, mais grave ou mais aguda que a Nota 1?';
+    expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /^Nota 1: .* na clave de/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /^Nota 2: .* na clave de/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Igual/ }));
+    expect(await screen.findByRole('status')).toHaveTextContent(/As duas são o .+: a mesma tecla\./);
+  });
+
+  it('T4.8 Ache o erro: says the mistake of the stem, its way or its side', async () => {
+    for (const way of [true, false]) {
+      const wrong = (q: TrailQuestion) => {
+        if (q.kind !== 'stemSpot') return false;
+        const { note, stem } = q.options[q.correctIndex]!;
+        return (stemOf(note, 'treble').direction !== stem.direction) === way;
+      };
+      const { q, user } = await open('T4.8', 1, wrong);
+      if (q.kind !== 'stemSpot') throw new Error('stemSpot');
+      await user.click(screen.getByRole('button', { name: new RegExp(`Cartão ${q.correctIndex + 1}:`) }));
+      const feedback = await screen.findByRole('status');
+      expect(feedback).toHaveTextContent('Isso!');
+      expect(feedback).toHaveTextContent(
+        way ? /A nota está (abaixo|acima) da 3ª linha: a haste vai/ : /Haste para (cima|baixo) fica do lado/,
+      );
+      cleanup();
+    }
+  });
+
+  it('T4.8: the missing stem is said only after the answer', async () => {
+    const asks = (q: TrailQuestion) => q.kind === 'staffText' && q.ask === 'stemDirection';
+    const { q, user } = await open('T4.8', 1, asks);
+    if (q.kind !== 'staffText') throw new Error('staffText');
+    expect(screen.getByRole('img', { name: 'Uma nota na pauta, sem haste' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: q.correctIndex === 0 ? /Para baixo/ : /Para cima/ }));
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveTextContent(q.correctIndex === 0 ? 'Vai para cima.' : 'Vai para baixo.');
+    expect(screen.getByRole('img', { name: 'Uma nota na pauta, com a haste certa' })).toBeInTheDocument();
+  });
+
+  const isSequence = (q: TrailQuestion) => q.kind === 'sequence';
+  const card = (letter: string) =>
+    within(screen.getByRole('group', { name: 'Nomes para escolher' })).getByRole('button', { name: NAMES[letter]! });
+
+  it('T4.7 Monte a sequência: fills the places in order, gives a card back, and sends the names', async () => {
+    const { q, sent, user } = await open('T4.7', 2, isSequence);
+    if (q.kind !== 'sequence') throw new Error('sequence');
+    expect(screen.getByRole('heading', { name: 'Monte a sequência' })).toBeInTheDocument();
+    const ready = screen.getByRole('button', { name: 'Pronto' });
+    const [a, b, c, d] = q.answer as [string, string, string, string];
+    await user.click(card(b));
+    await user.click(card(a));
+    expect(card(a)).toBeDisabled();
+    expect(ready).toBeDisabled();
+    // the 1st place gives its card back, and is the next to fill
+    await user.click(screen.getByRole('button', { name: `1ª casa: ${NAMES[b]}. Toque para tirar.` }));
+    expect(card(b)).toBeEnabled();
+    await user.click(card(b));
+    await user.click(card(c));
+    await user.click(card(d));
+    // every place taken: the extra card has nowhere to go
+    for (const name of q.cards) expect(card(name)).toBeDisabled();
+    await user.click(ready);
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveAttribute('data-result', 'partial');
+    expect(feedback).toHaveTextContent('Quase! 2 de 4 certas.');
+    expect(sent[0]).toMatchObject({ names: [b, a, c, d] });
+    const places = within(screen.getByRole('list', { name: 'Sua sequência' })).getAllByRole('listitem');
+    expect(places.map((li) => li.dataset.result)).toEqual(['wrong', 'wrong', 'correct', 'correct']);
+    expect(places[0]).toHaveTextContent(`${NAMES[b]}erradoEra${NAMES[a]}`);
+  });
+
+  it('T4.7 Monte a sequência: all in order is right, and every note sounds', async () => {
+    const { q, user } = await open('T4.7', 1, isSequence);
+    if (q.kind !== 'sequence') throw new Error('sequence');
+    for (const name of q.answer) await user.click(card(name));
+    await user.click(screen.getByRole('button', { name: 'Pronto' }));
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveAttribute('data-result', 'correct');
+    expect(feedback).toHaveTextContent('As 3 notas estão em ordem.');
+    const { events } = sounds.playSound.mock.lastCall![0] as { events: unknown[] };
+    expect(events).toHaveLength(3);
+  });
+
+  it('T4.7: another octave is a mistake, told with the clef; the Dó central has its mark', async () => {
+    // the Ré on the 3rd line of the bass clef
+    const { user } = await open(
+      'T4.7',
+      2,
+      (q) => q.kind === 'find' && q.prompt.type === 'staff' && q.targets[0] === 50 && q.prompt.clefSign === 'bass',
+    );
+    expect(screen.getByRole('img', { name: /clave de fá/ })).toBeInTheDocument();
+    expect(document.querySelector('[data-midi="60"] [data-middle-c]')).not.toBeNull();
+    await user.click(document.querySelector('[data-midi="62"]')!);
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveAttribute('data-result', 'wrong');
+    expect(feedback).toHaveTextContent('Você tocou o Ré de cima. A 3ª linha da clave de fá é o Ré de baixo.');
   });
 });

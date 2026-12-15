@@ -19,9 +19,17 @@ export interface KeyboardViewProps {
 /** Widest a white key gets, and the narrowest before the keyboard scrolls sideways (token tecla-piano). */
 const MAX_WHITE = 64;
 const MIN_WHITE = 44;
+/** Half of the dot on the Dó central (`size-3`). */
+const DOT = 6;
+/** MIDI number of the Dó central. */
+const MIDDLE_C = 60;
+
+/** Where the Dó central is: on the screen, or past one end of what shows of the keyboard. */
+export type MiddleCPlace = 'inView' | 'left' | 'right';
 
 const KEY_FACE: Record<KeyMark | 'lit' | 'plain', { white: string; black: string }> = {
-  plain: { white: 'bg-tecla-branca text-texto', black: 'bg-tecla-preta' },
+  // the keys are light in both themes: the names on them are always dark
+  plain: { white: 'bg-tecla-branca text-tecla-preta', black: 'bg-tecla-preta' },
   lit: { white: 'bg-destaque text-texto-sobre-destaque', black: 'bg-destaque' },
   chosen: { white: 'bg-borda text-texto', black: 'bg-primaria-hover' },
   correct: { white: 'bg-acerto text-texto-sobre-acerto', black: 'bg-acerto text-texto-sobre-acerto' },
@@ -39,6 +47,7 @@ const KEY_FACE: Record<KeyMark | 'lit' | 'plain', { white: string; black: string
  * Two octaves on a phone are too narrow for a finger: the keyboard scrolls sideways,
  * starting with the lit key in view. With `fit` (an answered question, no more taps) it
  * shrinks to show every key at once: 44px is the size for a finger, not for the eye.
+ * `middleC` puts a dot on the Dó central, so the octave of a lit key can be told.
  * `numbers` writes "1" and "2" under two lit keys, for "Qual delas é o Mi?".
  */
 export function PianoKeyboard({
@@ -51,6 +60,9 @@ export function PianoKeyboard({
   fit = false,
   reveal,
   numbers,
+  middleC = false,
+  onMiddleC,
+  short = false,
 }: {
   view: KeyboardViewProps;
   marks?: Readonly<Record<number, KeyMark>>;
@@ -69,6 +81,15 @@ export function PianoKeyboard({
   reveal?: number | undefined;
   /** A number under each of these white keys, in order: 1, 2. */
   numbers?: readonly number[] | undefined;
+  /** Marks the Dó central with a dot. */
+  middleC?: boolean;
+  /**
+   * Told where its dot is, at the start and when the keyboard is dragged. The caller then says which
+   * way to drag, so the line under the keyboard does not say it again.
+   */
+  onMiddleC?: ((place: MiddleCPlace) => void) | undefined;
+  /** Lower on phones: an answered question with a tall staff above it. */
+  short?: boolean;
 }) {
   const { t } = useTranslation();
   const keys = useMemo(() => keyboard(view.first, view.whiteKeys), [view.first, view.whiteKeys]);
@@ -77,6 +98,19 @@ export function PianoKeyboard({
   const scroller = useRef<HTMLDivElement>(null);
   const [scrolls, setScrolls] = useState(false);
   const litKey = view.lit[0];
+  const [middleCPlace, setMiddleCPlace] = useState<MiddleCPlace>();
+  const findMiddleC = () => {
+    const box = scroller.current;
+    const key = box?.querySelector<HTMLElement>(`[data-midi="${MIDDLE_C}"]`);
+    if (!box?.clientWidth || !key || !onMiddleC) return;
+    // the whole dot, in the middle of the key
+    const dot = key.offsetLeft + key.offsetWidth / 2;
+    const place =
+      dot - DOT < box.scrollLeft ? 'left' : dot + DOT > box.scrollLeft + box.clientWidth ? 'right' : 'inView';
+    if (place === middleCPlace) return;
+    setMiddleCPlace(place);
+    onMiddleC(place);
+  };
 
   // show the lit key (or the start) and say when the keyboard can be dragged
   useEffect(() => {
@@ -93,6 +127,12 @@ export function PianoKeyboard({
     window.addEventListener('resize', check);
     return () => window.removeEventListener('resize', check);
   }, [litKey, reveal, view.first, view.whiteKeys, fit]);
+  // after the effect above, which moves the keyboard
+  useEffect(() => {
+    findMiddleC();
+    window.addEventListener('resize', findMiddleC);
+    return () => window.removeEventListener('resize', findMiddleC);
+  });
 
   const n = whites.length;
   const interactive = Boolean(onTap);
@@ -124,6 +164,7 @@ export function PianoKeyboard({
     <div className="flex flex-col gap-2">
       <div
         ref={scroller}
+        onScroll={findMiddleC}
         className="overflow-x-auto overscroll-x-contain rounded-xl"
         role={interactive ? 'group' : 'img'}
         aria-label={
@@ -133,7 +174,7 @@ export function PianoKeyboard({
         }
       >
         <div
-          className="relative mx-auto flex h-[196px] md:h-[220px]"
+          className={`relative mx-auto flex ${short ? 'h-[160px]' : 'h-[196px]'} md:h-[220px]`}
           style={{ minWidth: fit ? 0 : n * MIN_WHITE, maxWidth: n * MAX_WHITE }}
         >
           {whites.map((key, i) => {
@@ -150,6 +191,7 @@ export function PianoKeyboard({
                 ].join(' ')}
               >
                 {icon && <Icon name={icon} size={marks[key.midi] === 'missed' ? 16 : 22} />}
+                {middleC && key.midi === MIDDLE_C && <span data-middle-c className="size-3 rounded-full bg-current" />}
                 {view.labels && <span>{noteName(key.note!)}</span>}
               </Key>
             );
@@ -186,7 +228,14 @@ export function PianoKeyboard({
           </div>
         )}
       </div>
-      {interactive && scrolls && !fit && <p className="text-base text-texto-secundario">{t('keyboard.drag')}</p>}
+      {interactive && scrolls && !fit && (
+        // keeps its place when the caller says it: the keys never move under the finger
+        <p
+          className={`text-base text-texto-secundario ${middleCPlace === 'left' || middleCPlace === 'right' ? 'invisible' : ''}`}
+        >
+          {t('keyboard.drag')}
+        </p>
+      )}
     </div>
   );
 }

@@ -1,5 +1,13 @@
-import type { StaffPosition } from '@clube/theory';
+import { type PitchedNote, type StaffPosition, parsePitchedNote, samePitchedNote } from '@clube/theory';
 import type { TFunction } from 'i18next';
+import { noteName } from './treble-reading-text';
+
+export const MIDDLE_C = parsePitchedNote('C4');
+
+/** "Lá", or "Dó central" (only after the answer). */
+export function staffNoteName(t: TFunction, note: PitchedNote): string {
+  return samePitchedNote(note, MIDDLE_C) ? t('staff.names.middleC') : noteName(note.note);
+}
 
 /** "na 2ª linha", "no 2º espaço", "logo embaixo da pauta", "na linha suplementar, embaixo da pauta"... */
 export function positionText(t: TFunction, position: StaffPosition): string {

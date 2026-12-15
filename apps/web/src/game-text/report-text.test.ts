@@ -12,7 +12,10 @@ describe('report texts', () => {
     expect(reportNoteLabel(t, n('E', 4))).toBe('Mi · 1ª linha');
     expect(reportNoteLabel(t, n('E', 5))).toBe('Mi · 4º espaço');
     expect(reportNoteLabel(t, n('G', 5))).toBe('Sol · em cima da pauta');
-    expect(reportNoteLabel(t, n('A', 5))).toBe('Lá · linha suplementar de cima');
+    expect(reportNoteLabel(t, n('A', 5))).toBe('Lá · 1ª linha suplementar de cima');
+    expect(reportNoteLabel(t, { ...n('D', 3), clef: 'bass' })).toBe('Ré · 3ª linha · clave de fá');
+    expect(reportNoteLabel(t, { ...n('C', 4), clef: 'bass' })).toBe('Dó central · clave de fá');
+    expect(reportNoteLabel(t, n('B', 3))).toBe('Si · abaixo da 1ª linha suplementar');
   });
 
   it('writes the week and the last day played', () => {

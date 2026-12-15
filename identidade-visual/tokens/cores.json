@@ -115,6 +115,8 @@
       "parcial-borda": "#906604",
       "vazio-borda": "#818895",
       "pauta": "#14213D",
+      "nota-movel": "#556EA0",
+      "nota-dada": "#818895",
       "tecla-branca": "#FFFFFF",
       "tecla-preta": "#14213D",
       "veu": "rgba(20, 33, 61, 0.5)"
@@ -154,6 +156,8 @@
       "parcial-borda": "#C9983B",
       "vazio-borda": "#556EA0",
       "pauta": "#F6F7F8",
+      "nota-movel": "#ADBEDF",
+      "nota-dada": "#9CA2AD",
       "tecla-branca": "#F6F7F8",
       "tecla-preta": "#0F1C37",
       "veu": "rgba(15, 28, 55, 0.7)"

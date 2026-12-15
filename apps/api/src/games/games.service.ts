@@ -9,11 +9,16 @@ import {
   drawTrailRound,
   findSubstage,
   gradeAnswer,
+  isPlayableSubstage,
+  levelsOf,
+  missedCard,
+  missedNote,
   newSeed,
   publicQuestion,
   reviewTarget,
+  type PairCard,
 } from '@clube/games';
-import type { PitchedNote } from '@clube/theory';
+import { type PitchedNote, noteAtStep, type Letter } from '@clube/theory';
 import {
   BadRequestException,
   ConflictException,
@@ -21,13 +26,15 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { ClassroomsService } from '../classrooms/classrooms.service.js';
 import type { AuthUser } from '../common/auth/auth-user.js';
 import { isUniqueViolation } from '../common/prisma-errors.js';
+import type { Env } from '../config/env.js';
 import type { GameMode, GameSession } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { TrailRoundDto } from '../trail/dto/trail.dto.js';
-import { TrailService, isPlayable } from '../trail/trail.service.js';
+import { TrailService } from '../trail/trail.service.js';
 import type { AnswerResultDto, SubmitAnswerDto } from './dto/answer.dto.js';
 import type { MixedRoundDto } from './dto/mixed-round.dto.js';
 import type { KeyboardViewDto, TrailQuestionDto } from './dto/trail-question.dto.js';
@@ -63,6 +70,7 @@ export class GamesService {
     private readonly prisma: PrismaService,
     private readonly trail: TrailService,
     private readonly classrooms: ClassroomsService,
+    private readonly config: ConfigService<Env, true>,
   ) {}
 
   /**
@@ -100,17 +108,20 @@ export class GamesService {
    */
   async openTrialRound(
     user: AuthUser,
-    classroomId: string,
+    classroomId: string | undefined,
     substageId: string,
     level: number,
     seed: number = newSeed(),
   ): Promise<TrailRoundDto> {
-    await this.classrooms.findManaged(user, classroomId);
+    // from Trilhas there is no class; from a class, it must be theirs
+    if (classroomId) await this.classrooms.findManaged(user, classroomId);
     const found = findSubstage(substageId);
     if (!found) throw new NotFoundException('no such part');
     const { stage, substage } = found;
-    if (!substage.assetsReady || !isPlayable(substage)) throw new ConflictException('this part is not ready yet');
+    const ready = substage.assetsReady || this.config.get('PREVIEW_PARTS', { infer: true });
+    if (!ready || !isPlayableSubstage(substage.id)) throw new ConflictException('this part is not ready yet');
     if (level > substage.levels) throw new BadRequestException(`${substage.id} has ${substage.levels} level(s)`);
+    if (level > levelsOf(substage.id)) throw new ConflictException('this level is not ready yet');
     const questions = trailQuestions(substage.id, level, seed);
     const session = await this.prisma.gameSession.create({
       data: {
@@ -178,16 +189,9 @@ export class GamesService {
     const planned = questions[dto.position];
     if (!planned) throw new ConflictException('no such question');
     const { question, substage, level } = planned;
-    const answer: TrailAnswer | undefined =
-      dto.keys !== undefined
-        ? { keys: dto.keys }
-        : dto.optionIndex !== undefined
-          ? { optionIndex: dto.optionIndex }
-          : undefined;
+    const answer = trailAnswer(dto);
     if (!answer || !answerFits(question, answer)) {
-      throw new BadRequestException(
-        question.kind === 'find' ? `send keys: ${question.taps} key(s)` : 'send optionIndex: one of the options',
-      );
+      throw new BadRequestException(answerHelp(question));
     }
     const grade = gradeAnswer(question, answer);
     const isCorrect = grade.result === 'correct';
@@ -202,7 +206,7 @@ export class GamesService {
           data: {
             gameSessionsId: session.id,
             position: dto.position,
-            question: questionJson(question),
+            question: questionJson(question, answer),
             answer: { ...answer, result: grade.result },
             isCorrect,
             timeMs: dto.timeMs ?? null,
@@ -232,6 +236,9 @@ export class GamesService {
       result: grade.result,
       ...(grade.correctIndex !== undefined ? { correctIndex: grade.correctIndex } : {}),
       ...(grade.correctKeys ? { correctKeys: [...grade.correctKeys] } : {}),
+      ...(grade.correctSteps ? { correctSteps: [...grade.correctSteps] } : {}),
+      ...(grade.correctPairs ? { correctPairs: [...grade.correctPairs] } : {}),
+      ...(grade.correctNames ? { correctNames: [...grade.correctNames] } : {}),
       finished,
       correctCount,
     };
@@ -299,6 +306,24 @@ export class GamesService {
   }
 }
 
+/** The answer in a request; undefined without one. */
+function trailAnswer({ keys, optionIndex, step, pairs, names }: SubmitAnswerDto): TrailAnswer | undefined {
+  if (keys !== undefined) return { keys };
+  if (optionIndex !== undefined) return { optionIndex };
+  if (step !== undefined) return { step };
+  if (pairs !== undefined) return { pairs };
+  return names !== undefined ? { names: names as Letter[] } : undefined;
+}
+
+/** What the API expects as the answer to a question, for whoever sent something else. */
+function answerHelp(question: TrailQuestion): string {
+  if (question.kind === 'find') return `send keys: ${question.taps} key(s)`;
+  if (question.kind === 'place') return `send step: from ${question.minStep} to ${question.maxStep}`;
+  if (question.kind === 'pairs') return 'send pairs: the position of a different name for each card';
+  if (question.kind === 'sequence') return `send names: ${question.notes.length} of the cards, each one once`;
+  return 'send optionIndex: one of the options';
+}
+
 /** The questions of a round, as JSON for the database. */
 const stored = (questions: readonly StoredQuestion[]) => JSON.parse(JSON.stringify(questions)) as object;
 
@@ -333,19 +358,85 @@ const keyboardDto = (k: KeyboardView): KeyboardViewDto => ({
   lit: [...k.lit],
 });
 
+const pairCard = (card: PairCard) => ({
+  note: pitched(card.note),
+  ...(card.clefSign ? { clefSign: card.clefSign } : {}),
+});
+
 /** A trail question as the API sends it (no answer in it). */
 export function questionDto(q: PublicQuestion): TrailQuestionDto {
   if (q.kind === 'staff')
-    return { kind: q.kind, index: q.index, note: pitched(q.note), options: q.options.map(natural) };
+    return {
+      kind: q.kind,
+      index: q.index,
+      note: pitched(q.note),
+      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
+      options: q.options.map(natural),
+    };
+  if (q.kind === 'spot') {
+    return {
+      kind: q.kind,
+      index: q.index,
+      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
+      cards: q.options.map((card) => ({ note: pitched(card.note), letter: card.letter })),
+    };
+  }
+  if (q.kind === 'stemSpot') {
+    const stemCards = q.options.map((card) => ({ note: pitched(card.note), stem: { ...card.stem } }));
+    return { kind: q.kind, index: q.index, stemCards };
+  }
+  if (q.kind === 'sameNote') {
+    return { kind: q.kind, index: q.index, note: pitched(q.note), staves: q.options.map(pitched) };
+  }
+  if (q.kind === 'place') {
+    const { prompt: p } = q;
+    return {
+      kind: q.kind,
+      index: q.index,
+      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
+      write:
+        p.type === 'note'
+          ? { type: p.type, letter: p.letter, ...(p.side ? { side: p.side } : {}) }
+          : p.type === 'key'
+            ? { type: p.type, keyboard: keyboardDto(p.keyboard) }
+            : p.type === 'step'
+              ? { type: p.type, direction: p.direction, reference: pitched(p.reference) }
+              : { type: p.type, reference: pitched(p.reference) },
+      start: q.start,
+      minStep: q.minStep,
+      maxStep: q.maxStep,
+    };
+  }
+  if (q.kind === 'pairs') {
+    return {
+      kind: q.kind,
+      index: q.index,
+      pairCards: q.cards.map(pairCard),
+      names: [...q.names],
+      ...(q.partners ? { partners: q.partners.map(pairCard) } : {}),
+    };
+  }
+  if (q.kind === 'sequence') {
+    return {
+      kind: q.kind,
+      index: q.index,
+      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
+      notes: q.notes.map(pitched),
+      names: [...q.cards],
+    };
+  }
   if (q.kind === 'staffText') {
     return {
       kind: q.kind,
       index: q.index,
       ask: q.ask,
       clef: q.clef,
+      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
       notes: q.notes.map(pitched),
       ...(q.place ? { place: q.place } : {}),
       ...(q.letter ? { letter: q.letter } : {}),
+      ...(q.stems ? { stems: q.stems.map((stem) => ({ ...stem })) } : {}),
+      ...(q.direction ? { direction: q.direction } : {}),
       choices: [...q.options],
     };
   }
@@ -361,11 +452,12 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
   }
   if (q.kind === 'find') {
     const { prompt: p } = q;
+    const sign = 'clefSign' in p && p.clefSign ? { clefSign: p.clefSign } : {};
     const prompt =
       p.type === 'staff'
-        ? { type: p.type, note: pitched(p.note) }
+        ? { type: p.type, note: pitched(p.note), ...sign }
         : p.type === 'staffPair'
-          ? { type: p.type, direction: p.direction, notes: p.notes.map(pitched) }
+          ? { type: p.type, direction: p.direction, notes: p.notes.map(pitched), ...sign }
           : { ...p };
     return { kind: q.kind, index: q.index, keyboard: keyboardDto(q.keyboard), prompt, taps: q.taps };
   }
@@ -403,10 +495,14 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
   };
 }
 
-/** The note a question asks to read on the treble staff, if it does. */
-function noteRead(q: TrailQuestion): PitchedNote | undefined {
-  if (q.kind === 'staff') return q.note;
-  if (q.kind === 'staffText' && (q.ask === 'isNote' || q.ask === 'isG')) return q.notes[0];
+/** The note a question asks to read or to write on the staff, if it does. With several notes, the first one missed. */
+function noteRead(q: TrailQuestion, answer: TrailAnswer): PitchedNote | undefined {
+  if (q.kind === 'staff' || q.kind === 'sameNote') return q.note;
+  if (q.kind === 'place') return noteAtStep(q.targets[0]!, q.clefSign ?? 'treble');
+  if (q.kind === 'pairs') return q.cards[missedCard(q.matches, answer)]!.note;
+  if (q.kind === 'sequence') return q.notes[missedNote(q.answer, answer)];
+  if (q.kind === 'spot') return q.options[q.correctIndex]?.note;
+  if (q.kind === 'staffText' && (q.ask === 'isNote' || q.ask === 'isG' || q.ask === 'whichLedger')) return q.notes[0];
   if (q.kind === 'staffText' && q.ask === 'whichNote') return q.notes[q.correctIndex];
   if (q.kind === 'find' && q.prompt.type === 'staff') return q.prompt.note;
   return undefined;
@@ -414,9 +510,12 @@ function noteRead(q: TrailQuestion): PitchedNote | undefined {
 
 /**
  * What is stored in `answers.question`: the whole question with its answer. Questions that
- * read a note on the staff keep it at the top as `note`, which the weekly report counts.
+ * read a note on the staff keep it at the top as `note`, which the weekly report counts; on the
+ * bass clef the note says so (without `clef`, treble).
  */
-function questionJson(q: TrailQuestion) {
-  const note = noteRead(q);
-  return JSON.parse(JSON.stringify(note ? { ...q, note: pitched(note) } : q)) as object;
+function questionJson(q: TrailQuestion, answer: TrailAnswer) {
+  const note = noteRead(q, answer);
+  const on = q.kind === 'pairs' ? q.cards[missedCard(q.matches, answer)]! : q.kind === 'find' ? q.prompt : q;
+  const clef = 'clefSign' in on && on.clefSign ? { clef: on.clefSign } : {};
+  return JSON.parse(JSON.stringify(note ? { ...q, note: { ...pitched(note), ...clef } } : q)) as object;
 }

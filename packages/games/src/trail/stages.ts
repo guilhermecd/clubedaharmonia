@@ -1,6 +1,7 @@
 import { T1 } from './t1';
 import { T2 } from './t2';
 import { T3 } from './t3';
+import { T4, T4_OPEN } from './t4';
 import { type Stage, type StageId, type Substage, TRAIL_RULES } from './types';
 
 /** Stages without a sheet yet: on the map with code and title only, "em breve". */
@@ -11,7 +12,7 @@ export const TRAIL: readonly Stage[] = [
   T1,
   T2,
   T3,
-  comingSoon('T4', 'A'),
+  T4_OPEN ? T4 : comingSoon('T4', 'A'),
   comingSoon('T5', 'B'),
   comingSoon('T6', 'B'),
   comingSoon('T7', 'C'),
@@ -22,6 +23,12 @@ export const TRAIL: readonly Stage[] = [
   comingSoon('T12', 'C'),
 ];
 
+/**
+ * Stages being built: on the map they are still "em breve" (above), and only `findSubstage`
+ * knows their parts, so a teacher can try them where the API allows it (`PREVIEW_PARTS`).
+ */
+export const STAGES_IN_PROGRESS: readonly Stage[] = [T4];
+
 /** The stage with this code, or undefined. */
 export function findStage(id: string): Stage | undefined {
   return TRAIL.find((stage) => stage.id === id);
@@ -29,7 +36,7 @@ export function findStage(id: string): Stage | undefined {
 
 /** The part with this code ("T2.3") and its stage, or undefined. */
 export function findSubstage(id: string): { stage: Stage; substage: Substage; index: number } | undefined {
-  for (const stage of TRAIL) {
+  for (const stage of [...TRAIL, ...STAGES_IN_PROGRESS]) {
     const index = stage.substages.findIndex((s) => s.id === id);
     if (index >= 0) return { stage, substage: stage.substages[index]!, index };
   }

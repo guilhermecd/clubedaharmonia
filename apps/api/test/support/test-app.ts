@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import type { TrailQuestion } from '@clube/games';
+import { type TrailAnswer, type TrailQuestion, hasOptions } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
@@ -74,8 +74,14 @@ export async function questionsOf(app: INestApplication, sessionId: string): Pro
 }
 
 /** The body of a right (or wrong) answer to a question. */
-export function answerTo(q: TrailQuestion, right: boolean): { optionIndex: number } | { keys: number[] } {
-  if (q.kind !== 'find') return { optionIndex: right ? q.correctIndex : (q.correctIndex + 1) % q.options.length };
+export function answerTo(q: TrailQuestion, right: boolean): TrailAnswer {
+  if (hasOptions(q)) return { optionIndex: right ? q.correctIndex : (q.correctIndex + 1) % q.options.length };
+  if (q.kind === 'place') {
+    const [step] = q.targets as [number];
+    return { step: right ? step : step === q.maxStep ? step - 1 : step + 1 };
+  }
+  if (q.kind === 'pairs') return { pairs: right ? q.matches : [...q.matches.slice(1), q.matches[0]!] };
+  if (q.kind === 'sequence') return { names: right ? q.answer : [...q.answer.slice(1), q.answer[0]!] };
   if (right) return { keys: q.targets.slice(0, q.taps) };
   // a key that is not an answer: one semitone below the lowest target is never one
   return { keys: Array.from({ length: q.taps }, () => Math.min(...q.targets) - 1) };

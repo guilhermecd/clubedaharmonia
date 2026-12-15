@@ -1,18 +1,25 @@
 import { type Stage, type Substage, minimumRounds, readySubstages } from '@clube/games';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pill } from '../components/atoms';
+import { useSearchParams } from 'react-router';
+import { ButtonLink, Pill } from '../components/atoms';
 import { type Column, DataTable, TrailPanel } from '../components/organisms';
 import { TeacherTemplate } from '../components/templates';
 import { gameName, stageTitle, substageTitle } from '../game-text/trail-text';
 import { TRAILS, trailName } from '../game-text/trails';
+import { tryLevelPath } from './trial-paths';
 
 type Row = { id: string; stage: Stage; part?: Substage };
 
-/** "Trilhas": what exists in the app, to consult. Releasing to students is done inside each class. */
+/**
+ * "Trilhas": what exists in the app, to consult and to try, with or without a class. Releasing to
+ * students is done inside each class.
+ */
 export function TrailsPage() {
   const { t } = useTranslation();
-  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  // back from trying a part, its stage is still open
+  const [search] = useSearchParams();
+  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set(search.getAll('stage')));
   const toggle = (id: string) =>
     setOpen((before) => {
       const next = new Set(before);
@@ -56,6 +63,22 @@ export function TrailsPage() {
           </Pill>
         );
       },
+    },
+    {
+      id: 'try',
+      header: t('trails.columnAction'),
+      hideHeader: true,
+      align: 'right',
+      cell: ({ part }) =>
+        part?.assetsReady ? (
+          <ButtonLink
+            to={tryLevelPath(undefined, part.id)}
+            aria-label={t('trial.tryPart', { part: part.id })}
+            className="px-4! text-base! whitespace-nowrap"
+          >
+            {t('trial.try')}
+          </ButtonLink>
+        ) : null,
     },
   ];
 

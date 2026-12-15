@@ -30,6 +30,7 @@ export function AnswerKey({
   children,
   compact = false,
   plain = false,
+  cornerMark = false,
 }: {
   /** The words of the option; with `children` they are what screen readers say. */
   label: string;
@@ -39,6 +40,8 @@ export function AnswerKey({
   compact?: boolean;
   /** The children already show ✓ and ✗ with the color. */
   plain?: boolean;
+  /** ✓ and ✗ in the corner, so a drawing with its name stays in the middle. */
+  cornerMark?: boolean;
   /** Keyboard shortcut shown in the corner on computers (1 to 4). */
   shortcut?: string;
   state?: AnswerKeyState;
@@ -46,6 +49,7 @@ export function AnswerKey({
 }) {
   const { t } = useTranslation();
   const answered = state !== 'idle';
+  const mark = !plain && (state === 'correct' ? 'check' : state === 'wrong' ? 'cross' : undefined);
   return (
     <button
       type="button"
@@ -67,8 +71,12 @@ export function AnswerKey({
           {shortcut}
         </span>
       )}
-      {!plain && state === 'correct' && <Icon name="check" />}
-      {!plain && state === 'wrong' && <Icon name="cross" />}
+      {mark && cornerMark && (
+        <span className="absolute top-2 right-2">
+          <Icon name={mark} />
+        </span>
+      )}
+      {mark && !cornerMark && <Icon name={mark} />}
       {children ? (
         <>
           {children}

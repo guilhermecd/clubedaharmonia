@@ -24,6 +24,7 @@ const PATHS = {
   back: ['M15 5l-7 7 7 7'],
   down: ['M6 9.5l6 6 6-6'],
   'arrow-down': ['M12 5v14', 'M6 13l6 6 6-6'],
+  'arrow-up': ['M12 19V5', 'M6 11l6-6 6 6'],
   plus: ['M12 5v14M5 12h14'],
   search: ['M11 4a7 7 0 110 14 7 7 0 010-14z', 'M20 20l-4-4'],
   copy: ['M9 9h11v11H9z', 'M5.5 15H4V4h11v1.5'],

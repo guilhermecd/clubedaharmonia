@@ -5,6 +5,8 @@ export interface StoredNote {
   letter: string;
   accidental: number;
   octave: number;
+  /** Without it, treble: every answer before the T4. */
+  clef?: string;
 }
 
 /** One recorded round of the week, with its answers. */
@@ -61,7 +63,7 @@ export interface WeeklyReport {
 export const MIN_ANSWERS_PER_NOTE = 5;
 const HARDEST_COUNT = 3;
 
-const noteKey = (n: StoredNote) => `${n.letter}${n.accidental}:${n.octave}`;
+const noteKey = (n: StoredNote) => `${n.letter}${n.accidental}:${n.octave}:${n.clef ?? 'treble'}`;
 const percent = (part: number, whole: number) => Math.round((100 * part) / whole);
 /** Low to high on the staff, for stable ties. */
 const staffOrder = (n: StoredNote) => n.octave * 7 + 'CDEFGAB'.indexOf(n.letter);

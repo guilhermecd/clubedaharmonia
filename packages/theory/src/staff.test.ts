@@ -3,12 +3,18 @@ import { describe, expect, it } from 'vitest';
 import {
   diatonicDistance,
   diatonicShift,
+  ledgerLineOf,
   midiOf,
   nearestPitchedNote,
   note,
+  noteAtStep,
   parsePitchedNote,
   samePitchedNote,
+  samePlaceInOtherClef,
   staffPosition,
+  stemDirection,
+  stemOf,
+  stemSide,
   toScientificPitch,
 } from './index';
 
@@ -100,5 +106,57 @@ describe('treble clef staff positions', () => {
   it('uses G2 as the bottom line of the bass clef', () => {
     expect(staffPosition(p('G2'), 'bass')).toMatchObject({ kind: 'line', number: 1 });
     expect(staffPosition(p('C4'), 'bass')).toMatchObject({ kind: 'line', region: 'above', number: 1 });
+  });
+});
+
+describe('bass clef, ledger lines and stems (T4)', () => {
+  it('names every place from Dó2 to Mi4 as Tonal does', () => {
+    const scale = Scale.rangeOf('C major')('C2', 'E4');
+    expect(scale).toHaveLength(17);
+    scale.forEach((name, i) => {
+      // Dó2 sits 4 steps under the bottom line
+      expect(toScientificPitch(noteAtStep(i - 4, 'bass'))).toBe(name);
+      expect(staffPosition(p(name!), 'bass').step).toBe(i - 4);
+      expect(midiOf(p(name!))).toBe(TonalNote.midi(name!));
+    });
+  });
+
+  it('Sol2 is the 1st line, Fá3 the 4th and Lá3 the 5th', () => {
+    const line = (name: string) => staffPosition(p(name), 'bass');
+    expect(line('G2')).toMatchObject({ kind: 'line', region: 'inside', number: 1 });
+    expect(line('F3')).toMatchObject({ kind: 'line', region: 'inside', number: 4 });
+    expect(line('A3')).toMatchObject({ kind: 'line', region: 'inside', number: 5 });
+  });
+
+  it('counts ledger lines from the staff, in both clefs', () => {
+    const at = (name: string, clef: 'treble' | 'bass') => ledgerLineOf(p(name), clef);
+    expect(at('C4', 'treble')).toEqual({ side: 'below', number: 1 });
+    expect(at('A3', 'treble')).toEqual({ side: 'below', number: 2 });
+    expect(at('A5', 'treble')).toEqual({ side: 'above', number: 1 });
+    expect(at('C6', 'treble')).toEqual({ side: 'above', number: 2 });
+    expect(at('C4', 'bass')).toEqual({ side: 'above', number: 1 });
+    expect(at('E4', 'bass')).toEqual({ side: 'above', number: 2 });
+    expect(at('E2', 'bass')).toEqual({ side: 'below', number: 1 });
+    expect(at('C2', 'bass')).toEqual({ side: 'below', number: 2 });
+    for (const none of ['B5', 'G5', 'B4', 'D4', 'B3']) expect(at(none, 'treble')).toBeUndefined();
+  });
+
+  it('the same place has another name in the other clef', () => {
+    expect(samePlaceInOtherClef(p('D3'), 'bass')).toEqual(p('B4'));
+    expect(samePlaceInOtherClef(p('B4'), 'treble')).toEqual(p('D3'));
+  });
+
+  it('the stem goes up below the 3rd line, down above it, either way on it', () => {
+    expect(['C4', 'A4', 'B4', 'C5', 'A5'].map((n) => stemDirection(p(n), 'treble'))).toEqual([
+      'up',
+      'up',
+      'either',
+      'down',
+      'down',
+    ]);
+    expect(stemDirection(p('D3'), 'bass')).toBe('either');
+    expect([stemSide('up'), stemSide('down')]).toEqual(['right', 'left']);
+    expect(stemOf(p('E4'), 'treble')).toEqual({ direction: 'up', side: 'right' });
+    expect(stemOf(p('F5'), 'treble')).toEqual({ direction: 'down', side: 'left' });
   });
 });

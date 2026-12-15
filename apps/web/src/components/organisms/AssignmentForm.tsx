@@ -1,4 +1,4 @@
-import { saoPauloDate } from '@clube/games';
+import { type StageId, TRAIL, readySubstages, saoPauloDate } from '@clube/games';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AssignmentDraftDto, CreateAssignmentDto } from '../../api/generated';
@@ -7,8 +7,8 @@ import { Alert, Button } from '../atoms';
 import { CheckboxField, FormField, SegmentedControl, SelectField } from '../molecules';
 
 /** Stages a teacher can give as a task now (those with parts in the app). */
-export const TASK_STAGES = ['T1', 'T2', 'T3'] as const;
-export type TaskStage = (typeof TASK_STAGES)[number];
+export const TASK_STAGES: readonly StageId[] = TRAIL.filter((s) => readySubstages(s).length > 0).map((s) => s.id);
+export type TaskStage = StageId;
 
 /** A week from today (São Paulo), the default due day. */
 export function defaultDueDate(now: Date = new Date()): string {

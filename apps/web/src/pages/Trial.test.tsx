@@ -90,7 +90,7 @@ describe('the teacher tries the trail', () => {
     const t2 = await screen.findByRole('button', { name: 'T2 · Notas no teclado' });
     expect(t2).toHaveAttribute('aria-expanded', 'false');
     // stages still without content do not open
-    expect(screen.queryByRole('button', { name: /^T4 · / })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^T5 · / })).not.toBeInTheDocument();
 
     await user.click(t2);
     expect(t2).toHaveAttribute('aria-expanded', 'true');
@@ -165,6 +165,37 @@ describe('the teacher tries the trail', () => {
     expect(sent).toHaveLength(2);
     expect(sent[1]).toEqual(sent[0]);
     expect(router.state.location.pathname).toContain('/play');
+  });
+
+  it('from Trilhas, with no class: tries a part and goes back to the same stage', async () => {
+    const sent: unknown[] = [];
+    fakeApiRoutes({
+      'GET /classrooms': [200, []],
+      'POST /trail/trial-rounds': (body) => {
+        sent.push(body);
+        return [200, round];
+      },
+      [ANSWERS]: grade,
+    });
+    const user = userEvent.setup();
+    const router = renderAt('/teacher/trails');
+    await user.click(await screen.findByRole('button', { name: 'T3 · Pauta e clave de sol' }));
+    await user.click(screen.getByRole('link', { name: 'Experimentar a T3.5' }));
+    expect(router.state.location.pathname).toBe('/teacher/trails/try/T3.5');
+    await user.click(screen.getByRole('radio', { name: /^Nível 2/ }));
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    expect(router.state.location.pathname).toBe('/teacher/trails/try/T3.5/card');
+    await user.click(screen.getByRole('button', { name: 'Começar' }));
+    for (let i = 0; i < 10; i++) {
+      await screen.findByRole('heading', { name: 'Que nota é esta?' });
+      await user.keyboard(String(questions[i]!.correctIndex + 1));
+      await screen.findByRole('status');
+      await user.keyboard('{Enter}');
+    }
+    expect(sent).toEqual([{ substage: 'T3.5', level: 2 }]);
+    await user.click(await screen.findByRole('button', { name: 'Voltar às Trilhas' }));
+    expect(router.state.location.pathname + router.state.location.search).toBe('/teacher/trails?stage=T3');
+    expect(await screen.findByRole('link', { name: 'Experimentar a T3.5' })).toBeInTheDocument();
   });
 
   it('"Outro nível" keeps the level chosen and does not show the card again', async () => {
@@ -244,7 +275,7 @@ describe('the teacher tries the trail', () => {
       'GET /classrooms': [200, []],
     });
     renderAt('/teacher');
-    expect(await screen.findByText('Crie uma turma para experimentar a trilha.')).toBeInTheDocument();
+    expect(await screen.findByText(ptBR.trial.withoutClass)).toBeInTheDocument();
     session.set({ accessToken: 'token', user: { ...teacherUser, kind: 'student', nickname: 'Lia' } });
     const router = renderAt(`/teacher/classrooms/${CLASS}/try/T2.3`);
     expect(router.state.location.pathname).not.toContain('/try/');

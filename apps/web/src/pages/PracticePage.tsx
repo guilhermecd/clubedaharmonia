@@ -1,3 +1,4 @@
+import type { PracticeGame } from '@clube/games';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -75,10 +76,10 @@ export function PracticePage() {
             {stage.games.map((g) => (
               <GameOption
                 key={g.game}
-                name={t(`modes.practice.games.${g.game as 'find' | 'lightning' | 'listen'}`)}
+                name={t(`modes.practice.games.${g.game as PracticeGame}`)}
                 line={
                   g.available
-                    ? t(`modes.practice.examples.${g.game as 'find' | 'lightning' | 'listen'}`)
+                    ? t(`modes.practice.examples.${g.game as PracticeGame}`)
                     : g.blocked === 'notOpenYet'
                       ? t('modes.practice.notOpenYet')
                       : t('modes.practice.notInStage', { stage: stage.stage })
@@ -88,12 +89,6 @@ export function PracticePage() {
                 onChoose={() => setGame(g.game)}
               />
             ))}
-            <GameOption
-              name={t('modes.practice.games.sequence')}
-              line={t('modes.practice.notInStage', { stage: stage.stage })}
-              checked={false}
-              disabled
-            />
           </fieldset>
           {/* not a game but a way to play one; off until the student passes the stage */}
           <SwitchField

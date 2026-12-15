@@ -42,7 +42,8 @@ describe('trail', () => {
       'open',
       'locked',
       'locked',
-      ...Array(9).fill('comingSoon'),
+      'locked',
+      ...Array(8).fill('comingSoon'),
     ]);
     expect(body.current).toEqual({
       stage: 'T1',
@@ -138,12 +139,12 @@ describe('trail', () => {
     ({ grade } = await playRound(lia.token, 'T3.8', 10));
     // once T3 is done, the start screen goes back to her place in the trail
     expect((await get(lia.token, '/trail').expect(200)).body.current).toMatchObject({ stage: 'T1' });
-    // T3 is done; T4 has no parts yet: coming soon
+    // T3 is done: T4 opens at its first part
     expect(grade.trail).toMatchObject({
       outcome: 'stageDone',
       stage: 'T3',
       nextStage: 'T4',
-      nextStageReady: false,
+      nextStageReady: true,
       roundsInStage: 4,
     });
 

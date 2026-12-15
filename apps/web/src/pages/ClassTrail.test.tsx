@@ -12,7 +12,7 @@ const PATH = `/teacher/classrooms/${CLASS}/trail`;
 const RELEASE = `PUT /classrooms/${CLASS}/trail/released`;
 const counts = { doneCount: 5, inProgressCount: 1, notStartedCount: 0 };
 const partsOf = (stage: string) => TRAIL.find((s) => s.id === stage)!.substages.map((p) => p.id);
-const allParts = ['T1', 'T2', 'T3'].flatMap(partsOf);
+const allParts = ['T1', 'T2', 'T3', 'T4'].flatMap(partsOf);
 
 /** An API that remembers what is released, like the real one. */
 function fakeTrail(initial: string[], answer?: () => [number, unknown]) {
@@ -73,7 +73,7 @@ describe('Trilha da turma: checked is released', () => {
     expect([stateOf('T2'), stateOf('T2.8'), stateOf('Trilha 1')]).toEqual([true, true, 'mixed']);
     await user.click(box('Trilha 1'));
     expect([stateOf('T1'), stateOf('T3'), stateOf('Trilha 1')]).toEqual([true, true, true]);
-    expect(screen.getByText('12 etapas · 3 liberadas')).toBeInTheDocument();
+    expect(screen.getByText('12 etapas · 4 liberadas')).toBeInTheDocument();
     await user.click(box('T2'));
     expect([stateOf('T2'), stateOf('T2.3'), stateOf('Trilha 1')]).toEqual([false, false, 'mixed']);
     expect(screen.getByRole('status')).toHaveTextContent('T2 fechada para a turma.');
@@ -128,8 +128,9 @@ describe('Trilha da turma: checked is released', () => {
     renderAt(PATH);
     const table = within(await screen.findByRole('table', { name: 'Trilha 1 · Teoria elementar' }));
     expect(table.getAllByRole('rowheader')).toHaveLength(12);
-    expect(table.getAllByRole('img', { name: '5 concluíram, 1 fazendo, 0 não começaram' })).toHaveLength(3);
-    expect(box('T4')).toBeDisabled();
+    expect(table.getAllByRole('img', { name: '5 concluíram, 1 fazendo, 0 não começaram' })).toHaveLength(4);
+    expect(box('T4')).toBeEnabled();
+    expect(box('T5')).toBeDisabled();
     for (const n of [2, 3, 4]) expect(box(`Trilha ${n}`)).toBeDisabled();
     const second = screen.getByRole('button', { name: /Trilha 2 · Vocabulário harmônico/ });
     expect(second).toHaveAttribute('aria-expanded', 'false');
@@ -138,7 +139,7 @@ describe('Trilha da turma: checked is released', () => {
   });
 });
 
-describe('Trilhas: only to consult', () => {
+describe('Trilhas: to consult and to try', () => {
   beforeEach(() => session.set({ accessToken: 'token', user: teacherUser }));
 
   it('shows the stages and parts of the app, with nothing to release', async () => {
@@ -146,9 +147,10 @@ describe('Trilhas: only to consult', () => {
     const user = userEvent.setup();
     renderAt('/teacher/trails');
     expect(await screen.findByRole('heading', { level: 1, name: ptBR.trails.title })).toBeInTheDocument();
-    expect(screen.getByText('12 etapas · 3 prontas')).toBeInTheDocument();
+    expect(screen.getByText('12 etapas · 4 prontas')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'T2 · Notas no teclado' }));
     expect(screen.getAllByRole('rowheader', { name: /^T2\.\d / })).toHaveLength(8);
+    expect(screen.getAllByRole('link', { name: /^Experimentar a T2\.\d$/ })).toHaveLength(8);
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 });

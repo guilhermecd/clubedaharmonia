@@ -3,13 +3,21 @@
  * Rules of the stage sheets ("Variedade na rodada"):
  * - a round mixes the types of its level, as evenly as it can;
  * - the same type at most 3 times in a row;
+ * - some types have a limit of their own in a round (`limit`);
  * - at most 2 yes-or-no questions in a round (guessing gets half of them right).
  */
 import { type Random, pick, shuffle } from './random';
 import type { TrailQuestion } from './keyboard/questions';
+import type { TrailGame } from './trail/types';
 
 export const MAX_TYPE_RUN = 3;
 export const MAX_YES_NO = 2;
+/** Questions "Qual é a clave?" in a round: it has only 2 answers. */
+export const MAX_WHICH_CLEF = 3;
+
+/** Questions of a long game (Ache o erro, Pares...) in a trail round; the main game of a part may have one more. */
+export const MAX_LONG = 3;
+export const MAX_LONG_MAIN = 4;
 
 /** State kept while a round is drawn, so questions do not repeat too much. */
 export interface DrawState {
@@ -21,16 +29,28 @@ export interface DrawState {
   /** First key of the last keyboard that moved. */
   lastFirst?: number;
   /** Even splits still to use, by name (see `half`). */
-  readonly halves: Map<string, boolean[]>;
+  readonly halves: Map<string, unknown[]>;
+  /** What cannot come twice in the round (see `pickNew`). */
+  readonly used: Set<string>;
 }
 
-export const newDrawState = (random: Random): DrawState => ({ random, index: 0, recent: [], halves: new Map() });
+export const newDrawState = (random: Random): DrawState => ({
+  random,
+  index: 0,
+  recent: [],
+  halves: new Map(),
+  used: new Set(),
+});
 
 /** One type of question of a level. */
 export interface QuestionType {
   readonly draw: (state: DrawState) => TrailQuestion;
   /** Answered with yes or no. */
   readonly yesNo?: boolean;
+  /** A limit for a round, shared by every type with the same key. */
+  readonly limit?: { readonly key: string; readonly max: number };
+  /** The game, when it is not the main one of its part (`extraGames`). */
+  readonly game?: TrailGame;
   /** First position (from 0) where it may come. */
   readonly from?: number;
 }
@@ -45,11 +65,22 @@ export function pickVaried<T>(state: DrawState, items: readonly T[], key: (item:
 }
 
 /** An even split: of every two questions that use it, one is true. Never 3 equal in a row. */
-export function half(state: DrawState, key: string): boolean {
-  const left = state.halves.get(key) ?? [];
-  if (left.length === 0) left.push(...shuffle(state.random, [true, false]));
+export const half = (state: DrawState, key: string): boolean => evenly(state, key, [true, false]);
+
+/** The same with more values: each comes once before any comes again. */
+export function evenly<T>(state: DrawState, key: string, values: readonly T[]): T {
+  const left = (state.halves.get(key) as T[] | undefined) ?? [];
+  if (left.length === 0) left.push(...shuffle(state.random, values));
   state.halves.set(key, left);
   return left.pop()!;
+}
+
+/** Picks an item that has not come in this round; with none left, any of them. */
+export function pickNew<T>(state: DrawState, items: readonly T[], key: (item: T) => string): T {
+  const fresh = items.filter((item) => !state.used.has(key(item)));
+  const item = pick(state.random, fresh.length > 0 ? fresh : items);
+  state.used.add(key(item));
+  return item;
 }
 
 /**
@@ -62,9 +93,11 @@ export function planTypes<T extends QuestionType>(
   groups: readonly (readonly T[])[],
   count: number,
 ): T[] {
+  // a round of one type (Treino livre of Pares) has no order to look for
+  const onlyType = new Set(groups.flat()).size === 1;
   for (let tries = 0; tries < 5000; tries++) {
     const plan = shuffle(random, shares(random, groups, count));
-    if (plan.every((type, i) => i >= (type.from ?? 0) && !endsRun(plan, i))) return plan;
+    if (plan.every((type, i) => i >= (type.from ?? 0) && (onlyType || !endsRun(plan, i)))) return plan;
   }
   throw new Error('No order of question types fits the rules of a round');
 }
@@ -73,19 +106,22 @@ function shares<T extends QuestionType>(random: Random, groups: readonly (readon
   const queues = shuffle(random, groups).map((types) => shuffle(random, types));
   const plan: T[] = [];
   let yesNo = 0;
+  const used = new Map<string, number>();
+  const full = ({ limit }: T) => limit !== undefined && (used.get(limit.key) ?? 0) >= limit.max;
   while (plan.length < count) {
     const before = plan.length;
     for (const queue of queues) {
       if (plan.length === count) break;
-      const at = queue.findIndex((type) => !type.yesNo || yesNo < MAX_YES_NO);
+      const at = queue.findIndex((type) => (!type.yesNo || yesNo < MAX_YES_NO) && !full(type));
       if (at < 0) continue;
       const [type] = queue.splice(at, 1);
       // back to the end of its group's queue
       queue.push(type!);
       plan.push(type!);
       if (type!.yesNo) yesNo++;
+      if (type!.limit) used.set(type!.limit.key, (used.get(type!.limit.key) ?? 0) + 1);
     }
-    if (plan.length === before) throw new Error('A round needs a type that is not yes or no');
+    if (plan.length === before) throw new Error('A round needs a type without a limit');
   }
   return plan;
 }

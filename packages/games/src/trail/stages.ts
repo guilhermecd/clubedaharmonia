@@ -1,7 +1,7 @@
 import { T1 } from './t1';
 import { T2 } from './t2';
 import { T3 } from './t3';
-import { T4 } from './t4';
+import { T4, T4_OPEN } from './t4';
 import { type Stage, type StageId, type Substage, TRAIL_RULES } from './types';
 
 /** Stages without a sheet yet: on the map with code and title only, "em breve". */
@@ -12,7 +12,7 @@ export const TRAIL: readonly Stage[] = [
   T1,
   T2,
   T3,
-  comingSoon('T4', 'A'),
+  T4_OPEN ? T4 : comingSoon('T4', 'A'),
   comingSoon('T5', 'B'),
   comingSoon('T6', 'B'),
   comingSoon('T7', 'C'),

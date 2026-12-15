@@ -38,7 +38,10 @@ import type {
   PairsQuestion,
   PlacePrompt,
   PlaceQuestion,
+  FindPrompt,
+  FindQuestion,
   SameNoteQuestion,
+  SequenceQuestion,
   SpotCard,
   SpotQuestion,
   StaffAnswer,
@@ -47,7 +50,7 @@ import type {
 } from '../keyboard/questions';
 import { pick, randomInt, shuffle } from '../random';
 import { STEM_TYPES } from './stems';
-import { type Asked, drawNote, isNote, notesBetween, staffText, whichNote } from './t3';
+import { type Asked, drawNote, drawPair, isNote, notesBetween, staffText, whichNote } from './t3';
 
 type T4Drawer = (state: DrawState) => StaffTextQuestion;
 
@@ -124,7 +127,11 @@ export function noteInClef(q: Pick<StaffTextQuestion, 'notes'>, clef: Clef): Pit
   return noteAtStep(step, clef);
 }
 
-const WHICH_CLEF: QuestionType = { draw: whichClef, limit: { key: 'whichClef', max: MAX_WHICH_CLEF } };
+const WHICH_CLEF: QuestionType = {
+  game: 'lightning',
+  draw: whichClef,
+  limit: { key: 'whichClef', max: MAX_WHICH_CLEF },
+};
 
 const T41: readonly QuestionType[] = [
   { draw: (state) => staffName(state, drawNote(state, AROUND_FA), 'bass') },
@@ -140,7 +147,7 @@ function readNames(pool: readonly PitchedNote[], clef: Clef): readonly QuestionT
   return [
     { draw: (state) => staffName(state, drawNote(state, pool), clef) },
     { draw: (state) => whichNote(state, drawNote(state, pool), pool, signOf(clef)) },
-    { limit: SPOT_LIMIT, draw: (state) => spotName(state, drawNote(state, pool), pool, clef) },
+    { game: 'spot', limit: SPOT_LIMIT, draw: (state) => spotName(state, drawNote(state, pool), pool, clef) },
   ];
 }
 
@@ -164,7 +171,7 @@ function outside(clef: Clef, below: readonly PitchedNote[], above: readonly Pitc
         return staffText(state, 'whichLedger', [note], LEDGER_PLACES, right, signOf(clef));
       },
     },
-    { limit: SPOT_LIMIT, draw: (state) => spotName(state, draw(state), [...below, ...above], clef) },
+    { game: 'spot', limit: SPOT_LIMIT, draw: (state) => spotName(state, draw(state), [...below, ...above], clef) },
   ];
 }
 
@@ -211,6 +218,7 @@ const T45: readonly QuestionType[] = [
   { limit: { key: 'pairs', max: MAX_LONG_MAIN }, draw: notesAndNames },
   WHICH_CLEF,
   {
+    game: 'lightning',
     draw: (state) => {
       const clef = clefOf(state);
       return staffName(state, drawNote(state, readBothClefs(clef)), clef);
@@ -271,8 +279,8 @@ const compareClefs: T4Drawer = (state) => {
 
 const T45_SAME: readonly QuestionType[] = [
   { limit: { key: 'pairs', max: MAX_LONG_MAIN }, draw: sameNotes },
-  { draw: sameNote },
-  { draw: compareClefs },
+  { game: 'lightning', draw: sameNote },
+  { game: 'lightning', draw: compareClefs },
 ];
 
 // ---- T4.6 Escreva a nota
@@ -380,6 +388,118 @@ const OUTSIDE_PLACES: readonly QuestionType[] = [
   },
 ];
 
+// ---- T4.7 Leia e toque
+
+/** What a level of T4.7 asks on a clef: the notes, the keyboard to tap and the sequences. */
+interface ReadAndTouch {
+  readonly clef: Clef;
+  readonly pool: readonly PitchedNote[];
+  readonly first: PitchedNote;
+  readonly whiteKeys: number;
+}
+
+const LOW_KEYS: ReadAndTouch = {
+  clef: 'bass',
+  pool: notesBetween('G2', 'F3'),
+  first: parsePitchedNote('F2'),
+  whiteKeys: 8,
+};
+/** Two octaves for each clef, with the Dó central in both. */
+const TWO_OCTAVES: Readonly<Record<Clef, ReadAndTouch>> = {
+  bass: { clef: 'bass', pool: notesBetween('F2', 'E4'), first: parsePitchedNote('F2'), whiteKeys: 15 },
+  treble: { clef: 'treble', pool: notesBetween('B3', 'B5'), first: parsePitchedNote('B3'), whiteKeys: 15 },
+};
+const MIDDLE_C = parsePitchedNote('C4');
+
+/**
+ * The right keys, with the note on the staff first. Where the Dó central is not in view, nothing
+ * tells the octave: every key with the name is right.
+ */
+function rightKeys({ first, whiteKeys }: ReadAndTouch, note: PitchedNote): number[] {
+  const keys = Array.from({ length: whiteKeys }, (_, i) => diatonicShift(first, i));
+  if (keys.some((key) => midiOf(key) === midiOf(MIDDLE_C))) return [midiOf(note)];
+  const others = keys.filter((key) => key.note.letter === note.note.letter && midiOf(key) !== midiOf(note));
+  return [note, ...others].map(midiOf);
+}
+
+function touch(state: DrawState, on: ReadAndTouch, prompt: FindPrompt, note: PitchedNote): FindQuestion {
+  const { first, whiteKeys } = on;
+  const keyboard = { first, whiteKeys, labels: false, lit: [] };
+  return { kind: 'find', index: state.index, keyboard, prompt, taps: 1, targets: rightKeys(on, note) };
+}
+
+/**
+ * Monte a sequência: names that never repeat, and one more that does not fit: a neighbour's, or
+ * the name one of the places has on the other clef.
+ */
+function sequence(state: DrawState, clef: Clef, notes: readonly PitchedNote[]): SequenceQuestion {
+  const answer = notes.map((note) => note.note.letter);
+  const extras = notes
+    .flatMap((note) => [diatonicShift(note, -1), diatonicShift(note, 1), samePlaceInOtherClef(note, clef)])
+    .map((note) => note.note.letter)
+    .filter((letter) => !answer.includes(letter));
+  let cards = shuffle(state.random, [...answer, pick(state.random, extras)]);
+  // never in order already
+  while (answer.every((letter, i) => cards[i] === letter)) cards = shuffle(state.random, cards);
+  return { kind: 'sequence', index: state.index, ...signOf(clef), notes, cards, answer };
+}
+
+/** Level 1: 3 neighbour notes, going up or down. */
+const neighbours = (pool: readonly PitchedNote[]): (readonly PitchedNote[])[] =>
+  pool.slice(0, -2).flatMap((_, i) => [pool.slice(i, i + 3), pool.slice(i, i + 3).reverse()]);
+
+/** Level 2: 4 notes one or two names apart, skipping a note at least once; no name twice. */
+function smallLeaps(pool: readonly PitchedNote[]): (readonly PitchedNote[])[] {
+  const ways = [-2, -1, 1, 2];
+  const walks = ways.flatMap((a) => ways.flatMap((b) => ways.map((c) => [0, a, a + b, a + b + c])));
+  return walks
+    .filter((walk) => walk.some((at, i) => i > 0 && Math.abs(at - walk[i - 1]!) === 2))
+    .flatMap((walk) => pool.map((_, from) => walk.map((at) => pool[from + at])))
+    .filter((notes): notes is PitchedNote[] => notes.every((note) => note !== undefined))
+    .filter((notes) => new Set(notes.map((note) => note.note.letter)).size === notes.length);
+}
+
+const keyOfSequence = (notes: readonly PitchedNote[]) => `sequence:${notes.map(midiOf).join('-')}`;
+
+function readAndTouch(
+  on: (state: DrawState) => ReadAndTouch,
+  runs: Readonly<Partial<Record<Clef, (readonly PitchedNote[])[]>>>,
+) {
+  const pair = (direction: 'up' | 'down'): QuestionType => ({
+    draw: (state) => {
+      const side = on(state);
+      const { notes, right } = drawPair(state, side.pool, direction);
+      return touch(state, side, { type: 'staffPair', notes, direction, ...signOf(side.clef) }, right);
+    },
+  });
+  const types: readonly QuestionType[] = [
+    {
+      draw: (state) => {
+        const side = on(state);
+        const note = drawNote(state, side.pool);
+        return touch(state, side, { type: 'staff', note, ...signOf(side.clef) }, note);
+      },
+    },
+    pair('down'),
+    pair('up'),
+    {
+      game: 'sequence',
+      limit: { key: 'sequence', max: MAX_LONG },
+      draw: (state) => {
+        const { clef } = on(state);
+        return sequence(state, clef, pickNew(state, runs[clef]!, keyOfSequence));
+      },
+    },
+  ];
+  return types;
+}
+
+const T47_LOW = readAndTouch(() => LOW_KEYS, { bass: neighbours(LOW_KEYS.pool) });
+const T47_BOTH = readAndTouch((state) => TWO_OCTAVES[clefOf(state)], {
+  treble: smallLeaps(TWO_OCTAVES.treble.pool),
+  bass: smallLeaps(TWO_OCTAVES.bass.pool),
+});
+
 /** The question types of each part of T4 that is built (level 1 first). */
 export const T4_TYPES: Readonly<Record<string, readonly (readonly QuestionType[])[]>> = {
   'T4.1': [T41],
@@ -388,5 +508,6 @@ export const T4_TYPES: Readonly<Record<string, readonly (readonly QuestionType[]
   'T4.4': [outside('bass', notesBetween('C2', 'F2'), notesBetween('B3', 'E4'))],
   'T4.5': [T45, T45_SAME],
   'T4.6': [INSIDE_PLACES, OUTSIDE_PLACES],
+  'T4.7': [T47_LOW, T47_BOTH],
   'T4.8': [STEM_TYPES],
 };

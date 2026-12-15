@@ -12,12 +12,13 @@ import {
   isPlayableSubstage,
   levelsOf,
   missedCard,
+  missedNote,
   newSeed,
   publicQuestion,
   reviewTarget,
   type PairCard,
 } from '@clube/games';
-import { type PitchedNote, noteAtStep } from '@clube/theory';
+import { type PitchedNote, noteAtStep, type Letter } from '@clube/theory';
 import {
   BadRequestException,
   ConflictException,
@@ -236,6 +237,7 @@ export class GamesService {
       ...(grade.correctKeys ? { correctKeys: [...grade.correctKeys] } : {}),
       ...(grade.correctSteps ? { correctSteps: [...grade.correctSteps] } : {}),
       ...(grade.correctPairs ? { correctPairs: [...grade.correctPairs] } : {}),
+      ...(grade.correctNames ? { correctNames: [...grade.correctNames] } : {}),
       finished,
       correctCount,
     };
@@ -304,11 +306,12 @@ export class GamesService {
 }
 
 /** The answer in a request; undefined without one. */
-function trailAnswer({ keys, optionIndex, step, pairs }: SubmitAnswerDto): TrailAnswer | undefined {
+function trailAnswer({ keys, optionIndex, step, pairs, names }: SubmitAnswerDto): TrailAnswer | undefined {
   if (keys !== undefined) return { keys };
   if (optionIndex !== undefined) return { optionIndex };
   if (step !== undefined) return { step };
-  return pairs !== undefined ? { pairs } : undefined;
+  if (pairs !== undefined) return { pairs };
+  return names !== undefined ? { names: names as Letter[] } : undefined;
 }
 
 /** What the API expects as the answer to a question, for whoever sent something else. */
@@ -316,6 +319,7 @@ function answerHelp(question: TrailQuestion): string {
   if (question.kind === 'find') return `send keys: ${question.taps} key(s)`;
   if (question.kind === 'place') return `send step: from ${question.minStep} to ${question.maxStep}`;
   if (question.kind === 'pairs') return 'send pairs: the position of a different name for each card';
+  if (question.kind === 'sequence') return `send names: ${question.notes.length} of the cards, each one once`;
   return 'send optionIndex: one of the options';
 }
 
@@ -411,6 +415,15 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...(q.partners ? { partners: q.partners.map(pairCard) } : {}),
     };
   }
+  if (q.kind === 'sequence') {
+    return {
+      kind: q.kind,
+      index: q.index,
+      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
+      notes: q.notes.map(pitched),
+      names: [...q.cards],
+    };
+  }
   if (q.kind === 'staffText') {
     return {
       kind: q.kind,
@@ -438,11 +451,12 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
   }
   if (q.kind === 'find') {
     const { prompt: p } = q;
+    const sign = 'clefSign' in p && p.clefSign ? { clefSign: p.clefSign } : {};
     const prompt =
       p.type === 'staff'
-        ? { type: p.type, note: pitched(p.note) }
+        ? { type: p.type, note: pitched(p.note), ...sign }
         : p.type === 'staffPair'
-          ? { type: p.type, direction: p.direction, notes: p.notes.map(pitched) }
+          ? { type: p.type, direction: p.direction, notes: p.notes.map(pitched), ...sign }
           : { ...p };
     return { kind: q.kind, index: q.index, keyboard: keyboardDto(q.keyboard), prompt, taps: q.taps };
   }
@@ -480,11 +494,12 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
   };
 }
 
-/** The note a question asks to read or to write on the staff, if it does. In Pares, the first one missed. */
+/** The note a question asks to read or to write on the staff, if it does. With several notes, the first one missed. */
 function noteRead(q: TrailQuestion, answer: TrailAnswer): PitchedNote | undefined {
   if (q.kind === 'staff' || q.kind === 'sameNote') return q.note;
   if (q.kind === 'place') return noteAtStep(q.targets[0]!, q.clefSign ?? 'treble');
   if (q.kind === 'pairs') return q.cards[missedCard(q.matches, answer)]!.note;
+  if (q.kind === 'sequence') return q.notes[missedNote(q.answer, answer)];
   if (q.kind === 'spot') return q.options[q.correctIndex]?.note;
   if (q.kind === 'staffText' && (q.ask === 'isNote' || q.ask === 'isG' || q.ask === 'whichLedger')) return q.notes[0];
   if (q.kind === 'staffText' && q.ask === 'whichNote') return q.notes[q.correctIndex];
@@ -499,7 +514,7 @@ function noteRead(q: TrailQuestion, answer: TrailAnswer): PitchedNote | undefine
  */
 function questionJson(q: TrailQuestion, answer: TrailAnswer) {
   const note = noteRead(q, answer);
-  const on = q.kind === 'pairs' ? q.cards[missedCard(q.matches, answer)]! : q;
+  const on = q.kind === 'pairs' ? q.cards[missedCard(q.matches, answer)]! : q.kind === 'find' ? q.prompt : q;
   const clef = 'clefSign' in on && on.clefSign ? { clef: on.clefSign } : {};
   return JSON.parse(JSON.stringify(note ? { ...q, note: { ...pitched(note), ...clef } } : q)) as object;
 }

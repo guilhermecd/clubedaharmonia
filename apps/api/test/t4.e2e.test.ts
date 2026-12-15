@@ -1,10 +1,22 @@
-import { type PairsQuestion, type PlaceQuestion, type TrailQuestion, drawTrailRound } from '@clube/games';
+import {
+  type FindQuestion,
+  type PairsQuestion,
+  type PlaceQuestion,
+  type SequenceQuestion,
+  type Stage,
+  type TrailQuestion,
+  T3,
+  T4,
+  TRAIL,
+  drawTrailRound,
+} from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { afterAll, beforeAll, beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { GamesService } from '../src/games/games.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import {
+  answerRound,
   answerTo,
   api,
   createTestApp,
@@ -53,16 +65,17 @@ describe('stage T4', () => {
     expect(round.status).toBeGreaterThanOrEqual(400);
   });
 
-  it('with the preview on, a teacher tries the parts with their game, never the others', async () => {
+  it('with the preview on, a teacher tries every part, and no answer is sent', async () => {
     preview();
     const { token, classroomId } = await teacherWithClassroom(app, 'p2');
-    const ready = ['T4.1', 'T4.2', 'T4.3', 'T4.4', 'T4.5', 'T4.6', 'T4.8'].map((part) => [part, 1] as const);
-    for (const [part, level] of [...ready, ['T4.5', 2] as const]) {
+    const ready = ['T4.1', 'T4.2', 'T4.3', 'T4.4', 'T4.5', 'T4.6', 'T4.7', 'T4.8', 'T4.9'].map(
+      (part) => [part, 1] as const,
+    );
+    for (const [part, level] of [...ready, ['T4.5', 2] as const, ['T4.7', 2] as const, ['T4.9', 2] as const]) {
       const { body } = await tryPart(token, classroomId, part, level).expect(200);
       expect(body.questions).toHaveLength(10);
-      expect(JSON.stringify(body)).not.toMatch(/correctIndex|targets|matches|seed/);
+      expect(JSON.stringify(body)).not.toMatch(/correctIndex|targets|matches|"answer"|seed/);
     }
-    await tryPart(token, classroomId, 'T4.7').expect(409);
   });
 
   it('"Qual é a clave?" goes without the clef, and the answer is told only after it', async () => {
@@ -204,6 +217,8 @@ describe('stage T4', () => {
   it.each([
     ['T4.5', 'pairs'],
     ['T4.6', 'place'],
+    ['T4.7', 'sequence'],
+    ['T4.7', 'find'],
   ])('%s: a right answer counts', async (part, kind) => {
     const { drawn, answer } = await openAt(`p8-${kind}`, part, 1, (q) => q.kind === kind);
     const { body } = await answer(answerTo(drawn, true)).expect(200);
@@ -229,5 +244,159 @@ describe('stage T4', () => {
     };
     expect(await recorded('T4.2')).toMatchObject({ clef: 'bass' });
     expect(await recorded('T4.3')).not.toHaveProperty('clef');
+  });
+
+  it('Monte a sequência: the answer is the names in order; half of them right is ~, about the first note missed', async () => {
+    const { drawn, question, answer, stored } = await openAt('p10', 'T4.7', 1, (q) => q.kind === 'sequence');
+    const { notes, cards, answer: names } = drawn as SequenceQuestion;
+    expect(question).toMatchObject({ kind: 'sequence', clefSign: 'bass', names: cards });
+    expect(question.notes).toHaveLength(3);
+    expect(question).not.toHaveProperty('answer');
+    await answer({ names: names.slice(0, 2) }).expect(400);
+    await answer({ names: [names[0], names[0], names[1]] }).expect(400);
+    await answer({ names: [names[0], names[1], 'H'] }).expect(400);
+    const given = [names[0], cards.find((c) => !names.includes(c)), names[2]];
+    const { body } = await answer({ names: given }).expect(200);
+    expect(body).toMatchObject({ isCorrect: false, result: 'partial', correctCount: 0, correctNames: names });
+    const note = notes[1]!;
+    expect(await stored()).toMatchObject({
+      answer: { names: given },
+      note: { ...note.note, octave: note.octave, clef: 'bass' },
+    });
+  });
+
+  it('T4.7, level 1: either Fá is right', async () => {
+    const { drawn, question, answer } = await openAt(
+      'p11',
+      'T4.7',
+      1,
+      (q) => q.kind === 'find' && q.targets.length === 2,
+    );
+    expect(question).toMatchObject({ kind: 'find', taps: 1, prompt: { clefSign: 'bass' } });
+    const low = Math.min(...(drawn as FindQuestion).targets);
+    const { body } = await answer({ keys: [low] }).expect(200);
+    expect(body).toMatchObject({ isCorrect: true, correctKeys: [low] });
+  });
+
+  describe('the day it opens', () => {
+    const closed = TRAIL[3]!;
+    const stages = TRAIL as Stage[];
+    beforeEach(() => {
+      stages[3] = { ...T4, substages: T4.substages.map((s) => ({ ...s, assetsReady: true })) };
+    });
+    afterEach(() => {
+      stages[3] = closed;
+    });
+
+    const stageOf = async (token: string, stage: string) =>
+      (await api(app).get(`/trail/stages/${stage}`).auth(token, { type: 'bearer' }).expect(200)).body as {
+        state: string;
+        substages: { substage: string; state: string }[];
+      };
+    const finishT3 = (studentId: string, classroomsId: string) =>
+      prisma.stageProgress.createMany({
+        data: T3.substages.map((s) => ({
+          studentId,
+          classroomsId,
+          stage: 'T3',
+          substage: s.id,
+          completedAt: new Date(),
+        })),
+      });
+
+    it('starts closed for the classes; who finished the T3 before has the T4.1, the others do not', async () => {
+      const { classroomId, inviteCode } = await teacherWithClassroom(app, 'p12');
+      const lia = await joinAsStudent(app, inviteCode, 'Lia');
+      const rui = await joinAsStudent(app, inviteCode, 'Rui');
+      await finishT3(lia.studentId, classroomId);
+      expect(await prisma.trailRelease.count()).toBe(0);
+      const mine = await stageOf(lia.token, 'T4');
+      expect(mine.state).toBe('open');
+      expect(mine.substages.filter((s) => s.state === 'open').map((s) => s.substage)).toEqual(['T4.1']);
+      expect((await stageOf(rui.token, 'T4')).state).toBe('locked');
+    });
+
+    it('the teacher releases a part, gives it as an assignment and tries it', async () => {
+      const { token, classroomId, inviteCode } = await teacherWithClassroom(app, 'p13');
+      const student = await joinAsStudent(app, inviteCode, 'Lia');
+      await api(app)
+        .put(`/classrooms/${classroomId}/trail/released`)
+        .auth(token, { type: 'bearer' })
+        .send({ substages: ['T4.7'], released: true })
+        .expect(200);
+      expect((await stageOf(student.token, 'T4')).substages[6]!.state).toBe('open');
+      await tryPart(token, classroomId, 'T4.9', 2).expect(200);
+      const { body } = await api(app)
+        .get(`/classrooms/${classroomId}/trail`)
+        .auth(token, { type: 'bearer' })
+        .expect(200);
+      expect(body.stages[3].parts).toHaveLength(9);
+    });
+
+    it('the 3rd good round of T4.9, at level 2, finishes the stage', async () => {
+      const { classroomId, inviteCode } = await teacherWithClassroom(app, 'p15');
+      const { token, studentId } = await joinAsStudent(app, inviteCode, 'Lia');
+      const of = { studentId, classroomsId: classroomId, stage: 'T4' };
+      await prisma.stageProgress.createMany({
+        data: T4.substages.map((s) => ({ ...of, substage: s.id, completedAt: s.id === 'T4.9' ? null : new Date() })),
+      });
+      const play = async (right: number) => {
+        const round = await api(app)
+          .post('/trail/rounds')
+          .auth(token, { type: 'bearer' })
+          .send({ substage: 'T4.9' })
+          .expect(200);
+        return (await answerRound(app, token, round.body.sessionId, right)).trail;
+      };
+      expect(await play(8)).toMatchObject({ outcome: 'levelUp' });
+      await play(8);
+      await play(10);
+      // 7 right: stays, and loses nothing
+      await play(7);
+      expect((await stageOf(token, 'T4')).state).not.toBe('done');
+      expect(await play(8)).toMatchObject({
+        outcome: 'stageDone',
+        stage: 'T4',
+        nextStage: 'T5',
+        nextStageReady: false,
+      });
+      expect((await stageOf(token, 'T4')).state).toBe('done');
+    });
+
+    it('Treino livre has the new games, with 10 questions of the one chosen', async () => {
+      const { token, classroomId, inviteCode } = await teacherWithClassroom(app, 'p14');
+      const student = await joinAsStudent(app, inviteCode, 'Lia');
+      await api(app)
+        .put(`/classrooms/${classroomId}/trail/released`)
+        .auth(token, { type: 'bearer' })
+        .send({ substages: ['T4.5', 'T4.7'], released: true })
+        .expect(200);
+      const { body } = await api(app).get('/practice').auth(student.token, { type: 'bearer' }).expect(200);
+      const games = (stage: number) =>
+        Object.fromEntries(
+          body.stages[stage].games.map((g: { game: string; blocked: string | null }) => [g.game, g.blocked]),
+        );
+      expect(games(3)).toEqual({
+        find: null,
+        lightning: null,
+        listen: 'notInStage',
+        spot: 'notOpenYet',
+        pairs: null,
+        place: 'notOpenYet',
+        sequence: null,
+      });
+      expect(games(0)).toMatchObject({ spot: 'notInStage', sequence: 'notInStage' });
+      for (const game of ['pairs', 'sequence']) {
+        const round = await api(app)
+          .post('/practice/rounds')
+          .auth(student.token, { type: 'bearer' })
+          .send({ stage: 'T4', game })
+          .expect(200);
+        const kinds = round.body.questions.map(
+          (q: { question?: { kind: string }; kind?: string }) => q.question?.kind ?? q.kind,
+        );
+        expect(kinds).toEqual(Array(10).fill(game));
+      }
+    });
   });
 });

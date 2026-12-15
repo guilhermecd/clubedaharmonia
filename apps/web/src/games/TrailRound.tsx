@@ -1,5 +1,5 @@
-import { type PublicQuestion, type TrailAnswer, findSubstage, missedCard } from '@clube/games';
-import { noteAtStep } from '@clube/theory';
+import { type PublicQuestion, type TrailAnswer, findSubstage, gameOf, missedCard, missedNote } from '@clube/games';
+import { type Letter, noteAtStep } from '@clube/theory';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -23,6 +23,7 @@ import { PairsView } from './PairsView';
 import { PlaceView } from './PlaceView';
 import type { RoundEnd } from './round-end';
 import { SameNoteView } from './SameNoteView';
+import { SequenceView } from './SequenceView';
 import { SpotView } from './SpotView';
 import { StemSpotView } from './StemSpotView';
 import { toQuestion } from './to-question';
@@ -73,7 +74,9 @@ export function TrailRound({
             ? { keys: [...answer.keys] }
             : 'pairs' in answer
               ? { pairs: [...answer.pairs] }
-              : answer),
+              : 'names' in answer
+                ? { names: [...answer.names] }
+                : answer),
         },
       }),
   });
@@ -124,6 +127,12 @@ export function TrailRound({
             chosen: letterName(q.partners?.[linked]?.note.note.letter ?? q.names[linked]!),
           },
         ];
+      }
+      if (q.kind === 'sequence') {
+        const names = (g.result.correctNames ?? []) as Letter[];
+        const at = missedNote(names, g.answer);
+        const given = 'names' in g.answer ? g.answer.names[at] : undefined;
+        return names[at] && given ? [{ right: letterName(names[at]), chosen: letterName(given) }] : [];
       }
       if (q.kind === 'find') return [];
       const rightAt = g.result.correctIndex ?? -1;
@@ -178,13 +187,7 @@ export function TrailRound({
   // the game of the part; a review part mixes games, and other parts bring an extra one now and then
   const part = parts[current] ?? substage;
   const partGame = part ? findSubstage(part)?.substage.game : undefined;
-  const { kind } = question;
-  const kindGame =
-    kind === 'find' || kind === 'listen' || kind === 'spot' || kind === 'place' || kind === 'pairs'
-      ? kind
-      : kind === 'stemSpot'
-        ? 'spot'
-        : 'lightning';
+  const kindGame = gameOf(question);
   const extra = part !== undefined && findSubstage(part)?.substage.extraGames?.includes(kindGame);
   const bar = (
     <RoundBar
@@ -211,5 +214,6 @@ export function TrailRound({
   if (question.kind === 'sameNote') return <SameNoteView question={question} {...shared} />;
   if (question.kind === 'place') return <PlaceView question={question} {...shared} />;
   if (question.kind === 'pairs') return <PairsView question={question} {...shared} />;
+  if (question.kind === 'sequence') return <SequenceView question={question} {...shared} />;
   return <LightningView question={question} {...shared} />;
 }

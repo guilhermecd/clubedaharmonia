@@ -1,5 +1,6 @@
 import type { FindPrompt, KeyAnswer, KeyChoiceQuestion, NameStimulus } from '@clube/games';
 import {
+  type Clef,
   type Letter,
   type PitchedNote,
   diatonicIndex,
@@ -91,6 +92,7 @@ function distanceLine(t: TFunction, tapped: number, right: number): string {
 /**
  * Title and line of the feedback for "Ache no instrumento", from the question, the keys
  * tapped and the grade. Follows the sheet of T2 ("Isso! Mi, a última branca antes do grupo de 3.").
+ * `clef`: in the parts that read both clefs (T4), the text says which one.
  */
 export function findFeedback(
   t: TFunction,
@@ -98,6 +100,7 @@ export function findFeedback(
   tapped: readonly number[],
   result: 'correct' | 'partial' | 'wrong',
   correctKeys: readonly number[],
+  clef?: Clef,
 ): { title: string; line: string } {
   const first = tapped[0]!;
   const tappedBlack = !keyName(first);
@@ -180,10 +183,10 @@ export function findFeedback(
       };
     }
     case 'staff':
-      return staffTouchFeedback(t, prompt.note, first, result === 'correct');
+      return staffTouchFeedback(t, prompt.note, first, result === 'correct', clef);
     case 'staffPair': {
       const asked = noteToTap(prompt)!;
-      const feedback = staffTouchFeedback(t, asked, first, result === 'correct');
+      const feedback = staffTouchFeedback(t, asked, first, result === 'correct', clef);
       // the other note of the two: read right, but it is not the one asked for
       const theOther = result !== 'correct' && prompt.notes.some((n) => midiOf(n) === first);
       if (!theOther) return feedback;

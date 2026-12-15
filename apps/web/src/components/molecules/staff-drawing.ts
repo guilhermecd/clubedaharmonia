@@ -48,8 +48,11 @@ const VIEW_TOP = 20;
 /** The same with 2 ledger lines above, and how much lower a tall staff goes. */
 const TALL_VIEW_TOP = 10;
 const TALL_EXTRA = 12;
-/** First unit shown with room on one side only: as high as a staff without ledger lines. */
+/** First unit shown with room on one side only: hardly higher than a staff without ledger lines. */
 const ONE_SIDE_TOP = { above: 8, below: 24 };
+/** What one side needs more: the end of the treble clef, under the staff, or the note under 2 ledger lines. */
+const TREBLE_CLEF_END = 8;
+const LOWEST_NOTE_END = 4;
 /** A stem is 3 and a half spaces long; the one going out of the staff needs this room on each side. */
 const STEM_LENGTH = 3.5 * GAP;
 const STEM_MARGIN = 38;
@@ -57,13 +60,28 @@ const STEM_MARGIN = 38;
 const TEXT_SIZE = 9;
 const MIN_TEXT_PX = 16;
 
+/** From the bottom line to the words, for each kind of tall staff: with room above only, the view ends sooner. */
+const TEXT_BELOW: Readonly<Record<string, number>> = { false: 32, true: 44, below: 44, above: 24 };
+
 /** Units above and below a numbered staff, which has no clef and no notes. */
 const NUMBERED_MARGIN = 8;
 
-/** Height shown, in units: with words under the staff it is taller. */
-export function staffHeight(withText: boolean, numbers?: StaffNumbers, tall: TallStaff = false, stems = false): number {
+/**
+ * Height shown, in units: with words under the staff it is taller. No clef and no note may be
+ * cut (`e2e/staff-drawing.spec.ts` checks every size and place).
+ */
+export function staffHeight(
+  withText: boolean,
+  numbers?: StaffNumbers,
+  tall: TallStaff = false,
+  stems = false,
+  clef: Clef | null = null,
+): number {
   if (stems) return 4 * GAP + 2 * STEM_MARGIN + (withText ? 12 : 0);
   if (numbers) return 4 * GAP + 2 * NUMBERED_MARGIN;
+  if (withText && tall === 'below') return 100 + 8;
+  if (!withText && tall === 'below') return 84 + LOWEST_NOTE_END;
+  if (!withText && tall === 'above') return 84 + (clef === 'treble' ? TREBLE_CLEF_END : 0);
   return (withText ? 100 : 84) + (tall === true ? VIEW_TOP - TALL_VIEW_TOP + TALL_EXTRA : 0);
 }
 
@@ -125,7 +143,7 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
   const withText = drawing.notes.some((n) => n.label);
   container.replaceChildren();
   const renderer = new Renderer(container as HTMLDivElement, Renderer.Backends.SVG);
-  renderer.resize(width, VIEW_TOP + staffHeight(withText, undefined, tall, stems));
+  renderer.resize(width, VIEW_TOP + staffHeight(withText, undefined, tall, stems, drawing.clef));
   const context = renderer.getContext();
   context.setFillStyle(lineColor);
   context.setStrokeStyle(lineColor);
@@ -180,14 +198,7 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
     if (opacity !== undefined) group?.setAttribute('opacity', String(opacity));
     if (label) {
       const x = staveNote.getAbsoluteX() + staveNote.getGlyphWidth() / 2;
-      addText(
-        svg,
-        textSize,
-        label,
-        x,
-        BOTTOM_LINE + (stems ? STEM_MARGIN + 6 : 32 + (tall ? TALL_EXTRA : 0)),
-        lineColor,
-      );
+      addText(svg, textSize, label, x, BOTTOM_LINE + (stems ? STEM_MARGIN + 6 : TEXT_BELOW[String(tall)]!), lineColor);
     }
   });
   if (drawing.litLine) {
@@ -212,7 +223,7 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
   if (numbers) top = TOP_LINE - NUMBERED_MARGIN;
   else if (stems) top = TOP_LINE - STEM_MARGIN;
   else if (tall) top = tall === true ? TALL_VIEW_TOP : ONE_SIDE_TOP[tall];
-  svg.setAttribute('viewBox', `0 ${top} ${width} ${staffHeight(withText, numbers, tall, stems)}`);
+  svg.setAttribute('viewBox', `0 ${top} ${width} ${staffHeight(withText, numbers, tall, stems, drawing.clef)}`);
   svg.removeAttribute('width');
   svg.removeAttribute('height');
   svg.setAttribute('aria-hidden', 'true');

@@ -365,6 +365,25 @@ export class TrailService {
     });
   }
 
+  /**
+   * The first parts a student has already earned and does not have: who finished a stage while
+   * the next one was still "em breve" goes on as soon as it is ready.
+   */
+  private async openEarned(studentId: string, classroomsId: string, rows: readonly PartRow[]): Promise<boolean> {
+    const done = new Set(rows.filter((r) => r.completedAt).map((r) => r.substage));
+    const own = new Set(rows.filter(isOwn).map((r) => r.substage));
+    let opened = false;
+    for (const stage of TRAIL) {
+      const ready = readySubstages(stage);
+      const next = nextStage(stage.id);
+      const first = next && readySubstages(next)[0];
+      if (!first || ready.length === 0 || own.has(first.id) || !ready.every((s) => done.has(s.id))) continue;
+      await this.open(studentId, classroomsId, first.id, next.id);
+      opened = true;
+    }
+    return opened;
+  }
+
   /** The student reached this part: it is theirs, even if the class had it released already. */
   private async open(studentId: string, classroomsId: string, substage: string, stage: string): Promise<void> {
     const key = { studentId, classroomsId, substage };
@@ -382,18 +401,21 @@ export class TrailService {
 
   private async rows(studentId: string, classroomsId: string): Promise<Rows> {
     await this.ensureStarted(studentId, classroomsId);
-    const rows = await this.prisma.stageProgress.findMany({
-      where: { studentId, classroomsId, deletedAt: null },
-      select: {
-        substage: true,
-        level: true,
-        goodRounds: true,
-        completedAt: true,
-        unlockedBy: true,
-        cardSeenAt: true,
-        createdAt: true,
-      },
-    });
+    const read = () =>
+      this.prisma.stageProgress.findMany({
+        where: { studentId, classroomsId, deletedAt: null },
+        select: {
+          substage: true,
+          level: true,
+          goodRounds: true,
+          completedAt: true,
+          unlockedBy: true,
+          cardSeenAt: true,
+          createdAt: true,
+        },
+      });
+    let rows = await read();
+    if (await this.openEarned(studentId, classroomsId, rows)) rows = await read();
     return openParts(rows, await releasedParts(this.prisma, classroomsId));
   }
 }

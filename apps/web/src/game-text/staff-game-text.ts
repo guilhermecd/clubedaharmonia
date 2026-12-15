@@ -12,7 +12,7 @@ import {
   whiteKeyNote,
 } from '@clube/theory';
 import type { TFunction } from 'i18next';
-import { placeInClef, readReason, readsWithClefs, sitsText, whichClefFeedback } from './clef-text';
+import { clefName, placeInClef, readReason, readsWithClefs, sitsText, whichClefFeedback } from './clef-text';
 import { stemFeedback } from './stem-text';
 import { MIDDLE_C, positionText, staffNoteName } from './staff-text';
 import { noteName } from './treble-reading-text';
@@ -260,11 +260,37 @@ export function touchNames(
   return tapped > midiOf(asked) ? { note: lower, chosen: upper } : { note: upper, chosen: lower };
 }
 
-/** Feedback of T3.6: "Você tocou o Mi de cima. A 1ª linha é o Mi de baixo." */
-export function staffTouchFeedback(t: TFunction, asked: PitchedNote, tapped: number, correct: boolean): FeedbackText {
+/**
+ * Feedback of T3.6: "Você tocou o Mi de cima. A 1ª linha é o Mi de baixo." With a `clef` (T4.7),
+ * it says which one: "A 3ª linha da clave de fá é o Ré."
+ */
+export function staffTouchFeedback(
+  t: TFunction,
+  asked: PitchedNote,
+  tapped: number,
+  correct: boolean,
+  clef?: Clef,
+): FeedbackText {
   const name = staffNoteName(t, asked);
-  if (correct) return { title: t('staff.names.right', { note: name }), line: sitsLine(t, asked) };
+  if (correct)
+    return {
+      title: t('staff.names.right', { note: name }),
+      line: clef ? sitsText(t, asked, clef) : sitsLine(t, asked),
+    };
   const { note, chosen } = touchNames(t, asked, tapped);
+  if (clef && chosen) {
+    const { kind, region, number } = staffPosition(asked, clef);
+    const line =
+      region === 'inside'
+        ? t(kind === 'line' ? 'staff.touch.clefLine' : 'staff.touch.clefSpace', {
+            chosen,
+            note,
+            number,
+            clef: clefName(t, clef),
+          })
+        : t('staff.touch.otherSits', { chosen, note, position: placeInClef(t, asked, clef) });
+    return { title: t('staff.names.wrong', { note }), line };
+  }
   return {
     title: t('staff.names.wrong', { note }),
     line: chosen ? t('staff.touch.other', { chosen, note, place: placeStart(t, asked) }) : t('staff.touch.black'),

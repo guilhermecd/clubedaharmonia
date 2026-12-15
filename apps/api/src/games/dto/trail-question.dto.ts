@@ -111,11 +111,14 @@ export class FindPromptDto {
   @ApiPropertyOptional({ enum: LETTERS, description: 'between: the neighbour above' })
   high?: string;
 
-  @ApiPropertyOptional({ type: PitchedNoteDto, description: 'staff: the note to read on the treble staff' })
+  @ApiPropertyOptional({ type: PitchedNoteDto, description: 'staff: the note to read on the staff' })
   note?: PitchedNoteDto;
 
   @ApiPropertyOptional({ type: [PitchedNoteDto], description: 'staffPair: the two notes, side by side' })
   notes?: PitchedNoteDto[];
+
+  @ApiPropertyOptional({ enum: ['treble', 'bass'], description: 'staff, staffPair: which clef; treble when missing' })
+  clefSign?: string;
 }
 
 export class NameStimulusDto {
@@ -264,7 +267,8 @@ export class PairCardDto {
  * spot (4 cards with a note and a name, 1 of them wrong: the answer is its optionIndex),
  * stemSpot (4 cards with a note and its stem, 1 of them wrong), sameNote (a note on the treble clef and 2 staves on the bass clef),
  * place (a note to move on the staff: the answer is its step),
- * pairs (3 notes to link to 3 names, or to 3 notes on the other clef: the answer is `pairs`).
+ * pairs (3 notes to link to 3 names, or to 3 notes on the other clef: the answer is `pairs`),
+ * sequence (3 or 4 notes on a staff and cards with names, 1 more than the notes: the answer is `names`, in order).
  */
 export class TrailQuestionDto {
   @ApiProperty({
@@ -280,6 +284,7 @@ export class TrailQuestionDto {
       'sameNote',
       'place',
       'pairs',
+      'sequence',
     ],
   })
   kind: string;
@@ -293,7 +298,10 @@ export class TrailQuestionDto {
   @ApiPropertyOptional({ type: [NoteDto], description: 'staff, name: four note names in circle order' })
   options?: NoteDto[];
 
-  @ApiPropertyOptional({ type: [PitchedNoteDto], description: 'staffText: one note, or two side by side' })
+  @ApiPropertyOptional({
+    type: [PitchedNoteDto],
+    description: 'staffText: one note, or two side by side; sequence: the notes to name, in order',
+  })
   notes?: PitchedNoteDto[];
 
   @ApiPropertyOptional({
@@ -322,7 +330,7 @@ export class TrailQuestionDto {
   @ApiPropertyOptional({
     enum: ['treble', 'bass'],
     description:
-      'staff, staffText, spot, place: which clef; treble when missing. In compareClefs it is the clef of the first note',
+      'staff, staffText, spot, place, sequence: which clef; treble when missing. In compareClefs it is the clef of the first note',
   })
   clefSign?: string;
 
@@ -341,7 +349,11 @@ export class TrailQuestionDto {
   @ApiPropertyOptional({ type: [PairCardDto], description: 'pairs: the 3 notes' })
   pairCards?: PairCardDto[];
 
-  @ApiPropertyOptional({ enum: LETTERS, isArray: true, description: 'pairs: the 3 names, in another order' })
+  @ApiPropertyOptional({
+    enum: LETTERS,
+    isArray: true,
+    description: 'pairs: the 3 names, in another order; sequence: the names to choose from, 1 more than the notes',
+  })
   names?: string[];
 
   @ApiPropertyOptional({

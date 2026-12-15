@@ -12,6 +12,7 @@ export * from './PairsBoard';
 export * from './RoundBar';
 export * from './SearchField';
 export * from './SegmentedControl';
+export * from './SequenceBoard';
 export * from './SelectField';
 export * from './Staff';
 export * from './StaffWriter';

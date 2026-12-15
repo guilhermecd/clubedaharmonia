@@ -10,7 +10,7 @@ import {
   noteAsked,
   questionType,
 } from '../keyboard/rounds';
-import { type TrailAnswer, type TrailQuestion, missedCard } from '../keyboard/questions';
+import { type TrailAnswer, type TrailQuestion, missedCard, missedNote } from '../keyboard/questions';
 import { findStage } from '../trail/stages';
 import type { Stage, TrailGame } from '../trail/types';
 
@@ -20,12 +20,22 @@ import type { Stage, TrailGame } from '../trail/types';
  */
 
 /** Games a student can choose in Treino livre (a review part mixes them, so it is not one). */
-export const PRACTICE_GAMES = ['find', 'lightning', 'listen'] as const satisfies readonly TrailGame[];
+export const PRACTICE_GAMES = [
+  'find',
+  'lightning',
+  'listen',
+  'spot',
+  'pairs',
+  'place',
+  'sequence',
+] as const satisfies readonly TrailGame[];
 export type PracticeGame = (typeof PRACTICE_GAMES)[number];
 
-/** The parts of a stage that use a game and that the app can play. */
+/** The parts of a stage that use a game, as their main one or not, and that the app can play. */
 export function partsWithGame(stage: Stage, game: TrailGame): string[] {
-  return stage.substages.filter((s) => s.game === game && s.assetsReady && isPlayableSubstage(s.id)).map((s) => s.id);
+  return stage.substages
+    .filter((s) => (s.game === game || s.extraGames?.includes(game)) && s.assetsReady && isPlayableSubstage(s.id))
+    .map((s) => s.id);
 }
 
 /** The games of Treino livre a stage has (playable parts only). */
@@ -47,6 +57,8 @@ export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
       const card = q.cards[missedCard(q.matches, answer)]!;
       return `${staffOf(card)}:${toScientificPitch(card.note)}`;
     }
+    case 'sequence':
+      return `${staffOf(q)}:${toScientificPitch(q.notes[missedNote(q.answer, answer)]!)}`;
     case 'staff':
     case 'place':
     case 'spot':
@@ -67,7 +79,7 @@ export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
       return q.letter ? `note:${q.letter}` : `find:group:${q.options[q.correctIndex]}`;
     case 'find': {
       const p = q.prompt;
-      if (p.type === 'staff' || p.type === 'staffPair') return `staff:${noteAsked(q)}`;
+      if (p.type === 'staff' || p.type === 'staffPair') return `${staffOf(p)}:${noteAsked(q)}`;
       if (p.type === 'group' || p.type === 'inside') return `find:${p.type}:${p.size}`;
       if (p.type === 'neighbor') return `find:neighbor:${p.side}:${p.size}`;
       return `note:${noteAsked(q)}`;
@@ -172,8 +184,8 @@ function questionsAbout({ substage, target }: ReviewSubject, seed: number): Trai
     // a part-and-level subject stays on its level; a note comes from any level of the part
     const level = subject ? Math.min(subject.level, levels) : 1 + (tries % levels);
     for (const q of drawTrailRound(substage, level, seed + tries)) {
-      // a board is about three notes: the Revisão asks about one
-      if (q.kind === 'pairs') continue;
+      // these are about several notes: the Revisão asks about one
+      if (q.kind === 'pairs' || q.kind === 'sequence') continue;
       if (subject ? isAbout(q, target, subject) : reviewTarget(q, level) === target && !namesOnKeys(q)) {
         found.set(questionType(q), q);
       }

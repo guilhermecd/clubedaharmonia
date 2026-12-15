@@ -9,7 +9,7 @@ import {
   staffPosition,
 } from '@clube/theory';
 import type { TFunction } from 'i18next';
-import { clefName, placeInClef, sitsText } from './clef-text';
+import { clefName, placeInClef, readReason, sitsText } from './clef-text';
 import { letterName } from './keyboard-text';
 import { staffNoteName } from './staff-text';
 
@@ -89,6 +89,29 @@ const partnerPlace = (t: TFunction, note: PitchedNote): string =>
     note: staffNoteName(t, note),
     place: placeInClef(t, note, 'bass'),
   });
+
+type Sequence = Extract<PublicQuestion, { kind: 'sequence' }>;
+
+/** The feedback of Monte a sequência: how many names are right, and where the first note missed is. */
+export function sequenceFeedback(
+  t: TFunction,
+  { notes, clefSign: clef = 'treble' }: Sequence,
+  { given, missed, right }: { given: readonly Letter[]; missed: number; right: readonly Letter[] },
+  result: Result,
+): { title: string; line: string } {
+  if (result === 'correct')
+    return { title: t('staff.correct'), line: t('sequence.rightLine', { count: notes.length }) };
+  const note = notes[missed]!;
+  const chosen = given[missed];
+  const count = right.filter((name, i) => name === given[i]).length;
+  return {
+    title: result === 'partial' ? t('sequence.partial', { count, total: notes.length }) : t('sequence.seeOrder'),
+    line:
+      clef === 'bass' && chosen === samePlaceInOtherClef(note, clef).note.letter
+        ? readReason(t, note, clef, { chosen })
+        : sitsText(t, note, clef),
+  };
+}
 
 type SameNote = Extract<PublicQuestion, { kind: 'sameNote' }>;
 

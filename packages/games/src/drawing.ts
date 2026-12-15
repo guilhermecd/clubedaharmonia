@@ -8,6 +8,7 @@
  */
 import { type Random, pick, shuffle } from './random';
 import type { TrailQuestion } from './keyboard/questions';
+import type { TrailGame } from './trail/types';
 
 export const MAX_TYPE_RUN = 3;
 export const MAX_YES_NO = 2;
@@ -48,6 +49,8 @@ export interface QuestionType {
   readonly yesNo?: boolean;
   /** A limit for a round, shared by every type with the same key. */
   readonly limit?: { readonly key: string; readonly max: number };
+  /** The game, when it is not the main one of its part (`extraGames`). */
+  readonly game?: TrailGame;
   /** First position (from 0) where it may come. */
   readonly from?: number;
 }
@@ -90,9 +93,11 @@ export function planTypes<T extends QuestionType>(
   groups: readonly (readonly T[])[],
   count: number,
 ): T[] {
+  // a round of one type (Treino livre of Pares) has no order to look for
+  const onlyType = new Set(groups.flat()).size === 1;
   for (let tries = 0; tries < 5000; tries++) {
     const plan = shuffle(random, shares(random, groups, count));
-    if (plan.every((type, i) => i >= (type.from ?? 0) && !endsRun(plan, i))) return plan;
+    if (plan.every((type, i) => i >= (type.from ?? 0) && (onlyType || !endsRun(plan, i)))) return plan;
   }
   throw new Error('No order of question types fits the rules of a round');
 }

@@ -2086,6 +2086,27 @@
               "type": "number"
             }
           },
+          "names": {
+            "type": "array",
+            "example": [
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "Monte a sequência (sequence): the names in the order they were put, one for each place",
+            "items": {
+              "type": "string",
+              "enum": [
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "A",
+                "B"
+              ]
+            }
+          },
           "timeMs": {
             "type": "number",
             "minimum": 0,
@@ -2188,7 +2209,7 @@
               "partial",
               "wrong"
             ],
-            "description": "✓, ~ (some of the keys or pairs, the right name in another octave) or ✗"
+            "description": "✓, ~ (some of the keys or pairs, half of the names in order or more, the right name in another octave) or ✗"
           },
           "correctIndex": {
             "type": "number",
@@ -2215,6 +2236,22 @@
             "type": "array",
             "items": {
               "type": "number"
+            }
+          },
+          "correctNames": {
+            "type": "array",
+            "description": "Monte a sequência: the names in order",
+            "items": {
+              "type": "string",
+              "enum": [
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "A",
+                "B"
+              ]
             }
           },
           "finished": {
@@ -2686,7 +2723,7 @@
             "description": "between: the neighbour above"
           },
           "note": {
-            "description": "staff: the note to read on the treble staff",
+            "description": "staff: the note to read on the staff",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PitchedNoteDto"
@@ -2699,6 +2736,14 @@
             "items": {
               "$ref": "#/components/schemas/PitchedNoteDto"
             }
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "staff, staffPair: which clef; treble when missing"
           }
         },
         "required": [
@@ -2849,7 +2894,8 @@
               "stemSpot",
               "sameNote",
               "place",
-              "pairs"
+              "pairs",
+              "sequence"
             ]
           },
           "index": {
@@ -2873,7 +2919,7 @@
             }
           },
           "notes": {
-            "description": "staffText: one note, or two side by side",
+            "description": "staffText: one note, or two side by side; sequence: the notes to name, in order",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PitchedNoteDto"
@@ -2925,7 +2971,7 @@
               "treble",
               "bass"
             ],
-            "description": "staff, staffText, spot, place: which clef; treble when missing. In compareClefs it is the clef of the first note"
+            "description": "staff, staffText, spot, place, sequence: which clef; treble when missing. In compareClefs it is the clef of the first note"
           },
           "write": {
             "description": "place: what to write",
@@ -2959,7 +3005,7 @@
           },
           "names": {
             "type": "array",
-            "description": "pairs: the 3 names, in another order",
+            "description": "pairs: the 3 names, in another order; sequence: the names to choose from, 1 more than the notes",
             "items": {
               "type": "string",
               "enum": [
@@ -3821,7 +3867,11 @@
             "enum": [
               "find",
               "lightning",
-              "listen"
+              "listen",
+              "spot",
+              "pairs",
+              "place",
+              "sequence"
             ]
           },
           "available": {
@@ -3920,7 +3970,11 @@
             "enum": [
               "find",
               "lightning",
-              "listen"
+              "listen",
+              "spot",
+              "pairs",
+              "place",
+              "sequence"
             ],
             "example": "find"
           }
@@ -3946,7 +4000,8 @@
               "stemSpot",
               "sameNote",
               "place",
-              "pairs"
+              "pairs",
+              "sequence"
             ]
           },
           "index": {
@@ -3970,7 +4025,7 @@
             }
           },
           "notes": {
-            "description": "staffText: one note, or two side by side",
+            "description": "staffText: one note, or two side by side; sequence: the notes to name, in order",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PitchedNoteDto"
@@ -4022,7 +4077,7 @@
               "treble",
               "bass"
             ],
-            "description": "staff, staffText, spot, place: which clef; treble when missing. In compareClefs it is the clef of the first note"
+            "description": "staff, staffText, spot, place, sequence: which clef; treble when missing. In compareClefs it is the clef of the first note"
           },
           "write": {
             "description": "place: what to write",
@@ -4056,7 +4111,7 @@
           },
           "names": {
             "type": "array",
-            "description": "pairs: the 3 names, in another order",
+            "description": "pairs: the 3 names, in another order; sequence: the names to choose from, 1 more than the notes",
             "items": {
               "type": "string",
               "enum": [
@@ -4366,6 +4421,12 @@
             "type": "array",
             "items": {
               "type": "number"
+            }
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           }
         }

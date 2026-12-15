@@ -38,11 +38,13 @@ const CLEF_WIDTH = 60;
 /** Narrower, so the lines stand further apart: 18px or more (`--pauta-espaco`) on a 360px phone. */
 const NUMBERED_WIDTH = 130;
 
-/** Notes that need the tall staff: past the 1st ledger line. */
-const isFarOut = (note: PitchedNote, clef: Clef | null) => {
-  const { step } = staffPosition(note, clef ?? 'treble');
-  return step > 10 || step < -2;
-};
+/** The room notes past the 1st ledger line need: on the side where they are, or on both. */
+function roomFor(notes: readonly StaffNote[], clef: Clef | null): TallStaff {
+  const steps = notes.map(({ note }) => staffPosition(note, clef ?? 'treble').step);
+  const above = steps.some((step) => step > 10);
+  const below = steps.some((step) => step < -2);
+  return above && below ? true : above ? 'above' : below ? 'below' : false;
+}
 
 function cssColor(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || 'currentColor';
@@ -80,7 +82,7 @@ export function Staff({
   /** Room for 2 ledger lines, on both sides or on one, even when this note has none: the screen does not jump. */
   tall?: TallStaff;
 }) {
-  const tall = alwaysTall || notes.some((n) => isFarOut(n.note, clef));
+  const tall = alwaysTall || roomFor(notes, clef);
   const ref = useRef<HTMLDivElement>(null);
   // the colors are read when it is drawn: another theme, another drawing
   const dark = useIsDark();
@@ -147,7 +149,7 @@ export function Staff({
       ref={ref}
       role="img"
       aria-label={label}
-      style={{ aspectRatio: `${width} / ${staffHeight(withText, numbers, tall, stems)}` }}
+      style={{ aspectRatio: `${width} / ${staffHeight(withText, numbers, tall, stems, clef)}` }}
       className={
         clefOnly
           ? 'w-[84px]'

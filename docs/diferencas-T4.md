@@ -81,3 +81,44 @@ Liberadas pelo Guilherme sem esperar o César e o Renan. A T4 continua "Em breve
 
 ### Defeito antigo corrigido
 Enquanto as notas soam uma por uma, as outras deviam ficar mais claras na pauta. Isso não funcionava desde a T3. Agora funciona em todos os jogos com pauta.
+
+## Entrega 2, parte D: Monte a sequência, T4.7, T4.9, Treino livre e Trilha da turma (15/12/2026, aprovada)
+
+A T4 continua "Em breve" até o Guilherme aprovar. Quem abre é uma linha só: `T4_OPEN`, em `packages/games/src/trail/t4.ts`.
+
+### O que está pronto
+- **Monte a sequência:** 3 ou 4 casas e 1 nome a mais. O tabuleiro (`SequenceBoard`) só conhece palavras e casas, e a T8 pode usá-lo para montar a escala. A resposta gravada é a ordem dos nomes.
+- **T4.7:** nível 1 com 8 teclas, sem arrastar, em que os dois Fás valem; nível 2 com 15 teclas nas duas claves, em que a oitava conta.
+- **T4.9:** pelo menos 3 jogos diferentes por rodada, e no máximo 3 perguntas de cada jogo longo.
+- **Treino livre:** os 4 jogos novos estão na lista, desabilitados nas etapas que não os usam. A rodada tem 10 perguntas do jogo escolhido.
+- **Trilha da turma, Trilhas e Passar tarefa:** prontas para a T4. Ela começa fechada para as turmas.
+- **Quem já tinha terminado a T3** ganha a T4.1 sozinho, na primeira vez que entrar depois da abertura. Antes, só ganhava quem terminasse a T3 depois.
+
+### O que ficou diferente
+- **Botão "Pronto"** no Monte a sequência: a ficha não fala dele. Sem ele, o último toque enviaria a resposta sem chance de corrigir.
+- **Casas como no desenho da T8:** a próxima casa tem borda laranja. Depois da resposta, o nome certo aparece embaixo de cada casa errada.
+- **"Quase" com 3 notas** é 2 certas; com 4 notas, 2 ou 3 certas.
+- **Nome a mais:** é o de uma nota vizinha ou o que a posição teria na outra clave.
+- **Nível 2 da T4.7 no celular:** o teclado começa com a nota pedida à vista, como a ficha pede. Quando o Dó central fica fora da tela, a frase em cima do teclado diz "O Dó central está mais para a direita. Arraste o teclado." (ou "esquerda"). Quando ele aparece, volta "O pontinho marca o Dó central."
+- **Nota fora da pauta, no erro:** "Você tocou o Mi de baixo. O Mi de cima fica na 2ª linha suplementar em cima." Dentro da pauta, vale a frase da ficha.
+- **Teclado mais baixo depois da resposta** na T4.7, no celular, para o retorno não cobrir as teclas em 360×800.
+- **Nome do jogo da Revisão:** de "Os três, misturados" para "Todos, misturados", porque a T4.9 mistura 6 jogos. Vale também para a T2.8 e a T3.8.
+
+### Defeitos antigos corrigidos
+- **Tema escuro:** os nomes escritos nas teclas brancas e o pontinho do Dó central ficavam claros sobre a tecla clara.
+- **Passar tarefa:** a lista de etapas estava fixa em T1, T2 e T3. Agora vem da trilha.
+
+### Ajustes da revisão (15/12/2026)
+- **Clave de sol cortada:** com nota só acima da pauta, faltava espaço embaixo para a ponta da clave. Corrigido no desenho da pauta, então vale para todos os jogos.
+- **Nota mais grave cortada:** o teste novo achou também a borda de baixo da nota depois da 2ª linha suplementar, nas duas claves. Corrigido junto.
+- **Teste da pauta** (`apps/web/e2e/staff-drawing.spec.ts`): fotografa cada pauta como ela aparece e sem o limite do desenho, e as duas fotos têm de ser iguais. Cobre as duas claves, todas as posições até a 2ª linha suplementar, pautas grandes e pequenas, com nomes embaixo e com hastes.
+- **Dó central fora da tela:** com a frase nova, a linha "Arraste o teclado para os lados." some, para não dizer a mesma coisa duas vezes. O teclado não muda de lugar.
+- **Teste da T4.9:** joga as 10 perguntas pela tela até o resultado, nos níveis 1 e 2. A 3ª rodada boa do nível 2 conclui a T4.
+
+### O que falta para a T4 abrir no site de teste
+1. O Guilherme aprovar esta parte.
+2. Trocar `T4_OPEN` para `true` e acertar os testes que hoje afirmam que a T4 está fechada (11, já levantados num ensaio).
+3. Commit da parte D e da abertura na branch `t4`.
+4. Juntar a `t4` na `main` por Pull Request com o CI verde (a `trilha-tabela` já entrou, no PR #13).
+5. O site de teste publica sozinho a cada merge na `main`. Esta parte não tem migração.
+6. Conferir que `PREVIEW_PARTS` não está ligado lá.

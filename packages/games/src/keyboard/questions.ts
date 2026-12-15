@@ -37,10 +37,18 @@ export type FindPrompt =
   | { readonly type: 'allNotes'; readonly letter: Letter }
   /** A key is lit: "Toque outro Sol, mais agudo" (or "mais grave"). */
   | { readonly type: 'octave'; readonly letter: Letter; readonly direction: 'up' | 'down' }
-  /** A note on the treble staff: "Toque esta nota no teclado". The octave counts. */
-  | { readonly type: 'staff'; readonly note: PitchedNote }
+  /**
+   * A note on the staff: "Toque esta nota no teclado". The octave counts, unless the question
+   * has two right keys (T4.7, level 1). Without `clefSign`, the treble clef.
+   */
+  | { readonly type: 'staff'; readonly note: PitchedNote; readonly clefSign?: Clef }
   /** Two notes on the staff: "Toque a mais grave" (down) or "a mais aguda" (up). */
-  | { readonly type: 'staffPair'; readonly notes: readonly PitchedNote[]; readonly direction: 'up' | 'down' };
+  | {
+      readonly type: 'staffPair';
+      readonly notes: readonly PitchedNote[];
+      readonly direction: 'up' | 'down';
+      readonly clefSign?: Clef;
+    };
 
 /** Ache no instrumento: tap a key, a group, or every key with a name. */
 export interface FindQuestion {
@@ -50,7 +58,10 @@ export interface FindQuestion {
   readonly prompt: FindPrompt;
   /** Taps that answer the question: 1, or the number of keys asked for ("todos os Dós"). */
   readonly taps: number;
-  /** Right keys (MIDI numbers). Secret until the answer. On a group question, any one is right. */
+  /**
+   * Right keys (MIDI numbers). Secret until the answer. With more keys than `taps`, any one is
+   * right: a group question, or the two Fás of T4.7 (the note on the staff comes first).
+   */
   readonly targets: readonly number[];
 }
 
@@ -260,6 +271,22 @@ export interface PairsQuestion {
   readonly matches: readonly number[];
 }
 
+/**
+ * Monte a sequência: notes on a staff, one empty place for each and cards with names, one more
+ * than the places. The student puts the names in order.
+ */
+export interface SequenceQuestion {
+  readonly kind: 'sequence';
+  readonly index: number;
+  /** Clef of the staff; without it, treble. */
+  readonly clefSign?: Clef;
+  readonly notes: readonly PitchedNote[];
+  /** The names to choose from, shuffled; one of them does not fit. */
+  readonly cards: readonly Letter[];
+  /** The names in order. Secret until the answer. */
+  readonly answer: readonly Letter[];
+}
+
 /** Any question of a trail round. */
 export type TrailQuestion =
   | FindQuestion
@@ -272,24 +299,26 @@ export type TrailQuestion =
   | StemSpotQuestion
   | SameNoteQuestion
   | PlaceQuestion
-  | PairsQuestion;
+  | PairsQuestion
+  | SequenceQuestion;
 
 /** The questions answered by choosing one of the options. */
-export type OptionQuestion = Exclude<TrailQuestion, { kind: 'find' | 'place' | 'pairs' }>;
+export type OptionQuestion = Exclude<TrailQuestion, { kind: 'find' | 'place' | 'pairs' | 'sequence' }>;
 
 /** True for a question answered by choosing one of its options. */
 export const hasOptions = (q: TrailQuestion): q is OptionQuestion =>
-  q.kind !== 'find' && q.kind !== 'place' && q.kind !== 'pairs';
+  q.kind !== 'find' && q.kind !== 'place' && q.kind !== 'pairs' && q.kind !== 'sequence';
 
 /**
- * An answer: the option chosen, the keys tapped in order, the place on the staff, or the
- * position of the name linked to each card.
+ * An answer: the option chosen, the keys tapped in order, the place on the staff, the
+ * position of the name linked to each card, or the names in order.
  */
 export type TrailAnswer =
   | { readonly optionIndex: number }
   | { readonly keys: readonly number[] }
   | { readonly step: number }
-  | { readonly pairs: readonly number[] };
+  | { readonly pairs: readonly number[] }
+  | { readonly names: readonly Letter[] };
 
 /** ✓ right, ~ part of it (some of the keys, the name in another octave, some pairs), ✗ wrong. */
 export type GradeResult = 'correct' | 'partial' | 'wrong';
@@ -305,6 +334,8 @@ export interface TrailGrade {
   readonly correctSteps?: readonly number[];
   /** Pares: the position of the name of each card. */
   readonly correctPairs?: readonly number[];
+  /** Monte a sequência: the names in order. */
+  readonly correctNames?: readonly Letter[];
 }
 
 /** True when the answer has the shape the question expects. */
@@ -317,6 +348,16 @@ export function answerFits(question: TrailQuestion, answer: TrailAnswer): boolea
     // each name or partner linked to one card
     return 'pairs' in answer && [...answer.pairs].sort().join() === question.cards.map((_, i) => i).join();
   }
+  if (question.kind === 'sequence') {
+    if (!('names' in answer) || answer.names.length !== question.notes.length) return false;
+    // each card goes to one place only
+    const left = [...question.cards];
+    return answer.names.every((name) => {
+      const at = left.indexOf(name);
+      if (at >= 0) left.splice(at, 1);
+      return at >= 0;
+    });
+  }
   return 'optionIndex' in answer && answer.optionIndex >= 0 && answer.optionIndex < question.options.length;
 }
 
@@ -328,6 +369,13 @@ export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): Trail
     const right = question.matches.filter((name, card) => linked[card] === name).length;
     const result = right === question.matches.length ? 'correct' : right > 0 ? 'partial' : 'wrong';
     return { result, correctPairs: question.matches };
+  }
+  if (question.kind === 'sequence') {
+    const names = 'names' in answer ? answer.names : [];
+    const right = question.answer.filter((name, i) => names[i] === name).length;
+    const { length } = question.answer;
+    const result = right === length ? 'correct' : right >= length / 2 ? 'partial' : 'wrong';
+    return { result, correctNames: question.answer };
   }
   if (question.kind !== 'find') {
     const chosen = 'optionIndex' in answer ? answer.optionIndex : -1;
@@ -344,6 +392,11 @@ export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): Trail
     return { result: hit ? 'correct' : 'wrong', correctKeys: group ?? [] };
   }
   const right = new Set(keys.filter((k) => targets.has(k)));
+  // any of the right keys will do: the one tapped, or all of them after a mistake
+  if (targets.size > question.taps) {
+    const hit = right.size === question.taps;
+    return { result: hit ? 'correct' : 'wrong', correctKeys: hit ? keys : question.targets };
+  }
   const result = right.size === targets.size ? 'correct' : right.size > 0 ? 'partial' : 'wrong';
   return { result, correctKeys: question.targets };
 }
@@ -353,6 +406,7 @@ export function rightAnswerOf(question: TrailQuestion): TrailAnswer {
   if (question.kind === 'find') return { keys: question.targets };
   if (question.kind === 'place') return { step: question.targets[0]! };
   if (question.kind === 'pairs') return { pairs: question.matches };
+  if (question.kind === 'sequence') return { names: question.answer };
   return { optionIndex: question.correctIndex };
 }
 
@@ -379,6 +433,15 @@ export function missedCard(matches: readonly number[], answer?: TrailAnswer): nu
   );
 }
 
+/** The first place of a Monte a sequência with a wrong name; with none, or no answer, the first place. */
+export function missedNote(names: readonly Letter[], answer?: TrailAnswer): number {
+  if (!answer || !('names' in answer)) return 0;
+  return Math.max(
+    0,
+    names.findIndex((name, i) => answer.names[i] !== name),
+  );
+}
+
 /** Splits group targets (black keys) into groups: keys at most 2 semitones apart belong together. */
 function groupsOf(keys: readonly number[]): number[][] {
   const groups: number[][] = [];
@@ -402,7 +465,8 @@ export type PublicQuestion =
   | Omit<StemSpotQuestion, 'correctIndex'>
   | Omit<SameNoteQuestion, 'correctIndex'>
   | Omit<PlaceQuestion, 'targets'>
-  | Omit<PairsQuestion, 'matches'>;
+  | Omit<PairsQuestion, 'matches'>
+  | Omit<SequenceQuestion, 'answer'>;
 
 /** Removes the right answer from a question. */
 export function publicQuestion(question: TrailQuestion): PublicQuestion {
@@ -412,6 +476,10 @@ export function publicQuestion(question: TrailQuestion): PublicQuestion {
   }
   if (question.kind === 'pairs') {
     const { matches: _matches, ...rest } = question;
+    return rest;
+  }
+  if (question.kind === 'sequence') {
+    const { answer: _answer, ...rest } = question;
     return rest;
   }
   const { correctIndex: _correct, ...rest } = question;

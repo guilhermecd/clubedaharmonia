@@ -52,6 +52,10 @@ describe('Treino livre, Desafio do dia and Revisão', () => {
       { game: 'find', available: false, blocked: 'notInStage' },
       { game: 'lightning', available: false, blocked: 'notInStage' },
       { game: 'listen', available: true, blocked: null },
+      { game: 'spot', available: false, blocked: 'notInStage' },
+      { game: 'pairs', available: false, blocked: 'notInStage' },
+      { game: 'place', available: false, blocked: 'notInStage' },
+      { game: 'sequence', available: false, blocked: 'notInStage' },
     ]);
     expect(t2.open).toBe(false);
 

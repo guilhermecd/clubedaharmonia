@@ -1,4 +1,4 @@
-import { type PublicQuestion, missedCard } from '@clube/games';
+import { type PublicQuestion, missedCard, missedNote } from '@clube/games';
 import { type Clef, type Letter, type PitchedNote, noteAtStep } from '@clube/theory';
 import type { TFunction } from 'i18next';
 import type { ReviewItemDto } from '../api/generated';
@@ -37,15 +37,20 @@ function optionText(t: TFunction, q: PublicQuestion, index: number): string {
 const onStaff = (t: TFunction, p: PitchedNote, clef?: Clef) =>
   reportNoteLabel(t, { ...p.note, octave: p.octave, clef });
 
-/** The note to write, or the first one of the board linked to a wrong name, and the name given to it. */
+/** The note to write, or the first one of the board or of the sequence with a wrong name, and the name given to it. */
 function writtenNote(
-  q: Extract<PublicQuestion, { kind: 'place' | 'pairs' }>,
+  q: Extract<PublicQuestion, { kind: 'place' | 'pairs' | 'sequence' }>,
   { rightAnswer, lastAnswer }: ReviewItemDto,
 ): { note: PitchedNote; clef: Clef | undefined; given: Letter | undefined } {
   if (q.kind === 'place') {
     const at = (step: number) => noteAtStep(step, q.clefSign ?? 'treble');
     const note = at(rightAnswer.step ?? 0);
     return { note, clef: q.clefSign, given: at(lastAnswer.step ?? rightAnswer.step ?? 0).note.letter };
+  }
+  if (q.kind === 'sequence') {
+    const names = (lastAnswer.names ?? []) as Letter[];
+    const at = missedNote((rightAnswer.names ?? []) as Letter[], { names });
+    return { note: q.notes[at]!, clef: q.clefSign, given: names[at] };
   }
   const pairs = lastAnswer.pairs ?? [];
   const missed = missedCard(rightAnswer.pairs ?? [], { pairs });
@@ -87,7 +92,7 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
     const p = q.prompt;
     const asked = noteToTap(p);
     const subject = asked
-      ? onStaff(t, asked)
+      ? onStaff(t, asked, 'clefSign' in p ? p.clefSign : undefined)
       : p.type === 'between'
         ? (keyName(item.rightAnswer.keys?.[0] ?? 0) ?? '')
         : 'letter' in p
@@ -117,7 +122,7 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
     const note = noteOfStaffText(q, item.rightAnswer.optionIndex ?? 0);
     return { label, origin, subject: onStaff(t, note, q.clefSign), lastAnswer: missed };
   }
-  if (q.kind === 'place' || q.kind === 'pairs') {
+  if (q.kind === 'place' || q.kind === 'pairs' || q.kind === 'sequence') {
     const { note, clef, given } = writtenNote(q, item);
     // the right name in another octave would look right
     const told = given && given !== note.note.letter;

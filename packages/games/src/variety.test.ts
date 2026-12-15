@@ -49,7 +49,7 @@ describe('variety in a round', () => {
       expect(longestRun(round.map(questionType))).toBeLessThanOrEqual(3);
       expect(round.filter(isYesNo).length).toBeLessThanOrEqual(2);
       // every type of the level is in every round (a review has more types than questions)
-      if (!['T2.8', 'T3.8', 'T3.7'].includes(substage)) {
+      if (!['T2.8', 'T3.8', 'T3.7', 'T4.9'].includes(substage)) {
         expect(new Set(round.map(questionType)).size).toBe(types);
       }
     }

@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsInt, IsOptional, Max, Min } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
 import { TrailOutcomeDto } from '../../trail/dto/trail-outcome.dto.js';
 
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
@@ -76,6 +76,19 @@ export class SubmitAnswerDto {
   @Max(2, { each: true })
   pairs?: number[];
 
+  @ApiPropertyOptional({
+    enum: LETTERS,
+    isArray: true,
+    example: ['G', 'A', 'B'],
+    description: 'Monte a sequência (sequence): the names in the order they were put, one for each place',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(3)
+  @ArrayMaxSize(4)
+  @IsIn(LETTERS, { each: true })
+  names?: string[];
+
   @ApiProperty({ required: false, minimum: 0, example: 2400, description: 'Time to answer, in milliseconds' })
   @IsOptional()
   @IsInt()
@@ -90,7 +103,8 @@ export class AnswerResultDto {
 
   @ApiProperty({
     enum: ['correct', 'partial', 'wrong'],
-    description: '✓, ~ (some of the keys or pairs, the right name in another octave) or ✗',
+    description:
+      '✓, ~ (some of the keys or pairs, half of the names in order or more, the right name in another octave) or ✗',
   })
   result: string;
 
@@ -108,6 +122,9 @@ export class AnswerResultDto {
 
   @ApiPropertyOptional({ type: [Number], description: 'Pares: for each card, the position of its name' })
   correctPairs?: number[];
+
+  @ApiPropertyOptional({ enum: LETTERS, isArray: true, description: 'Monte a sequência: the names in order' })
+  correctNames?: string[];
 
   @ApiProperty({ description: 'True after the last answer: the round is closed' })
   finished: boolean;

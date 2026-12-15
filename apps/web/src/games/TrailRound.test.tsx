@@ -27,6 +27,7 @@ vi.mock('../audio/sounds', () => sounds);
 vi.mock('../components/molecules/staff-drawing', () => ({ drawStaff: vi.fn(async () => {}), staffHeight: () => 84 }));
 
 const student = { id: 's1', kind: 'student', name: null, nickname: 'Lia', email: null };
+const NAMES: Record<string, string> = { C: 'Dó', D: 'Ré', E: 'Mi', F: 'Fá', G: 'Sol', A: 'Lá', B: 'Si' };
 const SESSION = '33333333-3333-4333-8333-333333333333';
 const ANSWERS = `POST /games/sessions/${SESSION}/answers`;
 
@@ -51,7 +52,7 @@ function dto(q: TrailQuestion) {
     const p = q.prompt;
     const prompt =
       p.type === 'staff'
-        ? { type: p.type, note: pitched(p.note) }
+        ? { ...p, note: pitched(p.note) }
         : p.type === 'staffPair'
           ? { ...p, notes: p.notes.map(pitched) }
           : p;
@@ -117,6 +118,10 @@ function dto(q: TrailQuestion) {
       ...(q.startLetter ? { startLetter: q.startLetter } : {}),
       ...(q.melodyKeys ? { melodyKeys: q.melodyKeys } : {}),
     };
+  }
+  if (q.kind === 'sequence') {
+    const { kind, index, clefSign, notes, cards } = q;
+    return { kind, index, clefSign, notes: notes.map(pitched), names: cards };
   }
   const st = q.stimulus;
   return {
@@ -755,5 +760,64 @@ describe('T4: writing and linking notes', () => {
     const feedback = await screen.findByRole('status');
     expect(feedback).toHaveTextContent(q.correctIndex === 0 ? 'Vai para cima.' : 'Vai para baixo.');
     expect(screen.getByRole('img', { name: 'Uma nota na pauta, com a haste certa' })).toBeInTheDocument();
+  });
+
+  const isSequence = (q: TrailQuestion) => q.kind === 'sequence';
+  const card = (letter: string) =>
+    within(screen.getByRole('group', { name: 'Nomes para escolher' })).getByRole('button', { name: NAMES[letter]! });
+
+  it('T4.7 Monte a sequência: fills the places in order, gives a card back, and sends the names', async () => {
+    const { q, sent, user } = await open('T4.7', 2, isSequence);
+    if (q.kind !== 'sequence') throw new Error('sequence');
+    expect(screen.getByRole('heading', { name: 'Monte a sequência' })).toBeInTheDocument();
+    const ready = screen.getByRole('button', { name: 'Pronto' });
+    const [a, b, c, d] = q.answer as [string, string, string, string];
+    await user.click(card(b));
+    await user.click(card(a));
+    expect(card(a)).toBeDisabled();
+    expect(ready).toBeDisabled();
+    // the 1st place gives its card back, and is the next to fill
+    await user.click(screen.getByRole('button', { name: `1ª casa: ${NAMES[b]}. Toque para tirar.` }));
+    expect(card(b)).toBeEnabled();
+    await user.click(card(b));
+    await user.click(card(c));
+    await user.click(card(d));
+    // every place taken: the extra card has nowhere to go
+    for (const name of q.cards) expect(card(name)).toBeDisabled();
+    await user.click(ready);
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveAttribute('data-result', 'partial');
+    expect(feedback).toHaveTextContent('Quase! 2 de 4 certas.');
+    expect(sent[0]).toMatchObject({ names: [b, a, c, d] });
+    const places = within(screen.getByRole('list', { name: 'Sua sequência' })).getAllByRole('listitem');
+    expect(places.map((li) => li.dataset.result)).toEqual(['wrong', 'wrong', 'correct', 'correct']);
+    expect(places[0]).toHaveTextContent(`${NAMES[b]}erradoEra${NAMES[a]}`);
+  });
+
+  it('T4.7 Monte a sequência: all in order is right, and every note sounds', async () => {
+    const { q, user } = await open('T4.7', 1, isSequence);
+    if (q.kind !== 'sequence') throw new Error('sequence');
+    for (const name of q.answer) await user.click(card(name));
+    await user.click(screen.getByRole('button', { name: 'Pronto' }));
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveAttribute('data-result', 'correct');
+    expect(feedback).toHaveTextContent('As 3 notas estão em ordem.');
+    const { events } = sounds.playSound.mock.lastCall![0] as { events: unknown[] };
+    expect(events).toHaveLength(3);
+  });
+
+  it('T4.7: another octave is a mistake, told with the clef; the Dó central has its mark', async () => {
+    // the Ré on the 3rd line of the bass clef
+    const { user } = await open(
+      'T4.7',
+      2,
+      (q) => q.kind === 'find' && q.prompt.type === 'staff' && q.targets[0] === 50 && q.prompt.clefSign === 'bass',
+    );
+    expect(screen.getByRole('img', { name: /clave de fá/ })).toBeInTheDocument();
+    expect(document.querySelector('[data-midi="60"] [data-middle-c]')).not.toBeNull();
+    await user.click(document.querySelector('[data-midi="62"]')!);
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveAttribute('data-result', 'wrong');
+    expect(feedback).toHaveTextContent('Você tocou o Ré de cima. A 3ª linha da clave de fá é o Ré de baixo.');
   });
 });

@@ -100,7 +100,7 @@ export class ModesService {
       game,
       stage: stage.id,
       seed,
-      questions: drawMixedRound(parts, seed),
+      questions: drawMixedRound(parts, seed, game),
     });
   }
 

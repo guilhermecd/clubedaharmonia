@@ -1,6 +1,7 @@
 /** T4, the parts that are built: 1,000 rounds of every part and level. */
 import {
   type Clef,
+  type Letter,
   diatonicShift,
   ledgerLineOf,
   midiOf,
@@ -15,11 +16,18 @@ import { describe, expect, it } from 'vitest';
 import { longestRun } from '../keyboard/rounds';
 import {
   type PairsQuestion,
+  type FindQuestion,
   type PlaceQuestion,
+  type SequenceQuestion,
   type SpotQuestion,
   type StemCard,
   type TrailQuestion,
+  PRACTICE_GAMES,
+  T4,
   T4_TYPES,
+  drawMixedRound,
+  gameOf,
+  partsWithGame,
   drawReviewRound,
   drawTrailRound,
   isYesNo,
@@ -54,6 +62,7 @@ const staffQuestions = (part: string, level: number) => rounds(part, level).flat
 const shown = (q: StaffKind) =>
   q.kind === 'staff' ? [q.note] : q.kind === 'spot' ? q.options.map((card) => card.note) : q.notes;
 const isPairs = (q: TrailQuestion): q is PairsQuestion => q.kind === 'pairs';
+const isSequence = (q: TrailQuestion): q is SequenceQuestion => q.kind === 'sequence';
 const isSpot = (q: TrailQuestion): q is SpotQuestion => q.kind === 'spot';
 const isClefQuestion = (q: TrailQuestion) => q.kind === 'staffText' && q.ask === 'whichClef';
 
@@ -71,6 +80,7 @@ describe('T4: the limits of a round', () => {
       expect(round.filter(isSpot).length).toBeLessThanOrEqual(3);
       expect(round.filter((q) => q.kind === 'stemSpot').length).toBeLessThanOrEqual(4);
       expect(round.filter(isPairs).length).toBeLessThanOrEqual(4);
+      expect(round.filter(isSequence).length).toBeLessThanOrEqual(3);
     }
   });
 
@@ -479,5 +489,213 @@ describe('T4.8 Hastes', () => {
     for (const q of questions.slice(0, 200)) expect(reviewTarget(q, 1)).toBe('staff:L1');
     const [again] = drawReviewRound([{ substage: 'T4.8', target: 'staff:L1', question: questions[0]! }], 5);
     expect(['stemSpot', 'staffText']).toContain(again!.question.kind);
+  });
+});
+
+describe('T4.7 Leia e toque', () => {
+  const finds = (level: number) =>
+    rounds('T4.7', level)
+      .flat()
+      .filter((q): q is FindQuestion => q.kind === 'find');
+  const sequences = (level: number) => rounds('T4.7', level).flat().filter(isSequence);
+  const promptOf = (q: FindQuestion) => q.prompt as Extract<FindQuestion['prompt'], { type: 'staff' | 'staffPair' }>;
+  const keysOf = ({ keyboard: k }: FindQuestion) =>
+    Array.from({ length: k.whiteKeys }, (_, i) => sci(diatonicShift(k.first, i)));
+  const asked = (level: number, clef: Clef) => [
+    ...new Set(
+      finds(level)
+        .filter((q) => (promptOf(q).clefSign ?? 'treble') === clef)
+        .map((q) => noteAsked(q)!),
+    ),
+  ];
+  const namesBetween = (low: string, high: string) => {
+    const from = parsePitchedNote(low);
+    const out = [from];
+    while (sci(out.at(-1)!) !== high) out.push(diatonicShift(from, out.length));
+    return out.map(sci);
+  };
+
+  it('level 1: bass clef from Sol2 to Fá3, 8 white keys, and both Fás are right', () => {
+    expect(asked(1, 'treble')).toEqual([]);
+    expect(asked(1, 'bass').sort()).toEqual(namesBetween('G2', 'F3').sort());
+    const [low, high] = ['F2', 'F3'].map((n) => midiOf(parsePitchedNote(n))) as [number, number];
+    for (const q of finds(1)) {
+      expect(keysOf(q)).toEqual(namesBetween('F2', 'F3'));
+      expect(q.targets[0]).toBe(midiOf(parsePitchedNote(noteAsked(q)!)));
+      if (noteAsked(q) !== 'F3') {
+        expect(q.targets).toHaveLength(1);
+        continue;
+      }
+      expect(q.targets).toEqual([high, low]);
+      expect(gradeAnswer(q, { keys: [high] })).toEqual({ result: 'correct', correctKeys: [high] });
+      expect(gradeAnswer(q, { keys: [low] })).toEqual({ result: 'correct', correctKeys: [low] });
+      expect(gradeAnswer(q, { keys: [low + 2] })).toEqual({ result: 'wrong', correctKeys: [high, low] });
+    }
+  });
+
+  it('level 2: two octaves with the Dó central on each clef, and the octave counts', () => {
+    expect(asked(2, 'bass').sort()).toEqual(namesBetween('F2', 'E4').sort());
+    expect(asked(2, 'treble').sort()).toEqual(namesBetween('B3', 'B5').sort());
+    for (const q of finds(2)) {
+      const bass = promptOf(q).clefSign === 'bass';
+      const keys = keysOf(q);
+      expect(keys).toEqual(bass ? namesBetween('F2', 'F4') : namesBetween('B3', 'B5'));
+      expect(keys).toHaveLength(15);
+      expect(keys).toContain('C4');
+      expect(q.targets).toEqual([midiOf(parsePitchedNote(noteAsked(q)!))]);
+      const octave = q.targets[0]! + (bass ? 12 : -12);
+      expect(gradeAnswer(q, { keys: [octave] }).result).toBe('wrong');
+    }
+    for (const round of rounds('T4.7', 2)) {
+      const clefs = round.map(
+        (q) => (q.kind === 'find' ? promptOf(q).clefSign : isSequence(q) && q.clefSign) || 'treble',
+      );
+      expect(clefs.filter((c) => c === 'bass')).toHaveLength(5);
+      expect(longestRun(clefs)).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it('two notes: the one asked for is the lower or the higher, at least a third apart', () => {
+    for (const q of [...finds(1), ...finds(2)]) {
+      const prompt = promptOf(q);
+      if (prompt.type !== 'staffPair') continue;
+      const steps = prompt.notes.map((n) => staffPosition(n, prompt.clefSign).step);
+      const right = prompt.direction === 'up' ? Math.max(...steps) : Math.min(...steps);
+      expect(sci(prompt.notes[steps.indexOf(right)]!)).toBe(noteAsked(q));
+      expect(Math.abs(steps[0]! - steps[1]!)).toBeGreaterThanOrEqual(2);
+      expect(publicQuestion(q)).not.toHaveProperty('targets');
+    }
+  });
+
+  it('Monte a sequência: 3 neighbours, then 4 with small leaps; no name twice and 1 that does not fit', () => {
+    for (const level of [1, 2]) {
+      const places = new Map<string, number>();
+      for (const q of sequences(level)) {
+        const steps = q.notes.map((n) => staffPosition(n, q.clefSign).step);
+        const leaps = steps.slice(1).map((s, i) => s - steps[i]!);
+        expect(q.notes).toHaveLength(level === 1 ? 3 : 4);
+        if (level === 1) {
+          expect(q.clefSign).toBe('bass');
+          expect(['1,1', '-1,-1']).toContain(leaps.join());
+        } else {
+          expect(Math.max(...leaps.map(Math.abs))).toBe(2);
+        }
+        expect(q.answer).toEqual(q.notes.map((n) => n.note.letter));
+        expect(q.cards).toHaveLength(q.notes.length + 1);
+        expect(new Set(q.cards).size).toBe(q.cards.length);
+        expect(q.cards).toEqual(expect.arrayContaining([...q.answer]));
+        expect(q.cards.slice(0, -1)).not.toEqual(q.answer);
+        expect(publicQuestion(q)).not.toHaveProperty('answer');
+        const at = `${q.cards.indexOf(q.answer[0]!)}`;
+        places.set(at, (places.get(at) ?? 0) + 1);
+      }
+      for (const count of places.values()) expect(count / sequences(level).length).toBeLessThanOrEqual(0.4);
+    }
+    for (const level of [1, 2]) {
+      for (const round of rounds('T4.7', level)) {
+        const runs = round.filter(isSequence).map((q) => q.notes.map(sci).join());
+        expect(new Set(runs).size).toBe(runs.length);
+      }
+    }
+  });
+
+  it('half of the places or more is almost; the Revisão keeps the first note missed, and asks only about it', () => {
+    const [q3, q4] = [sequences(1)[0]!, sequences(2)[0]!];
+    const withWrong = (q: SequenceQuestion, wrong: number) => {
+      // turning the first names around leaves every one of them out of place
+      const first = q.answer.slice(0, wrong);
+      return { names: [...first.slice(1), ...first.slice(0, 1), ...q.answer.slice(wrong)] };
+    };
+    expect(gradeAnswer(q3, { names: q3.answer })).toEqual({ result: 'correct', correctNames: q3.answer });
+    expect(gradeAnswer(q3, withWrong(q3, 2)).result).toBe('wrong');
+    expect(gradeAnswer(q3, withWrong(q3, 3)).result).toBe('wrong');
+    expect(gradeAnswer(q4, withWrong(q4, 2)).result).toBe('partial');
+    expect(gradeAnswer(q4, withWrong(q4, 3)).result).toBe('wrong');
+    const extra = q3.cards.find((name) => !q3.answer.includes(name))!;
+    const oneWrong = { names: [q3.answer[0]!, extra, q3.answer[2]!] };
+    expect(gradeAnswer(q3, oneWrong).result).toBe('partial');
+    const target = reviewTarget(q3, 1, oneWrong);
+    expect(target).toBe(`staff:bass:${sci(q3.notes[1]!)}`);
+    const [again] = drawReviewRound([{ substage: 'T4.7', target, question: q3 }], 3);
+    expect(again!.question.kind).toBe('find');
+    expect(reviewTarget(again!.question, 1)).toBe(target);
+  });
+
+  it('an answer takes each card once and fills every place', () => {
+    const q = sequences(1)[0]!;
+    const [a, b, c] = q.answer as [Letter, Letter, Letter];
+    const outside = (['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const).find((name) => !q.cards.includes(name))!;
+    expect(answerFits(q, { names: [c, a, b] })).toBe(true);
+    for (const names of [
+      [a, b],
+      [a, a, b],
+      [a, b, c, a],
+      [a, b, outside],
+    ]) {
+      expect(answerFits(q, { names })).toBe(false);
+    }
+    expect(answerFits(q, { optionIndex: 0 })).toBe(false);
+  });
+});
+
+describe('T4.9 Revisão', () => {
+  it.each([1, 2])('level %i: 3 games or more, at most 3 of each long one, and the limits of every round', (level) => {
+    const games = new Set<string>();
+    for (let seed = 1; seed <= 1000; seed++) {
+      const round = drawTrailRound('T4.9', level, seed * 7919);
+      const ofRound = round.map(gameOf);
+      expect(round).toHaveLength(10);
+      expect(new Set(ofRound).size).toBeGreaterThanOrEqual(3);
+      for (const long of ['spot', 'pairs', 'sequence']) {
+        expect(ofRound.filter((g) => g === long).length).toBeLessThanOrEqual(3);
+      }
+      expect(longestRun(round.map(questionType))).toBeLessThanOrEqual(3);
+      expect(longestRun(round.map(rightAnswerKey))).toBeLessThanOrEqual(3);
+      expect(longestRun(round.map(noteAsked))).toBeLessThanOrEqual(2);
+      expect(round.filter(isYesNo).length).toBeLessThanOrEqual(2);
+      expect(round.filter(isClefQuestion).length).toBeLessThanOrEqual(3);
+      ofRound.forEach((g) => games.add(g));
+    }
+    const all =
+      level === 1 ? ['lightning', 'pairs', 'spot'] : ['find', 'lightning', 'pairs', 'place', 'sequence', 'spot'];
+    expect([...games].sort()).toEqual(all);
+  });
+});
+
+describe('Treino livre of one game of the T4', () => {
+  // the stage as it will be once it opens
+  const open = { ...T4, substages: T4.substages.map((s) => ({ ...s, assetsReady: true })) };
+
+  it('finds the parts of each game, the main one or not', () => {
+    const parts = Object.fromEntries(PRACTICE_GAMES.map((game) => [game, partsWithGame(open, game).join(' ')]));
+    expect(parts).toEqual({
+      find: 'T4.7',
+      lightning: 'T4.1 T4.2 T4.3 T4.4 T4.5 T4.8',
+      listen: '',
+      spot: 'T4.2 T4.3 T4.4 T4.8',
+      pairs: 'T4.5',
+      place: 'T4.6',
+      sequence: 'T4.7',
+    });
+  });
+
+  it.each(['find', 'lightning', 'spot', 'pairs', 'place', 'sequence'] as const)('%s: 10 questions of it', (game) => {
+    const parts = partsWithGame(open, game);
+    const levels = (id: string) => T4.substages.find((s) => s.id === id)!.levels;
+    for (let seed = 1; seed <= 100; seed++) {
+      for (const chosen of [parts.slice(0, 1), parts]) {
+        for (const last of [false, true]) {
+          const round = drawMixedRound(
+            chosen.map((substage) => ({ substage, level: last ? levels(substage) : 1 })),
+            seed,
+            game,
+          );
+          expect(round).toHaveLength(10);
+          expect(new Set(round.map((r) => gameOf(r.question)))).toEqual(new Set([game]));
+          expect(round.filter((r) => isYesNo(r.question)).length).toBeLessThanOrEqual(2);
+          expect(round.filter((r) => isClefQuestion(r.question)).length).toBeLessThanOrEqual(3);
+        }
+      }
+    }
   });
 });

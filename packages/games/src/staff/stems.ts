@@ -64,6 +64,7 @@ const SIDES: readonly StaffAnswer[] = ['left', 'right'];
 export const STEM_TYPES: readonly QuestionType[] = [
   { limit: { key: 'spot', max: MAX_LONG_MAIN }, draw: spotStem },
   {
+    game: 'lightning',
     // "Para onde vai a haste?": the note has no stem until the answer
     draw: (state) => {
       const note = eitherHalf(state);
@@ -71,6 +72,7 @@ export const STEM_TYPES: readonly QuestionType[] = [
     },
   },
   {
+    game: 'lightning',
     // two notes: "Qual está com a haste certa?"
     draw: (state) => {
       const wrong = wrongStem(state, 'whichStem');
@@ -94,6 +96,7 @@ export const STEM_TYPES: readonly QuestionType[] = [
     },
   },
   {
+    game: 'lightning',
     // "A haste vai para cima. De que lado ela fica?"
     draw: (state) => {
       const note = eitherHalf(state);

@@ -2,22 +2,31 @@ import { midiOf, whiteKeyNote } from '@clube/theory';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { playKey } from '../audio/piano';
-import { type KeyMark, PianoKeyboard, Staff, type StaffNote } from '../components/molecules';
+import { type KeyMark, type MiddleCPlace, PianoKeyboard, Staff, type StaffNote } from '../components/molecules';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
+import { clefName, readsWithClefs } from '../game-text/clef-text';
 import { findFeedback, findPromptText, noteToTap } from '../game-text/keyboard-text';
 import { staffNoteName } from '../game-text/staff-game-text';
 import { noteName } from '../game-text/treble-reading-text';
 import { type QuestionViewProps, highlightNote, resultOf } from './question-view';
 
+/** What is said over the 15 keys: what the dot is, or which way to drag to find it. */
+const MIDDLE_C_LINE = {
+  inView: 'keyboard.soundsMiddleC',
+  left: 'keyboard.middleCOnTheLeft',
+  right: 'keyboard.middleCOnTheRight',
+} as const;
+
 /** Ache no instrumento: a keyboard to tap. */
-export function FindView({ question, game, paused, errorLine, frame }: QuestionViewProps<'find'>) {
+export function FindView({ question, game, part, paused, errorLine, frame }: QuestionViewProps<'find'>) {
   const { t } = useTranslation();
   const { grade, current } = game;
   const wrong = grade ? !grade.result.isCorrect : false;
   // keys tapped on the question on screen, before the answer is sent
   const [taps, setTaps] = useState<{ question: number; keys: number[] }>({ question: -1, keys: [] });
   const tapped = taps.question === current ? taps.keys : [];
+  const [middleCPlace, setMiddleCPlace] = useState<MiddleCPlace>('inView');
   const prompt = findPromptText(t, question.prompt, question.taps);
   const tap = (midi: number) => {
     void playKey(midi);
@@ -39,6 +48,7 @@ export function FindView({ question, game, paused, errorLine, frame }: QuestionV
   const left = question.taps - tapped.length;
   // T3.6: the note to read; after a mistake, the note tapped next to it, in grey
   const staffNote = noteToTap(question.prompt);
+  const clef = ('clefSign' in question.prompt && question.prompt.clefSign) || 'treble';
   const pair = question.prompt.type === 'staffPair' ? question.prompt.notes : undefined;
   const tappedNote = wrong && staffNote ? whiteKeyNote(answeredKeys[0]!) : undefined;
   const staffNotes: StaffNote[] = !staffNote
@@ -53,7 +63,15 @@ export function FindView({ question, game, paused, errorLine, frame }: QuestionV
           tone: grade?.result.isCorrect && n === staffNote ? 'correct' : undefined,
         }));
   const feedbackText =
-    grade && findFeedback(t, question.prompt, answeredKeys, resultOf(grade.result), grade.result.correctKeys ?? []);
+    grade &&
+    findFeedback(
+      t,
+      question.prompt,
+      answeredKeys,
+      resultOf(grade.result),
+      grade.result.correctKeys ?? [],
+      readsWithClefs(part) ? clef : undefined,
+    );
   return (
     <RoundTemplate
       {...frame}
@@ -62,6 +80,7 @@ export function FindView({ question, game, paused, errorLine, frame }: QuestionV
         staffNote && (
           <Staff
             notes={staffNotes}
+            clef={clef}
             label={
               tappedNote
                 ? t('staff.askedAndTapped')
@@ -70,9 +89,9 @@ export function FindView({ question, game, paused, errorLine, frame }: QuestionV
                   : grade
                     ? t('lightning.staffLabelAnswered', {
                         note: staffNoteName(t, staffNote),
-                        clef: t('staff.clefs.treble'),
+                        clef: clefName(t, clef),
                       })
-                    : t('lightning.staffLabel', { clef: t('staff.clefs.treble') })
+                    : t('lightning.staffLabel', { clef: clefName(t, clef) })
             }
           />
         )
@@ -87,7 +106,11 @@ export function FindView({ question, game, paused, errorLine, frame }: QuestionV
           <p
             className={`text-base leading-6 font-semibold text-texto-secundario ${staffNote && grade ? 'max-md:hidden' : ''}`}
           >
-            {question.keyboard.labels ? t('keyboard.sounds') : t('keyboard.soundsNoNames')}
+            {question.keyboard.labels
+              ? t('keyboard.sounds')
+              : readsWithClefs(part) && question.keyboard.whiteKeys > 8
+                ? t(MIDDLE_C_LINE[middleCPlace])
+                : t('keyboard.soundsNoNames')}
           </p>
           <PianoKeyboard
             key={current}
@@ -95,8 +118,13 @@ export function FindView({ question, game, paused, errorLine, frame }: QuestionV
             marks={marks}
             onTap={tap}
             disabled={Boolean(grade) || game.pending !== undefined || paused}
-            fit={Boolean(grade)}
+            // one octave from Fá to Fá is never dragged (T4.7)
+            fit={Boolean(grade) || (readsWithClefs(part) && question.keyboard.whiteKeys <= 8)}
+            short={readsWithClefs(part) && Boolean(grade)}
             reveal={staffNote && midiOf(staffNote)}
+            onMiddleC={readsWithClefs(part) ? setMiddleCPlace : undefined}
+            // T3.6 starts on the Dó central, already known by its place
+            middleC={readsWithClefs(part)}
             noteName={(n) => noteName(n.note)}
           />
           {errorLine}

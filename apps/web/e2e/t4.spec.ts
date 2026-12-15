@@ -1,6 +1,8 @@
+import { gameOf } from '@clube/games';
 import { ptBR } from '@clube/i18n';
 import { type APIRequestContext, type Page, type TestInfo, expect, test } from '@playwright/test';
 import { E2E_API_URL } from '../playwright.config';
+import { giveAnswer, rightAnswers } from './support/answers';
 
 /** A question of T4 as the API sends it (the fields these tests read). */
 interface Question {
@@ -10,19 +12,21 @@ interface Question {
   partners?: { note: { letter: string } }[];
   ask?: string;
   names?: string[];
+  notes?: { letter: string }[];
+  prompt?: { clefSign?: string };
   start?: number;
   minStep?: number;
   maxStep?: number;
 }
 
-/** A new teacher, signed in on the page, opens a trial round of a part. Returns its questions. */
-async function tryPart(
+/** A new teacher, signed in on the page, opens a trial round of a part. */
+async function tryRound(
   page: Page,
   request: APIRequestContext,
   info: TestInfo,
   part: string,
   level = 1,
-): Promise<Question[]> {
+): Promise<{ sessionId: string; questions: Question[] }> {
   const post = async (path: string, data: object, token?: string) => {
     const headers = token ? { Authorization: `Bearer ${token}` } : {};
     const response = await request.post(`${E2E_API_URL}${path}`, { headers, data });
@@ -42,8 +46,11 @@ async function tryPart(
   }, JSON.stringify(teacher));
   const opened = page.waitForResponse((r) => r.url().includes('trial-rounds') && r.request().method() === 'POST');
   await page.goto(`/teacher/classrooms/${classroom.id}/try/${part}/play?level=${level}`);
-  return ((await (await opened).json()) as { questions: Question[] }).questions;
+  return (await (await opened).json()) as { sessionId: string; questions: Question[] };
 }
+
+/** The same, for its questions alone. */
+const tryPart = async (...args: Parameters<typeof tryRound>) => (await tryRound(...args)).questions;
 
 /** Nothing scrolls on a phone, and no answer is under the feedback. */
 async function fits(page: Page, info: TestInfo) {
@@ -193,4 +200,125 @@ test('Hastes: every question fits, and the wrong stem shows next to the right on
     await fits(page, info);
     await page.getByRole('button', { name: ptBR.round.continue }).click();
   }
+});
+
+for (const level of [1, 2]) {
+  test(`Leia e toque, level ${level}: the sequence and the keyboard fit, before and after the answer`, async ({
+    page,
+    request,
+  }, info) => {
+    const questions = await tryPart(page, request, info, 'T4.7', level);
+    const feedback = page.getByRole('status');
+    let sequences = 0;
+    for (const { kind, names, notes } of questions) {
+      await expect(page.locator('main .vf-stavenote').first()).toBeVisible();
+      if (kind === 'sequence') {
+        // the first one in order; the others from the end
+        const right = sequences++ === 0;
+        const answer = notes!.map((n) => names!.indexOf(n.letter));
+        const cards = page.getByRole('group', { name: ptBR.sequence.cards }).getByRole('button');
+        const ready = page.getByRole('button', { name: ptBR.sequence.ready });
+        for (const card of right ? answer : [...answer].reverse()) {
+          await expect(ready).toBeDisabled();
+          await cards.nth(card).click();
+        }
+        await fits(page, info);
+        await ready.click();
+        await expect(feedback).toHaveAttribute('data-result', right ? 'correct' : /partial|wrong/);
+        await expect(page.locator('[data-result=correct], [data-result=wrong]').first()).toBeVisible();
+      } else {
+        await fits(page, info);
+        const keyboard = page.getByRole('group', { name: `Teclado com ${level === 1 ? 8 : 15} teclas brancas` });
+        await expect(keyboard.locator('[data-middle-c]')).toHaveCount(level === 1 ? 0 : 1);
+        // level 1 is never dragged, on any screen
+        if (level === 1) {
+          expect(await keyboard.evaluate((box) => box.scrollWidth - box.clientWidth)).toBeLessThanOrEqual(1);
+        }
+        await keyboard.getByRole('button').first().click();
+        await expect(feedback).toHaveAttribute('data-result', /correct|wrong/);
+      }
+      await fits(page, info);
+      await page.getByRole('button', { name: ptBR.round.continue }).click();
+    }
+    expect(sequences).toBeGreaterThanOrEqual(1);
+    await expect(page.getByRole('button', { name: ptBR.trial.backToClass })).toBeVisible();
+  });
+}
+
+/** Plays the 10 questions of a round on the screen, all right, and stops at its result. */
+async function playRound(page: Page, info: TestInfo, sessionId: string): Promise<Set<string>> {
+  const questions = await rightAnswers(sessionId);
+  expect(questions).toHaveLength(10);
+  for (const [i, { question, answer }] of questions.entries()) {
+    const where = `question ${i + 1}, ${question.kind}`;
+    await expect(page.getByRole('progressbar', { name: `Pergunta ${i + 1} de 10` }), where).toBeVisible();
+    await fits(page, info);
+    await giveAnswer(page, question, answer);
+    await expect(page.getByRole('status'), where).toHaveAttribute('data-result', 'correct');
+    await fits(page, info);
+    await page.getByRole('button', { name: ptBR.round.continue }).click();
+  }
+  return new Set(questions.map(({ question }) => gameOf(question)));
+}
+
+for (const level of [1, 2]) {
+  test(`Revisão, level ${level}: the whole round, with 3 games or more, to the result`, async ({
+    page,
+    request,
+  }, info) => {
+    test.slow();
+    const { sessionId } = await tryRound(page, request, info, 'T4.9', level);
+    const games = await playRound(page, info, sessionId);
+    expect(games.size).toBeGreaterThanOrEqual(3);
+    await expect(page.getByRole('status')).toContainText('10 de 10');
+    await expect(page.getByRole('button', { name: ptBR.trial.backToClass })).toBeVisible();
+  });
+}
+
+test('Leia e toque, level 2: says which way the Dó central is, until it is on the screen', async ({
+  page,
+  request,
+}, info) => {
+  const questions = await tryPart(page, request, info, 'T4.7', 2);
+  const seen = new Set<string>();
+  for (const { kind, names, prompt } of questions) {
+    if (kind === 'sequence') {
+      const cards = page.getByRole('group', { name: ptBR.sequence.cards }).getByRole('button');
+      for (let i = 0; i < names!.length - 1; i++) await cards.nth(i).click();
+      await page.getByRole('button', { name: ptBR.sequence.ready }).click();
+    } else {
+      const keyboard = page.getByRole('group', { name: 'Teclado com 15 teclas brancas' });
+      const dot = keyboard.locator('[data-middle-c]');
+      const dotLine = page.getByText(ptBR.keyboard.soundsMiddleC);
+      const onScreen = async () => {
+        const [box, at] = [(await keyboard.boundingBox())!, (await dot.boundingBox())!];
+        return at.x >= box.x - 1 && at.x + at.width <= box.x + box.width + 1;
+      };
+      if (await onScreen()) {
+        seen.add('inView');
+        await expect(dotLine).toBeVisible();
+      } else {
+        // bass clef: the Dó central is near the right end; treble: near the left end
+        const bass = prompt?.clefSign === 'bass';
+        seen.add(bass ? 'right' : 'left');
+        const line = page.getByText(bass ? ptBR.keyboard.middleCOnTheRight : ptBR.keyboard.middleCOnTheLeft);
+        await expect(line).toBeVisible();
+        await expect(dotLine).toHaveCount(0);
+        await expect(page.getByText(ptBR.keyboard.drag)).toBeHidden();
+        await fits(page, info);
+        const before = (await keyboard.boundingBox())!.y;
+        await keyboard.evaluate((box, end) => (box.scrollLeft = end ? box.scrollWidth : 0), bass);
+        await expect(dotLine).toBeVisible();
+        await expect(line).toHaveCount(0);
+        // the keys do not move under the finger
+        expect((await keyboard.boundingBox())!.y).toBe(before);
+      }
+      await fits(page, info);
+      await keyboard.getByRole('button').first().click();
+    }
+    await page.getByRole('button', { name: ptBR.round.continue }).click();
+  }
+  // on a computer the 15 keys fit: the Dó central is always there
+  if (info.project.name === 'desktop') expect([...seen]).toEqual(['inView']);
+  else expect(seen.has('left') || seen.has('right')).toBe(true);
 });

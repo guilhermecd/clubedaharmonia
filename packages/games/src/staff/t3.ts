@@ -213,6 +213,17 @@ const freshHalf = (fresh: readonly string[], known: readonly PitchedNote[]) => {
 
 // ---- T3.6 Leia e toque
 
+/** Two notes of the pool, at least a third apart, and the one to tap: the higher (up) or the lower. */
+export function drawPair(state: DrawState, pool: readonly PitchedNote[], direction: 'up' | 'down') {
+  const right = drawNote(state, direction === 'up' ? pool.slice(2) : pool.slice(0, -2));
+  const others = pool.filter((n) => {
+    const above = diatonicIndex(right) - diatonicIndex(n);
+    return (direction === 'up' ? above : -above) >= 2;
+  });
+  const other = pick(state.random, others);
+  return { right, notes: half(state, 'rightFirst') ? [right, other] : [other, right] };
+}
+
 function readAndTouch(low: string, high: string, whiteKeys: number): readonly QuestionType[] {
   const pool = notesBetween(low, high);
   const keyboard = { first: p('C4'), whiteKeys, labels: false, lit: [] };
@@ -221,17 +232,11 @@ function readAndTouch(low: string, high: string, whiteKeys: number): readonly Qu
     const prompt = { type: 'staff', note } as const;
     return { kind: 'find', index: state.index, keyboard, prompt, taps: 1, targets: [midiOf(note)] };
   };
-  /** Two notes, at least a third apart: "Toque a mais grave" / "a mais aguda". */
+  /** "Toque a mais grave" / "a mais aguda". */
   const pair =
     (direction: 'up' | 'down'): StaffDrawer =>
     (state) => {
-      const right = drawNote(state, direction === 'up' ? pool.slice(2) : pool.slice(0, -2));
-      const others = pool.filter((n) => {
-        const above = diatonicIndex(right) - diatonicIndex(n);
-        return (direction === 'up' ? above : -above) >= 2;
-      });
-      const other = pick(state.random, others);
-      const notes = half(state, 'rightFirst') ? [right, other] : [other, right];
+      const { right, notes } = drawPair(state, pool, direction);
       const prompt = { type: 'staffPair', notes, direction } as const;
       return { kind: 'find', index: state.index, keyboard, prompt, taps: 1, targets: [midiOf(right)] };
     };

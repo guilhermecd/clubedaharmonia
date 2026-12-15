@@ -24,9 +24,11 @@ const keyboardView = (k: NonNullable<TrailQuestionDto['keyboard']>): KeyboardVie
   lit: k.lit,
 });
 
+const signOf = (clefSign?: string) => (clefSign ? { clefSign: clefSign as Clef } : {});
+
 const pairCard = (card: PairCardDto) => ({
   note: pitchedFrom(card.note),
-  ...(card.clefSign ? { clefSign: card.clefSign as Clef } : {}),
+  ...signOf(card.clefSign),
 });
 
 /** The API's question (one shape with optional fields) as the game rules' types. */
@@ -51,7 +53,7 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
       ...(q.melodyKeys ? { melodyKeys: q.melodyKeys } : {}),
     };
   }
-  const sign = q.clefSign ? { clefSign: q.clefSign as Clef } : {};
+  const sign = signOf(q.clefSign);
   if (q.kind === 'spot') {
     const options = (q.cards ?? []).map((card) => ({ note: pitchedFrom(card.note), letter: card.letter as Letter }));
     return { kind: 'spot', index: q.index, ...sign, options };
@@ -71,6 +73,10 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
       names: (q.names ?? []) as Letter[],
       ...(q.partners ? { partners: q.partners.map(pairCard) } : {}),
     };
+  }
+  if (q.kind === 'sequence') {
+    const notes = (q.notes ?? []).map(pitchedFrom);
+    return { kind: 'sequence', index: q.index, ...sign, notes, cards: (q.names ?? []) as Letter[] };
   }
   if (q.kind === 'place') {
     const { keyboard, reference, ...asked } = q.write!;
@@ -115,12 +121,13 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
       index: q.index,
       keyboard: keyboardView(q.keyboard!),
       prompt: q.prompt?.note
-        ? { type: 'staff', note: pitchedFrom(q.prompt.note) }
+        ? { type: 'staff', note: pitchedFrom(q.prompt.note), ...signOf(q.prompt.clefSign) }
         : q.prompt?.notes
           ? {
               type: 'staffPair',
               notes: q.prompt.notes.map(pitchedFrom),
               direction: q.prompt.direction as 'up' | 'down',
+              ...signOf(q.prompt.clefSign),
             }
           : (q.prompt as unknown as FindPrompt),
       taps: q.taps ?? 1,

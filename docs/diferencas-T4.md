@@ -84,7 +84,7 @@ Enquanto as notas soam uma por uma, as outras deviam ficar mais claras na pauta.
 
 ## Entrega 2, parte D: Monte a sequência, T4.7, T4.9, Treino livre e Trilha da turma (15/12/2026, aprovada)
 
-A T4 continua "Em breve" até o Guilherme aprovar. Quem abre é uma linha só: `T4_OPEN`, em `packages/games/src/trail/t4.ts`.
+Quem abre a T4 é uma linha só: `T4_OPEN`, em `packages/games/src/trail/t4.ts`.
 
 ### O que está pronto
 - **Monte a sequência:** 3 ou 4 casas e 1 nome a mais. O tabuleiro (`SequenceBoard`) só conhece palavras e casas, e a T8 pode usá-lo para montar a escala. A resposta gravada é a ordem dos nomes.
@@ -115,10 +115,11 @@ A T4 continua "Em breve" até o Guilherme aprovar. Quem abre é uma linha só: `
 - **Dó central fora da tela:** com a frase nova, a linha "Arraste o teclado para os lados." some, para não dizer a mesma coisa duas vezes. O teclado não muda de lugar.
 - **Teste da T4.9:** joga as 10 perguntas pela tela até o resultado, nos níveis 1 e 2. A 3ª rodada boa do nível 2 conclui a T4.
 
-### O que falta para a T4 abrir no site de teste
-1. O Guilherme aprovar esta parte.
-2. Trocar `T4_OPEN` para `true` e acertar os testes que hoje afirmam que a T4 está fechada (11, já levantados num ensaio).
-3. Commit da parte D e da abertura na branch `t4`.
-4. Juntar a `t4` na `main` por Pull Request com o CI verde (a `trilha-tabela` já entrou, no PR #13).
-5. O site de teste publica sozinho a cada merge na `main`. Esta parte não tem migração.
-6. Conferir que `PREVIEW_PARTS` não está ligado lá.
+- **Relâmpago da T4 em 360×800:** depois da resposta, a etiqueta da etapa some, como nas outras telas com pauta. Na T4.9, a última resposta ficava menos de 1 px embaixo do retorno.
+
+## Abertura da T4 (15/12/2026)
+
+`T4_OPEN` está em `true`. A T4 aparece no mapa do aluno, na Trilha da turma, em Passar tarefa e no Treino livre, fechada até o aluno chegar nela ou o professor liberar.
+
+- **Para fechar de novo:** volte `T4_OPEN` para `false` e publique. O que os alunos já fizeram fica guardado (há teste).
+- **Falta:** Pull Request da `t4` para a `main`, com o CI verde. A `t4` não tem migração. `PREVIEW_PARTS` fica desligado no site de teste.

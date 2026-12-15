@@ -259,6 +259,8 @@ export function LightningView({
       {...frame}
       question={title}
       stimulus={stimulus}
+      // notes far from the staff need a taller drawing
+      tight={readsWithClefs(part) && Boolean(grade)}
       answers={
         <>
           <AnswerGrid

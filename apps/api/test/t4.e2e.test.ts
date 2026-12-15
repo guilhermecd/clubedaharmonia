@@ -25,7 +25,6 @@ import {
   teacherWithClassroom,
 } from './support/test-app.js';
 
-/** T4 while it is being built: closed to everybody, unless PREVIEW_PARTS lets a teacher try it. */
 describe('stage T4', () => {
   let app: INestApplication;
   let prisma: PrismaService;
@@ -49,24 +48,56 @@ describe('stage T4', () => {
       .auth(token, { type: 'bearer' })
       .send({ substage, level });
 
-  it('is closed to the class, the student and the teacher', async () => {
-    const { token, classroomId, inviteCode } = await teacherWithClassroom(app, 'p1');
-    const student = await joinAsStudent(app, inviteCode, 'Lia');
-    await tryPart(token, classroomId, 'T4.1').expect(409);
-    await api(app)
-      .put(`/classrooms/${classroomId}/trail/released`)
-      .auth(token, { type: 'bearer' })
-      .send({ substages: ['T4.1'], released: true })
-      .expect(400);
-    const round = await api(app)
-      .post('/trail/rounds')
-      .auth(student.token, { type: 'bearer' })
-      .send({ substage: 'T4.1', cardSeen: true });
-    expect(round.status).toBeGreaterThanOrEqual(400);
+  describe('a stage being built (T4 before it opened, or closed again)', () => {
+    const open = TRAIL[3]!;
+    const stages = TRAIL as Stage[];
+    const ready = T4.substages.map((s) => s.assetsReady);
+    const setReady = (value: (i: number) => boolean) =>
+      T4.substages.forEach((s, i) => Object.assign(s, { assetsReady: value(i) }));
+    beforeEach(() => {
+      stages[3] = { id: 'T4', block: 'A', games: [], substages: [] };
+      setReady(() => false);
+    });
+    afterEach(() => {
+      stages[3] = open;
+      setReady((i) => ready[i]!);
+    });
+
+    it('is closed to the class, the student and the teacher', async () => {
+      const { token, classroomId, inviteCode } = await teacherWithClassroom(app, 'p1');
+      const student = await joinAsStudent(app, inviteCode, 'Lia');
+      await tryPart(token, classroomId, 'T4.1').expect(409);
+      await api(app)
+        .put(`/classrooms/${classroomId}/trail/released`)
+        .auth(token, { type: 'bearer' })
+        .send({ substages: ['T4.1'], released: true })
+        .expect(400);
+      const round = await api(app)
+        .post('/trail/rounds')
+        .auth(student.token, { type: 'bearer' })
+        .send({ substage: 'T4.1', cardSeen: true });
+      expect(round.status).toBeGreaterThanOrEqual(400);
+    });
+
+    it('with the preview on, a teacher can try it', async () => {
+      preview();
+      const { token, classroomId } = await teacherWithClassroom(app, 'p0');
+      await tryPart(token, classroomId, 'T4.1').expect(200);
+    });
+
+    it('who played it before it closed again still opens the map', async () => {
+      const { token: teacher, classroomId, inviteCode } = await teacherWithClassroom(app, 'p16');
+      const { token, studentId } = await joinAsStudent(app, inviteCode, 'Lia');
+      await prisma.stageProgress.create({
+        data: { studentId, classroomsId: classroomId, stage: 'T4', substage: 'T4.1' },
+      });
+      await api(app).get('/trail').auth(token, { type: 'bearer' }).expect(200);
+      await api(app).get('/practice').auth(token, { type: 'bearer' }).expect(200);
+      await api(app).get(`/classrooms/${classroomId}/trail`).auth(teacher, { type: 'bearer' }).expect(200);
+    });
   });
 
-  it('with the preview on, a teacher tries every part, and no answer is sent', async () => {
-    preview();
+  it('a teacher tries every part, and no answer is sent', async () => {
     const { token, classroomId } = await teacherWithClassroom(app, 'p2');
     const ready = ['T4.1', 'T4.2', 'T4.3', 'T4.4', 'T4.5', 'T4.6', 'T4.7', 'T4.8', 'T4.9'].map(
       (part) => [part, 1] as const,
@@ -84,7 +115,6 @@ describe('stage T4', () => {
       const q = drawTrailRound('T4.1', 1, s)[0]!;
       return q.kind === 'staffText' && q.ask === 'whichClef' && q.options[q.correctIndex] === 'bass';
     })!;
-    preview();
     const user = { id: teacherId, kind: 'teacher' } as never;
     const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T4.1', 1, seed);
     const question = round.questions[0]!;
@@ -99,7 +129,6 @@ describe('stage T4', () => {
   });
 
   it('Ache o erro: 4 cards, not told which is wrong; the answer is the card, about its note', async () => {
-    preview();
     const { token, classroomId, teacherId } = await teacherWithClassroom(app, 'p5');
     const seed = Array.from({ length: 500 }, (_, i) => i + 1).find(
       (s) => drawTrailRound('T4.4', 1, s)[0]!.kind === 'spot',
@@ -129,7 +158,6 @@ describe('stage T4', () => {
 
   /** A trial round whose first question is the one wanted, and a way to answer it. */
   const openAt = async (name: string, part: string, level: number, wanted: (q: TrailQuestion) => boolean) => {
-    preview();
     const { token, classroomId, teacherId } = await teacherWithClassroom(app, name);
     const seed = Array.from({ length: 500 }, (_, i) => i + 1).find((s) => wanted(drawTrailRound(part, level, s)[0]!))!;
     const user = { id: teacherId, kind: 'teacher' } as never;
@@ -226,7 +254,6 @@ describe('stage T4', () => {
   });
 
   it('a note read on the bass clef is recorded with its clef; on the treble clef, as before', async () => {
-    preview();
     const { token, classroomId, teacherId } = await teacherWithClassroom(app, 'p4');
     const user = { id: teacherId, kind: 'teacher' } as never;
     const recorded = async (part: string) => {
@@ -278,16 +305,7 @@ describe('stage T4', () => {
     expect(body).toMatchObject({ isCorrect: true, correctKeys: [low] });
   });
 
-  describe('the day it opens', () => {
-    const closed = TRAIL[3]!;
-    const stages = TRAIL as Stage[];
-    beforeEach(() => {
-      stages[3] = { ...T4, substages: T4.substages.map((s) => ({ ...s, assetsReady: true })) };
-    });
-    afterEach(() => {
-      stages[3] = closed;
-    });
-
+  describe('open to everybody', () => {
     const stageOf = async (token: string, stage: string) =>
       (await api(app).get(`/trail/stages/${stage}`).auth(token, { type: 'bearer' }).expect(200)).body as {
         state: string;

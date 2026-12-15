@@ -198,14 +198,17 @@ describe('teaching: tasks, the class trail, a student report, today', () => {
     const { body: trail } = await get(teacher, `/classrooms/${classroomId}/trail`).expect(200);
     const [liaRow, teoRow] = trail.students;
     expect(trail.stages).toHaveLength(12);
-    expect(trail.stages[3]).toMatchObject({ stage: 'T4', parts: [], doneCount: 0, notStartedCount: 2 });
+    expect(trail.stages[3]).toMatchObject({ stage: 'T4', doneCount: 0, notStartedCount: 2 });
+    expect(trail.stages[3].parts).toHaveLength(9);
+    expect(trail.stages[4]).toMatchObject({ stage: 'T5', parts: [], doneCount: 0, notStartedCount: 2 });
     expect(liaRow.nickname).toBe('Lia');
     expect(liaRow.stages).toHaveLength(12);
     // the stage the teacher opened by hand is where Lia goes; T1 stays open
     expect(liaRow.stages[2]).toEqual({ stage: 'T3', state: 'current', substage: 'T3.1', openedByTeacher: true });
     expect(liaRow.stages[0]).toMatchObject({ stage: 'T1', state: 'open' });
     expect(liaRow.stages[1]).toMatchObject({ stage: 'T2', state: 'locked' });
-    expect(liaRow.stages[3]).toMatchObject({ stage: 'T4', state: 'comingSoon' });
+    expect(liaRow.stages[3]).toMatchObject({ stage: 'T4', state: 'locked' });
+    expect(liaRow.stages[4]).toMatchObject({ stage: 'T5', state: 'comingSoon' });
     // Teo never opened the app: T1's first part is still where he is
     expect(teoRow.stages[0]).toEqual({ stage: 'T1', state: 'current', substage: 'T1.1', openedByTeacher: false });
     expect(teoRow.nextSubstage).toBe('T1.2');

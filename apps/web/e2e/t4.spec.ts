@@ -2,7 +2,7 @@ import { gameOf } from '@clube/games';
 import { ptBR } from '@clube/i18n';
 import { type APIRequestContext, type Page, type TestInfo, expect, test } from '@playwright/test';
 import { E2E_API_URL } from '../playwright.config';
-import { giveAnswer, rightAnswers } from './support/answers';
+import { giveAnswer, query, rightAnswers } from './support/answers';
 
 /** A question of T4 as the API sends it (the fields these tests read). */
 interface Question {
@@ -261,6 +261,15 @@ async function playRound(page: Page, info: TestInfo, sessionId: string): Promise
   return new Set(questions.map(({ question }) => gameOf(question)));
 }
 
+for (const part of ['T4.1', 'T4.2', 'T4.3', 'T4.4']) {
+  test(`Relâmpago ${part}: the whole round fits, to the result`, async ({ page, request }, info) => {
+    test.slow();
+    const { sessionId } = await tryRound(page, request, info, part);
+    await playRound(page, info, sessionId);
+    await expect(page.getByRole('status')).toContainText('10 de 10');
+  });
+}
+
 for (const level of [1, 2]) {
   test(`Revisão, level ${level}: the whole round, with 3 games or more, to the result`, async ({
     page,
@@ -321,4 +330,42 @@ test('Leia e toque, level 2: says which way the Dó central is, until it is on t
   // on a computer the 15 keys fit: the Dó central is always there
   if (info.project.name === 'desktop') expect([...seen]).toEqual(['inView']);
   else expect(seen.has('left') || seen.has('right')).toBe(true);
+});
+
+test('Revisão: the 3rd good round of level 2 finishes the T4', async ({ page, request }, info) => {
+  test.slow();
+  const api = async (path: string, data: object, token?: string) => {
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const response = await request.post(`${E2E_API_URL}${path}`, { headers, data });
+    expect(response.ok(), `${path}: ${response.status()}`).toBe(true);
+    return response.json();
+  };
+  const teacher = await api('/auth/teachers/register', {
+    name: 'Bia',
+    email: `t4-done-${info.project.name}-${Date.now()}@test.local`,
+    password: 'uma senha longa',
+  });
+  const school = await api('/schools', { name: 'Escola' }, teacher.accessToken);
+  const classroom = await api('/classrooms', { schoolId: school.id, name: 'Teoria 1' }, teacher.accessToken);
+  const student = await api('/auth/students/join', { inviteCode: classroom.inviteCode, nickname: 'Lia', pin: '1234' });
+  // T4.1 to T4.8 done, and the review at level 2 with 2 good rounds
+  await query(
+    `insert into stage_progress (id, student_id, classrooms_id, stage, substage, level, good_rounds, completed_at, updated_at)
+     select gen_random_uuid(), $1, $2, 'T4', 'T4.' || n, case n when 9 then 2 else 1 end, 2,
+       case n when 9 then null else now() end, now()
+     from generate_series(1, 9) n`,
+    [student.user.id, classroom.id],
+  );
+  await page.addInitScript((session) => {
+    localStorage.setItem('clube.session', session);
+    localStorage.setItem('clube.volumeChecked', '1');
+  }, JSON.stringify(student));
+  const opened = page.waitForResponse((r) => r.url().endsWith('/trail/rounds') && r.request().method() === 'POST');
+  await page.goto('/student/trail/part/T4.9/play');
+  const { sessionId, level } = (await (await opened).json()) as { sessionId: string; level: number };
+  expect(level).toBe(2);
+  await playRound(page, info, sessionId);
+  await expect(page.getByText('T4 concluída')).toBeVisible();
+  // the next stage has no parts yet
+  await expect(page.getByText('A T5 chega em breve.')).toBeVisible();
 });

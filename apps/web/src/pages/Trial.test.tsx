@@ -90,7 +90,7 @@ describe('the teacher tries the trail', () => {
     const t2 = await screen.findByRole('button', { name: 'T2 · Notas no teclado' });
     expect(t2).toHaveAttribute('aria-expanded', 'false');
     // stages still without content do not open
-    expect(screen.queryByRole('button', { name: /^T4 · / })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^T5 · / })).not.toBeInTheDocument();
 
     await user.click(t2);
     expect(t2).toHaveAttribute('aria-expanded', 'true');

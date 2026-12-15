@@ -38,7 +38,7 @@ describe('the teacher tries the trail', () => {
   it('opens every ready part, at every level, though nothing is open to the class', async () => {
     const { token, classroomId } = await teacherWithClassroom(app, 'x1');
     const parts = TRAIL.flatMap((s) => s.substages).filter((s) => s.assetsReady);
-    expect(parts).toHaveLength(23);
+    expect(parts).toHaveLength(32);
     for (const part of parts) {
       for (let level = 1; level <= part.levels; level++) {
         const { body } = await open(token, classroomId, part.id, level).expect(200);

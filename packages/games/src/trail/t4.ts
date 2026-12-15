@@ -5,7 +5,7 @@ import type { Stage } from './types';
  * assignments and in Treino livre. Off, the stage is "em breve" and can only be tried with
  * `PREVIEW_PARTS`.
  */
-export const T4_OPEN: boolean = false;
+export const T4_OPEN: boolean = true;
 
 /**
  * T4 · Clave de fá e linhas suplementares (sheet

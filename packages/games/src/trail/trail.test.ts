@@ -77,7 +77,7 @@ describe('trail sheets as data', () => {
   it('has the 12 stages of phase 1 in order, with titles', () => {
     expect(TRAIL.map((s) => s.id)).toEqual([...STAGE_IDS]);
     for (const stage of TRAIL) expect(ptBR.trail.stages[stage.id]).toBeTruthy();
-    expect(TRAIL.filter((s) => s.substages.length > 0).map((s) => s.id)).toEqual(['T1', 'T2', 'T3']);
+    expect(TRAIL.filter((s) => s.substages.length > 0).map((s) => s.id)).toEqual(['T1', 'T2', 'T3', 'T4']);
   });
 
   it('every part has a title, and a card text when it says so', () => {
@@ -180,6 +180,7 @@ describe('teacher helpers', () => {
     expect(nextClosedPart(new Set(t1))?.id).toBe('T2.1');
     // opened by hand ahead of the trail: goes on from there, then back to what was skipped
     expect(nextClosedPart(new Set(['T1.1', 'T2.1']), 'T2.1')?.id).toBe('T2.2');
-    expect(nextClosedPart(new Set(['T1.1', 'T3.8']), 'T3.8')?.id).toBe('T1.2');
+    expect(nextClosedPart(new Set(['T1.1', 'T3.8']), 'T3.8')?.id).toBe('T4.1');
+    expect(nextClosedPart(new Set(['T1.1', 'T4.9']), 'T4.9')?.id).toBe('T1.2');
   });
 });

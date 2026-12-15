@@ -1,6 +1,7 @@
 import { saoPauloDate } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { dueAtOf } from '../src/common/assignments.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { addDays } from '../src/reports/week.js';
 import { api, createTestApp, joinAsStudent, resetDatabase, teacherWithClassroom } from './support/test-app.js';
@@ -14,7 +15,50 @@ describe('teaching: tasks, the class trail, a student report, today', () => {
   const get = (token: string, path: string) => api(app).get(path).auth(token, { type: 'bearer' });
   const post = (token: string, path: string, body: object) =>
     api(app).post(path).auth(token, { type: 'bearer' }).send(body);
+  const remove = (token: string, path: string) => api(app).delete(path).auth(token, { type: 'bearer' });
   const today = () => saoPauloDate(new Date());
+
+  it('the list of tasks: newest first, how many finished each one, without the cancelled', async () => {
+    const { token: teacher, classroomId, inviteCode } = await teacherWithClassroom(app, 'list');
+    const lia = await joinAsStudent(app, inviteCode, 'Lia');
+    await joinAsStudent(app, inviteCode, 'Teo');
+    const base = `/classrooms/${classroomId}/assignments`;
+    expect((await get(teacher, base).expect(200)).body).toEqual([]);
+
+    const give = async (body: object) =>
+      (await post(teacher, base, { dueDate: addDays(today(), 3), openStage: false, ...body }).expect(201)).body.id;
+    const all = await give({ stage: 'T1', substages: ['T1.1', 'T1.2'] });
+    const onlyLia = await give({ stage: 'T2', substages: ['T2.1'], studentIds: [lia.studentId] });
+    const cancelled = await give({ stage: 'T3', substages: ['T3.1'] });
+    await remove(teacher, `${base}/${cancelled}`).expect(204);
+
+    // Lia finished both parts of the first task, and only the task for her is late
+    const prisma = app.get(PrismaService);
+    for (const substage of ['T1.1', 'T1.2']) {
+      const data = { stage: 'T1', level: 1, goodRounds: 2, completedAt: new Date() };
+      await prisma.stageProgress.deleteMany({ where: { studentId: lia.studentId, substage } });
+      await prisma.stageProgress.create({
+        data: { ...data, substage, studentId: lia.studentId, classroomsId: classroomId },
+      });
+    }
+    await prisma.assignment.update({ where: { id: onlyLia }, data: { dueAt: dueAtOf(addDays(today(), -1)) } });
+
+    const { body } = await get(teacher, base).expect(200);
+    expect(body).toEqual([
+      {
+        id: onlyLia,
+        stage: 'T2',
+        substages: ['T2.1'],
+        dueDate: addDays(today(), -1),
+        overdue: true,
+        allStudents: false,
+        studentCount: 1,
+        doneCount: 0,
+        createdAt: expect.any(String),
+      },
+      expect.objectContaining({ id: all, overdue: false, allStudents: true, studentCount: 2, doneCount: 1 }),
+    ]);
+  });
 
   it('Passar tarefa: parts of a stage, opened for who has not reached it, shown to the student', async () => {
     const { token: teacher, classroomId, inviteCode } = await teacherWithClassroom(app, 'task');
@@ -94,7 +138,6 @@ describe('teaching: tasks, the class trail, a student report, today', () => {
       dueDate: today(),
       openStage: true,
     }).expect(201);
-    const remove = (token: string, path: string) => api(app).delete(path).auth(token, { type: 'bearer' });
 
     // not by a student, another teacher, or without a login
     const other = await teacherWithClassroom(app, 'cancel-other');
@@ -202,6 +245,7 @@ describe('teaching: tasks, the class trail, a student report, today', () => {
     const task = { stage: 'T2', substages: ['T2.1'], dueDate: today(), openStage: true };
     const reads = [
       `${base}/assignments/draft?stage=T2`,
+      `${base}/assignments`,
       `${base}/assignments/current`,
       `${base}/trail`,
       `${base}/students/${lia.studentId}/report`,

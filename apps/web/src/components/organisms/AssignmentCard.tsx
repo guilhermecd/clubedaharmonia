@@ -50,7 +50,7 @@ export function AssignmentCard({ classroomId, assignment }: { classroomId: strin
         · {t('teaching.taskCard.parts', { count: a.substages.length })}
         {!a.allStudents && ` · ${t('teaching.taskCard.forSome', { count: total })}`}
       </p>
-      <p className="text-sm leading-5 text-texto-secundario">
+      <p className="max-w-prose text-sm leading-5 text-texto-secundario">
         {a.substages.map((s) => `${s} ${substageTitle(t, s)}`).join(' · ')}
       </p>
       {total > 0 && (

@@ -3,9 +3,9 @@ import { useLocation } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { Heading } from '../components/atoms';
 import { SettingsForm } from '../components/organisms';
-import { SignedInTemplate, StudentTemplate } from '../components/templates';
+import { StudentTemplate, TeacherTemplate } from '../components/templates';
 
-/** Configurações, for the student and the teacher. "Back" goes to the screen the gear was on. */
+/** Configurações, for the student and the teacher. "Back" goes to the screen they came from. */
 export function SettingsPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -14,11 +14,11 @@ export function SettingsPage() {
   const back = { to: from ?? (teacher ? '/teacher' : '/student'), label: t('common.back') };
   if (teacher) {
     return (
-      <SignedInTemplate title={t('settings.title')} back={back}>
-        <div className="flex max-w-xl flex-col gap-8">
+      <TeacherTemplate title={t('settings.title')} back={back}>
+        <div className="flex max-w-prose flex-col gap-8">
           <SettingsForm />
         </div>
-      </SignedInTemplate>
+      </TeacherTemplate>
     );
   }
   return (

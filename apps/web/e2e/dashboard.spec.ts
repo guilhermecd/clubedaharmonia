@@ -13,7 +13,7 @@ test('a teacher sets up a class on screen, a student joins, and gets a new PIN',
 
   await page.getByLabel(ptBR.createSchool.name).fill('Escola da Bia');
   await page.getByRole('button', { name: ptBR.createSchool.submit }).click();
-  await page.getByRole('button', { name: ptBR.teacherHome.newClassroom }).click();
+  await page.getByRole('link', { name: ptBR.teacherHome.newClassroom }).click();
   await page.getByLabel(ptBR.createClassroom.name).fill('Teoria 1');
   await page.getByLabel(ptBR.createClassroom.maxAccidentals).selectOption('2');
   await page.getByRole('button', { name: ptBR.createClassroom.submit }).click();
@@ -35,11 +35,14 @@ test('a teacher sets up a class on screen, a student joins, and gets a new PIN',
   // teacher sees the student and gives a new PIN
   await page.reload();
   await expect(page.getByText('Téo')).toBeVisible();
-  await page.getByRole('button', { name: ptBR.classroom.resetPin }).click();
-  await page.getByRole('button', { name: ptBR.classroom.confirm }).click();
-  const status = await page.getByRole('status').textContent();
+  await page.getByRole('button', { name: 'Novo PIN para Téo' }).click();
+  const dialog = page.getByRole('dialog', { name: ptBR.classroom.resetPin });
+  await dialog.getByRole('button', { name: ptBR.classroom.confirm }).click();
+  const status = await dialog.getByRole('status').textContent();
   const newPin = status?.match(/(\d{4})/)?.[1] ?? '';
   expect(newPin).toMatch(/^\d{4}$/);
+  await dialog.getByRole('button', { name: ptBR.classroom.pinNoted }).click();
+  await expect(dialog).toHaveCount(0);
 
   // the old PIN no longer works, the new one does
   await student.getByRole('button', { name: ptBR.common.logout }).click();

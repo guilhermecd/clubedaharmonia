@@ -1,9 +1,11 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { RequireAuth } from './auth/RequireAuth';
+import { AssignmentsPage } from './pages/AssignmentsPage';
 import { ChallengePage } from './pages/ChallengePage';
 import { ChallengeRoundPage } from './pages/ChallengeRoundPage';
 import { ClassTrailPage } from './pages/ClassTrailPage';
 import { ClassroomPage } from './pages/ClassroomPage';
+import { ClassroomsPage } from './pages/ClassroomsPage';
 import { CreditsPage } from './pages/CreditsPage';
 import { HomePage } from './pages/HomePage';
 import { NewAssignmentPage } from './pages/NewAssignmentPage';
@@ -51,6 +53,14 @@ export const routes: RouteObject[] = [
     ),
   },
   {
+    path: '/teacher/classrooms',
+    element: (
+      <RequireAuth kind="teacher">
+        <ClassroomsPage />
+      </RequireAuth>
+    ),
+  },
+  {
     path: '/teacher/classrooms/new',
     element: (
       <RequireAuth kind="teacher">
@@ -63,6 +73,14 @@ export const routes: RouteObject[] = [
     element: (
       <RequireAuth kind="teacher">
         <ClassroomPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/teacher/classrooms/:classroomId/assignments',
+    element: (
+      <RequireAuth kind="teacher">
+        <AssignmentsPage />
       </RequireAuth>
     ),
   },

@@ -1,5 +1,5 @@
 import { STAGE_IDS } from '@clube/games';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -160,6 +160,23 @@ export class AssignmentDto {
 
   @ApiProperty({ type: [AssignmentStudentDto], description: 'Each student it is for' })
   students: AssignmentStudentDto[];
+}
+
+/** A task in the list of the class's tasks. */
+export class AssignmentListItemDto extends PickType(AssignmentDto, [
+  'id',
+  'stage',
+  'substages',
+  'dueDate',
+  'overdue',
+  'allStudents',
+  'doneCount',
+] as const) {
+  @ApiProperty({ example: 15, description: 'Students it is for, of those in the class now' })
+  studentCount: number;
+
+  @ApiProperty({ description: 'When the teacher gave it' })
+  createdAt: Date;
 }
 
 export class CreatedAssignmentDto extends AssignmentDto {

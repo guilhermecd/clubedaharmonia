@@ -35,7 +35,8 @@ src/
                   RoundBar (sair, progresso, tempo), Staff (pauta com VexFlow), AnswerGrid (4 opções, teclas 1–4)
     organisms/    blocos com comportamento: formulários de login, escola e turma; lista de turmas e de alunos;
                   código da turma; Feedback (retorno depois da resposta); RoundResult (fim da rodada)
-    templates/    esqueletos de tela: AuthTemplate, SignedInTemplate,
+    templates/    esqueletos de tela: AuthTemplate, StudentTemplate (telas do aluno),
+                  TeacherTemplate (menu lateral ou gaveta, turma atual e conta do professor),
                   RoundTemplate (a tela de rodada dos 4 jogos: barra, pergunta, estímulo, respostas, retorno)
   pages/          telas ligadas às rotas, montadas com templates e organismos
   game-text/      frases dos jogos montadas com os textos do i18n ("Sol fica na 2ª linha...")
@@ -48,6 +49,7 @@ src/
 ## Regras
 
 - Componente novo entra na camada certa e é reutilizável: telas não estilizam campos e botões por conta própria, usam os átomos.
+- Listas do professor usam `SearchableTable` (`SearchField` + `DataTable`; as colunas são ditas pela tela, sempre com uma de data) e `CreateButton` para criar algo novo. Até 700px, cada linha vira cartão.
 - Responsivo, celular primeiro: cada tela é testada no Playwright em celular e computador.
 - Nenhum texto escrito no código: tudo em `packages/i18n` (pt-BR).
 - Cores só pelos nomes por função da identidade visual (`bg-destaque`, `text-texto`...). Em botão laranja, o texto é azul.

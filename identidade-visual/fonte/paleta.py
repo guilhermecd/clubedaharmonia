@@ -114,6 +114,8 @@ CLARO = {
     "link": E["azul"][700],
     "foco": E["laranja"][500],
     "selecao": E["laranja"][100],
+    # item do menu da tela atual (menu do professor)
+    "item-ativo": E["azul"][100],
     # jogos: quadradinhos e mensagens
     "acerto": E["verde"][600],
     "texto-sobre-acerto": "#FFFFFF",
@@ -156,6 +158,7 @@ ESCURO = {
     "link": E["laranja"][300],
     "foco": E["laranja"][400],
     "selecao": E["azul"][700],
+    "item-ativo": E["azul"][700],
     "acerto": E["verde"][500],
     "texto-sobre-acerto": E["azul"][950],
     "acerto-fundo": E["verde"][900],
@@ -180,7 +183,7 @@ ESCURO = {
 
 # Conferência de contraste dos pares de texto
 PARES = [
-    ("texto", "fundo"), ("texto-secundario", "fundo"), ("link", "fundo"),
+    ("texto", "fundo"), ("texto-secundario", "fundo"), ("link", "fundo"), ("texto", "item-ativo"),
     ("texto-sobre-primaria", "primaria"), ("texto-sobre-destaque", "destaque"), ("destaque-texto", "fundo"),
     ("texto-sobre-acerto", "acerto"), ("texto-sobre-parcial", "parcial"), ("texto-sobre-fora", "fora"),
     ("erro", "fundo"), ("aviso", "fundo"),

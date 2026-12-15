@@ -46,6 +46,17 @@ describe('weekly report', () => {
     expect(body.students[2]).toMatchObject({ completedRounds: 1, correctPercent: 80 });
     expect(body.students[2].daysPlayed.filter(Boolean)).toHaveLength(1);
     expect(body.students[0]).toMatchObject({ correctPercent: null, lastPlayedOn: null, weakestNote: null });
+
+    // the list of students has the same last activity, and none for who has not played
+    const { body: students } = await api(app)
+      .get(`/classrooms/${classroomId}/students`)
+      .auth(token, { type: 'bearer' })
+      .expect(200);
+    const activity = Object.fromEntries(
+      students.map((s: { nickname: string; lastActivityAt: string | null }) => [s.nickname, s.lastActivityAt]),
+    );
+    expect(activity.Caio).toBeNull();
+    expect(Math.abs(Date.now() - Date.parse(activity.Lia))).toBeLessThan(60_000);
   });
 
   it('shows only nicknames: no other personal data of the students', async () => {

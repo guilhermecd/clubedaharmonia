@@ -84,6 +84,7 @@
   --cor-link: #415785;
   --cor-foco: #E07A1F;
   --cor-selecao: #FEE8D9;
+  --cor-item-ativo: #E7EDF9;
   --cor-acerto: #0B853D;
   --cor-texto-sobre-acerto: #FFFFFF;
   --cor-acerto-fundo: #F0FAF2;
@@ -123,6 +124,7 @@
   --cor-link: #EDAE82;
   --cor-foco: #DE8A4C;
   --cor-selecao: #415785;
+  --cor-item-ativo: #415785;
   --cor-acerto: #30A054;
   --cor-texto-sobre-acerto: #0F1C37;
   --cor-acerto-fundo: #003915;
@@ -163,6 +165,7 @@
     --cor-link: #EDAE82;
     --cor-foco: #DE8A4C;
     --cor-selecao: #415785;
+    --cor-item-ativo: #415785;
     --cor-acerto: #30A054;
     --cor-texto-sobre-acerto: #0F1C37;
     --cor-acerto-fundo: #003915;

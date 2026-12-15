@@ -6,14 +6,13 @@ import {
   type ClassTrailStudentDto,
   getGetClassTrailQueryKey,
   useGetClassTrail,
-  useGetClassroom,
   useUnlockTrail,
 } from '../api/generated';
 import { stageTitle } from '../game-text/trail-text';
 import { Alert, Button, Card } from '../components/atoms';
 import { SelectField } from '../components/molecules';
 import { ClassTrailLegend, ClassTrailTable, TASK_STAGES, type TaskStage, TryPartsList } from '../components/organisms';
-import { SignedInTemplate } from '../components/templates';
+import { TeacherTemplate } from '../components/templates';
 import { tryLevelPath } from './trial-paths';
 
 /**
@@ -25,7 +24,6 @@ export function ClassTrailPage() {
   const { t } = useTranslation();
   const { classroomId = '' } = useParams();
   const queryClient = useQueryClient();
-  const classroom = useGetClassroom(classroomId);
   const trail = useGetClassTrail(classroomId);
   const navigate = useNavigate();
   const [search, setSearch] = useSearchParams();
@@ -61,19 +59,17 @@ export function ClassTrailPage() {
   };
 
   return (
-    <SignedInTemplate
+    <TeacherTemplate
       title={t('teaching.trail.title')}
-      back={{ to: `/teacher/classrooms/${classroomId}`, label: classroom.data?.name ?? t('classroom.back') }}
       action={
         <Button variant="secondary" onClick={() => setShowOpen((v) => !v)} aria-expanded={showOpen}>
           {t('teaching.trail.openForClass')}
         </Button>
       }
-      wide
     >
-      <p className="-mt-3 text-base text-texto-secundario">{t('teaching.trail.subtitle')}</p>
+      <p className="-mt-3 max-w-prose text-base text-texto-secundario">{t('teaching.trail.subtitle')}</p>
       {showOpen && (
-        <Card>
+        <Card className="max-w-prose">
           <form onSubmit={openForClass} className="flex flex-wrap items-end gap-3">
             <div className="min-w-60 flex-1">
               <SelectField
@@ -100,7 +96,7 @@ export function ClassTrailPage() {
         </p>
       )}
       <ClassTrailLegend />
-      <p className="text-base leading-6 text-texto">{t('trial.tableHint')}</p>
+      <p className="max-w-prose text-base leading-6 text-texto">{t('trial.tableHint')}</p>
       {trail.isError && <Alert>{t('teaching.trail.loadError')}</Alert>}
       {trail.isPending && <p className="text-texto-secundario">{t('common.loading')}</p>}
       {trail.data && (
@@ -116,7 +112,7 @@ export function ClassTrailPage() {
       {trail.data && shown && (
         <TryPartsList stage={shown} onTry={(part) => void navigate(tryLevelPath(classroomId, part))} />
       )}
-      <p className="text-sm leading-5 text-texto-secundario">{t('teaching.trail.note')}</p>
-    </SignedInTemplate>
+      <p className="max-w-prose text-sm leading-5 text-texto-secundario">{t('teaching.trail.note')}</p>
+    </TeacherTemplate>
   );
 }

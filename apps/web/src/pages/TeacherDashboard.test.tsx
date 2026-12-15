@@ -12,6 +12,9 @@ const classroom = {
   name: 'Teoria 1',
   inviteCode: 'K7MPQ3',
   maxAccidentals: 7,
+  createdAt: '2026-12-01T12:00:00.000Z',
+  studentCount: 2,
+  currentAssignment: null,
 };
 
 describe('teacher dashboard', () => {
@@ -25,7 +28,7 @@ describe('teacher dashboard', () => {
     });
     renderAt('/teacher');
     await userEvent.type(await screen.findByLabelText(ptBR.createSchool.name), 'Escola');
-    expect(screen.queryByRole('button', { name: ptBR.teacherHome.newClassroom })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: ptBR.teacherHome.newClassroom })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: ptBR.createSchool.submit }));
     expect(fetchMock).toHaveBeenCalledWith(
       expect.stringMatching(/\/schools$/),
@@ -38,7 +41,10 @@ describe('teacher dashboard', () => {
     renderAt('/teacher');
     const link = await screen.findByRole('link', { name: /Teoria 1/ });
     expect(link).toHaveAttribute('href', `/teacher/classrooms/${classroom.id}`);
-    expect(screen.getByRole('button', { name: ptBR.teacherHome.newClassroom })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: ptBR.teacherHome.newClassroom })).toHaveAttribute(
+      'href',
+      '/teacher/classrooms/new',
+    );
   });
 
   it('creates a classroom with the allowed keys and opens it', async () => {
@@ -64,21 +70,58 @@ describe('teacher dashboard', () => {
     expect(router.state.location.pathname).toBe(`/teacher/classrooms/${classroom.id}`);
   });
 
-  it('gives a student a new PIN only after confirming', async () => {
+  const students = [
+    { studentId: 's1', nickname: 'Lia', joinedAt: '2026-12-11T10:00:00.000Z', lastActivityAt: null },
+    {
+      studentId: 's2',
+      nickname: 'Téo',
+      joinedAt: '2026-12-12T10:00:00.000Z',
+      lastActivityAt: '2026-12-14T13:00:00.000Z',
+    },
+  ];
+
+  it('gives a student a new PIN only after confirming, and keeps it on screen until noted', async () => {
+    const user = userEvent.setup();
     const fetchMock = fakeApiRoutes({
       [`GET /classrooms/${classroom.id}`]: [200, classroom],
-      [`GET /classrooms/${classroom.id}/students`]: [
-        200,
-        [{ studentId: 's1', nickname: 'Lia', joinedAt: '2026-12-11T10:00:00.000Z' }],
-      ],
+      [`GET /classrooms/${classroom.id}/students`]: [200, students],
       [`POST /classrooms/${classroom.id}/students/s1/reset-pin`]: [201, { pin: '5823' }],
     });
     renderAt(`/teacher/classrooms/${classroom.id}`);
-    await userEvent.click(await screen.findByRole('button', { name: ptBR.classroom.resetPin }));
+    const button = await screen.findByRole('button', { name: 'Novo PIN para Lia' });
+    await user.click(button);
+    const dialog = within(screen.getByRole('dialog', { name: ptBR.classroom.resetPin }));
     expect(fetchMock).not.toHaveBeenCalledWith(expect.stringMatching(/\/reset-pin$/), expect.anything());
+    expect(dialog.getByRole('button', { name: ptBR.classroom.confirm })).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(dialog.getByRole('button', { name: ptBR.classroom.cancel })).toHaveFocus();
 
-    await userEvent.click(screen.getByRole('button', { name: ptBR.classroom.confirm }));
-    expect(await screen.findByRole('status')).toHaveTextContent('Novo PIN de Lia: 5823');
+    await user.click(dialog.getByRole('button', { name: ptBR.classroom.confirm }));
+    expect(await dialog.findByRole('status')).toHaveTextContent('Novo PIN de Lia: 5823');
+    expect(dialog.getByRole('button', { name: ptBR.classroom.pinNoted })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(button).toHaveFocus();
+  });
+
+  it('lists the students, last to join first, with their last activity, and finds them by nickname', async () => {
+    fakeApiRoutes({
+      [`GET /classrooms/${classroom.id}`]: [200, classroom],
+      [`GET /classrooms/${classroom.id}/students`]: [200, students],
+    });
+    renderAt(`/teacher/classrooms/${classroom.id}`);
+    const table = within(await screen.findByRole('table', { name: ptBR.classroom.students }));
+    const names = () => table.getAllByRole('rowheader').map((h) => h.textContent);
+    expect(names()).toEqual(['Téo', 'Lia']);
+    expect(table.getAllByRole('row')[1]).toHaveTextContent('14/12/2026');
+    expect(table.getAllByRole('row')[2]).toHaveTextContent('ainda não jogou');
+    expect(table.getByRole('link', { name: 'Téo' })).toHaveAttribute(
+      'href',
+      `/teacher/classrooms/${classroom.id}/students/s2`,
+    );
+    await userEvent.type(screen.getByRole('searchbox', { name: ptBR.classroom.search }), 'teo');
+    expect(names()).toEqual(['Téo']);
+    expect(screen.getByText('1 aluno')).toBeInTheDocument();
   });
 
   it('says so when the classroom does not exist or belongs to someone else', async () => {

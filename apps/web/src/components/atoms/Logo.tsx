@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import horizontalWhite from '../../../../../identidade-visual/logos/svg/logo-horizontal-branco.svg';
 import horizontalColor from '../../../../../identidade-visual/logos/svg/logo-horizontal-cor.svg';
+import symbolWhite from '../../../../../identidade-visual/logos/svg/simbolo-branco.svg';
+import symbolColor from '../../../../../identidade-visual/logos/svg/simbolo-cor.svg';
 import verticalWhite from '../../../../../identidade-visual/logos/svg/logo-vertical-branco.svg';
 import verticalColor from '../../../../../identidade-visual/logos/svg/logo-vertical-cor.svg';
 
@@ -8,6 +10,7 @@ const FILES = {
   vertical: { color: verticalColor, white: verticalWhite },
   // brand manual: horizontal in headers, never narrower than 140 px
   horizontal: { color: horizontalColor, white: horizontalWhite },
+  symbol: { color: symbolColor, white: symbolWhite },
 };
 
 /** Brand logo, in color on light backgrounds and in white on dark ones. */

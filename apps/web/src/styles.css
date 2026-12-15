@@ -24,6 +24,7 @@
   --color-destaque-texto: var(--cor-destaque-texto);
   --color-link: var(--cor-link);
   --color-foco: var(--cor-foco);
+  --color-item-ativo: var(--cor-item-ativo);
   --color-acerto: var(--cor-acerto);
   --color-texto-sobre-acerto: var(--cor-texto-sobre-acerto);
   --color-acerto-fundo: var(--cor-acerto-fundo);
@@ -43,6 +44,9 @@
   --color-tecla-branca: var(--cor-tecla-branca);
   --color-tecla-preta: var(--cor-tecla-preta);
   --color-veu: var(--cor-veu);
+
+  /* the teacher's side menu: above 768px; up to 768px, a drawer */
+  --breakpoint-menu: 48.0625rem;
 
   /* the treble clef card (T3.3): the drawing appears from left to right */
   --animate-draw: draw 1.4s ease-out both;

@@ -14,7 +14,7 @@ export function ClassroomList({
   const { t } = useTranslation();
   const cardClass = `block ${cardSurface} p-4 sm:p-5`;
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3">
       {classrooms.map((classroom) => {
         const content = (
           <>

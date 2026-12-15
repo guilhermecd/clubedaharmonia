@@ -1,8 +1,8 @@
 import type { ButtonHTMLAttributes, Ref } from 'react';
 
-type Variant = 'primary' | 'accent' | 'secondary' | 'ghost';
+export type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'ghost';
 
-const VARIANTS: Record<Variant, string> = {
+const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-primaria text-texto-sobre-primaria hover:bg-primaria-hover',
   // orange button: the text is blue (brand rule: never small white/orange text)
   accent: 'bg-destaque text-texto-sobre-destaque hover:bg-destaque-hover',
@@ -11,8 +11,11 @@ const VARIANTS: Record<Variant, string> = {
   ghost: 'bg-transparent text-link underline-offset-4 hover:underline',
 };
 
+/** Colors of a button, for the link that looks like one (ButtonLink). */
+export const buttonColors = (variant: ButtonVariant) => VARIANTS[variant];
+
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: Variant;
+  variant?: ButtonVariant;
   /** Shows the button as busy and blocks new clicks. */
   loading?: boolean;
   fullWidth?: boolean;

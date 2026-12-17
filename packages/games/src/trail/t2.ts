@@ -1,6 +1,6 @@
 import type { Stage } from './types';
 
-/** T2 · Notas no teclado (sheet `docs/trilha/T2-notas-no-teclado.md`). */
+/** T2 · Notas no teclado (sheet `docs/trilha/T2-notas-no-teclado/FICHA.md`). */
 export const T2: Stage = {
   id: 'T2',
   block: 'A',

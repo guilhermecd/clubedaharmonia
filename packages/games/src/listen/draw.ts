@@ -1,6 +1,6 @@
 /**
  * The question types of each part and level of Ouça e responda: stage T1 (sheet
- * `docs/trilha/T1-o-som.md`) and T2.7 (sheet `docs/trilha/T2-notas-no-teclado.md`).
+ * `docs/trilha/T1-o-som/FICHA.md`) and T2.7 (sheet `docs/trilha/T2-notas-no-teclado/FICHA.md`).
  *
  * Rules from the sheets:
  * - one property changes per question; the others stay (same instrument, length and force);

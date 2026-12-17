@@ -1,5 +1,7 @@
 # Migração dos testes para CONFIGURACAO.yaml
 
+> **Concluída em 17/12/2026.** O teste lê os novos YAML, as referências foram atualizadas e as quatro fichas legadas de T1 a T4 foram removidas. O texto abaixo é o registro histórico do procedimento.
+
 ## Objetivo
 
 Cada pasta de etapa contém FICHA.md (conteúdo pedagógico) e CONFIGURACAO.yaml (dados estruturados). Os arquivos de configuração T1–T6 foram extraídos dos blocos originais sem alteração de valores ou comentários. Não há mudança no código neste PR de documentação.

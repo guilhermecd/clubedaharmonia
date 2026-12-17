@@ -1,5 +1,5 @@
 /**
- * Stage T2 · Notas no teclado (sheet `docs/trilha/T2-notas-no-teclado.md`): the question types
+ * Stage T2 · Notas no teclado (sheet `docs/trilha/T2-notas-no-teclado/FICHA.md`): the question types
  * of each part and level. Ache no instrumento (T2.1, T2.2, T2.3, T2.6) and Relâmpago without a
  * staff (T2.4 lit keys, T2.5 only text). T2.7 (Ouça e responda) comes with the listen game.
  *

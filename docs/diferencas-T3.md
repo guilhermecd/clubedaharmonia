@@ -1,6 +1,6 @@
 # T3 completa: o que mudou e o que ficou diferente do pedido
 
-Ficha: `docs/trilha/T3-pauta-e-clave-de-sol.md`. São 8 partes, 18 níveis e no mínimo 27 rodadas (há teste que confere com a ficha).
+Ficha: `docs/trilha/T3-pauta-e-clave-de-sol/FICHA.md`. São 8 partes, 18 níveis e no mínimo 27 rodadas (há teste que confere com a ficha).
 Fotos: `docs/telas/T3-<parte>-pergunta.png`, `-erro.png` e `-cartao.png`, em 390×844.
 
 ## A migração (`20261214150000_t3_full_stage`)

@@ -1,5 +1,5 @@
 /**
- * Stage T3 · Pauta e clave de sol (sheet `docs/trilha/T3-pauta-e-clave-de-sol.md`): the
+ * Stage T3 · Pauta e clave de sol (sheet `docs/trilha/T3-pauta-e-clave-de-sol/FICHA.md`): the
  * question types of each part and level.
  *
  * Rules from the sheet:

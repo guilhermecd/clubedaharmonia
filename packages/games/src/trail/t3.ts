@@ -1,6 +1,6 @@
 import type { Stage } from './types';
 
-/** T3 · Pauta e clave de sol (sheet `docs/trilha/T3-pauta-e-clave-de-sol.md`). */
+/** T3 · Pauta e clave de sol (sheet `docs/trilha/T3-pauta-e-clave-de-sol/FICHA.md`). */
 export const T3: Stage = {
   id: 'T3',
   block: 'A',

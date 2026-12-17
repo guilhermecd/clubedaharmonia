@@ -131,8 +131,8 @@ Medidas sugeridas para discutir com César e Renan: taxa de acerto por objetivo,
 2. Consultar diretamente as referências pertinentes e comparar a abordagem dos autores.
 3. Apresentar resumo de partes, objetivos, níveis, jogos, rodadas e justificativa, com alternativas e impactos.
 4. Obter aprovação do Guilherme; não tratar sugestão como decisão consolidada.
-5. Elaborar ficha completa em Markdown, com YAML e objetivos rastreáveis.
+5. Elaborar ficha completa em Markdown, com `CONFIGURACAO.yaml` separado e objetivos rastreáveis.
 6. Conferir somas, cobertura de objetivos, variedade, gabaritos e viabilidade de sorteio; indicar limitações do que não foi possível testar.
 7. Registrar decisões e pendências; validar com César e Renan e, depois, com alunos. Alterações nos conteúdos já aprovados exigem justificativa explícita.
 
-A T6 é o primeiro modelo desta evolução. As fichas T1–T5 são preservadas; objetivos retrospectivos poderão ser anotados quando houver necessidade de manutenção ou de construir o relatório transversal, sem reiniciar o projeto. A próxima etapa de autoria, após a revisão da ficha T6, será a T7 — Tom e semitom.
+A T6 é o primeiro modelo desta evolução. As fichas T1–T5 são preservadas; objetivos retrospectivos poderão ser anotados quando houver necessidade de manutenção ou de construir o relatório transversal, sem reiniciar o projeto. A T7 aplica o mesmo ciclo a distâncias, alterações e grafia; ver a [fundamentação local](../trilha/T7-tom-e-semitom/FUNDAMENTACAO.md). Ao avaliar relações sonoras, distinguir altura de grafia: uma tecla enarmônica equivalente é válida quando se pede altura, mas não substitui a escrita solicitada. Distinguir também comparação auditiva guiada e reconhecimento independente. A próxima etapa de autoria é a T8 — Escala maior, conforme o [guia de transição](../trilha/T7-tom-e-semitom/TRANSICAO-T8.md).

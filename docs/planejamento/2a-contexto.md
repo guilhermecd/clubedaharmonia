@@ -17,6 +17,8 @@
 
 ## Situação da Trilha 1 (17/12/2026)
 
+Estado documental atualizado no encerramento da T7; ver [índice canônico](../trilha/README.md).
+
 | Etapa | Assunto | Situação | Partes | Níveis | Rodadas |
 |---|---|---|---|---|---|
 | T1 | O som | pronta no app | 7 | 24 | 32 |
@@ -24,7 +26,9 @@
 | T3 | Pauta e clave de sol | pronta no app | 8 | 16 | 25 |
 | T4 | Clave de fá e linhas suplementares | programada, em teste com os professores | 9 | 14 | 24 |
 | T5 | Figuras e pausas | ficha escrita | 8 | 18 | 27 |
-| T6 a T12 | veja `2b-plano-T6-a-T12.md` | a escrever | | | |
+| T6 | Compasso simples | ficha escrita; validação pendente | 9 | 17 | 27 |
+| T7 | Tom e semitom | ficha escrita e conferida; validação pendente | 11 | 23 | 35 |
+| T8 a T12 | veja `2b-plano-T6-a-T12.md` | a escrever | | | |
 
 **Não há limite fixo de rodadas.** Mas os professores acharam a quantidade alta, então cada nível precisa trazer uma novidade que o justifique.
 
@@ -109,7 +113,7 @@ Siga a T5. A ficha tem, nesta ordem:
 7. Partes em detalhe: cartão de exemplo, estímulo, níveis e frases de acerto e de erro;
 8. Antes de começar a etapa: ligação com as anteriores e palavras novas;
 9. O que precisa existir no código: o que se reaproveita, o que é novo, sons, teoria e sorteio;
-10. Configuração sugerida em YAML. Nomes dos jogos no YAML: `lightning` (Relâmpago), `find` (Ache no instrumento), `listen` (Ouça e responda), `spot` (Ache o erro), `pairs` (Pares), `place` (Ponha na pauta), `sequence` (Monte a sequência), `fill` (Complete os tempos), `mixed` (Revisão);
+10. Configuração estruturada em arquivo separado `CONFIGURACAO.yaml`. Nomes dos jogos no YAML: `lightning` (Relâmpago), `find` (Ache no instrumento), `listen` (Ouça e responda), `spot` (Ache o erro), `pairs` (Pares), `place` (Ponha na pauta), `sequence` (Monte a sequência), `fill` (Complete os tempos), `mixed` (Revisão);
 11. Referências, com a sigla na frente do livro;
 12. A confirmar com o César e o Renan.
 

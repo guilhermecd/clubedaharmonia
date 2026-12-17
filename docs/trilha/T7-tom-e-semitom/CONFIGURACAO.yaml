@@ -1,0 +1,496 @@
+stage: T7
+title: Tom e semitom
+status: ficha_escrita
+parts: 11
+levels: 23
+minimumRounds: 35
+minimumQuestions: 350
+games:
+- lightning
+- find
+- listen
+- pairs
+- spot
+- place
+- sequence
+variants:
+  pitch_path:
+    baseGame: find
+    title: Caminho das notas
+substages:
+- id: T7.1
+  title: A distância entre os sons
+  game: listen
+  levels: 1
+  minimumRounds: 2
+  extraGames:
+  - lightning
+  objectives:
+  - id: T7.1.N1
+    skill: comparar_distancias
+  recipes:
+  - D1: 4
+    D2: 3
+    D3: 3
+- id: T7.2
+  title: Tom e semitom
+  game: find
+  levels: 2
+  minimumRounds: 3
+  extraGames:
+  - lightning
+  objectives:
+  - id: T7.2.N1
+    skill: classificar_distancias_naturais
+  - id: T7.2.N2
+    skill: construir_tom_semitom
+  recipes:
+  - T1: 4
+    T2: 3
+    T3: 3
+  - T4: 4
+    T5: 3
+    T6: 3
+- id: T7.3
+  title: Os sinais de alteração
+  game: lightning
+  levels: 2
+  minimumRounds: 3
+  extraGames:
+  - find
+  objectives:
+  - id: T7.3.N1
+    skill: aplicar_sustenido_bemol
+  - id: T7.3.N2
+    skill: cancelar_com_bequadro
+  recipes:
+  - A1: 3
+    A2: 4
+    A3: 3
+  - A4: 4
+    A5: 2
+    A6: 4
+- id: T7.4
+  title: Notas alteradas e enarmonia
+  game: lightning
+  levels: 2
+  minimumRounds: 3
+  extraGames:
+  - pairs
+  - find
+  objectives:
+  - id: T7.4.N1
+    skill: associar_enarmonia_pretas
+  - id: T7.4.N2
+    skill: associar_enarmonia_brancas
+  recipes:
+  - E1: 4
+    E2: 3
+    E3: 3
+  - E4: 4
+    E5: 3
+    E6: 3
+- id: T7.5
+  title: Leia e escreva notas alteradas
+  game: lightning
+  levels: 3
+  minimumRounds: 4
+  extraGames:
+  - find
+  - spot
+  - place
+  objectives:
+  - id: T7.5.N1
+    skill: ler_alteradas_sol
+  - id: T7.5.N2
+    skill: ler_alteradas_fa
+  - id: T7.5.N3
+    skill: escrever_grafia_alterada
+  recipes:
+  - P1: 4
+    P2: 3
+    P3: 3
+  - P1: 4
+    P2: 3
+    P3: 3
+  - P4: 4
+    P1: 3
+    P3: 3
+- id: T7.6
+  title: Os acidentes no compasso
+  game: lightning
+  levels: 3
+  minimumRounds: 4
+  extraGames:
+  - spot
+  - find
+  objectives:
+  - id: T7.6.N1
+    skill: interpretar_persistencia_barra
+  - id: T7.6.N2
+    skill: interpretar_cancelamento_oitava
+  - id: T7.6.N3
+    skill: interpretar_ligadura_acidente
+  recipes:
+  - K1: 4
+    K2: 3
+    K3: 3
+  - K4: 4
+    K5: 3
+    K6: 3
+  - K7: 4
+    K8: 3
+    K9: 3
+- id: T7.7
+  title: Medindo distâncias entre notas alteradas
+  game: lightning
+  levels: 2
+  minimumRounds: 3
+  extraGames:
+  - find
+  - spot
+  objectives:
+  - id: T7.7.N1
+    skill: medir_com_teclado
+  - id: T7.7.N2
+    skill: medir_sem_teclado
+  recipes:
+  - M1: 3
+    M2: 4
+    M3: 3
+  - M4: 4
+    M5: 3
+    M6: 3
+- id: T7.8
+  title: Semitom cromático e diatônico
+  game: lightning
+  levels: 1
+  minimumRounds: 2
+  extraGames:
+  - spot
+  objectives:
+  - id: T7.8.N1
+    skill: classificar_grafia_semitom
+  recipes:
+  - C1: 4
+    C2: 3
+    C3: 3
+- id: T7.9
+  title: Ouça o tom e o semitom
+  game: listen
+  levels: 3
+  minimumRounds: 4
+  objectives:
+  - id: T7.9.N1
+    skill: discriminar_com_referencia
+  - id: T7.9.N2
+    skill: reconhecer_ascendentes
+  - id: T7.9.N3
+    skill: reconhecer_ambas_direcoes
+  recipes:
+  - L1: 4
+    L2: 4
+    L3: 2
+  - L4: 4
+    L5: 4
+    L6: 2
+  - L7: 4
+    L8: 4
+    L9: 2
+- id: T7.10
+  title: Caminho das notas
+  game: find
+  levels: 2
+  minimumRounds: 3
+  extraGames:
+  - lightning
+  - sequence
+  - spot
+  variant: pitch_path
+  objectives:
+  - id: T7.10.N1
+    skill: construir_dois_passos
+  - id: T7.10.N2
+    skill: construir_tres_passos_direcao
+  recipes:
+  - Q1: 4
+    Q2: 3
+    Q3: 3
+  - Q4: 4
+    Q5: 3
+    Q6: 3
+- id: T7.11
+  title: Revisão
+  game: mixed
+  levels: 2
+  minimumRounds: 4
+  finalRoundsToPass: 3
+  finalRecipeOrder:
+  - A
+  - B
+  - C
+  objectives:
+  - id: T7.11.N1
+    skill: integrar_distancias_sinais
+  - id: T7.11.N2
+    skill: transferir_conhecimentos
+  recipes:
+  - T4: 3
+    A4: 3
+    E1: 2
+    L4: 2
+  - A:
+      M4: 3
+      P1: 3
+      E4: 2
+      L7: 2
+    B:
+      M4: 3
+      K7: 3
+      L8: 2
+      Q4: 2
+    C:
+      P4: 2
+      C1: 4
+      L7: 2
+      Q4: 2
+questionTypes:
+  D1:
+    game: listen
+    options: 2
+  D2:
+    game: listen
+    options: 2
+  L1:
+    game: listen
+    options: 2
+  L2:
+    game: listen
+    options: 2
+  L3:
+    game: listen
+    options: 2
+  L4:
+    game: listen
+    options: 2
+  L5:
+    game: listen
+    options: 2
+  L6:
+    game: listen
+    options: 2
+  L7:
+    game: listen
+    options: 2
+  L8:
+    game: listen
+    options: 2
+  L9:
+    game: listen
+    options: 2
+  D3:
+    game: lightning
+    options: 2
+  T1:
+    game: lightning
+    options: 2
+  T2:
+    game: lightning
+    options: 2
+  T3:
+    game: lightning
+    options: 2
+  T5:
+    game: lightning
+    options: 2
+  T6:
+    game: lightning
+    options: 2
+  A1:
+    game: lightning
+    options: 2
+  A3:
+    game: lightning
+    options: 2
+  A6:
+    game: lightning
+    options: 2
+  M1:
+    game: lightning
+    options: 2
+  M3:
+    game: lightning
+    options: 2
+  C1:
+    game: lightning
+    options: 2
+  A4:
+    game: lightning
+    options: 4
+  E1:
+    game: lightning
+    options: 4
+  E4:
+    game: lightning
+    options: 4
+  P1:
+    game: lightning
+    options: 4
+  K1:
+    game: lightning
+    options: 4
+  K4:
+    game: lightning
+    options: 4
+  K7:
+    game: lightning
+    options: 4
+  M4:
+    game: lightning
+    options: 4
+  M6:
+    game: lightning
+    options: 4
+  C2:
+    game: lightning
+    options: 4
+  Q3:
+    game: lightning
+    options: 4
+  T4:
+    game: find
+    options: action
+  A2:
+    game: find
+    options: action
+  A5:
+    game: find
+    options: action
+  E3:
+    game: find
+    options: action
+  E6:
+    game: find
+    options: action
+  P2:
+    game: find
+    options: action
+  K3:
+    game: find
+    options: action
+  K6:
+    game: find
+    options: action
+  K9:
+    game: find
+    options: action
+  M2:
+    game: find
+    options: action
+  P3:
+    game: spot
+    options: 4
+  K2:
+    game: spot
+    options: 4
+  K5:
+    game: spot
+    options: 4
+  K8:
+    game: spot
+    options: 4
+  M5:
+    game: spot
+    options: 4
+  C3:
+    game: spot
+    options: 4
+  Q6:
+    game: spot
+    options: 4
+  E2:
+    game: pairs
+    options: action
+  E5:
+    game: pairs
+    options: action
+  P4:
+    game: place
+    options: action
+  Q1:
+    game: find
+    variant: pitch_path
+    options: action
+  Q4:
+    game: find
+    variant: pitch_path
+    options: action
+  Q2:
+    game: sequence
+    options: action
+  Q5:
+    game: sequence
+    options: action
+rules:
+  questionsPerRound: 10
+  passScore: 8
+  roundsOnLastLevel: 2
+  finalReviewRounds: 3
+  partialCountsAsCorrect: false
+  typesPerRound:
+  - 3
+  - 4
+  maxSameTypeConsecutive: 3
+  maxYesNoPerRound: 0
+  maxCorrectPositionShare: 0.4
+  binaryPositionShare: 0.5
+  maxLongQuestionPerRound: 3
+  maxMainLongQuestionPerRound: 4
+  listenItemsInReview: 2
+  temperament: 12-TET
+  naturalPitchClasses:
+  - 0
+  - 2
+  - 4
+  - 5
+  - 7
+  - 9
+  - 11
+  centralDoMidi: 60
+  semitoneDistance: 1
+  toneDistance: 2
+  printedAccidentals:
+  - none
+  - sharp
+  - flat
+  - natural
+  accidentalRange:
+  - -1
+  - 0
+  - 1
+  noKeySignature: true
+  accidentalScope: staff_written_pitch_measure
+  tieCarryAcrossBar: true
+  tieCarryToNewAttacks: false
+  clefs:
+  - treble
+  - bass
+  maxLedgerLinesPerSide: 2
+  keyboardWhiteKeys:
+  - 8
+  - 15
+  keyboardStartNaturalNames:
+  - Mi
+  - Fá
+  - Si
+  allowBlackKeys: true
+  pitchPathLengths:
+  - 3
+  - 4
+  pitchPathAllowRepeatedPitch: true
+  assessmentUsesPitchOrSpellingExplicitly: true
+  noteDurationMsProposed: 550
+  gapMsProposed: 180
+  betweenPairsMsProposed: 450
+  unlimitedAudioReplay: true
+  noTimedInput: true

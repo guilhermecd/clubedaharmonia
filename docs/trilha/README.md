@@ -9,8 +9,8 @@
 
 T7–T12: previstas no [plano](../planejamento/2b-plano-T6-a-T12.md); pastas serão criadas quando houver conteúdo.
 
-## Compatibilidade temporária T1–T4
+## Configuração e compatibilidade temporária T1–T4
 
-Os testes em `packages/games/src/trail/trail.test.ts` leem os quatro arquivos Markdown diretamente em `docs/trilha/`. A reorganização copia seus blobs sem alteração para as pastas de etapa, mas preserva os caminhos originais. Até a migração dos testes e referências (em PR separado), qualquer revisão de T1–T4 deve atualizar ambas as cópias de forma idêntica. Não considerar uma alteração de caminho como aprovação de mudança pedagógica.
+Cada etapa tem `FICHA.md` para a especificação pedagógica e `CONFIGURACAO.yaml` como fonte canônica dos dados estruturados. Os blocos YAML originais de T1–T6 foram extraídos sem alteração de valores, comentários ou identificadores. Os testes em `packages/games/src/trail/trail.test.ts` ainda leem as fichas Markdown legadas de T1–T4 diretamente em `docs/trilha/`; elas foram preservadas sem alteração para a transição. Não manter duas configurações independentes: após migrar os testes e as referências, remover as quatro fichas legadas. Até lá, evitar mudanças de configuração ou garantir equivalência com o YAML legado. Consulte o [guia de migração técnica](MIGRACAO-TESTES-YAML.md). T5/T6 são especificações ainda não incluídas no teste de correspondência com a implementação.
 
 [Índice da documentação](../README.md)

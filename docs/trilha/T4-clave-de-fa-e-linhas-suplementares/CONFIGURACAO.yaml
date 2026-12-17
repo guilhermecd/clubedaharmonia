@@ -1,0 +1,67 @@
+stage: T4
+title: Clave de fá e linhas suplementares
+games: [lightning, find, spot, pairs, place, sequence]
+# spot = Ache o erro ; pairs = Pares ; place = Ponha na pauta ; sequence = Monte a sequência
+substages:
+  - id: T4.1
+    title: A clave de fá
+    game: lightning
+    clefs: [bass]
+    levels: 1          # Ré3–Sol3
+  - id: T4.2
+    title: As notas na clave de fá
+    game: lightning
+    extraGames: [spot]
+    clefs: [bass]
+    levels: 2          # Dó3–Lá3 ; Sol2–Lá3
+  - id: T4.3
+    title: Linhas suplementares na clave de sol
+    game: lightning
+    extraGames: [spot]
+    clefs: [treble]
+    levels: 1          # Lá3–Ré4 e Sol5–Dó6
+  - id: T4.4
+    title: Linhas suplementares na clave de fá
+    game: lightning
+    extraGames: [spot]
+    clefs: [bass]
+    levels: 1          # Dó2–Fá2 e Si3–Mi4
+  - id: T4.5
+    title: As duas claves
+    game: pairs
+    extraGames: [lightning]
+    clefs: [treble, bass]
+    levels: 2          # nota e nome ; mesma nota nas duas claves (Lá3–Mi4)
+  - id: T4.6
+    title: Escreva a nota
+    game: place
+    clefs: [treble, bass]
+    levels: 2          # dentro da pauta ; com suplementares
+  - id: T4.7
+    title: Leia e toque
+    game: find
+    extraGames: [sequence]
+    clefs: [treble, bass]
+    levels: 2          # clave de fá, 8 teclas ; duas claves, 15 teclas
+  - id: T4.8
+    title: Hastes
+    game: spot
+    extraGames: [lightning]
+    clefs: [treble]
+    stems: true
+    levels: 1          # Dó4–Lá5, sem a 3ª linha
+  - id: T4.9
+    title: Revisão
+    game: mixed
+    levels: 2
+    finalRoundsToPass: 3
+rules:
+  questionsPerRound: 10
+  passScore: 8
+  roundsOnLastLevel: 2
+  noteRange: { treble: [A3, C6], bass: [C2, E4] }
+  stems: false         # só a T4.8 usa
+  maxLedgerLines: 2
+  maxYesNoPerRound: 2
+  maxClefQuestionPerRound: 3
+  maxLongQuestionPerRound: 3   # 4 para o jogo principal da T4.5 e da T4.8

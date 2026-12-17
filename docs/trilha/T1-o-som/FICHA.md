@@ -150,39 +150,7 @@ Em cada pergunta muda **uma propriedade só**; as outras ficam iguais (mesmo ins
 
 **Configuração sugerida** (para virar dados em `packages/games`)
 
-```yaml
-stage: T1
-title: O som
-game: listen          # Ouça e responda
-substages:
-  - id: T1.1
-    title: Som ou barulho
-    levels: 1
-  - id: T1.2
-    title: Grave e agudo
-    levels: 6          # semitons: >=12, 7-9, 3-4, 2; três sons; regiões
-  - id: T1.3
-    title: Subiu ou desceu
-    levels: 4
-  - id: T1.4
-    title: Curto e longo
-    levels: 4
-  - id: T1.5
-    title: Forte e fraco
-    levels: 3
-  - id: T1.6
-    title: Que instrumento é?
-    levels: 4
-  - id: T1.7
-    title: O que mudou?
-    levels: 2
-    finalRoundsToPass: 3
-rules:
-  questionsPerRound: 10
-  passScore: 8
-  roundsOnLastLevel: 2
-  pitchRange: [G3, C6]
-```
+A configuração estruturada desta etapa está em [CONFIGURACAO.yaml](CONFIGURACAO.yaml). O arquivo YAML é a fonte oficial dos dados de configuração; esta ficha mantém as explicações, regras e exemplos pedagógicos.
 
 ## Referências
 

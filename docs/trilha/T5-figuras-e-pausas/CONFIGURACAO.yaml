@@ -1,0 +1,53 @@
+stage: T5
+title: Figuras e pausas
+games: [listen, lightning, spot, pairs, fill, sequence]
+# fill = Complete os tempos (novo) ; spot = Ache o erro ; pairs = Pares ; sequence = Monte a sequência
+substages:
+  - id: T5.1
+    title: O pulso
+    game: listen
+    levels: 1          # 1 a 4 tempos, sem figuras
+  - id: T5.2
+    title: As figuras
+    game: lightning
+    extraGames: [spot]
+    levels: 2          # semibreve a colcheia ; mais semicolcheia, hastes e pares ligados
+  - id: T5.3
+    title: Quanto vale
+    game: lightning
+    extraGames: [spot]
+    levels: 3          # 4, 2, 1 ; mais 1/2 ; mais 1/4
+  - id: T5.4
+    title: Dobro e metade
+    game: lightning
+    extraGames: [pairs]
+    levels: 2          # até a colcheia ; até a semicolcheia
+  - id: T5.5
+    title: As pausas
+    game: pairs
+    extraGames: [lightning, spot]
+    levels: 2          # 4 pausas ; 5 pausas
+  - id: T5.6
+    title: Complete os tempos
+    game: fill
+    extraGames: [lightning]
+    levels: 3          # inteiros ; colcheias ; pausas
+  - id: T5.7
+    title: Ouça o ritmo
+    game: listen
+    extraGames: [sequence]
+    levels: 3          # uma figura e linhas simples ; colcheias ; pausa e sequência
+  - id: T5.8
+    title: Revisão
+    game: mixed
+    levels: 2
+    finalRoundsToPass: 3
+rules:
+  questionsPerRound: 10
+  passScore: 8
+  roundsOnLastLevel: 2
+  beatUnit: quarter    # a semínima vale 1 tempo
+  bpm: 80
+  countInBeats: 4
+  maxLongQuestionPerRound: 3   # 4 para o jogo principal da T5.5 nível 2 e da T5.6 ; 2 Pares na T5.4 nível 1
+  maxListenInReview: 3

@@ -53,3 +53,7 @@ A enumeração considera a soma em unidades inteiras de semicolcheia, quantidade
 - Os professores precisam validar a adequação à idade, as convenções complementares e o comportamento de passagem; objetivos e indicadores não demonstram, por si só, eficácia pedagógica.
 
 A conferência acima foi realizada sobre o texto e o bloco YAML da ficha entregue. Não houve produção de código-fonte do aplicativo.
+
+## Nota de organização documental — 17/12/2026
+
+O bloco YAML conferido nesta entrega foi posteriormente extraído sem alteração para [CONFIGURACAO.yaml](CONFIGURACAO.yaml). A conferência acima registra a verificação original, não uma nova execução de testes do aplicativo. A migração técnica está descrita no [guia](../MIGRACAO-TESTES-YAML.md).

@@ -3,6 +3,7 @@
 **Situação:** Ficha elaborada; aguardando validação.
 
 - [Ficha completa](FICHA.md)
+- [Configuração estruturada (YAML)](CONFIGURACAO.yaml)
 
 [Índice da trilha](../README.md) · [Metodologia](../../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA.md) · [Registro geral de decisões](../../validacao/REGISTRO-DE-DECISOES.md)
 

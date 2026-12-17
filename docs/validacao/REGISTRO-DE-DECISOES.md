@@ -18,6 +18,7 @@ Atualização: 17/12/2026. Registro inicial consolidado com base nos documentos 
 | D14 | Estrutura T6 revisada: 9 partes, 17 níveis, 27 rodadas; compasso → ligadura → ponto; 4 jogos | Guilherme autorizou elaboração da ficha após proposta revisada, 17/12/2026 | Estrutura autorizada para escrita, não validação final da ficha ou dos professores. |
 | D15 | Enarmonia distingue grafias de notas que soam igual no teclado temperado | Contexto 2a | Preservar grafia correta; desenvolver na T7. |
 | D20 | Organização por etapa; separar registros específicos dos documentos transversais | Guilherme, autorização de 17/12/2026 | Ficha completa preservada; índice local, fundamentação e objetivos rastreáveis. Manter caminhos legados T1–T4 enquanto os testes dependerem deles; migração técnica em PR separado. |
+| D21 | Separar o YAML das fichas em `CONFIGURACAO.yaml` por etapa | Guilherme, autorização de 17/12/2026 | Fonte canônica de configuração estruturada; extração sem alterar valores. Preservar fichas legadas T1–T4 até a migração local dos testes e referências. Ver [guia de migração](../trilha/MIGRACAO-TESTES-YAML.md). |
 
 ## Especificações locais da T6
 

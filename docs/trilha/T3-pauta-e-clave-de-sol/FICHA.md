@@ -150,60 +150,7 @@ O ouvido liga a pauta ao som.
 
 **Configuração sugerida** (para virar dados em `packages/games`; substitui a T3 provisória)
 
-```yaml
-stage: T3
-title: Pauta e clave de sol
-games: [lightning, find, listen]   # Relâmpago, Ache no instrumento, Ouça e responda
-substages:
-  - id: T3.1
-    title: Linhas e espaços
-    game: lightning
-    stimulus: staff-no-clef
-    answers: text
-    levels: 2          # linha/espaço + qual linha ; tudo misturado
-  - id: T3.2
-    title: Mais agudo na pauta
-    game: lightning
-    stimulus: staff-two-notes
-    levels: 2          # distantes; vizinhas
-  - id: T3.3
-    title: A clave de sol
-    game: lightning
-    stimulus: staff
-    levels: 1          # Fá Sol Lá Si, tipos misturados
-  - id: T3.4
-    title: As notas da pauta
-    game: lightning
-    stimulus: staff
-    levels: 2          # Mi4–Ré5 ; Mi4–Fá5
-  - id: T3.5
-    title: Dó central
-    game: lightning
-    stimulus: staff
-    levels: 2          # Dó4–Sol4 ; Dó4–Sol5 (Relâmpago T3 atual)
-  - id: T3.6
-    title: Leia e toque
-    game: find
-    stimulus: staff
-    levels: 3          # Mi4–Dó5 ; Mi4–Fá5 ; Dó4–Sol5
-  - id: T3.7
-    title: Ouça na pauta
-    game: listen
-    answers: staff
-    levels: 2          # melodia sobe/desce ; nota com Dó de referência (5ª ou mais)
-  - id: T3.8
-    title: Revisão
-    game: mixed
-    levels: 2
-    finalRoundsToPass: 3
-rules:
-  questionsPerRound: 10
-  passScore: 8
-  roundsOnLastLevel: 2
-  noteRange: [C4, G5]
-  stems: false
-  ledgerLines: only-middle-c
-```
+A configuração estruturada desta etapa está em [CONFIGURACAO.yaml](CONFIGURACAO.yaml). O arquivo YAML é a fonte oficial dos dados de configuração; esta ficha mantém as explicações, regras e exemplos pedagógicos.
 
 ## Referências
 

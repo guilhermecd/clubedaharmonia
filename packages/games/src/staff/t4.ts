@@ -1,6 +1,6 @@
 /**
  * Stage T4 · Clave de fá e linhas suplementares (sheet
- * `docs/trilha/T4-clave-de-fa-e-linhas-suplementares.md`): the question types of each part
+ * `docs/trilha/T4-clave-de-fa-e-linhas-suplementares/FICHA.md`): the question types of each part
  * and level. Parts are added as their games are built.
  *
  * Rules from the sheet:

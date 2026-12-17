@@ -17,7 +17,7 @@ import { staffNoteName } from './staff-text';
 import { noteName } from './treble-reading-text';
 
 /**
- * Texts of stage T4 (sheet `docs/trilha/T4-clave-de-fa-e-linhas-suplementares.md`): notes on
+ * Texts of stage T4 (sheet `docs/trilha/T4-clave-de-fa-e-linhas-suplementares/FICHA.md`): notes on
  * either clef, with ledger lines. T3 keeps its simpler words ("a linha a mais").
  */
 

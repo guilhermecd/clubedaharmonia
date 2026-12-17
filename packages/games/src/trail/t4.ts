@@ -9,7 +9,7 @@ export const T4_OPEN: boolean = true;
 
 /**
  * T4 · Clave de fá e linhas suplementares (sheet
- * `docs/trilha/T4-clave-de-fa-e-linhas-suplementares.md`).
+ * `docs/trilha/T4-clave-de-fa-e-linhas-suplementares/FICHA.md`).
  */
 export const T4: Stage = {
   id: 'T4',

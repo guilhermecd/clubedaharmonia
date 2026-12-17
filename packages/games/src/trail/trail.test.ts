@@ -22,12 +22,11 @@ import {
   type SubstageProgress,
 } from './index';
 
-/** The "Configuração sugerida" YAML block of a sheet in docs/trilha. */
+/** The structured configuration of a stage in docs/trilha. */
 function sheetConfig(file: string) {
   const path = fileURLToPath(new URL(`../../../../docs/trilha/${file}`, import.meta.url));
-  const block = /```yaml\n([\s\S]*?)```/.exec(readFileSync(path, 'utf8'));
-  if (!block) throw new Error(`no yaml block in ${file}`);
-  return parse(block[1]!) as {
+
+  return parse(readFileSync(path, 'utf8')) as {
     stage: string;
     title: string;
     game?: string;
@@ -51,10 +50,10 @@ const substageTitle = (id: string) => {
 
 describe('trail sheets as data', () => {
   it.each([
-    ['T1-o-som.md', T1, 24, 32],
-    ['T2-notas-no-teclado.md', T2, 18, 27],
-    ['T3-pauta-e-clave-de-sol.md', T3, 16, 25],
-    ['T4-clave-de-fa-e-linhas-suplementares.md', T4, 14, 24],
+    ['T1-o-som/CONFIGURACAO.yaml', T1, 24, 32],
+    ['T2-notas-no-teclado/CONFIGURACAO.yaml', T2, 18, 27],
+    ['T3-pauta-e-clave-de-sol/CONFIGURACAO.yaml', T3, 16, 25],
+    ['T4-clave-de-fa-e-linhas-suplementares/CONFIGURACAO.yaml', T4, 14, 24],
   ] as const)('%s matches the sheet', (file, stage: Stage, levels, rounds) => {
     const sheet = sheetConfig(file);
     expect(stage.id).toBe(sheet.stage);

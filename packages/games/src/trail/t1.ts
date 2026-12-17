@@ -1,6 +1,6 @@
 import type { Stage } from './types';
 
-/** T1 · O som (sheet `docs/trilha/T1-o-som.md`). Only the Listen game. */
+/** T1 · O som (sheet `docs/trilha/T1-o-som/FICHA.md`). Only the Listen game. */
 export const T1: Stage = {
   id: 'T1',
   block: 'A',

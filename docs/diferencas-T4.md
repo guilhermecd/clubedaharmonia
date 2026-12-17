@@ -1,6 +1,6 @@
 # T4: o que ficou diferente do pedido
 
-Ficha: `docs/trilha/T4-clave-de-fa-e-linhas-suplementares.md`. A T4 é feita em 4 partes (A a D) e continua "em breve" para alunos e professores até o fim da parte D.
+Ficha: `docs/trilha/T4-clave-de-fa-e-linhas-suplementares/FICHA.md`. A T4 é feita em 4 partes (A a D) e continua "em breve" para alunos e professores até o fim da parte D.
 
 ## Como experimentar enquanto está sendo feita
 

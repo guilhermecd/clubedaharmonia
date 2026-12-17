@@ -17,19 +17,11 @@ Atualização: 17/12/2026. Registro inicial consolidado com base nos documentos 
 | D13 | Percepção auditiva obrigatória; estímulos originais; sem gravações de músicas e sem execução cronometrada na v1 | Contexto 2a e plano 2d | Separar percepção da simples reprodução de retorno; professor pode liberar por acessibilidade. |
 | D14 | Estrutura T6 revisada: 9 partes, 17 níveis, 27 rodadas; compasso → ligadura → ponto; 4 jogos | Guilherme autorizou elaboração da ficha após proposta revisada, 17/12/2026 | Estrutura autorizada para escrita, não validação final da ficha ou dos professores. |
 | D15 | Enarmonia distingue grafias de notas que soam igual no teclado temperado | Contexto 2a | Preservar grafia correta; desenvolver na T7. |
+| D20 | Organização por etapa; separar registros específicos dos documentos transversais | Guilherme, autorização de 17/12/2026 | Ficha completa preservada; índice local, fundamentação e objetivos rastreáveis. Manter caminhos legados T1–T4 enquanto os testes dependerem deles; migração técnica em PR separado. |
 
-## Especificações da T6 elaboradas sob autorização da estrutura
+## Especificações locais da T6
 
-| ID | Decisão de elaboração | Situação | Motivo / impacto |
-| --- | --- | --- | --- |
-| T6-D01 | Subdivisão binária em T6.3; acento secundário no 4/4 em T6.2 | Incorporada na ficha, a validar | Precisão teórica e preparação do ouvido. |
-| T6-D02 | Semínima como unidade; somente 2/4, 3/4, 4/4 | Escopo consolidado | Continuidade com T5 e plano 2b. |
-| T6-D03 | Sem soma livre de quartos; grupos de semicolcheias só no cartão; mínima e semínima pontuadas obrigatórias | Incorporada, a validar | Limitar carga matemática inicial, sem excluir ampliação futura. |
-| T6-D04 | Pausa de compasso inteiro informativa e excluída da avaliação de soma | Incorporada, a validar | Evitar ambiguidade da pausa de semibreve. |
-| T6-D05 | Monte o compasso como variante de `fill`, com prefixo, restrições explícitas e respostas equivalentes | Incorporada, a validar técnica/pedagogicamente | Reaproveita a T5, ainda não programada. |
-| T6-D06 | Estímulos métricos originais de 12 pulsos, acentos controlados, mesma duração por pergunta | Incorporada, a validar | Evita usar número total de batidas como pista; testar tempo de rodada. |
-| T6-D07 | Receitas de rodada com cotas e 17 objetivos identificados no YAML | Incorporada, a validar tecnicamente | Rastreabilidade e variedade verificável. Campos novos são especificação, não esquema de API existente. |
-| T6-D08 | Excluir Pares da T6 | Estrutura autorizada | Poucos alvos de fórmula; manter quatro jogos com evidência suficiente. |
+As oito decisões T6-D01 a T6-D08 foram transferidas, sem alteração de conteúdo ou estado, para o [registro de decisões da T6](../trilha/T6-compasso-simples/REGISTRO-DE-DECISOES.md). As decisões gerais e as pendências que afetam outras etapas permanecem aqui.
 
 ## Pendências e propostas transversais
 

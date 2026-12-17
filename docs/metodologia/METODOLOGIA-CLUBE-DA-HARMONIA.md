@@ -1,0 +1,138 @@
+# Clube da Harmonia · Referencial metodológico e objetivos de aprendizagem
+
+Versão inicial — 17/12/2026. Documento transversal de trabalho. O princípio de definir métodos e objetivos mensuráveis foi aprovado por Guilherme nesta conversa. As propostas de indicadores, revisão espaçada e critérios de piloto abaixo ainda não são regras do aplicativo; devem ser testadas antes de se tornarem obrigatórias. Não altera retroativamente as fichas T1–T5 nem seu estado de aprovação.
+
+## 1. Finalidade pedagógica
+
+O Clube da Harmonia deve desenvolver a capacidade de compreender, reconhecer, relacionar, escrever e aplicar conceitos musicais, e não apenas obter pontuação em jogos. A Trilha 1 (teoria elementar, T1–T12) constitui a base das trilhas posteriores: vocabulário harmônico, harmonia funcional e modalismo. O público é de 8 a 15 anos, predominantemente de 8 a 11; as atividades devem funcionar no celular em pé e complementar o trabalho do professor entre aulas. O aplicativo não substitui a execução musical orientada.
+
+A extensão da trilha não é um objetivo em si. Guilherme autorizou ampliar conteúdo e variar/criar jogos quando isso for pedagogicamente interessante. Cada acréscimo deverá ter um objetivo novo ou promover aplicação, transferência ou retenção de modo justificado. Não limitar artificialmente uma etapa a 27 rodadas, nem alongá-la para preencher uma meta numérica. Para manter continuidade, as regras de progressão já consolidadas continuam válidas até que se aprove uma mudança.
+
+## 2. Princípios e ciclo de aprendizagem
+
+| Movimento | Finalidade | Exemplos no aplicativo | O que observar |
+| --- | --- | --- | --- |
+| Experimentar | Perceber o fenômeno antes de nomeá-lo | Ouvir um pulso, sentir agrupamentos | Reconhece diferenças reais |
+| Compreender | Construir significado | Cartão visual e sonoro, frase curta | Consegue relacionar símbolo e fenômeno |
+| Reconhecer | Discriminar exemplos | Relâmpago, Ouça e responda | Seleciona a alternativa válida |
+| Relacionar | Traduzir representações | Pauta ↔ teclado ↔ som; duração ↔ figura | Reconhece equivalência e contraste |
+| Aplicar | Resolver tarefa com uma ação | Montagem, escrita, identificação de erro | Resolve situações novas sem decorar posição |
+| Consolidar | Recuperar conhecimento variado | Revisão final, treino livre e futura revisão espaçada | Mantém desempenho após intervalo |
+
+O ciclo não impõe seis níveis por assunto. Uma atividade pode reunir movimentos, e uma parte introdutória pode ter um único nível. A ordem é referência de design, não uma afirmação de que todos os alunos aprendem em sequência idêntica. Priorizar uma nova dificuldade por vez; quando duas habilidades se encontram, a primeira deve estar suficientemente familiar.
+
+### Princípios de construção de questões
+
+- Uma questão deve ter um alvo de aprendizagem primário. A dificuldade de ler texto, manipular interface ou fazer cálculo não pode substituir inadvertidamente a habilidade musical desejada.
+- Cartões explicativos ensinam; questões avaliadas recuperam o conteúdo sem revelar a resposta. Ajuda explícita é válida em exercícios guiados, mas seu desempenho deve ser diferenciado do independente.
+- Usar comparação e variação significativa: inverter o sentido de uma relação, mudar o contexto, reconhecer exemplo correto/incorreto, resolver e ouvir. Não criar variedade apenas pela cor ou pela troca de palavras.
+- A cada retorno, mostrar o motivo em uma frase; quando necessário, mostrar o exemplo correto com representação visual e sonora. Não usar vermelho para erro.
+- Ensinar a simplificação como delimitação, não como falsa regra universal. Ex.: semínima = 1 tempo nos compassos estudados, não em toda música.
+- A percepção auditiva integra cada etapa: ouvir uma resposta após selecionar um símbolo não equivale a resolver uma questão de ouvido. A acessibilidade pode exigir liberação manual ou treino visual equivalente; registrar a diferença, sem excluir o aluno.
+
+## 3. Como escrever objetivos mensuráveis
+
+Formato recomendado para cada nível: **verbo observável + objeto musical + condição + evidência**. O objetivo deve descrever o que o aluno consegue fazer, não o nome do jogo. Usar verbos como identificar, distinguir, relacionar, completar, construir, corrigir, comparar ou justificar por escolha.
+
+Exemplo: “Identificar a fórmula de um compasso completo, quando a semínima vale um tempo, selecionando a única fórmula correspondente entre 2/4, 3/4 e 4/4”. Isso pode ser medido em perguntas de reconhecimento de fórmula e compasso, e não simplesmente pelo fato de ter jogado Relâmpago.
+
+### Modelo para uma nova ficha
+
+| Campo | Preencher com |
+| --- | --- |
+| ID estável | Etapa, parte, nível e objetivo; não reutilizar ID para habilidade diferente |
+| Pré-requisito | Conhecimento já trabalhado e referência à etapa anterior |
+| Objetivo | A ação musical que o aluno deverá conseguir realizar |
+| Condição | Representação, recursos permitidos, extensão e limites |
+| Evidência | Tipos de questão e formas de resposta observáveis |
+| Correção | Resposta única ou condições para todas as respostas válidas |
+| Dificuldade nova | O que justifica o nível em relação ao anterior |
+| Possíveis erros | Confusão provável, retorno e recuperação indicada |
+| Critério de progressão | Regra fixa de 8/10 e rodadas boas, sem inventar regra nova |
+| Referências | Autor, obra, edição, página ou item efetivamente consultado |
+| Estado | Proposto, aprovado, escrito, implementado, testado ou validado |
+
+A evidência deve existir na ficha; não basta listar um objetivo que nenhuma questão verifica. O objetivo pode ter evidências em diferentes partes. Para conceitos introdutórios, um cartão informativo sem cobrança deve ser declarado como tal, em vez de inflar a avaliação.
+
+## 4. Mapa de objetivos da T6 (primeiro modelo de aplicação)
+
+O mapa de 17 objetivos, evidências e erros a observar foi transferido integralmente para [Objetivos de aprendizagem da T6](../trilha/T6-compasso-simples/OBJETIVOS-DE-APRENDIZAGEM.md). O modelo de elaboração e os critérios gerais permanecem neste referencial metodológico.
+
+## 5. Avaliação: progressão, domínio e retenção
+
+**Progressão** é a regra operacional existente. **Domínio** é evidência de aplicação independente em diferentes questões. **Retenção** é recuperação após um intervalo. Não confundir as três dimensões.
+
+| Indicador | Como medir | Interpretação / limitação |
+| --- | --- | --- |
+| Taxa de acerto por objetivo | ✓ / itens válidos respondidos × 100 | Informar numerador/denominador. Um único item não autoriza diagnóstico. |
+| Quase certo | ~ / itens válidos × 100 | Não conta para passagem. Ajuda a distinguir erro parcial de ausência de compreensão. |
+| Progressão | Níveis/partes concluídos e rodadas boas | Separar liberação manual de conclusão por acertos. |
+| Transferência | Acertos em estímulos novos, sem o mesmo exemplo do cartão | Não confundir item apenas reordenado com novo contexto. |
+| Retenção | Acertos em treino posterior por objetivo e intervalo | Diferenciar primeiro contato, prática imediata e revisão espaçada. |
+| Esforço e fluidez | Tentativas, tempo de resposta, abandono, repetições de áudio | Não penalizar criança mais lenta nem assumir dificuldade por ouvir novamente. |
+| Qualidade de item | Distribuição de respostas, erros frequentes e feedback de professores | Se muitos alunos escolhem a mesma alternativa plausível, investigar ambiguidade antes de culpar o aluno. |
+
+**Proposta inicial de leitura de relatório, a validar:** indicar “evidência insuficiente” quando o objetivo tiver menos de cinco itens independentes respondidos; com cinco ou mais, apresentar taxa e quantidade, sem declarar domínio definitivo por um percentual isolado. Um alerta de atenção pode ser experimentado quando houver menos de 80% de acertos em dois momentos distintos, usando cinco ou mais itens válidos em cada momento; esse é um limiar operacional proposto, não norma científica ou condição de progressão. Evitar rótulos comparativos (“fraco”, “ruim”) e ranking obrigatório. Informar ao professor a habilidade e uma sugestão de intervenção.
+
+Exemplo fictício: “Ligadura entre compassos: 4/6 acertos independentes; 2 erros na distinção de ataques. Recomenda-se ouvir novamente pares ligados e repetidos”. A criança não precisa repetir todas as rodadas da T6 só por esse objetivo. Os dados do exemplo são ilustrativos, não resultados reais do app.
+
+## 6. Revisão espaçada (proposta para futura validação)
+
+Separar a revisão final (já obrigatória) de um sistema transversal posterior. A ideia é recuperar poucos conteúdos já aprendidos em momentos distribuídos, sem aumentar as rodadas obrigatórias das etapas. Este calendário é experimental, não uma frequência estabelecida por pesquisa consultada nesta conversa.
+
+| Momento ilustrativo | Ação | Seleção |
+| --- | --- | --- |
+| Dia 0 | Revisão final prevista na etapa | Receitas da ficha |
+| Dia 1 | Recuperação curta | 1–3 questões de objetivo recente, sem cartão antes da questão |
+| Dia 3 | Recuperação variada | Questão equivalente em representação diferente |
+| Dia 7 | Recuperação em novo contexto | Misturar objetivos compatíveis de etapas anteriores |
+| Dia 14 | Verificação de retenção | Priorizar objetivos frágeis e uma amostra de estáveis |
+
+Se o aluno não jogar na data, retomar na sessão seguinte; não exigir acúmulo de todas as atividades perdidas. Se errar, oferecer feedback e cartão de retomada após resposta; reduzir o intervalo de revisão seguinte como hipótese a testar. Se acertar repetidamente em estímulos novos, espaçar mais. Não criar restrições de calendário, notificações ou volume de revisão sem validar com o professor e com as famílias. As sessões curtas propostas de revisão futura são distintas das rodadas obrigatórias de dez questões; se o sistema reutilizar rodadas de dez, manter o formato atual e ajustar a seleção de objetivos. Nenhuma alteração de programação foi solicitada ou realizada.
+
+## 7. Jogos: decisão pedagógica antes da mecânica
+
+Reaproveitar uma mecânica quando ela fornece a evidência desejada. Criar jogo novo quando resolver uma lacuna real (por exemplo, construção de uma estrutura que seleção simples não consegue avaliar), ou quando uma experiência diferente tornar a prática musical mais significativa. Não é necessário inventar um jogo para cada nível.
+
+| Critério | Pergunta de avaliação |
+| --- | --- |
+| Objetivo | Que habilidade o jogo avalia que os atuais não avaliam bem? |
+| Ação musical | A ação do aluno se relaciona diretamente ao fenômeno musical? |
+| Variedade | Há pelo menos dez itens válidos e tipos diversos para a rodada? |
+| Gabarito | Há resposta única ou conjunto de respostas válido e verificável? |
+| Carga cognitiva | A interface não acrescenta dificuldade motora ou textual desnecessária? |
+| Viabilidade | Quais componentes, sons e regras precisam ser criados ou adaptados? |
+| Reutilização | Pode servir em outras etapas, como escala, intervalo ou acorde? |
+| Acessibilidade | É possível jogar sem depender apenas de cor, tamanho reduzido ou velocidade? |
+
+Na T6, Monte o compasso atende uma habilidade de construção, e deriva do Complete os tempos. Não há necessidade de uma nova mecânica independente nesta etapa. A autorização para criação de novos jogos permanece para T7 em diante, caso faça sentido. A execução cronometrada, que depende de precisão de áudio/toque, continua fora da primeira versão até uma decisão específica.
+
+## 8. Fundamentação e rastreabilidade
+
+Usar o mapa bibliográfico como índice, consultar diretamente as páginas pertinentes dos PDFs internos e registrar a paginação impressa e/ou a página do arquivo quando necessário. Se a digitalização estiver ilegível, identificar o trecho e não atribuir posição ao autor sem confirmação. Se os autores divergem, comparar o conteúdo e a ordem, justificando a adaptação para o aplicativo. Os livros fornecem assuntos, conceitos e sequências; não copiar textos, partituras nem exercícios. A autoria das tarefas digitais, dos estímulos e dos critérios de avaliação deve ser clara. Não atribuir eficácia pedagógica aos autores quando eles apenas descrevem teoria musical.
+
+O acervo atual sustenta a teoria musical, não valida cientificamente as escolhas de aprendizagem digital infantil. A metodologia aqui é uma proposta de design informada por princípios gerais de ensino, sem pesquisa externa específica nesta entrega. Em futura etapa, pesquisar referências de educação musical infantil, percepção rítmica, prática de recuperação, revisão espaçada, carga cognitiva e avaliação formativa; distinguir essas fontes das referências musicais e indicar precisamente o que sustentam. As escolhas devem ser confrontadas com dados de piloto e prática dos professores.
+
+## 9. Piloto e critérios de revisão
+
+Propor um piloto com turmas de idades e experiências distintas, especialmente 8–11 anos. A quantidade de participantes, duração e autorização de uso de dados devem ser definidas com o projeto. O objetivo não é provar eficácia com poucos alunos, mas detectar problemas de interface, precisão conceitual e progressão.
+
+1. Conferência de conteúdo antes de liberar: revisar números, YAML, todas as famílias de perguntas e respostas, alternativas equivalentes, exceções e fontes. Conferir visualmente partituras e sons, não só somas.
+2. Observação de uso: registrar onde a criança pede ajuda, interpreta incorretamente um símbolo, abandona uma atividade, ou acerta pela posição/por pistas que não são musicais. Separar erro de conhecimento de erro de interface.
+3. Avaliação de transferência: propor questões novas da mesma habilidade, sem repetir o cartão de exemplo. Verificar se o aluno consegue aplicar conhecimento após a atividade.
+4. Avaliação de retenção: se houver condições, uma sessão posterior, voluntária, para verificar se o conhecimento permanece.
+5. Revisão: registrar resultado e decidir manter, ajustar texto/estímulo, reorganizar nível ou ampliar/reduzir escopo. Evitar reduzir conteúdo por contagem de rodadas isolada.
+
+Medidas sugeridas para discutir com César e Renan: taxa de acerto por objetivo, tempo mediano e dispersão das rodadas, número de tentativas, repetição de áudio e dificuldades relatadas. Nenhum dado real foi coletado nesta entrega. Não impor metas de tempo rígidas; comparar rodadas de reconhecimento com rodadas de montagem/escuta. Se necessário, propor amostra de itens em aula, sem sobrecarregar os consultores.
+
+## 10. Fluxo das próximas etapas
+
+1. Ler contexto consolidado, etapa anterior, plano da próxima etapa e decisões registradas.
+2. Consultar diretamente as referências pertinentes e comparar a abordagem dos autores.
+3. Apresentar resumo de partes, objetivos, níveis, jogos, rodadas e justificativa, com alternativas e impactos.
+4. Obter aprovação do Guilherme; não tratar sugestão como decisão consolidada.
+5. Elaborar ficha completa em Markdown, com YAML e objetivos rastreáveis.
+6. Conferir somas, cobertura de objetivos, variedade, gabaritos e viabilidade de sorteio; indicar limitações do que não foi possível testar.
+7. Registrar decisões e pendências; validar com César e Renan e, depois, com alunos. Alterações nos conteúdos já aprovados exigem justificativa explícita.
+
+A T6 é o primeiro modelo desta evolução. As fichas T1–T5 são preservadas; objetivos retrospectivos poderão ser anotados quando houver necessidade de manutenção ou de construir o relatório transversal, sem reiniciar o projeto. A próxima etapa de autoria, após a revisão da ficha T6, será a T7 — Tom e semitom.

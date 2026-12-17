@@ -1,0 +1,47 @@
+stage: T2
+title: Notas no teclado
+games: [find, lightning, listen]   # Ache no instrumento, Relâmpago, Ouça e responda
+substages:
+  - id: T2.1
+    title: Teclas brancas e pretas
+    game: find
+    levels: 1
+  - id: T2.2
+    title: Ache o Dó
+    game: find
+    levels: 1          # começa no Mi, no Fá ou no Si (nunca no Dó), tipos misturados
+  - id: T2.3
+    title: Toque a nota
+    game: find
+    levels: 3          # Dó-Mi; Fá-Si; as 7
+  - id: T2.4
+    title: Que nota é esta?
+    game: lightning
+    stimulus: key      # tecla acesa, sem pauta
+    levels: 3
+  - id: T2.5
+    title: Antes e depois
+    game: lightning
+    stimulus: text
+    levels: 3          # antes, depois e entre; com a volta; lacuna
+  - id: T2.6
+    title: Os nomes se repetem
+    game: find
+    octaves: 2
+    levels: 2
+  - id: T2.7
+    title: A melodia subiu ou desceu?
+    game: listen
+    levels: 3          # subiu/desceu; contornos; qual sequência
+  - id: T2.8
+    title: Revisão
+    game: mixed
+    levels: 2
+    finalRoundsToPass: 3
+rules:
+  questionsPerRound: 10
+  passScore: 8
+  roundsOnLastLevel: 2
+  noteNames: [Dó, Ré, Mi, Fá, Sol, Lá, Si]
+  blackKeysNamed: false
+  keyboardRange: [C3, B5]

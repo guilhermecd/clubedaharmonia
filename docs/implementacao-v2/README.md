@@ -21,8 +21,8 @@ As fichas e os YAML aprovados (`docs/trilha/*/revisao-v2.0/`) são a fonte do co
 | Fase | Branch | Registro | Estado |
 |---|---|---|---|
 | Diagnóstico | `docs/adequacao-v2-diagnostico` | [diagnóstico](../diagnostico-adequacao-T1-T4.md) | Aprovado |
-| 0 · E2E | `fix/e2e-t4` | [fase-0-e2e.md](fase-0-e2e.md) | Em andamento |
-| 1 · Infraestrutura | — | — | Autorizada, não iniciada |
+| 0 · E2E | `fix/e2e-t4` | `fase-0-e2e.md` (na branch da fase) | Concluída; PR para revisão |
+| 1 · Infraestrutura | `feat/v2-infra` | `fase-1-infra.md` (na branch da fase) | Em andamento |
 | 2 · T4 v2.0 | — | — | Aguarda |
 | 3 · T3 v2.0 | — | — | Aguarda |
 | 4 · T2 v2.0 | — | — | Aguarda |

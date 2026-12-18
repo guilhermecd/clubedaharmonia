@@ -651,7 +651,7 @@
             "description": "The part has no such level"
           },
           "403": {
-            "description": "Only teachers; a fixed seed only where parts can be previewed"
+            "description": "Only teachers; a fixed seed or another version only where parts can be previewed"
           },
           "404": {
             "description": "Classroom not found (or not theirs), or no such part"
@@ -700,7 +700,7 @@
             "description": "The part has no such level"
           },
           "403": {
-            "description": "Only teachers; a fixed seed only where parts can be previewed"
+            "description": "Only teachers; a fixed seed or another version only where parts can be previewed"
           },
           "404": {
             "description": "No such part"
@@ -3022,6 +3022,14 @@
             ],
             "description": "staff, staffText, spot, place, sequence: which clef; treble when missing. In compareClefs it is the clef of the first note"
           },
+          "neighbour": {
+            "type": "string",
+            "enum": [
+              "above",
+              "below"
+            ],
+            "description": "staff (T4 v2.0): the name asked is of the place right above or below the note shown"
+          },
           "write": {
             "description": "place: what to write",
             "allOf": [
@@ -3082,7 +3090,7 @@
               "space3",
               "line4"
             ],
-            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; keyChoice: 2, 3, key1, key2, yes, no",
+            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; whichOutside: aboveLine1, aboveSpace1... belowSpace2 (places outside the staff, from it); movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown; keyChoice: 2, 3, key1, key2, yes, no",
             "type": "array",
             "items": {
               "type": "string"
@@ -3183,6 +3191,8 @@
               "isG",
               "whichClef",
               "whichLedger",
+              "whichOutside",
+              "movement",
               "compareClefs",
               "stemDirection",
               "stemSide",
@@ -3317,6 +3327,14 @@
             "minimum": 1,
             "maximum": 2147483647,
             "description": "Fixed seed, to play a known round again (tests and checks). Only where parts can be previewed (PREVIEW_PARTS); never on student rounds"
+          },
+          "contentVersion": {
+            "type": "string",
+            "enum": [
+              "1.0",
+              "2.0"
+            ],
+            "description": "Content version to try, before it is switched on for students. Only where parts can be previewed (PREVIEW_PARTS); the active one when missing"
           }
         },
         "required": [
@@ -4135,6 +4153,14 @@
             ],
             "description": "staff, staffText, spot, place, sequence: which clef; treble when missing. In compareClefs it is the clef of the first note"
           },
+          "neighbour": {
+            "type": "string",
+            "enum": [
+              "above",
+              "below"
+            ],
+            "description": "staff (T4 v2.0): the name asked is of the place right above or below the note shown"
+          },
           "write": {
             "description": "place: what to write",
             "allOf": [
@@ -4195,7 +4221,7 @@
               "space3",
               "line4"
             ],
-            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; keyChoice: 2, 3, key1, key2, yes, no",
+            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; whichOutside: aboveLine1, aboveSpace1... belowSpace2 (places outside the staff, from it); movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown; keyChoice: 2, 3, key1, key2, yes, no",
             "type": "array",
             "items": {
               "type": "string"
@@ -4296,6 +4322,8 @@
               "isG",
               "whichClef",
               "whichLedger",
+              "whichOutside",
+              "movement",
               "compareClefs",
               "stemDirection",
               "stemSide",

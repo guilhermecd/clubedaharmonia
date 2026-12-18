@@ -109,6 +109,52 @@ describe('stage T4', () => {
     }
   });
 
+  describe('version 2.0, tried before it is switched on', () => {
+    it.each([
+      ['T4.1', 1, 'T4-O01'],
+      ['T4.2', 1, 'T4-O02'],
+      ['T4.2', 2, 'T4-O03'],
+      ['T4.3', 1, 'T4-O04'],
+      ['T4.4', 1, 'T4-O05'],
+    ] as const)(
+      '%s level %i: the round is of 2.0 and each answer keeps %s and its family',
+      async (part, level, objective) => {
+        const { token, classroomId, teacherId } = await teacherWithClassroom(app, `v2-${part}-${level}`);
+        const user = { id: teacherId, kind: 'teacher' } as never;
+        const round = await app.get(GamesService).openTrialRound(user, classroomId, part, level, 11, '2.0');
+        expect(await prisma.gameSession.findUnique({ where: { id: round.sessionId } })).toMatchObject({
+          contentVersion: '2.0',
+        });
+        const grade = await answerRound(app, token, round.sessionId, 10);
+        expect(grade).toMatchObject({ finished: true, correctCount: 10 });
+        const answers = await prisma.answer.findMany({ where: { gameSessionsId: round.sessionId } });
+        expect(answers).toHaveLength(10);
+        for (const a of answers) {
+          expect(a).toMatchObject({ objectiveId: objective, result: 'correct', originObjectiveId: null });
+          expect(a.family).toMatch(/^[A-Z]+(-[A-Z]+)?$/);
+          expect(a.competencies[0]).toBe('C08');
+        }
+      },
+    );
+
+    it('a level not built in 2.0 yet cannot be tried in it', async () => {
+      const { classroomId, teacherId } = await teacherWithClassroom(app, 'v2-none');
+      const user = { id: teacherId, kind: 'teacher' } as never;
+      await expect(app.get(GamesService).openTrialRound(user, classroomId, 'T4.6', 1, 11, '2.0')).rejects.toThrow(
+        /not ready/,
+      );
+    });
+
+    it('the route refuses another version where parts cannot be previewed', async () => {
+      const { token, classroomId } = await teacherWithClassroom(app, 'v2-route');
+      await api(app)
+        .post(`/classrooms/${classroomId}/trail/trial-rounds`)
+        .auth(token, { type: 'bearer' })
+        .send({ substage: 'T4.1', level: 1, contentVersion: '2.0' })
+        .expect(403);
+    });
+  });
+
   it('"Qual é a clave?" goes without the clef, and the answer is told only after it', async () => {
     const { token, classroomId, teacherId } = await teacherWithClassroom(app, 'p3');
     const seed = Array.from({ length: 500 }, (_, i) => i + 1).find((s) => {

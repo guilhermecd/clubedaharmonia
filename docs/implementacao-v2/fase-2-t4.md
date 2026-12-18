@@ -10,11 +10,29 @@ Branch `feat/t4-v2` · Fonte: `docs/trilha/T4-clave-de-fa-e-linhas-suplementares
 | Regressão do Si5 da T4.7 nível 2 em 360 px, com a semente 76 | 9 | Chromium Linux, phone e phone-360, 3 repetições: 6 de 6. **Sem a correção da fase 0 o teste falha com 25,609375**, o valor do CI |
 | Posições excedentes do gabarito alternam entre rodadas (`balancedPositions(..., round)`); com opções de ordem fixa, o gerador escolhe o conteúdo certo, nunca reordena | 10 | receitas: 21 de 21 |
 
+## Pedaço 2A · T4.1 a T4.4 (feito)
+
+- **Sorteio por versão:** a API sorteia pela versão ativa da etapa; a rodada da 2.0 grava objetivo, família, origem e competências em cada resposta. O professor experimenta a 2.0 (`contentVersion` na rodada de experimentar, `?version=2.0` na tela), só com `PREVIEW_PARTS`.
+- **Motor da 2.0:** `packages/games/src/v2/` (receita, posições do gabarito equilibradas entre famílias e alternadas por rodada, sem repetir resposta mais de 3 vezes nem nota mais de 2).
+- **Famílias:** NOM, REF, CLV, VIZ, REL, SEQ-N, ERR e SUP (`packages/games/src/staff/t4-v2.ts`), com os níveis O01 a O05.
+- **Perguntas novas:** VIZ ("Qual nota fica logo acima desta?"), REL ("Como a melodia andou?"), SUP com linhas e espaços ("Onde está a nota, fora da pauta?"); sequência com notas repetidas e ~ a partir de um acerto.
+- **Diferenças da ficha:** `docs/diferencas-T4-v2.md`.
+
+| Teste | Resultado |
+|---|---|
+| Geradores reais da 2.0 (400 rodadas por nível: receita, alcance, gabarito ✓, equilíbrio, regras de cada família, 5 em cima e 5 embaixo, alternância do SUP) | 12 de 12 |
+| `packages/games` (trilha, teclado, pauta; a v1 não mudou) | 215 de 215 |
+| API: rodada da 2.0 por nível, evidência gravada, nível não construído, rota sem `PREVIEW_PARTS` | 7 de 7 |
+| Textos novos e tela de rodada do front | 44 de 44 |
+| Navegador Linux, phone, phone-360 e desktop: rodadas inteiras da 2.0 (2 sementes por nível) | 30 de 30 |
+| Navegador Linux: rodadas da 2.0 com todas as respostas erradas | 12 de 12 |
+| Tipos, ESLint, Prettier, `openapi.json` | sem erros |
+
 ## Plano da T4 em pedaços (um commit testado por pedaço; um PR no fim)
 
 | Pedaço | Conteúdo | Telas novas |
 |---|---|---|
-| 2A | Sorteio por versão (a API sorteia pela versão ativa; o professor experimenta a 2.0 com `PREVIEW_PARTS`); T4.1–T4.4: NOM, REF, CLV (pauta sem clave), VIZ, REL, SEQ-N, ERR, SUP com as regras de gabarito da §5 | pauta sem clave; opções de posição (SUP) |
+| 2A ✓ | Sorteio por versão (a API sorteia pela versão ativa; o professor experimenta a 2.0 com `PREVIEW_PARTS`); T4.1–T4.4: NOM, REF, CLV (pauta sem clave), VIZ, REL, SEQ-N, ERR, SUP com as regras de gabarito da §5 | pauta sem clave; opções de posição (SUP) |
 | 2B | T4.5 (PAR-N, PAR-H, EQ, CMP-H) e T4.6 (PN, KP com janelas de 8 brancas, PV, PNR, TRA) | ajustes nas telas existentes |
 | 2C | T4.7 (LOC, CMP-I, SEQ nominal e instrumental, recortes da P01, minimapa do Dó central, parcial por componente) | minimapa; sequência no teclado |
 | 2D | T4.8 Ouça nas duas claves (AP, PA, AR) | áudio → pauta e pauta → áudio |

@@ -114,6 +114,11 @@ export interface StaffQuestion {
   readonly note: PitchedNote;
   /** Clef of the staff; without it, treble (every question before T4). */
   readonly clefSign?: Clef;
+  /**
+   * T4 v2.0 (VIZ): the question is the name of the place right above or below the note shown,
+   * "Qual nota fica logo acima desta?"; without it, the name of the note shown.
+   */
+  readonly neighbour?: 'above' | 'below';
   readonly options: readonly Letter[];
   readonly correctIndex: number;
 }
@@ -131,6 +136,8 @@ export type StaffTextAsk =
   | 'whichNote' // two notes: "Qual delas é o Ré?" (`letter`)
   | 'whichClef' // a staff without its clef, with the name under the note: "Qual é a clave?"
   | 'whichLedger' // "Em que linha suplementar está a nota?"
+  | 'whichOutside' // T4 v2.0 (SUP): "Onde está a nota?", lines and spaces outside the staff (`aboveSpace1`)
+  | 'movement' // T4 v2.0 (REL): three notes, "Como a melodia andou?" (`upUp`, `downSame`...)
   | 'compareClefs' // Nota 1 on `clefSign`, Nota 2 on the other clef: "A Nota 2 é igual, mais grave ou mais aguda…?"
   | 'stemDirection' // a note without its stem: "Para onde vai a haste?"
   | 'stemSide' // the same, with the way it goes (`direction`): "De que lado ela fica?"
@@ -148,6 +155,8 @@ export type StaffAnswer =
   | `line${1 | 2 | 3 | 4 | 5}`
   | `space${1 | 2 | 3 | 4}`
   | `${'above' | 'below'}${1 | 2}`
+  | OutsidePlace
+  | Movement
   | Clef
   | 'note1'
   | 'note2'
@@ -158,6 +167,15 @@ export type StaffAnswer =
   | Stem['side']
   | 'yes'
   | 'no';
+
+/**
+ * A place outside the staff, counted from it: `belowSpace1` is right under the 1st line, with no
+ * ledger line; `belowLine1` the 1st ledger line; `belowSpace2` under it; `belowLine2` the 2nd.
+ */
+export type OutsidePlace = `${'above' | 'below'}${'Line' | 'Space'}${1 | 2}`;
+
+/** The two moves of three notes: up, down or the same, the first move then the second (never both the same). */
+export type Movement = Exclude<`${'up' | 'same' | 'down'}${'Up' | 'Same' | 'Down'}`, 'sameSame'>;
 
 /** Relâmpago on the staff with words as answers. */
 export interface StaffTextQuestion {
@@ -285,6 +303,11 @@ export interface SequenceQuestion {
   readonly cards: readonly Letter[];
   /** The names in order. Secret until the answer. */
   readonly answer: readonly Letter[];
+  /**
+   * T4 v2.0: ~ with at least one name right in its place (not all). Without it (rounds of
+   * version 1.0), ~ with half of them or more.
+   */
+  readonly partialFromOne?: boolean;
 }
 
 /** Any question of a trail round. */
@@ -374,7 +397,8 @@ export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): Trail
     const names = 'names' in answer ? answer.names : [];
     const right = question.answer.filter((name, i) => names[i] === name).length;
     const { length } = question.answer;
-    const result = right === length ? 'correct' : right >= length / 2 ? 'partial' : 'wrong';
+    const partial = question.partialFromOne ? right >= 1 : right >= length / 2;
+    const result = right === length ? 'correct' : partial ? 'partial' : 'wrong';
     return { result, correctNames: question.answer };
   }
   if (question.kind !== 'find') {

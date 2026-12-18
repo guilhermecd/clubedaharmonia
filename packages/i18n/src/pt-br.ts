@@ -752,6 +752,9 @@ export const ptBR = {
   lightning: {
     name: 'Relâmpago',
     questionTrebleReading: 'Que nota é esta?',
+    // T4 v2.0 (VIZ): the name of the place next to the note shown
+    questionNeighbourAbove: 'Qual nota fica logo acima desta?',
+    questionNeighbourBelow: 'Qual nota fica logo abaixo desta?',
     staffLabel: 'Uma nota na pauta, {{clef}}',
     staffLabelAnswered: 'A nota {{note}} na pauta, {{clef}}',
     correctTitle: 'Isso! É {{note}}.',
@@ -1297,6 +1300,9 @@ export const ptBR = {
       isNote: 'Esta nota é o {{note}}?',
       whichClef: 'Qual é a clave?',
       whichLedger: 'Em que linha suplementar está a nota?',
+      // T4 v2.0: lines and spaces outside the staff (SUP); three notes and how they move (REL)
+      whichOutside: 'Onde está a nota, fora da pauta?',
+      movement: 'Como a melodia andou?',
       compareClefs: 'A Nota 2 é igual, mais grave ou mais aguda que a Nota 1?',
       stemDirection: 'Para onde vai a haste?',
       stemSide: {
@@ -1316,6 +1322,24 @@ export const ptBR = {
       higher: 'Mais aguda',
       above: '{{number}}ª em cima',
       below: '{{number}}ª embaixo',
+      // places outside the staff, counted from it (T4 v2.0)
+      aboveSpace1: '1º espaço em cima',
+      aboveLine1: '1ª linha em cima',
+      aboveSpace2: '2º espaço em cima',
+      aboveLine2: '2ª linha em cima',
+      belowSpace1: '1º espaço embaixo',
+      belowLine1: '1ª linha embaixo',
+      belowSpace2: '2º espaço embaixo',
+      belowLine2: '2ª linha embaixo',
+      // the two moves of three notes (T4 v2.0)
+      upUp: 'Subiu, subiu',
+      upSame: 'Subiu, repetiu',
+      upDown: 'Subiu, desceu',
+      sameUp: 'Repetiu, subiu',
+      sameDown: 'Repetiu, desceu',
+      downUp: 'Desceu, subiu',
+      downSame: 'Desceu, repetiu',
+      downDown: 'Desceu, desceu',
       treble: 'Clave de sol',
       bass: 'Clave de fá',
       same: 'Igual',
@@ -1386,6 +1410,22 @@ export const ptBR = {
       countSpace: '{{names}}: o {{number}}º espaço é o {{note}}.',
     },
     // bass clef and ledger lines (stage T4)
+    // T4 v2.0: feedback of the questions about places outside the staff, moves and neighbours
+    outside: {
+      is: 'A nota está no {{place}} da pauta.',
+      isLine: 'A nota está na {{place}} da pauta.',
+      wrong: 'Ela está no {{place}}.',
+      wrongLine: 'Ela está na {{place}}.',
+      count: 'Conte a partir da pauta: espaço, linha, espaço, linha.',
+    },
+    movement: {
+      wrong: 'A melodia fez: {{answer}}.',
+      notes: 'As notas são {{names}}.',
+    },
+    neighbour: {
+      above: 'Logo acima do {{shown}} vem o {{note}}.',
+      below: 'Logo abaixo do {{shown}} vem o {{note}}.',
+    },
     read: {
       fa: 'O Fá fica na 4ª linha, entre os pontinhos.',
       aboveFa: 'É o espaço logo acima do Fá.',

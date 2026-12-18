@@ -5,8 +5,11 @@ import {
   type Substage,
   type TrailAnswer,
   type TrailQuestion,
+  type ContentVersion,
   activeVersionOf,
   answerFits,
+  drawTrailRoundV2,
+  isPlayableV2,
   drawTrailRound,
   findSubstage,
   gradeAnswer,
@@ -43,6 +46,13 @@ import type { KeyboardViewDto, TrailQuestionDto } from './dto/trail-question.dto
 /** A question stored with its round: its part and, in the Revisão, its item. */
 export interface StoredQuestion extends PlannedQuestion {
   readonly reviewItemId?: string;
+  /** Content 2.0: what the question is evidence of, recorded with each answer. */
+  readonly evidence?: {
+    readonly objective: string;
+    readonly family: string;
+    readonly origin?: string;
+    readonly competencies: readonly string[];
+  };
 }
 
 /** What a round drawn from several parts or from the review needs to start. */
@@ -85,7 +95,22 @@ export class GamesService {
     seed: number = newSeed(),
   ): Promise<TrailRoundDto> {
     const plan = await this.trail.planRound(user, substageId, cardSeen);
-    const questions = trailQuestions(plan.substage.id, plan.level, seed);
+    const round =
+      plan.contentVersion === '2.0'
+        ? await this.prisma.gameSession.count({
+            where: {
+              studentId: user.id,
+              classroomsId: plan.classroomsId,
+              substage: plan.substage.id,
+              level: plan.level,
+              contentVersion: '2.0',
+              mode: 'trail',
+              finishedAt: { not: null },
+              deletedAt: null,
+            },
+          })
+        : 0;
+    const questions = trailQuestions(plan.substage.id, plan.level, seed, plan.contentVersion, round);
     const session = await this.prisma.gameSession.create({
       data: {
         studentId: user.id,
@@ -116,6 +141,8 @@ export class GamesService {
     substageId: string,
     level: number,
     seed: number = newSeed(),
+    /** The content version to try; the active one of the stage when absent. */
+    version?: ContentVersion,
   ): Promise<TrailRoundDto> {
     const preview = this.config.get('PREVIEW_PARTS', { infer: true });
     // from Trilhas there is no class; from a class, it must be theirs
@@ -126,8 +153,10 @@ export class GamesService {
     const ready = substage.assetsReady || preview;
     if (!ready || !isPlayableSubstage(substage.id)) throw new ConflictException('this part is not ready yet');
     if (level > substage.levels) throw new BadRequestException(`${substage.id} has ${substage.levels} level(s)`);
-    if (level > levelsOf(substage.id)) throw new ConflictException('this level is not ready yet');
-    const questions = trailQuestions(substage.id, level, seed);
+    const contentVersion = version ?? activeVersionOf(stage.id);
+    const built = contentVersion === '2.0' ? isPlayableV2(substage.id, level) : level <= levelsOf(substage.id);
+    if (!built) throw new ConflictException('this level is not ready yet');
+    const questions = trailQuestions(substage.id, level, seed, contentVersion);
     const session = await this.prisma.gameSession.create({
       data: {
         studentId: user.id,
@@ -139,7 +168,7 @@ export class GamesService {
         substage: substage.id,
         level,
         mode: 'trail',
-        contentVersion: activeVersionOf(stage.id),
+        contentVersion,
         questions: stored(questions),
       },
     });
@@ -216,6 +245,14 @@ export class GamesService {
             answer: { ...answer, result: grade.result },
             isCorrect,
             result: grade.result,
+            ...(planned.evidence
+              ? {
+                  objectiveId: planned.evidence.objective,
+                  family: planned.evidence.family,
+                  originObjectiveId: planned.evidence.origin ?? null,
+                  competencies: [...planned.evidence.competencies],
+                }
+              : {}),
             timeMs: dto.timeMs ?? null,
           },
         }),
@@ -335,8 +372,28 @@ function answerHelp(question: TrailQuestion): string {
 const stored = (questions: readonly StoredQuestion[]) => JSON.parse(JSON.stringify(questions)) as object;
 
 /** Draws a round of one part at a level. */
-const trailQuestions = (substage: string, level: number, seed: number): StoredQuestion[] =>
-  drawTrailRound(substage, level, seed).map((question) => ({ substage, level, question }));
+/**
+ * The questions of a trail round, in the content version of the stage: version 2.0 keeps what
+ * each question is evidence of, and alternates the places of the right answers by `round`.
+ */
+function trailQuestions(
+  substage: string,
+  level: number,
+  seed: number,
+  version: string = '1.0',
+  round = 0,
+): StoredQuestion[] {
+  if (version !== '2.0')
+    return drawTrailRound(substage, level, seed).map((question) => ({ substage, level, question }));
+  return drawTrailRoundV2(substage, level, seed, round).map(
+    ({ question, objective, family, origin, competencies }) => ({
+      substage,
+      level,
+      question,
+      evidence: { objective, family, ...(origin ? { origin } : {}), competencies },
+    }),
+  );
+}
 
 /** A round of one part as the API sends it: the questions, without their answers. */
 function trailRoundDto(
@@ -378,6 +435,7 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       index: q.index,
       note: pitched(q.note),
       ...(q.clefSign ? { clefSign: q.clefSign } : {}),
+      ...(q.neighbour ? { neighbour: q.neighbour } : {}),
       options: q.options.map(natural),
     };
   if (q.kind === 'spot') {

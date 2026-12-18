@@ -28,7 +28,12 @@ export function TryRoundPage() {
     <SoundGate needsSound={needsListening(substage)} exitTo={back}>
       <TrailRound
         open={() => {
-          const data = { substage, level };
+          // ?version=2.0 tries a content version before it is switched on (the API takes it only
+          // where parts can be previewed)
+          const version = search.get('version');
+          const contentVersion =
+            version === '2.0' ? ('2.0' as const) : version === '1.0' ? ('1.0' as const) : undefined;
+          const data = { substage, level, ...(contentVersion ? { contentVersion } : {}) };
           return classroomId ? inClass.mutateAsync({ classroomId, data }) : withoutClass.mutateAsync({ data });
         }}
         note={t('trial.mode')}

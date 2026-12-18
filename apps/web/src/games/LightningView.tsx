@@ -23,6 +23,7 @@ import {
   countFromSol,
   staffNameFeedback,
   staffNoteName,
+  neighbourFeedback,
   staffTextFeedback,
   staffTextQuestion,
 } from '../game-text/staff-game-text';
@@ -61,7 +62,7 @@ export function LightningView({
   // after a mistake on the staff: count up to the note, lighting one by one
   const clef = ('clefSign' in question && question.clefSign) || 'treble';
   const path =
-    question.kind !== 'staff'
+    question.kind !== 'staff' || question.neighbour
       ? []
       : readsWithClefs(part)
         ? countToNote(question.note, clef)
@@ -103,8 +104,14 @@ export function LightningView({
   let feedbackText: { title: string; line: string } | undefined;
   let listen: () => void = () => {};
   if (question.kind === 'staff') {
-    const { note } = question;
-    title = t('lightning.questionTrebleReading');
+    const { note, neighbour } = question;
+    title = t(
+      neighbour === 'above'
+        ? 'lightning.questionNeighbourAbove'
+        : neighbour === 'below'
+          ? 'lightning.questionNeighbourBelow'
+          : 'lightning.questionTrebleReading',
+    );
     // after a mistake, the notes from the Sol to this one, lighting one by one
     const counting = wrong && path.length > 0;
     const notes: StaffNote[] = counting
@@ -128,7 +135,8 @@ export function LightningView({
         }
       />
     );
-    if (grade)
+    if (grade && neighbour) feedbackText = neighbourFeedback(t, note, neighbour, grade.result.isCorrect);
+    else if (grade)
       feedbackText = staffNameFeedback(t, note, grade.result.isCorrect, part, {
         clef,
         chosen: question.options[chosenIndex ?? -1],

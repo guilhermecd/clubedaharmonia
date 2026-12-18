@@ -1,0 +1,150 @@
+/**
+ * Rounds of content version 2.0: each level is a recipe of families of questions (see
+ * `recipe.ts`), and each question keeps the objective it is evidence of, its family and, in
+ * reviews, the objective it recovers. Families are written per stage (`staff/t4-v2.ts`).
+ */
+import { type DrawState, newDrawState } from '../drawing';
+import { type OptionQuestion, type TrailQuestion, hasOptions } from '../keyboard/questions';
+import { longestRun, noteAsked, rightAnswerKey } from '../keyboard/rounds';
+import { type Random, seededRandom, shuffle } from '../random';
+import { type PlannedSlot, type RecipeLine, planRecipe } from '../recipe';
+import type { TrailGame } from '../trail/types';
+
+/** What a family draws with: the round so far, and what the round planned for this question. */
+export interface FamilyDraw {
+  readonly state: DrawState;
+  /** Where the right answer goes among the options, balanced over the round. */
+  readonly want: number;
+  /** Rounds the student already played at this level (0 for the first). */
+  readonly round: number;
+  /** What the level prepared for this question (`LevelSpec.prepare`), such as a side of the staff. */
+  readonly extra: unknown;
+}
+
+/** One family of questions of a sheet ("NOM", "SUP"). */
+export interface Family {
+  /** The family's code in the sheet. */
+  readonly id: string;
+  readonly game: TrailGame;
+  /** How many options its questions have, when the right one has a place to balance. */
+  readonly options?: number;
+  /** Answered with yes or no. */
+  readonly yesNo?: boolean;
+  /**
+   * The places of the right answer of its `n` questions in a round, when the sheet has its own
+   * rule (SUP: 2 lines and 1 space, or 1 line and 2 spaces, alternating). Otherwise balanced.
+   */
+  readonly positions?: (random: Random, n: number, round: number) => number[];
+  readonly draw: (input: FamilyDraw) => TrailQuestion;
+}
+
+/** One level of version 2.0: its objective and the recipe of its 10 questions. */
+export interface LevelSpec {
+  /** `T4-O05`. */
+  readonly objective: string;
+  /** Competencies its questions give evidence of, the primary first. */
+  readonly competencies: readonly string[];
+  readonly recipe: readonly RecipeLine<Family>[];
+  /** The sheet's approved exception to the 3-in-a-row rule. */
+  readonly allowLongRuns?: boolean;
+  /** Most of one game of long questions in the round, when the sheet limits it. */
+  readonly fewestGames?: number;
+  /** Data for each planned question, before drawing (O04/O05: 5 targets above the staff, 5 below). */
+  readonly prepare?: (random: Random, slots: readonly PlannedSlot<Family>[]) => unknown[];
+  /** A rule of the whole round the families alone cannot keep. */
+  readonly check?: (questions: readonly V2Question[]) => boolean;
+}
+
+/** A question of version 2.0 and what it is evidence of. */
+export interface V2Question {
+  readonly question: TrailQuestion;
+  readonly objective: string;
+  readonly family: string;
+  readonly origin?: string;
+  readonly competencies: readonly string[];
+}
+
+const MAX_SAME_ANSWER_RUN = 3;
+const MAX_SAME_NOTE_RUN = 2;
+
+/**
+ * Draws the 10 questions of a level of version 2.0. The same level, seed and round always give
+ * the same questions. Throws when no draw keeps the rules: a level that cannot is a mistake of
+ * its recipe, never relaxed in silence.
+ */
+export function drawLevel(spec: LevelSpec, seed: number, round = 0): V2Question[] {
+  const random = seededRandom(seed);
+  for (let tries = 0; tries < 300; tries++) {
+    const slots = planRecipe(random, spec.recipe, spec.allowLongRuns ? { allowLongRuns: true } : {});
+    const wants = placesOfAnswers(random, slots, round);
+    const extras = spec.prepare?.(random, slots) ?? [];
+    const state = newDrawState(random);
+    const questions = slots.map((slot, index): V2Question => {
+      state.index = index;
+      const question = slot.family.draw({ state, want: wants[index] ?? 0, round, extra: extras[index] });
+      return {
+        question,
+        objective: spec.objective,
+        family: slot.id,
+        ...(slot.origin ? { origin: slot.origin } : {}),
+        competencies: spec.competencies,
+      };
+    });
+    const asked = questions.map((q) => q.question);
+    if (
+      longestRun(asked.map(rightAnswerKey)) <= MAX_SAME_ANSWER_RUN &&
+      longestRun(asked.map(noteAsked)) <= MAX_SAME_NOTE_RUN &&
+      (spec.check?.(questions) ?? true)
+    ) {
+      return questions;
+    }
+  }
+  throw new Error(`No round of ${spec.objective} keeps the rules of its sheet`);
+}
+
+/**
+ * The place of the right answer of each question. Questions with the same number of options
+ * share the balance (each place floor or ceil of n/k): families with a rule of their own (SUP,
+ * CLV) take theirs first, and the others fill the rest, the extras alternating by round.
+ */
+function placesOfAnswers(random: Random, slots: readonly PlannedSlot<Family>[], round: number): number[] {
+  const wants: number[] = [];
+  const byFamily = new Map<string, number[]>();
+  slots.forEach((slot, i) => byFamily.set(slot.id, [...(byFamily.get(slot.id) ?? []), i]));
+  const free = new Map<number, number[]>();
+  const fixed = new Map<number, number[]>();
+  for (const [, indexes] of byFamily) {
+    const family = slots[indexes[0]!]!.family;
+    const k = family.options;
+    if (!k) continue;
+    if (family.positions) {
+      const own = family.positions(random, indexes.length, round);
+      indexes.forEach((slot, i) => (wants[slot] = own[i]!));
+      fixed.set(k, [...(fixed.get(k) ?? []), ...own]);
+    } else free.set(k, [...(free.get(k) ?? []), ...indexes]);
+  }
+  for (const [k, indexes] of free) {
+    const places = fillBalanced(random, indexes.length, k, fixed.get(k) ?? [], round);
+    indexes.forEach((slot, i) => (wants[slot] = places[i]!));
+  }
+  return wants;
+}
+
+/** Places for `n` more questions so that, with the ones already placed, each place has floor or ceil. */
+export function fillBalanced(random: Random, n: number, k: number, placed: readonly number[], round: number): number[] {
+  const total = n + placed.length;
+  const base = Math.floor(total / k);
+  const used = Array.from({ length: k }, (_, p) => placed.filter((x) => x === p).length);
+  // places already over the base keep their extra; the other extras alternate by round
+  const extras = new Set(used.flatMap((count, p) => (count > base ? [p] : [])));
+  const order = Array.from({ length: k }, (_, i) => (round * Math.max(1, total % k) + i) % k);
+  for (const p of order) if (extras.size < total % k) extras.add(p);
+  const places = used.flatMap((count, p) =>
+    Array.from({ length: Math.max(0, base + (extras.has(p) ? 1 : 0) - count) }, () => p),
+  );
+  return shuffle(random, places).slice(0, n);
+}
+
+/** Where the right answer of a question is, for the tests of balance (undefined without options). */
+export const answerPlace = (q: TrailQuestion): number | undefined =>
+  hasOptions(q) ? (q as OptionQuestion).correctIndex : undefined;

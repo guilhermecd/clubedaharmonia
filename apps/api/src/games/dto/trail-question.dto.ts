@@ -51,6 +51,8 @@ const ASKS = [
   'isG',
   'whichClef',
   'whichLedger',
+  'whichOutside',
+  'movement',
   'compareClefs',
   'stemDirection',
   'stemSide',
@@ -334,6 +336,12 @@ export class TrailQuestionDto {
   })
   clefSign?: string;
 
+  @ApiPropertyOptional({
+    enum: ['above', 'below'],
+    description: 'staff (T4 v2.0): the name asked is of the place right above or below the note shown',
+  })
+  neighbour?: string;
+
   @ApiPropertyOptional({ type: PlacePromptDto, description: 'place: what to write' })
   write?: PlacePromptDto;
 
@@ -368,6 +376,8 @@ export class TrailQuestionDto {
     description:
       'staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, ' +
       'above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; ' +
+      'whichOutside: aboveLine1, aboveSpace1... belowSpace2 (places outside the staff, from it); ' +
+      'movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown; ' +
       'keyChoice: 2, 3, key1, key2, yes, no',
   })
   choices?: string[];

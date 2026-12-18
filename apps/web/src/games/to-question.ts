@@ -114,7 +114,17 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
     };
   }
   const options = (q.options ?? []).map((o) => o.letter as Letter);
-  if (q.kind === 'staff') return { kind: 'staff', index: q.index, note: pitchedFrom(q.note!), ...sign, options };
+  if (q.kind === 'staff') {
+    const neighbour = q.neighbour as 'above' | 'below' | undefined;
+    return {
+      kind: 'staff',
+      index: q.index,
+      note: pitchedFrom(q.note!),
+      ...sign,
+      ...(neighbour ? { neighbour } : {}),
+      options,
+    };
+  }
   if (q.kind === 'find') {
     return {
       kind: 'find',

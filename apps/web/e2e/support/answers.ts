@@ -52,7 +52,13 @@ export async function giveAnswer(page: Page, question: TrailQuestion, answer: Tr
     await page.getByRole('button', { name: ptBR.staff.pairs.ready }).click();
   } else if ('names' in answer && question.kind === 'sequence') {
     const cards = page.getByRole('group', { name: ptBR.sequence.cards }).getByRole('button');
-    for (const name of answer.names) await cards.nth(question.cards.indexOf(name)).click();
+    // a repeated note has a card of its own each time (T4 v2.0): the next one not used yet
+    const used = new Set<number>();
+    for (const name of answer.names) {
+      const card = question.cards.findIndex((c, i) => c === name && !used.has(i));
+      used.add(card);
+      await cards.nth(card).click();
+    }
     await page.getByRole('button', { name: ptBR.sequence.ready }).click();
   }
 }

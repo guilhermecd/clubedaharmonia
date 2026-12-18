@@ -55,7 +55,7 @@ import { type Asked, drawNote, drawPair, isNote, notesBetween, staffText, whichN
 type T4Drawer = (state: DrawState) => StaffTextQuestion;
 
 /** The clef as a question carries it: without it, treble. */
-const signOf = (clef: Clef): Pick<Asked, 'clefSign'> => (clef === 'bass' ? { clefSign: clef } : {});
+export const signOf = (clef: Clef): Pick<Asked, 'clefSign'> => (clef === 'bass' ? { clefSign: clef } : {});
 
 /**
  * Places under the right name where the treble clef name is, in the bass clef: D3 sits where
@@ -68,11 +68,12 @@ const TREBLE_NAME_BELOW = 2;
  * have the treble clef name among them; in all of them, the right answer would always be the
  * 3rd or the 4th button.
  */
-function staffName(state: DrawState, note: PitchedNote, clef: Clef): StaffQuestion {
-  const trebleName = clef === 'bass' && randomInt(state.random, 4) > 0;
-  const correctIndex = trebleName
-    ? TREBLE_NAME_BELOW + randomInt(state.random, 2)
-    : randomInt(state.random, clef === 'bass' ? 2 : 4);
+export function staffName(state: DrawState, note: PitchedNote, clef: Clef, want?: number): StaffQuestion {
+  // version 2.0 gives the place of the right answer (balanced over the round)
+  const trebleName = want === undefined && clef === 'bass' && randomInt(state.random, 4) > 0;
+  const correctIndex =
+    want ??
+    (trebleName ? TREBLE_NAME_BELOW + randomInt(state.random, 2) : randomInt(state.random, clef === 'bass' ? 2 : 4));
   const options = Array.from({ length: 4 }, (_, i) => diatonicShift(note, i - correctIndex).note.letter);
   return { kind: 'staff', index: state.index, note, ...signOf(clef), options, correctIndex };
 }
@@ -82,7 +83,13 @@ function staffName(state: DrawState, note: PitchedNote, clef: Clef): StaffQuesti
  * place has in the other clef. The 4 notes and the 4 names written are different, and the right
  * name of the wrong card is on no other: nobody finds it by comparing names.
  */
-function spotName(state: DrawState, wrongNote: PitchedNote, pool: readonly PitchedNote[], clef: Clef): SpotQuestion {
+export function spotName(
+  state: DrawState,
+  wrongNote: PitchedNote,
+  pool: readonly PitchedNote[],
+  clef: Clef,
+  want?: number,
+): SpotQuestion {
   const wrongName = pick<Letter>(state.random, [
     diatonicShift(wrongNote, -1).note.letter,
     diatonicShift(wrongNote, 1).note.letter,
@@ -96,7 +103,7 @@ function spotName(state: DrawState, wrongNote: PitchedNote, pool: readonly Pitch
     used.add(note.note.letter);
     right.push({ note, letter: note.note.letter });
   }
-  const correctIndex = randomInt(state.random, 4);
+  const correctIndex = want ?? randomInt(state.random, 4);
   const options = [...right];
   options.splice(correctIndex, 0, { note: wrongNote, letter: wrongName });
   return { kind: 'spot', index: state.index, ...signOf(clef), options, correctIndex };
@@ -110,7 +117,7 @@ const AROUND_FA = notesBetween('D3', 'G3');
 const FA = parsePitchedNote('F3');
 
 /** Steps from the 3rd line to the 4th space, where the clef can be told by the name. */
-const CLEF_STEPS = [4, 5, 6, 7];
+export const CLEF_STEPS = [4, 5, 6, 7];
 
 /** A staff without its clef and a note with its name: "Qual é a clave?" */
 const whichClef: T4Drawer = (state) => {

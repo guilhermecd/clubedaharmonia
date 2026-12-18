@@ -11,6 +11,7 @@ import {
   IsString,
   IsUUID,
   Matches,
+  Max,
   Min,
 } from 'class-validator';
 import { TrailQuestionDto } from '../../games/dto/trail-question.dto.js';
@@ -183,6 +184,19 @@ export class StartTrialRoundDto {
   @IsInt()
   @Min(1)
   level: number;
+
+  @ApiPropertyOptional({
+    example: 12345,
+    minimum: 1,
+    maximum: 2147483647,
+    description:
+      'Fixed seed, to play a known round again (tests and checks). Only where parts can be previewed (PREVIEW_PARTS); never on student rounds',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(2147483647)
+  seed?: number;
 }
 
 /**

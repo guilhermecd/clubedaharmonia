@@ -147,18 +147,32 @@ function buildOrder<F>(random: Random, slots: readonly PlannedSlot<F>[], maxRun:
 
 /**
  * Positions of the right answer for `n` simple-choice questions with `k` options each: every
- * position comes floor(n/k) or ceil(n/k) times, in random order. Which positions take the
- * extra questions is drawn, so it changes from round to round.
+ * position comes floor(n/k) or ceil(n/k) times, in random order.
+ *
+ * Which positions take the extra questions (when k does not divide n) alternates from round to
+ * round: give `round`, the count of rounds the student already played at this level (0 for the
+ * first), and over k rounds in a row every position takes the extra the same number of times.
+ * Without it (Treino livre, Desafio do dia), the extras are drawn.
+ *
+ * These are the positions wanted. Where the options have a fixed order (Sim/Não; grave, igual,
+ * agudo; notes from low to high), the generator reaches a position by choosing which content
+ * is right, never by reordering the options; when no valid content gives it, the generator
+ * takes another valid one and the test of that generator says so.
  */
-export function balancedPositions(random: Random, n: number, k: number): number[] {
+export function balancedPositions(random: Random, n: number, k: number, round?: number): number[] {
   if (k < 1) throw new RangeError('a choice needs at least one option');
   const base = Math.floor(n / k);
-  const extra = shuffle(
-    random,
-    Array.from({ length: k }, (_, i) => i),
-  ).slice(0, n - base * k);
+  const extras = n - base * k;
+  const order =
+    round === undefined
+      ? shuffle(
+          random,
+          Array.from({ length: k }, (_, i) => i),
+        )
+      : Array.from({ length: k }, (_, i) => (round * extras + i) % k);
+  const extra = new Set(order.slice(0, extras));
   const positions = Array.from({ length: k }, (_, i) => i).flatMap((p) =>
-    Array.from({ length: base + (extra.includes(p) ? 1 : 0) }, () => p),
+    Array.from({ length: base + (extra.has(p) ? 1 : 0) }, () => p),
   );
   return shuffle(random, positions);
 }

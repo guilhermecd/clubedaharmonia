@@ -651,7 +651,7 @@
             "description": "The part has no such level"
           },
           "403": {
-            "description": "Only teachers"
+            "description": "Only teachers; a fixed seed only where parts can be previewed"
           },
           "404": {
             "description": "Classroom not found (or not theirs), or no such part"
@@ -700,7 +700,7 @@
             "description": "The part has no such level"
           },
           "403": {
-            "description": "Only teachers"
+            "description": "Only teachers; a fixed seed only where parts can be previewed"
           },
           "404": {
             "description": "No such part"
@@ -3310,6 +3310,13 @@
             "example": 1,
             "minimum": 1,
             "description": "Level to try, from 1 to the last of the part"
+          },
+          "seed": {
+            "type": "number",
+            "example": 12345,
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "Fixed seed, to play a known round again (tests and checks). Only where parts can be previewed (PREVIEW_PARTS); never on student rounds"
           }
         },
         "required": [

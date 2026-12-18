@@ -13,7 +13,7 @@ interface Question {
   ask?: string;
   names?: string[];
   notes?: { letter: string }[];
-  prompt?: { clefSign?: string };
+  prompt?: { type?: string; clefSign?: string; note?: { letter: string; octave: number } };
   start?: number;
   minStep?: number;
   maxStep?: number;
@@ -33,6 +33,7 @@ async function tryRound(
   info: TestInfo,
   part: string,
   level = 1,
+  seed?: number,
 ): Promise<{ sessionId: string; questions: Question[] }> {
   const post = async (path: string, data: object, token?: string) => {
     const headers = token ? { Authorization: `Bearer ${token}` } : {};
@@ -51,6 +52,12 @@ async function tryRound(
     localStorage.setItem('clube.session', session);
     localStorage.setItem('clube.volumeChecked', '1');
   }, JSON.stringify(teacher));
+  // a fixed seed plays a known round (the test API runs with PREVIEW_PARTS)
+  if (seed !== undefined) {
+    await page.route('**/trial-rounds', (route) =>
+      route.continue({ postData: JSON.stringify({ ...route.request().postDataJSON(), seed }) }),
+    );
+  }
   const opened = page.waitForResponse((r) => r.url().includes('trial-rounds') && r.request().method() === 'POST');
   await page.goto(`/teacher/classrooms/${classroom.id}/try/${part}/play?level=${level}`);
   return (await (await opened).json()) as { sessionId: string; questions: Question[] };
@@ -251,6 +258,36 @@ for (const level of [1, 2]) {
     await expect(page.getByRole('button', { name: ptBR.trial.backToClass })).toBeVisible();
   });
 }
+
+/**
+ * The failure of the CI (18/12/2026): Si5 on the treble clef, answered wrong, on 360 px. The title
+ * takes 2 lines, the staff shows the asked and the tapped note, each with a ledger line, and the
+ * explanation takes 3 lines: the feedback covered 25.6 px of the keys. Seed 76 draws it as the
+ * 2nd question of level 2.
+ */
+test('Leia e toque, level 2: Si5 answered wrong leaves the whole keyboard above the feedback', async ({
+  page,
+  request,
+}, info) => {
+  const SI5_SEED = 76;
+  const { questions } = await tryRound(page, request, info, 'T4.7', 2, SI5_SEED);
+  // the seed still draws it: if the draw changes, find the new seed (see the comment above)
+  expect(questions[1]).toMatchObject({ kind: 'find', prompt: { type: 'staff', note: { letter: 'B', octave: 5 } } });
+  expect(questions[1]!.prompt?.clefSign).toBeUndefined();
+  const feedback = page.getByRole('status');
+  const keyboard = page.getByRole('group', { name: 'Teclado com 15 teclas brancas' });
+  // the 1st question, right or wrong, only to get to the 2nd
+  await expect(page.locator('main .vf-stavenote').first()).toBeVisible();
+  await keyboard.getByRole('button').first().click();
+  await expect(feedback).toHaveAttribute('data-result', /correct|wrong/);
+  await page.getByRole('button', { name: ptBR.round.continue }).click();
+  // Si5, wrong: the lowest key, far from it
+  await expect(page.locator('main .vf-stavenote').first()).toBeVisible();
+  await fits(page, info);
+  await keyboard.getByRole('button').first().click();
+  await expect(feedback).toHaveAttribute('data-result', 'wrong');
+  await fits(page, info);
+});
 
 /** Plays the 10 questions of a round on the screen, all right, and stops at its result. */
 async function playRound(page: Page, info: TestInfo, sessionId: string): Promise<Set<string>> {

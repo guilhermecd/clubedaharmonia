@@ -35,6 +35,27 @@ describe('the teacher tries the trail', () => {
     return { round, grade: await answerRound(app, token, round.sessionId, right) };
   };
 
+  it('a fixed seed only where parts can be previewed: refused here (PREVIEW_PARTS off)', async () => {
+    const { token, classroomId } = await teacherWithClassroom(app, 'seed');
+    const withSeed = { substage: 'T1.1', level: 1, seed: 12345 };
+    await api(app)
+      .post(`/classrooms/${classroomId}/trail/trial-rounds`)
+      .auth(token, { type: 'bearer' })
+      .send(withSeed)
+      .expect(403);
+    await api(app).post('/trail/trial-rounds').auth(token, { type: 'bearer' }).send(withSeed).expect(403);
+    // students have no such field: their rounds always draw the seed
+    const { inviteCode } = await teacherWithClassroom(app, 'seed2');
+    const lia = await joinAsStudent(app, inviteCode, 'Lia');
+    await api(app)
+      .post('/trail/rounds')
+      .auth(lia.token, { type: 'bearer' })
+      .send({ substage: 'T1.1', seed: 12345 })
+      .expect(400);
+    // without a seed, the trial opens as before
+    await open(token, classroomId, 'T1.1').expect(200);
+  });
+
   it('opens every ready part, at every level, though nothing is open to the class', async () => {
     const { token, classroomId } = await teacherWithClassroom(app, 'x1');
     const parts = TRAIL.flatMap((s) => s.substages).filter((s) => s.assetsReady);

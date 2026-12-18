@@ -71,7 +71,35 @@ describe('right answers spread over the positions', () => {
     }
   });
 
-  it('the extra questions change position from round to round', () => {
+  it.each([
+    [10, 3],
+    [10, 4],
+    [4, 3],
+    [1, 2],
+    [3, 2],
+  ])('%i questions with %i options: over k rounds in a row, each position takes the extra alike', (n, k) => {
+    const extras = n % k;
+    for (const start of [0, 5]) {
+      const used = Array.from({ length: k }, () => 0);
+      for (let round = start; round < start + k; round++) {
+        const positions = balancedPositions(seededRandom(round + 1), n, k, round);
+        for (let p = 0; p < k; p++) {
+          used[p]! += positions.filter((x) => x === p).length - Math.floor(n / k);
+        }
+      }
+      expect(used, `from round ${start}`).toEqual(Array.from({ length: k }, () => extras));
+    }
+  });
+
+  it('two rounds in a row never give the extra to the same position when there is one extra and k = 2', () => {
+    const extraOf = (round: number) => {
+      const positions = balancedPositions(seededRandom(9), 3, 2, round);
+      return positions.filter((x) => x === 0).length === 2 ? 0 : 1;
+    };
+    expect([0, 1, 2, 3].map(extraOf)).toEqual([0, 1, 0, 1]);
+  });
+
+  it('without the round (Treino livre, Desafio do dia), the extras are drawn', () => {
     const firsts = new Set(Array.from({ length: 50 }, (_, s) => balancedPositions(seededRandom(s + 1), 1, 2)[0]));
     expect(firsts).toEqual(new Set([0, 1]));
   });

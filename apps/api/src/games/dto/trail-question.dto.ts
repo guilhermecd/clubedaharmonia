@@ -92,6 +92,13 @@ export class KeyboardViewDto {
       'A small map of the whole keyboard with this stretch and the Dó central (the stretch has no Dó central)',
   })
   minimap?: boolean;
+
+  @ApiPropertyOptional({
+    example: 67,
+    description:
+      'T3 v2.0: a white key (MIDI) marked with a dot as the reference of register (Dó central, Sol of the 2nd line, Dó of the 3rd space); never a key asked for',
+  })
+  reference?: number;
 }
 
 export class FindPromptDto {
@@ -456,6 +463,19 @@ export class TrailQuestionDto {
 
   @ApiPropertyOptional({ example: 1, description: 'find: taps that answer the question (2 or 3 for "todos os Dós")' })
   taps?: number;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      'find (T3 v2.0): a tap chooses a key without a sound, another tap changes it, and "Pronto" sends the answer',
+  })
+  confirm?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description: 'keySequence (T3 v2.0): the keys tapped make no sound before "Pronto"',
+  })
+  silentTaps?: boolean;
 
   @ApiPropertyOptional({ enum: ASKS, description: 'listen, staffText, keyChoice: what the question asks' })
   ask?: string;

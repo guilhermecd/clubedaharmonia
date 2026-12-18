@@ -2523,6 +2523,11 @@
           "minimap": {
             "type": "boolean",
             "description": "A small map of the whole keyboard with this stretch and the Dó central (the stretch has no Dó central)"
+          },
+          "reference": {
+            "type": "number",
+            "example": 67,
+            "description": "T3 v2.0: a white key (MIDI) marked with a dot as the reference of register (Dó central, Sol of the 2nd line, Dó of the 3rd space); never a key asked for"
           }
         },
         "required": [
@@ -3182,6 +3187,16 @@
             "type": "number",
             "example": 1,
             "description": "find: taps that answer the question (2 or 3 for \"todos os Dós\")"
+          },
+          "confirm": {
+            "type": "boolean",
+            "example": true,
+            "description": "find (T3 v2.0): a tap chooses a key without a sound, another tap changes it, and \"Pronto\" sends the answer"
+          },
+          "silentTaps": {
+            "type": "boolean",
+            "example": true,
+            "description": "keySequence (T3 v2.0): the keys tapped make no sound before \"Pronto\""
           },
           "ask": {
             "type": "string",
@@ -4352,6 +4367,16 @@
             "type": "number",
             "example": 1,
             "description": "find: taps that answer the question (2 or 3 for \"todos os Dós\")"
+          },
+          "confirm": {
+            "type": "boolean",
+            "example": true,
+            "description": "find (T3 v2.0): a tap chooses a key without a sound, another tap changes it, and \"Pronto\" sends the answer"
+          },
+          "silentTaps": {
+            "type": "boolean",
+            "example": true,
+            "description": "keySequence (T3 v2.0): the keys tapped make no sound before \"Pronto\""
           },
           "ask": {
             "type": "string",

@@ -16,6 +16,8 @@ function wrongAnswer(question: TrailQuestion, answer: TrailAnswer): TrailAnswer 
     return { step };
   }
   if ('names' in answer) return { names: [...answer.names.slice(1), answer.names[0]!] };
+  // a white key next to each right one, on the keyboard (Dó4 is its first key)
+  if ('keys' in answer) return { keys: answer.keys.map((k) => (k === 60 ? 62 : k - 1)) };
   throw new Error(`no wrong answer for ${question.kind}`);
 }
 
@@ -30,6 +32,9 @@ const LEVELS = [
   ['T3.4', 2],
   ['T3.5', 1],
   ['T3.5', 2],
+  ['T3.6', 1],
+  ['T3.6', 2],
+  ['T3.6', 3],
 ] as const;
 
 for (const [part, level] of LEVELS) {
@@ -79,5 +84,37 @@ test('CT: two keyboards to choose from, the same keys numbered in both orders', 
   await expect(buttons).toHaveCount(2);
   await expect(buttons.nth(0)).toContainText(ptBR.staff.answers.note1Left);
   await expect(buttons.nth(1)).toContainText(ptBR.staff.answers.note1Right);
+  await fits(page, info);
+});
+
+test('T3.6: a key chosen in silence can be changed before "Pronto"; the keyboard starts at its left end', async ({
+  page,
+  request,
+}, info) => {
+  const { sessionId } = await tryRound(page, request, info, 'T3.6', 3, 3, '2.0');
+  const questions = await rightAnswers(sessionId);
+  const at = questions.findIndex(({ question }) => question.kind === 'find');
+  for (const [i, { question, answer }] of questions.slice(0, at).entries()) {
+    await expect(page.getByRole('progressbar', { name: `Pergunta ${i + 1} de 10` })).toBeVisible();
+    await giveAnswer(page, question, answer);
+    await page.getByRole('button', { name: ptBR.round.continue }).click();
+  }
+  const { question, answer } = questions[at]!;
+  if (question.kind !== 'find' || !('keys' in answer)) throw new Error('a find question');
+  const answers = page.getByRole('region', { name: ptBR.round.answersRegion });
+  const keyboard = answers.getByRole('group', { name: /Teclado/ });
+  await expect(keyboard).toBeVisible();
+  // the start does not depend on the answer
+  expect(await keyboard.evaluate((box) => box.scrollLeft)).toBe(0);
+  // one dot: the reference of register
+  await expect(keyboard.locator('[data-middle-c]')).toHaveCount(1);
+  const ready = answers.getByRole('button', { name: ptBR.sequence.ready });
+  await expect(ready).toBeDisabled();
+  const wrongKey = answer.keys[0] === 60 ? 62 : answer.keys[0]! - 1;
+  await answers.locator(`button[data-midi="${wrongKey}"]`).click();
+  await expect(page.getByRole('status')).toHaveCount(0);
+  await answers.locator(`button[data-midi="${answer.keys[0]}"]`).click();
+  await ready.click();
+  await expect(page.getByRole('status')).toHaveAttribute('data-result', 'correct');
   await fits(page, info);
 });

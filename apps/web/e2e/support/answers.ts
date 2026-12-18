@@ -39,7 +39,10 @@ export async function giveAnswer(page: Page, question: TrailQuestion, answer: Tr
   } else if ('keys' in answer) {
     for (const key of answer.keys) await answers.locator(`button[data-midi="${key}"]`).click();
     // Monte a sequência no teclado waits for "Pronto"
-    if (question.kind === 'keySequence') await answers.getByRole('button', { name: ptBR.sequence.ready }).click();
+    // and so does a key chosen in silence (T3 v2.0)
+    if (question.kind === 'keySequence' || (question.kind === 'find' && question.confirm)) {
+      await answers.getByRole('button', { name: ptBR.sequence.ready }).click();
+    }
   } else if ('step' in answer && question.kind === 'place') {
     const moves = answer.step - question.start;
     const arrow = page.getByRole('button', { name: moves > 0 ? ptBR.staff.write.up : ptBR.staff.write.down });

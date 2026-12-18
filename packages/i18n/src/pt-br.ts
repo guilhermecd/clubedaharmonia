@@ -785,6 +785,16 @@ export const ptBR = {
     middleCOnTheLeft: 'O Dó central está mais para a esquerda. Arraste o teclado.',
     middleCOnTheRight: 'O Dó central está mais para a direita. Arraste o teclado.',
     drag: 'Arraste o teclado para os lados.',
+    // T3 v2.0: a key with a dot, the reference of register
+    reference: {
+      middleC: 'o Dó central',
+      sol: 'o Sol da 2ª linha',
+      highC: 'o Dó do 3º espaço',
+    },
+    dotIs: 'O ponto marca {{reference}}.',
+    dotOnTheLeft: 'O ponto marca {{reference}}, mais para a esquerda. Arraste o teclado.',
+    dotOnTheRight: 'O ponto marca {{reference}}, mais para a direita. Arraste o teclado.',
+    dotted: 'com o ponto',
     minimap: {
       below: 'Mapa do teclado: o pedaço mostrado fica abaixo do Dó central.',
       above: 'Mapa do teclado: o pedaço mostrado fica acima do Dó central.',
@@ -843,6 +853,7 @@ export const ptBR = {
     hintAll: 'São {{count}} no teclado.',
     hintUp: 'A tecla acesa é um {{note}}. Mais agudo fica para a direita.',
     hintDown: 'A tecla acesa é um {{note}}. Mais grave fica para a esquerda.',
+    confirmHint: 'Escolha a tecla e toque em Pronto. Antes disso, dá para trocar.',
     tapsLeft_one: 'Falta {{count}} tecla.',
     tapsLeft_other: 'Faltam {{count}} teclas.',
     correct: 'Isso!',

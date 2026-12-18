@@ -3,6 +3,8 @@ import { type PitchedNote, diatonicIndex, midiOf, noteAtStep, staffPosition, toS
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import {
+  type FindQuestion,
+  type KeySequenceQuestion,
   type PlaceQuestion,
   type SequenceQuestion,
   type StaffQuestion,
@@ -19,6 +21,8 @@ import {
   ALL_12,
   AROUND_SOL,
   INSIDE,
+  REFERENCES,
+  T36_N1,
   T34_N1,
   T35_N1,
   T3_OBJECTIVE_COMPETENCIES,
@@ -55,6 +59,7 @@ function rightAnswer(q: TrailQuestion) {
   if ('correctIndex' in q) return { optionIndex: q.correctIndex };
   if (q.kind === 'place') return { step: q.targets[0]! };
   if (q.kind === 'sequence') return { names: [...q.answer] };
+  if (q.kind === 'find' || q.kind === 'keySequence') return { keys: [...q.targets] };
   throw new Error(`no right answer for ${q.kind}`);
 }
 
@@ -124,6 +129,9 @@ describe('T3 v2.0 · competencies recorded by each question (table approved 18/1
     'T3-O07': { NM: ['C08', 'C06'], SN: ['C08', 'C06'], PN: ['C09'] },
     'T3-O08': { NM: ['C08', 'C06'], CP: ['C08', 'C01'], PN: ['C09'] },
     'T3-O09': { NM: ['C08', 'C06'], RG: ['C08', 'C07'], PN: ['C09'] },
+    'T3-O10': { TK: ['C08', 'C07'], TG: ['C08', 'C07'], TA: ['C08', 'C07'] },
+    'T3-O11': { TK: ['C08', 'C07'], TC: ['C08', 'C07'], KP: ['C09', 'C07'] },
+    'T3-O12': { TK: ['C08', 'C07'], TC: ['C08', 'C07'], SK: ['C08', 'C07', 'C02'] },
   };
   it.each([
     ['T3.1', 1, 'T3-O01', true],
@@ -135,6 +143,9 @@ describe('T3 v2.0 · competencies recorded by each question (table approved 18/1
     ['T3.4', 2, 'T3-O07', false],
     ['T3.5', 1, 'T3-O08', false],
     ['T3.5', 2, 'T3-O09', false],
+    ['T3.6', 1, 'T3-O10', false],
+    ['T3.6', 2, 'T3-O11', false],
+    ['T3.6', 3, 'T3-O12', false],
   ] as const)('%s level %i (%s): the table, inside what the sheet allows; preparatory: %s', (part, level, o, prep) => {
     for (const questions of rounds(part, level).slice(0, 50)) {
       for (const q of questions) {
@@ -352,6 +363,8 @@ describe('T3 v2.0 · T3.4 As notas da pauta (O06, O07)', () => {
   it('O07: NM 6, SN 2, PN 2', () => expectLevel('T3.4', 2, 'T3-O07'));
 
   it('NM: the note in the reach, 4 different names in scale order (never two Dó)', () => {
+    let consecutive = 0;
+    let total = 0;
     for (const [level, pool] of [
       [1, T34_N1],
       [2, INSIDE],
@@ -361,9 +374,22 @@ describe('T3 v2.0 · T3.4 As notas da pauta (O06, O07)', () => {
           expect(inPool(q.note, pool)).toBe(true);
           expect(new Set(q.options).size).toBe(4);
           expect(q.options[q.correctIndex]).toBe(q.note.note.letter);
+          // a neighbour of the right name and one farther, in the order of the scale going round
+          const at = (l: string) => 'CDEFGAB'.indexOf(l);
+          const apart = (l: string) =>
+            Math.min(Math.abs(at(l) - at(q.note.note.letter)), 7 - Math.abs(at(l) - at(q.note.note.letter)));
+          const others = q.options.filter((_, i) => i !== q.correctIndex);
+          expect(others.some((l) => apart(l) === 1)).toBe(true);
+          expect(others.some((l) => apart(l) > 1)).toBe(true);
+          const turns = q.options.filter((l, i) => at(q.options[(i + 1) % 4]!) < at(l)).length;
+          expect(turns).toBe(1);
+          if (q.options.every((l, i) => i === 0 || (at(l) - at(q.options[i - 1]!) + 7) % 7 === 1)) consecutive++;
+          total++;
         }
       }
     }
+    // not always 4 names in a row
+    expect(consecutive).toBeLessThan(total / 3);
   });
 
   it('SP: two notes with different names, the one asked is the only one with its name', () => {
@@ -378,6 +404,9 @@ describe('T3 v2.0 · T3.4 As notas da pauta (O06, O07)', () => {
   });
 
   it('SN: 3–4 notes inside the staff, the 7 names as a bank used again, one melody repeating a note', () => {
+    const lengths = new Set<number>();
+    const leaps = new Set<number>();
+    const contours = new Set<string>();
     for (const questions of rounds('T3.4', 2)) {
       const sn = questions.filter((x) => x.family === 'SN').map((x) => x.question as SequenceQuestion);
       for (const q of sn) {
@@ -395,7 +424,21 @@ describe('T3 v2.0 · T3.4 As notas da pauta (O06, O07)', () => {
       }
       const repeating = sn.filter((q) => q.notes.some((n, i) => i > 0 && index(n) === index(q.notes[i - 1]!)));
       expect(repeating).toHaveLength(1);
+      for (const q of sn) {
+        lengths.add(q.notes.length);
+        contours.add(
+          q.notes
+            .slice(1)
+            .map((n, i) => Math.sign(index(n) - index(q.notes[i]!)))
+            .join(),
+        );
+        for (const [i, n] of q.notes.slice(1).entries()) leaps.add(Math.abs(index(n) - index(q.notes[i]!)));
+      }
     }
+    // 3 and 4 notes, repeated notes, neighbours and thirds, many contours
+    expect([...lengths].sort()).toEqual([3, 4]);
+    expect([...leaps].sort()).toEqual([0, 1, 2]);
+    expect(contours.size).toBeGreaterThan(20);
   });
 });
 
@@ -417,6 +460,17 @@ function expectPlace(q: PlaceQuestion, pool: readonly PitchedNote[]) {
   else expect(q.targets).toEqual(named);
 }
 
+/**
+ * The places each level's PN asks for: O06 all 7; O07 Mi and Fá (twice on the staff); O08 Dó4 to
+ * Sol4; O09 the names the staff has twice and the Dó central (Lá4 and Si4 only once: no PN).
+ */
+const TARGET_STEPS: Record<string, number[]> = {
+  'T3.4.1': [0, 1, 2, 3, 4, 5, 6],
+  'T3.4.2': [0, 1, 7, 8],
+  'T3.5.1': [-2, -1, 0, 1, 2],
+  'T3.5.2': [-2, -1, 0, 1, 2, 5, 6, 7, 8, 9],
+};
+
 describe('T3 v2.0 · Ponha na pauta (O06–O09)', () => {
   it.each([
     ['T3.4', 1, T34_N1, 0, ['name', 'name']],
@@ -425,6 +479,7 @@ describe('T3 v2.0 · Ponha na pauta (O06–O09)', () => {
     ['T3.5', 2, ALL_12, -2, ['middleC', 'name', 'register']],
   ] as const)('%s level %i: the reach, a start never right, and the ways of asking', (part, level, pool, low, ways) => {
     const from = new Set<string>();
+    const targetSteps = new Set<number>();
     let several = 0;
     for (const questions of rounds(part, level)) {
       const pns = questions.filter((x) => x.family === 'PN').map((x) => x.question as PlaceQuestion);
@@ -433,12 +488,15 @@ describe('T3 v2.0 · Ponha na pauta (O06–O09)', () => {
         // only the Dó central needs a ledger line
         expect(q.minStep).toBe(low);
         from.add(q.start > q.targets[0]! ? 'above' : 'below');
+        for (const step of q.targets) targetSteps.add(step);
         if (q.targets.length > 1) several++;
       }
       const asked = pns.map((q) => (q.prompt.type === 'note' ? (q.prompt.register ?? 'name') : '')).sort();
       expect(asked.map((a) => (a === 'lower' || a === 'higher' ? 'register' : a)).sort()).toEqual([...ways].sort());
     }
     expect([...from].sort()).toEqual(['above', 'below']);
+    // every place the level may ask for comes up over the rounds
+    expect([...targetSteps].sort((a, b) => a - b)).toEqual(TARGET_STEPS[`${part}.${level}`]);
     // a name alone that the staff has twice: both places are right
     if (part === 'T3.4' && level === 2) expect(several).toBe(SEEDS);
     if (part === 'T3.5' && level === 2) expect(several).toBe(SEEDS);
@@ -495,5 +553,160 @@ describe('T3 v2.0 · T3.5 Dó central (O08, O09)', () => {
       }
     }
     expect([...registers].sort()).toEqual(['higher', 'lower']);
+  });
+});
+
+describe('T3 v2.0 · T3.6 Leia e toque (O10–O12)', () => {
+  it('O10: TK 6, TG 2, TA 2', () => expectLevel('T3.6', 1, 'T3-O10'));
+  it('O11: TK 4, TC 3, KP 3', () => expectLevel('T3.6', 2, 'T3-O11'));
+  it('O12: TK 5, TC 2, SK 3', () => expectLevel('T3.6', 3, 'T3-O12'));
+
+  const LEVELS = [
+    [1, T36_N1, 8],
+    [2, INSIDE, 15],
+    [3, ALL_12, 15],
+  ] as const;
+  const referenceMidis = REFERENCES.map(midiOf);
+
+  it.each(LEVELS)(
+    'level %i: the keyboard from the Dó4, a reference never asked for, taps chosen before "Pronto"',
+    (level, pool, whiteKeys) => {
+      const references = new Set<number>();
+      // the reference does not follow the note: one note, more than one reference
+      const byNote = new Map<string, Set<number>>();
+      for (const questions of rounds('T3.6', level)) {
+        for (const { family, question } of questions) {
+          const keyboard =
+            question.kind === 'place' && question.prompt.type === 'key'
+              ? question.prompt.keyboard
+              : (question as FindQuestion | KeySequenceQuestion).keyboard;
+          expect(sci(keyboard.first)).toBe('C4');
+          expect(keyboard.whiteKeys).toBe(whiteKeys);
+          expect(keyboard.labels).toBe(false);
+          expect(referenceMidis).toContain(keyboard.reference);
+          references.add(keyboard.reference!);
+          let asked: PitchedNote[];
+          if (question.kind === 'find') {
+            expect(question).toMatchObject({ taps: 1, confirm: true, octaveIsPartial: true });
+            const p = question.prompt;
+            asked = p.type === 'staff' ? [p.note] : p.type === 'staffPair' ? [...p.notes] : [];
+            expect(asked.length).toBeGreaterThan(0);
+          } else if (question.kind === 'keySequence') {
+            expect(question.silentTaps).toBe(true);
+            asked = [...question.notes];
+          } else {
+            expect(family).toBe('KP');
+            asked = [noteAtStep((question as PlaceQuestion).targets[0]!, 'treble')];
+          }
+          // the notes asked come from the reach of the level (the extra keys are never asked for)
+          for (const n of asked) expect(inPool(n, pool)).toBe(true);
+          expect(asked.map(midiOf)).not.toContain(keyboard.reference);
+          if (family === 'TK') {
+            const key = sci(asked[0]!);
+            byNote.set(key, (byNote.get(key) ?? new Set()).add(keyboard.reference!));
+          }
+        }
+      }
+      // the Dó central, the Sol of the 2nd line and the Dó of the 3rd space, varied
+      expect([...references].sort()).toEqual([...referenceMidis].sort());
+      const free = [...byNote.entries()].filter(([note]) => !REFERENCES.map(sci).includes(note));
+      for (const [, refs] of free) expect(refs.size).toBeGreaterThan(1);
+    },
+  );
+
+  it('TK: the exact key ✓, the name in another octave ~, another key or a black key ✗', () => {
+    for (const questions of rounds('T3.6', 3).slice(0, 100)) {
+      for (const q of questions.filter((x) => x.family === 'TK').map((x) => x.question as FindQuestion)) {
+        const [key] = q.targets as [number];
+        expect(gradeAnswer(q, { keys: [key] }).result).toBe('correct');
+        const octave = key + 12 <= 84 ? key + 12 : key - 12;
+        expect(gradeAnswer(q, { keys: [octave] }).result).toBe('partial');
+        expect(gradeAnswer(q, { keys: [key + 1 === 65 || key + 1 === 72 ? key - 1 : key + 1] }).result).toBe('wrong');
+      }
+    }
+  });
+
+  it('TG the lower, TA the higher, TC both evenly (the extra alternating); two names, no pair twice', () => {
+    for (const [level, family] of [
+      [1, 'TG'],
+      [1, 'TA'],
+      [2, 'TC'],
+      [3, 'TC'],
+    ] as const) {
+      for (const [r, questions] of rounds('T3.6', level).entries()) {
+        const qs = questions.filter((x) => x.family === family).map((x) => x.question as FindQuestion);
+        const pairs = new Set<string>();
+        const ways = { up: 0, down: 0 };
+        for (const q of qs) {
+          if (q.prompt.type !== 'staffPair') throw new Error('a pair');
+          const [a, b] = q.prompt.notes as [PitchedNote, PitchedNote];
+          expect(a.note.letter).not.toBe(b.note.letter);
+          const [low, high] = index(a) < index(b) ? [a, b] : [b, a];
+          expect(q.targets).toEqual([midiOf(q.prompt.direction === 'up' ? high : low)]);
+          pairs.add(`${sci(low)}-${sci(high)}`);
+          ways[q.prompt.direction]++;
+          // the other note of the two is ✗, never ~
+          const other = q.prompt.direction === 'up' ? low : high;
+          expect(gradeAnswer(q, { keys: [midiOf(other)] }).result).toBe('wrong');
+        }
+        expect(pairs.size).toBe(qs.length);
+        if (family === 'TG') expect(ways).toEqual({ up: 0, down: 2 });
+        if (family === 'TA') expect(ways).toEqual({ up: 2, down: 0 });
+        if (family === 'TC' && level === 2) {
+          // round r of the student: (seed + 1) % 4
+          const round = (r + 1) % 4;
+          expect(ways.down).toBe(round % 2 === 0 ? 2 : 1);
+        }
+        if (family === 'TC' && level === 3) expect(ways).toEqual({ up: 1, down: 1 });
+      }
+    }
+  });
+
+  it('KP: the lit key, its exact place in Mi4–Fá5; the start never right, from above and from below', () => {
+    const from = new Set<string>();
+    const lit = new Set<number>();
+    for (const questions of rounds('T3.6', 2)) {
+      for (const q of questions.filter((x) => x.family === 'KP').map((x) => x.question as PlaceQuestion)) {
+        if (q.prompt.type !== 'key') throw new Error('a key');
+        const [key] = q.prompt.keyboard.lit as [number];
+        lit.add(key);
+        expect(q.targets).toHaveLength(1);
+        expect(midiOf(noteAtStep(q.targets[0]!, 'treble'))).toBe(key);
+        expect([q.minStep, q.maxStep]).toEqual([0, 8]);
+        expect(q.targets).not.toContain(q.start);
+        from.add(q.start > q.targets[0]! ? 'above' : 'below');
+        // the same name in the other octave is ~
+        const other = q.targets[0]! + 7 <= 8 ? q.targets[0]! + 7 : q.targets[0]! - 7;
+        if (other >= 0) expect(gradeAnswer(q, { step: other }).result).toBe('partial');
+      }
+    }
+    expect([...from].sort()).toEqual(['above', 'below']);
+    expect(lit.size).toBe(9);
+  });
+
+  it('SK: 3–4 exact keys of Dó4–Sol5 in order; lengths and repeats 2–1 a round, the extra alternating, not tied', () => {
+    const pairings = new Set<string>();
+    for (const [r, questions] of rounds('T3.6', 3).entries()) {
+      const sk = questions.filter((x) => x.family === 'SK').map((x) => x.question as KeySequenceQuestion);
+      expect(sk).toHaveLength(3);
+      const round = (r + 1) % 4;
+      const lengths = sk.map((q) => q.notes.length);
+      const repeating = sk.map((q) => q.notes.some((n, i) => i > 0 && index(n) === index(q.notes[i - 1]!)));
+      expect(lengths.filter((l) => l === 3)).toHaveLength(round % 2 === 0 ? 2 : 1);
+      expect(repeating.filter(Boolean)).toHaveLength(round % 2 === 0 ? 2 : 1);
+      sk.forEach((q, i) => {
+        pairings.add(`${lengths[i]}:${repeating[i]}`);
+        expect(q.targets).toEqual(q.notes.map(midiOf));
+        expect(new Set(q.notes.map((n) => index(n))).size).toBeGreaterThan(1);
+        q.notes.forEach((n, j) => {
+          if (j > 0) expect(Math.abs(index(n) - index(q.notes[j - 1]!))).toBeLessThanOrEqual(2);
+        });
+        // a key again, right after itself, is a fit answer; names right in another octave: ~
+        expect(answerFits(q, { keys: [...q.targets] })).toBe(true);
+        const octave = q.targets.map((k) => (k + 12 <= 84 ? k + 12 : k - 12));
+        expect(gradeAnswer(q, { keys: octave }).result).toBe('partial');
+      });
+    }
+    expect([...pairings].sort()).toEqual(['3:false', '3:true', '4:false', '4:true']);
   });
 });

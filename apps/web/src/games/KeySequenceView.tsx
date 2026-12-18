@@ -8,7 +8,7 @@ import { type KeyMark, KeyboardMinimap, PianoKeyboard, Staff } from '../componen
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import { clefName } from '../game-text/clef-text';
-import { keySequenceFeedback } from '../game-text/keyboard-text';
+import { keySequenceFeedback, referenceName } from '../game-text/keyboard-text';
 import { noteName } from '../game-text/treble-reading-text';
 import { type QuestionViewProps, resultOf } from './question-view';
 import { useStaffPlayer } from './staff-player';
@@ -37,7 +37,8 @@ function KeySequenceQuestionView({ question, game, paused, errorLine, frame }: Q
   const given = grade && 'keys' in grade.answer ? grade.answer.keys : keys;
 
   const tap = (midi: number) => {
-    void playKey(midi);
+    // T3 v2.0: nothing sounds before "Pronto"
+    if (!question.silentTaps) void playKey(midi);
     if (locked || keys.length >= notes.length) return;
     setKeys([...keys, midi]);
   };
@@ -118,7 +119,13 @@ function KeySequenceQuestionView({ question, game, paused, errorLine, frame }: Q
     <RoundTemplate
       {...frame}
       question={t('keySequence.question')}
-      questionHint={grade ? undefined : t(keyboard.minimap ? 'keySequence.hintMap' : 'keySequence.hint')}
+      questionHint={
+        grade
+          ? undefined
+          : keyboard.reference !== undefined
+            ? `${t('keySequence.hint')} ${t('keyboard.dotIs', { reference: referenceName(t, keyboard.reference) })}`
+            : t(keyboard.minimap ? 'keySequence.hintMap' : 'keySequence.hint')
+      }
       tight={Boolean(grade)}
       wideAnswers={keyboard.whiteKeys > 8}
       stimulus={
@@ -142,7 +149,8 @@ function KeySequenceQuestionView({ question, game, paused, errorLine, frame }: Q
             fit={Boolean(grade) || keyboard.whiteKeys <= 8}
             // the staff, the places and the buttons share the screen with it
             short
-            middleC
+            middleC={keyboard.reference === undefined}
+            dot={keyboard.reference}
             noteName={(n) => noteName(n.note)}
           />
           {!grade && (

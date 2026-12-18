@@ -29,8 +29,11 @@ import {
   staffPosition,
   toScientificPitch,
 } from '@clube/theory';
-import { type DrawState, evenly, pickNew, pickVaried } from '../drawing';
+import { type DrawState, evenly, half, pickNew, pickVaried } from '../drawing';
 import type {
+  FindPrompt,
+  FindQuestion,
+  KeySequenceQuestion,
   KeyOrder,
   KeyboardView,
   Movement,
@@ -80,6 +83,12 @@ export const T3_POSSIBLE_COMPETENCIES: Readonly<Record<string, readonly string[]
   PN: ['C09'],
   SN: ['C08', 'C06', 'C02'],
   RG: ['C08', 'C07'],
+  TK: ['C08', 'C07'],
+  TG: ['C08', 'C07'],
+  TA: ['C08', 'C07'],
+  TC: ['C08', 'C07'],
+  KP: ['C09', 'C07'],
+  SK: ['C08', 'C07', 'C02'],
 };
 
 /**
@@ -394,6 +403,38 @@ const NM_SOL: Family = {
   }),
 };
 
+const turns = new WeakMap<DrawState, Map<string, number>>();
+/**
+ * The values in turn within a round, starting one further each round: with an odd count, the
+ * value that comes once more changes from round to round (difference of one, the extra alternating).
+ */
+function inTurn<T>(state: DrawState, key: string, values: readonly T[], round: number): T {
+  const counts = turns.get(state) ?? new Map<string, number>();
+  turns.set(state, counts);
+  const nth = counts.get(key) ?? 0;
+  counts.set(key, nth + 1);
+  return values[(nth + round) % values.length]!;
+}
+
+const decks = new WeakMap<DrawState, Map<string, unknown[]>>();
+/**
+ * Like `inTurn` for `n` questions of a round, in a shuffled order: two decks drawn this way are
+ * not tied to each other (no "3 notes always without a repeat").
+ */
+function shuffledTurns<T>(state: DrawState, key: string, values: readonly T[], round: number, n: number): T {
+  const all = decks.get(state) ?? new Map<string, unknown[]>();
+  decks.set(state, all);
+  let deck = all.get(key) as T[] | undefined;
+  if (!deck || deck.length === 0) {
+    deck = shuffle(
+      state.random,
+      Array.from({ length: n }, (_, i) => values[(i + round) % values.length]!),
+    );
+    all.set(key, deck);
+  }
+  return deck.pop()!;
+}
+
 /** The two ways SG asks, the one with a question more alternating by round. */
 const SG_WAYS = ['whichNote', 'clefLine'] as const;
 const sgCount = new WeakMap<DrawState, number>();
@@ -462,7 +503,17 @@ const ALL_12 = notesBetween('C4', 'G5');
 const MIDDLE_C = parsePitchedNote('C4');
 const LETTERS: readonly Letter[] = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 
-/** NM: "Que nota é esta?", 4 different names in scale order, the right one at `want`. */
+/** Letters around the circle of the 7 names: 1 for neighbours (Dó and Si too), up to 3. */
+const letterDistance = (a: Letter, b: Letter) => {
+  const d = Math.abs(LETTERS.indexOf(a) - LETTERS.indexOf(b));
+  return Math.min(d, 7 - d);
+};
+
+/**
+ * NM: "Que nota é esta?", 4 different names of the 7: the right one, at least one neighbour of it
+ * and at least one farther (owner, 18/12/2026: not always 4 names in a row). They show in the order
+ * of the scale, going round from any of them (Sol, Lá, Si, Dó), so the right one can be at `want`.
+ */
 function nm(pool: readonly PitchedNote[]): Family {
   return {
     id: 'NM',
@@ -470,13 +521,21 @@ function nm(pool: readonly PitchedNote[]): Family {
     options: 4,
     draw: ({ state, want }): StaffQuestion => {
       const note = drawNote(state, pool);
-      return {
-        kind: 'staff',
-        index: state.index,
-        note,
-        options: Array.from({ length: 4 }, (_, i) => diatonicShift(note, i - want).note.letter),
-        correctIndex: want,
-      };
+      const right = note.note.letter;
+      const others = LETTERS.filter((l) => l !== right);
+      let chosen: Letter[] = [];
+      for (let tries = 0; tries < 100; tries++) {
+        chosen = shuffle(state.random, others).slice(0, 3);
+        const near = chosen.some((l) => letterDistance(l, right) === 1);
+        const far = chosen.some((l) => letterDistance(l, right) > 1);
+        if (near && far) break;
+      }
+      const set = new Set([right, ...chosen]);
+      const inOrder = LETTERS.filter((l) => set.has(l));
+      // turn the circle until the right one is at `want`
+      const at = inOrder.indexOf(right);
+      const options = inOrder.map((_, i) => inOrder[(at - want + i + 4) % 4]!);
+      return { kind: 'staff', index: state.index, note, options, correctIndex: want };
     },
   };
 }
@@ -562,14 +621,30 @@ function pn(pool: readonly PitchedNote[], ways: readonly PnWay[], names: readonl
         prompt = { type: 'note', letter };
         targets = pool.filter((n) => n.note.letter === letter).map(stepOf);
       }
-      const starts = pool.map(stepOf).filter((step) => !targets.includes(step));
-      if (starts.length === 0) throw new Error('no place to start that is not an answer');
-      const from = evenly(state, 'pnFrom', ['above', 'below'] as const);
-      const sided = starts.filter((step) => (from === 'above' ? step > targets[0]! : step < targets.at(-1)!));
-      const start = pick(state.random, sided.length > 0 ? sided : starts);
+      const start = startAway(state, pool.map(stepOf), targets);
       return { kind: 'place', index: state.index, prompt, start, ...range, targets };
     },
   };
+}
+
+/**
+ * Where the note starts: any place of the reach that is no right answer (§6.2). It comes from
+ * above (the nearest right place is lower) or from below evenly, when the reach has both; at the
+ * ends, the one it has (no symmetry that cannot be).
+ */
+function startAway(state: DrawState, steps: readonly number[], targets: readonly number[]): number {
+  const starts = steps.filter((step) => !targets.includes(step));
+  if (starts.length === 0) throw new Error('no place to start that is not an answer');
+  const nearest = (step: number) => targets.reduce((a, b) => (Math.abs(b - step) < Math.abs(a - step) ? b : a));
+  const above = starts.filter((step) => nearest(step) < step);
+  const below = starts.filter((step) => nearest(step) > step);
+  const from =
+    above.length > 0 && below.length > 0
+      ? evenly(state, 'pnFrom', ['above', 'below'] as const)
+      : above.length > 0
+        ? 'above'
+        : 'below';
+  return pick(state.random, from === 'above' ? above : below);
 }
 
 /**
@@ -604,6 +679,142 @@ const SN: Family = {
   },
 };
 
+// ---- T3.6 Leia e toque (O10 to O12)
+
+/** O10: Mi4 to Dó5, on 8 white keys (Dó4 to Dó5); Dó4 and Ré4 are keys to tap, never asked for. */
+const T36_N1 = notesBetween('E4', 'C5');
+const C4 = parsePitchedNote('C4');
+/** The keyboard of each level (§6.3): 8 white keys in O10, 15 (Dó4 to Dó6) in O11 and O12. */
+const KEYS_8 = 8;
+const KEYS_15 = 15;
+/**
+ * Familiar references of register the student already knows from the staff: the Dó central,
+ * the Sol of the clef (2nd line) and the Dó of the 3rd space. One of them, varied, gets the dot;
+ * never a key asked for (nor a note of a pair or of a melody).
+ */
+const REFERENCES = ['C4', 'G4', 'C5'].map(parsePitchedNote);
+
+/** The keyboard from the Dó4, with a reference that is none of `asked`; undefined when none is left. */
+function keyboardFor(state: DrawState, whiteKeys: number, asked: readonly PitchedNote[]): KeyboardView | undefined {
+  const top = diatonicShift(C4, whiteKeys - 1);
+  const free = REFERENCES.filter(
+    (r) => steps(C4, r) >= 0 && steps(r, top) >= 0 && !asked.some((n) => midiOf(n) === midiOf(r)),
+  );
+  if (free.length === 0) return undefined;
+  const reference = pickVaried(state, free, (r) => `ref:${sci(r)}`);
+  return { first: C4, whiteKeys, labels: false, lit: [], reference: midiOf(reference) };
+}
+
+/** A tap on the keyboard of a note read on the staff: the exact key ✓, the name in another octave ~. */
+const findOn = (state: DrawState, keyboard: KeyboardView, prompt: FindPrompt, right: PitchedNote): FindQuestion => ({
+  kind: 'find',
+  index: state.index,
+  keyboard,
+  prompt,
+  taps: 1,
+  targets: [midiOf(right)],
+  octaveIsPartial: true,
+  confirm: true,
+});
+
+/** TK: a note on the staff, "Toque esta nota no teclado", its exact key. */
+function tk(pool: readonly PitchedNote[], whiteKeys: number): Family {
+  return {
+    id: 'TK',
+    game: 'find',
+    draw: ({ state }) => {
+      const note = drawNote(state, pool);
+      return findOn(state, keyboardFor(state, whiteKeys, [note])!, { type: 'staff', note }, note);
+    },
+  };
+}
+
+/**
+ * Two notes of different names on the staff and the key of the lower (down) or the higher (up):
+ * any distance up to a 7th, neighbours too; never the same name, so the other note is never "the
+ * right name in another octave". No pair twice in a round.
+ */
+function pairTouch(
+  id: string,
+  pool: readonly PitchedNote[],
+  whiteKeys: number,
+  ways: readonly ('down' | 'up')[],
+): Family {
+  const pairs = pairsApart(1, 6, pool);
+  return {
+    id,
+    game: 'find',
+    draw: ({ state, round }) => {
+      const direction = inTurn(state, `${id}:way`, ways, round);
+      const [low, high] = drawPair(state, pairs);
+      const right = direction === 'up' ? high : low;
+      const other = direction === 'up' ? low : high;
+      const notes = half(state, `${id}:first`) ? [right, other] : [other, right];
+      return findOn(state, keyboardFor(state, whiteKeys, notes)!, { type: 'staffPair', notes, direction }, right);
+    },
+  };
+}
+
+/**
+ * KP: a key lit on the 15 white keys, "Ponha a nota desta tecla", the exact place in Mi4–Fá5.
+ * The start as in PN; nothing sounds while the note moves.
+ */
+const KP: Family = {
+  id: 'KP',
+  game: 'place',
+  draw: ({ state }): PlaceQuestion => {
+    const note = drawNote(state, INSIDE);
+    const keyboard = { ...keyboardFor(state, KEYS_15, [note])!, lit: [midiOf(note)] };
+    const steps9 = INSIDE.map(stepOf);
+    const targets = [stepOf(note)];
+    const start = startAway(state, steps9, targets);
+    return {
+      kind: 'place',
+      index: state.index,
+      prompt: { type: 'key', keyboard },
+      start,
+      minStep: steps9[0]!,
+      maxStep: steps9.at(-1)!,
+      targets,
+    };
+  },
+};
+
+/**
+ * SK: 3 or 4 notes of Dó4–Sol5 (neighbours, repeated or a third apart, never all the same), their
+ * exact keys in order on the 15 white keys. A key may come again, also right after itself; nothing
+ * sounds before "Pronto". Of the 3 SK of a round, 1 or 2 repeat a note (the extra alternating).
+ */
+const SK_COUNT = 3;
+const SK: Family = {
+  id: 'SK',
+  game: 'sequence',
+  draw: ({ state, round }): KeySequenceQuestion => {
+    // 3 SK a round: lengths and repeats each 2–1, the extra alternating by round, not tied together
+    const length = shuffledTurns(state, 'skLength', [3, 4] as const, round, SK_COUNT);
+    const repeat = shuffledTurns(state, 'skRepeat', [true, false] as const, round, SK_COUNT);
+    for (let tries = 0; tries < 500; tries++) {
+      const notes = [pick(state.random, ALL_12)];
+      while (notes.length < length) notes.push(diatonicShift(notes.at(-1)!, pick(state.random, [-2, -1, 0, 1, 2])));
+      const repeats = notes.some((n, i) => i > 0 && steps(n, notes[i - 1]!) === 0);
+      const allSame = notes.every((n) => steps(n, notes[0]!) === 0);
+      if (!notes.every((n) => ALL_12.some((m) => sci(m) === sci(n))) || repeats !== repeat || allSame) continue;
+      // a reference that is no note of the melody; without one, another melody
+      const keyboard = keyboardFor(state, KEYS_15, notes);
+      if (!keyboard) continue;
+      return {
+        kind: 'keySequence',
+        index: state.index,
+        notes,
+        keyboard,
+        targets: notes.map(midiOf),
+        silentTaps: true,
+      };
+    }
+    throw new Error('no melody for SK');
+  },
+};
+
 // ---- levels
 
 const C08 = ['C08'];
@@ -611,6 +822,7 @@ const C08_C01 = ['C08', 'C01'];
 const C08_C02 = ['C08', 'C02'];
 const C08_C06 = ['C08', 'C06'];
 const C09 = ['C09'];
+const C08_C07 = ['C08', 'C07'];
 
 /** The notes of a pool whose name the pool has twice (Mi4 and Mi5...). */
 const twice = (pool: readonly PitchedNote[]) =>
@@ -706,7 +918,26 @@ export const T3_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
       { family: recording(pn(ALL_12, ['name', 'register', 'middleC'], twice(ALL_12)), C09), id: 'PN', count: 3 },
     ]),
   ],
+  'T3.6': [
+    level('T3-O10', [
+      { family: recording(tk(T36_N1, KEYS_8), C08_C07), id: 'TK', count: 6 },
+      { family: recording(pairTouch('TG', T36_N1, KEYS_8, ['down']), C08_C07), id: 'TG', count: 2 },
+      { family: recording(pairTouch('TA', T36_N1, KEYS_8, ['up']), C08_C07), id: 'TA', count: 2 },
+    ]),
+    level('T3-O11', [
+      { family: recording(tk(INSIDE, KEYS_15), C08_C07), id: 'TK', count: 4 },
+      // the lower and the higher evenly (sheet §5), the extra one alternating by round
+      { family: recording(pairTouch('TC', INSIDE, KEYS_15, ['down', 'up']), C08_C07), id: 'TC', count: 3 },
+      { family: recording(KP, ['C09', 'C07']), id: 'KP', count: 3 },
+    ]),
+    level('T3-O12', [
+      { family: recording(tk(ALL_12, KEYS_15), C08_C07), id: 'TK', count: 5 },
+      { family: recording(pairTouch('TC', ALL_12, KEYS_15, ['down', 'up']), C08_C07), id: 'TC', count: 2 },
+      // the order of exact pitches on the keys reproduces the melody: C02 (approved table)
+      { family: recording(SK, ['C08', 'C07', 'C02']), id: 'SK', count: SK_COUNT },
+    ]),
+  ],
 };
 
 /** Exported for the tests. */
-export { ALL_12, AROUND_SOL, FAR, INSIDE, NEIGHBOURS, T34_N1, T35_N1 };
+export { ALL_12, AROUND_SOL, FAR, INSIDE, NEIGHBOURS, REFERENCES, T34_N1, T35_N1, T36_N1 };

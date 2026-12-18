@@ -438,6 +438,7 @@ const keyboardDto = (k: KeyboardView): KeyboardViewDto => ({
   labels: k.labels,
   lit: [...k.lit],
   ...(k.minimap ? { minimap: true } : {}),
+  ...(k.reference !== undefined ? { reference: k.reference } : {}),
 });
 
 const pairCard = (card: PairCard) => ({
@@ -527,6 +528,7 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...(q.clefSign ? { clefSign: q.clefSign } : {}),
       notes: q.notes.map(pitched),
       keyboard: keyboardDto(q.keyboard),
+      ...(q.silentTaps ? { silentTaps: true } : {}),
     };
   }
   if (q.kind === 'staffText') {
@@ -566,7 +568,8 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
         : p.type === 'staffPair'
           ? { type: p.type, direction: p.direction, notes: p.notes.map(pitched), ...sign }
           : { ...p };
-    return { kind: q.kind, index: q.index, keyboard: keyboardDto(q.keyboard), prompt, taps: q.taps };
+    const confirm = q.confirm ? { confirm: true } : {};
+    return { kind: q.kind, index: q.index, keyboard: keyboardDto(q.keyboard), prompt, taps: q.taps, ...confirm };
   }
   if (q.kind === 'listen') {
     return {

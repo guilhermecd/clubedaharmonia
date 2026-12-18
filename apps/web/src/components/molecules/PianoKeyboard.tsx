@@ -31,7 +31,8 @@ const KEY_FACE: Record<KeyMark | 'lit' | 'plain', { white: string; black: string
   // the keys are light in both themes: the names on them are always dark
   plain: { white: 'bg-tecla-branca text-tecla-preta', black: 'bg-tecla-preta' },
   lit: { white: 'bg-destaque text-texto-sobre-destaque', black: 'bg-destaque' },
-  chosen: { white: 'bg-borda text-texto', black: 'bg-primaria-hover' },
+  // a tap not yet graded: the blue of a chosen place (as in Monte a sequência), never a result color
+  chosen: { white: 'bg-item-ativo text-texto ring-4 ring-primaria ring-inset', black: 'bg-primaria-hover' },
   correct: { white: 'bg-acerto text-texto-sobre-acerto', black: 'bg-acerto text-texto-sobre-acerto' },
   wrong: { white: 'bg-fora text-texto-sobre-fora', black: 'bg-fora text-texto-sobre-fora' },
   missed: {
@@ -61,6 +62,7 @@ export function PianoKeyboard({
   reveal,
   numbers,
   middleC = false,
+  dot,
   onMiddleC,
   short = false,
   mini = false,
@@ -85,6 +87,11 @@ export function PianoKeyboard({
   /** Marks the Dó central with a dot. */
   middleC?: boolean;
   /**
+   * T3 v2.0: marks this white key with the dot instead, the reference of register; `onMiddleC`
+   * then tells where it is.
+   */
+  dot?: number | undefined;
+  /**
    * Told where its dot is, at the start and when the keyboard is dragged. The caller then says which
    * way to drag, so the line under the keyboard does not say it again.
    */
@@ -107,12 +114,12 @@ export function PianoKeyboard({
   const [middleCPlace, setMiddleCPlace] = useState<MiddleCPlace>();
   const findMiddleC = () => {
     const box = scroller.current;
-    const key = box?.querySelector<HTMLElement>(`[data-midi="${MIDDLE_C}"]`);
+    const key = box?.querySelector<HTMLElement>(`[data-midi="${dot ?? MIDDLE_C}"]`);
     if (!box?.clientWidth || !key || !onMiddleC) return;
     // the whole dot, in the middle of the key
-    const dot = key.offsetLeft + key.offsetWidth / 2;
+    const center = key.offsetLeft + key.offsetWidth / 2;
     const place =
-      dot - DOT < box.scrollLeft ? 'left' : dot + DOT > box.scrollLeft + box.clientWidth ? 'right' : 'inView';
+      center - DOT < box.scrollLeft ? 'left' : center + DOT > box.scrollLeft + box.clientWidth ? 'right' : 'inView';
     if (place === middleCPlace) return;
     setMiddleCPlace(place);
     onMiddleC(place);
@@ -158,8 +165,9 @@ export function PianoKeyboard({
     interactive
       ? {
           type: 'button' as const,
-          'aria-label': `${name}${view.lit.includes(midi) ? ` (${t('keyboard.lit')})` : ''}`,
+          'aria-label': `${name}${view.lit.includes(midi) ? ` (${t('keyboard.lit')})` : ''}${midi === dot ? ` (${t('keyboard.dotted')})` : ''}`,
           disabled,
+          'aria-pressed': marks[midi] === 'chosen' ? true : undefined,
           onClick: () => onTap?.(midi),
         }
       : { 'aria-hidden': true };
@@ -197,7 +205,9 @@ export function PianoKeyboard({
                 ].join(' ')}
               >
                 {icon && <Icon name={icon} size={marks[key.midi] === 'missed' ? 16 : 22} />}
-                {middleC && key.midi === MIDDLE_C && <span data-middle-c className="size-3 rounded-full bg-current" />}
+                {((middleC && key.midi === MIDDLE_C) || key.midi === dot) && (
+                  <span data-middle-c className="size-3 rounded-full bg-current" />
+                )}
                 {view.labels && <span>{noteName(key.note!)}</span>}
               </Key>
             );

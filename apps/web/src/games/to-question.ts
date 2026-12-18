@@ -23,6 +23,7 @@ const keyboardView = (k: NonNullable<TrailQuestionDto['keyboard']>): KeyboardVie
   labels: k.labels,
   lit: k.lit,
   ...(k.minimap ? { minimap: true } : {}),
+  ...(k.reference !== undefined ? { reference: k.reference } : {}),
 });
 
 const signOf = (clefSign?: string) => (clefSign ? { clefSign: clefSign as Clef } : {});
@@ -95,7 +96,8 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
   }
   if (q.kind === 'keySequence') {
     const notes = (q.notes ?? []).map(pitchedFrom);
-    return { kind: 'keySequence', index: q.index, ...sign, notes, keyboard: keyboardView(q.keyboard!) };
+    const silentTaps = q.silentTaps ? { silentTaps: true } : {};
+    return { kind: 'keySequence', index: q.index, ...sign, notes, keyboard: keyboardView(q.keyboard!), ...silentTaps };
   }
   if (q.kind === 'place') {
     const { keyboard, reference, ...asked } = q.write!;
@@ -163,6 +165,7 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
             }
           : (q.prompt as unknown as FindPrompt),
       taps: q.taps ?? 1,
+      ...(q.confirm ? { confirm: true } : {}),
     };
   }
   const st = q.stimulus!;

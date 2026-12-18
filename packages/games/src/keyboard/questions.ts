@@ -22,6 +22,11 @@ export interface KeyboardView {
    * stretch without the Dó central (the octave of the lit key must be told). No numbers.
    */
   readonly minimap?: boolean;
+  /**
+   * T3 v2.0: a white key (MIDI) marked with a dot as the reference of register (the Dó central,
+   * the Sol of the 2nd line, the Dó of the 3rd space); never a key asked for.
+   */
+  readonly reference?: number;
 }
 
 /** What a "find" question asks; the screen turns it into words. */
@@ -73,6 +78,11 @@ export interface FindQuestion {
    * name read right, the register not).
    */
   readonly octaveIsPartial?: boolean;
+  /**
+   * T3 v2.0: a tap chooses a key without a sound and another tap changes it; "Pronto" sends the
+   * answer, and only then the right key sounds.
+   */
+  readonly confirm?: boolean;
 }
 
 /**
@@ -88,6 +98,8 @@ export interface KeySequenceQuestion {
   readonly keyboard: KeyboardView;
   /** The key of each note, in order (MIDI numbers). Secret until the answer. */
   readonly targets: readonly number[];
+  /** T3 v2.0: the keys tapped make no sound before "Pronto"; then the melody sounds. */
+  readonly silentTaps?: boolean;
 }
 
 /** What a name question shows. */

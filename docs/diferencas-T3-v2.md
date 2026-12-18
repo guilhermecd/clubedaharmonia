@@ -55,7 +55,7 @@ Fotos em 390×844, 360×800 e 1280×800 (`docs/telas/`):
 
 | Ponto | Como ficou | Por quê / alternativa |
 |---|---|---|
-| NM | 4 nomes distintos, vizinhos na escala, com a resposta em qualquer posição (equilibrada). Nome sem registro. | §5 ("quatro nomes distintos dentre os ensinados"). **Alternativa:** nomes espalhados. |
+| NM | 4 nomes distintos: o certo, pelo menos um vizinho dele e pelo menos um mais distante, na ordem da escala dando a volta (ex.: Sol, Lá, Si, Ré), com a resposta em qualquer posição (equilibrada). Nome sem registro. | §5; decisão 4 de 18/12/2026 (não só nomes seguidos). |
 | SP | Duas notas de nomes diferentes, a outra a 1–3 posições; só uma tem o nome pedido. | §5 ("exatamente uma alternativa válida"). |
 | PN: início | Qualquer posição do alcance que não seja resposta, vindo de cima e de baixo em partes iguais quando há espaço. **Não** usa a distância de 2–5 posições da T4. | §6.2. |
 | PN: alcance | Os botões param nos limites do objetivo (O06 Mi4–Ré5, O07 Mi4–Fá5, O08 Dó4–Sol4, O09 Dó4–Sol5). A única linha suplementar possível é a do Dó central. | §6.2 ("linha suplementar somente em C4"). |
@@ -67,3 +67,25 @@ Fotos em 390×844, 360×800 e 1280×800 (`docs/telas/`):
 | SN: competências | C08+C06, sem C02. | Decisão 2 de 18/12/2026: só nomes em ordem, sem interpretar movimento. |
 | CP (O08) | Pares de Dó4–Sol4, de 1 a 4 posições, nas três perguntas da CP. Grava C08+C01. | Sem a distância mínima do O03. O C01 no O08 é divergência com a matriz, já registrada. |
 | RG | "Qual delas é o Mi mais agudo?" ou "mais grave?", em partes iguais; duas notas de mesmo nome a uma oitava, em Dó4–Sol5. Retorno: "Os dois são Mi. O mais agudo fica mais alto na pauta: é a Nota 2." | §5. |
+
+## Pedaço 3C · T3.6 Leia e toque (O10 a O12)
+
+Fotos em 390×844, 360×800 e 1280×800 (`docs/telas/`):
+- `t3v2-tk8-*.png`: TK no teclado de 8 brancas, antes da resposta;
+- `t3v2-tk15-escolhida-*.png`: TK nas 15 brancas com uma tecla escolhida, antes do "Pronto";
+- `t3v2-tk15-oitava-*.png`: TK respondida no mesmo nome em outra oitava (~);
+- `t3v2-tc-*.png`, `t3v2-kp-*.png`: TC e KP, antes da resposta;
+- `t3v2-sk-*.png` e `t3v2-sk-oitava-*.png`: SK antes e depois de uma resposta com os nomes certos em outra oitava (~).
+
+| Ponto | Como ficou | Por quê / alternativa |
+|---|---|---|
+| Teclados | O10: 8 brancas (Dó4–Dó5); O11 e O12: 15 brancas (Dó4–Dó6). Dó4 e Ré4 no O10, e as teclas acima do alcance no O11 e O12, podem ser tocadas mas nunca são pedidas. | §6.3. |
+| Referência de registro | Uma tecla com ponto, que varia entre Dó central, Sol da 2ª linha e Dó do 3º espaço, com a frase "O ponto marca …". Nunca é a tecla pedida, nem uma das notas comparadas, nem uma nota da melodia. Para a mesma nota pedida, a referência muda. | §6.3 ("variada, explícita e inequívoca, nunca uma tecla solicitada"; "evitar Dó exceto quando alvo é Dó"). **Escolha minha:** essas três referências, todas da pauta já ensinada. |
+| Rolagem | Começa sempre na ponta esquerda, qualquer que seja a resposta. | §6.3 ("início da rolagem neutro e independente do alvo"). **Muda em relação à 1.0**, que levava o teclado até a ponta da nota. |
+| Escolher e confirmar | TK, TG, TA, TC: tocar escolhe sem som; outra tecla troca; "Pronto" envia; a tecla certa soa depois. | Lista de atenção de 18/12/2026 ("sem reprodução das escolhas antes da confirmação"). **Diferente da T4**, em que o toque já responde e soa. |
+| Correção | Exata ✓; mesmo nome em outra oitava ~; outra tecla ou preta ✗. TG/TA/TC só com nomes diferentes, então a outra nota do par é sempre ✗. | §6.3. |
+| TC | "Mais grave" e "mais aguda" em turnos, sobra alternando por rodada. | §5 ("equilibrar os enunciados"). |
+| KP | Tecla acesa nas 15 brancas inteiras; escrever a nota exata em Mi4–Fá5; início fora da resposta, de cima e de baixo; nada soa ao mover. | §5 e §6.2. **Alternativa:** trecho menor com mapa, como na T4. |
+| SK | 3–4 notas de Dó4–Sol5 (vizinhas, repetidas ou a uma terça); cada posição corrigida na ordem; tecla repetida também em seguida; "Apagar" tira a última; nada soa antes do "Pronto". Comprimento e repetição 2–1 por rodada, com sobra alternando, sorteados de forma independente. | §6.4. |
+| SK: competências | C08+C07+C02, como a tabela aprovada. | Divergência com a matriz já registrada. **Pendente:** confirmar o C02. |
+| Tecla escolhida | Azul com contorno (antes, cinza-claro). Também muda nos toques de "todos os Dós" da 1.0 e na SEQ da T4. | No celular, o cinza-claro quase não aparecia. |

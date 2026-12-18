@@ -100,6 +100,13 @@ const otherOctave = (t: TFunction, asked: PitchedNote) => ({
  * tapped and the grade. Follows the sheet of T2 ("Isso! Mi, a última branca antes do grupo de 3.").
  * `clef`: in the parts that read both clefs (T4), the text says which one.
  */
+/** "o Dó central", "o Sol da 2ª linha", "o Dó do 3º espaço": the reference of register of a keyboard (T3 v2.0). */
+export function referenceName(t: TFunction, midi: number): string {
+  if (midi === 67) return t('keyboard.reference.sol');
+  if (midi === 72) return t('keyboard.reference.highC');
+  return t('keyboard.reference.middleC');
+}
+
 export function findFeedback(
   t: TFunction,
   prompt: FindPrompt,

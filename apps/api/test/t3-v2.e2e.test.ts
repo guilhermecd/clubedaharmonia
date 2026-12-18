@@ -7,9 +7,10 @@ import { answerRound, createTestApp, resetDatabase, teacherWithClassroom } from 
 
 /**
  * Competencies the approved table records beyond what the matrix v0.7 gives the objective, to
- * harmonize in the documents (docs/implementacao-v2/fase-3-t3.md): CP reads C01 in O08.
+ * harmonize in the documents (docs/implementacao-v2/fase-3-t3.md): CP reads C01 in O08, SK
+ * reproduces the melody (C02) in O12.
  */
-const DIVERGENCES = ['T3-O08:CP:C01'];
+const DIVERGENCES = ['T3-O08:CP:C01', 'T3-O12:SK:C02'];
 
 /** T3 version 2.0, built part by part and switched off for students (`ACTIVE_CONTENT_VERSION.T3`). */
 describe('stage T3, version 2.0 tried before it is switched on', () => {
@@ -34,6 +35,9 @@ describe('stage T3, version 2.0 tried before it is switched on', () => {
     ['T3.4', 2, 'T3-O07', false],
     ['T3.5', 1, 'T3-O08', false],
     ['T3.5', 2, 'T3-O09', false],
+    ['T3.6', 1, 'T3-O10', false],
+    ['T3.6', 2, 'T3-O11', false],
+    ['T3.6', 3, 'T3-O12', false],
   ] as const)(
     '%s level %i: each answer keeps %s, its family, competencies, modality and preparatory: %s',
     async (part, level, objective, preparatory) => {
@@ -47,6 +51,9 @@ describe('stage T3, version 2.0 tried before it is switched on', () => {
       for (const q of round.questions as unknown as Record<string, unknown>[]) {
         if (part === 'T3.1') expect(q).toMatchObject({ clef: false, silent: true });
         else expect(q).not.toHaveProperty('silent');
+        // T3.6: chosen in silence, a reference of register on the keyboard, never asked for
+        if (q.kind === 'find') expect(q).toMatchObject({ confirm: true, keyboard: { reference: expect.any(Number) } });
+        if (q.kind === 'keySequence') expect(q).toMatchObject({ silentTaps: true, keyboard: { whiteKeys: 15 } });
         if (q.ask === 'keyOrder') {
           expect(q).toMatchObject({ choices: ['note1Left', 'note1Right'], keyboard: { whiteKeys: 12 } });
           expect((q.keyboard as { lit: number[] }).lit).toHaveLength(2);
@@ -69,7 +76,7 @@ describe('stage T3, version 2.0 tried before it is switched on', () => {
           }
         }
         // Ponha na pauta writes (C09) and records nothing of reading
-        expect(a.competencies[0]).toBe(a.family === 'PN' ? 'C09' : 'C08');
+        expect(a.competencies[0]).toBe(a.family === 'PN' || a.family === 'KP' ? 'C09' : 'C08');
       }
     },
   );
@@ -98,12 +105,27 @@ describe('stage T3, version 2.0 tried before it is switched on', () => {
     }
   });
 
+  it('SK: each answer keeps the keys right in their place and the names right in any octave', async () => {
+    const { token, classroomId, teacherId } = await teacherWithClassroom(app, 't3v2-sk');
+    const user = { id: teacherId, kind: 'teacher' } as never;
+    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T3.6', 3, 7, '2.0');
+    await answerRound(app, token, round.sessionId, 10);
+    const answers = await prisma.answer.findMany({ where: { gameSessionsId: round.sessionId, family: 'SK' } });
+    expect(answers).toHaveLength(3);
+    for (const a of answers) {
+      const { right, named, total } = a.components as { right: number; named: number; total: number };
+      expect([3, 4]).toContain(total);
+      expect({ right, named }).toEqual({ right: total, named: total });
+      expect(a.competencies).toEqual(['C08', 'C07', 'C02']);
+    }
+  });
+
   it('a part not built yet in 2.0 is refused, and 1.0 still plays it', async () => {
     const { classroomId, teacherId } = await teacherWithClassroom(app, 't3v2-none');
     const user = { id: teacherId, kind: 'teacher' } as never;
     const games = app.get(GamesService);
-    await expect(games.openTrialRound(user, classroomId, 'T3.6', 1, 7, '2.0')).rejects.toThrow(/not ready/);
-    await expect(games.openTrialRound(user, classroomId, 'T3.6', 1, 7)).resolves.toMatchObject({
+    await expect(games.openTrialRound(user, classroomId, 'T3.7', 1, 7, '2.0')).rejects.toThrow(/not ready/);
+    await expect(games.openTrialRound(user, classroomId, 'T3.7', 1, 7)).resolves.toMatchObject({
       questions: expect.any(Array),
     });
   });

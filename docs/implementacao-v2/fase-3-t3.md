@@ -113,9 +113,55 @@ Cada família tem teste do gerador real (400 rodadas por nível), mais API e nav
 | Navegador Linux, `t4.spec.ts` em 360 px (regressão do `SequenceBoard` e do `giveAnswer`) | 57 de 57 |
 | Tipos, ESLint, Prettier | sem erros |
 
-### Decisões pendentes do 3B
+### Decisões do 3B, aprovadas em 18/12/2026
 
-1. **PN do O06 só com nome sozinho.** Em Mi4–Ré5 cada nome aparece uma vez, então "Ponha o Mi" já tem um só lugar certo e não há registro a distinguir. Manter?
-2. **Divisão das formas de PN** (O07: nome duplo + registro; O08: Dó central + 2 nomes; O09: nome duplo + registro + Dó central). A ficha não fixa a divisão.
-3. **SN:** saltos até terça e "uma das duas repete nota". A ficha só pede 3–4 notas e repetição permitida.
-4. **NM:** os 4 nomes são vizinhos na escala (ex.: Dó, Ré, Mi, Fá), com a resposta em qualquer posição. Alternativa: nomes espalhados.
+1. **O06, PN:** só o nome; nesse alcance cada nome tem um lugar só.
+2. **Formas de PN aprovadas** (O07: nome com dois lugares + registro; O08: Dó central + 2 nomes; O09: nome com dois lugares + registro + Dó central). Variar os alvos entre rodadas, sem associações fixas, cobrindo o alcance.
+3. **SN:** movimentos de até uma terça (vizinhas, pequenos saltos e repetições); uma sequência com repetição e outra sem, por rodada; 3 e 4 notas, direções e contornos variados; sem nome formal de intervalo.
+4. **NM:** 4 nomes distintos dentre os ensinados, misturando próximos e mais distantes; não só 4 nomes seguidos, nem padrões que deixem deduzir a resposta sem ler a pauta. O05 continua com Fá, Sol, Lá, Si.
+5. **SN com C08+C06** aprovado para a SN atual. Não é exclusão geral do C02 em sequências nominais: ele depende da habilidade que o item exige.
+6. **Início do PN:** equilibrar começar acima e abaixo, sem simetria impossível nos extremos; nenhuma resposta válida como início.
+7. **C01 visual na CP do O08**, conforme a ficha; divergência com a matriz mantida para harmonizar depois.
+8. Aprovados os ajustes do 3A, a correção parcial, as repetições e a falta de som antes da confirmação.
+
+**Ajustes feitos (entram no commit do 3C):**
+- **NM** (O06 a O09): o nome certo, pelo menos um vizinho dele e pelo menos um mais distante, mostrados na ordem da escala dando a volta (ex.: Sol, Lá, Si, Ré), com a resposta em qualquer posição. Teste: em 400 rodadas, menos de um terço das NM têm 4 nomes seguidos.
+- **Início do PN:** cada início é classificado pelo lugar certo mais próximo (abaixo dele: vem de cima; acima: vem de baixo). Se o alcance tem os dois, a rodada equilibra; num extremo (Dó central, o mais grave), usa o lado que existe sem gastar a vez do outro.
+- **Cobertura dos alvos do PN** (teste): O06 os 7 lugares; O07 Mi4, Fá4, Mi5, Fá5; O08 Dó4 a Sol4; O09 os nomes que a pauta tem duas vezes e o Dó central. Lá4 e Si4 aparecem na pauta uma vez só no O09, então lá não viram PN (são lidos na NM).
+- **SN** (teste): 3 e 4 notas, repetição, vizinhas e terças, mais de 20 contornos diferentes.
+
+## Pedaço 3C · T3.6 Leia e toque (feito)
+
+| Objetivo | Receita | Competências gravadas | Notas pedidas | Teclado |
+|---|---|---|---|---|
+| O10 | 6 TK, 2 TG, 2 TA | C08+C07 | Mi4–Dó5 | 8 brancas, Dó4–Dó5 |
+| O11 | 4 TK, 3 TC, 3 KP | TK, TC: C08+C07 · KP: C09+C07 | Mi4–Fá5 | 15 brancas, Dó4–Dó6 |
+| O12 | 5 TK, 2 TC, 3 SK | TK, TC: C08+C07 · SK: C08+C07+C02 | Dó4–Sol5 | 15 brancas, Dó4–Dó6 |
+
+- **Teclas a mais** (Dó4 e Ré4 no O10; acima de Fá5 ou Sol5 no O11 e O12) podem ser tocadas, mas nunca são pedidas.
+- **Referência de registro:** uma tecla com um ponto e a frase "O ponto marca o Dó central", "o Sol da 2ª linha" ou "o Dó do 3º espaço". A referência varia de questão a questão e nunca é a tecla pedida, nem uma das duas notas de TG/TA/TC, nem uma nota da SK. Se a melodia da SK usa as três, sorteia outra melodia. Para a mesma nota pedida aparecem referências diferentes (teste), então não existe regra fixa do tipo "Dó, exceto quando o alvo é Dó". Quando o ponto fica fora da tela, a frase diz para que lado arrastar.
+- **Rolagem:** o teclado de 15 brancas começa sempre na ponta esquerda (Dó4), qualquer que seja a resposta. No 1.0, ele ia para a ponta onde estava a nota. As 8 brancas do O10 cabem sem rolar.
+- **Escolha sem som:** na TK, TG, TA e TC, tocar uma tecla só a escolhe (azul com contorno, sem som). Outra tecla troca a escolha, e o "Pronto" envia. Depois disso, a tecla certa soa. Na SK, as teclas tocadas não soam; "Apagar" tira a última, uma tecla pode vir de novo (também em seguida) e, depois do "Pronto", a melodia certa soa com as notas acesas.
+- **Correção:** a tecla exata vale ✓; o mesmo nome em outra oitava vale ~; outra tecla ou tecla preta vale ✗. Na TG/TA/TC, as duas notas têm nomes diferentes, então tocar a outra nota é sempre ✗, nunca ~. Na SK, cada posição é corrigida na sua ordem: todas exatas ✓; algum nome certo (mesmo em outra oitava) ~; nenhum ✗. A resposta grava `components` = `{ right, named, total }`.
+- **TC:** "a mais grave" e "a mais aguda" em turnos. Com 3 TC (O11), uma forma aparece 2 vezes e a outra 1, alternando de rodada para rodada; com 2 TC (O12), uma de cada.
+- **KP:** a tecla acesa (laranja) nas 15 brancas, como figura inteira; escrever a nota exata em Mi4–Fá5. O início segue a regra do PN. Nada soa enquanto a nota se move; o mesmo nome em outra oitava é ~.
+- **SK:** 3 ou 4 notas de Dó4–Sol5, vizinhas, repetidas ou a uma terça, nunca todas iguais. Com 3 SK por rodada, comprimentos e repetição ficam 2–1 cada, com a sobra alternando por rodada e sorteados de forma independente (as quatro combinações aparecem).
+- **C02 na SK:** mantive a tabela aprovada (C08+C07+C02). Tocar a melodia em ordem, nas alturas exatas, reproduz o movimento dela no instrumento. É a divergência com a matriz já registrada; o teste da API aceita só ela.
+- **Tecla escolhida:** o estilo de tecla escolhida (ainda sem correção) passou de cinza-claro para azul com contorno, igual às casas preenchidas do Monte a sequência. A mudança vale também para os toques de "todos os Dós" da 1.0 e para a SEQ da T4.
+
+| Teste | Resultado |
+|---|---|
+| Geradores reais da 2.0, T3.1 a T3.6 (400 rodadas por nível), com os ajustes do 3B (NM, início e alvos do PN, SN) e a T3.6: receitas, competências, teclados, referência nunca pedida e variada, correção exata/oitava/outra, TG/TA/TC, KP, SK | 53 de 53 |
+| `packages/games` inteiro | 615 de 615 |
+| API: rodadas da 2.0 da T3.1 à T3.6, SK gravando `components`, T3.7 recusada na 2.0; T4, trilha e health | 37 de 37 |
+| Front: testes de unidade | 198 de 198 |
+| Navegador Chromium Linux, 3 tamanhos: T3.1 a T3.6 inteiras (2 sementes por nível), todas erradas, CT, e a escolha da T3.6 (trocar antes do "Pronto", rolagem na ponta esquerda, um ponto só) | 114 de 114 |
+| Navegador Linux em 360 px, regressão: `t4.spec`, `keyboard.spec`, `staff.spec` | 59 de 59 |
+| Tipos, ESLint, Prettier | sem erros |
+
+### Decisões pendentes do 3C
+
+1. **C02 na SK** (tabela aprovada): manter? Pela ressalva da decisão 5 do 3B, tirar o C02 seria o caminho se você entender que tocar as notas em ordem não exige interpretar o movimento.
+2. **Referências:** Dó central, Sol da 2ª linha e Dó do 3º espaço. O Fá da 5ª linha ficou de fora porque, no celular, ele começa fora da tela. Acrescentar?
+3. **Escolher e depois "Pronto"** na TK/TG/TA/TC (para nada soar antes da confirmação), diferente da T4, em que o toque já responde. Manter?
+4. **KP** mostra as 15 brancas inteiras como figura (cerca de 22 px por tecla em 360 px). Fica legível nas fotos; outra opção seria um trecho menor com o mapa do teclado, como na T4.

@@ -1,4 +1,5 @@
-import type { ListenOption, ListenQuestion, TextAnswer } from '@clube/games';
+import { type ListenOption, type ListenQuestion, type TextAnswer, optionKey } from '@clube/games';
+import { clefName } from './clef-text';
 import { type Letter, type PitchedNote, diatonicIndex, staffPosition } from '@clube/theory';
 import type { TFunction } from 'i18next';
 import { keyName, letterName } from './keyboard-text';
@@ -28,6 +29,11 @@ export function melodyShape(keys: readonly number[]): Shape {
 type Translate = (key: string, values?: Record<string, unknown>) => string;
 
 const names = (letters: readonly Letter[]) => letters.map(letterName).join(', ');
+/** "Dó, Ré, Mi": the notes by name. */
+const noteNames = (notes: readonly PitchedNote[]) => names(notes.map((n) => n.note.letter));
+/** The number of an option on the screen ("Opção 2"). */
+const optionNumber = (q: PublicListen, option: ListenOption) =>
+  q.options.findIndex((o) => optionKey(o) === optionKey(option)) + 1;
 
 /** The words of an option (also what screen readers say for a figure or a drawing). */
 export function optionLabel(t: TFunction, option: ListenOption): string {
@@ -43,10 +49,16 @@ export function optionLabel(t: TFunction, option: ListenOption): string {
     case 'names':
       return names(option.value);
     // what the drawing shows, never the name of the note
-    case 'staff':
-      return option.value.length === 1
-        ? tr('listen.staffPlace', { position: positionText(t, staffPosition(option.value[0]!)) })
-        : tr('listen.staffGoes', { shape: tr(`listen.contour.${staffShape(option.value)}`) });
+    case 'staff': {
+      if (option.value.length === 1) {
+        return tr('listen.staffPlace', { position: positionText(t, staffPosition(option.value[0]!)) });
+      }
+      const shape = tr(`listen.contour.${staffShape(option.value)}`);
+      // T4.8: the staves may be on either clef
+      return option.clefSign
+        ? tr('listen.staffGoesOn', { clef: clefName(t, option.clefSign), shape })
+        : tr('listen.staffGoes', { shape });
+    }
   }
 }
 
@@ -60,6 +72,9 @@ export function listenQuestionText(t: TFunction, q: PublicListen): { title: stri
   const title = tr(`listen.questions.${q.prompt}`, { instrument: theInstrument(t, q.instrument) });
   if (q.prompt === 'middleOne') return { title, hint: tr('listen.notTheEnds') };
   if (q.prompt === 'staffNote') return { title, hint: tr('listen.reference') };
+  if (q.prompt === 'clefMelody' || q.prompt === 'soundOfStaff' || q.prompt === 'secondToWritten') {
+    return { title, hint: tr(`listen.${q.prompt}Hint`) };
+  }
   return q.startLetter ? { title, hint: tr('listen.startsOn', { note: letterName(q.startLetter) }) } : { title };
 }
 
@@ -200,6 +215,26 @@ export function listenFeedback(
       return correct
         ? { title: yes, line: tr('staff.names.isNote', { note: name }) }
         : { title: tr('staff.names.wrong', { note: name }), line: f('staffNoteAgain') };
+    }
+    case 'clefMelody': {
+      const staff = right as Extract<ListenOption, { kind: 'staff' }>;
+      const line = f('melodyNotes', { names: noteNames(staff.value), clef: clefName(t, staff.clefSign ?? 'treble') });
+      return correct
+        ? { title: yes, line }
+        : { title: f('optionWas', { number: optionNumber(q, right) }), line: `${line} ${f('staffMelodyAgain')}` };
+    }
+    case 'soundOfStaff': {
+      const line = f('melodyNotes', { names: noteNames(q.written ?? []), clef: clefName(t, q.clefSign ?? 'treble') });
+      return { title: correct ? yes : f('wasSound', { number: soundNumber(right) }), line };
+    }
+    case 'secondToWritten': {
+      const [first, second] = q.written ?? [];
+      const line = f('secondIs', {
+        first: noteNames([first!]),
+        second: noteNames([second!]),
+        relation: f(`relations.${value}`),
+      });
+      return { title: correct ? yes : tr(`listen.answers.${value}`) + '.', line };
     }
     case 'melodyDirection':
     case 'whichMelody': {

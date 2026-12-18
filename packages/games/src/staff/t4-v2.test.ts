@@ -27,12 +27,14 @@ import {
   drawTrailRoundV2,
   gradeAnswer,
   longestFamilyRun,
+  midiOfPitchName,
 } from '../index';
 import { notesBetween } from './t3';
 import { OUTSIDE, OUTSIDE_STEP } from './t4-v2';
 
 const SEEDS = 400;
 const sci = toScientificPitch;
+const p = (name: string) => notesBetween(name, name)[0]!;
 const inRange = (note: PitchedNote, pool: readonly PitchedNote[]) => pool.map(sci).includes(sci(note));
 
 /** Every round of a level for many seeds and the first 4 rounds of a student. */
@@ -491,24 +493,35 @@ describe('T4 v2.0 · T4.6 Escreva a nota', () => {
   });
 });
 
-describe('T4 v2.0 · competencies of the objective and of each question', () => {
+describe('T4 v2.0 · competencies of the objective and of each question (table approved 18/12)', () => {
+  const C06 = ['C08', 'C06'];
   it.each([
-    ['T4.1', 1, ['C08', 'C06'], ['C08', 'C06']],
-    ['T4.2', 2, ['C08', 'C02', 'C06'], ['C08']],
-    ['T4.5', 2, ['C07', 'C08'], ['C07', 'C08']],
-    ['T4.6', 1, ['C09', 'C08', 'C07'], ['C09']],
-    ['T4.6', 2, ['C09', 'C08', 'C07'], ['C09']],
-    ['T4.7', 1, ['C08', 'C07', 'C06', 'C02'], ['C08']],
-    ['T4.7', 2, ['C08', 'C07', 'C06', 'C02'], ['C08']],
-  ] as const)(
-    '%s level %i: the objective keeps %j; with "conforme item", each question only the one without a condition until the table is approved',
-    (part, level, objective, evidenced) => {
-      for (const q of drawTrailRoundV2(part, level, 9)) {
+    ['T4.1', 1, ['C08', 'C06'], { NOM: C06, REF: C06, CLV: ['C08'], VIZ: C06 }],
+    ['T4.2', 1, ['C08', 'C06'], { NOM: C06, VIZ: C06, ERR: C06 }],
+    ['T4.2', 2, ['C08', 'C02', 'C06'], { NOM: C06, REL: ['C08', 'C02'], 'SEQ-N': C06, ERR: C06 }],
+    ['T4.3', 1, ['C08', 'C06'], { NOM: C06, SUP: ['C08'], ERR: C06 }],
+    ['T4.4', 1, ['C08', 'C06'], { NOM: C06, SUP: ['C08'], ERR: C06 }],
+    ['T4.5', 1, ['C08', 'C06'], { 'PAR-N': C06, NOM: C06, CLV: ['C08'] }],
+    ['T4.5', 2, ['C07', 'C08'], { 'PAR-H': ['C07', 'C08'], EQ: ['C07', 'C08'], 'CMP-H': ['C07', 'C08'] }],
+    ['T4.6', 1, ['C09', 'C08', 'C07'], { PN: ['C09'], KP: ['C09', 'C07'], PV: ['C09'] }],
+    ['T4.6', 2, ['C09', 'C08', 'C07'], { PNR: ['C09', 'C07'], KP: ['C09', 'C07'], TRA: ['C09', 'C08', 'C07'] }],
+    ['T4.7', 1, ['C08', 'C07', 'C06', 'C02'], { LOC: ['C08', 'C07'], 'CMP-I': ['C08', 'C07'] }],
+    ['T4.7', 2, ['C08', 'C07', 'C06', 'C02'], { LOC: ['C08', 'C07'], 'CMP-I': ['C08', 'C07'] }],
+  ] as const)('%s level %i: the objective keeps %j; each family evidences its own', (part, level, objective, byId) => {
+    for (const seed of [9, 10, 11]) {
+      for (const q of drawTrailRoundV2(part, level, seed)) {
         expect(q.objectiveCompetencies).toEqual(objective);
-        expect(q.competencies).toEqual(evidenced);
+        expect(q.modality).toBe('visual');
+        if (q.family === 'SEQ') {
+          // by name C06; on the keys, the exact key and the movement seen (C02 visual)
+          const keys = q.question.kind === 'keySequence';
+          expect(q.competencies).toEqual(keys ? ['C08', 'C07', 'C02'] : ['C08', 'C06']);
+        } else {
+          expect(q.competencies).toEqual((byId as Record<string, readonly string[]>)[q.family]);
+        }
       }
-    },
-  );
+    }
+  });
 });
 
 /** The keys of a keyboard on screen, low to high. */
@@ -580,6 +593,22 @@ describe('T4 v2.0 · T4.7 Leia e toque', () => {
     },
   );
 
+  it('CMP-I: two distinct notes at any distance, neighbours too', () => {
+    const gaps = new Set<number>();
+    for (let seed = 1; seed <= 200; seed++) {
+      for (const level of [1, 2]) {
+        for (const q of byFamily(drawTrailRoundV2('T4.7', level, seed), 'CMP-I') as FindQuestion[]) {
+          if (q.prompt.type !== 'staffPair') throw new Error('CMP-I without a pair');
+          const [a, b] = q.prompt.notes.map(diatonicIndex);
+          expect(a).not.toBe(b);
+          gaps.add(Math.abs(a! - b!));
+        }
+      }
+    }
+    expect(gaps.has(1)).toBe(true);
+    expect(Math.max(...gaps)).toBeGreaterThanOrEqual(4);
+  });
+
   it('LOC and CMP-I: the exact key ✓, the same name in another octave ~, another name ✗', () => {
     for (const level of [1, 2]) {
       const q = drawTrailRoundV2('T4.7', level, 4).find((x) => x.family === 'LOC')!.question as FindQuestion;
@@ -608,5 +637,131 @@ describe('T4 v2.0 · T4.7 Leia e toque', () => {
       expect(gradeAnswer(q, { keys: none }).result).toBe('wrong');
     }
     expect(repeated).toBe(true);
+  });
+});
+
+describe('T4 v2.0 · T4.8 Ouça nas duas claves', () => {
+  type Listen = Extract<TrailQuestion, { kind: 'listen' }>;
+  const heights = (notes: readonly PitchedNote[]) => notes.map(midiOf);
+  const melodyOf = (q: Listen, sound = 0) => q.sounds[sound]!.events.map((e) => e.pitch!);
+  const staffNotes = (q: Listen) =>
+    q.options.map((o) => (o.kind === 'staff' ? { clef: o.clefSign!, notes: o.value } : undefined)!);
+  const rounds = Array.from({ length: 300 }, (_, seed) => [seed, drawTrailRoundV2('T4.8', 1, seed, seed % 2)] as const);
+  /** The same steps by neighbours or repetitions, 3–4 notes, never one note only. */
+  const walks = (notes: readonly PitchedNote[]) => {
+    expect([3, 4]).toContain(notes.length);
+    for (let i = 1; i < notes.length; i++) {
+      expect(Math.abs(diatonicIndex(notes[i]!) - diatonicIndex(notes[i - 1]!))).toBeLessThanOrEqual(1);
+    }
+    expect(new Set(heights(notes)).size).toBeGreaterThan(1);
+  };
+  /** Where two melodies part: the first note that differs. */
+  const partsAt = (a: readonly PitchedNote[], b: readonly PitchedNote[]) =>
+    heights(a).findIndex((m, i) => m !== midiOf(b[i]!));
+  const inRange = (notes: readonly PitchedNote[], low: string, high: string) =>
+    notes.every((n) => midiOf(n) >= midiOf(p(low)) && midiOf(n) <= midiOf(p(high)));
+
+  it('AP 4 / PA 3 / AR 3, every one by ear, competencies by what each asks', () => {
+    for (const [, round] of rounds) {
+      const count = (id: string) => round.filter((q) => q.family === id).length;
+      expect([count('AP'), count('PA'), count('AR')]).toEqual([4, 3, 3]);
+      for (const q of round) {
+        expect(q.objective).toBe('T4-O12');
+        expect(q.objectiveCompetencies).toEqual(['C01', 'C02', 'C08', 'C07']);
+        expect(q.modality).toBe('auditory');
+        const listen = q.question as Listen;
+        if (q.family === 'AR') expect(q.competencies).toEqual(['C01']);
+        if (q.family === 'PA') expect(q.competencies).toEqual(['C08', 'C02']);
+        if (q.family === 'AP') {
+          const clefs = new Set(staffNotes(listen).map((s) => s.clef));
+          expect(q.competencies).toEqual(clefs.size > 1 ? ['C08', 'C02', 'C07'] : ['C08', 'C02']);
+        }
+      }
+    }
+  });
+
+  it('AP: one on each clef, two on two clefs (Lá3–Mi4) with the answer once on each; same start and length, other heights', () => {
+    for (const [, round] of rounds) {
+      const aps = round.filter((q) => q.family === 'AP').map((q) => q.question as Listen);
+      const kinds = aps.map((q) => {
+        const [a, b] = staffNotes(q);
+        const right = staffNotes(q)[q.correctIndex]!;
+        // the sound is the right staff
+        expect(melodyOf(q)).toEqual(right.notes.map(toScientificPitch));
+        expect(a!.notes.length).toBe(b!.notes.length);
+        expect(midiOf(a!.notes[0]!)).toBe(midiOf(b!.notes[0]!));
+        expect(heights(a!.notes)).not.toEqual(heights(b!.notes));
+        walks(a!.notes);
+        walks(b!.notes);
+        if (a!.clef !== b!.clef) {
+          expect(inRange([...a!.notes, ...b!.notes], 'A3', 'E4')).toBe(true);
+          return `mixed-${right.clef}`;
+        }
+        expect(inRange(a!.notes, a!.clef === 'bass' ? 'G2' : 'C4', a!.clef === 'bass' ? 'C4' : 'G5')).toBe(true);
+        return a!.clef;
+      });
+      expect(kinds.sort()).toEqual(['bass', 'mixed-bass', 'mixed-treble', 'treble']);
+      // two part on the 3rd note (two first notes the same), one of them meeting again on the last
+      const splits = aps.map((q) => {
+        const [a, b] = staffNotes(q);
+        return { at: partsAt(a!.notes, b!.notes), sameEnd: midiOf(a!.notes.at(-1)!) === midiOf(b!.notes.at(-1)!) };
+      });
+      expect(splits.filter((s) => s.at >= 2).length).toBeGreaterThanOrEqual(2);
+      expect(splits.filter((s) => s.at >= 2 && s.sameEnd).length).toBeGreaterThanOrEqual(1);
+      expect(splits.some((s) => s.at === 1)).toBe(true);
+    }
+  });
+
+  it('PA: a staff never sounded, two sounds of the same start and length; clefs 2–1, the extra alternating by round', () => {
+    const extra: Clef[] = [];
+    for (const [seed, round] of rounds) {
+      const pas = round.filter((q) => q.family === 'PA').map((q) => q.question as Listen);
+      for (const q of pas) {
+        expect(q.sounds).toHaveLength(2);
+        expect(q.written!.map(toScientificPitch)).toEqual(melodyOf(q, q.correctIndex));
+        const [a, b] = [0, 1].map((i) => q.sounds[i]!.events.map((e) => midiOfPitchName(e.pitch!)));
+        expect(a![0]).toBe(b![0]);
+        expect(a).toHaveLength(b!.length);
+        expect(a).not.toEqual(b);
+        walks(q.written!);
+        // same length and force: no accent tells which
+        for (const s of q.sounds) for (const e of s.events) expect([e.duration, e.gain]).toEqual([0.57, 0.8]);
+      }
+      const trebles = pas.filter((q) => q.clefSign === 'treble').length;
+      expect([1, 2]).toContain(trebles);
+      if (seed < 4) extra.push(trebles === 2 ? 'treble' : 'bass');
+    }
+    expect(extra[0]).not.toBe(extra[1]);
+  });
+
+  it('AR: a written neighbour or the same note; one lower, one equal, one higher; only the reference shown', () => {
+    for (const [, round] of rounds) {
+      const ars = round.filter((q) => q.family === 'AR').map((q) => q.question as Listen);
+      expect(ars.map((q) => q.correctIndex).sort()).toEqual([0, 1, 2]);
+      for (const q of ars) {
+        const [reference, second] = q.written!;
+        expect(q.shown).toBe(1);
+        expect(diatonicIndex(second!) - diatonicIndex(reference!)).toBe(q.correctIndex - 1);
+        expect(melodyOf(q)).toEqual([reference, second].map((n) => toScientificPitch(n!)));
+        expect(q.options.map((o) => o.value)).toEqual(['secondLower', 'equal', 'secondHigher']);
+      }
+    }
+  });
+
+  it('nothing below Sol2: the low sounds wait for the check on phones', () => {
+    for (const [, round] of rounds) {
+      for (const q of round) {
+        for (const s of (q.question as Listen).sounds) {
+          for (const e of s.events) expect(midiOfPitchName(e.pitch!)).toBeGreaterThanOrEqual(midiOf(p('G2')));
+        }
+      }
+    }
+  });
+
+  it('the answers: right ✓, the other ✗', () => {
+    for (const q of drawTrailRoundV2('T4.8', 1, 4).map((v) => v.question as Listen)) {
+      expect(gradeAnswer(q, { optionIndex: q.correctIndex }).result).toBe('correct');
+      expect(gradeAnswer(q, { optionIndex: (q.correctIndex + 1) % q.options.length }).result).toBe('wrong');
+    }
   });
 });

@@ -18,9 +18,11 @@ export function stageTitle(t: TFunction, stage: string): string {
 }
 
 /** "Toque a nota" for "T2.3". */
-export function substageTitle(t: TFunction, substage: string): string {
+export function substageTitle(t: TFunction, substage: string, version?: string): string {
   const table = t('trail.substages', { returnObjects: true }) as Table;
-  return (lookup(table, substage.split('.')) as string | undefined) ?? substage;
+  // content 2.0: its own title where it has one
+  const v2 = version === '2.0' ? (t('trail.substagesV2', { returnObjects: true }) as Table) : undefined;
+  return ((v2 && lookup(v2, substage.split('.'))) ?? lookup(table, substage.split('.')) ?? substage) as string;
 }
 
 /** "Ache no instrumento" for "find". */

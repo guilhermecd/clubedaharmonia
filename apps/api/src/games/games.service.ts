@@ -21,6 +21,8 @@ import {
   publicQuestion,
   reviewTarget,
   type PairCard,
+  type Modality,
+  keySequenceCounts,
 } from '@clube/games';
 import { type PitchedNote, noteAtStep, type Letter } from '@clube/theory';
 import {
@@ -52,6 +54,8 @@ export interface StoredQuestion extends PlannedQuestion {
     readonly family: string;
     readonly origin?: string;
     readonly competencies: readonly string[];
+    /** By eye or by ear (absent in rounds stored before it was kept: by eye). */
+    readonly modality?: Modality;
   };
 }
 
@@ -251,6 +255,8 @@ export class GamesService {
                   family: planned.evidence.family,
                   originObjectiveId: planned.evidence.origin ?? null,
                   competencies: [...planned.evidence.competencies],
+                  modality: planned.evidence.modality ?? 'visual',
+                  ...componentsOf(question, answer),
                 }
               : {}),
             timeMs: dto.timeMs ?? null,
@@ -387,11 +393,11 @@ function trailQuestions(
   if (version !== '2.0')
     return drawTrailRound(substage, level, seed).map((question) => ({ substage, level, question }));
   return drawTrailRoundV2(substage, level, seed, round).map(
-    ({ question, objective, family, origin, competencies }) => ({
+    ({ question, objective, family, origin, competencies, modality }) => ({
       substage,
       level,
       question,
-      evidence: { objective, family, ...(origin ? { origin } : {}), competencies },
+      evidence: { objective, family, ...(origin ? { origin } : {}), competencies, modality },
     }),
   );
 }
@@ -555,9 +561,12 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
           : o.kind === 'names'
             ? { kind: o.kind, letters: [...o.value] }
             : o.kind === 'staff'
-              ? { kind: o.kind, notes: o.value.map(pitched) }
+              ? { kind: o.kind, notes: o.value.map(pitched), ...(o.clefSign ? { clefSign: o.clefSign } : {}) }
               : { kind: o.kind, value: o.value },
       ),
+      ...(q.written ? { written: q.written.map(pitched) } : {}),
+      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
+      ...(q.shown !== undefined ? { shown: q.shown } : {}),
       ...(q.instrument ? { instrument: q.instrument } : {}),
       ...(q.startLetter ? { startLetter: q.startLetter } : {}),
       ...(q.melodyKeys ? { melodyKeys: [...q.melodyKeys] } : {}),
@@ -609,4 +618,14 @@ function questionJson(q: TrailQuestion, answer: TrailAnswer) {
   const on = q.kind === 'pairs' ? q.cards[missedCard(q.matches, answer)]! : q.kind === 'find' ? q.prompt : q;
   const clef = 'clefSign' in on && on.clefSign ? { clef: on.clefSign } : {};
   return JSON.parse(JSON.stringify(note ? { ...q, note: { ...pitched(note), ...clef } } : q)) as object;
+}
+
+/**
+ * The parts of an answer, kept for the diagnosis: in a sequence on the keys, the exact keys and
+ * the keys of the right name at their place, apart (a ✓ in every competency is never assumed).
+ */
+function componentsOf(question: TrailQuestion, answer: TrailAnswer) {
+  if (question.kind !== 'keySequence' || !('keys' in answer)) return {};
+  const { exact, named } = keySequenceCounts(question.targets, answer.keys);
+  return { components: { right: exact, named, total: question.targets.length } };
 }

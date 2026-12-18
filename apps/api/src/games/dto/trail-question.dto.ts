@@ -39,6 +39,9 @@ const ASKS = [
   'whichMelody',
   'staffMelody',
   'staffNote',
+  'clefMelody',
+  'soundOfStaff',
+  'secondToWritten',
   // staffText (and lower, higher)
   'lineOrSpace',
   'whichLine',
@@ -199,8 +202,14 @@ export class ListenOptionDto {
   @ApiPropertyOptional({ enum: LETTERS, isArray: true, description: 'names: the melody by note names' })
   letters?: string[];
 
-  @ApiPropertyOptional({ type: [PitchedNoteDto], description: 'staff: 1 to 4 notes on a small treble staff' })
+  @ApiPropertyOptional({ type: [PitchedNoteDto], description: 'staff: 1 to 4 notes on a small staff' })
   notes?: PitchedNoteDto[];
+
+  @ApiPropertyOptional({
+    enum: ['treble', 'bass'],
+    description: 'staff: the clef of the small staff; treble when missing',
+  })
+  clefSign?: string;
 }
 
 /** A card of Ache o erro. */
@@ -341,7 +350,7 @@ export class TrailQuestionDto {
   @ApiPropertyOptional({
     enum: ['treble', 'bass'],
     description:
-      'staff, staffText, spot, place, sequence: which clef; treble when missing. In compareClefs it is the clef of the first note',
+      'staff, staffText, spot, place, sequence, listen (written): which clef; treble when missing. In compareClefs it is the clef of the first note',
   })
   clefSign?: string;
 
@@ -435,4 +444,17 @@ export class TrailQuestionDto {
     description: 'listen, T2.7: the melody as keys, to light them after a mistake',
   })
   melodyKeys?: number[];
+
+  @ApiPropertyOptional({
+    type: [PitchedNoteDto],
+    description:
+      'listen, T4.8: the staff of the question. soundOfStaff: the melody, not played before the answer; secondToWritten: the written note and the hidden one heard after it',
+  })
+  written?: PitchedNoteDto[];
+
+  @ApiPropertyOptional({
+    example: 1,
+    description: 'listen, secondToWritten: notes of `written` shown before the answer',
+  })
+  shown?: number;
 }

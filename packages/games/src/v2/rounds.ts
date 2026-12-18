@@ -38,10 +38,26 @@ export interface Family {
   readonly draw: (input: FamilyDraw) => TrailQuestion;
   /**
    * Competencies a question of this family evidences besides the ones of every question of the
-   * level (`LevelSpec.evidencedByAll`): the sheet's "conforme item", once the owner approves the
-   * table of `docs/diferencas-T4-v2.md`. Without it, none.
+   * level (`LevelSpec.evidencedByAll`): the sheet's "conforme item", by the table the owner
+   * approved (`docs/diferencas-T4-v2.md`). Without it, none.
    */
   readonly evidence?: (question: TrailQuestion) => readonly string[];
+  /**
+   * How the question is answered: by eye (`visual`) or by ear (`auditory`). The same competency
+   * (C02) is a different evidence in each, so the answer keeps it. Visual unless said.
+   */
+  readonly modality?: Modality;
+}
+
+/** How a question is answered: by eye or by ear. */
+export type Modality = 'visual' | 'auditory';
+
+/** The family with the competencies its questions evidence besides the level's. */
+export function withEvidence(
+  family: Family,
+  evidence: readonly string[] | ((question: TrailQuestion) => readonly string[]),
+): Family {
+  return { ...family, evidence: typeof evidence === 'function' ? evidence : () => evidence };
 }
 
 /** One level of version 2.0: its objective and the recipe of its 10 questions. */
@@ -76,6 +92,8 @@ export interface V2Question {
   readonly objectiveCompetencies: readonly string[];
   /** Competencies this question evidences. */
   readonly competencies: readonly string[];
+  /** By eye or by ear. */
+  readonly modality: Modality;
 }
 
 const MAX_SAME_ANSWER_RUN = 3;
@@ -103,6 +121,7 @@ export function drawLevel(spec: LevelSpec, seed: number, round = 0): V2Question[
         ...(slot.origin ? { origin: slot.origin } : {}),
         objectiveCompetencies: spec.objectiveCompetencies,
         competencies: [...new Set([...spec.evidencedByAll, ...(slot.family.evidence?.(question) ?? [])])],
+        modality: slot.family.modality ?? 'visual',
       };
     });
     const asked = questions.map((q) => q.question);

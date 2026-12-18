@@ -3,7 +3,7 @@
  * list of notes or noises with their time, length and force, so the app plays the same thing
  * the API drew. The answer is an option index, graded like Relâmpago.
  */
-import { type Letter, type PitchedNote, toScientificPitch } from '@clube/theory';
+import { type Clef, type Letter, type PitchedNote, toScientificPitch } from '@clube/theory';
 
 /** Pitched instruments the app has samples of. */
 export const INSTRUMENTS = ['piano', 'flute', 'guitar', 'violin', 'voice', 'xylophone'] as const;
@@ -68,7 +68,10 @@ export type ListenPrompt =
   | 'melodyDirection' // T2.7 "A melodia subiu ou desceu?"
   | 'whichMelody' // T2.7 level 3 "Qual foi a melodia?"
   | 'staffMelody' // T3.7 "Qual pauta mostra esta melodia?"
-  | 'staffNote'; // T3.7 level 2, after the Dó central
+  | 'staffNote' // T3.7 level 2, after the Dó central
+  | 'clefMelody' // T4.8 AP: "Qual pauta mostra esta melodia?", staves on either clef
+  | 'soundOfStaff' // T4.8 PA: "Qual som é a melodia desta pauta?"
+  | 'secondToWritten'; // T4.8 AR: the written note sounds, then a hidden one
 
 /** Text answers, each with its own words on the screen. */
 export const TEXT_ANSWERS = [
@@ -86,6 +89,8 @@ export const TEXT_ANSWERS = [
   'high',
   'secondLower',
   'secondHigher',
+  // T4.8 AR: "Igual", between "Mais grave" and "Mais agudo"
+  'equal',
   'up',
   'down',
   'same',
@@ -113,8 +118,8 @@ export type ListenOption =
   /** Heights of the notes, from 0 (lowest): [0, 2, 1] goes up and comes down. */
   | { readonly kind: 'contour'; readonly value: readonly number[] }
   | { readonly kind: 'names'; readonly value: readonly Letter[] }
-  /** A small treble staff with 1 to 4 notes. */
-  | { readonly kind: 'staff'; readonly value: readonly PitchedNote[] };
+  /** A small staff with 1 to 4 notes, on the treble clef unless `clefSign` says (T4.8). */
+  | { readonly kind: 'staff'; readonly value: readonly PitchedNote[]; readonly clefSign?: Clef };
 
 /** Ouça e responda. */
 export interface ListenQuestion {
@@ -134,10 +139,21 @@ export interface ListenQuestion {
    * answer. It only tells what the sound already tells.
    */
   readonly melodyKeys?: readonly number[];
+  /**
+   * T4.8: the staff of the question. PA: the melody to find among the sounds, never played before
+   * the answer. AR: the written note, then the one heard after it, hidden until the answer.
+   */
+  readonly written?: readonly PitchedNote[];
+  /** Clef of `written`. */
+  readonly clefSign?: Clef;
+  /** Notes of `written` shown before the answer (AR: 1, the reference); all when absent. */
+  readonly shown?: number;
 }
 
 /** Key of an option, to compare options and keep answers from repeating. */
 export function optionKey(option: ListenOption): string {
-  if (option.kind === 'staff') return `staff:${option.value.map(toScientificPitch).join(',')}`;
+  if (option.kind === 'staff') {
+    return `staff:${option.clefSign ?? 'treble'}:${option.value.map(toScientificPitch).join(',')}`;
+  }
   return `${option.kind}:${Array.isArray(option.value) ? option.value.join(',') : String(option.value)}`;
 }

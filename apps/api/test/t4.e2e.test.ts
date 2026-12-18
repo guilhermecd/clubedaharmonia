@@ -123,6 +123,7 @@ describe('stage T4', () => {
       ['T4.6', 2, 'T4-O09'],
       ['T4.7', 1, 'T4-O10'],
       ['T4.7', 2, 'T4-O11'],
+      ['T4.8', 1, 'T4-O12'],
     ] as const)(
       '%s level %i: the round is of 2.0 and each answer keeps %s and its family',
       async (part, level, objective) => {
@@ -139,7 +140,20 @@ describe('stage T4', () => {
         for (const a of answers) {
           expect(a).toMatchObject({ objectiveId: objective, result: 'correct', originObjectiveId: null });
           expect(a.family).toMatch(/^[A-Z]+(-[A-Z]+)?$/);
-          expect(a.competencies).toEqual(levelSpecV2(part, level)!.evidencedByAll);
+          // each family its own competencies (table of 18/12), always inside the objective's
+          const spec = levelSpecV2(part, level)!;
+          expect(a.competencies).toEqual(expect.arrayContaining([...spec.evidencedByAll]));
+          for (const c of a.competencies) expect(spec.objectiveCompetencies).toContain(c);
+          expect(a.competencies.length).toBeGreaterThan(0);
+          // by ear only in T4.8
+          expect(a.modality).toBe(part === 'T4.8' ? 'auditory' : 'visual');
+          const question = a.question as { kind: string; targets?: number[] };
+          if (question.kind === 'keySequence') {
+            const total = question.targets!.length;
+            expect(a.components).toEqual({ right: total, named: total, total });
+          } else {
+            expect(a.components).toBeNull();
+          }
         }
       },
     );
@@ -147,7 +161,7 @@ describe('stage T4', () => {
     it('a level not built in 2.0 yet cannot be tried in it', async () => {
       const { classroomId, teacherId } = await teacherWithClassroom(app, 'v2-none');
       const user = { id: teacherId, kind: 'teacher' } as never;
-      await expect(app.get(GamesService).openTrialRound(user, classroomId, 'T4.8', 1, 11, '2.0')).rejects.toThrow(
+      await expect(app.get(GamesService).openTrialRound(user, classroomId, 'T4.9', 1, 11, '2.0')).rejects.toThrow(
         /not ready/,
       );
     });

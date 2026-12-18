@@ -66,6 +66,27 @@ Branch `feat/t4-v2` · Fonte: `docs/trilha/T4-clave-de-fa-e-linhas-suplementares
 | Navegador Linux, 3 tamanhos: T4.5 e T4.7 da 2.0 inteiras e todas erradas, mais fotos | 54 de 54 |
 | Tipos (games, web, API), ESLint, Prettier | sem erros |
 
+## Decisões de 18/12 sobre o 2C (feito)
+
+- Tabela de competências aplicada por família (`withEvidence`); CLV, SUP e PV só com a competência sem condição.
+- Modalidade gravada em cada resposta (`answers.modality`), contagens da SEQ no teclado em `components`.
+- CMP-I com notas vizinhas.
+
+## Pedaço 2D · T4.8 (feito)
+
+- **Famílias:** AP, PA, AR, todas de ouvido. Nível O12.
+- **Escuta com pauta em qualquer clave** (opções e pauta da questão), resposta "Igual".
+- **Diferenças:** `docs/diferencas-T4-v2.md`, seção 2D.
+
+| Teste | Resultado |
+|---|---|
+| Geradores da 2.0, T4.1 a T4.8, competências da tabela, CMP-I vizinha, AP/PA/AR | 43 de 43 |
+| `packages/games`: pauta, 2.0, escuta, teclado, modos | 234 de 234 |
+| API: rodadas da 2.0 de T4.1 a T4.8 (modalidade, competências, `components`; T4.9 ainda recusada), health | 14 + 3 |
+| Front: textos, telas de rodada e páginas | 125 de 125 |
+| Navegador Linux, 3 tamanhos: T4.8 da 2.0 inteira e toda errada, mais fotos | 27 de 27 |
+| Tipos (games, web, API), ESLint, Prettier | sem erros |
+
 ## Plano da T4 em pedaços (um commit testado por pedaço; um PR no fim)
 
 | Pedaço | Conteúdo | Telas novas |
@@ -73,7 +94,7 @@ Branch `feat/t4-v2` · Fonte: `docs/trilha/T4-clave-de-fa-e-linhas-suplementares
 | 2A ✓ | Sorteio por versão (a API sorteia pela versão ativa; o professor experimenta a 2.0 com `PREVIEW_PARTS`); T4.1–T4.4: NOM, REF, CLV (pauta sem clave), VIZ, REL, SEQ-N, ERR, SUP com as regras de gabarito da §5 | pauta sem clave; opções de posição (SUP) |
 | 2B ✓ | T4.5 (PAR-N, PAR-H, EQ, CMP-H) e T4.6 (PN, KP com janelas de 8 brancas, PV, PNR, TRA) | ajustes nas telas existentes |
 | 2C ✓ | T4.7 (LOC, CMP-I, SEQ nominal e instrumental, recortes da P01, minimapa do Dó central, parcial por componente) | minimapa; sequência no teclado |
-| 2D | T4.8 Ouça nas duas claves (AP, PA, AR) | áudio → pauta e pauta → áudio |
+| 2D ✓ | T4.8 Ouça nas duas claves (AP, PA, AR) | áudio → pauta e pauta → áudio |
 | 2E | T4.9 (O13 e O14, cobertura 1–2–1–1–1–1–1–2 e 1–1–1–1–2–1–1–2, origem gravada), Trilha da turma, fotos, diferenças, script de migração da T4.8 (só simulado; sem rodar em produção) | — |
 
 Cada família ganha teste do gerador real (não só da receita), como pede a decisão 10.

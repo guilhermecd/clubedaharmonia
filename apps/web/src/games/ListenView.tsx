@@ -1,3 +1,4 @@
+import { type PitchedNote, midiOf, otherClef, parsePitchedNote } from '@clube/theory';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { playSound, preloadSounds, stopSounds } from '../audio/sounds';
@@ -5,11 +6,17 @@ import { Icon } from '../components/atoms';
 import { AnswerGrid, ContourDrawing, PianoKeyboard, SoundButtons, Staff, WayArrows } from '../components/molecules';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
+import { clefName } from '../game-text/clef-text';
 import { listenFeedback, listenQuestionText, optionLabel } from '../game-text/listen-text';
 import { noteName } from '../game-text/treble-reading-text';
 import { type QuestionViewProps, shortcutsHint } from './question-view';
 import { COUNT_DELAY } from './staff-player';
 import { TEXT_KEYBOARD } from './text-keyboard';
+
+const LOW_COMMON = midiOf(parsePitchedNote('A3'));
+const HIGH_COMMON = midiOf(parsePitchedNote('E4'));
+/** Lá3–Mi4: the notes the two clefs both show near their staff. */
+const inBothClefs = (note: PitchedNote) => midiOf(note) >= LOW_COMMON && midiOf(note) <= HIGH_COMMON;
 
 /** Seconds between the sounds that play on their own ("meio segundo entre eles"). */
 const SOUND_GAP = 0.5;
@@ -61,11 +68,16 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listenSounds]);
 
-  // T3.7: after a mistake, the melody plays again with its notes lighting one by one
-  const replayOnMistake = Boolean(grade && !grade.result.isCorrect && question.options[0]?.kind === 'staff');
+  // T3.7 and T4.8: after a mistake, the melody plays again with its notes lighting one by one
+  const written = question.written;
+  const replayOnMistake = Boolean(
+    grade && !grade.result.isCorrect && (question.options[0]?.kind === 'staff' || written),
+  );
+  // T4.8 PA: the right sound is the one that plays again
+  const replayed = question.prompt === 'soundOfStaff' ? (grade?.result.correctIndex ?? 0) : 0;
   useEffect(() => {
     if (!replayOnMistake) return;
-    const timer = window.setTimeout(() => void play([0], true), COUNT_DELAY * 1000);
+    const timer = window.setTimeout(() => void play([replayed], true), COUNT_DELAY * 1000);
     const token = playToken;
     return () => {
       window.clearTimeout(timer);
@@ -86,7 +98,7 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
   const right = grade ? question.options[grade.result.correctIndex ?? 0] : undefined;
   const kinds = new Set(question.options.map((o) => o.kind));
   const melodyKeys = question.melodyKeys;
-  const replayLit = () => void play([0], true);
+  const replayLit = () => void play([replayed], true);
   // T3.7 level 2: the first note heard is the Dó central, which is not on the staff
   const litOnStaff = litEvent === undefined ? undefined : question.prompt === 'staffNote' ? litEvent - 1 : litEvent;
   const replayAll = () => void play(question.sounds.map((_, i) => i));
@@ -96,6 +108,32 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
       : undefined;
   // T2.7: after a mistake, the melody plays again with its keys lighting up
   const showKeys = Boolean(grade && !grade.result.isCorrect && melodyKeys);
+  // T4.8: the staff of the question (PA's melody; AR's written note, the hidden one after the answer)
+  const writtenClef = question.clefSign ?? 'treble';
+  const writtenStaff = written && (
+    <Staff
+      // small after the answer, beside the other clef
+      option={Boolean(grade)}
+      clef={writtenClef}
+      tall={writtenClef === 'bass' ? 'above' : 'below'}
+      label={t(question.shown ? 'listen.referenceLabel' : 'listen.writtenLabel', {
+        clef: clefName(t, writtenClef),
+        count: written.length,
+      })}
+      notes={written.slice(0, grade ? written.length : (question.shown ?? written.length)).map((note, n) => ({
+        note,
+        tone: litEvent === undefined ? 'plain' : litEvent === n ? 'lit' : 'faded',
+      }))}
+    />
+  );
+  // after the answer, the same notes on the other clef, when both clefs show them (Lá3–Mi4)
+  const rightStaff = right?.kind === 'staff' ? right : undefined;
+  const shownMelody = rightStaff?.clefSign ? rightStaff.value : written;
+  const shownClef = rightStaff?.clefSign ?? writtenClef;
+  const onOtherClef =
+    grade && shownMelody && (rightStaff?.clefSign || written) && shownMelody.every((n) => inBothClefs(n))
+      ? otherClef(shownClef)
+      : undefined;
   return (
     <RoundTemplate
       {...frame}
@@ -110,7 +148,29 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
             noteName={(n) => noteName(n.note)}
           />
         ) : (
-          <SoundButtons count={question.sounds.length} playing={playing} onPlay={(i) => void play([i])} />
+          <div className="flex flex-col gap-3">
+            {grade && (written || onOtherClef) ? (
+              // after the answer: the staff of the question whole, and the same notes on the other clef
+              // when both clefs show them; the feedback plays the sound again
+              <div className={written && onOtherClef ? 'grid grid-cols-2 gap-3' : 'mx-auto w-1/2'}>
+                {written && writtenStaff}
+                {onOtherClef && shownMelody && (
+                  <Staff
+                    option
+                    clef={onOtherClef}
+                    tall={onOtherClef === 'bass' ? 'above' : 'below'}
+                    label={t('listen.otherClefLabel', { clef: clefName(t, onOtherClef) })}
+                    notes={shownMelody.map((note) => ({ note }))}
+                  />
+                )}
+              </div>
+            ) : (
+              <>
+                {writtenStaff}
+                <SoundButtons count={question.sounds.length} playing={playing} onPlay={(i) => void play([i])} />
+              </>
+            )}
+          </div>
         )
       }
       answers={
@@ -142,6 +202,10 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
                           <Staff
                             option
                             label=""
+                            clef={o.clefSign ?? 'treble'}
+                            {...(o.clefSign
+                              ? { tall: o.clefSign === 'bass' ? ('above' as const) : ('below' as const) }
+                              : {})}
                             notes={o.value.map((note, n) => ({
                               note,
                               tone: lit === undefined || lit === n ? 'plain' : 'faded',

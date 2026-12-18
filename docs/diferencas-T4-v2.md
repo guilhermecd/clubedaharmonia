@@ -97,3 +97,48 @@ Fotos em 390×844, 360×800 e 1280×800: `docs/telas/t4v2-loc-mapa-*.png` (Fá2�
 | Tela de 360 px | A sequência no teclado não cabia: teclado mais baixo, casas menores, dica de uma linha, "Apagar" curto. | Teste de recorte em 360×800. |
 | EQ da clave de fá | A pauta reserva espaço em cima quando a nota está na clave de fá (o Ré4 saía cortado). | Achado na foto. |
 | API | `keySequence` no DTO da questão; a resposta `keys` aceita até 4 teclas (eram 3). | |
+
+## Decisões do responsável sobre o 2C e a tabela de competências (18/12/2026)
+
+1. **CMP-I:** notas vizinhas permitidas. As duas notas só precisam ter alturas diferentes e ficar no alcance aprovado; o par sai de todos os pares possíveis, sem excluir os próximos. Um teste confere que aparecem pares vizinhos e pares distantes.
+2. **O10:** só o mapa, sem nome na tecla Fá2 (como estava).
+3. **Tabela de competências aprovada e aplicada** (cada questão grava o que evidencia; o objetivo continua com a lista da ficha):
+
+   | Objetivo | Família → competências gravadas |
+   |---|---|
+   | O01 | NOM, REF, VIZ: C08+C06 · **CLV: C08** |
+   | O02 | NOM, VIZ, ERR: C08+C06 |
+   | O03 | NOM, SEQ-N, ERR: C08+C06 · REL: C08+C02 |
+   | O04, O05 | NOM, ERR: C08+C06 · **SUP: C08** |
+   | O06 | PAR-N, NOM: C08+C06 · **CLV: C08** |
+   | O07 | PAR-H, EQ, CMP-H: C07+C08 |
+   | O08 | PN: C09 · KP: C09+C07 · **PV: C09** (a relação espacial não exige ler a altura) |
+   | O09 | PNR: C09+C07 · KP: C09+C07 · TRA: C09+C08+C07 |
+   | O10, O11 | LOC, CMP-I: C08+C07 · SEQ nominal: C08+C06 · SEQ no teclado: C08+C07+C02 |
+
+   - **Divergência a harmonizar nos documentos:** TRA grava C08, como pede a ficha; a matriz não lista C08 em O08/O09.
+   - **C02 da SEQ no teclado** é aplicação visual (o movimento visto na pauta), não evidência auditiva. Por isso cada resposta grava agora também a **modalidade** (`visual` ou `auditiva`, coluna nova `answers.modality`, migração só aditiva; respostas antigas ficam vazias).
+   - **Nada de acerto automático em todas as competências:** a resposta e a questão completas já ficavam gravadas. Na SEQ no teclado, a resposta grava também as contagens separadas em `components` (`right` = teclas exatas, `named` = nome certo na casa, `total`).
+4. **Sequência no teclado, diagnóstico parcial:** confirmado no código (`keySequenceCounts`). O nome é comparado **casa a casa**: a tecla da casa *i* com a nota *i* da pauta. Um nome certo em outra casa não conta.
+5. Uma sequência nominal e duas no teclado por rodada (como estava).
+
+## Pedaço 2D · T4.8 Ouça nas duas claves (O12)
+
+Fotos em 390×844, 360×800 e 1280×800:
+- `docs/telas/t4v2-ap-duas-claves-*.png`: AP com uma pauta em cada clave, antes da resposta.
+- `t4v2-ap-erro-*.png`: depois do erro, com a melodia certa também na outra clave.
+- `t4v2-pa-*.png` e `t4v2-pa-erro-*.png`: PA.
+- `t4v2-ar-*.png` e `t4v2-ar-erro-*.png`: AR, com a nota escondida até a resposta.
+
+| Ponto | Como ficou | Por quê / alternativa |
+|---|---|---|
+| Receita | AP 4 / PA 3 / AR 3, todas de ouvido (`modality: auditiva`). | Ficha. |
+| Melodias | Piano, 3–4 sons, vizinhas ou repetidas (nunca uma nota só), mesma duração (0,57 s) e mesma força: nada de acento como pista. | Ficha §Ouça e responda. |
+| Alcances | Uma clave só: sol **Dó4–Sol5**, fá **Sol2–Dó4** (pauta e linhas suplementares em direção ao Dó central). Duas claves juntas: **Lá3–Mi4**. Nada abaixo de Sol2 (teste). | A ficha não fixa o alcance de uma clave só. O piso de Sol2 é por cautela de audibilidade: **falta validar os graves em celular** (`audibilityValidationPending`). Diga se quer outro alcance. |
+| AP | Duas pautas, mesma primeira altura e mesmo comprimento, alturas diferentes (nunca só a clave). Por rodada: 1 em sol, 1 em fá, 2 com uma pauta em cada clave, a certa uma vez em sol e uma em fá. Divisão: 2 separam na 3ª nota, 1 delas reencontra na última; as outras 2 separam na 2ª. | Ficha. As pautas-alternativa nunca soam antes da resposta. |
+| PA | Uma pauta (nunca tocada antes da resposta) e dois sons, mesma primeira nota e comprimento. Claves 2–1, a excedente alternando por rodada. Os sons tocam sozinhos uma vez e depois quantas vezes o aluno quiser. | Ficha: "primeira referência pode soar". Como os dois sons começam na mesma nota, ouvir qualquer um já dá a referência; **não fiz botão separado de "primeira nota"**. Diga se quer. |
+| AR | A nota escrita soa, depois outra, escondida: mais grave, igual ou mais aguda (nessa ordem na tela). Vizinha ou a mesma; uma de cada por rodada; claves 2–1 alternando. | Ficha e exemplo C4 → B3 (meio tom incluído). |
+| Competências | **AR: C01** (a nota escrita soa, ler não é necessário). **PA: C08+C02.** **AP: C08+C02**, mais **C07** quando as pautas estão em claves diferentes (o registro decide). | Ficha "Se a leitura não for necessária, evidência C01, não C08" e matriz "C01 O12/AR", "C02 … distinção visual/auditiva", "C07 itens pertinentes O12". **Para aprovar:** C01 também na AP e na PA ("itens de escuta efetiva")? Por ora, não. |
+| Retorno | Toca de novo com as notas acendendo (na AP, na pauta certa; na PA, o som certo sobre a pauta). Mostra os nomes e a clave. Na AR, revela a segunda nota na pauta. Quando todas as notas estão em Lá3–Mi4, mostra também as mesmas notas na outra clave. | Ficha "mostra representação correta, incluindo outra clave quando possível". |
+| Título e som na tela de experimentar | Com `?version=2.0`, a T4.8 aparece como "Ouça nas duas claves" e pede o som ligado (na 1.0 continua "Hastes", sem som). | Achado na foto. |
+| API | Questão de escuta com `written`, `clefSign`, `shown`; pauta-opção com `clefSign`; perguntas `clefMelody`, `soundOfStaff`, `secondToWritten`; resposta de texto `equal`. | |

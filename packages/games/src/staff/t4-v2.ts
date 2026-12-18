@@ -49,6 +49,7 @@ import { type DrawState, evenly, half, pickVaried } from '../drawing';
 import type {
   FindQuestion,
   KeySequenceQuestion,
+  TrailQuestion,
   KeyboardView,
   Movement,
   OutsidePlace,
@@ -62,10 +63,11 @@ import type {
   StaffQuestion,
   StaffTextQuestion,
 } from '../keyboard/questions';
+import type { ListenOption, ListenQuestion, Sound } from '../listen/questions';
 import { type Random, pick, randomInt, shuffle } from '../random';
 import { balancedPositions } from '../recipe';
-import type { Family, LevelSpec } from '../v2/rounds';
-import { drawNote, drawPair, notesBetween, staffText } from './t3';
+import { type Family, type LevelSpec, withEvidence } from '../v2/rounds';
+import { drawNote, notesBetween, staffText } from './t3';
 import { CLEF_STEPS, ON_BOTH_CLEFS, sameNotes, signOf, spotName, staffName } from './t4';
 
 type Side = 'above' | 'below';
@@ -590,6 +592,19 @@ function placeToTouch(state: DrawState, level: ReadAndTouch, family: string, eno
   return { clef, stretch: chosen, notes: onIt(chosen) };
 }
 
+/**
+ * Two distinct notes of the pool and the one to tap: the higher (up) or the lower. Any distance,
+ * neighbours too (decision of 18/12: "alturas distintas", close comparisons not left out).
+ */
+function distinctPair(state: DrawState, pool: readonly PitchedNote[], direction: 'up' | 'down') {
+  const [low, high] = shuffle(state.random, [
+    ...pool.flatMap((a, i) => pool.slice(i + 1).map((b) => [a, b] as const)),
+  ])[0]!;
+  const right = direction === 'up' ? high : low;
+  const other = direction === 'up' ? low : high;
+  return { right, notes: half(state, 'rightFirst') ? [right, other] : [other, right] };
+}
+
 /** LOC: a note on the staff, its exact key. */
 function loc(level: ReadAndTouch): Family {
   return {
@@ -617,9 +632,9 @@ function cmpI(level: ReadAndTouch): Family {
     id: 'CMP-I',
     game: 'find',
     draw: ({ state }): FindQuestion => {
-      const { clef, stretch: s, notes } = placeToTouch(state, level, 'CMP-I', 3);
+      const { clef, stretch: s, notes } = placeToTouch(state, level, 'CMP-I', 2);
       const direction = evenly(state, 'cmpI', ['down', 'up'] as const);
-      const { notes: pair, right } = drawPair(state, notes, direction);
+      const { notes: pair, right } = distinctPair(state, notes, direction);
       return {
         kind: 'find',
         index: state.index,
@@ -675,7 +690,194 @@ function seq(level: ReadAndTouch): Family {
 const fiveAndFive = (random: Random) =>
   shuffle(random, [...Array<Side>(5).fill('above'), ...Array<Side>(5).fill('below')]);
 
+// ---- T4.8 Ouça nas duas claves (O12)
+
+/**
+ * Melodies on one clef: the staff and the ledger lines toward the Dó central. The bass stops at
+ * Sol2 until the low sounds are checked on phones (`audibilityValidationPending`).
+ */
+export const AUDIO_POOL: Readonly<Record<Clef, readonly PitchedNote[]>> = {
+  treble: notesBetween('C4', 'G5'),
+  bass: notesBetween('G2', 'C4'),
+};
+/** Steps between the notes of a melody: neighbours or the same note. */
+const AUDIO_STEPS = [-1, 0, 1] as const;
+
+/** The notes on the piano, one by one, same length and force (no accent tells the answer). */
+const melodySound = (notes: readonly PitchedNote[]): Sound => ({
+  events: notes.map((n, i) => ({
+    at: i * 0.6,
+    duration: 0.57,
+    gain: 0.8,
+    pitch: toScientificPitch(n),
+    instrument: 'piano' as const,
+  })),
+});
+
+/**
+ * Where two melodies of the same start part: on the 2nd note; on the 3rd (the two first notes
+ * the same); or on the 3rd, meeting again on the last (4 notes).
+ */
+type Split = 'second' | 'third' | 'thirdSameEnd';
+
+/** Continues `notes` to `length` inside the pool, by neighbours or repetitions. */
+function continueWalk(state: DrawState, pool: readonly PitchedNote[], notes: PitchedNote[], length: number) {
+  while (notes.length < length) {
+    const next = pool.filter((n) =>
+      AUDIO_STEPS.some((step) => diatonicIndex(n) - diatonicIndex(notes.at(-1)!) === step),
+    );
+    notes.push(pick(state.random, next));
+  }
+  return notes;
+}
+const oneNoteOnly = (notes: readonly PitchedNote[]) => notes.every((n) => midiOf(n) === midiOf(notes[0]!));
+
+/**
+ * Two melodies of 3–4 notes with the same first note and length, different in their heights
+ * (never only in the clef), parting where `split` says.
+ */
+function twoMelodies(state: DrawState, pool: readonly PitchedNote[], split: Split) {
+  const length = split === 'thirdSameEnd' ? 4 : evenly(state, 'audioLength', [3, 4]);
+  const common = split === 'second' ? 1 : 2;
+  for (let tries = 0; tries < 500; tries++) {
+    const right = continueWalk(state, pool, [pick(state.random, pool)], length);
+    const other = continueWalk(state, pool, right.slice(0, common), length);
+    const parts = midiOf(other[common]!) !== midiOf(right[common]!);
+    const ends = midiOf(other.at(-1)!) === midiOf(right.at(-1)!);
+    if (!parts || oneNoteOnly(right) || oneNoteOnly(other)) continue;
+    if ((split === 'thirdSameEnd') !== ends) continue;
+    return { right, other };
+  }
+  throw new Error('no two melodies in the pool');
+}
+
+const staffOption = (value: readonly PitchedNote[], clef: Clef): ListenOption => ({
+  kind: 'staff',
+  value,
+  clefSign: clef,
+});
+
+/** The 4 AP of a round: one on each clef, two with the staves on different clefs. */
+type ApKind = 'treble' | 'bass' | 'mixedTreble' | 'mixedBass';
+
+/**
+ * AP: "Qual pauta mostra esta melodia?" The melody sounds; two staves, same first note and
+ * length. One AP on the treble clef, one on the bass clef, two with a staff on each clef (only
+ * Lá3–Mi4), the right one on the treble once and on the bass once. Two part on the 3rd note,
+ * one of them meeting again on the last; the others on the 2nd. The staves never sound before
+ * the answer.
+ */
+const AP: Family = {
+  id: 'AP',
+  game: 'listen',
+  options: 2,
+  modality: 'auditory',
+  // reading the staves (C08) and the movement heard (C02); on two clefs, the register (C07)
+  evidence: (q) => {
+    const clefs = q.kind === 'listen' ? q.options.map((o) => (o.kind === 'staff' ? o.clefSign : undefined)) : [];
+    return new Set(clefs).size > 1 ? ['C08', 'C02', 'C07'] : ['C08', 'C02'];
+  },
+  draw: ({ state, want }): ListenQuestion => {
+    const kind = evenly<ApKind>(state, 'apKind', ['treble', 'bass', 'mixedTreble', 'mixedBass']);
+    const split = evenly<Split>(state, 'apSplit', ['thirdSameEnd', 'third', 'second', 'second']);
+    const mixed = kind === 'mixedTreble' || kind === 'mixedBass';
+    const rightClef: Clef = kind === 'treble' || kind === 'mixedTreble' ? 'treble' : 'bass';
+    const otherClef: Clef = mixed ? (rightClef === 'treble' ? 'bass' : 'treble') : rightClef;
+    const { right, other } = twoMelodies(state, mixed ? ON_BOTH_CLEFS : AUDIO_POOL[rightClef], split);
+    const staves = [staffOption(other, otherClef)];
+    staves.splice(want, 0, staffOption(right, rightClef));
+    return {
+      kind: 'listen',
+      index: state.index,
+      prompt: 'clefMelody',
+      sounds: [melodySound(right)],
+      options: staves,
+      correctIndex: want,
+    };
+  },
+};
+
+/**
+ * PA: "Qual som é a melodia desta pauta?" A staff (never played before the answer) and two
+ * sounds of the same first note and length; 2 on one clef and 1 on the other, the extra one
+ * alternating by round. The sounds play as often as wanted.
+ */
+const PA: Family = {
+  id: 'PA',
+  game: 'listen',
+  options: 2,
+  modality: 'auditory',
+  evidence: () => ['C08', 'C02'],
+  draw: ({ state, want, round }): ListenQuestion => {
+    const clef = evenlyByRound<Clef>(state, 'paClef', ['treble', 'bass'], round);
+    const split = evenly<Split>(state, 'paSplit', ['second', 'third', 'thirdSameEnd']);
+    const { right, other } = twoMelodies(state, AUDIO_POOL[clef], split);
+    const sounds = [melodySound(other)];
+    sounds.splice(want, 0, melodySound(right));
+    return {
+      kind: 'listen',
+      index: state.index,
+      prompt: 'soundOfStaff',
+      sounds,
+      options: (['sound1', 'sound2'] as const).map((value) => ({ kind: 'text', value })),
+      correctIndex: want,
+      written: right,
+      clefSign: clef,
+    };
+  },
+};
+
+/** AR's answers, low to high ("uma ordem só por tela"). */
+const AR_ANSWERS = ['secondLower', 'equal', 'secondHigher'] as const;
+
+/**
+ * AR: the written note sounds, then another one, hidden: lower, the same or higher? A neighbour
+ * or the same note; one of each in a round. The clefs 2–1, the extra one alternating by round.
+ * The written note sounds, so reading is not needed: C01, not C08.
+ */
+const AR: Family = {
+  id: 'AR',
+  game: 'listen',
+  options: 3,
+  modality: 'auditory',
+  evidence: () => ['C01'],
+  draw: ({ state, want, round }): ListenQuestion => {
+    const clef = evenlyByRound<Clef>(state, 'arClef', ['treble', 'bass'], round);
+    const step = want - 1;
+    const pool = AUDIO_POOL[clef];
+    const reference = drawNote(
+      state,
+      pool.filter((n) => inPool(pool, diatonicShift(n, step))),
+    );
+    const second = diatonicShift(reference, step);
+    return {
+      kind: 'listen',
+      index: state.index,
+      prompt: 'secondToWritten',
+      sounds: [
+        {
+          events: [
+            { at: 0, duration: 1, gain: 0.8, pitch: toScientificPitch(reference), instrument: 'piano' },
+            { at: 1.5, duration: 1.2, gain: 0.8, pitch: toScientificPitch(second), instrument: 'piano' },
+          ],
+        },
+      ],
+      options: AR_ANSWERS.map((value) => ({ kind: 'text', value })),
+      correctIndex: want,
+      written: [reference, second],
+      clefSign: clef,
+      shown: 1,
+    };
+  },
+};
+
 // ---- levels
+
+/**
+ * SEQ: by name, C06; on the keys, the exact keys (C07) and the movement seen on the staff (C02,
+ * a visual evidence, never an auditory one).
+ */
+const seqEvidence = (q: TrailQuestion): readonly string[] => (q.kind === 'keySequence' ? ['C07', 'C02'] : ['C06']);
 
 const AROUND_FA = notesBetween('D3', 'G3');
 const T42_N1 = notesBetween('C3', 'A3');
@@ -688,11 +890,12 @@ function outsideLevel(objective: string, clef: Clef, sides: Record<Side, readonl
   return {
     objective,
     objectiveCompetencies: ['C08', 'C06'],
-    evidencedByAll: ['C08', 'C06'],
+    // SUP evidences C08 only (decision of 18/12)
+    evidencedByAll: ['C08'],
     recipe: [
-      { family: nom(clef, pool, sides), id: 'NOM', count: 4 },
+      { family: withEvidence(nom(clef, pool, sides), ['C06']), id: 'NOM', count: 4 },
       { family: sup(clef), id: 'SUP', count: 3 },
-      { family: err(clef, pool, sides), id: 'ERR', count: 3 },
+      { family: withEvidence(err(clef, pool, sides), ['C06']), id: 'ERR', count: 3 },
     ],
     prepare: (random) => fiveAndFive(random),
   };
@@ -704,12 +907,13 @@ export const T4_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
     {
       objective: 'T4-O01',
       objectiveCompetencies: ['C08', 'C06'],
-      evidencedByAll: ['C08', 'C06'],
+      // CLV evidences C08 only (decision of 18/12)
+      evidencedByAll: ['C08'],
       recipe: [
-        { family: nom('bass', AROUND_FA), id: 'NOM', count: 4 },
-        { family: ref('bass', 'F3', AROUND_FA), id: 'REF', count: 2 },
+        { family: withEvidence(nom('bass', AROUND_FA), ['C06']), id: 'NOM', count: 4 },
+        { family: withEvidence(ref('bass', 'F3', AROUND_FA), ['C06']), id: 'REF', count: 2 },
         { family: CLV, id: 'CLV', count: 2 },
-        { family: viz('bass', AROUND_FA), id: 'VIZ', count: 2 },
+        { family: withEvidence(viz('bass', AROUND_FA), ['C06']), id: 'VIZ', count: 2 },
       ],
     },
   ],
@@ -726,14 +930,14 @@ export const T4_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
     },
     {
       objective: 'T4-O03',
-      // "C08; C02/C06 conforme item": C02/C06 per question once the table is approved
+      // "C08; C02/C06 conforme item": C02/C06 per family, by the table approved on 18/12
       objectiveCompetencies: ['C08', 'C02', 'C06'],
       evidencedByAll: ['C08'],
       recipe: [
-        { family: nom('bass', T42_N2), id: 'NOM', count: 4 },
-        { family: rel('bass', T42_N2), id: 'REL', count: 2 },
-        { family: seqNames('bass', T42_N2), id: 'SEQ-N', count: 2 },
-        { family: err('bass', T42_N2), id: 'ERR', count: 2 },
+        { family: withEvidence(nom('bass', T42_N2), ['C06']), id: 'NOM', count: 4 },
+        { family: withEvidence(rel('bass', T42_N2), ['C02']), id: 'REL', count: 2 },
+        { family: withEvidence(seqNames('bass', T42_N2), ['C06']), id: 'SEQ-N', count: 2 },
+        { family: withEvidence(err('bass', T42_N2), ['C06']), id: 'ERR', count: 2 },
       ],
     },
   ],
@@ -743,10 +947,10 @@ export const T4_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
     {
       objective: 'T4-O06',
       objectiveCompetencies: ['C08', 'C06'],
-      evidencedByAll: ['C08', 'C06'],
+      evidencedByAll: ['C08'],
       recipe: [
-        { family: PAR_N, id: 'PAR-N', count: 4 },
-        { family: NOM_BOTH, id: 'NOM', count: 4 },
+        { family: withEvidence(PAR_N, ['C06']), id: 'PAR-N', count: 4 },
+        { family: withEvidence(NOM_BOTH, ['C06']), id: 'NOM', count: 4 },
         { family: CLV, id: 'CLV', count: 2 },
       ],
     },
@@ -764,12 +968,13 @@ export const T4_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
   'T4.6': [
     {
       objective: 'T4-O08',
-      // "C09; C08/C07 conforme item": C08/C07 per question once the table is approved
+      // "C09; C08/C07 conforme item": C08/C07 per family, by the table approved on 18/12
       objectiveCompetencies: ['C09', 'C08', 'C07'],
       evidencedByAll: ['C09'],
       recipe: [
         { family: PN, id: 'PN', count: 4 },
-        { family: kp(INSIDE_9), id: 'KP', count: 3 },
+        { family: withEvidence(kp(INSIDE_9), ['C07']), id: 'KP', count: 3 },
+        // the place relative to a note: no height read (decision of 18/12)
         { family: PV, id: 'PV', count: 3 },
       ],
     },
@@ -778,22 +983,23 @@ export const T4_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
       objectiveCompetencies: ['C09', 'C08', 'C07'],
       evidencedByAll: ['C09'],
       recipe: [
-        { family: PNR, id: 'PNR', count: 3 },
-        { family: kp(ALL_17), id: 'KP', count: 3 },
-        { family: TRA, id: 'TRA', count: 4 },
+        { family: withEvidence(PNR, ['C07']), id: 'PNR', count: 3 },
+        { family: withEvidence(kp(ALL_17), ['C07']), id: 'KP', count: 3 },
+        // C08 here differs from the matrix (C08 not in O08/O09): kept, to be harmonized in the docs
+        { family: withEvidence(TRA, ['C08', 'C07']), id: 'TRA', count: 4 },
       ],
     },
   ],
   'T4.7': [
     {
       objective: 'T4-O10',
-      // "C08; C07/C06/C02 conforme item": C07/C06/C02 per question once the table is approved
+      // "C08; C07/C06/C02 conforme item": C07/C06/C02 per family, by the table approved on 18/12
       objectiveCompetencies: ['C08', 'C07', 'C06', 'C02'],
       evidencedByAll: ['C08'],
       recipe: [
-        { family: loc(O10_TOUCH), id: 'LOC', count: 5 },
-        { family: cmpI(O10_TOUCH), id: 'CMP-I', count: 2 },
-        { family: seq(O10_TOUCH), id: 'SEQ', count: 3 },
+        { family: withEvidence(loc(O10_TOUCH), ['C07']), id: 'LOC', count: 5 },
+        { family: withEvidence(cmpI(O10_TOUCH), ['C07']), id: 'CMP-I', count: 2 },
+        { family: withEvidence(seq(O10_TOUCH), seqEvidence), id: 'SEQ', count: 3 },
       ],
     },
     {
@@ -801,9 +1007,22 @@ export const T4_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
       objectiveCompetencies: ['C08', 'C07', 'C06', 'C02'],
       evidencedByAll: ['C08'],
       recipe: [
-        { family: loc(O11_TOUCH), id: 'LOC', count: 4 },
-        { family: cmpI(O11_TOUCH), id: 'CMP-I', count: 3 },
-        { family: seq(O11_TOUCH), id: 'SEQ', count: 3 },
+        { family: withEvidence(loc(O11_TOUCH), ['C07']), id: 'LOC', count: 4 },
+        { family: withEvidence(cmpI(O11_TOUCH), ['C07']), id: 'CMP-I', count: 3 },
+        { family: withEvidence(seq(O11_TOUCH), seqEvidence), id: 'SEQ', count: 3 },
+      ],
+    },
+  ],
+  'T4.8': [
+    {
+      objective: 'T4-O12',
+      // "C01/C02/C08/C07 conforme item": each family by what it asks (AP, PA, AR)
+      objectiveCompetencies: ['C01', 'C02', 'C08', 'C07'],
+      evidencedByAll: [],
+      recipe: [
+        { family: AP, id: 'AP', count: 4 },
+        { family: PA, id: 'PA', count: 3 },
+        { family: AR, id: 'AR', count: 3 },
       ],
     },
   ],

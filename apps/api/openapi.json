@@ -2920,11 +2920,19 @@
             }
           },
           "notes": {
-            "description": "staff: 1 to 4 notes on a small treble staff",
+            "description": "staff: 1 to 4 notes on a small staff",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PitchedNoteDto"
             }
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "staff: the clef of the small staff; treble when missing"
           }
         },
         "required": [
@@ -3025,7 +3033,7 @@
               "treble",
               "bass"
             ],
-            "description": "staff, staffText, spot, place, sequence: which clef; treble when missing. In compareClefs it is the clef of the first note"
+            "description": "staff, staffText, spot, place, sequence, listen (written): which clef; treble when missing. In compareClefs it is the clef of the first note"
           },
           "neighbour": {
             "type": "string",
@@ -3185,6 +3193,9 @@
               "whichMelody",
               "staffMelody",
               "staffNote",
+              "clefMelody",
+              "soundOfStaff",
+              "secondToWritten",
               "lineOrSpace",
               "whichLine",
               "whichSpace",
@@ -3254,6 +3265,18 @@
             "items": {
               "type": "number"
             }
+          },
+          "written": {
+            "description": "listen, T4.8: the staff of the question. soundOfStaff: the melody, not played before the answer; secondToWritten: the written note and the hidden one heard after it",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchedNoteDto"
+            }
+          },
+          "shown": {
+            "type": "number",
+            "example": 1,
+            "description": "listen, secondToWritten: notes of `written` shown before the answer"
           }
         },
         "required": [
@@ -4157,7 +4180,7 @@
               "treble",
               "bass"
             ],
-            "description": "staff, staffText, spot, place, sequence: which clef; treble when missing. In compareClefs it is the clef of the first note"
+            "description": "staff, staffText, spot, place, sequence, listen (written): which clef; treble when missing. In compareClefs it is the clef of the first note"
           },
           "neighbour": {
             "type": "string",
@@ -4317,6 +4340,9 @@
               "whichMelody",
               "staffMelody",
               "staffNote",
+              "clefMelody",
+              "soundOfStaff",
+              "secondToWritten",
               "lineOrSpace",
               "whichLine",
               "whichSpace",
@@ -4386,6 +4412,18 @@
             "items": {
               "type": "number"
             }
+          },
+          "written": {
+            "description": "listen, T4.8: the staff of the question. soundOfStaff: the melody, not played before the answer; secondToWritten: the written note and the hidden one heard after it",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchedNoteDto"
+            }
+          },
+          "shown": {
+            "type": "number",
+            "example": 1,
+            "description": "listen, secondToWritten: notes of `written` shown before the answer"
           },
           "substage": {
             "type": "string",

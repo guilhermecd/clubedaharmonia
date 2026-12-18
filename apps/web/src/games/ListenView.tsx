@@ -254,7 +254,8 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
                           <span className="flex items-center gap-1 text-lg leading-6">
                             {grade && i === grade.result.correctIndex && <Icon name="check" size={20} />}
                             {grade && i === chosenAt && !grade.result.isCorrect && <Icon name="cross" size={20} />}
-                            {t('listen.staffOption', { number: i + 1 })}
+                            {/* T3 v2.0: the number alone, the same on every staff; the full label is the button's name */}
+                            {question.replayAfterAnswer ? i + 1 : t('listen.staffOption', { number: i + 1 })}
                           </span>
                         </span>
                       );

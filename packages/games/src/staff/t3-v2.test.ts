@@ -80,17 +80,24 @@ function expectBalanced(questions: readonly V2Question[]) {
   }
 }
 
+/** "LS" in a part; "O01.LS" in the review (its origin and its family, as the YAML writes it). */
+const recipeKey = (family: string, origin?: string) => (origin ? `${origin.replace('T3-', '')}.${family}` : family);
+const AUDITORY = ['AM', 'AF', 'AX', 'AR'];
+
 /** Recipe of the sheet, answers that grade ✓, balance, at most 3 of a family in a row, the objective. */
 function expectLevel(substage: string, level: number, objective: string) {
   for (const questions of rounds(substage, level)) {
     expect(questions).toHaveLength(10);
     const counts: Record<string, number> = {};
-    for (const q of questions) counts[q.family] = (counts[q.family] ?? 0) + 1;
+    for (const q of questions) {
+      const key = recipeKey(q.family, q.origin);
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
     expect(counts).toEqual(SHEET_RECIPES[objective]);
     expect(longestFamilyRun(questions.map((q) => ({ id: q.family })))).toBeLessThanOrEqual(3);
     for (const q of questions) {
       expect(q.objective).toBe(objective);
-      expect(q.modality).toBe(substage === 'T3.7' ? 'auditory' : 'visual');
+      expect(q.modality).toBe(AUDITORY.includes(q.family) ? 'auditory' : 'visual');
       const answer = rightAnswer(q.question);
       expect(answerFits(q.question, answer)).toBe(true);
       expect(gradeAnswer(q.question, answer).result).toBe('correct');
@@ -111,9 +118,12 @@ describe('T3 v2.0 · the sheet as data', () => {
       const objectives = (YAML.substages as { id: string; objectives: string[] }[]).find((s) => s.id === part)!;
       levels.forEach((spec, i) => {
         expect(spec.objective).toBe(objectives.objectives[i]);
-        const recipe = Object.fromEntries(spec.recipe.map((line) => [line.id, line.count]));
+        const recipe: Record<string, number> = {};
+        for (const line of spec.recipe) recipe[recipeKey(line.id, line.origin)] = line.count;
         expect(recipe).toEqual(SHEET_RECIPES[spec.objective]);
-        expect(spec.objectiveCompetencies).toEqual(T3_OBJECTIVE_COMPETENCIES[spec.objective]);
+        // the review keeps the competencies of each question's origin
+        if (part === 'T3.8') expect(spec.objectiveCompetencies).toEqual([]);
+        else expect(spec.objectiveCompetencies).toEqual(T3_OBJECTIVE_COMPETENCIES[spec.objective]);
       });
     }
   });
@@ -892,5 +902,86 @@ describe('T3 v2.0 · T3.7 Ouça na pauta (O13, O14)', () => {
     };
     const extras = new Set([0, 1, 2, 3].map((round) => extraOf(7, round)));
     expect(extras.size).toBeGreaterThan(1);
+  });
+});
+
+describe('T3 v2.0 · T3.8 Revisão (O15, O16)', () => {
+  it('O15: the YAML recipe, 10 questions, answers right, balanced', () => expectLevel('T3.8', 1, 'T3-O15'));
+  it('O16: the YAML recipe', () => expectLevel('T3.8', 2, 'T3-O16'));
+
+  // the parts in order and how many questions each has (sheet §7)
+  const PART_OF: Record<string, string> = Object.fromEntries(
+    (YAML.objectives as { id: string; part: string }[]).map((o) => [o.id, o.part]),
+  );
+  it.each([
+    [1, [1, 1, 1, 2, 2, 1, 2]],
+    [2, [1, 1, 1, 1, 2, 2, 2]],
+  ] as const)('level %i covers T3.1–T3.7 with %j questions, two of them to listen to', (level, perPart) => {
+    for (const questions of rounds('T3.8', level)) {
+      const counts = ['T3.1', 'T3.2', 'T3.3', 'T3.4', 'T3.5', 'T3.6', 'T3.7'].map(
+        (part) => questions.filter((q) => PART_OF[q.origin!] === part).length,
+      );
+      expect(counts).toEqual(perPart);
+      expect(questions.filter((q) => q.modality === 'auditory')).toHaveLength(2);
+    }
+  });
+
+  it('each question keeps the review, its origin, what it records there, its modality and the preparatory C08', () => {
+    for (const level of [1, 2] as const) {
+      for (const questions of rounds('T3.8', level).slice(0, 100)) {
+        for (const q of questions) {
+          expect(q.objective).toBe(level === 1 ? 'T3-O15' : 'T3-O16');
+          expect(q.origin).toMatch(/^T3-O(0\d|1[0-4])$/);
+          // the competencies of the family in its own part (approved table), and the origin's list
+          expect(q.objectiveCompetencies).toEqual(T3_OBJECTIVE_COMPETENCIES[q.origin!]);
+          for (const c of q.competencies) expect(SHEET_FAMILIES[q.family]!.competencies).toContain(c);
+          expect(q.preparatory).toBe(['T3-O01', 'T3-O02', 'T3-O03', 'T3-O04'].includes(q.origin!));
+        }
+      }
+    }
+  });
+
+  it('what each review question records is what the same family records in its part', () => {
+    const inPart: Record<string, readonly string[]> = {};
+    for (const [part, levels] of Object.entries(T3_V2)) {
+      if (part === 'T3.8') continue;
+      levels.forEach((spec, i) => {
+        for (const q of drawTrailRoundV2(part, i + 1, 3, 0)) inPart[`${spec.objective}:${q.family}`] = q.competencies;
+      });
+    }
+    for (const level of [1, 2] as const) {
+      for (const questions of rounds('T3.8', level).slice(0, 50)) {
+        for (const q of questions) expect(q.competencies).toEqual(inPart[`${q.origin}:${q.family}`]);
+      }
+    }
+  });
+
+  it('nothing new: every written or played note of the review is a natural of Dó4–Sol5; every key asked too', () => {
+    const notes: PitchedNote[] = [];
+    const walk = (x: unknown): void => {
+      if (Array.isArray(x)) return x.forEach(walk);
+      if (!x || typeof x !== 'object') return;
+      if ('octave' in x && 'note' in x) return void notes.push(x as PitchedNote);
+      Object.values(x).forEach(walk);
+    };
+    let checked = 0;
+    for (const level of [1, 2] as const) {
+      for (const questions of rounds('T3.8', level).slice(0, 100)) {
+        for (const q of questions) {
+          notes.length = 0;
+          walk(q.question);
+          for (const n of notes) expect(inPool(n, ALL_12), sci(n)).toBe(true);
+          checked += notes.length;
+          const { question } = q;
+          if (question.kind === 'find' || question.kind === 'keySequence') {
+            for (const key of question.targets) expect(ALL_12.map(midiOf)).toContain(key);
+          }
+          if (question.kind === 'listen') {
+            for (const e of question.sounds.flatMap((s) => s.events)) expect(ALL_12.map(sci)).toContain(e.pitch);
+          }
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(1000);
   });
 });

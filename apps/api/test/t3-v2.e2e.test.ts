@@ -40,6 +40,9 @@ describe('stage T3, version 2.0 tried before it is switched on', () => {
     ['T3.6', 3, 'T3-O12', false],
     ['T3.7', 1, 'T3-O13', false],
     ['T3.7', 2, 'T3-O14', false],
+    // the review: each answer keeps its origin, and the preparatory C08 of O01–O04 with it
+    ['T3.8', 1, 'T3-O15', 'origin'],
+    ['T3.8', 2, 'T3-O16', 'origin'],
   ] as const)(
     '%s level %i: each answer keeps %s, its family, competencies, modality and preparatory: %s',
     async (part, level, objective, preparatory) => {
@@ -52,6 +55,8 @@ describe('stage T3, version 2.0 tried before it is switched on', () => {
       // T3.1: a staff without a clef, nothing sounds; T3.2: the keyboards of CT come with the question
       for (const q of round.questions as unknown as Record<string, unknown>[]) {
         if (part === 'T3.1') expect(q).toMatchObject({ clef: false, silent: true });
+        // (the review keeps T3.1's staff without a clef, silent too)
+        else if (q.clef === false) expect(q).toMatchObject({ silent: true });
         else expect(q).not.toHaveProperty('silent');
         // T3.6: chosen in silence, a reference of register on the keyboard, never asked for
         if (q.kind === 'find') expect(q).toMatchObject({ confirm: true, keyboard: { reference: expect.any(Number) } });
@@ -71,18 +76,23 @@ describe('stage T3, version 2.0 tried before it is switched on', () => {
       const answers = await prisma.answer.findMany({ where: { gameSessionsId: round.sessionId } });
       expect(answers).toHaveLength(10);
       for (const a of answers) {
+        const origin = a.originObjectiveId;
         expect(a).toMatchObject({
           objectiveId: objective,
           result: 'correct',
-          modality: part === 'T3.7' ? 'auditory' : 'visual',
-          preparatory,
+          modality: ['AM', 'AF', 'AX', 'AR'].includes(a.family!) ? 'auditory' : 'visual',
+          preparatory:
+            preparatory === 'origin' ? ['T3-O01', 'T3-O02', 'T3-O03', 'T3-O04'].includes(origin ?? '') : preparatory,
         });
-        expect(a.originObjectiveId).toBeNull();
+        if (part === 'T3.8') expect(origin).toMatch(/^T3-O(0\d|1[0-4])$/);
+        else expect(origin).toBeNull();
         // what the family may record (sheet §5), and never more than the matrix gives the objective
+        // (in the review, the objective of origin)
+        const own = origin ?? objective;
         for (const c of a.competencies) {
           expect(T3_POSSIBLE_COMPETENCIES[a.family!]).toContain(c);
-          if (!DIVERGENCES.includes(`${objective}:${a.family}:${c}`)) {
-            expect(T3_OBJECTIVE_COMPETENCIES[objective]).toContain(c);
+          if (!DIVERGENCES.includes(`${own}:${a.family}:${c}`)) {
+            expect(T3_OBJECTIVE_COMPETENCIES[own]).toContain(c);
           }
         }
         // Ponha na pauta writes (C09) and records nothing of reading
@@ -134,8 +144,8 @@ describe('stage T3, version 2.0 tried before it is switched on', () => {
     const { classroomId, teacherId } = await teacherWithClassroom(app, 't3v2-none');
     const user = { id: teacherId, kind: 'teacher' } as never;
     const games = app.get(GamesService);
-    await expect(games.openTrialRound(user, classroomId, 'T3.8', 1, 7, '2.0')).rejects.toThrow(/not ready/);
-    await expect(games.openTrialRound(user, classroomId, 'T3.8', 1, 7)).resolves.toMatchObject({
+    await expect(games.openTrialRound(user, classroomId, 'T2.1', 1, 7, '2.0')).rejects.toThrow(/not ready/);
+    await expect(games.openTrialRound(user, classroomId, 'T2.1', 1, 7)).resolves.toMatchObject({
       questions: expect.any(Array),
     });
   });

@@ -1108,7 +1108,65 @@ function level(objective: string, recipe: LevelSpec['recipe'], extra: Partial<Le
 
 const PREPARATORY = { preparatory: true } as const;
 
-/** The levels of T3 in version 2.0 built so far, part by part. */
+// ---- T3.8 Revisão (O15, O16)
+
+/**
+ * A review level: each question is one family of an earlier part, drawn as in that part (same
+ * notes, keyboards and rules), and keeps its objective of origin, the competencies it records
+ * there, its modality and, for the places and relations of O01–O04, the preparatory character of
+ * C08. The review's own objective goes with every answer.
+ */
+function review(objective: string, recipe: LevelSpec['recipe']): LevelSpec {
+  return {
+    objective,
+    // "revisão dos objetivos de origem": each question keeps the list of its origin
+    objectiveCompetencies: [],
+    originCompetencies: T3_OBJECTIVE_COMPETENCIES,
+    preparatoryOrigins: ['T3-O01', 'T3-O02', 'T3-O03', 'T3-O04'],
+    evidencedByAll: [],
+    recipe,
+  };
+}
+
+/** O15 (YAML): T3.1–T3.7 with 1/1/1/2/2/1/2 questions, two PN and two to listen to. */
+const O15 = review('T3-O15', [
+  { family: recording(LS, C08), id: 'LS', count: 1, origin: 'T3-O01' },
+  { family: recording(cp(FAR), C08_C01), id: 'CP', count: 1, origin: 'T3-O03' },
+  { family: recording(SG, C08), id: 'SG', count: 1, origin: 'T3-O05' },
+  { family: recording(nm(T34_N1), C08_C06), id: 'NM', count: 1, origin: 'T3-O06' },
+  { family: recording(pn(T34_N1, ['name']), C09), id: 'PN', count: 1, origin: 'T3-O06' },
+  {
+    family: recording(pn(T35_N1, ['middleC', 'name'], T35_N1.slice(1)), C09),
+    id: 'PN',
+    count: 1,
+    origin: 'T3-O08',
+  },
+  { family: recording(RG, ['C08', 'C07']), id: 'RG', count: 1, origin: 'T3-O09' },
+  { family: recording(tk(T36_N1, KEYS_8), C08_C07), id: 'TK', count: 1, origin: 'T3-O10' },
+  { family: recording(AM, C08_C02), id: 'AM', count: 1, origin: 'T3-O13' },
+  { family: recording(AR, ['C08', 'C01']), id: 'AR', count: 1, origin: 'T3-O14' },
+]);
+
+/** O16 (YAML): T3.1–T3.7 with 1/1/1/1/2/2/2 questions; one PN, one SN, one SK, two to listen to. */
+const O16 = review('T3-O16', [
+  { family: recording(LM, C08), id: 'LM', count: 1, origin: 'T3-O02' },
+  { family: recording(TR, C08_C02), id: 'TR', count: 1, origin: 'T3-O04' },
+  { family: recording(VZ_SOL, C08_C06), id: 'VZ', count: 1, origin: 'T3-O05' },
+  { family: recording(SN, C08_C06), id: 'SN', count: 1, origin: 'T3-O07' },
+  {
+    family: recording(pn(ALL_12, ['name', 'register', 'middleC'], twice(ALL_12)), C09),
+    id: 'PN',
+    count: 1,
+    origin: 'T3-O09',
+  },
+  { family: recording(RG, ['C08', 'C07']), id: 'RG', count: 1, origin: 'T3-O09' },
+  { family: recording(tk(INSIDE, KEYS_15), C08_C07), id: 'TK', count: 1, origin: 'T3-O11' },
+  { family: recording(SK, ['C08', 'C07', 'C02']), id: 'SK', count: 1, origin: 'T3-O12' },
+  { family: recording(AF, C08_C02), id: 'AF', count: 1, origin: 'T3-O13' },
+  { family: recording(AX, C08_C02), id: 'AX', count: 1, origin: 'T3-O14' },
+]);
+
+/** The levels of T3 in version 2.0, part by part. */
 export const T3_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
   'T3.1': [
     level(
@@ -1219,6 +1277,7 @@ export const T3_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
       { check: axRound },
     ),
   ],
+  'T3.8': [O15, O16],
 };
 
 /** Exported for the tests. */

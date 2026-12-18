@@ -15,15 +15,20 @@ As fichas e os YAML aprovados (`docs/trilha/*/revisao-v2.0/`) são a fonte do co
 | 5 | Ordem: E2E → infraestrutura → T4 → T3 → T2 → T1 → validação integrada e migração. Uma branch e um PR por fase; sem merge automático. |
 | 6 | Agora: só a infraestrutura de dados (objetivo, competência, família, origem, versão, modelo, resultado ✓/~/✗, guiada/independente, ajuda, momento, intervalos, transferência e retenção). Sem domínio automático nem bloqueio novo. Telas de laboratório, relatórios de competência, revisão espaçada e indicadores ficam para depois. Nada da D18. |
 | 7 | A falha original do CI (T4.7 nível 2, phone-360, `fits()` recebeu 25,6 px, repetida no retry) é investigada à parte da colisão de e-mails. |
+| 8 | (18/12/2026, após as fases 0 e 1) Padronização dos YAML revisados autorizada, **depois** de aprovada uma proposta de esquema canônico que considere também T5 e T6 (sem implementá-las); originais preservados e equivalência demonstrada; nada pedagógico muda para caber no formato. |
+| 9 | Semente fixa autorizada para testes e experimentação, restrita a ambientes e usuários autorizados (`PREVIEW_PARTS`); nunca nas rodadas regulares; teste de regressão do Si5 da T4.7 nível 2 em 360 px. |
+| 10 | Sorteador por receitas: exceções aprovadas das fichas valem (inclusive rodadas de família única); alternância das posições excedentes do gabarito entre rodadas, respeitando a semântica das alternativas; testes das receitas não substituem os dos geradores reais. |
+| 11 | Migração real de cada versão: antes, simulação, backup, conferência do mapa, teste de idempotência e procedimento de reversão. Nada de ativação nem migração em produção sem autorização. Nenhuma competência, objetivo ou domínio retroativo sem evidência. |
+| 12 | Cada PR passa nas verificações obrigatórias da CI antes da integração. Durante o trabalho, só os testes do que mudou. |
 
 ## Fases
 
 | Fase | Branch | Registro | Estado |
 |---|---|---|---|
 | Diagnóstico | `docs/adequacao-v2-diagnostico` | [diagnóstico](../diagnostico-adequacao-T1-T4.md) | Aprovado |
-| 0 · E2E | `fix/e2e-t4` | [fase-0-e2e.md](fase-0-e2e.md) | Em andamento |
-| 1 · Infraestrutura | — | — | Autorizada, não iniciada |
-| 2 · T4 v2.0 | — | — | Aguarda |
+| 0 · E2E | `fix/e2e-t4` | [fase-0-e2e.md](fase-0-e2e.md) | Integrada (PR #26); teste de regressão do Si5 na fase 2 |
+| 1 · Infraestrutura | `feat/v2-infra` | [fase-1-infra.md](fase-1-infra.md) | Integrada (PR #27) |
+| 2 · T4 v2.0 | `feat/t4-v2` | [fase-2-t4.md](fase-2-t4.md) | Em andamento (ativação desligada) |
 | 3 · T3 v2.0 | — | — | Aguarda |
 | 4 · T2 v2.0 | — | — | Aguarda |
 | 5 · T1 v2.0 | — | — | Aguarda |

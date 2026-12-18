@@ -108,6 +108,7 @@ export class GamesService {
    * Opens a round for a teacher to try a part, at the level they choose, open to the class or
    * not. The session is marked as a trial and tied to no class, so nothing of the class ever
    * counts it: reports, trail progress, Revisão, Desafio do dia.
+   * The route accepts a fixed seed only where parts can be previewed (`PREVIEW_PARTS`).
    */
   async openTrialRound(
     user: AuthUser,
@@ -116,12 +117,13 @@ export class GamesService {
     level: number,
     seed: number = newSeed(),
   ): Promise<TrailRoundDto> {
+    const preview = this.config.get('PREVIEW_PARTS', { infer: true });
     // from Trilhas there is no class; from a class, it must be theirs
     if (classroomId) await this.classrooms.findManaged(user, classroomId);
     const found = findSubstage(substageId);
     if (!found) throw new NotFoundException('no such part');
     const { stage, substage } = found;
-    const ready = substage.assetsReady || this.config.get('PREVIEW_PARTS', { infer: true });
+    const ready = substage.assetsReady || preview;
     if (!ready || !isPlayableSubstage(substage.id)) throw new ConflictException('this part is not ready yet');
     if (level > substage.levels) throw new BadRequestException(`${substage.id} has ${substage.levels} level(s)`);
     if (level > levelsOf(substage.id)) throw new ConflictException('this level is not ready yet');

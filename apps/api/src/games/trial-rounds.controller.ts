@@ -1,4 +1,5 @@
-import { Body, Controller, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { Body, Controller, ForbiddenException, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -12,13 +13,29 @@ import {
 import type { AuthUser } from '../common/auth/auth-user.js';
 import { CurrentUser, Roles } from '../common/auth/decorators.js';
 import { StartTrialRoundDto, TrailRoundDto } from '../trail/dto/trail.dto.js';
+import type { Env } from '../config/env.js';
 import { GamesService } from './games.service.js';
 
 @ApiTags('trail')
 @ApiBearerAuth()
 @Controller()
 export class TrialRoundsController {
-  constructor(private readonly games: GamesService) {}
+  constructor(
+    private readonly games: GamesService,
+    private readonly config: ConfigService<Env, true>,
+  ) {}
+
+  /**
+   * A fixed seed plays a known round again (tests and checks): only where parts can be previewed
+   * (`PREVIEW_PARTS`), never in production. Student rounds have no such field.
+   */
+  private seedOf(body: StartTrialRoundDto): number | undefined {
+    if (body.seed === undefined) return undefined;
+    if (!this.config.get('PREVIEW_PARTS', { infer: true })) {
+      throw new ForbiddenException('a fixed seed only where parts can be previewed');
+    }
+    return body.seed;
+  }
 
   @Roles('teacher')
   @Post('classrooms/:classroomId/trail/trial-rounds')
@@ -29,7 +46,7 @@ export class TrialRoundsController {
   })
   @ApiOkResponse({ type: TrailRoundDto })
   @ApiBadRequestResponse({ description: 'The part has no such level' })
-  @ApiForbiddenResponse({ description: 'Only teachers' })
+  @ApiForbiddenResponse({ description: 'Only teachers; a fixed seed only where parts can be previewed' })
   @ApiNotFoundResponse({ description: 'Classroom not found (or not theirs), or no such part' })
   @ApiConflictResponse({ description: 'The part is not ready yet' })
   startTrialRound(
@@ -37,7 +54,7 @@ export class TrialRoundsController {
     @Param('classroomId', ParseUUIDPipe) classroomId: string,
     @Body() body: StartTrialRoundDto,
   ): Promise<TrailRoundDto> {
-    return this.games.openTrialRound(user, classroomId, body.substage, body.level);
+    return this.games.openTrialRound(user, classroomId, body.substage, body.level, this.seedOf(body));
   }
 
   @Roles('teacher')
@@ -48,10 +65,10 @@ export class TrialRoundsController {
   })
   @ApiOkResponse({ type: TrailRoundDto })
   @ApiBadRequestResponse({ description: 'The part has no such level' })
-  @ApiForbiddenResponse({ description: 'Only teachers' })
+  @ApiForbiddenResponse({ description: 'Only teachers; a fixed seed only where parts can be previewed' })
   @ApiNotFoundResponse({ description: 'No such part' })
   @ApiConflictResponse({ description: 'The part is not ready yet' })
   startTrialRoundWithoutClass(@CurrentUser() user: AuthUser, @Body() body: StartTrialRoundDto): Promise<TrailRoundDto> {
-    return this.games.openTrialRound(user, undefined, body.substage, body.level);
+    return this.games.openTrialRound(user, undefined, body.substage, body.level, this.seedOf(body));
   }
 }

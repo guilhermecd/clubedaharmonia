@@ -5,6 +5,7 @@ import {
   type Substage,
   type TrailAnswer,
   type TrailQuestion,
+  activeVersionOf,
   answerFits,
   drawTrailRound,
   findSubstage,
@@ -95,6 +96,8 @@ export class GamesService {
         substage: plan.substage.id,
         level: plan.level,
         mode: 'trail',
+        contentVersion: plan.contentVersion,
+        progressionModel: plan.progressionModel,
         questions: stored(questions),
       },
     });
@@ -134,6 +137,7 @@ export class GamesService {
         substage: substage.id,
         level,
         mode: 'trail',
+        contentVersion: activeVersionOf(stage.id),
         questions: stored(questions),
       },
     });
@@ -209,6 +213,7 @@ export class GamesService {
             question: questionJson(question, answer),
             answer: { ...answer, result: grade.result },
             isCorrect,
+            result: grade.result,
             timeMs: dto.timeMs ?? null,
           },
         }),

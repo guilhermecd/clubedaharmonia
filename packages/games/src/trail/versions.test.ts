@@ -101,21 +101,24 @@ describe('revision 2.0 as data (revisao-v2.0/CONFIGURACAO.yaml)', () => {
     ['T2', 18, 27, 19],
     ['T3', 16, 25, 17],
     ['T4', 14, 24, 15],
-  ] as const)('%s: parts, levels and objectives match; %i levels, %i rounds (D11), %i (pilot)', (stage, levels, d11, pilot) => {
-    const sheet = revisedSheet(stage);
-    const parts = STRUCTURE_V2[stage];
-    expect(sheet.stage).toBe(stage);
-    expect(parts.map((p) => p.id)).toEqual(sheet.parts.map((p) => p.id));
-    sheet.parts.forEach((fromSheet, i) => {
-      const part = parts[i]!;
-      expect(part.objectives, part.id).toEqual(fromSheet.objectives);
-      expect(minimumRounds(part, 'd11'), `${part.id} D11`).toBe(fromSheet.d11);
-      expect(minimumRounds(part, 'pilot'), `${part.id} pilot`).toBe(fromSheet.pilot);
-    });
-    expect(parts.reduce((sum, p) => sum + p.levels, 0)).toBe(levels);
-    expect(playToTheEnd(parts, 'd11')).toBe(d11);
-    expect(playToTheEnd(parts, 'pilot')).toBe(pilot);
-  });
+  ] as const)(
+    '%s: parts, levels and objectives match; %i levels, %i rounds (D11), %i (pilot)',
+    (stage, levels, d11, pilot) => {
+      const sheet = revisedSheet(stage);
+      const parts = STRUCTURE_V2[stage];
+      expect(sheet.stage).toBe(stage);
+      expect(parts.map((p) => p.id)).toEqual(sheet.parts.map((p) => p.id));
+      sheet.parts.forEach((fromSheet, i) => {
+        const part = parts[i]!;
+        expect(part.objectives, part.id).toEqual(fromSheet.objectives);
+        expect(minimumRounds(part, 'd11'), `${part.id} D11`).toBe(fromSheet.d11);
+        expect(minimumRounds(part, 'pilot'), `${part.id} pilot`).toBe(fromSheet.pilot);
+      });
+      expect(parts.reduce((sum, p) => sum + p.levels, 0)).toBe(levels);
+      expect(playToTheEnd(parts, 'd11')).toBe(d11);
+      expect(playToTheEnd(parts, 'pilot')).toBe(pilot);
+    },
+  );
 
   it('T1 to T4 together: 70 levels, 106 rounds (D11), 74 (pilot)', () => {
     const all = REVISED_STAGES.flatMap((s) => STRUCTURE_V2[s]);

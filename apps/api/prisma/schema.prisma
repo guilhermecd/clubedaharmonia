@@ -99,15 +99,16 @@ model User {
   deletedAt      DateTime?   @map("deleted_at") @db.Timestamptz
 
   schools          SchoolMember[]
-  classroomsTaught Classroom[]         @relation("ClassroomTeacher")
+  classroomsTaught Classroom[]            @relation("ClassroomTeacher")
   enrollments      Enrollment[]
   assignments      Assignment[]
   gameSessions     GameSession[]
-  stageProgress    StageProgress[]     @relation("StageProgressStudent")
+  stageProgress    StageProgress[]        @relation("StageProgressStudent")
   reviewItems      ReviewItem[]
   assignedTasks    AssignmentStudent[]
-  unlockedProgress StageProgress[]     @relation("StageProgressUnlockedBy")
+  unlockedProgress StageProgress[]        @relation("StageProgressUnlockedBy")
   trailReleases    TrailRelease[]
+  progressHistory  StageProgressHistory[] @relation("StageProgressHistoryStudent")
 
   @@map("users")
 }
@@ -149,26 +150,31 @@ model SchoolMember {
 }
 
 model Classroom {
-  id             String    @id @default(uuid()) @db.Uuid
-  schoolsId      String    @map("schools_id") @db.Uuid
-  teacherId      String    @map("teacher_id") @db.Uuid
-  name           String
+  id                    String           @id @default(uuid()) @db.Uuid
+  schoolsId             String           @map("schools_id") @db.Uuid
+  teacherId             String           @map("teacher_id") @db.Uuid
+  name                  String
   /// Students type it to join. Stored in upper case.
-  inviteCode     String    @unique @map("invite_code")
+  inviteCode            String           @unique @map("invite_code")
   /// Keys allowed in this class: up to N accidentals (0 to 7).
-  maxAccidentals Int       @default(7) @map("max_accidentals") @db.SmallInt
-  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz
-  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz
+  maxAccidentals        Int              @default(7) @map("max_accidentals") @db.SmallInt
+  /// Passing rule of the class: D11 unless the owner authorized the hybrid model.
+  progressionModel      ProgressionModel @default(d11) @map("progression_model")
+  /// When the model last changed (null: always D11).
+  progressionModelSince DateTime?        @map("progression_model_since") @db.Timestamptz
+  createdAt             DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt             DateTime?        @map("deleted_at") @db.Timestamptz
 
-  school        School          @relation(fields: [schoolsId], references: [id], onDelete: Cascade)
-  teacher       User            @relation("ClassroomTeacher", fields: [teacherId], references: [id])
-  enrollments   Enrollment[]
-  assignments   Assignment[]
-  gameSessions  GameSession[]
-  stageProgress StageProgress[]
-  trailReleases TrailRelease[]
-  reviewItems   ReviewItem[]
+  school          School                 @relation(fields: [schoolsId], references: [id], onDelete: Cascade)
+  teacher         User                   @relation("ClassroomTeacher", fields: [teacherId], references: [id])
+  enrollments     Enrollment[]
+  assignments     Assignment[]
+  gameSessions    GameSession[]
+  stageProgress   StageProgress[]
+  trailReleases   TrailRelease[]
+  reviewItems     ReviewItem[]
+  progressHistory StageProgressHistory[]
 
   @@index([schoolsId])
   @@index([teacherId])
@@ -250,35 +256,44 @@ model AssignmentStudent {
 
 /// Every round played, from any of the student's paths. Score is computed by the API.
 model GameSession {
-  id                 String    @id @default(uuid()) @db.Uuid
-  studentId          String    @map("student_id") @db.Uuid
+  id                 String           @id @default(uuid()) @db.Uuid
+  studentId          String           @map("student_id") @db.Uuid
   /// The class the student logged in with. Null for a teacher's trial round.
-  classroomsId       String?   @map("classrooms_id") @db.Uuid
+  classroomsId       String?          @map("classrooms_id") @db.Uuid
   /// Seed the questions of the round were drawn from.
   seed               Int?
   /// A teacher trying the game (temporary entry): never counted in reports.
-  isTeacherTrial     Boolean   @default(false) @map("is_teacher_trial")
+  isTeacherTrial     Boolean          @default(false) @map("is_teacher_trial")
   game               String
   stage              String?
   /// Trail part played, e.g. "T2.3" (trail rounds only).
   substage           String?
   /// Level of the part played (trail rounds only).
-  level              Int?      @db.SmallInt
+  level              Int?             @db.SmallInt
   /// Questions of a round drawn from several parts or from the review (practice, daily
   /// challenge, review), with their answers and parts: graded from here. Never sent out.
   questions          Json?
   mode               GameMode
-  assignmentsId      String?   @map("assignments_id") @db.Uuid
-  dailyChallengeDate DateTime? @map("daily_challenge_date") @db.Date
-  startedAt          DateTime  @default(now()) @map("started_at") @db.Timestamptz
-  finishedAt         DateTime? @map("finished_at") @db.Timestamptz
-  durationSeconds    Int?      @map("duration_seconds")
-  correctCount       Int       @default(0) @map("correct_count")
-  wrongCount         Int       @default(0) @map("wrong_count")
-  score              Int       @default(0)
-  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz
-  deletedAt          DateTime? @map("deleted_at") @db.Timestamptz
+  /// Content version of the stage when the round was drawn ("1.0", "2.0"): kept, so later
+  /// changes never touch the round, and attempts of two versions are never mixed.
+  contentVersion     String           @default("1.0") @map("content_version")
+  /// Passing rule of the class when the round was drawn.
+  progressionModel   ProgressionModel @default(d11) @map("progression_model")
+  /// What the round is evidence of (learning, recovery, transfer, retention).
+  evidenceKind       EvidenceKind     @default(learning) @map("evidence_kind")
+  /// Recovery and retention: days since the round it checks again.
+  intervalDays       Int?             @map("interval_days") @db.SmallInt
+  assignmentsId      String?          @map("assignments_id") @db.Uuid
+  dailyChallengeDate DateTime?        @map("daily_challenge_date") @db.Date
+  startedAt          DateTime         @default(now()) @map("started_at") @db.Timestamptz
+  finishedAt         DateTime?        @map("finished_at") @db.Timestamptz
+  durationSeconds    Int?             @map("duration_seconds")
+  correctCount       Int              @default(0) @map("correct_count")
+  wrongCount         Int              @default(0) @map("wrong_count")
+  score              Int              @default(0)
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt          DateTime?        @map("deleted_at") @db.Timestamptz
 
   student    User        @relation(fields: [studentId], references: [id], onDelete: Cascade)
   classroom  Classroom?  @relation(fields: [classroomsId], references: [id], onDelete: SetNull)
@@ -295,16 +310,34 @@ model GameSession {
 
 /// Each question of a session. Feeds Review and teacher reports.
 model Answer {
-  id             String    @id @default(uuid()) @db.Uuid
-  gameSessionsId String    @map("game_sessions_id") @db.Uuid
-  position       Int       @db.SmallInt
-  question       Json
-  answer         Json?
-  isCorrect      Boolean   @map("is_correct")
-  timeMs         Int?      @map("time_ms")
-  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz
-  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz
+  id                String       @id @default(uuid()) @db.Uuid
+  gameSessionsId    String       @map("game_sessions_id") @db.Uuid
+  position          Int          @db.SmallInt
+  question          Json
+  answer            Json?
+  isCorrect         Boolean      @map("is_correct")
+  /// ✓, ~ or ✗ (`isCorrect` is ✓ only).
+  result            AnswerResult
+  /// Learning objective of the level (`T4-O12`); null in content 1.0.
+  objectiveId       String?      @map("objective_id")
+  /// Objective the question recovers, in reviews (`T4-O07`).
+  originObjectiveId String?      @map("origin_objective_id")
+  /// Family of the question in the sheet (`AP`, `PAR-N`); null in content 1.0.
+  family            String?
+  /// Competencies the question gives evidence of (`C08`, `C07`), primary first.
+  competencies      String[]     @default([])
+  /// Right parts out of all, for answers with components (sequences, pairs): `{ right, total }`.
+  components        Json?
+  /// False when revealing help made it guided practice.
+  independent       Boolean      @default(true)
+  help              HelpUsed     @default(none)
+  /// False for a question that could not be answered (a sound that did not play): not the
+  /// student's error, never counted.
+  valid             Boolean      @default(true)
+  timeMs            Int?         @map("time_ms")
+  createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt         DateTime?    @map("deleted_at") @db.Timestamptz
 
   gameSession GameSession @relation(fields: [gameSessionsId], references: [id], onDelete: Cascade)
 
@@ -325,6 +358,45 @@ enum TrailUnlock {
   @@map("trail_unlock")
 }
 
+/// How many good rounds a part needs (set per class): `d11` is the general rule and the default;
+/// `pilot` is the experimental hybrid model, switched on only with the owner's authorization.
+enum ProgressionModel {
+  d11
+  pilot
+
+  @@map("progression_model")
+}
+
+/// What a round is evidence of (revision 2.0): learning in the trail, an optional recovery days
+/// later, a new context (transfer) or a later check (retention). Never a lock on the trail.
+enum EvidenceKind {
+  learning
+  recovery
+  transfer
+  retention
+
+  @@map("evidence_kind")
+}
+
+/// ✓, ~ or ✗. A partial answer (~) never counts for the 8 right of a round.
+enum AnswerResult {
+  correct
+  partial
+  wrong
+
+  @@map("answer_result")
+}
+
+/// Help used before confirming an answer: neutral help (replay) keeps it independent; revealing
+/// help makes it guided practice, to be replaced by an equivalent independent question.
+enum HelpUsed {
+  none
+  neutral
+  revealing
+
+  @@map("help_used")
+}
+
 /// Progress of a student in one part ("parte") of a trail stage, inside one class.
 /// A row exists once the part is open. The stage is finished when every part whose
 /// sounds are ready is finished (computed from the rows, not stored).
@@ -340,6 +412,9 @@ model StageProgress {
   level            Int         @default(1) @db.SmallInt
   /// Rounds with 8 or more on the last level.
   goodRounds       Int         @default(0) @map("good_rounds") @db.SmallInt
+  /// Content version the level and good rounds belong to. A finished part keeps the version it
+  /// was finished in: it gives no evidence of another version.
+  contentVersion   String      @default("1.0") @map("content_version")
   unlockedBy       TrailUnlock @default(trail) @map("unlocked_by")
   /// The teacher who opened it by hand.
   unlockedByUserId String?     @map("unlocked_by_user_id") @db.Uuid
@@ -350,9 +425,10 @@ model StageProgress {
   updatedAt        DateTime    @updatedAt @map("updated_at") @db.Timestamptz
   deletedAt        DateTime?   @map("deleted_at") @db.Timestamptz
 
-  student        User      @relation("StageProgressStudent", fields: [studentId], references: [id], onDelete: Cascade)
-  classroom      Classroom @relation(fields: [classroomsId], references: [id], onDelete: Cascade)
-  unlockedByUser User?     @relation("StageProgressUnlockedBy", fields: [unlockedByUserId], references: [id], onDelete: SetNull)
+  student        User                   @relation("StageProgressStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  classroom      Classroom              @relation(fields: [classroomsId], references: [id], onDelete: Cascade)
+  unlockedByUser User?                  @relation("StageProgressUnlockedBy", fields: [unlockedByUserId], references: [id], onDelete: SetNull)
+  history        StageProgressHistory[]
 
   @@unique([studentId, classroomsId, substage])
   @@index([classroomsId, stage])
@@ -416,4 +492,36 @@ model ReviewItem {
   @@unique([studentId, classroomsId, substage, target])
   @@index([studentId, classroomsId, resolvedAt])
   @@map("review_items")
+}
+
+/// A copy of a part's progress before it moved to another content version (or back): the
+/// history stays with the version it was made in, and going back restores it.
+model StageProgressHistory {
+  id              String      @id @default(uuid()) @db.Uuid
+  stageProgressId String      @map("stage_progress_id") @db.Uuid
+  studentId       String      @map("student_id") @db.Uuid
+  classroomsId    String      @map("classrooms_id") @db.Uuid
+  stage           String
+  substage        String
+  contentVersion  String      @map("content_version")
+  level           Int         @db.SmallInt
+  goodRounds      Int         @map("good_rounds") @db.SmallInt
+  completedAt     DateTime?   @map("completed_at") @db.Timestamptz
+  unlockedBy      TrailUnlock @map("unlocked_by")
+  /// The version the part moved to.
+  movedTo         String      @map("moved_to")
+  /// One run of the migration script: lets a run be undone as a whole.
+  runId           String      @map("run_id") @db.Uuid
+  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime    @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt       DateTime?   @map("deleted_at") @db.Timestamptz
+
+  // a student's data is really deleted when asked (LGPD): the history goes with it
+  stageProgress StageProgress @relation(fields: [stageProgressId], references: [id], onDelete: Cascade)
+  student       User          @relation("StageProgressHistoryStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  classroom     Classroom     @relation(fields: [classroomsId], references: [id], onDelete: Cascade)
+
+  @@index([stageProgressId, contentVersion])
+  @@index([runId])
+  @@map("stage_progress_history")
 }

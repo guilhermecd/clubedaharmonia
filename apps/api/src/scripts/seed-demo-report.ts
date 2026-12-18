@@ -180,7 +180,9 @@ try {
           correctCount,
           wrongCount: answers.length - correctCount,
           score: finished ? correctCount : 0,
-          answers: { create: answers },
+          answers: {
+            create: answers.map((a) => ({ ...a, result: a.isCorrect ? ('correct' as const) : ('wrong' as const) })),
+          },
         },
       });
     }

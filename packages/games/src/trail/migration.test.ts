@@ -41,7 +41,10 @@ describe('level maps from 1.0 to 2.0', () => {
         for (const level of mapped) expect(level, s.id).toBeGreaterThanOrEqual(1);
         for (const level of mapped) expect(level, s.id).toBeLessThanOrEqual(v2.levels);
         // a higher level in 1.0 is never a lower one in 2.0
-        expect([...mapped].sort((a, b) => a - b), s.id).toEqual(mapped);
+        expect(
+          [...mapped].sort((a, b) => a - b),
+          s.id,
+        ).toEqual(mapped);
       }
   });
 

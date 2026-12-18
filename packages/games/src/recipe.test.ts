@@ -32,7 +32,12 @@ describe('a round from a recipe', () => {
       ...lines({ CLV: 1, SEQ: 1, SUP: 1, EQ: 1, KP: 1, LOC: 1, AP: 1, PA: 1 }),
     ];
     const plan = planRecipe(seededRandom(3), review);
-    expect(plan.filter((s) => s.id === 'NOM').map((s) => s.origin).sort()).toEqual(['T4-O02', 'T4-O05']);
+    expect(
+      plan
+        .filter((s) => s.id === 'NOM')
+        .map((s) => s.origin)
+        .sort(),
+    ).toEqual(['T4-O02', 'T4-O05']);
   });
 
   it('never relaxes a rule: it says why the recipe cannot make a round', () => {
@@ -109,15 +114,30 @@ function recipesOf(stage: keyof typeof FOLDERS) {
   } else if (stage === 'T2') {
     for (const s of yaml.substages)
       for (const l of s.levelSpecs)
-        out.push({ objective: l.objectiveId, lines: fromMap(l.recipe), known: Object.keys(yaml.families), singleFamilyAllowed: false });
+        out.push({
+          objective: l.objectiveId,
+          lines: fromMap(l.recipe),
+          known: Object.keys(yaml.families),
+          singleFamilyAllowed: false,
+        });
   } else if (stage === 'T3') {
     for (const o of yaml.objectives)
-      out.push({ objective: o.id, lines: fromMap(o.recipe), known: Object.keys(yaml.families), singleFamilyAllowed: false });
+      out.push({
+        objective: o.id,
+        lines: fromMap(o.recipe),
+        known: Object.keys(yaml.families),
+        singleFamilyAllowed: false,
+      });
   } else {
     for (const o of yaml.objectives)
       out.push({
         objective: o.id,
-        lines: o.recipe.map((r: any) => ({ family: r.id, id: r.id, count: r.count, ...(r.origin ? { origin: r.origin } : {}) })),
+        lines: o.recipe.map((r: any) => ({
+          family: r.id,
+          id: r.id,
+          count: r.count,
+          ...(r.origin ? { origin: r.origin } : {}),
+        })),
         // T4 has no family catalog: each line names its game
         known: o.recipe.map((r: any) => r.id),
         singleFamilyAllowed: false,
@@ -137,7 +157,10 @@ describe('the recipes of revision 2.0 (revisao-v2.0/CONFIGURACAO.yaml)', () => {
     const recipes = recipesOf(stage);
     expect(recipes).toHaveLength(count);
     for (const { objective, lines: recipe, known, singleFamilyAllowed } of recipes) {
-      expect(recipe.reduce((sum, l) => sum + l.count, 0), objective).toBe(10);
+      expect(
+        recipe.reduce((sum, l) => sum + l.count, 0),
+        objective,
+      ).toBe(10);
       for (const l of recipe) expect(known, `${objective} ${l.id}`).toContain(l.id);
       const single = new Set(recipe.map((l) => l.id)).size === 1;
       // a level of one family only with the objective's approved exception

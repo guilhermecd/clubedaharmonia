@@ -141,7 +141,7 @@ export function sameNoteFeedback(
     title: t('staff.sameNote.wrong', { number: right + 1 }),
     line:
       other.note.letter === note.note.letter
-        ? t('staff.sameNote.otherLower', words)
+        ? t(other.octave < note.octave ? 'staff.sameNote.otherLower' : 'staff.sameNote.otherHigher', words)
         : t('staff.sameNote.otherNote', { ...words, note: staffNoteName(t, other) }),
   };
 }

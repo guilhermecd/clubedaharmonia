@@ -452,7 +452,13 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
     return { kind: q.kind, index: q.index, stemCards };
   }
   if (q.kind === 'sameNote') {
-    return { kind: q.kind, index: q.index, note: pitched(q.note), staves: q.options.map(pitched) };
+    return {
+      kind: q.kind,
+      index: q.index,
+      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
+      note: pitched(q.note),
+      staves: q.options.map(pitched),
+    };
   }
   if (q.kind === 'place') {
     const { prompt: p } = q;

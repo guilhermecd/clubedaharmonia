@@ -18,7 +18,9 @@
  *   with the same place on both clefs; O07 3 of the 5 notes both clefs write (A3–E4), a trio
  *   never twice in a round; 4 boards a level (approved exception);
  * - EQ only the same pitch is right; the other option is a neighbour or the same name in another
- *   octave, inside the reach of the bass clef; CMP-H one equal, one lower, one higher;
+ *   octave, inside the reach of its clef; from treble to bass and from bass to treble evenly over
+ *   the rounds (owner, 18/12/2026); CMP-H one equal, one lower, one higher, at most 4 places
+ *   apart (owner, 18/12/2026);
  * - Ponha na pauta (O08/O09, 10 a level, approved exception): never starting on a right place, 2
  *   to 5 places from the nearest, from above and from below; a name alone takes every place with
  *   that name, a key, a neighbour, a side of the staff or another clef one exact place;
@@ -331,22 +333,36 @@ const PAR_N: Family = {
 const PAR_H: Family = { id: 'PAR-H', game: 'pairs', draw: ({ state }) => sameNotes(state) };
 
 /**
- * EQ: "Qual pauta mostra a mesma nota?" A note of A3–E4 on the treble clef; the other staff on
- * the bass clef has a neighbour or the same name in another octave, as evenly, inside the 17
- * places of the bass clef.
+ * One of two values for each question that uses it, evenly; with an odd number of questions in
+ * the round, the value that comes once more turns by round (EQ: 3 a level, 2 from treble then 2
+ * from bass).
+ */
+function evenlyByRound<T>(state: DrawState, key: string, values: readonly [T, T], round: number): T {
+  const left = (state.halves.get(key) as T[] | undefined) ?? [];
+  if (left.length === 0) left.push(...shuffle(state.random, [...values, values[round % 2]!]));
+  state.halves.set(key, left);
+  return left.pop()!;
+}
+
+/**
+ * EQ: "Qual pauta mostra a mesma nota?" A note of A3–E4 on one clef, from treble to bass and from
+ * bass to treble evenly over the rounds; the other staff has a neighbour or the same name in
+ * another octave, as evenly, inside the 17 places of its clef.
  */
 const EQ: Family = {
   id: 'EQ',
   game: 'lightning',
   options: 2,
-  draw: ({ state, want }): SameNoteQuestion => {
+  draw: ({ state, want, round }): SameNoteQuestion => {
+    const clef = evenlyByRound<Clef>(state, 'eqClef', ['treble', 'bass'], round);
     const note = drawNote(state, ON_BOTH_CLEFS);
     const moves = evenly(state, 'eqWrong', ['octave', 'neighbour']) === 'octave' ? [-7, 7] : [-1, 1];
-    const wrongs = moves.map((m) => diatonicShift(note, m)).filter((n) => inSteps(n, 'bass', ALL_17));
+    const wrongs = moves.map((m) => diatonicShift(note, m)).filter((n) => inSteps(n, otherClef(clef), ALL_17));
     const wrong = pick(state.random, wrongs);
     return {
       kind: 'sameNote',
       index: state.index,
+      ...signOf(clef),
       note,
       options: want === 0 ? [note, wrong] : [wrong, note],
       correctIndex: want,
@@ -524,7 +540,8 @@ function outsideLevel(objective: string, clef: Clef, sides: Record<Side, readonl
   const pool = [...sides.below, ...sides.above];
   return {
     objective,
-    competencies: ['C08', 'C06'],
+    objectiveCompetencies: ['C08', 'C06'],
+      evidencedByAll: ['C08', 'C06'],
     recipe: [
       { family: nom(clef, pool, sides), id: 'NOM', count: 4 },
       { family: sup(clef), id: 'SUP', count: 3 },
@@ -539,7 +556,8 @@ export const T4_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
   'T4.1': [
     {
       objective: 'T4-O01',
-      competencies: ['C08', 'C06'],
+      objectiveCompetencies: ['C08', 'C06'],
+      evidencedByAll: ['C08', 'C06'],
       recipe: [
         { family: nom('bass', AROUND_FA), id: 'NOM', count: 4 },
         { family: ref('bass', 'F3', AROUND_FA), id: 'REF', count: 2 },
@@ -551,7 +569,8 @@ export const T4_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
   'T4.2': [
     {
       objective: 'T4-O02',
-      competencies: ['C08', 'C06'],
+      objectiveCompetencies: ['C08', 'C06'],
+      evidencedByAll: ['C08', 'C06'],
       recipe: [
         { family: nom('bass', T42_N1), id: 'NOM', count: 4 },
         { family: viz('bass', T42_N1), id: 'VIZ', count: 3 },
@@ -560,8 +579,9 @@ export const T4_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
     },
     {
       objective: 'T4-O03',
-      // "C08; C02/C06 conforme item": per item it comes with the evidence data of the questions
-      competencies: ['C08', 'C02', 'C06'],
+      // "C08; C02/C06 conforme item": C02/C06 per question once the table is approved
+      objectiveCompetencies: ['C08', 'C02', 'C06'],
+      evidencedByAll: ['C08'],
       recipe: [
         { family: nom('bass', T42_N2), id: 'NOM', count: 4 },
         { family: rel('bass', T42_N2), id: 'REL', count: 2 },
@@ -575,7 +595,8 @@ export const T4_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
   'T4.5': [
     {
       objective: 'T4-O06',
-      competencies: ['C08', 'C06'],
+      objectiveCompetencies: ['C08', 'C06'],
+      evidencedByAll: ['C08', 'C06'],
       recipe: [
         { family: PAR_N, id: 'PAR-N', count: 4 },
         { family: NOM_BOTH, id: 'NOM', count: 4 },
@@ -584,7 +605,8 @@ export const T4_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
     },
     {
       objective: 'T4-O07',
-      competencies: ['C07', 'C08'],
+      objectiveCompetencies: ['C07', 'C08'],
+      evidencedByAll: ['C07', 'C08'],
       recipe: [
         { family: PAR_H, id: 'PAR-H', count: 4 },
         { family: EQ, id: 'EQ', count: 3 },
@@ -595,8 +617,9 @@ export const T4_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
   'T4.6': [
     {
       objective: 'T4-O08',
-      // "C09; C08/C07 conforme item": the item that takes each is not in the sheet
-      competencies: ['C09', 'C08', 'C07'],
+      // "C09; C08/C07 conforme item": C08/C07 per question once the table is approved
+      objectiveCompetencies: ['C09', 'C08', 'C07'],
+      evidencedByAll: ['C09'],
       recipe: [
         { family: PN, id: 'PN', count: 4 },
         { family: kp(INSIDE_9), id: 'KP', count: 3 },
@@ -605,7 +628,8 @@ export const T4_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
     },
     {
       objective: 'T4-O09',
-      competencies: ['C09', 'C08', 'C07'],
+      objectiveCompetencies: ['C09', 'C08', 'C07'],
+      evidencedByAll: ['C09'],
       recipe: [
         { family: PNR, id: 'PNR', count: 3 },
         { family: kp(ALL_17), id: 'KP', count: 3 },

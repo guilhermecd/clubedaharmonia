@@ -32,3 +32,50 @@ Fotos em 390×844, 360×800 e 1280×800: `docs/telas/t4v2-kp-mapa-*.png` (teclad
 | Pares: feedback fora da pauta | Corrigido: um espaço fora da pauta se diz "o 1º espaço em cima" (antes sairia "a 0ª linha suplementar"). | A v1 da T4.5 não tinha notas nesses espaços; a 2.0 usa as 17 posições. |
 | Competências de O08/O09 ("C09; C08/C07 conforme item") | Cada resposta grava C09, C08 e C07. | Como em O03: a ficha não diz qual item é de qual competência. Fica para sua decisão. |
 | Início da nota (Ponha na pauta) | Nunca numa posição certa, a 2 a 5 posições da mais próxima, metade vindo de cima e metade de baixo. | §5 da ficha ("variar a direção"). |
+
+## Decisões do responsável sobre o 2B (18/12/2026)
+
+| # | Ponto | Decisão | Como ficou |
+|---|---|---|---|
+| 1 | CMP-H | Aprovado o limite de 4 posições naturais entre as alturas reais. Uma igual, uma mais grave, uma mais aguda, sem padrão previsível ligado às claves. | Teste confere, em 400 rodadas, que as 6 combinações (clave da Nota 1 × resposta) aparecem. |
+| 2 | EQ | Aprovadas as 2 alternativas; **alternar sol → fá e fá → sol**, equilibrado ao longo das rodadas. | 3 EQ por nível: 2 de uma direção e 1 da outra, e a direção que fica com a questão a mais troca a cada rodada (3 e 3 em duas rodadas). Fora da pauta de origem, o erro fica nas 17 posições da outra clave. Feedback novo: "o Dó é mais agudo" quando o erro é a oitava de cima. |
+| 3 | PV | Manter "Ponha a nota logo acima desta". Não alterar a v1. | Sem mudança. |
+| 4 | Competências "conforme item" | **Não aprovado** gravar C09, C08 e C07 em todos os itens. Pedida a tabela abaixo. | Até a aprovação, cada questão de O03, O08 e O09 grava **só a competência que a ficha dá sem condição** (C08; C09; C09). As condicionais entram quando a tabela for aprovada. |
+| — | Minimapa e correções de texto do 2B | Aprovados. | — |
+
+### Competência do objetivo × competência evidenciada pela questão
+
+O código agora separa as duas (`packages/games/src/v2/rounds.ts`):
+- **do objetivo** (`objectiveCompetencies`): o que a ficha lista para o objetivo, na ordem dela, sem papel de primária ou secundária. Serve para relatório e documentação; não é gravado como evidência;
+- **evidenciada pela questão** (`competencies`, gravada em `answers.competencies`): as que a ficha dá sem condição (`evidencedByAll`), mais as da família da questão quando a ficha diz "conforme item" (`Family.evidence`, vazio até a aprovação).
+
+### Proposta para aprovação · famílias, condição do item e competência evidenciada
+
+Critérios, tirados da matriz (`docs/metodologia/MATRIZ-COMPETENCIAS-T1-T6-v0.7.md`, T4) e não da ordem em que as competências aparecem:
+- **C08** quando o aluno precisa ler uma altura escrita. A matriz não lista C08 em O08/O09, então lá só onde há nota escrita a ler;
+- **C09** quando o aluno escreve uma posição;
+- **C06** "quando nome/ordem necessário": a resposta é um nome ou uma ordem de nomes;
+- **C07** "quando registro exigido": a oitava conta (altura exata, tecla exata, equivalência entre claves);
+- **C02** quando o movimento (subiu, desceu, repetiu) é a resposta ou o aluno precisa reproduzi-lo;
+- **C01** só em escuta efetiva (O12, T4.8), fora deste bloco.
+
+| Objetivo | Família | Condição do item | Competências evidenciadas (proposta) | Observação |
+|---|---|---|---|---|
+| O03 (C08; C02/C06 conforme item) | NOM | nota escrita → nome | C08, C06 | |
+| | REL | 3 notas escritas → movimento, sem nomes | C08, C02 | Única fonte de C02 em O03. |
+| | SEQ-N | melodia escrita → nomes em ordem | C08, C06 | A resposta são nomes; o movimento não é avaliado à parte. |
+| | ERR | 4 cartões nota + nome → o errado | C08, C06 | |
+| O08 (C09; C08/C07 conforme item) | PN | nome → qualquer posição com esse nome | C09 | Nenhuma nota escrita a ler; qualquer oitava vale. |
+| | KP | tecla acesa → posição exata | C09, C07 | A oitava conta (mapa ou ponto do Dó central). |
+| | PV | nota escrita → posição logo acima/abaixo | C09, C08 | É preciso ler a referência. |
+| O09 (C09; C08/C07 conforme item) | PNR | nome + lado da pauta → posição exata | C09, C07 | O lado define o registro. |
+| | KP | tecla acesa → posição exata | C09, C07 | |
+| | TRA | nota escrita na outra clave → mesma altura | C09, C08, C07 | Lê a referência; equivalência exata. |
+| O10/O11 (C08; C07/C06/C02 conforme item), previsão para o 2C | LOC | nota escrita → tecla exata | C08, C07 | Erro diagnóstico: mesmo nome em outra oitava. |
+| | CMP-I | 2 notas escritas → tocar a mais grave/aguda | C08, C07 | Tecla exata. Comparar não é escuta: sem C01. |
+| | SEQ nominal | melodia escrita → nomes em ordem | C08, C06 | |
+| | SEQ instrumental | melodia escrita → teclas em ordem (MIDI) | C08, C07, C02 | Reproduz movimento e registro. Única fonte de C02 em O10/O11 (a matriz cita C02 em O10–O12). **Alternativa:** C02 também na nominal. |
+
+Objetivos **sem** "conforme item" (O01, O02, O04, O05: "C08; C06"; O06: "C08; C06"; O07: "C07; C08"): hoje cada questão grava as duas, como a ficha diz. Dois casos para você olhar, sem mudança até decidir:
+- **CLV** (O01, O06): o nome vem dado e a resposta é a clave. Pelo critério da matriz, só C08.
+- **SUP** (O04, O05): a resposta é o lugar (linha/espaço), não o nome. Pelo critério da matriz, só C08.

@@ -238,10 +238,15 @@ export interface StemSpotQuestion {
   readonly correctIndex: number;
 }
 
-/** "Qual pauta mostra a mesma nota?": a note on the treble clef and 2 small staves on the bass clef. */
+/**
+ * "Qual pauta mostra a mesma nota?": a note on one clef and 2 small staves on the other. Without
+ * `clefSign`, the note on the treble clef (version 1.0 always).
+ */
 export interface SameNoteQuestion {
   readonly kind: 'sameNote';
   readonly index: number;
+  /** Clef of the note; the 2 staves are on the other clef. */
+  readonly clefSign?: Clef;
   readonly note: PitchedNote;
   readonly options: readonly PitchedNote[];
   readonly correctIndex: number;

@@ -273,7 +273,7 @@ export class PairCardDto {
  * staff (note on the staff + 4 options), staffText (1 or 2 notes on a staff + words), name (a lit key or a text + 4 options),
  * find (a keyboard to tap: prompt and number of taps), keyChoice (a keyboard to look at + 2 answers), listen (1 to 3 sounds + options),
  * spot (4 cards with a note and a name, 1 of them wrong: the answer is its optionIndex),
- * stemSpot (4 cards with a note and its stem, 1 of them wrong), sameNote (a note on the treble clef and 2 staves on the bass clef),
+ * stemSpot (4 cards with a note and its stem, 1 of them wrong), sameNote (a note on `clefSign`, treble without it, and 2 staves on the other clef),
  * place (a note to move on the staff: the answer is its step),
  * pairs (3 notes to link to 3 names, or to 3 notes on the other clef: the answer is `pairs`),
  * sequence (3 or 4 notes on a staff and cards with names, 1 more than the notes: the answer is `names`, in order).
@@ -325,7 +325,7 @@ export class TrailQuestionDto {
 
   @ApiPropertyOptional({
     type: [PitchedNoteDto],
-    description: 'sameNote: the note of each small staff, on the bass clef',
+    description: 'sameNote: the note of each small staff, on the clef the note is not on',
   })
   staves?: PitchedNoteDto[];
 

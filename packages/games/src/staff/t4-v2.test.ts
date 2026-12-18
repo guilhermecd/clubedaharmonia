@@ -334,8 +334,9 @@ describe('T4 v2.0 · T4.5 As duas claves', () => {
         expect(sci(q.options[q.correctIndex]!)).toBe(sci(q.note));
         const wrong = q.options[1 - q.correctIndex]!;
         expect([1, 7]).toContain(Math.abs(diatonicIndex(wrong) - diatonicIndex(q.note)));
-        expect(stepOn(wrong, 'bass')).toBeGreaterThanOrEqual(-4);
-        expect(stepOn(wrong, 'bass')).toBeLessThanOrEqual(12);
+        const optionsClef: Clef = clefOf(q) === 'treble' ? 'bass' : 'treble';
+        expect(stepOn(wrong, optionsClef)).toBeGreaterThanOrEqual(-4);
+        expect(stepOn(wrong, optionsClef)).toBeLessThanOrEqual(12);
       }
       const answers = (byFamily(questions, 'CMP-H') as StaffTextQuestion[]).map((q) => {
         const [a, b] = q.notes;
@@ -356,6 +357,29 @@ describe('T4 v2.0 · T4.5 As duas claves', () => {
       });
       expect(answers.sort()).toEqual(['higher', 'lower', 'same']);
     }
+  });
+
+  it('EQ: from treble to bass and from bass to treble, the extra turning: 3 and 3 over 2 rounds', () => {
+    for (let seed = 1; seed <= 100; seed++) {
+      const fromBass = [2 * seed, 2 * seed + 1].map(
+        (round) =>
+          drawTrailRoundV2('T4.5', 2, seed, round).filter(
+            (q) => q.family === 'EQ' && clefOf(q.question as SameNoteQuestion) === 'bass',
+          ).length,
+      );
+      expect(fromBass.sort()).toEqual([1, 2]);
+    }
+  });
+
+  it('CMP-H: the clef of Nota 1 tells nothing of the answer (every clef with every answer)', () => {
+    const seen = new Set<string>();
+    for (const { questions } of rounds('T4.5', 2)) {
+      for (const q of byFamily(questions, 'CMP-H') as StaffTextQuestion[]) {
+        seen.add(`${clefOf(q as { clefSign?: Clef })}:${String(q.options[q.correctIndex])}`);
+        expect(Math.abs(diatonicIndex(q.notes[1]!) - diatonicIndex(q.notes[0]!))).toBeLessThanOrEqual(4);
+      }
+    }
+    expect(seen.size).toBe(6);
   });
 
   it('Pares: 3 right ✓, 1 right ~, none ✗', () => {
@@ -463,4 +487,22 @@ describe('T4 v2.0 · T4.6 Escreva a nota', () => {
     expect(gradeAnswer(q, { step: octave }).result).toBe('partial');
     expect(gradeAnswer(q, { step: t + 1 <= 12 ? t + 1 : t - 1 }).result).toBe('wrong');
   });
+});
+
+describe('T4 v2.0 · competencies of the objective and of each question', () => {
+  it.each([
+    ['T4.1', 1, ['C08', 'C06'], ['C08', 'C06']],
+    ['T4.2', 2, ['C08', 'C02', 'C06'], ['C08']],
+    ['T4.5', 2, ['C07', 'C08'], ['C07', 'C08']],
+    ['T4.6', 1, ['C09', 'C08', 'C07'], ['C09']],
+    ['T4.6', 2, ['C09', 'C08', 'C07'], ['C09']],
+  ] as const)(
+    '%s level %i: the objective keeps %j; with "conforme item", each question only the one without a condition until the table is approved',
+    (part, level, objective, evidenced) => {
+      for (const q of drawTrailRoundV2(part, level, 9)) {
+        expect(q.objectiveCompetencies).toEqual(objective);
+        expect(q.competencies).toEqual(evidenced);
+      }
+    },
+  );
 });

@@ -2997,7 +2997,7 @@
             }
           },
           "staves": {
-            "description": "sameNote: the note of each small staff, on the bass clef",
+            "description": "sameNote: the note of each small staff, on the clef the note is not on",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PitchedNoteDto"
@@ -4128,7 +4128,7 @@
             }
           },
           "staves": {
-            "description": "sameNote: the note of each small staff, on the bass clef",
+            "description": "sameNote: the note of each small staff, on the clef the note is not on",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PitchedNoteDto"

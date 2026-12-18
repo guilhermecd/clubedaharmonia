@@ -36,14 +36,25 @@ export interface Family {
    */
   readonly positions?: (random: Random, n: number, round: number) => number[];
   readonly draw: (input: FamilyDraw) => TrailQuestion;
+  /**
+   * Competencies a question of this family evidences besides the ones of every question of the
+   * level (`LevelSpec.evidencedByAll`): the sheet's "conforme item", once the owner approves the
+   * table of `docs/diferencas-T4-v2.md`. Without it, none.
+   */
+  readonly evidence?: (question: TrailQuestion) => readonly string[];
 }
 
 /** One level of version 2.0: its objective and the recipe of its 10 questions. */
 export interface LevelSpec {
   /** `T4-O05`. */
   readonly objective: string;
-  /** Competencies the sheet lists for the level, in its order (no order of importance). */
-  readonly competencies: readonly string[];
+  /** Competencies the sheet lists for the objective, in its order (no order of importance). */
+  readonly objectiveCompetencies: readonly string[];
+  /**
+   * Competencies every question of the level evidences. With "conforme item" in the sheet, only
+   * the one it gives without a condition; the others come per question (`Family.evidence`).
+   */
+  readonly evidencedByAll: readonly string[];
   readonly recipe: readonly RecipeLine<Family>[];
   /** The sheet's approved exception to the 3-in-a-row rule. */
   readonly allowLongRuns?: boolean;
@@ -61,6 +72,9 @@ export interface V2Question {
   readonly objective: string;
   readonly family: string;
   readonly origin?: string;
+  /** Competencies of the objective, as the sheet lists them. */
+  readonly objectiveCompetencies: readonly string[];
+  /** Competencies this question evidences. */
   readonly competencies: readonly string[];
 }
 
@@ -87,7 +101,8 @@ export function drawLevel(spec: LevelSpec, seed: number, round = 0): V2Question[
         objective: spec.objective,
         family: slot.id,
         ...(slot.origin ? { origin: slot.origin } : {}),
-        competencies: spec.competencies,
+        objectiveCompetencies: spec.objectiveCompetencies,
+        competencies: [...new Set([...spec.evidencedByAll, ...(slot.family.evidence?.(question) ?? [])])],
       };
     });
     const asked = questions.map((q) => q.question);

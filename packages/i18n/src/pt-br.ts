@@ -1463,10 +1463,11 @@ export const ptBR = {
     sameNote: {
       question: 'Qual pauta mostra a mesma nota?',
       option: 'Pauta {{number}}',
-      optionLabel: 'Pauta {{number}}: nota {{place}}, na clave de fá',
+      optionLabel: 'Pauta {{number}}: nota {{place}}, na {{clef}}',
       sameKey: 'As duas são o {{note}}: a mesma tecla.',
       wrong: 'Era a Pauta {{number}}.',
       otherLower: 'Na Pauta {{number}}, o {{note}} é mais grave.',
+      otherHigher: 'Na Pauta {{number}}, o {{note}} é mais agudo.',
       otherNote: 'Na Pauta {{number}} está o {{note}}.',
       note: 'Nota {{number}}',
       noteLabel: 'Nota {{number}}: {{place}}, na {{clef}}',

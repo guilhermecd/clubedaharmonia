@@ -1,3 +1,4 @@
+import { otherClef } from '@clube/theory';
 import { useTranslation } from 'react-i18next';
 import { playNote } from '../audio/piano';
 import { AnswerGrid, Staff } from '../components/molecules';
@@ -8,7 +9,7 @@ import { staffNoteName } from '../game-text/staff-text';
 import { sameNoteFeedback } from '../game-text/write-text';
 import { type QuestionViewProps, shortcutsHint } from './question-view';
 
-/** "Qual pauta mostra a mesma nota?": a note on the treble clef, and 2 small staves on the bass clef. */
+/** "Qual pauta mostra a mesma nota?": a note on one clef, and 2 small staves on the other. */
 export function SameNoteView({ question, game, paused, errorLine, frame }: QuestionViewProps<'sameNote'>) {
   const { t } = useTranslation();
   const { grade, current } = game;
@@ -16,7 +17,9 @@ export function SameNoteView({ question, game, paused, errorLine, frame }: Quest
   const rightAt = grade?.result.correctIndex;
   const correct = Boolean(grade?.result.isCorrect);
   const play = () => void playNote(note);
-  const clef = clefName(t, 'treble');
+  const noteClef = question.clefSign ?? 'treble';
+  const optionsClef = otherClef(noteClef);
+  const clef = clefName(t, noteClef);
   const feedback = rightAt === undefined ? undefined : sameNoteFeedback(t, question, rightAt, correct);
   return (
     <RoundTemplate
@@ -26,6 +29,7 @@ export function SameNoteView({ question, game, paused, errorLine, frame }: Quest
       stimulus={
         <Staff
           tall="below"
+          clef={noteClef}
           notes={[{ note, tone: correct ? 'correct' : undefined }]}
           label={
             grade
@@ -39,7 +43,11 @@ export function SameNoteView({ question, game, paused, errorLine, frame }: Quest
           <AnswerGrid
             key={current}
             options={options.map((option, i) =>
-              t('staff.sameNote.optionLabel', { number: i + 1, place: placeInClef(t, option, 'bass') }),
+              t('staff.sameNote.optionLabel', {
+                number: i + 1,
+                place: placeInClef(t, option, optionsClef),
+                clef: clefName(t, optionsClef),
+              }),
             )}
             correctIndex={rightAt}
             chosenIndex={grade && 'optionIndex' in grade.answer ? grade.answer.optionIndex : undefined}
@@ -53,7 +61,7 @@ export function SameNoteView({ question, game, paused, errorLine, frame }: Quest
             cornerMark
             renderOption={(i) => (
               <span className="flex w-full flex-col items-center" aria-hidden="true">
-                <Staff option oneNote tall="above" clef="bass" label="" notes={[{ note: options[i]! }]} />
+                <Staff option oneNote tall="above" clef={optionsClef} label="" notes={[{ note: options[i]! }]} />
                 {t('staff.sameNote.option', { number: i + 1 })}
               </span>
             )}

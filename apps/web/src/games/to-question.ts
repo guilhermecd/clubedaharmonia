@@ -64,7 +64,13 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
     return { kind: 'stemSpot', index: q.index, options };
   }
   if (q.kind === 'sameNote') {
-    return { kind: 'sameNote', index: q.index, note: pitchedFrom(q.note!), options: (q.staves ?? []).map(pitchedFrom) };
+    return {
+      kind: 'sameNote',
+      index: q.index,
+      ...signOf(q.clefSign),
+      note: pitchedFrom(q.note!),
+      options: (q.staves ?? []).map(pitchedFrom),
+    };
   }
   if (q.kind === 'pairs') {
     return {

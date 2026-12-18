@@ -2,11 +2,12 @@ import { parsePitchedNote as p } from '@clube/theory';
 import type { PublicQuestion } from '@clube/games';
 import { describe, expect, it } from 'vitest';
 import i18n from '../i18n';
-import { pairsFeedback, writeFeedback } from './write-text';
+import { pairsFeedback, sameNoteFeedback, writeFeedback } from './write-text';
 
 const t = i18n.t.bind(i18n);
 type Pairs = Extract<PublicQuestion, { kind: 'pairs' }>;
 type Place = Extract<PublicQuestion, { kind: 'place' }>;
+type SameNote = Extract<PublicQuestion, { kind: 'sameNote' }>;
 
 describe('T4 v2.0: Pares and Ponha na pauta outside the staff', () => {
   it('a space outside the staff is told by its number from the staff, never "0ª linha"', () => {
@@ -40,5 +41,10 @@ describe('T4 v2.0: Pares and Ponha na pauta outside the staff', () => {
     const right = 10;
     expect(writeFeedback(t, q, { step: -2, right }, 'wrong').line).toMatch(/a posição muda, mas a altura é a mesma\.$/);
     expect(writeFeedback(t, q, { step: 9, right }, 'wrong').line).not.toMatch(/a altura é a mesma/);
+  });
+
+  it('EQ from the bass clef: the same name an octave higher is "mais agudo"', () => {
+    const q = { kind: 'sameNote', index: 0, clefSign: 'bass', note: p('C4'), options: [p('C5'), p('C4')] } as SameNote;
+    expect(sameNoteFeedback(t, q, 1, false).line).toBe('Na Pauta 1, o Dó é mais agudo.');
   });
 });

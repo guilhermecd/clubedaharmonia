@@ -137,7 +137,7 @@ describe('stage T4', () => {
         for (const a of answers) {
           expect(a).toMatchObject({ objectiveId: objective, result: 'correct', originObjectiveId: null });
           expect(a.family).toMatch(/^[A-Z]+(-[A-Z]+)?$/);
-          expect(a.competencies).toEqual(levelSpecV2(part, level)!.competencies);
+          expect(a.competencies).toEqual(levelSpecV2(part, level)!.evidencedByAll);
         }
       },
     );

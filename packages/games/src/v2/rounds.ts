@@ -43,6 +43,11 @@ export interface Family {
    */
   readonly evidence?: (question: TrailQuestion) => readonly string[];
   /**
+   * Competencies the sheet allows for the family ("competências possíveis", T3 v2.0 §5): an upper
+   * bound, not evidence. What a question records (`V2Question.competencies`) stays inside it.
+   */
+  readonly possibleCompetencies?: readonly string[];
+  /**
    * How the question is answered: by eye (`visual`) or by ear (`auditory`). The same competency
    * (C02) is a different evidence in each, so the answer keeps it. Visual unless said.
    */
@@ -85,6 +90,13 @@ export interface LevelSpec {
   readonly prepare?: (random: Random, slots: readonly PlannedSlot<Family>[]) => unknown[];
   /** A rule of the whole round the families alone cannot keep. */
   readonly check?: (questions: readonly V2Question[]) => boolean;
+  /**
+   * The level's evidence is preparatory (T3-O01 to O04: places and relations on the staff, not
+   * the reading of a given pitch). Its C08 never shows reading by itself (owner, 18/12/2026).
+   */
+  readonly preparatory?: boolean;
+  /** Reviews: the objectives of origin whose evidence is preparatory. */
+  readonly preparatoryOrigins?: readonly string[];
 }
 
 /** A question of version 2.0 and what it is evidence of. */
@@ -99,6 +111,8 @@ export interface V2Question {
   readonly competencies: readonly string[];
   /** By eye or by ear. */
   readonly modality: Modality;
+  /** Preparatory evidence (`LevelSpec.preparatory`): kept apart from the reading of pitches. */
+  readonly preparatory: boolean;
 }
 
 const MAX_SAME_ANSWER_RUN = 3;
@@ -119,14 +133,20 @@ export function drawLevel(spec: LevelSpec, seed: number, round = 0): V2Question[
     const questions = slots.map((slot, index): V2Question => {
       state.index = index;
       const question = slot.family.draw({ state, want: wants[index] ?? 0, round, extra: extras[index] });
+      const competencies = [...new Set([...spec.evidencedByAll, ...(slot.family.evidence?.(question) ?? [])])];
+      const possible = slot.family.possibleCompetencies;
+      if (possible && competencies.some((c) => !possible.includes(c))) {
+        throw new Error(`${slot.id} of ${spec.objective} records a competency its sheet does not allow`);
+      }
       return {
         question,
         objective: spec.objective,
         family: slot.id,
         ...(slot.origin ? { origin: slot.origin } : {}),
         objectiveCompetencies: (slot.origin && spec.originCompetencies?.[slot.origin]) || spec.objectiveCompetencies,
-        competencies: [...new Set([...spec.evidencedByAll, ...(slot.family.evidence?.(question) ?? [])])],
+        competencies,
         modality: slot.family.modality ?? 'visual',
+        preparatory: slot.origin ? (spec.preparatoryOrigins ?? []).includes(slot.origin) : (spec.preparatory ?? false),
       };
     });
     const asked = questions.map((q) => q.question);

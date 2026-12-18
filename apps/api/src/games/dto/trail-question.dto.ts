@@ -56,6 +56,9 @@ const ASKS = [
   'whichLedger',
   'whichOutside',
   'movement',
+  'direction',
+  'compareSame',
+  'keyOrder',
   'compareClefs',
   'stemDirection',
   'stemSide',
@@ -360,6 +363,12 @@ export class TrailQuestionDto {
   })
   neighbour?: string;
 
+  @ApiPropertyOptional({
+    example: true,
+    description: 'staffText (T3 v2.0): nothing sounds, not even after the answer (a staff without a clef)',
+  })
+  silent?: boolean;
+
   @ApiPropertyOptional({ type: PlacePromptDto, description: 'place: what to write' })
   write?: PlacePromptDto;
 
@@ -395,7 +404,8 @@ export class TrailQuestionDto {
       'staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, ' +
       'above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; ' +
       'whichOutside: aboveLine1, aboveSpace1... belowSpace2 (places outside the staff, from it); ' +
-      'movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown; ' +
+      'movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown, and three moves for four notes (upSameDown...); ' +
+      'direction: ascending, descending; compareSame: lower, same, higher; keyOrder: note1Left, note1Right; ' +
       'keyChoice: 2, 3, key1, key2, yes, no',
   })
   choices?: string[];
@@ -414,7 +424,8 @@ export class TrailQuestionDto {
 
   @ApiPropertyOptional({
     type: KeyboardViewDto,
-    description: 'find, keySequence: the keyboard to tap; keyChoice: to look at',
+    description:
+      'find, keySequence: the keyboard to tap; keyChoice: to look at; staffText, keyOrder: the keyboard both options draw, the keys of the two notes lit, low first',
   })
   keyboard?: KeyboardViewDto;
 

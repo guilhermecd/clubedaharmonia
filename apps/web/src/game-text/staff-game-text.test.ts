@@ -99,4 +99,50 @@ describe('T4 v2.0 texts', () => {
     });
     expect(neighbourFeedback(t, p('F3'), 'below', false).line).toBe('Logo abaixo do Fá vem o Mi.');
   });
+  describe('T3 v2.0', () => {
+    const two = (ask: StaffTextQuestion['ask'], options: StaffTextQuestion['options']) =>
+      ({ ...outside, ask, clef: true, notes: [p('E4'), p('B4')], options }) as Omit<StaffTextQuestion, 'correctIndex'>;
+
+    it('DR: sobe ou desce, without names', () => {
+      const q = two('direction', ['ascending', 'descending']);
+      expect(staffTextQuestion(t, q)).toBe('A melodia sobe ou desce?');
+      expect(q.options.map((o) => staffAnswerText(t, o))).toEqual(['Sobe', 'Desce']);
+      expect(staffTextFeedback(t, q, 'ascending', false)).toEqual({
+        title: 'A melodia sobe.',
+        line: 'A Nota 2 está mais alta na pauta: é mais aguda.',
+      });
+    });
+
+    it('CI: igual, mais grave ou mais aguda, on the same clef', () => {
+      const q = two('compareSame', ['lower', 'same', 'higher']);
+      expect(staffTextQuestion(t, q)).toBe('A Nota 2 é igual, mais grave ou mais aguda que a Nota 1?');
+      expect(staffTextFeedback(t, q, 'same', false)).toEqual({
+        title: 'São iguais.',
+        line: 'As duas notas estão no mesmo lugar da pauta: é a mesma nota.',
+      });
+      expect(staffTextFeedback(t, q, 'higher', true).line).toBe('A Nota 2 está mais alta na pauta.');
+    });
+
+    it('CT: the order of the two notes on the keyboard', () => {
+      const q = two('keyOrder', ['note1Left', 'note1Right']);
+      expect(staffTextQuestion(t, q)).toBe('Qual teclado mostra as notas na mesma ordem?');
+      expect(q.options.map((o) => staffAnswerText(t, o))).toEqual(['O 1 à esquerda', 'O 1 à direita']);
+      expect(staffTextFeedback(t, q, 'note1Left', false)).toEqual({
+        title: 'Era o teclado com o 1 à esquerda.',
+        line: 'A Nota 1 é a mais grave: no teclado, fica à esquerda da Nota 2.',
+      });
+    });
+
+    it('TR: four notes, three moves; no names in T3.2', () => {
+      const q = {
+        ...two('movement', ['upUpUp', 'upSameDown', 'downUpSame', 'downDownDown']),
+        notes: [p('E4'), p('F4'), p('F4'), p('E4')],
+      };
+      expect(staffAnswerText(t, 'upSameDown')).toBe('Subiu, repetiu, desceu');
+      expect(staffTextFeedback(t, q, 'upSameDown', false, 'T3.2')).toEqual({
+        title: 'A melodia fez: subiu, repetiu, desceu.',
+        line: 'Compare cada nota com a seguinte.',
+      });
+    });
+  });
 });

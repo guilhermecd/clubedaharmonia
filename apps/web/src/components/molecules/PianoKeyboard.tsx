@@ -63,6 +63,7 @@ export function PianoKeyboard({
   middleC = false,
   onMiddleC,
   short = false,
+  mini = false,
 }: {
   view: KeyboardViewProps;
   marks?: Readonly<Record<number, KeyMark>>;
@@ -90,6 +91,11 @@ export function PianoKeyboard({
   onMiddleC?: ((place: MiddleCPlace) => void) | undefined;
   /** Lower on phones: an answered question with a tall staff above it. */
   short?: boolean;
+  /**
+   * A small picture inside an answer button (T3 v2.0, CT: two keyboards to choose from); with
+   * `fit`, only to look at.
+   */
+  mini?: boolean;
 }) {
   const { t } = useTranslation();
   const keys = useMemo(() => keyboard(view.first, view.whiteKeys), [view.first, view.whiteKeys]);
@@ -161,7 +167,7 @@ export function PianoKeyboard({
   const Key = interactive ? 'button' : 'div';
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className={`flex flex-col ${mini ? 'w-full gap-1' : 'gap-2'}`}>
       <div
         ref={scroller}
         onScroll={findMiddleC}
@@ -174,7 +180,7 @@ export function PianoKeyboard({
         }
       >
         <div
-          className={`relative mx-auto flex ${short ? 'h-[160px]' : 'h-[196px]'} md:h-[220px]`}
+          className={`relative mx-auto flex ${mini ? 'h-[64px] md:h-[96px]' : `${short ? 'h-[160px]' : 'h-[196px]'} md:h-[220px]`}`}
           style={{ minWidth: fit ? 0 : n * MIN_WHITE, maxWidth: n * MAX_WHITE }}
         >
           {whites.map((key, i) => {
@@ -216,7 +222,7 @@ export function PianoKeyboard({
         </div>
         {numbers && (
           <div
-            className="mx-auto flex pt-1 text-2xl leading-7 font-extrabold text-texto"
+            className={`mx-auto flex font-extrabold ${mini ? 'text-xl leading-6' : 'pt-1 text-2xl leading-7 text-texto'}`}
             style={{ minWidth: fit ? 0 : n * MIN_WHITE, maxWidth: n * MAX_WHITE }}
             aria-hidden="true"
           >

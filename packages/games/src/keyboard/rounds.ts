@@ -275,7 +275,9 @@ export function noteAsked(q: TrailQuestion): string | undefined {
       return toScientificPitch(q.options[q.correctIndex]!.note);
     case 'staffText': {
       if (q.ask === 'lower' || q.ask === 'higher') return undefined;
-      if (q.ask === 'compare' || q.ask === 'compareClefs') return undefined;
+      if (q.ask === 'compare' || q.ask === 'compareClefs' || q.ask === 'compareSame') return undefined;
+      // T3 v2.0: about the order of notes, not one of them
+      if (q.ask === 'direction' || q.ask === 'keyOrder') return undefined;
       if (q.ask === 'whichClef') return toScientificPitch(noteInClef(q, q.options[q.correctIndex] as Clef));
       return toScientificPitch(q.notes[q.options[q.correctIndex] === 'note2' ? 1 : 0]!);
     }

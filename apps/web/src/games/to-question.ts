@@ -118,6 +118,8 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
       ...(q.letter ? { letter: q.letter as Letter } : {}),
       ...(q.stems ? { stems: q.stems as Stem[] } : {}),
       ...(q.direction ? { direction: q.direction as Stem['direction'] } : {}),
+      ...(q.silent ? { silent: true } : {}),
+      ...(q.keyboard ? { keyboard: keyboardView(q.keyboard) } : {}),
       options: (q.choices ?? []) as StaffAnswer[],
     };
   }

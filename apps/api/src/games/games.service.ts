@@ -56,6 +56,8 @@ export interface StoredQuestion extends PlannedQuestion {
     readonly competencies: readonly string[];
     /** By eye or by ear (absent in rounds stored before it was kept: by eye). */
     readonly modality?: Modality;
+    /** Preparatory evidence (T3-O01 to O04); absent: not preparatory. */
+    readonly preparatory?: boolean;
   };
 }
 
@@ -256,6 +258,7 @@ export class GamesService {
                   originObjectiveId: planned.evidence.origin ?? null,
                   competencies: [...planned.evidence.competencies],
                   modality: planned.evidence.modality ?? 'visual',
+                  preparatory: planned.evidence.preparatory ?? false,
                   ...componentsOf(question, answer),
                 }
               : {}),
@@ -393,11 +396,18 @@ function trailQuestions(
   if (version !== '2.0')
     return drawTrailRound(substage, level, seed).map((question) => ({ substage, level, question }));
   return drawTrailRoundV2(substage, level, seed, round).map(
-    ({ question, objective, family, origin, competencies, modality }) => ({
+    ({ question, objective, family, origin, competencies, modality, preparatory }) => ({
       substage,
       level,
       question,
-      evidence: { objective, family, ...(origin ? { origin } : {}), competencies, modality },
+      evidence: {
+        objective,
+        family,
+        ...(origin ? { origin } : {}),
+        competencies,
+        modality,
+        ...(preparatory ? { preparatory } : {}),
+      },
     }),
   );
 }
@@ -525,6 +535,8 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...(q.letter ? { letter: q.letter } : {}),
       ...(q.stems ? { stems: q.stems.map((stem) => ({ ...stem })) } : {}),
       ...(q.direction ? { direction: q.direction } : {}),
+      ...(q.silent ? { silent: true } : {}),
+      ...(q.keyboard ? { keyboard: keyboardDto(q.keyboard) } : {}),
       choices: [...q.options],
     };
   }

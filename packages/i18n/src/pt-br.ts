@@ -1345,6 +1345,10 @@ export const ptBR = {
       whichOutside: 'Onde está a nota, fora da pauta?',
       movement: 'Como a melodia andou?',
       compareClefs: 'A Nota 2 é igual, mais grave ou mais aguda que a Nota 1?',
+      // T3 v2.0: two notes, which way (DR), the same clef with "Igual" (CI), the order on the keyboard (CT)
+      direction: 'A melodia sobe ou desce?',
+      compareSame: 'A Nota 2 é igual, mais grave ou mais aguda que a Nota 1?',
+      keyOrder: 'Qual teclado mostra as notas na mesma ordem?',
       stemDirection: 'Para onde vai a haste?',
       stemSide: {
         up: 'A haste vai para cima. De que lado ela fica?',
@@ -1381,6 +1385,11 @@ export const ptBR = {
       downUp: 'Desceu, subiu',
       downSame: 'Desceu, repetiu',
       downDown: 'Desceu, desceu',
+      // T3 v2.0
+      ascending: 'Sobe',
+      descending: 'Desce',
+      note1Left: 'O 1 à esquerda',
+      note1Right: 'O 1 à direita',
       treble: 'Clave de sol',
       bass: 'Clave de fá',
       same: 'Igual',
@@ -1462,6 +1471,29 @@ export const ptBR = {
     movement: {
       wrong: 'A melodia fez: {{answer}}.',
       notes: 'As notas são {{names}}.',
+      // T3.2 v2.0: before the names are taught
+      look: 'Compare cada nota com a seguinte.',
+      // the moves of four notes, written one by one (T3 v2.0): "Subiu, repetiu, desceu"
+      moves: { up: 'subiu', same: 'repetiu', down: 'desceu' },
+    },
+    // T3 v2.0: which way two notes go (DR) and their order on the keyboard (CT)
+    direction: {
+      up: 'A melodia sobe.',
+      down: 'A melodia desce.',
+      upLine: 'A Nota 2 está mais alta na pauta: é mais aguda.',
+      downLine: 'A Nota 2 está mais baixa na pauta: é mais grave.',
+    },
+    keyOrder: {
+      wrongLeft: 'Era o teclado com o 1 à esquerda.',
+      wrongRight: 'Era o teclado com o 1 à direita.',
+      lowFirst: 'A Nota 1 é a mais grave: no teclado, fica à esquerda da Nota 2.',
+      highFirst: 'A Nota 1 é a mais aguda: no teclado, fica à direita da Nota 2.',
+      label: 'Teclado com a tecla 1 à {{side}} e a tecla 2 à {{other}}',
+      left: 'esquerda',
+      right: 'direita',
+    },
+    sameClef: {
+      same: 'As duas notas estão no mesmo lugar da pauta: é a mesma nota.',
     },
     neighbour: {
       above: 'Logo acima do {{shown}} vem o {{note}}.',

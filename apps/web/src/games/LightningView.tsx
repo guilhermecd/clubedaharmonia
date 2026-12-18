@@ -78,7 +78,9 @@ export function LightningView({
       // "Toda tecla tocada soa": choosing Tecla 2 plays it
       if (question.kind === 'keyChoice' && question.ask === 'whichKey') void playKey(question.keyboard.lit[index]!);
       if (question.kind === 'staff') void playNote(question.note);
-      if (question.kind === 'staffText' && question.ask !== 'whichClef') void playShown(question.notes);
+      // a staff without a clef (T3 v2.0) shows places, not pitches: nothing sounds
+      if (question.kind === 'staffText' && question.ask !== 'whichClef' && !question.silent)
+        void playShown(question.notes);
     }
     game.answer({ optionIndex: index });
   };
@@ -99,10 +101,33 @@ export function LightningView({
   const tall = part === 'T4.3' || part === 'T4.4';
   // 3 narrow answers: ✓ and ✗ go over the words
   const threeWords = question.options.length === 3;
+  // T3 v2.0 (CT): each option is the keyboard with the keys of the two notes marked "1" and "2",
+  // the two side by side; the words stay for screen readers
+  const keyOrder = question.kind === 'staffText' && question.ask === 'keyOrder' ? question.keyboard : undefined;
+  const keyOrderOption = (i: number) => {
+    if (!keyOrder || question.kind !== 'staffText') return null;
+    const [low, high] = keyOrder.lit as [number, number];
+    const left = question.options[i] === 'note1Left';
+    return (
+      <span className="flex w-full flex-col pt-8 pb-2" aria-hidden="true">
+        <PianoKeyboard
+          view={keyOrder}
+          fit
+          mini
+          numbers={left ? [low, high] : [high, low]}
+          label={t('staff.keyOrder.label', {
+            side: t(left ? 'staff.keyOrder.left' : 'staff.keyOrder.right'),
+            other: t(left ? 'staff.keyOrder.right' : 'staff.keyOrder.left'),
+          })}
+          noteName={(n) => noteName(n.note)}
+        />
+      </span>
+    );
+  };
   let title: ReactNode;
   let stimulus: ReactNode;
   let feedbackText: { title: string; line: string } | undefined;
-  let listen: () => void = () => {};
+  let listen: (() => void) | undefined = () => {};
   if (question.kind === 'staff') {
     const { note, neighbour } = question;
     title = t(
@@ -188,7 +213,7 @@ export function LightningView({
       />
     );
     if (answer && grade) feedbackText = staffTextFeedback(t, question, answer, grade.result.isCorrect, part);
-    listen = () => void playShown(notes);
+    listen = question.silent ? undefined : () => void playShown(notes);
   } else if (question.kind === 'keyChoice') {
     const { lit } = question.keyboard;
     const two = question.ask === 'whichKey';
@@ -267,8 +292,12 @@ export function LightningView({
       {...frame}
       question={title}
       stimulus={stimulus}
-      // notes far from the staff need a taller drawing
-      tight={readsWithClefs(part) && Boolean(grade)}
+      // notes far from the staff need a taller drawing; so do the keyboards of CT and the 4
+      // movements of TR (T3 v2.0)
+      tight={
+        (readsWithClefs(part) || Boolean(keyOrder) || (question.kind === 'staffText' && question.ask === 'movement')) &&
+        Boolean(grade)
+      }
       answers={
         <>
           <AnswerGrid
@@ -282,33 +311,35 @@ export function LightningView({
             pendingIndex={pendingIndex}
             onChoose={choose}
             columns={threeWords ? 3 : 2}
-            cornerMark={question.kind === 'staffText' && question.ask === 'whichClef'}
+            cornerMark={(question.kind === 'staffText' && question.ask === 'whichClef') || Boolean(keyOrder)}
             plain={threeWords}
             renderOption={
-              question.kind === 'staffText' && question.ask === 'stemDirection'
-                ? (i) => (
-                    <span className="flex items-center gap-2" aria-hidden="true">
-                      {/* after the answer, ✓ and ✗ take the place of the arrow */}
-                      {!grade && <Icon name={question.options[i] === 'up' ? 'arrow-up' : 'arrow-down'} />}
-                      {answerWords[i]}
-                    </span>
-                  )
-                : threeWords && grade
+              keyOrder
+                ? keyOrderOption
+                : question.kind === 'staffText' && question.ask === 'stemDirection'
                   ? (i) => (
-                      <span className="flex flex-col items-center" aria-hidden="true">
-                        {i === grade.result.correctIndex && <Icon name="check" />}
-                        {i === chosenIndex && !grade.result.isCorrect && <Icon name="cross" />}
+                      <span className="flex items-center gap-2" aria-hidden="true">
+                        {/* after the answer, ✓ and ✗ take the place of the arrow */}
+                        {!grade && <Icon name={question.options[i] === 'up' ? 'arrow-up' : 'arrow-down'} />}
                         {answerWords[i]}
                       </span>
                     )
-                  : question.kind === 'staffText' && question.ask === 'whichClef'
+                  : threeWords && grade
                     ? (i) => (
                         <span className="flex flex-col items-center" aria-hidden="true">
-                          <Staff option clefOnly notes={[]} clef={question.options[i] as Clef} label="" />
+                          {i === grade.result.correctIndex && <Icon name="check" />}
+                          {i === chosenIndex && !grade.result.isCorrect && <Icon name="cross" />}
                           {answerWords[i]}
                         </span>
                       )
-                    : undefined
+                    : question.kind === 'staffText' && question.ask === 'whichClef'
+                      ? (i) => (
+                          <span className="flex flex-col items-center" aria-hidden="true">
+                            <Staff option clefOnly notes={[]} clef={question.options[i] as Clef} label="" />
+                            {answerWords[i]}
+                          </span>
+                        )
+                      : undefined
             }
             keyboard={!paused}
           />

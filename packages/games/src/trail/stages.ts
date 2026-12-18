@@ -2,7 +2,15 @@ import { T1 } from './t1';
 import { T2 } from './t2';
 import { T3 } from './t3';
 import { T4, T4_OPEN } from './t4';
-import { type Stage, type StageId, type Substage, TRAIL_RULES } from './types';
+import {
+  PILOT_RULES,
+  type PartShape,
+  type ProgressionModel,
+  type Stage,
+  type StageId,
+  type Substage,
+  TRAIL_RULES,
+} from './types';
 
 /** Stages without a sheet yet: on the map with code and title only, "em breve". */
 const comingSoon = (id: StageId, block: Stage['block']): Stage => ({ id, block, games: [], substages: [] });
@@ -49,14 +57,20 @@ export function nextStage(id: string): Stage | undefined {
   return index >= 0 ? TRAIL[index + 1] : undefined;
 }
 
-/** Good rounds needed on the last level of a part: 3 on the closing review, 2 elsewhere. */
-export function roundsNeededOnLastLevel(substage: Substage): number {
+/**
+ * Good rounds needed on the last level of a part. D11: 3 on the closing review, 2 elsewhere;
+ * hybrid model: 2 on the closing review, 1 elsewhere.
+ */
+export function roundsNeededOnLastLevel(substage: PartShape, model: ProgressionModel = 'd11'): number {
+  if (model === 'pilot') {
+    return substage.finalRoundsToPass ? PILOT_RULES.finalReviewRounds : PILOT_RULES.roundsOnLastLevel;
+  }
   return substage.finalRoundsToPass ?? TRAIL_RULES.roundsOnLastLevel;
 }
 
 /** Fewest rounds to finish a part: one per level, plus the extra good rounds on the last one. */
-export function minimumRounds(substage: Substage): number {
-  return substage.levels - 1 + roundsNeededOnLastLevel(substage);
+export function minimumRounds(substage: PartShape, model: ProgressionModel = 'd11'): number {
+  return substage.levels - 1 + roundsNeededOnLastLevel(substage, model);
 }
 
 /** Parts that count for finishing the stage (those whose sounds are ready). */

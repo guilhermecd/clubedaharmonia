@@ -45,6 +45,35 @@ export interface Stage {
   substages: readonly Substage[];
 }
 
+/**
+ * Versions of the content of a stage. `1.0` is what the app plays today (the active
+ * `CONFIGURACAO.yaml`); `2.0` is the approved pedagogical revision (`revisao-v2.0/`), built stage
+ * by stage and switched on only with the owner's authorization.
+ */
+export const CONTENT_VERSIONS = ['1.0', '2.0'] as const;
+export type ContentVersion = (typeof CONTENT_VERSIONS)[number];
+
+/**
+ * How many good rounds a part needs (set per class).
+ * - `d11`: the general rule D11, the default: 1 good round a level, 2 on the last level, 3 on
+ *   the last level of the stage's closing review.
+ * - `pilot`: the experimental hybrid model: 1 good round a level, 2 on the last level of the
+ *   closing review. Only with the owner's authorization.
+ * Both keep good rounds accumulated (D17): a round under 8 never takes one away.
+ */
+export const PROGRESSION_MODELS = ['d11', 'pilot'] as const;
+export type ProgressionModel = (typeof PROGRESSION_MODELS)[number];
+
+/** The hybrid model: good rounds needed on the last level of a part. */
+export const PILOT_RULES = {
+  roundsOnLastLevel: 1,
+  /** On the last level of the stage's closing review. */
+  finalReviewRounds: 2,
+} as const;
+
+/** What the passing rule needs to know of a part: its levels and whether it closes the stage. */
+export type PartShape = Pick<Substage, 'id' | 'levels' | 'finalRoundsToPass'>;
+
 /** Rules shared by every stage (the sheets' `rules`). */
 export const TRAIL_RULES = {
   questionsPerRound: 10,

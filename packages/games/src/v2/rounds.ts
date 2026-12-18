@@ -42,7 +42,7 @@ export interface Family {
 export interface LevelSpec {
   /** `T4-O05`. */
   readonly objective: string;
-  /** Competencies its questions give evidence of, the primary first. */
+  /** Competencies the sheet lists for the level, in its order (no order of importance). */
   readonly competencies: readonly string[];
   readonly recipe: readonly RecipeLine<Family>[];
   /** The sheet's approved exception to the 3-in-a-row rule. */

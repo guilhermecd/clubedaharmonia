@@ -20,6 +20,7 @@ export * from './StageRow';
 export * from './StatCard';
 export * from './TrailCell';
 export * from './TwoStaves';
+export * from './KeyboardMinimap';
 export * from './PianoKeyboard';
 export * from './SoundButtons';
 export * from './ContourDrawing';

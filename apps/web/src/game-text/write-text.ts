@@ -62,13 +62,23 @@ export function writeFeedback(
     };
   }
   const put = letterName(noteAtStep(step, clef).note.letter);
-  return { title: t('staff.write.wrong', { note: put }), line: sitsText(t, note, clef) };
+  const prompt = question.prompt;
+  // written on the place the note has on the other clef: the place changes, the pitch stays
+  const keptPlace = prompt.type === 'otherClef' && staffPosition(prompt.reference, otherClef(clef)).step === step;
+  const line = sitsText(t, note, clef);
+  return {
+    title: t('staff.write.wrong', { note: put }),
+    line: keptPlace ? `${line} ${t('staff.write.samePitch')}` : line,
+  };
 }
 
 /** "Na clave de fá, a 3ª linha é o Ré. O Si da 3ª linha é na clave de sol." */
 function pairReason(t: TFunction, note: PitchedNote, clef: Clef, chosen: Letter): string {
-  const { kind, region, number } = staffPosition(note, clef);
-  const place = region === 'inside' ? kind : region;
+  const { kind, region, number: count } = staffPosition(note, clef);
+  // outside the staff a space counts from the staff: the 1st space above has no ledger line
+  const outsideSpace = region !== 'inside' && kind === 'space';
+  const place = region === 'inside' ? kind : outsideSpace ? (`${region}Space` as const) : region;
+  const number = outsideSpace ? count + 1 : count;
   const is = t('staff.pairs.isNote', {
     clef: clefName(t, clef),
     place: t(`staff.pairs.the.${place}`, { number }),

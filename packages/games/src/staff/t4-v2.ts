@@ -13,7 +13,18 @@
  *   lines are drawn; among 3, 2 lines and 1 space or 1 line and 2 spaces, alternating;
  * - O04/O05: 5 targets above the staff and 5 below (the wrong card of Ache o erro counts);
  * - Ache o erro: 4 different notes and names, exactly one wrong, its right name on no other card;
- * - sequences may repeat a note; ~ with one name right or more (not all).
+ * - sequences may repeat a note; ~ with one name right or more (not all);
+ * - Pares (O06/O07): 3 cards a side; O06 3 different names on both clefs, part of the boards
+ *   with the same place on both clefs; O07 3 of the 5 notes both clefs write (A3–E4), a trio
+ *   never twice in a round; 4 boards a level (approved exception);
+ * - EQ only the same pitch is right; the other option is a neighbour or the same name in another
+ *   octave, inside the reach of the bass clef; CMP-H one equal, one lower, one higher;
+ * - Ponha na pauta (O08/O09, 10 a level, approved exception): never starting on a right place, 2
+ *   to 5 places from the nearest, from above and from below; a name alone takes every place with
+ *   that name, a key, a neighbour, a side of the staff or another clef one exact place;
+ *   transcription only A3–E4, 2 from treble to bass and 2 from bass to treble;
+ * - teclado → pauta: 8 white keys, the stretch chosen first among those with a target of the
+ *   level; a map of the keyboard when the stretch has no Dó central.
  */
 import {
   type Clef,
@@ -21,17 +32,31 @@ import {
   type PitchedNote,
   diatonicIndex,
   diatonicShift,
+  midiOf,
   noteAtStep,
   parsePitchedNote,
+  staffPosition,
   toScientificPitch,
 } from '@clube/theory';
-import { evenly, pickVaried } from '../drawing';
-import type { Movement, OutsidePlace, SequenceQuestion, StaffQuestion, StaffTextQuestion } from '../keyboard/questions';
+import { type DrawState, evenly, half, pickVaried } from '../drawing';
+import type {
+  Movement,
+  OutsidePlace,
+  PairCard,
+  PairsQuestion,
+  PlacePrompt,
+  PlaceQuestion,
+  SameNoteQuestion,
+  SequenceQuestion,
+  StaffAnswer,
+  StaffQuestion,
+  StaffTextQuestion,
+} from '../keyboard/questions';
 import { type Random, pick, randomInt, shuffle } from '../random';
 import { balancedPositions } from '../recipe';
 import type { Family, LevelSpec } from '../v2/rounds';
 import { drawNote, notesBetween, staffText } from './t3';
-import { CLEF_STEPS, signOf, spotName, staffName } from './t4';
+import { CLEF_STEPS, ON_BOTH_CLEFS, sameNotes, signOf, spotName, staffName } from './t4';
 
 type Side = 'above' | 'below';
 
@@ -246,6 +271,243 @@ function sup(clef: Clef): Family {
   };
 }
 
+// ---- T4.5 As duas claves
+
+/** The places from the 2nd ledger line below to the 2nd above (17), and the 9 inside the staff. */
+interface Steps {
+  readonly minStep: number;
+  readonly maxStep: number;
+}
+const ALL_17: Steps = { minStep: -4, maxStep: 12 };
+const INSIDE_9: Steps = { minStep: 0, maxStep: 8 };
+const stepsOf = ({ minStep, maxStep }: Steps) => Array.from({ length: maxStep - minStep + 1 }, (_, i) => minStep + i);
+const notesOn = (clef: Clef, steps: Steps) => stepsOf(steps).map((step) => noteAtStep(step, clef));
+const inSteps = (note: PitchedNote, clef: Clef, { minStep, maxStep }: Steps) => {
+  const { step } = staffPosition(note, clef);
+  return step >= minStep && step <= maxStep;
+};
+const otherClef = (clef: Clef): Clef => (clef === 'treble' ? 'bass' : 'treble');
+const clefFor = (state: DrawState, family: string) => evenly<Clef>(state, `clef:${family}`, ['treble', 'bass']);
+
+/** NOM on both clefs: the clef turns evenly, the 17 places of each. */
+const NOM_BOTH: Family = {
+  id: 'NOM',
+  game: 'lightning',
+  options: 4,
+  draw: ({ state, want }) => {
+    const clef = clefFor(state, 'NOM');
+    return staffName(state, drawNote(state, notesOn(clef, ALL_17)), clef, want);
+  },
+};
+
+/**
+ * PAR-N: 3 notes on the two clefs (both of them on every board) and their 3 names, all
+ * different. Half of the boards have the same place on both clefs, the mistake of this level.
+ */
+const PAR_N: Family = {
+  id: 'PAR-N',
+  game: 'pairs',
+  draw: ({ state }): PairsQuestion => {
+    const samePlace = half(state, 'samePlace');
+    const clefs: readonly Clef[] = ['treble', 'bass', clefFor(state, 'PAR-N')];
+    const step = pick(state.random, stepsOf(ALL_17));
+    const cards: PairCard[] = [];
+    clefs.forEach((clef, i) => {
+      const used = cards.map((card) => card.note.note.letter);
+      const pool =
+        samePlace && i < 2
+          ? [noteAtStep(step, clef)]
+          : notesOn(clef, ALL_17).filter((note) => !used.includes(note.note.letter));
+      cards.push({ note: pick(state.random, pool), ...signOf(clef) });
+    });
+    const shown = shuffle(state.random, cards);
+    const letters = shown.map((card) => card.note.note.letter);
+    const names = shuffle(state.random, letters);
+    return { kind: 'pairs', index: state.index, cards: shown, names, matches: letters.map((l) => names.indexOf(l)) };
+  },
+};
+
+/** PAR-H: 3 of the 5 notes both clefs write, on the treble clef, and the same ones on the bass clef. */
+const PAR_H: Family = { id: 'PAR-H', game: 'pairs', draw: ({ state }) => sameNotes(state) };
+
+/**
+ * EQ: "Qual pauta mostra a mesma nota?" A note of A3–E4 on the treble clef; the other staff on
+ * the bass clef has a neighbour or the same name in another octave, as evenly, inside the 17
+ * places of the bass clef.
+ */
+const EQ: Family = {
+  id: 'EQ',
+  game: 'lightning',
+  options: 2,
+  draw: ({ state, want }): SameNoteQuestion => {
+    const note = drawNote(state, ON_BOTH_CLEFS);
+    const moves = evenly(state, 'eqWrong', ['octave', 'neighbour']) === 'octave' ? [-7, 7] : [-1, 1];
+    const wrongs = moves.map((m) => diatonicShift(note, m)).filter((n) => inSteps(n, 'bass', ALL_17));
+    const wrong = pick(state.random, wrongs);
+    return {
+      kind: 'sameNote',
+      index: state.index,
+      note,
+      options: want === 0 ? [note, wrong] : [wrong, note],
+      correctIndex: want,
+    };
+  },
+};
+
+const COMPARED: readonly StaffAnswer[] = ['same', 'lower', 'higher'];
+/** How far apart the two notes of CMP-H are, in places (a choice of the code, see diferencas-T4-v2). */
+const COMPARE_MAX_DISTANCE = 4;
+
+/**
+ * CMP-H: Nota 1 on one clef, Nota 2 on the other, "igual, mais grave ou mais aguda?" Each note
+ * in the 17 places of its clef; the equal one in A3–E4. The three answers once each in 3.
+ */
+const CMP_H: Family = {
+  id: 'CMP-H',
+  game: 'lightning',
+  options: 3,
+  draw: ({ state, want }): StaffTextQuestion => {
+    const right = COMPARED[want]!;
+    const first = clefFor(state, 'CMP-H');
+    let notes: PitchedNote[];
+    if (right === 'same') {
+      const note = drawNote(state, ON_BOTH_CLEFS);
+      notes = [note, note];
+    } else {
+      const pairs = notesOn(first, ALL_17).flatMap((a) =>
+        notesOn(otherClef(first), ALL_17)
+          .filter((b) => {
+            const d = diatonicIndex(b) - diatonicIndex(a);
+            return (right === 'higher' ? d > 0 : d < 0) && Math.abs(d) <= COMPARE_MAX_DISTANCE;
+          })
+          .map((b) => [a, b]),
+      );
+      notes = pick(state.random, pairs);
+    }
+    return staffText(state, 'compareClefs', notes, COMPARED, right, signOf(first));
+  },
+};
+
+// ---- T4.6 Escreva a nota
+
+/** From the start to the nearest right place: never there, 2 to 5 places, from above and below. */
+const NEAREST_START = 2;
+const FARTHEST_START = 5;
+
+function placeOn(
+  state: DrawState,
+  clef: Clef,
+  range: Steps,
+  prompt: PlacePrompt,
+  targets: readonly number[],
+): PlaceQuestion {
+  const nearest = (step: number) =>
+    targets.reduce((best, t) => (Math.abs(t - step) < Math.abs(best - step) ? t : best), targets[0]!);
+  const starts = stepsOf(range).filter((step) => {
+    const taps = Math.abs(nearest(step) - step);
+    return taps >= NEAREST_START && taps <= FARTHEST_START;
+  });
+  const from = evenly(state, 'startSide', ['above', 'below']);
+  const sided = starts.filter((step) => (from === 'above' ? step > nearest(step) : step < nearest(step)));
+  const start = pick(state.random, sided.length > 0 ? sided : starts);
+  return { kind: 'place', index: state.index, ...signOf(clef), prompt, start, ...range, targets };
+}
+
+/** PN: "Ponha um Mi": every place with that name inside the staff is right. */
+const PN: Family = {
+  id: 'PN',
+  game: 'place',
+  draw: ({ state }) => {
+    const clef = clefFor(state, 'PN');
+    const { letter } = drawNote(state, notesOn(clef, { minStep: 0, maxStep: 6 })).note;
+    const targets = stepsOf(INSIDE_9).filter((step) => noteAtStep(step, clef).note.letter === letter);
+    return placeOn(state, clef, INSIDE_9, { type: 'note', letter }, targets);
+  },
+};
+
+/** The stretches of 8 white keys of teclado → pauta, by their first key. */
+const KEY_STRETCHES: Readonly<Record<Clef, readonly string[]>> = {
+  bass: ['C2', 'C3', 'C4'],
+  treble: ['C3', 'C4', 'C5'],
+};
+const KEY_COUNT = 8;
+const MIDDLE_C = 60;
+
+/**
+ * KP: "Ponha a nota desta tecla", the exact place. The stretch first, among those with a target in
+ * the places of the level; then the key. A map of the keyboard when the Dó central is not on it.
+ */
+function kp(range: Steps): Family {
+  return {
+    id: 'KP',
+    game: 'place',
+    draw: ({ state }) => {
+      const clef = clefFor(state, 'KP');
+      const keysFrom = (first: PitchedNote) => Array.from({ length: KEY_COUNT }, (_, i) => diatonicShift(first, i));
+      const stretches = KEY_STRETCHES[clef]
+        .map(parsePitchedNote)
+        .filter((first) => keysFrom(first).some((key) => inSteps(key, clef, range)));
+      const first = pickVaried(state, stretches, (f) => `stretch:${clef}${toScientificPitch(f)}`);
+      const keys = keysFrom(first);
+      const note = drawNote(
+        state,
+        keys.filter((key) => inSteps(key, clef, range)),
+      );
+      const minimap = !keys.some((key) => midiOf(key) === MIDDLE_C);
+      const keyboard = {
+        first,
+        whiteKeys: KEY_COUNT,
+        labels: false,
+        lit: [midiOf(note)],
+        ...(minimap ? { minimap } : {}),
+      };
+      return placeOn(state, clef, range, { type: 'key', keyboard }, [staffPosition(note, clef).step]);
+    },
+  };
+}
+
+/** PV: "Ponha a nota logo acima (abaixo) desta", both inside the staff. */
+const PV: Family = {
+  id: 'PV',
+  game: 'place',
+  draw: ({ state }) => {
+    const clef = clefFor(state, 'PV');
+    const up = half(state, 'stepUp');
+    const note = drawNote(state, notesOn(clef, up ? { minStep: 1, maxStep: 8 } : { minStep: 0, maxStep: 7 }));
+    const reference = diatonicShift(note, up ? -1 : 1);
+    const prompt: PlacePrompt = { type: 'step', direction: up ? 'up' : 'down', reference };
+    return placeOn(state, clef, INSIDE_9, prompt, [staffPosition(note, clef).step]);
+  },
+};
+
+/** PNR: "Ponha o Lá em cima da pauta": the name and the side tell one exact place. */
+const PNR: Family = {
+  id: 'PNR',
+  game: 'place',
+  draw: ({ state }) => {
+    const clef = clefFor(state, 'PNR');
+    const side = evenly<Side>(state, 'side', ['above', 'below']);
+    const note = drawNote(
+      state,
+      OUTSIDE_STEP[side].map((step) => noteAtStep(step, clef)),
+    );
+    const prompt: PlacePrompt = { type: 'note', letter: note.note.letter, side };
+    return placeOn(state, clef, ALL_17, prompt, [staffPosition(note, clef).step]);
+  },
+};
+
+/** TRA: "Escreva esta mesma nota na outra clave", A3–E4; 2 to each clef in 4. */
+const TRA: Family = {
+  id: 'TRA',
+  game: 'place',
+  draw: ({ state }) => {
+    const clef = clefFor(state, 'TRA');
+    const reference = drawNote(state, ON_BOTH_CLEFS);
+    const { step } = staffPosition(reference, clef);
+    return placeOn(state, clef, ALL_17, { type: 'otherClef', reference }, [step]);
+  },
+};
+
 /** 5 targets above the staff and 5 below, over the 10 questions. */
 const fiveAndFive = (random: Random) =>
   shuffle(random, [...Array<Side>(5).fill('above'), ...Array<Side>(5).fill('below')]);
@@ -310,6 +572,47 @@ export const T4_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
   ],
   'T4.3': [outsideLevel('T4-O04', 'treble', T43)],
   'T4.4': [outsideLevel('T4-O05', 'bass', T44)],
+  'T4.5': [
+    {
+      objective: 'T4-O06',
+      competencies: ['C08', 'C06'],
+      recipe: [
+        { family: PAR_N, id: 'PAR-N', count: 4 },
+        { family: NOM_BOTH, id: 'NOM', count: 4 },
+        { family: CLV, id: 'CLV', count: 2 },
+      ],
+    },
+    {
+      objective: 'T4-O07',
+      competencies: ['C07', 'C08'],
+      recipe: [
+        { family: PAR_H, id: 'PAR-H', count: 4 },
+        { family: EQ, id: 'EQ', count: 3 },
+        { family: CMP_H, id: 'CMP-H', count: 3 },
+      ],
+    },
+  ],
+  'T4.6': [
+    {
+      objective: 'T4-O08',
+      // "C09; C08/C07 conforme item": the item that takes each is not in the sheet
+      competencies: ['C09', 'C08', 'C07'],
+      recipe: [
+        { family: PN, id: 'PN', count: 4 },
+        { family: kp(INSIDE_9), id: 'KP', count: 3 },
+        { family: PV, id: 'PV', count: 3 },
+      ],
+    },
+    {
+      objective: 'T4-O09',
+      competencies: ['C09', 'C08', 'C07'],
+      recipe: [
+        { family: PNR, id: 'PNR', count: 3 },
+        { family: kp(ALL_17), id: 'KP', count: 3 },
+        { family: TRA, id: 'TRA', count: 4 },
+      ],
+    },
+  ],
 };
 
 export { OUTSIDE, OUTSIDE_STEP };

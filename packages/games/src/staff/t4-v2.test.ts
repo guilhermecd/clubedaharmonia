@@ -3,12 +3,17 @@ import {
   type PitchedNote,
   diatonicIndex,
   diatonicShift,
+  midiOf,
   noteAtStep,
+  staffPosition,
   samePlaceInOtherClef,
   toScientificPitch,
 } from '@clube/theory';
 import { describe, expect, it } from 'vitest';
 import {
+  type PairsQuestion,
+  type PlaceQuestion,
+  type SameNoteQuestion,
   type SequenceQuestion,
   type SpotQuestion,
   type StaffQuestion,
@@ -44,6 +49,8 @@ const byFamily = (questions: readonly V2Question[], id: string) =>
 /** The right answer of a question, as the student would send it. */
 function rightAnswer(q: TrailQuestion) {
   if (q.kind === 'sequence') return { names: [...q.answer] };
+  if (q.kind === 'pairs') return { pairs: [...q.matches] };
+  if (q.kind === 'place') return { step: q.targets[0]! };
   if ('correctIndex' in q) return { optionIndex: q.correctIndex };
   throw new Error(`no answer for ${q.kind}`);
 }
@@ -272,5 +279,188 @@ describe('T4 v2.0 · the right answers alternate their extra places between roun
       }
       expect(used).toEqual([5, 5, 5, 5]);
     }
+  });
+});
+
+const ON_BOTH = notesBetween('A3', 'E4');
+const stepOn = (n: PitchedNote, clef: Clef) => staffPosition(n, clef).step;
+const clefOf = (q: { clefSign?: Clef }): Clef => q.clefSign ?? 'treble';
+
+describe('T4 v2.0 · T4.5 As duas claves', () => {
+  it('level 1 (T4-O06): PAR-N 4, NOM 4, CLV 2; pairs of 3 names on both clefs, half with one place', () => {
+    expectLevel('T4.5', 1, 'T4-O06', { 'PAR-N': 4, NOM: 4, CLV: 2 });
+    for (const { questions } of rounds('T4.5', 1)) {
+      const boards = byFamily(questions, 'PAR-N') as PairsQuestion[];
+      let samePlace = 0;
+      for (const q of boards) {
+        expect(q.cards).toHaveLength(3);
+        const letters = q.cards.map((c) => c.note.note.letter);
+        expect(new Set(letters).size).toBe(3);
+        expect([...q.names].sort()).toEqual([...letters].sort());
+        q.matches.forEach((m, i) => expect(q.names[m]).toBe(letters[i]));
+        expect(new Set(q.cards.map(clefOf)).size).toBe(2);
+        for (const c of q.cards) expect(stepOn(c.note, clefOf(c))).toBeGreaterThanOrEqual(-4);
+        for (const c of q.cards) expect(stepOn(c.note, clefOf(c))).toBeLessThanOrEqual(12);
+        const steps = (clef: Clef) => q.cards.filter((c) => clefOf(c) === clef).map((c) => stepOn(c.note, clef));
+        if (steps('treble').some((st) => steps('bass').includes(st))) samePlace++;
+      }
+      expect(samePlace).toBeGreaterThanOrEqual(2);
+      const noms = byFamily(questions, 'NOM') as StaffQuestion[];
+      expect(noms.filter((q) => clefOf(q) === 'bass')).toHaveLength(2);
+      for (const q of noms) {
+        expect(stepOn(q.note, clefOf(q))).toBeGreaterThanOrEqual(-4);
+        expect(stepOn(q.note, clefOf(q))).toBeLessThanOrEqual(12);
+        expect(q.options[q.correctIndex]).toBe(q.note.note.letter);
+      }
+    }
+  });
+
+  it('level 2 (T4-O07): PAR-H 4, EQ 3, CMP-H 3; trios never twice; EQ and CMP-H by pitch', () => {
+    expectLevel('T4.5', 2, 'T4-O07', { 'PAR-H': 4, EQ: 3, 'CMP-H': 3 });
+    for (const { questions } of rounds('T4.5', 2)) {
+      const trios = (byFamily(questions, 'PAR-H') as PairsQuestion[]).map((q) => {
+        expect(q.cards.every((c) => clefOf(c) === 'treble')).toBe(true);
+        expect(q.partners!.every((c) => clefOf(c) === 'bass')).toBe(true);
+        q.matches.forEach((m, i) => expect(midiOf(q.partners![m]!.note)).toBe(midiOf(q.cards[i]!.note)));
+        for (const c of q.cards) expect(inRange(c.note, ON_BOTH)).toBe(true);
+        return q.cards
+          .map((c) => sci(c.note))
+          .sort()
+          .join();
+      });
+      expect(new Set(trios).size).toBe(4);
+      for (const q of byFamily(questions, 'EQ') as SameNoteQuestion[]) {
+        expect(inRange(q.note, ON_BOTH)).toBe(true);
+        expect(sci(q.options[q.correctIndex]!)).toBe(sci(q.note));
+        const wrong = q.options[1 - q.correctIndex]!;
+        expect([1, 7]).toContain(Math.abs(diatonicIndex(wrong) - diatonicIndex(q.note)));
+        expect(stepOn(wrong, 'bass')).toBeGreaterThanOrEqual(-4);
+        expect(stepOn(wrong, 'bass')).toBeLessThanOrEqual(12);
+      }
+      const answers = (byFamily(questions, 'CMP-H') as StaffTextQuestion[]).map((q) => {
+        const [a, b] = q.notes;
+        const d = diatonicIndex(b!) - diatonicIndex(a!);
+        const right = q.options[q.correctIndex];
+        expect(right).toBe(d === 0 ? 'same' : d < 0 ? 'lower' : 'higher');
+        if (d === 0) expect(inRange(a!, ON_BOTH)).toBe(true);
+        const first = clefOf(q as { clefSign?: Clef });
+        const second: Clef = first === 'treble' ? 'bass' : 'treble';
+        for (const [n, clef] of [
+          [a!, first],
+          [b!, second],
+        ] as const) {
+          expect(stepOn(n, clef)).toBeGreaterThanOrEqual(-4);
+          expect(stepOn(n, clef)).toBeLessThanOrEqual(12);
+        }
+        return right;
+      });
+      expect(answers.sort()).toEqual(['higher', 'lower', 'same']);
+    }
+  });
+
+  it('Pares: 3 right ✓, 1 right ~, none ✗', () => {
+    const q = drawTrailRoundV2('T4.5', 2, 3).find((x) => x.family === 'PAR-H')!.question as PairsQuestion;
+    const m = q.matches;
+    expect(gradeAnswer(q, { pairs: [m[0]!, m[2]!, m[1]!] }).result).toBe('partial');
+    expect(gradeAnswer(q, { pairs: [m[1]!, m[2]!, m[0]!] }).result).toBe('wrong');
+  });
+});
+
+/** Ponha na pauta: never starting on a right place, 2 to 5 places from the nearest. */
+function expectStart(q: PlaceQuestion) {
+  const taps = Math.min(...q.targets.map((t) => Math.abs(t - q.start)));
+  expect(taps).toBeGreaterThanOrEqual(2);
+  expect(taps).toBeLessThanOrEqual(5);
+  expect(q.start).toBeGreaterThanOrEqual(q.minStep);
+  expect(q.start).toBeLessThanOrEqual(q.maxStep);
+}
+
+/** Teclado → pauta: 8 white keys from a C of the sheet's stretches, a map when the Dó central is not on it. */
+function expectKey(q: PlaceQuestion) {
+  if (q.prompt.type !== 'key') throw new Error('not a key');
+  const { keyboard } = q.prompt;
+  const clef = clefOf(q);
+  expect(keyboard.whiteKeys).toBe(8);
+  expect(clef === 'bass' ? ['C2', 'C3', 'C4'] : ['C3', 'C4', 'C5']).toContain(sci(keyboard.first));
+  const last = diatonicShift(keyboard.first, 7);
+  const hasMiddleC = midiOf(keyboard.first) <= 60 && midiOf(last) >= 60;
+  expect(Boolean(keyboard.minimap)).toBe(!hasMiddleC);
+  const lit = keyboard.lit[0]!;
+  expect(lit).toBeGreaterThanOrEqual(midiOf(keyboard.first));
+  expect(lit).toBeLessThanOrEqual(midiOf(last));
+  expect(midiOf(noteAtStep(q.targets[0]!, clef))).toBe(lit);
+}
+
+describe('T4 v2.0 · T4.6 Escreva a nota', () => {
+  it('level 1 (T4-O08): PN 4, KP 3, PV 3 on the 9 places inside the staff', () => {
+    expectLevel('T4.6', 1, 'T4-O08', { PN: 4, KP: 3, PV: 3 });
+    for (const { questions } of rounds('T4.6', 1)) {
+      for (const { question } of questions) {
+        const q = question as PlaceQuestion;
+        expect(q.kind).toBe('place');
+        expect([q.minStep, q.maxStep]).toEqual([0, 8]);
+        expectStart(q);
+        for (const t of q.targets) expect(t >= 0 && t <= 8).toBe(true);
+      }
+      for (const q of byFamily(questions, 'PN') as PlaceQuestion[]) {
+        if (q.prompt.type !== 'note') throw new Error('PN');
+        const { letter } = q.prompt;
+        // every place with the name
+        const all = [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((st) => noteAtStep(st, clefOf(q)).note.letter === letter);
+        expect(q.targets).toEqual(all);
+      }
+      for (const q of byFamily(questions, 'KP') as PlaceQuestion[]) expectKey(q);
+      for (const q of byFamily(questions, 'PV') as PlaceQuestion[]) {
+        if (q.prompt.type !== 'step') throw new Error('PV');
+        const ref = stepOn(q.prompt.reference, clefOf(q));
+        expect(q.targets).toEqual([ref + (q.prompt.direction === 'up' ? 1 : -1)]);
+        expect(ref >= 0 && ref <= 8).toBe(true);
+      }
+    }
+  });
+
+  it('level 2 (T4-O09): PNR 3, KP 3, TRA 4 on 17 places; TRA 2 to each clef, A3–E4', () => {
+    expectLevel('T4.6', 2, 'T4-O09', { PNR: 3, KP: 3, TRA: 4 });
+    for (const { questions } of rounds('T4.6', 2)) {
+      for (const { question } of questions) {
+        const q = question as PlaceQuestion;
+        expect([q.minStep, q.maxStep]).toEqual([-4, 12]);
+        expect(q.targets).toHaveLength(1);
+        expectStart(q);
+      }
+      for (const q of byFamily(questions, 'PNR') as PlaceQuestion[]) {
+        if (q.prompt.type !== 'note' || !q.prompt.side) throw new Error('PNR');
+        const t = q.targets[0]!;
+        expect(q.prompt.side === 'above' ? t >= 9 : t <= -1).toBe(true);
+        expect(noteAtStep(t, clefOf(q)).note.letter).toBe(q.prompt.letter);
+      }
+      for (const q of byFamily(questions, 'KP') as PlaceQuestion[]) expectKey(q);
+      const tra = byFamily(questions, 'TRA') as PlaceQuestion[];
+      expect(tra.filter((q) => clefOf(q) === 'bass')).toHaveLength(2);
+      for (const q of tra) {
+        if (q.prompt.type !== 'otherClef') throw new Error('TRA');
+        expect(inRange(q.prompt.reference, ON_BOTH)).toBe(true);
+        expect(midiOf(noteAtStep(q.targets[0]!, clefOf(q)))).toBe(midiOf(q.prompt.reference));
+      }
+    }
+  });
+
+  it('the start comes from above and from below the right place', () => {
+    const sides = new Set<string>();
+    for (const { questions } of rounds('T4.6', 2).slice(0, 20)) {
+      for (const { question } of questions) {
+        const q = question as PlaceQuestion;
+        sides.add(q.start > q.targets[0]! ? 'above' : 'below');
+      }
+    }
+    expect([...sides].sort()).toEqual(['above', 'below']);
+  });
+
+  it('exact place ✓; same name in another octave ~ when the place is exact; other name ✗', () => {
+    const q = drawTrailRoundV2('T4.6', 2, 5).find((x) => x.family === 'TRA')!.question as PlaceQuestion;
+    const t = q.targets[0]!;
+    const octave = t + 7 <= 12 ? t + 7 : t - 7;
+    expect(gradeAnswer(q, { step: octave }).result).toBe('partial');
+    expect(gradeAnswer(q, { step: t + 1 <= 12 ? t + 1 : t - 1 }).result).toBe('wrong');
   });
 });

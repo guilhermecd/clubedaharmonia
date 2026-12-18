@@ -17,6 +17,11 @@ export interface KeyboardView {
   readonly labels: boolean;
   /** Keys lit before the answer (MIDI numbers): the key of the question, never the answer. */
   readonly lit: readonly number[];
+  /**
+   * T4 v2.0: a small map of the whole keyboard with this stretch marked and the Dó central, for a
+   * stretch without the Dó central (the octave of the lit key must be told). No numbers.
+   */
+  readonly minimap?: boolean;
 }
 
 /** What a "find" question asks; the screen turns it into words. */

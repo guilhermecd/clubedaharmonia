@@ -22,6 +22,7 @@ const keyboardView = (k: NonNullable<TrailQuestionDto['keyboard']>): KeyboardVie
   whiteKeys: k.whiteKeys,
   labels: k.labels,
   lit: k.lit,
+  ...(k.minimap ? { minimap: true } : {}),
 });
 
 const signOf = (clefSign?: string) => (clefSign ? { clefSign: clefSign as Clef } : {});

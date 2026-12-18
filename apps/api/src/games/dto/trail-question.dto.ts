@@ -78,6 +78,12 @@ export class KeyboardViewDto {
 
   @ApiProperty({ type: [Number], example: [64], description: 'Keys lit before the answer (never the answer)' })
   lit: number[];
+
+  @ApiPropertyOptional({
+    description:
+      'A small map of the whole keyboard with this stretch and the Dó central (the stretch has no Dó central)',
+  })
+  minimap?: boolean;
 }
 
 export class FindPromptDto {

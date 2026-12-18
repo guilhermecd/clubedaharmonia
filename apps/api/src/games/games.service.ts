@@ -420,6 +420,7 @@ const keyboardDto = (k: KeyboardView): KeyboardViewDto => ({
   whiteKeys: k.whiteKeys,
   labels: k.labels,
   lit: [...k.lit],
+  ...(k.minimap ? { minimap: true } : {}),
 });
 
 const pairCard = (card: PairCard) => ({

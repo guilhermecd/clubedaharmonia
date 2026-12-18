@@ -781,6 +781,10 @@ export const ptBR = {
     middleCOnTheLeft: 'O Dó central está mais para a esquerda. Arraste o teclado.',
     middleCOnTheRight: 'O Dó central está mais para a direita. Arraste o teclado.',
     drag: 'Arraste o teclado para os lados.',
+    minimap: {
+      below: 'Mapa do teclado: o pedaço mostrado fica abaixo do Dó central.',
+      above: 'Mapa do teclado: o pedaço mostrado fica acima do Dó central.',
+    },
     // where each white key is, by the black keys (stage T2)
     places: {
       C: 'a branca logo antes do grupo de 2',
@@ -1499,6 +1503,8 @@ export const ptBR = {
       noteBelow: 'Ponha o {{note}} embaixo da pauta',
       key: 'Ponha a nota desta tecla',
       keyHint: 'O ponto marca o Dó central.',
+      samePitch: 'Na outra clave, a posição muda, mas a altura é a mesma.',
+      keyHintMap: 'O mapa mostra onde fica este pedaço do teclado. O ponto marca o Dó central.',
       stepUp: 'Ponha a nota logo acima desta',
       stepDown: 'Ponha a nota logo abaixo desta',
       otherClef: 'Escreva esta mesma nota na outra clave',
@@ -1509,6 +1515,8 @@ export const ptBR = {
       staffLabel: 'Pauta para escrever, na {{clef}}',
       keyboardLabel:
         'Teclado com {{count}} teclas brancas. O Dó central é a {{middle}}ª, e a tecla acesa é a {{lit}}ª.',
+      keyboardLabelAbove: 'Teclado com {{count}} teclas brancas, acima do Dó central. A tecla acesa é a {{lit}}ª.',
+      keyboardLabelBelow: 'Teclado com {{count}} teclas brancas, abaixo do Dó central. A tecla acesa é a {{lit}}ª.',
       mine: 'a sua',
       right: 'a certa',
       rightLine: '{{note}}, {{place}}.',
@@ -1543,12 +1551,16 @@ export const ptBR = {
         space: 'o {{number}}º espaço',
         above: 'a {{number}}ª linha suplementar em cima',
         below: 'a {{number}}ª linha suplementar embaixo',
+        aboveSpace: 'o {{number}}º espaço em cima',
+        belowSpace: 'o {{number}}º espaço embaixo',
       },
       of: {
         line: 'da {{number}}ª linha',
         space: 'do {{number}}º espaço',
         above: 'da {{number}}ª linha suplementar em cima',
         below: 'da {{number}}ª linha suplementar embaixo',
+        aboveSpace: 'do {{number}}º espaço em cima',
+        belowSpace: 'do {{number}}º espaço embaixo',
       },
     },
     touch: {

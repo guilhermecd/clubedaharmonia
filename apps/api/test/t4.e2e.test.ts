@@ -1,4 +1,4 @@
-import {
+﻿import {
   type FindQuestion,
   type PairsQuestion,
   type PlaceQuestion,
@@ -9,6 +9,7 @@ import {
   T4,
   TRAIL,
   drawTrailRound,
+  levelSpecV2,
 } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -116,6 +117,10 @@ describe('stage T4', () => {
       ['T4.2', 2, 'T4-O03'],
       ['T4.3', 1, 'T4-O04'],
       ['T4.4', 1, 'T4-O05'],
+      ['T4.5', 1, 'T4-O06'],
+      ['T4.5', 2, 'T4-O07'],
+      ['T4.6', 1, 'T4-O08'],
+      ['T4.6', 2, 'T4-O09'],
     ] as const)(
       '%s level %i: the round is of 2.0 and each answer keeps %s and its family',
       async (part, level, objective) => {
@@ -132,7 +137,7 @@ describe('stage T4', () => {
         for (const a of answers) {
           expect(a).toMatchObject({ objectiveId: objective, result: 'correct', originObjectiveId: null });
           expect(a.family).toMatch(/^[A-Z]+(-[A-Z]+)?$/);
-          expect(a.competencies[0]).toBe('C08');
+          expect(a.competencies).toEqual(levelSpecV2(part, level)!.competencies);
         }
       },
     );
@@ -140,7 +145,7 @@ describe('stage T4', () => {
     it('a level not built in 2.0 yet cannot be tried in it', async () => {
       const { classroomId, teacherId } = await teacherWithClassroom(app, 'v2-none');
       const user = { id: teacherId, kind: 'teacher' } as never;
-      await expect(app.get(GamesService).openTrialRound(user, classroomId, 'T4.6', 1, 11, '2.0')).rejects.toThrow(
+      await expect(app.get(GamesService).openTrialRound(user, classroomId, 'T4.7', 1, 11, '2.0')).rejects.toThrow(
         /not ready/,
       );
     });
@@ -155,7 +160,7 @@ describe('stage T4', () => {
     });
   });
 
-  it('"Qual é a clave?" goes without the clef, and the answer is told only after it', async () => {
+  it('"Qual Ã© a clave?" goes without the clef, and the answer is told only after it', async () => {
     const { token, classroomId, teacherId } = await teacherWithClassroom(app, 'p3');
     const seed = Array.from({ length: 500 }, (_, i) => i + 1).find((s) => {
       const q = drawTrailRound('T4.1', 1, s)[0]!;
@@ -319,7 +324,7 @@ describe('stage T4', () => {
     expect(await recorded('T4.3')).not.toHaveProperty('clef');
   });
 
-  it('Monte a sequência: the answer is the names in order; half of them right is ~, about the first note missed', async () => {
+  it('Monte a sequÃªncia: the answer is the names in order; half of them right is ~, about the first note missed', async () => {
     const { drawn, question, answer, stored } = await openAt('p10', 'T4.7', 1, (q) => q.kind === 'sequence');
     const { notes, cards, answer: names } = drawn as SequenceQuestion;
     expect(question).toMatchObject({ kind: 'sequence', clefSign: 'bass', names: cards });
@@ -338,7 +343,7 @@ describe('stage T4', () => {
     });
   });
 
-  it('T4.7, level 1: either Fá is right', async () => {
+  it('T4.7, level 1: either FÃ¡ is right', async () => {
     const { drawn, question, answer } = await openAt(
       'p11',
       'T4.7',

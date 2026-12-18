@@ -234,7 +234,7 @@ const T45: readonly QuestionType[] = [
 ];
 
 /** The notes both clefs write with at most 2 ledger lines. */
-const ON_BOTH_CLEFS = notesBetween('A3', 'E4');
+export const ON_BOTH_CLEFS = notesBetween('A3', 'E4');
 
 /** Every group of 3 of them: 10 boards that never repeat in a round. */
 const TRIOS = ON_BOTH_CLEFS.flatMap((a, i) =>
@@ -242,7 +242,7 @@ const TRIOS = ON_BOTH_CLEFS.flatMap((a, i) =>
 );
 
 /** Pares, level 2: a note on the treble clef and the same one on the bass clef. */
-function sameNotes(state: DrawState): PairsQuestion {
+export function sameNotes(state: DrawState): PairsQuestion {
   const trio = pickNew(state, TRIOS, (notes) => `trio:${notes.map((n) => n.note.letter).join('')}`);
   const left = shuffle(state.random, trio);
   const right = shuffle(state.random, trio);

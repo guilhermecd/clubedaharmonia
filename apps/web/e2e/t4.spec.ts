@@ -315,6 +315,10 @@ for (const [part, level] of [
   ['T4.2', 2],
   ['T4.3', 1],
   ['T4.4', 1],
+  ['T4.5', 1],
+  ['T4.5', 2],
+  ['T4.6', 1],
+  ['T4.6', 2],
 ] as const) {
   for (const seed of [3, 8]) {
     test(`v2.0 ${part} level ${level}, seed ${seed}: the whole round fits, to the result`, async ({
@@ -335,6 +339,10 @@ for (const [part, level] of [
   ['T4.2', 2],
   ['T4.3', 1],
   ['T4.4', 1],
+  ['T4.5', 1],
+  ['T4.5', 2],
+  ['T4.6', 1],
+  ['T4.6', 2],
 ] as const) {
   test(`v2.0 ${part} level ${level}, every answer wrong: the feedback covers nothing`, async ({
     page,
@@ -350,7 +358,12 @@ for (const [part, level] of [
           : 'names' in answer && question.kind === 'sequence'
             ? // the same cards one place over: never all in place (a melody never repeats one note only)
               { names: [...answer.names.slice(1), answer.names[0]!] }
-            : answer;
+            : 'pairs' in answer
+              ? // every link one over: none right
+                { pairs: [...answer.pairs.slice(1), answer.pairs[0]!] }
+              : 'step' in answer && question.kind === 'place'
+                ? { step: answer.step + 1 <= question.maxStep ? answer.step + 1 : answer.step - 1 }
+                : answer;
       await giveAnswer(page, question, wrong);
       await expect(page.getByRole('status')).toHaveAttribute('data-result', /wrong|partial/);
       await fits(page, info);

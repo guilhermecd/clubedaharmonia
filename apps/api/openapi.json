@@ -2519,6 +2519,10 @@
             "items": {
               "type": "number"
             }
+          },
+          "minimap": {
+            "type": "boolean",
+            "description": "A small map of the whole keyboard with this stretch and the Dó central (the stretch has no Dó central)"
           }
         },
         "required": [

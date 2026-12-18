@@ -1,6 +1,6 @@
 # Matriz transversal de competências musicais — v0.8
 
-18/12/2026. Extensão T7 aprovada T7-R03/R08, 19 IDs estáveis. [v0.7](MATRIZ-COMPETENCIAS-T1-T6-v0.7.md) preservada; nenhuma certificação empírica. As 16 competências anteriores mantêm condições e vínculos.
+18/12/2026. Extensão T7 aprovada T7-R03/R08, 19 IDs estáveis. [v0.7](MATRIZ-COMPETENCIAS-T1-T6-v0.7.md) preservada; nenhuma certificação empírica. As 16 competências anteriores mantêm IDs; vínculos T4 harmonizados com decisões aprovadas posteriores à v0.7.
 
 ## 1. Mapa vigente
 
@@ -61,11 +61,11 @@ C01/C02 O03/O04 visuais, O13/O14 auditivos conforme item. C06 O05–O14 quando n
 
 | ID | Desenvolvimento e aplicação T4 | Evidência/condições essenciais | Transferência e retenção |
 |---|---|---|---|
-| C07 | O07–O11 e itens pertinentes O12 | Nome versus altura; registros graves/agudos; cinco equivalências exatas, sem aceitar oitava errada como ✓ | Novos recortes e transcrição, T8/T10/T12; recuperar após 7/14 dias |
-| C08 | O01–O07, O10–O12; leitura nominal, relacional, instrumental, auditiva e equivalências | Duas claves, 17 posições por clave, regiões internas/externas superiores e inferiores, sequências com repetições e pequenos saltos escritos, alturas exatas e áudio↔pauta; comparar mesma posição/diferentes alturas e mesma altura/diferentes posições | Novas pautas/teclados, recuperação durante T5/T6 sem exigir leitura de altura para avaliar duração; aplicar nas etapas posteriores |
+| C07 | O07–O11; O12 sem C07 nas famílias atuais | Nome versus altura; registros graves/agudos; cinco equivalências exatas, sem aceitar oitava errada como ✓ | Novos recortes e transcrição, T8/T10/T12; recuperar após 7/14 dias |
+| C08 | O01–O07, O09 (TRA), O10–O12; leitura nominal, relacional, instrumental, auditiva e equivalências | Duas claves, 17 posições por clave, regiões internas/externas superiores e inferiores, sequências com repetições e pequenos saltos escritos, alturas exatas e áudio↔pauta; comparar mesma posição/diferentes alturas e mesma altura/diferentes posições | Novas pautas/teclados, recuperação durante T5/T6 sem exigir leitura de altura para avaliar duração; aplicar nas etapas posteriores |
 | C09 | O08/O09; escrita e transcrição | Nome→pauta, tecla→pauta, regiões externas, registro específico, cinco alturas comuns em ambos sentidos; transcrição de sequência apenas guiada | Novos recortes e representações, escalas/acordes futuros; recuperar após 7/14 dias |
 
-C01 O12/AR e itens de escuta efetiva; C02 O03/O10–O12, distinção visual/auditiva; C06 quando nome/ordem necessário. Revisões O13/O14 guardam origem. Hastes não são alvo T4 v2; histórico T4.8 v1 não comprova a T4.8 auditiva. As cinco alturas equivalentes e 29 alturas distintas mantidas.
+C01 O12 somente AR; AP/PA C08+C02, auditivas; C02 O03/O10–O12, distinção visual/auditiva; C06 quando nome/ordem necessário. Revisões O13/O14 guardam origem. Hastes não são alvo T4 v2; histórico T4.8 v1 não comprova a T4.8 auditiva. As cinco alturas equivalentes e 29 alturas distintas mantidas.
 
 ## 6. Ritmo — T5 (decisões T5-D11 e P01–P07)
 
@@ -133,3 +133,12 @@ C03/C04/C05/C10–C13/C15/C16 não são alvo automático; duração, pulso e tim
 | C19.d | P1/P3/P4 quando grafia exigida | Grafia sol/fá, sinal e posição; produção independente P4; enarmônica não é ✓ |
 
 C17 pré-requisitos C01/C02/C06/C07; C18 C17 e leitura de contexto C08/C14 quando pertinente; C19 C06/C07/C17/C18, C08/C09 para pauta. Primária por item: D/T/M/Q → C17 (dimensão acima); A/K → C18; E/C → C19; P1–P3 → C08, P4 → C09, C19.d complementar quando grafia exigida. L → C17.d; D2 som→representação, D3 visual. C1–C3 não atribuir C17.b se extensão dada; E3 tecla não prova grafia produtiva. K5 pode avaliar C07; K7 revisão origem T7.6.N3. [Objetivos T7](../trilha/T7-tom-e-semitom/revisao-v2.0/OBJETIVOS-DE-APRENDIZAGEM.md), origem por item. C17–C19: CP geral ≥10 válidos, ≥2 momentos predefinidos, ≥5 e ≥80% cada, cobertura correta de dimensões essenciais. CP especificamente auditivo C17.d exige amostra independente própria sob mesmas condições, não compensada por visual. Componentes não são itens; nenhum bloqueio. Transferência: novos pares, recortes, grafia/pauta/teclado e motivos já ensinados; laboratório opcional. Retenção 1/3/7/14, recuperação antes da T8; dia 30 C17–C19 depende de decisão específica.
+
+T4.7 SEQ instrumental: C08+C07+C02, visual. T4.8 AP/PA: C08+C02, auditiva; AR: C01, auditiva. TRA O09 e revisão: C09+C08+C07, sem estender a outras famílias. [Mapa T7](../trilha/T7-tom-e-semitom/revisao-v2.0/EVIDENCIAS-POR-FAMILIA.md).
+
+
+## Compatibilização pós-PR #29
+
+Competências associadas ao objetivo, possibilidades da família e competências efetivamente exigidas pelo item são conjuntos distintos. Alvo pedagógico principal e pré-requisitos não criam hierarquia técnica ou crédito automático. Preparação com ajuda reveladora não é avaliação independente; evidência visual/auditiva depende do estímulo indispensável antes da resposta, não do feedback. Formato da tarefa é distinto. Revisão registra objetivo de revisão e origem, atribui evidência à origem e conta o item uma vez. Componentes e quase acertos são diagnósticos, não domínio ou passagem. CP, recuperação espaçada e piloto permanecem experimentais, sem novos bloqueios. Nenhum novo requisito de implementação T3 ou outras etapas é autorizado. Esquema clube-trilha/1 aprovado conceitualmente, conversão pendente de autorização; YAML preservados.
+
+Precedentes: PRs #30/#31, docs/diferencas-T4-v2.md e docs/implementacao-v2/fase-2-t4.md. T4 v2.0 implementada e desativada; migração simulada. 14 níveis oficiais; relatório menciona 15, causa indeterminada, investigar separadamente. TRA O09: C09+C08+C07 conforme decisão aprovada; declarações original/revisão no código divergem, efeito em execução não verificado. Sem correção técnica neste PR. Histórico anterior preservado.

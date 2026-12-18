@@ -11,3 +11,8 @@
 - [Matriz v0.8](../../../metodologia/MATRIZ-COMPETENCIAS-T1-T7-v0.8.md), [referencial v3.2](../../../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.2.md), [registro v3.2](../../../validacao/REGISTRO-DE-DECISOES-v3.2.md), [plano v1.2](../../../validacao/PLANO-VALIDACAO-T1-T7-v1.2.md)
 
 A ficha é normativa para questões e gabaritos; YAML para estrutura desta versão. Não modificar configuração ativa/código, nem integrar automaticamente.
+
+
+## Compatibilização documental pós-PR #29
+
+[Evidências por família](EVIDENCIAS-POR-FAMILIA.md) — complemento documental aprovado após PR #29.

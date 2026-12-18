@@ -14,3 +14,7 @@ Piso/teto viável aritmeticamente; aridades ímpares exigem alternar excedentes.
 Limites: inspeção estrutural de texto e contagem de famílias, não parsing por biblioteca YAML nem testes automatizados do aplicativo nesta etapa. A viabilidade concreta das combinações semânticas, equilíbrio das formas, áudio, notação, interface, migração e eficácia depende V1–V5. Itens de referência propostos aguardam revisão independente dos professores. Nenhuma alteração de código ou ativação.
 
 Conferência adicional por leitura dos blobs finais: extraídas as 25 receitas do Markdown e YAML, listas de famílias e cotas idênticas na ordem documental, cada soma = 10, nenhum tipo desconhecido, 23 IDs. Identificada e corrigida remissão obsoleta K7 (três casos da revisão antiga); B usa uma questão de ligadura. M4 alterna classes entre formas. Não foi executado parser YAML externo ou gerador.
+
+## Compatibilização documental pós-PR #29
+
+Complemento pós-PR #29: 58 famílias identificadas no YAML e associadas aos objetivos regulares; mapa condicional, sem crédito automático. T4 14 níveis oficiais; divergência técnica TRA e relatório 15 níveis pendentes. Não reexecutados parser externo, gerador, áudio ou testes de aplicativo; V1–V5 pendentes. YAML e objetivos normativos preservados.

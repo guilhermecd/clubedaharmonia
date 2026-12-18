@@ -39,6 +39,9 @@ const ASKS = [
   'whichMelody',
   'staffMelody',
   'staffNote',
+  'clefMelody',
+  'soundOfStaff',
+  'secondToWritten',
   // staffText (and lower, higher)
   'lineOrSpace',
   'whichLine',
@@ -51,6 +54,8 @@ const ASKS = [
   'isG',
   'whichClef',
   'whichLedger',
+  'whichOutside',
+  'movement',
   'compareClefs',
   'stemDirection',
   'stemSide',
@@ -76,6 +81,12 @@ export class KeyboardViewDto {
 
   @ApiProperty({ type: [Number], example: [64], description: 'Keys lit before the answer (never the answer)' })
   lit: number[];
+
+  @ApiPropertyOptional({
+    description:
+      'A small map of the whole keyboard with this stretch and the Dó central (the stretch has no Dó central)',
+  })
+  minimap?: boolean;
 }
 
 export class FindPromptDto {
@@ -191,8 +202,14 @@ export class ListenOptionDto {
   @ApiPropertyOptional({ enum: LETTERS, isArray: true, description: 'names: the melody by note names' })
   letters?: string[];
 
-  @ApiPropertyOptional({ type: [PitchedNoteDto], description: 'staff: 1 to 4 notes on a small treble staff' })
+  @ApiPropertyOptional({ type: [PitchedNoteDto], description: 'staff: 1 to 4 notes on a small staff' })
   notes?: PitchedNoteDto[];
+
+  @ApiPropertyOptional({
+    enum: ['treble', 'bass'],
+    description: 'staff: the clef of the small staff; treble when missing',
+  })
+  clefSign?: string;
 }
 
 /** A card of Ache o erro. */
@@ -265,10 +282,11 @@ export class PairCardDto {
  * staff (note on the staff + 4 options), staffText (1 or 2 notes on a staff + words), name (a lit key or a text + 4 options),
  * find (a keyboard to tap: prompt and number of taps), keyChoice (a keyboard to look at + 2 answers), listen (1 to 3 sounds + options),
  * spot (4 cards with a note and a name, 1 of them wrong: the answer is its optionIndex),
- * stemSpot (4 cards with a note and its stem, 1 of them wrong), sameNote (a note on the treble clef and 2 staves on the bass clef),
+ * stemSpot (4 cards with a note and its stem, 1 of them wrong), sameNote (a note on `clefSign`, treble without it, and 2 staves on the other clef),
  * place (a note to move on the staff: the answer is its step),
  * pairs (3 notes to link to 3 names, or to 3 notes on the other clef: the answer is `pairs`),
- * sequence (3 or 4 notes on a staff and cards with names, 1 more than the notes: the answer is `names`, in order).
+ * sequence (3 or 4 notes on a staff and cards with names, 1 more than the notes: the answer is `names`, in order),
+ * keySequence (3 or 4 notes on a staff and a keyboard: the answer is `keys`, the key of each note in order; a key may repeat).
  */
 export class TrailQuestionDto {
   @ApiProperty({
@@ -285,6 +303,7 @@ export class TrailQuestionDto {
       'place',
       'pairs',
       'sequence',
+      'keySequence',
     ],
   })
   kind: string;
@@ -300,7 +319,8 @@ export class TrailQuestionDto {
 
   @ApiPropertyOptional({
     type: [PitchedNoteDto],
-    description: 'staffText: one note, or two side by side; sequence: the notes to name, in order',
+    description:
+      'staffText: one note, or two side by side; sequence: the notes to name, in order; keySequence: the notes to play, in order',
   })
   notes?: PitchedNoteDto[];
 
@@ -317,7 +337,7 @@ export class TrailQuestionDto {
 
   @ApiPropertyOptional({
     type: [PitchedNoteDto],
-    description: 'sameNote: the note of each small staff, on the bass clef',
+    description: 'sameNote: the note of each small staff, on the clef the note is not on',
   })
   staves?: PitchedNoteDto[];
 
@@ -330,9 +350,15 @@ export class TrailQuestionDto {
   @ApiPropertyOptional({
     enum: ['treble', 'bass'],
     description:
-      'staff, staffText, spot, place, sequence: which clef; treble when missing. In compareClefs it is the clef of the first note',
+      'staff, staffText, spot, place, sequence, listen (written): which clef; treble when missing. In compareClefs it is the clef of the first note',
   })
   clefSign?: string;
+
+  @ApiPropertyOptional({
+    enum: ['above', 'below'],
+    description: 'staff (T4 v2.0): the name asked is of the place right above or below the note shown',
+  })
+  neighbour?: string;
 
   @ApiPropertyOptional({ type: PlacePromptDto, description: 'place: what to write' })
   write?: PlacePromptDto;
@@ -368,6 +394,8 @@ export class TrailQuestionDto {
     description:
       'staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, ' +
       'above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; ' +
+      'whichOutside: aboveLine1, aboveSpace1... belowSpace2 (places outside the staff, from it); ' +
+      'movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown; ' +
       'keyChoice: 2, 3, key1, key2, yes, no',
   })
   choices?: string[];
@@ -384,7 +412,10 @@ export class TrailQuestionDto {
   @ApiPropertyOptional({ type: NameStimulusDto, description: 'name: what the question shows' })
   stimulus?: NameStimulusDto;
 
-  @ApiPropertyOptional({ type: KeyboardViewDto, description: 'find: the keyboard to tap; keyChoice: to look at' })
+  @ApiPropertyOptional({
+    type: KeyboardViewDto,
+    description: 'find, keySequence: the keyboard to tap; keyChoice: to look at',
+  })
   keyboard?: KeyboardViewDto;
 
   @ApiPropertyOptional({ type: FindPromptDto, description: 'find: what to tap' })
@@ -413,4 +444,17 @@ export class TrailQuestionDto {
     description: 'listen, T2.7: the melody as keys, to light them after a mistake',
   })
   melodyKeys?: number[];
+
+  @ApiPropertyOptional({
+    type: [PitchedNoteDto],
+    description:
+      'listen, T4.8: the staff of the question. soundOfStaff: the melody, not played before the answer; secondToWritten: the written note and the hidden one heard after it',
+  })
+  written?: PitchedNoteDto[];
+
+  @ApiPropertyOptional({
+    example: 1,
+    description: 'listen, secondToWritten: notes of `written` shown before the answer',
+  })
+  shown?: number;
 }

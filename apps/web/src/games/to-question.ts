@@ -22,6 +22,7 @@ const keyboardView = (k: NonNullable<TrailQuestionDto['keyboard']>): KeyboardVie
   whiteKeys: k.whiteKeys,
   labels: k.labels,
   lit: k.lit,
+  ...(k.minimap ? { minimap: true } : {}),
 });
 
 const signOf = (clefSign?: string) => (clefSign ? { clefSign: clefSign as Clef } : {});
@@ -45,9 +46,16 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
           : o.kind === 'names'
             ? { kind: 'names', value: (o.letters ?? []) as Letter[] }
             : o.kind === 'staff'
-              ? { kind: 'staff', value: (o.notes ?? []).map(pitchedFrom) }
+              ? {
+                  kind: 'staff',
+                  value: (o.notes ?? []).map(pitchedFrom),
+                  ...(o.clefSign ? { clefSign: o.clefSign as Clef } : {}),
+                }
               : ({ kind: o.kind, value: o.value } as ListenOption),
       ),
+      ...(q.written ? { written: q.written.map(pitchedFrom) } : {}),
+      ...(q.written && q.clefSign ? { clefSign: q.clefSign as Clef } : {}),
+      ...(q.shown !== undefined ? { shown: q.shown } : {}),
       ...(q.instrument ? { instrument: q.instrument as Instrument } : {}),
       ...(q.startLetter ? { startLetter: q.startLetter as Letter } : {}),
       ...(q.melodyKeys ? { melodyKeys: q.melodyKeys } : {}),
@@ -63,7 +71,13 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
     return { kind: 'stemSpot', index: q.index, options };
   }
   if (q.kind === 'sameNote') {
-    return { kind: 'sameNote', index: q.index, note: pitchedFrom(q.note!), options: (q.staves ?? []).map(pitchedFrom) };
+    return {
+      kind: 'sameNote',
+      index: q.index,
+      ...signOf(q.clefSign),
+      note: pitchedFrom(q.note!),
+      options: (q.staves ?? []).map(pitchedFrom),
+    };
   }
   if (q.kind === 'pairs') {
     return {
@@ -77,6 +91,10 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
   if (q.kind === 'sequence') {
     const notes = (q.notes ?? []).map(pitchedFrom);
     return { kind: 'sequence', index: q.index, ...sign, notes, cards: (q.names ?? []) as Letter[] };
+  }
+  if (q.kind === 'keySequence') {
+    const notes = (q.notes ?? []).map(pitchedFrom);
+    return { kind: 'keySequence', index: q.index, ...sign, notes, keyboard: keyboardView(q.keyboard!) };
   }
   if (q.kind === 'place') {
     const { keyboard, reference, ...asked } = q.write!;
@@ -114,7 +132,17 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
     };
   }
   const options = (q.options ?? []).map((o) => o.letter as Letter);
-  if (q.kind === 'staff') return { kind: 'staff', index: q.index, note: pitchedFrom(q.note!), ...sign, options };
+  if (q.kind === 'staff') {
+    const neighbour = q.neighbour as 'above' | 'below' | undefined;
+    return {
+      kind: 'staff',
+      index: q.index,
+      note: pitchedFrom(q.note!),
+      ...sign,
+      ...(neighbour ? { neighbour } : {}),
+      options,
+    };
+  }
   if (q.kind === 'find') {
     return {
       kind: 'find',

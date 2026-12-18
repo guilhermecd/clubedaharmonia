@@ -6,6 +6,7 @@ import {
   TRAIL_RULES,
   activeVersionOf,
   applyRound,
+  isPlayableV2,
   findStage,
   findSubstage,
   isPlayableSubstage,
@@ -184,6 +185,11 @@ export class TrailService {
       throw new ConflictException('this part is not open');
     if (row.completedAt) throw new ConflictException('this part is already done');
     if (!isPlayable(found.substage)) throw new ConflictException('the game of this part is not ready yet');
+    const contentVersion = activeVersionOf(found.stage.id);
+    // a stage switched to 2.0 plays only the levels already built in it
+    if (contentVersion === '2.0' && !isPlayableV2(found.substage.id, existingLevel(row, found.substage))) {
+      throw new ConflictException('the game of this part is not ready yet');
+    }
     if (cardSeen && !row.cardSeenAt) {
       await this.prisma.stageProgress.update({ where: { id: row.id }, data: { cardSeenAt: new Date() } });
     }
@@ -196,7 +202,7 @@ export class TrailService {
       stage: found.stage.id,
       substage: found.substage,
       level: existingLevel(row, found.substage),
-      contentVersion: activeVersionOf(found.stage.id),
+      contentVersion,
       progressionModel: classroom.progressionModel,
     };
   }

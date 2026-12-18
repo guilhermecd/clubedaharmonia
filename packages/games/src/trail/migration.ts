@@ -85,3 +85,38 @@ export function migrateProgress(
     change: 'moved',
   };
 }
+
+/**
+ * Parts whose content version 2.0 replaces, keeping their code: T4.8 was stems (Hastes) in 1.0
+ * and is listening (Ouça nas duas claves, T4-O12) in 2.0. Finishing the 1.0 part is no evidence
+ * of the 2.0 one, nor of the stems that come later in T5.
+ */
+export const REPLACED_IN_V2: readonly string[] = ['T4.8'];
+
+/** One part of one student in a migration plan. */
+export interface MigrationStep {
+  readonly before: VersionedProgress;
+  readonly after: VersionedProgress;
+  readonly change: MigrationChange;
+  /**
+   * Finished in 1.0 and replaced in 2.0: the new part is offered, never required. Nothing is
+   * locked again, and the 1.0 completion stays as it was.
+   */
+  readonly newContentOffered: boolean;
+}
+
+/**
+ * The plan of moving parts to another content version, row by row (`migrateProgress`). Running
+ * the plan again on its own result changes nothing (every step `unchanged`).
+ */
+export function planMigration(
+  rows: readonly VersionedProgress[],
+  to: ContentVersion,
+  saved?: (row: VersionedProgress) => Pick<VersionedProgress, 'level' | 'goodRounds'> | undefined,
+): MigrationStep[] {
+  return rows.map((before) => {
+    const { progress, change } = migrateProgress(before, to, saved?.(before));
+    const newContentOffered = change === 'keptCompleted' && to === '2.0' && REPLACED_IN_V2.includes(before.substage);
+    return { before, after: progress, change, newContentOffered };
+  });
+}

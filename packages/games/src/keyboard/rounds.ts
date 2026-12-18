@@ -167,6 +167,9 @@ export function gameOf({ kind }: Pick<TrailQuestion, 'kind'>): TrailGame {
       return 'lightning';
     case 'stemSpot':
       return 'spot';
+    // Monte a sequência on the keyboard (T4 v2.0)
+    case 'keySequence':
+      return 'sequence';
     default:
       return kind;
   }
@@ -215,6 +218,7 @@ export function questionType(q: TrailQuestion): string {
     case 'sameNote':
     case 'pairs':
     case 'sequence':
+    case 'keySequence':
       return q.kind;
     case 'place':
       return `place:${q.prompt.type}`;
@@ -239,6 +243,7 @@ function shapeOf(notes: readonly unknown[]): string {
 export function rightAnswerKey(q: TrailQuestion): string | undefined {
   if (q.kind === 'pairs') return q.matches.join('-');
   if (q.kind === 'sequence') return q.answer.join('-');
+  if (q.kind === 'keySequence') return q.targets.join('-');
   if (!hasOptions(q)) return undefined;
   if (drawnOptions(q)) return `option${q.correctIndex}`;
   const option = q.options[q.correctIndex]!;
@@ -279,6 +284,7 @@ export function noteAsked(q: TrailQuestion): string | undefined {
     // several notes
     case 'pairs':
     case 'sequence':
+    case 'keySequence':
     case 'listen':
       return undefined;
   }

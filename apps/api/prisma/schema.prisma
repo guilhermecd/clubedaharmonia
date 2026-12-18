@@ -62,6 +62,15 @@ enum SchoolRole {
   @@map("school_role")
 }
 
+/// How a question is answered (content 2.0): by eye or by ear. The same competency (C02) is a
+/// different evidence in each.
+enum EvidenceModality {
+  visual
+  auditory
+
+  @@map("evidence_modality")
+}
+
 enum GameMode {
   trail
   free_practice
@@ -326,6 +335,8 @@ model Answer {
   family            String?
   /// Competencies the question gives evidence of (`C08`, `C07`), primary first.
   competencies      String[]     @default([])
+  /// By eye or by ear; null in content 1.0.
+  modality          EvidenceModality?
   /// Right parts out of all, for answers with components (sequences, pairs): `{ right, total }`.
   components        Json?
   /// False when revealing help made it guided practice.

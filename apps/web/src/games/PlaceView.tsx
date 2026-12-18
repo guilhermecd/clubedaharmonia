@@ -1,8 +1,9 @@
 import { diatonicDistance, noteAtStep, otherClef, whiteKeyNote } from '@clube/theory';
+import type { KeyboardView } from '@clube/games';
 import { type ReactNode, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { playNote } from '../audio/piano';
-import { PianoKeyboard, Staff, useStaffWriter } from '../components/molecules';
+import { KeyboardMinimap, PianoKeyboard, Staff, useStaffWriter } from '../components/molecules';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import { clefName } from '../game-text/clef-text';
@@ -12,6 +13,12 @@ import { nearestStep, writeFeedback, writeQuestionText } from '../game-text/writ
 import { type QuestionViewProps, highlightNote, resultOf } from './question-view';
 
 /** Ponha na pauta: the student moves a note on the staff. The right note sounds after "Pronto". */
+/** The words for a screen reader: where the Dó central is, on the keys or past one end. */
+function keyboardLabel({ first, minimap }: KeyboardView) {
+  if (!minimap) return 'staff.write.keyboardLabel';
+  return diatonicDistance(first, MIDDLE_C) < 0 ? 'staff.write.keyboardLabelAbove' : 'staff.write.keyboardLabelBelow';
+}
+
 export function PlaceView(props: QuestionViewProps<'place'>) {
   // the place of the note starts again at every question
   return <PlaceQuestionView key={props.game.current} {...props} />;
@@ -45,18 +52,27 @@ function PlaceQuestionView({ question, game, paused, errorLine, frame }: Questio
   let stimulus: ReactNode;
   if (prompt.type === 'key') {
     const { first, whiteKeys, lit } = prompt.keyboard;
-    stimulus = (
+    const keys = (
       <PianoKeyboard
         view={prompt.keyboard}
         fit
         middleC
-        label={t('staff.write.keyboardLabel', {
+        label={t(keyboardLabel(prompt.keyboard), {
           count: whiteKeys,
           middle: diatonicDistance(first, MIDDLE_C) + 1,
           lit: diatonicDistance(first, whiteKeyNote(lit[0]!)!) + 1,
         })}
         noteName={(n) => noteName(n.note)}
       />
+    );
+    // a stretch without the Dó central: a map of the keyboard tells where it is
+    stimulus = prompt.keyboard.minimap ? (
+      <div className="flex flex-col gap-2">
+        <KeyboardMinimap first={first} whiteKeys={whiteKeys} />
+        {keys}
+      </div>
+    ) : (
+      keys
     );
   } else if (prompt.type === 'otherClef') {
     stimulus = (
@@ -77,7 +93,11 @@ function PlaceQuestionView({ question, game, paused, errorLine, frame }: Questio
     <RoundTemplate
       {...frame}
       question={prompt.type === 'note' ? highlightNote(title, prompt.letter) : title}
-      questionHint={prompt.type === 'key' && !grade ? t('staff.write.keyHint') : undefined}
+      questionHint={
+        prompt.type === 'key' && !grade
+          ? t(prompt.keyboard.minimap ? 'staff.write.keyHintMap' : 'staff.write.keyHint')
+          : undefined
+      }
       stimulus={stimulus ?? staff}
       tight={Boolean(grade)}
       answers={

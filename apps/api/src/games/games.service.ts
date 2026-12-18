@@ -5,8 +5,11 @@ import {
   type Substage,
   type TrailAnswer,
   type TrailQuestion,
+  type ContentVersion,
   activeVersionOf,
   answerFits,
+  drawTrailRoundV2,
+  isPlayableV2,
   drawTrailRound,
   findSubstage,
   gradeAnswer,
@@ -18,6 +21,8 @@ import {
   publicQuestion,
   reviewTarget,
   type PairCard,
+  type Modality,
+  keySequenceCounts,
 } from '@clube/games';
 import { type PitchedNote, noteAtStep, type Letter } from '@clube/theory';
 import {
@@ -43,6 +48,15 @@ import type { KeyboardViewDto, TrailQuestionDto } from './dto/trail-question.dto
 /** A question stored with its round: its part and, in the Revisão, its item. */
 export interface StoredQuestion extends PlannedQuestion {
   readonly reviewItemId?: string;
+  /** Content 2.0: what the question is evidence of, recorded with each answer. */
+  readonly evidence?: {
+    readonly objective: string;
+    readonly family: string;
+    readonly origin?: string;
+    readonly competencies: readonly string[];
+    /** By eye or by ear (absent in rounds stored before it was kept: by eye). */
+    readonly modality?: Modality;
+  };
 }
 
 /** What a round drawn from several parts or from the review needs to start. */
@@ -85,7 +99,22 @@ export class GamesService {
     seed: number = newSeed(),
   ): Promise<TrailRoundDto> {
     const plan = await this.trail.planRound(user, substageId, cardSeen);
-    const questions = trailQuestions(plan.substage.id, plan.level, seed);
+    const round =
+      plan.contentVersion === '2.0'
+        ? await this.prisma.gameSession.count({
+            where: {
+              studentId: user.id,
+              classroomsId: plan.classroomsId,
+              substage: plan.substage.id,
+              level: plan.level,
+              contentVersion: '2.0',
+              mode: 'trail',
+              finishedAt: { not: null },
+              deletedAt: null,
+            },
+          })
+        : 0;
+    const questions = trailQuestions(plan.substage.id, plan.level, seed, plan.contentVersion, round);
     const session = await this.prisma.gameSession.create({
       data: {
         studentId: user.id,
@@ -116,6 +145,8 @@ export class GamesService {
     substageId: string,
     level: number,
     seed: number = newSeed(),
+    /** The content version to try; the active one of the stage when absent. */
+    version?: ContentVersion,
   ): Promise<TrailRoundDto> {
     const preview = this.config.get('PREVIEW_PARTS', { infer: true });
     // from Trilhas there is no class; from a class, it must be theirs
@@ -126,8 +157,10 @@ export class GamesService {
     const ready = substage.assetsReady || preview;
     if (!ready || !isPlayableSubstage(substage.id)) throw new ConflictException('this part is not ready yet');
     if (level > substage.levels) throw new BadRequestException(`${substage.id} has ${substage.levels} level(s)`);
-    if (level > levelsOf(substage.id)) throw new ConflictException('this level is not ready yet');
-    const questions = trailQuestions(substage.id, level, seed);
+    const contentVersion = version ?? activeVersionOf(stage.id);
+    const built = contentVersion === '2.0' ? isPlayableV2(substage.id, level) : level <= levelsOf(substage.id);
+    if (!built) throw new ConflictException('this level is not ready yet');
+    const questions = trailQuestions(substage.id, level, seed, contentVersion);
     const session = await this.prisma.gameSession.create({
       data: {
         studentId: user.id,
@@ -139,7 +172,7 @@ export class GamesService {
         substage: substage.id,
         level,
         mode: 'trail',
-        contentVersion: activeVersionOf(stage.id),
+        contentVersion,
         questions: stored(questions),
       },
     });
@@ -216,6 +249,16 @@ export class GamesService {
             answer: { ...answer, result: grade.result },
             isCorrect,
             result: grade.result,
+            ...(planned.evidence
+              ? {
+                  objectiveId: planned.evidence.objective,
+                  family: planned.evidence.family,
+                  originObjectiveId: planned.evidence.origin ?? null,
+                  competencies: [...planned.evidence.competencies],
+                  modality: planned.evidence.modality ?? 'visual',
+                  ...componentsOf(question, answer),
+                }
+              : {}),
             timeMs: dto.timeMs ?? null,
           },
         }),
@@ -328,6 +371,7 @@ function answerHelp(question: TrailQuestion): string {
   if (question.kind === 'place') return `send step: from ${question.minStep} to ${question.maxStep}`;
   if (question.kind === 'pairs') return 'send pairs: the position of a different name for each card';
   if (question.kind === 'sequence') return `send names: ${question.notes.length} of the cards, each one once`;
+  if (question.kind === 'keySequence') return `send keys: ${question.notes.length} key(s), in order`;
   return 'send optionIndex: one of the options';
 }
 
@@ -335,8 +379,28 @@ function answerHelp(question: TrailQuestion): string {
 const stored = (questions: readonly StoredQuestion[]) => JSON.parse(JSON.stringify(questions)) as object;
 
 /** Draws a round of one part at a level. */
-const trailQuestions = (substage: string, level: number, seed: number): StoredQuestion[] =>
-  drawTrailRound(substage, level, seed).map((question) => ({ substage, level, question }));
+/**
+ * The questions of a trail round, in the content version of the stage: version 2.0 keeps what
+ * each question is evidence of, and alternates the places of the right answers by `round`.
+ */
+function trailQuestions(
+  substage: string,
+  level: number,
+  seed: number,
+  version: string = '1.0',
+  round = 0,
+): StoredQuestion[] {
+  if (version !== '2.0')
+    return drawTrailRound(substage, level, seed).map((question) => ({ substage, level, question }));
+  return drawTrailRoundV2(substage, level, seed, round).map(
+    ({ question, objective, family, origin, competencies, modality }) => ({
+      substage,
+      level,
+      question,
+      evidence: { objective, family, ...(origin ? { origin } : {}), competencies, modality },
+    }),
+  );
+}
 
 /** A round of one part as the API sends it: the questions, without their answers. */
 function trailRoundDto(
@@ -363,6 +427,7 @@ const keyboardDto = (k: KeyboardView): KeyboardViewDto => ({
   whiteKeys: k.whiteKeys,
   labels: k.labels,
   lit: [...k.lit],
+  ...(k.minimap ? { minimap: true } : {}),
 });
 
 const pairCard = (card: PairCard) => ({
@@ -378,6 +443,7 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       index: q.index,
       note: pitched(q.note),
       ...(q.clefSign ? { clefSign: q.clefSign } : {}),
+      ...(q.neighbour ? { neighbour: q.neighbour } : {}),
       options: q.options.map(natural),
     };
   if (q.kind === 'spot') {
@@ -393,7 +459,13 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
     return { kind: q.kind, index: q.index, stemCards };
   }
   if (q.kind === 'sameNote') {
-    return { kind: q.kind, index: q.index, note: pitched(q.note), staves: q.options.map(pitched) };
+    return {
+      kind: q.kind,
+      index: q.index,
+      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
+      note: pitched(q.note),
+      staves: q.options.map(pitched),
+    };
   }
   if (q.kind === 'place') {
     const { prompt: p } = q;
@@ -430,6 +502,15 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...(q.clefSign ? { clefSign: q.clefSign } : {}),
       notes: q.notes.map(pitched),
       names: [...q.cards],
+    };
+  }
+  if (q.kind === 'keySequence') {
+    return {
+      kind: q.kind,
+      index: q.index,
+      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
+      notes: q.notes.map(pitched),
+      keyboard: keyboardDto(q.keyboard),
     };
   }
   if (q.kind === 'staffText') {
@@ -480,9 +561,12 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
           : o.kind === 'names'
             ? { kind: o.kind, letters: [...o.value] }
             : o.kind === 'staff'
-              ? { kind: o.kind, notes: o.value.map(pitched) }
+              ? { kind: o.kind, notes: o.value.map(pitched), ...(o.clefSign ? { clefSign: o.clefSign } : {}) }
               : { kind: o.kind, value: o.value },
       ),
+      ...(q.written ? { written: q.written.map(pitched) } : {}),
+      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
+      ...(q.shown !== undefined ? { shown: q.shown } : {}),
       ...(q.instrument ? { instrument: q.instrument } : {}),
       ...(q.startLetter ? { startLetter: q.startLetter } : {}),
       ...(q.melodyKeys ? { melodyKeys: [...q.melodyKeys] } : {}),
@@ -508,6 +592,15 @@ function noteRead(q: TrailQuestion, answer: TrailAnswer): PitchedNote | undefine
   if (q.kind === 'place') return noteAtStep(q.targets[0]!, q.clefSign ?? 'treble');
   if (q.kind === 'pairs') return q.cards[missedCard(q.matches, answer)]!.note;
   if (q.kind === 'sequence') return q.notes[missedNote(q.answer, answer)];
+  if (q.kind === 'keySequence') {
+    const keys = 'keys' in answer ? answer.keys : [];
+    return q.notes[
+      Math.max(
+        0,
+        q.targets.findIndex((key, i) => keys[i] !== key),
+      )
+    ];
+  }
   if (q.kind === 'spot') return q.options[q.correctIndex]?.note;
   if (q.kind === 'staffText' && (q.ask === 'isNote' || q.ask === 'isG' || q.ask === 'whichLedger')) return q.notes[0];
   if (q.kind === 'staffText' && q.ask === 'whichNote') return q.notes[q.correctIndex];
@@ -525,4 +618,14 @@ function questionJson(q: TrailQuestion, answer: TrailAnswer) {
   const on = q.kind === 'pairs' ? q.cards[missedCard(q.matches, answer)]! : q.kind === 'find' ? q.prompt : q;
   const clef = 'clefSign' in on && on.clefSign ? { clef: on.clefSign } : {};
   return JSON.parse(JSON.stringify(note ? { ...q, note: { ...pitched(note), ...clef } } : q)) as object;
+}
+
+/**
+ * The parts of an answer, kept for the diagnosis: in a sequence on the keys, the exact keys and
+ * the keys of the right name at their place, apart (a ✓ in every competency is never assumed).
+ */
+function componentsOf(question: TrailQuestion, answer: TrailAnswer) {
+  if (question.kind !== 'keySequence' || !('keys' in answer)) return {};
+  const { exact, named } = keySequenceCounts(question.targets, answer.keys);
+  return { components: { right: exact, named, total: question.targets.length } };
 }

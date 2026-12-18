@@ -1,4 +1,4 @@
-import {
+﻿import {
   type FindQuestion,
   type PairsQuestion,
   type PlaceQuestion,
@@ -9,6 +9,8 @@ import {
   T4,
   TRAIL,
   drawTrailRound,
+  levelSpecV2,
+  T4_OBJECTIVE_COMPETENCIES,
 } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -109,7 +111,82 @@ describe('stage T4', () => {
     }
   });
 
-  it('"Qual é a clave?" goes without the clef, and the answer is told only after it', async () => {
+  describe('version 2.0, tried before it is switched on', () => {
+    it.each([
+      ['T4.1', 1, 'T4-O01'],
+      ['T4.2', 1, 'T4-O02'],
+      ['T4.2', 2, 'T4-O03'],
+      ['T4.3', 1, 'T4-O04'],
+      ['T4.4', 1, 'T4-O05'],
+      ['T4.5', 1, 'T4-O06'],
+      ['T4.5', 2, 'T4-O07'],
+      ['T4.6', 1, 'T4-O08'],
+      ['T4.6', 2, 'T4-O09'],
+      ['T4.7', 1, 'T4-O10'],
+      ['T4.7', 2, 'T4-O11'],
+      ['T4.8', 1, 'T4-O12'],
+      ['T4.9', 1, 'T4-O13'],
+      ['T4.9', 2, 'T4-O14'],
+    ] as const)(
+      '%s level %i: the round is of 2.0 and each answer keeps %s and its family',
+      async (part, level, objective) => {
+        const { token, classroomId, teacherId } = await teacherWithClassroom(app, `v2-${part}-${level}`);
+        const user = { id: teacherId, kind: 'teacher' } as never;
+        const round = await app.get(GamesService).openTrialRound(user, classroomId, part, level, 11, '2.0');
+        expect(await prisma.gameSession.findUnique({ where: { id: round.sessionId } })).toMatchObject({
+          contentVersion: '2.0',
+        });
+        const grade = await answerRound(app, token, round.sessionId, 10);
+        expect(grade).toMatchObject({ finished: true, correctCount: 10 });
+        const answers = await prisma.answer.findMany({ where: { gameSessionsId: round.sessionId } });
+        expect(answers).toHaveLength(10);
+        for (const a of answers) {
+          expect(a).toMatchObject({ objectiveId: objective, result: 'correct' });
+          // a review keeps the objective each question comes from
+          if (part === 'T4.9') expect(a.originObjectiveId).toMatch(/^T4-O(0\d|1[0-2])$/);
+          else expect(a.originObjectiveId).toBeNull();
+          expect(a.family).toMatch(/^[A-Z]+(-[A-Z]+)?$/);
+          // each family its own competencies (table of 18/12), always inside the objective's (in a
+          // review, the objective of origin's)
+          const spec = levelSpecV2(part, level)!;
+          const listed = a.originObjectiveId
+            ? T4_OBJECTIVE_COMPETENCIES[a.originObjectiveId]!
+            : spec.objectiveCompetencies;
+          expect(a.competencies).toEqual(expect.arrayContaining([...spec.evidencedByAll]));
+          for (const c of a.competencies) expect(listed).toContain(c);
+          expect(a.competencies.length).toBeGreaterThan(0);
+          // by ear only in T4.8
+          expect(a.modality).toBe(part === 'T4.8' || ['AP', 'PA', 'AR'].includes(a.family!) ? 'auditory' : 'visual');
+          const question = a.question as { kind: string; targets?: number[] };
+          if (question.kind === 'keySequence') {
+            const total = question.targets!.length;
+            expect(a.components).toEqual({ right: total, named: total, total });
+          } else {
+            expect(a.components).toBeNull();
+          }
+        }
+      },
+    );
+
+    it('every part of T4 is built in 2.0; a level the part does not have is refused', async () => {
+      const { classroomId, teacherId } = await teacherWithClassroom(app, 'v2-none');
+      const user = { id: teacherId, kind: 'teacher' } as never;
+      await expect(app.get(GamesService).openTrialRound(user, classroomId, 'T4.8', 2, 11, '2.0')).rejects.toThrow(
+        /has 1 level/,
+      );
+    });
+
+    it('the route refuses another version where parts cannot be previewed', async () => {
+      const { token, classroomId } = await teacherWithClassroom(app, 'v2-route');
+      await api(app)
+        .post(`/classrooms/${classroomId}/trail/trial-rounds`)
+        .auth(token, { type: 'bearer' })
+        .send({ substage: 'T4.1', level: 1, contentVersion: '2.0' })
+        .expect(403);
+    });
+  });
+
+  it('"Qual Ã© a clave?" goes without the clef, and the answer is told only after it', async () => {
     const { token, classroomId, teacherId } = await teacherWithClassroom(app, 'p3');
     const seed = Array.from({ length: 500 }, (_, i) => i + 1).find((s) => {
       const q = drawTrailRound('T4.1', 1, s)[0]!;
@@ -273,7 +350,7 @@ describe('stage T4', () => {
     expect(await recorded('T4.3')).not.toHaveProperty('clef');
   });
 
-  it('Monte a sequência: the answer is the names in order; half of them right is ~, about the first note missed', async () => {
+  it('Monte a sequÃªncia: the answer is the names in order; half of them right is ~, about the first note missed', async () => {
     const { drawn, question, answer, stored } = await openAt('p10', 'T4.7', 1, (q) => q.kind === 'sequence');
     const { notes, cards, answer: names } = drawn as SequenceQuestion;
     expect(question).toMatchObject({ kind: 'sequence', clefSign: 'bass', names: cards });
@@ -292,7 +369,7 @@ describe('stage T4', () => {
     });
   });
 
-  it('T4.7, level 1: either Fá is right', async () => {
+  it('T4.7, level 1: either FÃ¡ is right', async () => {
     const { drawn, question, answer } = await openAt(
       'p11',
       'T4.7',

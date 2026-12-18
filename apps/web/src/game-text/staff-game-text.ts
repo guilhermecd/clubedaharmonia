@@ -224,6 +224,26 @@ export function staffTextFeedback(
       return stemFeedback(t, q, right, correct);
     case 'whichClef':
       return whichClefFeedback(t, q, right as Clef, correct);
+    case 'whichOutside': {
+      const place = staffAnswerText(t, right);
+      const line = right.includes('Line');
+      return correct
+        ? { title: t('staff.correct'), line: t(line ? 'staff.outside.isLine' : 'staff.outside.is', { place }) }
+        : {
+            title: t(line ? 'staff.outside.wrongLine' : 'staff.outside.wrong', { place }),
+            line: t('staff.outside.count'),
+          };
+    }
+    case 'movement': {
+      const answer = staffAnswerText(t, right).toLowerCase();
+      const names = q.notes.map((n) => noteName(n.note)).join(', ');
+      return correct
+        ? {
+            title: t('staff.correct'),
+            line: `${t('staff.movement.notes', { names })} ${t('staff.movement.wrong', { answer })}`,
+          }
+        : { title: t('staff.movement.wrong', { answer }), line: t('staff.movement.notes', { names }) };
+    }
     case 'whichLedger': {
       const answer = staffAnswerText(t, right);
       return correct
@@ -234,6 +254,24 @@ export function staffTextFeedback(
         : { title: t('staff.read.ledgerWrong', { answer }), line: t('staff.read.ledgerCount') };
     }
   }
+}
+
+/** Feedback of "Qual nota fica logo acima desta?" (T4 v2.0, VIZ): the name, and where it comes from. */
+export function neighbourFeedback(
+  t: TFunction,
+  shown: PitchedNote,
+  neighbour: 'above' | 'below',
+  correct: boolean,
+): FeedbackText {
+  const right = diatonicShift(shown, neighbour === 'above' ? 1 : -1);
+  const note = noteName(right.note);
+  return {
+    title: t(correct ? 'staff.names.right' : 'staff.names.wrong', { note }),
+    line: t(neighbour === 'above' ? 'staff.neighbour.above' : 'staff.neighbour.below', {
+      shown: noteName(shown.note),
+      note,
+    }),
+  };
 }
 
 /** "A 1ª linha", "O 2º espaço", "A linha a mais": the place of a note, starting a sentence. */

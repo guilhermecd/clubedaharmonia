@@ -1,5 +1,6 @@
 import { gameOf } from '@clube/games';
 import { ptBR } from '@clube/i18n';
+import { type PitchedNote, diatonicShift, midiOf } from '@clube/theory';
 import { type APIRequestContext, type Page, type TestInfo, expect, test } from '@playwright/test';
 import { E2E_API_URL } from '../playwright.config';
 import { giveAnswer, query, rightAnswers } from './support/answers';
@@ -34,6 +35,7 @@ async function tryRound(
   part: string,
   level = 1,
   seed?: number,
+  version?: '2.0',
 ): Promise<{ sessionId: string; questions: Question[] }> {
   const post = async (path: string, data: object, token?: string) => {
     const headers = token ? { Authorization: `Bearer ${token}` } : {};
@@ -59,12 +61,21 @@ async function tryRound(
     );
   }
   const opened = page.waitForResponse((r) => r.url().includes('trial-rounds') && r.request().method() === 'POST');
-  await page.goto(`/teacher/classrooms/${classroom.id}/try/${part}/play?level=${level}`);
+  await page.goto(
+    `/teacher/classrooms/${classroom.id}/try/${part}/play?level=${level}${version ? `&version=${version}` : ''}`,
+  );
   return (await (await opened).json()) as { sessionId: string; questions: Question[] };
 }
 
 /** The same, for its questions alone. */
 const tryPart = async (...args: Parameters<typeof tryRound>) => (await tryRound(...args)).questions;
+
+/** The white key next to a key on the keyboard shown (above it, or below at the top). */
+function nextWhite(keyboard: { first: PitchedNote; whiteKeys: number }, key: number): number {
+  const keys = Array.from({ length: keyboard.whiteKeys }, (_, i) => midiOf(diatonicShift(keyboard.first, i)));
+  const at = keys.indexOf(key);
+  return keys[at + 1] ?? keys[at - 1]!;
+}
 
 /** Nothing scrolls on a phone, and no answer is under the feedback. */
 async function fits(page: Page, info: TestInfo) {
@@ -303,6 +314,83 @@ async function playRound(page: Page, info: TestInfo, sessionId: string): Promise
     await page.getByRole('button', { name: ptBR.round.continue }).click();
   }
   return new Set(questions.map(({ question }) => gameOf(question)));
+}
+
+// version 2.0, tried before it is switched on: the new questions (VIZ, REL, SUP, SEQ-N) fit too
+for (const [part, level] of [
+  ['T4.1', 1],
+  ['T4.2', 1],
+  ['T4.2', 2],
+  ['T4.3', 1],
+  ['T4.4', 1],
+  ['T4.5', 1],
+  ['T4.5', 2],
+  ['T4.6', 1],
+  ['T4.6', 2],
+  ['T4.7', 1],
+  ['T4.7', 2],
+  ['T4.8', 1],
+  ['T4.9', 1],
+  ['T4.9', 2],
+] as const) {
+  for (const seed of [3, 8]) {
+    test(`v2.0 ${part} level ${level}, seed ${seed}: the whole round fits, to the result`, async ({
+      page,
+      request,
+    }, info) => {
+      test.slow();
+      const { sessionId } = await tryRound(page, request, info, part, level, seed, '2.0');
+      await playRound(page, info, sessionId);
+      await expect(page.getByRole('status')).toContainText('10 de 10');
+    });
+  }
+}
+
+// answered wrong: the longer feedback of a mistake must not cover any answer either
+for (const [part, level] of [
+  ['T4.1', 1],
+  ['T4.2', 2],
+  ['T4.3', 1],
+  ['T4.4', 1],
+  ['T4.5', 1],
+  ['T4.5', 2],
+  ['T4.6', 1],
+  ['T4.6', 2],
+  ['T4.7', 1],
+  ['T4.7', 2],
+  ['T4.8', 1],
+  ['T4.9', 1],
+  ['T4.9', 2],
+] as const) {
+  test(`v2.0 ${part} level ${level}, every answer wrong: the feedback covers nothing`, async ({
+    page,
+    request,
+  }, info) => {
+    test.slow();
+    const { sessionId } = await tryRound(page, request, info, part, level, 5, '2.0');
+    for (const [i, { question, answer }] of (await rightAnswers(sessionId)).entries()) {
+      await expect(page.getByRole('progressbar', { name: `Pergunta ${i + 1} de 10` })).toBeVisible();
+      const wrong =
+        'optionIndex' in answer && 'options' in question
+          ? { optionIndex: (answer.optionIndex + 1) % question.options.length }
+          : 'names' in answer && question.kind === 'sequence'
+            ? // the same cards one place over: never all in place (a melody never repeats one note only)
+              { names: [...answer.names.slice(1), answer.names[0]!] }
+            : 'pairs' in answer
+              ? // every link one over: none right
+                { pairs: [...answer.pairs.slice(1), answer.pairs[0]!] }
+              : 'step' in answer && question.kind === 'place'
+                ? { step: answer.step + 1 <= question.maxStep ? answer.step + 1 : answer.step - 1 }
+                : 'keys' in answer && (question.kind === 'find' || question.kind === 'keySequence')
+                  ? // the white key next to each: another name
+                    { keys: answer.keys.map((key) => nextWhite(question.keyboard, key)) }
+                  : answer;
+      await giveAnswer(page, question, wrong);
+      await expect(page.getByRole('status')).toHaveAttribute('data-result', /wrong|partial/);
+      await fits(page, info);
+      await page.getByRole('button', { name: ptBR.round.continue }).click();
+    }
+  });
 }
 
 for (const part of ['T4.1', 'T4.2', 'T4.3', 'T4.4']) {

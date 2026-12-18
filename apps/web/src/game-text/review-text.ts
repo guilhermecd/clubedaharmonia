@@ -116,7 +116,16 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
     const card = q.options[item.rightAnswer.optionIndex ?? 0]!;
     return { label, origin, subject: onStaff(t, card.note, q.clefSign), lastAnswer: missed };
   }
-  if (q.kind === 'sameNote') return { label, origin, subject: onStaff(t, q.note), lastAnswer: missed };
+  if (q.kind === 'sameNote') return { label, origin, subject: onStaff(t, q.note, q.clefSign), lastAnswer: missed };
+  if (q.kind === 'keySequence') {
+    // the first key missed
+    const keys = item.lastAnswer.keys ?? [];
+    const at = Math.max(
+      0,
+      (item.rightAnswer.keys ?? []).findIndex((key, i) => keys[i] !== key),
+    );
+    return { label, origin, subject: onStaff(t, q.notes[at]!, q.clefSign), lastAnswer: missed };
+  }
   if (q.kind === 'stemSpot') return { label, origin, subject: title, lastAnswer: missed };
   if (q.kind === 'staffText') {
     const note = noteOfStaffText(q, item.rightAnswer.optionIndex ?? 0);

@@ -59,12 +59,22 @@ export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
     }
     case 'sequence':
       return `${staffOf(q)}:${toScientificPitch(q.notes[missedNote(q.answer, answer)]!)}`;
+    case 'keySequence': {
+      // the first key missed
+      const keys = answer && 'keys' in answer ? answer.keys : [];
+      const missed = Math.max(
+        0,
+        q.targets.findIndex((key, i) => keys[i] !== key),
+      );
+      return `${staffOf(q)}:${toScientificPitch(q.notes[missed]!)}`;
+    }
     case 'staff':
     case 'place':
     case 'spot':
       return `${staffOf(q)}:${noteAsked(q)}`;
-    // always on the treble clef
+    // the note of a sameNote is on the treble clef, or on `clefSign` (T4 v2.0)
     case 'sameNote':
+      return `${staffOf(q)}:${noteAsked(q)}`;
     case 'stemSpot':
       return `staff:${noteAsked(q)}`;
     case 'staffText':
@@ -185,7 +195,7 @@ function questionsAbout({ substage, target }: ReviewSubject, seed: number): Trai
     const level = subject ? Math.min(subject.level, levels) : 1 + (tries % levels);
     for (const q of drawTrailRound(substage, level, seed + tries)) {
       // these are about several notes: the Revisão asks about one
-      if (q.kind === 'pairs' || q.kind === 'sequence') continue;
+      if (q.kind === 'pairs' || q.kind === 'sequence' || q.kind === 'keySequence') continue;
       if (subject ? isAbout(q, target, subject) : reviewTarget(q, level) === target && !namesOnKeys(q)) {
         found.set(questionType(q), q);
       }

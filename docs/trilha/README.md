@@ -7,9 +7,11 @@
 - [T5-figuras-e-pausas](T5-figuras-e-pausas/README.md) — Ficha elaborada; aguardando validação.
 - [T6-compasso-simples](T6-compasso-simples/README.md) — Ficha elaborada; aguardando revisão e validação.
 
-- [T7-tom-e-semitom](T7-tom-e-semitom/README.md) — Estrutura aprovada; ficha elaborada e conferida; aguardando validação pedagógica e técnica.
+- [T7-tom-e-semitom — revisão v2.0](T7-tom-e-semitom/revisao-v2.0/README.md) — Aprovada documentalmente; [original v1.1](T7-tom-e-semitom/README.md) preservado; validação e implementação pendentes.
 
 T8–T12: previstas no [plano](../planejamento/2b-plano-T6-a-T12.md); pastas serão criadas quando houver conteúdo.
+
+As versões pedagógicas aprovadas T1–T6 estão em `revisao-v2.0/` de cada etapa; as especificações no diretório pai são preservadas, não substituídas automaticamente.
 
 ## Configuração
 
@@ -17,4 +19,4 @@ Cada etapa tem `FICHA.md` para a especificação pedagógica e `CONFIGURACAO.yam
 
 [Índice da documentação](../README.md)
 
-Próxima etapa de autoria: **T8 — Escala maior**. Ver [transição a partir da T7](T7-tom-e-semitom/TRANSICAO-T8.md). Total documental T1–T7: 60 partes, 130 níveis, 197 rodadas mínimas. Não equivale a implementação ou validação.
+Próxima etapa de autoria: **T8 — Escala maior**. [Transição T7 v2.0](T7-tom-e-semitom/revisao-v2.0/TRANSICAO-T8.md). Total revisado T1–T7: 60 partes, 129 níveis/objetivos, 133 receitas, D11 196 rodadas e piloto experimental 136 (não ativado). Ver [referencial v3.2](../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.2.md), [matriz v0.8](../metodologia/MATRIZ-COMPETENCIAS-T1-T7-v0.8.md). Não equivale a implementação ou validação.

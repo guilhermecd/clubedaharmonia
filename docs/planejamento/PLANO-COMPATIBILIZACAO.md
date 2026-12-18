@@ -1,10 +1,10 @@
-# Plano de compatibilização e versionamento — v1.0
+# Plano de compatibilização e versionamento — v1.1
 
 CT-D13/P07 aprovadas. Base consultada `e41f1e8401ee95915b83c2fbbc04cc25287c6db2`. Nenhum código ou YAML ativo alterado. O trabalho futuro é especificação de correspondência, não implementação. Antes de ativar revisão, obter autorização e executar V2, preservar regressões e migrar com controle de versões. 
 
 ## 1. Fontes e precedência
 
-Main é fonte oficial integrada, revisão aprovada separada em `revisao-v2.0`; YAML ativo do diretório pai continua contrato dos testes atuais. T1–T5 v2.0 integradas pelos PRs #20/#21/#18/#19/#22. T6 v2.0 nesta publicação. Matriz v0.7, metodologia e registro v3.0 têm estado vigente; anteriores históricos preservados. Nenhum documento duplicado deve se tornar nova fonte concorrente; ficha explica, configuração estrutura dados, contrato pedagógico generaliza. 
+Main é fonte oficial integrada, revisão aprovada separada em `revisao-v2.0`; YAML ativo do diretório pai continua contrato dos testes atuais. T1–T5 v2.0 integradas pelos PRs #20/#21/#18/#19/#22. T6 v2.0 integrada; T7 v2.0 em revisão documental. Matriz v0.8, metodologia e registro v3.2 têm estado vigente; anteriores históricos preservados. Nenhum documento duplicado deve se tornar nova fonte concorrente; ficha explica, configuração estrutura dados, contrato pedagógico generaliza. 
 
 ## 2. Correspondência de jogos
 
@@ -14,11 +14,11 @@ lightning, listen, find, sequence, pairs, spot, place, fill. `staff-placement` d
 
 | Conceito normalizado | Representações existentes / tratamento | Condição |
 |---|---|---|
-| stageId, partId, levelId | preservar T1–T6 e identificador original, não usar ordinal sozinho | obrigatório |
+| stageId, partId, levelId | preservar T1–T7 e identificador original, não usar ordinal sozinho | obrigatório |
 | contentVersion | version/contentVersion e revisão; conservar versão original | obrigatório |
-| objectiveId | T1-O… a T5-O…; T6 IDs textuais existentes, origem explicitada | obrigatório |
+| objectiveId | T1-O… a T5-O…; T6 IDs textuais existentes, T7 IDs T7.x.Ny e skills preservados, origem explicitada | obrigatório |
 | game / family / variant | aliases acima; fill duration/measure; mixed seleção de famílias | obrigatório, variante condicional |
-| recipe | cotas por família e origem, aridade e exceções; T6 A/B/C | obrigatório |
+| recipe | cotas por família e origem, aridade e exceções; T6/T7 A/B/C | obrigatório |
 | rules | alcance, gabaritos, equivalência, parcial (partialCountsAsCorrect/partialCountsAsPass), não pontuar ~ | obrigatório |
 | progression | roundsOnLastLevel/finalReviewRounds, piloto separado, acumuladas | obrigatório |
 | evidence | objetivo/versão/origem, competência primária e complementares, componentes, ajuda, válido, momento | obrigatório para avaliação |
@@ -39,3 +39,5 @@ A tabela é correspondência conceitual; ainda não foi feito inventário campo 
 ## 4. Migração e aceitação
 
 Preservar desbloqueios, conclusões e tentativas; não misturar conteúdo de versões numa tentativa. T4.8 v1 histórico de hastes, não evidência auditiva nem aprovação automática de T5.2 N3; disponibilizar recuperação sem bloqueio retroativo. T1 níveis reorganizados exigem correspondência semântica; novos objetivos não herdarem domínio inexistente. Rodadas boas acumuladas, falha não zera. Liberação docente preservada e separada. Planejar migração idempotente, prévia de diferenças, reversão e teste com dados sintéticos antes de dados reais; nenhum merge/implantação automática. Aceite técnico: verificar todos os mapas de IDs, catálogo, schema, renderização, áudio, gabaritos, progressão, migração, licenças e revisão humana. Só ativar com autorização expressa.
+
+Extensão T7: 23 IDs/skills preservados; 25 receitas, revisão com origem, pitch_path variante find, mainGame: place por nível, reviewOrigins, piso/teto e piloto separado são requisitos documentais, não API existente. Separar nome-base/oitava escrita, sinal impresso, alteração efetiva, MIDI e contexto da ligadura. Verificar campo a campo e gabaritos antes de ativar; preservar tentativas v1.1 e não misturar versões. Não modificar código/testes.

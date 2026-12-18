@@ -4,6 +4,7 @@ import {
   type Substage,
   TRAIL,
   TRAIL_RULES,
+  activeVersionOf,
   applyRound,
   findStage,
   findSubstage,
@@ -12,6 +13,7 @@ import {
   readySubstages,
   roundsNeededOnLastLevel,
 } from '@clube/games';
+import type { ProgressionModel } from '../generated/prisma/client.js';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import type { AuthUser } from '../common/auth/auth-user.js';
 import { studentClassroom } from '../common/student-classroom.js';
@@ -50,6 +52,10 @@ export interface TrailRoundPlan {
   stage: string;
   substage: Substage;
   level: number;
+  /** Content version of the stage now, kept with the round. */
+  contentVersion: string;
+  /** Passing rule of the class now, kept with the round. */
+  progressionModel: ProgressionModel;
 }
 
 /** A finished trail round, as stored. */
@@ -58,6 +64,8 @@ interface FinishedTrailSession {
   classroomsId: string | null;
   substage: string | null;
   correctCount: number;
+  contentVersion: string;
+  progressionModel: ProgressionModel;
 }
 
 type Rows = PartRow[];
@@ -179,7 +187,18 @@ export class TrailService {
     if (cardSeen && !row.cardSeenAt) {
       await this.prisma.stageProgress.update({ where: { id: row.id }, data: { cardSeenAt: new Date() } });
     }
-    return { classroomsId, stage: found.stage.id, substage: found.substage, level: existingLevel(row, found.substage) };
+    const classroom = await this.prisma.classroom.findUniqueOrThrow({
+      where: { id: classroomsId },
+      select: { progressionModel: true },
+    });
+    return {
+      classroomsId,
+      stage: found.stage.id,
+      substage: found.substage,
+      level: existingLevel(row, found.substage),
+      contentVersion: activeVersionOf(found.stage.id),
+      progressionModel: classroom.progressionModel,
+    };
   }
 
   /**
@@ -195,9 +214,14 @@ export class TrailService {
     const before = row
       ? { level: existingLevel(row, substage), goodRounds: row.goodRounds, completed: Boolean(row.completedAt) }
       : NEW_PROGRESS;
-    const { progress, outcome } = applyRound(substage, before, session.correctCount);
+    // a round of another content version (drawn before the stage changed version) never moves
+    // this version's progress: attempts of two versions are not mixed
+    const sameVersion = !row || row.contentVersion === session.contentVersion;
+    const { progress, outcome } = sameVersion
+      ? applyRound(substage, before, session.correctCount, session.progressionModel)
+      : { progress: before, outcome: 'repeat' as const };
 
-    if (row && !row.completedAt) {
+    if (row && !row.completedAt && sameVersion) {
       await this.prisma.stageProgress.update({
         where: { id: row.id },
         data: {

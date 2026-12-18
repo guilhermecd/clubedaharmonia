@@ -299,6 +299,55 @@ describe('trail', () => {
     expect(grade.trail).toMatchObject({ outcome: 'substageDone', nextSubstage: 'T2.4' });
   });
 
+  it('each round keeps its content version and passing model; each answer its ✓/~/✗', async () => {
+    const { inviteCode } = await teacherWithClassroom(app, 'v2');
+    const lia = await joinAsStudent(app, inviteCode, 'Lia');
+    const { round } = await playRound(lia.token, 'T1.1', 9);
+    const prisma = app.get(PrismaService);
+    const session = await prisma.gameSession.findUniqueOrThrow({
+      where: { id: round.sessionId },
+      include: { answers: { orderBy: { position: 'asc' } } },
+    });
+    expect(session).toMatchObject({ contentVersion: '1.0', progressionModel: 'd11', evidenceKind: 'learning' });
+    expect(session.answers.map((a) => a.result)).toEqual([...Array(9).fill('correct'), 'wrong']);
+    expect(session.answers.every((a) => a.independent && a.valid && a.help === 'none')).toBe(true);
+  });
+
+  it('hybrid model of the class: one good round ends the last level; going back to D11 keeps it', async () => {
+    const { classroomId, inviteCode } = await teacherWithClassroom(app, 'pilot');
+    const lia = await joinAsStudent(app, inviteCode, 'Lia');
+    const prisma = app.get(PrismaService);
+    // only by authorization: no route switches it, so the test sets it in the database
+    await prisma.classroom.update({ where: { id: classroomId }, data: { progressionModel: 'pilot' } });
+    // T1.1 has one level: under D11 it needs 2 good rounds, under the pilot 1
+    const { grade } = await playRound(lia.token, 'T1.1', 8);
+    expect(grade.trail).toMatchObject({ outcome: 'substageDone', goodRounds: 1 });
+    expect(await prisma.gameSession.findFirst({ where: { substage: 'T1.1' } })).toMatchObject({
+      progressionModel: 'pilot',
+    });
+    // back to D11: the part already finished stays finished, the next one follows D11
+    await prisma.classroom.update({ where: { id: classroomId }, data: { progressionModel: 'd11' } });
+    const { grade: next } = await playRound(lia.token, 'T1.2', 10);
+    expect(next.trail).toMatchObject({ outcome: 'levelUp' });
+    const { body: t1 } = await get(lia.token, '/trail/stages/T1').expect(200);
+    expect(t1.substages[0]).toMatchObject({ state: 'done' });
+  });
+
+  it('a round of another content version never moves this version’s progress', async () => {
+    const { inviteCode } = await teacherWithClassroom(app, 'mix');
+    const lia = await joinAsStudent(app, inviteCode, 'Lia');
+    const prisma = app.get(PrismaService);
+    const { body: round } = await post(lia.token, '/trail/rounds', { substage: 'T1.1' }).expect(200);
+    // the stage moved to 2.0 while the round was open
+    await prisma.stageProgress.updateMany({ where: { substage: 'T1.1' }, data: { contentVersion: '2.0' } });
+    const grade = await answerRound(app, lia.token, round.sessionId, 10);
+    expect(grade.trail).toMatchObject({ outcome: 'repeat', goodRounds: 0 });
+    expect(await prisma.stageProgress.findFirst({ where: { substage: 'T1.1' } })).toMatchObject({
+      goodRounds: 0,
+      completedAt: null,
+    });
+  });
+
   it('a row on a level the part no longer has plays the last level that exists', async () => {
     const { token: teacher, classroomId, inviteCode } = await teacherWithClassroom(app, 't9');
     const lia = await joinAsStudent(app, inviteCode, 'Lia');

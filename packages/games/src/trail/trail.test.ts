@@ -70,7 +70,7 @@ describe('trail sheets as data', () => {
     });
     // "Resumo para programar" of the sheet
     expect(sum(stage.substages.map((s) => s.levels))).toBe(levels);
-    expect(sum(stage.substages.map(minimumRounds))).toBe(rounds);
+    expect(sum(stage.substages.map((s) => minimumRounds(s)))).toBe(rounds);
   });
 
   it('has the 12 stages of phase 1 in order, with titles', () => {

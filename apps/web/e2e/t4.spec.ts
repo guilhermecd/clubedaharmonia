@@ -330,6 +330,8 @@ for (const [part, level] of [
   ['T4.7', 1],
   ['T4.7', 2],
   ['T4.8', 1],
+  ['T4.9', 1],
+  ['T4.9', 2],
 ] as const) {
   for (const seed of [3, 8]) {
     test(`v2.0 ${part} level ${level}, seed ${seed}: the whole round fits, to the result`, async ({
@@ -357,6 +359,8 @@ for (const [part, level] of [
   ['T4.7', 1],
   ['T4.7', 2],
   ['T4.8', 1],
+  ['T4.9', 1],
+  ['T4.9', 2],
 ] as const) {
   test(`v2.0 ${part} level ${level}, every answer wrong: the feedback covers nothing`, async ({
     page,

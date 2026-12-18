@@ -103,7 +103,8 @@ export function TrailRound({
         return right && chosen ? [{ right: optionLabel(t, right), chosen: optionLabel(t, chosen), subject }] : [];
       }
       if (q.kind === 'spot') return [{ right: '', chosen: '', subject: gameName(t, 'spot') }];
-      if (q.kind === 'stemSpot') return [{ right: '', chosen: '', subject: substageTitle(t, parts[i] ?? 'T4.8') }];
+      if (q.kind === 'stemSpot')
+        return [{ right: '', chosen: '', subject: substageTitle(t, parts[i] ?? 'T4.8', '1.0') }];
       if (q.kind === 'sameNote') {
         const chosen = 'optionIndex' in g.answer ? q.options[g.answer.optionIndex]! : q.note;
         // the same name an octave lower would say "Era Lá. Você respondeu Lá."

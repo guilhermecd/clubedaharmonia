@@ -142,3 +142,37 @@ Fotos em 390×844, 360×800 e 1280×800:
 | Retorno | Toca de novo com as notas acendendo (na AP, na pauta certa; na PA, o som certo sobre a pauta). Mostra os nomes e a clave. Na AR, revela a segunda nota na pauta. Quando todas as notas estão em Lá3–Mi4, mostra também as mesmas notas na outra clave. | Ficha "mostra representação correta, incluindo outra clave quando possível". |
 | Título e som na tela de experimentar | Com `?version=2.0`, a T4.8 aparece como "Ouça nas duas claves" e pede o som ligado (na 1.0 continua "Hastes", sem som). | Achado na foto. |
 | API | Questão de escuta com `written`, `clefSign`, `shown`; pauta-opção com `clefSign`; perguntas `clefMelody`, `soundOfStaff`, `secondToWritten`; resposta de texto `equal`. | |
+
+## Decisões do responsável sobre o 2D (18/12/2026)
+
+1. **Competências da T4.8:** AR grava C01; AP e PA gravam C08+C02. C01 não entra na AP e na PA ("escuta efetiva não significa evidência de todas as competências auditivas"). **C07 saiu da AP:** na AP as duas melodias começam na mesma altura e se separam pelo movimento, então nenhum item exige distinguir registro; duas claves sozinhas não bastam. O C07 voltaria só num item futuro que exija altura específica (por exemplo, mesmos nomes em oitavas diferentes), com aprovação.
+2. **Alcances aprovados:** sol Dó4–Sol5, fá Sol2–Dó4, duas claves Lá3–Mi4. **Pendente:** validar a audibilidade em celulares reais, principalmente os graves (Sol2–Dó3).
+3. **PA:** sem botão separado de referência; os sons tocam livremente.
+4. **Modalidade visual/auditiva** aprovada; respostas antigas ficam sem classificação (nada retroativo).
+5. **Sem pistas e com variedade (conferido em 1.000 rodadas, e testado em `t4-v2.test.ts`):**
+
+   | Medida | Resultado |
+   |---|---|
+   | Lugar da resposta certa | AP 1.995 / 2.005; PA 1.505 / 1.495; AR 1.000 / 1.000 / 1.000 |
+   | Clave da pauta certa na AP | sol 2.000, fá 2.000 |
+   | Onde as melodias da AP se separam | 2ª nota 2.000, 3ª nota 2.000 (mil delas reencontram na última) |
+   | Contornos diferentes (AP e PA) | 34 |
+   | Comprimentos | 3 notas 2.494, 4 notas 4.506 (as que reencontram na última têm sempre 4) |
+   | Claves da PA e da AR | 1.500 / 1.500 cada |
+   | Sons | sempre piano, mesma força (0,8) e duração; nada abaixo de Sol2 |
+   | Pauta certa × errada | mesma altura média, mesma quantidade de alturas e mesma chance de subir primeiro (diferenças menores que 0,5 semitom e 10%) |
+
+## Pedaço 2E · T4.9 Revisão (O13, O14) e migração simulada da T4.8
+
+Fotos em 390×844, 360×800 e 1280×800: `docs/telas/t4v2-revisao-n1-fim-*.png` e `t4v2-revisao-n2-fim-*.png` (fim de rodada; as questões da revisão usam as mesmas telas das partes, já fotografadas nos pedaços anteriores).
+
+| Ponto | Como ficou | Por quê / alternativa |
+|---|---|---|
+| Cobertura | O13: CLV O01, NOM O02, SEQ-N O03, SUP O04, NOM O05, EQ O07, KP O08, LOC O10, AP O12, PA O12 (1–2–1–1–1–1–1–2 por parte). O14: REF O01, ERR O03, NOM O04, SUP O05, PAR-N O06, EQ O07, TRA O09, SEQ O11, AP O12, AR O12 (1–1–1–1–2–1–1–2). | Ficha. Teste em 300 rodadas de cada nível. |
+| O que cada questão grava | **Objetivo da revisão** (O13/O14), **objetivo de origem**, as **competências da família** iguais às da parte de origem (tabela de 18/12) e a **modalidade** (AP/PA/AR auditivas, o resto visual). A lista de competências do objetivo é a da origem ("revisão dos objetivos de origem"). | Pedido de 18/12. Teste de unidade e da API (a resposta grava `origin_objective_id`). |
+| SEQ | O13 só nominal (SEQ-N); O14 só no teclado. | Ficha: "O11/SEQ em O14 é instrumental; O13/SEQ-N nominal". |
+| Linhas suplementares (SUP, NOM de O04/O05) | Lado (acima/abaixo) sorteado em cada questão; os dois lados aparecem ao longo das rodadas (teste). | A ficha não pede equilíbrio de lados na revisão (o 5 e 5 é das partes). |
+| Hastes | Nenhum item de hastes (teste). | Ficha. |
+| Simulação da migração | `simulateMigration` (API) e `pnpm migration:simulate T4`: aplica o plano (`planMigration`) às linhas reais **dentro de uma transação sempre desfeita**. Confere, antes de desfazer: nenhuma parte aberta perdida, nenhuma conclusão perdida, nenhuma resposta ou rodada alterada, e que uma segunda execução não moveria nada. Recusa rodar com `NODE_ENV=production`. | "Script só simulado; sem rodar em produção". A migração real continua para depois, com autorização, backup e reversão. |
+| Regras da T4.8 na simulação | Concluiu a T4.8 1.0 (hastes): continua concluída, registrada como 1.0, nada fecha; a nova T4.8 é **oferecida** (`newContentOffered`), não exigida. Em andamento: vai para o nível 1 da nova, com 0 rodadas boas, e a linha antiga vai para o histórico com o `run_id`. Ainda não chegou: segue normal. Rodada aberta da 1.0 continua 1.0 (a correção usa a cópia gravada, e o fim de rodada de outra versão nunca mexe no progresso). Nenhuma resposta ganha objetivo O12 (teste). A conclusão das hastes não vale para a T5. | Ficha "Migração T4.8". Teste com quatro alunos: concluiu, em andamento com rodada aberta, antes da T4.8 e só com parte liberada pela turma. |
+| Título e som pela versão | O título das partes e o pedido de som seguem a versão que a etapa joga (`activeVersionOf`): hoje 1.0 ("Hastes", sem som); com a 2.0 ligada, "Ouça nas duas claves" com som, em todas as telas (trilha, Trilha da turma, tarefas). | Para a Trilha da turma ficar certa no dia da ativação sem outra mudança. |

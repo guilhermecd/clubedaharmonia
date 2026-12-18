@@ -87,6 +87,39 @@ Branch `feat/t4-v2` · Fonte: `docs/trilha/T4-clave-de-fa-e-linhas-suplementares
 | Navegador Linux, 3 tamanhos: T4.8 da 2.0 inteira e toda errada, mais fotos | 27 de 27 |
 | Tipos (games, web, API), ESLint, Prettier | sem erros |
 
+## Decisões de 18/12 sobre o 2D (feito)
+
+- AP e PA gravam C08+C02, AR grava C01; C07 fora da AP (duas claves sozinhas não pedem registro).
+- Alcances aprovados; audibilidade dos graves a validar em celular.
+- Variedade e ausência de pistas conferidas em 1.000 rodadas (tabela em `docs/diferencas-T4-v2.md`).
+
+## Pedaço 2E · T4.9 e migração simulada (feito)
+
+- **Revisões** O13 e O14 com a cobertura da ficha; cada questão grava revisão, origem, competências da família e modalidade.
+- **Migração da T4.8 só simulada:** `planMigration` (pacote de jogos) e `simulateMigration` / `pnpm migration:simulate T4` (API), numa transação sempre desfeita.
+- **Título e som** das partes pela versão ativa da etapa.
+
+## Conferência integral da T4 (18/12/2026)
+
+| Teste | Resultado |
+|---|---|
+| `pnpm format:check`, `pnpm lint` (arquivos mudados), `pnpm typecheck` | sem erros |
+| `pnpm test`: theory 51, i18n 3, games 562, web 191, API 152 (inclui as rodadas da 2.0 de T4.1 a T4.9 gravando objetivo, origem, competências e modalidade, e a simulação da migração) | 959 de 959 |
+| Navegador Linux, 3 tamanhos: `t4`, `staff`, `keyboard`, `modes`, `teaching` (T4 inteira em 1.0 e 2.0, rodadas certas e todas erradas sem cortar a tela) | 183 de 183 |
+
+Todos os níveis da 2.0 da T4 (14 objetivos, 15 níveis) estão construídos e **desligados para alunos** (`ACTIVE_CONTENT_VERSION.T4 = '1.0'`). Só o professor experimenta, com `PREVIEW_PARTS=true` e `?version=2.0`.
+
+### Pendências antes de ativar a 2.0 da T4
+
+1. **Audibilidade** dos graves (Sol2–Dó3) em celulares reais.
+2. **Treino livre, Desafio do dia e Revisão dos erros** ainda sorteiam a 1.0 (inclusive as hastes da T4.8). Decidir o que cada um usa depois da ativação.
+3. **Tipo de jogo da T4.8** nas listas da API (`game: 'spot'` da 1.0): muda para escuta junto com a ativação.
+4. **"Nova T4.8 oferecida"** a quem concluiu as hastes: a simulação marca, mas a tela que oferece ainda não existe.
+5. **Migração real:** backup, execução com `run_id`, reversão e autorização; nada roda em produção sem ela.
+6. **Conversão do YAML para o esquema canônico** (aguarda o PR `docs/esquema-canonico`).
+7. **Divergência ficha × matriz** em TRA (C08 em O09) a harmonizar nos documentos.
+8. **Validação com os professores** (César e Renan) do conteúdo da 2.0.
+
 ## Plano da T4 em pedaços (um commit testado por pedaço; um PR no fim)
 
 | Pedaço | Conteúdo | Telas novas |
@@ -95,6 +128,6 @@ Branch `feat/t4-v2` · Fonte: `docs/trilha/T4-clave-de-fa-e-linhas-suplementares
 | 2B ✓ | T4.5 (PAR-N, PAR-H, EQ, CMP-H) e T4.6 (PN, KP com janelas de 8 brancas, PV, PNR, TRA) | ajustes nas telas existentes |
 | 2C ✓ | T4.7 (LOC, CMP-I, SEQ nominal e instrumental, recortes da P01, minimapa do Dó central, parcial por componente) | minimapa; sequência no teclado |
 | 2D ✓ | T4.8 Ouça nas duas claves (AP, PA, AR) | áudio → pauta e pauta → áudio |
-| 2E | T4.9 (O13 e O14, cobertura 1–2–1–1–1–1–1–2 e 1–1–1–1–2–1–1–2, origem gravada), Trilha da turma, fotos, diferenças, script de migração da T4.8 (só simulado; sem rodar em produção) | — |
+| 2E ✓ | T4.9 (O13 e O14, cobertura 1–2–1–1–1–1–1–2 e 1–1–1–1–2–1–1–2, origem gravada), Trilha da turma, fotos, diferenças, script de migração da T4.8 (só simulado; sem rodar em produção) | — |
 
 Cada família ganha teste do gerador real (não só da receita), como pede a decisão 10.

@@ -664,14 +664,17 @@ function melody(state: DrawState, pool: readonly PitchedNote[], moves: readonly 
  * SEQ: 1 nominal (the names, as SEQ-N) and 2 on the keyboard (the keys in order, the exact
  * pitch) a round; the notes of one on the keyboard shown.
  */
-function seq(level: ReadAndTouch): Family {
+/** SEQ of a round: 1 by name and 2 on the keys; in the O14 review, on the keys only. */
+const SEQ_KINDS = ['nominal', 'keys', 'keys'] as const;
+
+function seq(level: ReadAndTouch, kinds: readonly ('nominal' | 'keys')[] = SEQ_KINDS): Family {
   return {
     id: 'SEQ',
     game: 'sequence',
     draw: ({ state }): SequenceQuestion | KeySequenceQuestion => {
       const { clef, stretch: s, notes: onKeys } = placeToTouch(state, level, 'SEQ', 3);
       const notes = melody(state, onKeys, level.moves);
-      if (evenly(state, 'seqKind', ['nominal', 'keys', 'keys'] as const) === 'nominal') {
+      if (evenly(state, 'seqKind', kinds) === 'nominal') {
         return namesInOrder(state, clef, notes);
       }
       return {
@@ -772,11 +775,10 @@ const AP: Family = {
   game: 'listen',
   options: 2,
   modality: 'auditory',
-  // reading the staves (C08) and the movement heard (C02); on two clefs, the register (C07)
-  evidence: (q) => {
-    const clefs = q.kind === 'listen' ? q.options.map((o) => (o.kind === 'staff' ? o.clefSign : undefined)) : [];
-    return new Set(clefs).size > 1 ? ['C08', 'C02', 'C07'] : ['C08', 'C02'];
-  },
+  // reading the staves (C08) and the movement heard (C02). Never C07: the two melodies start on
+  // the same height and part by their movement, so no item needs the register told apart; two
+  // clefs alone are not enough (decision of 18/12)
+  evidence: () => ['C08', 'C02'],
   draw: ({ state, want }): ListenQuestion => {
     const kind = evenly<ApKind>(state, 'apKind', ['treble', 'bass', 'mixedTreble', 'mixedBass']);
     const split = evenly<Split>(state, 'apSplit', ['thirdSameEnd', 'third', 'second', 'second']);
@@ -902,6 +904,84 @@ function outsideLevel(objective: string, clef: Clef, sides: Record<Side, readonl
 }
 
 /** The levels of T4 in version 2.0 built so far, part by part. */
+// ---- T4.9 Revisão (O13, O14)
+
+/** The competencies of each objective of T4, as the sheet lists them (a test checks the levels). */
+export const T4_OBJECTIVE_COMPETENCIES: Readonly<Record<string, readonly string[]>> = {
+  'T4-O01': ['C08', 'C06'],
+  'T4-O02': ['C08', 'C06'],
+  'T4-O03': ['C08', 'C02', 'C06'],
+  'T4-O04': ['C08', 'C06'],
+  'T4-O05': ['C08', 'C06'],
+  'T4-O06': ['C08', 'C06'],
+  'T4-O07': ['C07', 'C08'],
+  'T4-O08': ['C09', 'C08', 'C07'],
+  'T4-O09': ['C09', 'C08', 'C07'],
+  'T4-O10': ['C08', 'C07', 'C06', 'C02'],
+  'T4-O11': ['C08', 'C07', 'C06', 'C02'],
+  'T4-O12': ['C01', 'C02', 'C08', 'C07'],
+};
+
+/**
+ * A review question keeps what its family evidences in its own part (the table of 18/12), its
+ * modality, its objective of origin and the review's objective. The sides of the ledger-line
+ * families (O04/O05) are drawn for each question, above or below.
+ */
+const reviewSides = (random: Random, slots: readonly { readonly id: string }[]) =>
+  slots.map(() => pick(random, ['above', 'below'] as const));
+
+const C08_C06 = ['C08', 'C06'];
+
+function reviewLevel(objective: string, recipe: LevelSpec['recipe']): LevelSpec {
+  return {
+    objective,
+    // "revisão dos objetivos de origem": each question keeps the list of its origin
+    objectiveCompetencies: [],
+    originCompetencies: T4_OBJECTIVE_COMPETENCIES,
+    evidencedByAll: [],
+    recipe,
+    prepare: reviewSides,
+  };
+}
+
+/** O13: R13 coverage 1–2–1–1–1–1–1–2 over T4.1–T4.8; SEQ-N by name; no stems. */
+const O13 = reviewLevel('T4-O13', [
+  { family: withEvidence(CLV, ['C08']), id: 'CLV', count: 1, origin: 'T4-O01' },
+  { family: withEvidence(nom('bass', T42_N1), C08_C06), id: 'NOM', count: 1, origin: 'T4-O02' },
+  { family: withEvidence(seqNames('bass', T42_N2), C08_C06), id: 'SEQ-N', count: 1, origin: 'T4-O03' },
+  { family: withEvidence(sup('treble'), ['C08']), id: 'SUP', count: 1, origin: 'T4-O04' },
+  {
+    family: withEvidence(nom('bass', [...T44.below, ...T44.above], T44), C08_C06),
+    id: 'NOM',
+    count: 1,
+    origin: 'T4-O05',
+  },
+  { family: withEvidence(EQ, ['C07', 'C08']), id: 'EQ', count: 1, origin: 'T4-O07' },
+  { family: withEvidence(kp(INSIDE_9), ['C09', 'C07']), id: 'KP', count: 1, origin: 'T4-O08' },
+  { family: withEvidence(loc(O10_TOUCH), ['C08', 'C07']), id: 'LOC', count: 1, origin: 'T4-O10' },
+  { family: AP, id: 'AP', count: 1, origin: 'T4-O12' },
+  { family: PA, id: 'PA', count: 1, origin: 'T4-O12' },
+]);
+
+/** O14: R14 coverage 1–1–1–1–2–1–1–2 over T4.1–T4.8; SEQ on the keys; EQ and TRA keep the height. */
+const O14 = reviewLevel('T4-O14', [
+  { family: withEvidence(ref('bass', 'F3', AROUND_FA), C08_C06), id: 'REF', count: 1, origin: 'T4-O01' },
+  { family: withEvidence(err('bass', T42_N2), C08_C06), id: 'ERR', count: 1, origin: 'T4-O03' },
+  {
+    family: withEvidence(nom('treble', [...T43.below, ...T43.above], T43), C08_C06),
+    id: 'NOM',
+    count: 1,
+    origin: 'T4-O04',
+  },
+  { family: withEvidence(sup('bass'), ['C08']), id: 'SUP', count: 1, origin: 'T4-O05' },
+  { family: withEvidence(PAR_N, C08_C06), id: 'PAR-N', count: 1, origin: 'T4-O06' },
+  { family: withEvidence(EQ, ['C07', 'C08']), id: 'EQ', count: 1, origin: 'T4-O07' },
+  { family: withEvidence(TRA, ['C09', 'C08', 'C07']), id: 'TRA', count: 1, origin: 'T4-O09' },
+  { family: withEvidence(seq(O11_TOUCH, ['keys']), ['C08', 'C07', 'C02']), id: 'SEQ', count: 1, origin: 'T4-O11' },
+  { family: AP, id: 'AP', count: 1, origin: 'T4-O12' },
+  { family: AR, id: 'AR', count: 1, origin: 'T4-O12' },
+]);
+
 export const T4_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
   'T4.1': [
     {
@@ -1026,6 +1106,7 @@ export const T4_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
       ],
     },
   ],
+  'T4.9': [O13, O14],
 };
 
 export { OUTSIDE, OUTSIDE_STEP };

@@ -72,6 +72,11 @@ export interface LevelSpec {
    */
   readonly evidencedByAll: readonly string[];
   readonly recipe: readonly RecipeLine<Family>[];
+  /**
+   * Reviews: the competencies of each objective of origin, as its sheet lists them; a question
+   * of a review keeps the ones of its origin ("revisão dos objetivos de origem").
+   */
+  readonly originCompetencies?: Readonly<Record<string, readonly string[]>>;
   /** The sheet's approved exception to the 3-in-a-row rule. */
   readonly allowLongRuns?: boolean;
   /** Most of one game of long questions in the round, when the sheet limits it. */
@@ -119,7 +124,7 @@ export function drawLevel(spec: LevelSpec, seed: number, round = 0): V2Question[
         objective: spec.objective,
         family: slot.id,
         ...(slot.origin ? { origin: slot.origin } : {}),
-        objectiveCompetencies: spec.objectiveCompetencies,
+        objectiveCompetencies: (slot.origin && spec.originCompetencies?.[slot.origin]) || spec.objectiveCompetencies,
         competencies: [...new Set([...spec.evidencedByAll, ...(slot.family.evidence?.(question) ?? [])])],
         modality: slot.family.modality ?? 'visual',
       };

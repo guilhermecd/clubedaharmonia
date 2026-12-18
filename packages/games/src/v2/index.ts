@@ -2,7 +2,7 @@ import { T4_V2 } from '../staff/t4-v2';
 import { type LevelSpec, type V2Question, drawLevel } from './rounds';
 
 export * from './rounds';
-export { MOVEMENTS } from '../staff/t4-v2';
+export { MOVEMENTS, T4_OBJECTIVE_COMPETENCIES } from '../staff/t4-v2';
 
 /** The levels of version 2.0 built so far, by part (T4 first; T3, T2 and T1 come after). */
 const LEVELS_V2: Readonly<Record<string, readonly LevelSpec[]>> = { ...T4_V2 };

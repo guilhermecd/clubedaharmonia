@@ -10,6 +10,7 @@ import {
   levelV1toV2,
   levelV2toV1,
   migrateProgress,
+  planMigration,
 } from './index';
 
 const row = (substage: string, level: number, goodRounds = 0, completed = false): VersionedProgress => ({
@@ -98,5 +99,36 @@ describe('moving a part to another version', () => {
     expect(migrateProgress(started, '1.0').progress).toMatchObject({ contentVersion: '1.0', level: 1, goodRounds: 0 });
     const later: VersionedProgress = { ...row('T1.4', 3), contentVersion: '2.0' };
     expect(migrateProgress(later, '1.0').progress.level).toBe(4);
+  });
+});
+
+describe('T4.8 replaced in 2.0 (stems → listening): the migration plan', () => {
+  const row = (substage: string, level: number, goodRounds: number, completed: boolean) =>
+    ({ substage, contentVersion: '1.0', level, goodRounds, completed }) as const;
+
+  it('finished in 1.0: stays finished under 1.0, the new T4.8 is offered, nothing is locked again', () => {
+    const [step] = planMigration([row('T4.8', 2, 2, true)], '2.0');
+    expect(step).toMatchObject({ change: 'keptCompleted', newContentOffered: true });
+    expect(step!.after).toEqual(step!.before);
+  });
+
+  it('in progress in 1.0: goes to the only level of the new part, with no good rounds of the stems', () => {
+    const [step] = planMigration([row('T4.8', 2, 1, false)], '2.0');
+    expect(step).toMatchObject({ change: 'moved', newContentOffered: false });
+    expect(step!.after).toMatchObject({ contentVersion: '2.0', level: 1, goodRounds: 0, completed: false });
+  });
+
+  it('other parts finished stay finished, with nothing offered; the plan run on its result changes nothing', () => {
+    const steps = planMigration([row('T4.7', 2, 2, true), row('T4.5', 2, 1, false), row('T4.8', 1, 0, true)], '2.0');
+    expect(steps.map((s) => [s.change, s.newContentOffered])).toEqual([
+      ['keptCompleted', false],
+      ['moved', false],
+      ['keptCompleted', true],
+    ]);
+    const again = planMigration(
+      steps.map((s) => s.after),
+      '2.0',
+    );
+    expect(again.filter((s) => s.change === 'moved')).toEqual([]);
   });
 });

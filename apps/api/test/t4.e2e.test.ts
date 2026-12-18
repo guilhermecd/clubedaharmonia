@@ -10,6 +10,7 @@
   TRAIL,
   drawTrailRound,
   levelSpecV2,
+  T4_OBJECTIVE_COMPETENCIES,
 } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -124,6 +125,8 @@ describe('stage T4', () => {
       ['T4.7', 1, 'T4-O10'],
       ['T4.7', 2, 'T4-O11'],
       ['T4.8', 1, 'T4-O12'],
+      ['T4.9', 1, 'T4-O13'],
+      ['T4.9', 2, 'T4-O14'],
     ] as const)(
       '%s level %i: the round is of 2.0 and each answer keeps %s and its family',
       async (part, level, objective) => {
@@ -138,15 +141,22 @@ describe('stage T4', () => {
         const answers = await prisma.answer.findMany({ where: { gameSessionsId: round.sessionId } });
         expect(answers).toHaveLength(10);
         for (const a of answers) {
-          expect(a).toMatchObject({ objectiveId: objective, result: 'correct', originObjectiveId: null });
+          expect(a).toMatchObject({ objectiveId: objective, result: 'correct' });
+          // a review keeps the objective each question comes from
+          if (part === 'T4.9') expect(a.originObjectiveId).toMatch(/^T4-O(0\d|1[0-2])$/);
+          else expect(a.originObjectiveId).toBeNull();
           expect(a.family).toMatch(/^[A-Z]+(-[A-Z]+)?$/);
-          // each family its own competencies (table of 18/12), always inside the objective's
+          // each family its own competencies (table of 18/12), always inside the objective's (in a
+          // review, the objective of origin's)
           const spec = levelSpecV2(part, level)!;
+          const listed = a.originObjectiveId
+            ? T4_OBJECTIVE_COMPETENCIES[a.originObjectiveId]!
+            : spec.objectiveCompetencies;
           expect(a.competencies).toEqual(expect.arrayContaining([...spec.evidencedByAll]));
-          for (const c of a.competencies) expect(spec.objectiveCompetencies).toContain(c);
+          for (const c of a.competencies) expect(listed).toContain(c);
           expect(a.competencies.length).toBeGreaterThan(0);
           // by ear only in T4.8
-          expect(a.modality).toBe(part === 'T4.8' ? 'auditory' : 'visual');
+          expect(a.modality).toBe(part === 'T4.8' || ['AP', 'PA', 'AR'].includes(a.family!) ? 'auditory' : 'visual');
           const question = a.question as { kind: string; targets?: number[] };
           if (question.kind === 'keySequence') {
             const total = question.targets!.length;
@@ -158,11 +168,11 @@ describe('stage T4', () => {
       },
     );
 
-    it('a level not built in 2.0 yet cannot be tried in it', async () => {
+    it('every part of T4 is built in 2.0; a level the part does not have is refused', async () => {
       const { classroomId, teacherId } = await teacherWithClassroom(app, 'v2-none');
       const user = { id: teacherId, kind: 'teacher' } as never;
-      await expect(app.get(GamesService).openTrialRound(user, classroomId, 'T4.9', 1, 11, '2.0')).rejects.toThrow(
-        /not ready/,
+      await expect(app.get(GamesService).openTrialRound(user, classroomId, 'T4.8', 2, 11, '2.0')).rejects.toThrow(
+        /has 1 level/,
       );
     });
 

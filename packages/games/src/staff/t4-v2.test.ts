@@ -30,7 +30,7 @@ import {
   midiOfPitchName,
 } from '../index';
 import { notesBetween } from './t3';
-import { OUTSIDE, OUTSIDE_STEP } from './t4-v2';
+import { OUTSIDE, OUTSIDE_STEP, T4_OBJECTIVE_COMPETENCIES } from './t4-v2';
 
 const SEEDS = 400;
 const sci = toScientificPitch;
@@ -672,10 +672,9 @@ describe('T4 v2.0 · T4.8 Ouça nas duas claves', () => {
         const listen = q.question as Listen;
         if (q.family === 'AR') expect(q.competencies).toEqual(['C01']);
         if (q.family === 'PA') expect(q.competencies).toEqual(['C08', 'C02']);
-        if (q.family === 'AP') {
-          const clefs = new Set(staffNotes(listen).map((s) => s.clef));
-          expect(q.competencies).toEqual(clefs.size > 1 ? ['C08', 'C02', 'C07'] : ['C08', 'C02']);
-        }
+        // two clefs alone are not a register to tell apart: no C07 (decision of 18/12)
+        if (q.family === 'AP') expect(q.competencies).toEqual(['C08', 'C02']);
+        expect(listen.kind).toBe('listen');
       }
     }
   });
@@ -763,5 +762,194 @@ describe('T4 v2.0 · T4.8 Ouça nas duas claves', () => {
       expect(gradeAnswer(q, { optionIndex: q.correctIndex }).result).toBe('correct');
       expect(gradeAnswer(q, { optionIndex: (q.correctIndex + 1) % q.options.length }).result).toBe('wrong');
     }
+  });
+});
+
+describe('T4 v2.0 · T4.8: no clue and enough variety (decision 5 of 18/12)', () => {
+  type Listen = Extract<TrailQuestion, { kind: 'listen' }>;
+  const all = Array.from({ length: 400 }, (_, seed) => drawTrailRoundV2('T4.8', 1, seed, seed % 4)).flat();
+  const of = (id: string) => all.filter((q) => q.family === id).map((q) => q.question as Listen);
+  const heightsOf = (o: Listen['options'][number]) => (o.kind === 'staff' ? o.value.map(midiOf) : []);
+  const shape = (m: readonly number[]) =>
+    m
+      .slice(1)
+      .map((x, i) => Math.sign(x - m[i]!))
+      .join(',');
+  const share = (values: readonly unknown[], value: unknown) =>
+    values.filter((v) => v === value).length / values.length;
+
+  it('the right answer is on each place about as often', () => {
+    for (const id of ['AP', 'PA']) {
+      const places = of(id).map((q) => q.correctIndex);
+      expect(share(places, 0)).toBeGreaterThan(0.4);
+      expect(share(places, 1)).toBeGreaterThan(0.4);
+    }
+    const ar = of('AR').map((q) => q.correctIndex);
+    for (const place of [0, 1, 2]) expect(share(ar, place)).toBeCloseTo(1 / 3, 1);
+  });
+
+  it('the right melody and the other one are drawn alike: no length, start, top or bottom tells them apart', () => {
+    const aps = of('AP');
+    const right = aps.map((q) => heightsOf(q.options[q.correctIndex]!));
+    const other = aps.map((q) => heightsOf(q.options[1 - q.correctIndex]!));
+    const mean = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+    // the right one is not higher, lower or more moving than the other, on average
+    expect(Math.abs(mean(right.map((m) => mean(m))) - mean(other.map((m) => mean(m))))).toBeLessThan(0.5);
+    const moves = (m: readonly number[]) => new Set(m).size;
+    expect(Math.abs(mean(right.map(moves)) - mean(other.map(moves)))).toBeLessThan(0.2);
+    // which one goes up first is not a clue either
+    const upFirst = (m: readonly number[]) => (m.find((x) => x !== m[0]) ?? m[0]!) > m[0]!;
+    expect(Math.abs(share(right.map(upFirst), true) - share(other.map(upFirst), true))).toBeLessThan(0.1);
+  });
+
+  it('many contours, both directions where the melodies part, and the parting on the 2nd and on the 3rd note', () => {
+    const melodies = [
+      ...of('AP').map((q) => heightsOf(q.options[q.correctIndex]!)),
+      ...of('PA').map((q) => q.written!.map(midiOf)),
+    ];
+    expect(new Set(melodies.map(shape)).size).toBeGreaterThanOrEqual(20);
+    const partings = of('AP').map((q) => {
+      const [a, b] = q.options.map(heightsOf);
+      const at = a!.findIndex((m, i) => m !== b![i]);
+      return { at, way: Math.sign(a![at]! - a![at - 1]!) };
+    });
+    expect(new Set(partings.map((p) => p.at))).toEqual(new Set([1, 2]));
+    expect(new Set(partings.map((p) => p.way))).toEqual(new Set([-1, 0, 1]));
+  });
+
+  it('nothing but the notes differs between the sounds: same instrument, length and force', () => {
+    for (const q of all.map((v) => v.question as Listen)) {
+      for (const s of q.sounds) {
+        for (const e of s.events) expect([e.instrument, e.gain]).toEqual(['piano', 0.8]);
+      }
+      if (q.prompt !== 'secondToWritten') {
+        const lengths = q.sounds.map((s) => s.events.length);
+        expect(new Set(lengths).size).toBe(1);
+      }
+    }
+  });
+});
+
+describe('T4 v2.0 · T4.9 Revisão', () => {
+  const COVERAGE = {
+    1: {
+      'T4-O01': 1,
+      'T4-O02': 1,
+      'T4-O03': 1,
+      'T4-O04': 1,
+      'T4-O05': 1,
+      'T4-O07': 1,
+      'T4-O08': 1,
+      'T4-O10': 1,
+      'T4-O12': 2,
+    },
+    2: {
+      'T4-O01': 1,
+      'T4-O03': 1,
+      'T4-O04': 1,
+      'T4-O05': 1,
+      'T4-O06': 1,
+      'T4-O07': 1,
+      'T4-O09': 1,
+      'T4-O11': 1,
+      'T4-O12': 2,
+    },
+  } as const;
+  /** Part of each objective, for the R13/R14 coverage by part. */
+  const PART: Record<string, string> = {
+    'T4-O01': 'T4.1',
+    'T4-O02': 'T4.2',
+    'T4-O03': 'T4.2',
+    'T4-O04': 'T4.3',
+    'T4-O05': 'T4.4',
+    'T4-O06': 'T4.5',
+    'T4-O07': 'T4.5',
+    'T4-O08': 'T4.6',
+    'T4-O09': 'T4.6',
+    'T4-O10': 'T4.7',
+    'T4-O11': 'T4.7',
+    'T4-O12': 'T4.8',
+  };
+  /** What each family evidences, the same as in its own part (table of 18/12). */
+  const EVIDENCE: Record<string, readonly string[]> = {
+    CLV: ['C08'],
+    NOM: ['C08', 'C06'],
+    'SEQ-N': ['C08', 'C06'],
+    SUP: ['C08'],
+    EQ: ['C07', 'C08'],
+    KP: ['C09', 'C07'],
+    LOC: ['C08', 'C07'],
+    AP: ['C08', 'C02'],
+    PA: ['C08', 'C02'],
+    AR: ['C01'],
+    REF: ['C08', 'C06'],
+    ERR: ['C08', 'C06'],
+    'PAR-N': ['C08', 'C06'],
+    TRA: ['C09', 'C08', 'C07'],
+    SEQ: ['C08', 'C07', 'C02'],
+  };
+
+  it('each objective lists the competencies its level has', () => {
+    for (const [part, levels] of [
+      ['T4.1', 1],
+      ['T4.2', 2],
+      ['T4.3', 1],
+      ['T4.4', 1],
+      ['T4.5', 2],
+      ['T4.6', 2],
+      ['T4.7', 2],
+      ['T4.8', 1],
+    ] as const) {
+      for (let level = 1; level <= levels; level++) {
+        const q = drawTrailRoundV2(part, level, 1)[0]!;
+        expect(T4_OBJECTIVE_COMPETENCIES[q.objective]).toEqual(q.objectiveCompetencies);
+      }
+    }
+  });
+
+  it.each([1, 2] as const)(
+    'level %i: the coverage of the sheet; each question keeps the review, its origin, its competencies and modality',
+    (level) => {
+      const objective = level === 1 ? 'T4-O13' : 'T4-O14';
+      const coverage = { 1: [1, 2, 1, 1, 1, 1, 1, 2], 2: [1, 1, 1, 1, 2, 1, 1, 2] }[level];
+      for (let seed = 0; seed < 300; seed++) {
+        const round = drawTrailRoundV2('T4.9', level, seed, seed % 3);
+        expect(round).toHaveLength(10);
+        const byOrigin: Record<string, number> = {};
+        for (const q of round) byOrigin[q.origin!] = (byOrigin[q.origin!] ?? 0) + 1;
+        expect(byOrigin).toEqual(COVERAGE[level]);
+        const byPart = ['T4.1', 'T4.2', 'T4.3', 'T4.4', 'T4.5', 'T4.6', 'T4.7', 'T4.8'].map(
+          (part) => round.filter((q) => PART[q.origin!] === part).length,
+        );
+        expect(byPart).toEqual(coverage);
+        for (const q of round) {
+          expect(q.objective).toBe(objective);
+          expect(q.objectiveCompetencies).toEqual(T4_OBJECTIVE_COMPETENCIES[q.origin!]);
+          expect(q.competencies).toEqual(EVIDENCE[q.family]);
+          expect(q.modality).toBe(['AP', 'PA', 'AR'].includes(q.family) ? 'auditory' : 'visual');
+          // no stems in T4 2.0
+          expect(q.question.kind).not.toBe('stemSpot');
+          // O13 names the sequence; O14 plays it on the keys
+          if (q.family === 'SEQ-N') expect(q.question.kind).toBe('sequence');
+          if (q.family === 'SEQ') expect(q.question.kind).toBe('keySequence');
+          const right = rightAnswer(q.question);
+          expect(answerFits(q.question, right)).toBe(true);
+          expect(gradeAnswer(q.question, right).result).toBe('correct');
+        }
+      }
+    },
+  );
+
+  it('the ledger-line questions come from both sides over the rounds', () => {
+    const sides = new Set<string>();
+    for (let seed = 0; seed < 60; seed++) {
+      for (const level of [1, 2]) {
+        for (const q of drawTrailRoundV2('T4.9', level, seed).filter((v) => v.family === 'SUP')) {
+          const note = (q.question as StaffTextQuestion).notes[0]!;
+          sides.add(staffPosition(note, (q.question as StaffTextQuestion).clefSign ?? 'treble').region);
+        }
+      }
+    }
+    expect(sides).toEqual(new Set(['above', 'below']));
   });
 });

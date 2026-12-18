@@ -89,3 +89,24 @@ Fotos em 390×844, 360×800 e 1280×800 (`docs/telas/`):
 | SK | 3–4 notas de Dó4–Sol5 (vizinhas, repetidas ou a uma terça); cada posição corrigida na ordem; tecla repetida também em seguida; "Apagar" tira a última; nada soa antes do "Pronto". Comprimento e repetição 2–1 por rodada, com sobra alternando, sorteados de forma independente. | §6.4. |
 | SK: competências | C08+C07+C02, como a tabela aprovada. | Divergência com a matriz já registrada. **Pendente:** confirmar o C02. |
 | Tecla escolhida | Azul com contorno (antes, cinza-claro). Também muda nos toques de "todos os Dós" da 1.0 e na SEQ da T4. | No celular, o cinza-claro quase não aparecia. |
+
+## Pedaço 3D · T3.7 Ouça na pauta (O13 e O14)
+
+Fotos em 390×844, 360×800 e 1280×800 (`docs/telas/`):
+- `t3v2-am-*.png`: AM antes da resposta (duas pautas empilhadas);
+- `t3v2-af-*.png` e `t3v2-af-erro-*.png`: AF antes (só a primeira nota) e depois de um erro (a melodia inteira);
+- `t3v2-ax-erro-*.png`: AX depois de um erro, com a melodia acendendo na pauta certa;
+- `t3v2-ar-*.png` e `t3v2-ar-acerto-*.png`: AR antes e depois de um acerto;
+- `t3v2-som-falhou-*.png`: o piano não carregou; respostas fechadas, nada conta.
+
+| Ponto | Como ficou | Por quê / alternativa |
+|---|---|---|
+| Som | Piano; mesma duração, força e espaçamento em todas as notas; as opções nunca soam. | §6.5. |
+| Ouvir até o fim | As respostas só abrem depois de a melodia tocar inteira uma vez. Som que falha mostra aviso e nunca vira erro. | Lista de atenção ("não classificar falhas de áudio como erro do aluno"). **Escolha minha:** travar as respostas até ouvir. **Diferente da 1.0 e da T4.8**, em que se pode responder antes. |
+| Retorno | Depois de qualquer resposta, a melodia toca de novo com as notas acesas, e o texto diz as notas ouvidas. | Lista de atenção. **Diferente da 1.0 e da T4.8**, que só repetem depois do erro. |
+| AM | 3–4 notas vizinhas, sem repetir; separação na 2ª, 3ª ou 4ª nota, variando na rodada. | §5 e §6.5. |
+| AF | Só a primeira nota antes da resposta; duas pautas de uma nota, ambas alcançáveis por uma melodia daquele comprimento; a certa é a mais perto da primeira nota em metade das vezes. | §5 e §6.5. O equilíbrio perto/longe evita acertar sem ouvir (antes, 79%). |
+| AX | 4–5 notas, vizinhas ou repetidas; cotas de prefixo e final comuns; repetição e volta em toda rodada; nunca a mesma nota três vezes seguidas. | §6.5. **Escolha minha:** o limite de repetição (pendente). |
+| AR | Três pautas (descer, igual, subir), da mais grave para a mais aguda; 2–1–1 com sobra alternando. | §5 e §6.5; C08 só porque a resposta é uma pauta. **Diferente da T4.8**, que responde com texto. |
+| Pautas empilhadas | AM e AX: uma embaixo da outra, mais compridas; depois da resposta, o botão Ouvir de cima sai e a etiqueta da etapa some no celular. AF e AR: lado a lado. | §7 ("pautas empilhadas no celular"); 5 notas lado a lado ficavam apertadas em 360 px. |
+| AR em 360 px | "Opção 2" quebra em duas linhas no botão estreito depois da resposta. | Só estética; pendente. |

@@ -19,6 +19,7 @@ export function AnswerGrid({
   compact = false,
   plain = false,
   cornerMark = false,
+  locked = false,
 }: {
   /** The words of each option (also what screen readers say). */
   options: readonly string[];
@@ -40,8 +41,10 @@ export function AnswerGrid({
   onChoose: (index: number) => void;
   /** Keys 1 to 4 answer. Turn off while a dialog is open over the round. */
   keyboard?: boolean;
+  /** Nothing can be chosen yet (T3.7: the melody has not played to its end). */
+  locked?: boolean;
 }) {
-  const open = chosenIndex === undefined && pendingIndex === undefined;
+  const open = chosenIndex === undefined && pendingIndex === undefined && !locked;
 
   useEffect(() => {
     if (!open || !keyboard) return;
@@ -56,6 +59,7 @@ export function AnswerGrid({
 
   const stateOf = (index: number): AnswerKeyState => {
     if (open) return 'idle';
+    if (locked) return 'waiting';
     if (chosenIndex === undefined) return index === pendingIndex ? 'pending' : 'waiting';
     if (index === correctIndex) return 'correct';
     if (index === chosenIndex) return 'wrong';

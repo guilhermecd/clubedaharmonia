@@ -57,6 +57,8 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
       ...(q.written ? { written: q.written.map(pitchedFrom) } : {}),
       ...(q.written && q.clefSign ? { clefSign: q.clefSign as Clef } : {}),
       ...(q.shown !== undefined ? { shown: q.shown } : {}),
+      ...(q.mustHear ? { mustHear: true } : {}),
+      ...(q.replayAfterAnswer ? { replayAfterAnswer: true } : {}),
       ...(q.instrument ? { instrument: q.instrument as Instrument } : {}),
       ...(q.startLetter ? { startLetter: q.startLetter as Letter } : {}),
       ...(q.melodyKeys ? { melodyKeys: q.melodyKeys } : {}),

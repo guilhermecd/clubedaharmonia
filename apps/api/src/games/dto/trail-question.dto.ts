@@ -42,6 +42,8 @@ const ASKS = [
   'clefMelody',
   'soundOfStaff',
   'secondToWritten',
+  'lastNote',
+  'nextNote',
   // staffText (and lower, higher)
   'lineOrSpace',
   'whichLine',
@@ -501,13 +503,24 @@ export class TrailQuestionDto {
   @ApiPropertyOptional({
     type: [PitchedNoteDto],
     description:
-      'listen, T4.8: the staff of the question. soundOfStaff: the melody, not played before the answer; secondToWritten: the written note and the hidden one heard after it',
+      'listen, T4.8: the staff of the question. soundOfStaff: the melody, not played before the answer; secondToWritten: the written note and the hidden one heard after it. T3 v2.0 lastNote: the melody heard, only its first note shown before the answer',
   })
   written?: PitchedNoteDto[];
 
   @ApiPropertyOptional({
     example: 1,
-    description: 'listen, secondToWritten: notes of `written` shown before the answer',
+    description: 'listen, secondToWritten (T4.8) and lastNote (T3 v2.0): notes of `written` shown before the answer',
   })
   shown?: number;
+
+  @ApiPropertyOptional({
+    description:
+      'listen, T3 v2.0: the answers open only after the sound has played to its end once, so a sound that did not play is never a mistake of the student',
+  })
+  mustHear?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'listen, T3 v2.0: after any answer, right or wrong, the melody plays again with its notes lit',
+  })
+  replayAfterAnswer?: boolean;
 }

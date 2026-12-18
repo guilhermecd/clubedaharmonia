@@ -159,9 +159,67 @@ Cada família tem teste do gerador real (400 rodadas por nível), mais API e nav
 | Navegador Linux em 360 px, regressão: `t4.spec`, `keyboard.spec`, `staff.spec` | 59 de 59 |
 | Tipos, ESLint, Prettier | sem erros |
 
-### Decisões pendentes do 3C
+### Decisões do 3C, aprovadas em 18/12/2026
 
-1. **C02 na SK** (tabela aprovada): manter? Pela ressalva da decisão 5 do 3B, tirar o C02 seria o caminho se você entender que tocar as notas em ordem não exige interpretar o movimento.
-2. **Referências:** Dó central, Sol da 2ª linha e Dó do 3º espaço. O Fá da 5ª linha ficou de fora porque, no celular, ele começa fora da tela. Acrescentar?
-3. **Escolher e depois "Pronto"** na TK/TG/TA/TC (para nada soar antes da confirmação), diferente da T4, em que o toque já responde. Manter?
-4. **KP** mostra as 15 brancas inteiras como figura (cerca de 22 px por tecla em 360 px). Fica legível nas fotos; outra opção seria um trecho menor com o mapa do teclado, como na T4.
+1. **SK** mantém C08+C07+C02, como na ficha aprovada. O C02 é evidência **visual** de reproduzir o movimento melódico no instrumento; não vale como prova de percepção auditiva, nem como domínio isolado dessa competência.
+2. **Referências:** ficam Dó central, Sol da 2ª linha e Dó do 3º espaço. Não acrescentar o Fá da 5ª linha agora. As referências seguem visíveis, inequívocas e independentes dos alvos.
+3. **Escolher e depois "Pronto"** na TK, TG, TA e TC: mantido. A diferença em relação à T4 (onde o toque já responde) fica registrada para uma revisão futura de usabilidade entre etapas. A T4 não muda agora.
+4. **KP** mantém as 15 brancas inteiras como figura de referência, desde que nunca peça toque direto em teclas de 22 px. Conferido nas fotos de 390, 360 e 1280: a tecla marcada (laranja) e o ponto da referência ficam legíveis; a KP é só figura, a resposta é na pauta.
+5. **Lá4 e Si4 na pauta (C09):** a cobertura na etapa é suficiente. Elas são escritas no PN do O06 (os 7 lugares, Mi4–Ré5), na KP do O11 (Mi4–Fá5 inclui Lá4 e Si4) e nos PN das revisões O15 e O16. Não precisam aparecer no PN do O09 (lá são lidas na NM).
+6. **Tecla escolhida** em azul com contorno: aprovada, também nas versões anteriores, sem mudar correção, função nem acessibilidade.
+7. Os demais ajustes e resultados do 3C estão aprovados.
+
+## Pedaço 3D · T3.7 Ouça na pauta (feito)
+
+| Objetivo | Receita | Competências gravadas | Modalidade |
+|---|---|---|---|
+| O13 | 6 AM, 4 AF | AM: C08+C02 · AF: C08+C02 (sem C01, decisão de 18/12) | auditiva |
+| O14 | 6 AX, 4 AR | AX: C08+C02 · AR: C08+C01 | auditiva |
+
+Regras próprias da T3 (§6.5), sem importar as melodias da T4.8:
+
+- **Som:** piano, todas as notas com a mesma duração (0,57 s), a mesma força e o mesmo espaçamento (0,6 s), sem notas sobrepostas. Nada de ritmo, acento ou timbre diferente entre as opções, porque as opções nunca soam: só a melodia da pergunta toca.
+- **Ouvir até o fim:** as respostas só abrem depois que a melodia tocou inteira uma vez ("Ouça até o fim para responder."). Se o som falha (piano não carregou), aparece "O som não tocou. Toque em Ouvir para tentar de novo." e nada conta como erro; as respostas continuam fechadas até o som tocar. Com o som desligado nas configurações, a melodia "toca" em silêncio no mesmo tempo, como no resto do app.
+- **Repetir à vontade:** o botão Ouvir repete a melodia sem custo, antes e depois da resposta.
+- **Depois de qualquer resposta** (certa ou errada), a melodia toca de novo e as notas acendem uma a uma na pauta certa (AM/AX/AR) ou na pauta da pergunta (AF). O texto diz as notas ouvidas pelo nome: "Você ouviu Sol, Lá, Sol, Lá."
+- **AM** (O13): 3–4 notas de Dó4–Sol5, sempre para a vizinha, nunca a mesma nota seguida. Duas pautas com a mesma primeira nota e o mesmo comprimento, separando na 2ª, 3ª ou 4ª nota (as 5 formas possíveis por rodada, a 6ª alternando por rodada). Depois da separação, cada uma segue seu caminho; nunca as duas iguais.
+- **AF** (O13): a primeira nota escrita; a melodia (3–4 notas, vizinhas, sem repetir) só soa. Duas pautas de uma nota: a última ouvida e outra que uma melodia do mesmo comprimento também poderia alcançar, a mais grave à esquerda. Antes da resposta, só a primeira nota aparece; depois, a melodia inteira.
+- **AX** (O14): 4–5 notas, vizinhas ou repetidas, **nunca a mesma nota três vezes seguidas** (escolha minha, ver pendências). Por rodada, das 6 AX: separando na 3ª nota e voltando a se encontrar na última; separando na 4ª e voltando a se encontrar; separando na 3ª sem reencontro; duas separando na 2ª; e a 6ª alterna por rodada (separando na 4ª, ou na 2ª com reencontro). Então sempre há pelo menos 3 com prefixo comum de 2 notas ou mais, e pelo menos 2 delas com o mesmo final. A rodada é sorteada de novo se as melodias ouvidas não tiverem ao menos uma repetição e uma volta de direção.
+- **AR** (O14): a primeira nota escrita e tocada, a segunda só tocada (vizinha ou a mesma). Três pautas, da mais grave para a mais aguda, cada uma com a primeira nota e uma das três possibilidades. Para responder é preciso ler a pauta (C08) depois de ouvir a relação (C01). A distribuição 2–1–1 entre descer, igual e subir vem do equilíbrio da posição da resposta, com a sobra alternando por rodada.
+- **C08 no AR:** gravado porque a resposta é uma pauta, não um texto "mais grave/igual/mais aguda". Sem ler as três pautas, não se escolhe.
+
+**Estratégias sem ouvir** (teste com os geradores reais, 400 rodadas por nível; medido de novo com 1.000):
+
+| Estratégia | Acerto |
+|---|---|
+| AM: a pauta que termina mais aguda / que se espalha mais / que tem mais voltas | 50% / 49% / 51% |
+| AF: a nota mais aguda / a mais perto da primeira / a própria primeira nota | 50% / 50% / 50% |
+| AX: a pauta que termina mais aguda / que se espalha mais / que tem mais voltas / a que tem nota repetida | 49% / 49% / 51% / entre 35% e 65% (limite do teste) |
+| AR: responder sempre "igual" | 31% (2–1–1) |
+
+O teste falhava no começo para a AF: "a nota mais perto da primeira" acertava 79%, porque uma melodia de passos vizinhos termina mais vezes perto de onde começou. Corrigido: em metade das AF a certa é a mais perto e, na outra metade, a mais longe.
+
+**Viabilidade:** as cotas da AX, o 2–1–1 da AR e a regra de repetição e volta foram sorteados em 1.000 rodadas por nível sem nenhuma falha (menos de 0,5 ms por rodada).
+
+**Tela:**
+- Na AM e na AX, as duas pautas ficam uma embaixo da outra, mais compridas (até 324 px), para 5 notas caberem legíveis no celular.
+- Depois da resposta, o botão Ouvir de cima sai (a resposta tem o seu) e a etiqueta da etapa some no celular, para o retorno não cobrir nada.
+- AF e AR seguem lado a lado.
+- Para leitores de tela, cada pauta diz os lugares ("notas na 1ª linha, no 1º espaço…"), nunca os nomes.
+
+| Teste | Resultado |
+|---|---|
+| Geradores reais, T3.1 a T3.7: receitas, competências, modalidade auditiva, som uniforme, formas da AM, cotas da AX, repetição e volta, AF (só a primeira nota, finais alcançáveis), AR (2–1–1, sobra alternando), estratégias sem ouvir | 61 de 61 |
+| `packages/games` inteiro | 623 de 623 |
+| API: rodadas da 2.0 até a T3.7 (modalidade auditiva, `mustHear`, `shown`), T3.8 recusada na 2.0; tudo | 170 de 170 |
+| Front: testes de unidade (com os textos da T3.7) | 202 de 202 |
+| Navegador Chromium Linux, 3 tamanhos: T3.1 a T3.7 inteiras (2 sementes por nível), todas erradas, CT, a escolha da T3.6 e o som que falha (respostas fechadas, nada conta, abre depois de ouvir até o fim) | 135 de 135 |
+| Navegador Linux em 360 px, regressão: `t4.spec`, `staff.spec`, `staff-drawing.spec`, `keyboard.spec`, `modes.spec` | 60 de 60 |
+| Tipos, ESLint, Prettier | sem erros |
+
+### Decisões pendentes do 3D
+
+1. **Nunca a mesma nota três vezes seguidas** na AX. A ficha permite repetição sem limite; o sorteio chegou a dar "Dó, Dó, Dó, Ré, Ré", que soa mais como nota parada do que como melodia. É uma restrição a mais, não uma flexibilização. Manter?
+2. **AR com pautas como resposta** (e não os botões de texto da T4.8): é o que torna o C08 necessário, como você pediu. A outra forma seria texto, gravando só C01, como na T4.8.
+3. **Ouvir até o fim antes de responder:** as respostas ficam fechadas até a melodia tocar inteira uma vez (de 1,8 a 3 s). Evita resposta no chute e erro por som que não tocou, mas acrescenta uma espera em toda questão.
+4. **AR no celular de 360 px:** "Opção 2" quebra em duas linhas no botão estreito depois da resposta (só estética). Posso encurtar para "2" nos botões de pauta de três opções.

@@ -965,7 +965,16 @@ export const ptBR = {
       clefMelody: 'Qual pauta mostra esta melodia?',
       soundOfStaff: 'Qual som toca esta pauta?',
       secondToWritten: 'O segundo som é mais grave, igual ou mais agudo que a nota escrita?',
+      lastNote: 'Qual é a última nota da melodia?',
+      nextNote: 'Qual pauta mostra as duas notas que você ouviu?',
     },
+    // T3 v2.0 (T3.7): the help line under the question
+    sameStartHint: 'As duas pautas começam na mesma nota.',
+    lastNoteHint: 'A melodia começa na nota escrita.',
+    nextNoteHint: 'A primeira nota é a mesma nas três pautas.',
+    hearToTheEnd: 'Ouça até o fim para responder.',
+    soundFailed: 'O som não tocou. Toque em Ouvir para tentar de novo.',
+    staffPlaces: 'notas {{position}}',
     // T4.8: the help line under the question
     clefMelodyHint: 'Olhe a clave de cada pauta.',
     soundOfStaffHint: 'Ouça os sons quantas vezes quiser.',
@@ -1154,6 +1163,10 @@ export const ptBR = {
       secondIs: 'A nota escrita é {{first}}; a segunda é {{second}}, {{relation}}.',
       relations: { secondLower: 'mais grave', equal: 'a mesma nota', secondHigher: 'mais aguda' },
       staffMelodyAgain: 'Ouça de novo: as notas acendem na pauta.',
+      // T3 v2.0 (T3.7)
+      melodyHeard: 'Você ouviu {{names}}.',
+      lastNoteIs: 'Você ouviu {{names}}: a última é {{last}}.',
+      nextNoteIs: 'A primeira nota é {{first}}; a segunda é {{second}}, {{relation}}.',
       staffNoteAgain: 'Ouça de novo: a nota acende na pauta.',
       melodyWas: 'A melodia {{direction}}.',
       melodyAgain: 'Ouça de novo: as teclas acendem.',

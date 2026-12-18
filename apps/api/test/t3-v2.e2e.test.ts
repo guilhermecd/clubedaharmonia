@@ -38,6 +38,8 @@ describe('stage T3, version 2.0 tried before it is switched on', () => {
     ['T3.6', 1, 'T3-O10', false],
     ['T3.6', 2, 'T3-O11', false],
     ['T3.6', 3, 'T3-O12', false],
+    ['T3.7', 1, 'T3-O13', false],
+    ['T3.7', 2, 'T3-O14', false],
   ] as const)(
     '%s level %i: each answer keeps %s, its family, competencies, modality and preparatory: %s',
     async (part, level, objective, preparatory) => {
@@ -54,6 +56,9 @@ describe('stage T3, version 2.0 tried before it is switched on', () => {
         // T3.6: chosen in silence, a reference of register on the keyboard, never asked for
         if (q.kind === 'find') expect(q).toMatchObject({ confirm: true, keyboard: { reference: expect.any(Number) } });
         if (q.kind === 'keySequence') expect(q).toMatchObject({ silentTaps: true, keyboard: { whiteKeys: 15 } });
+        // T3.7: the sound plays to its end before the answers open, and again after them
+        if (q.kind === 'listen') expect(q).toMatchObject({ mustHear: true, replayAfterAnswer: true });
+        if (q.prompt === 'lastNote') expect(q).toMatchObject({ shown: 1 });
         if (q.ask === 'keyOrder') {
           expect(q).toMatchObject({ choices: ['note1Left', 'note1Right'], keyboard: { whiteKeys: 12 } });
           expect((q.keyboard as { lit: number[] }).lit).toHaveLength(2);
@@ -66,7 +71,12 @@ describe('stage T3, version 2.0 tried before it is switched on', () => {
       const answers = await prisma.answer.findMany({ where: { gameSessionsId: round.sessionId } });
       expect(answers).toHaveLength(10);
       for (const a of answers) {
-        expect(a).toMatchObject({ objectiveId: objective, result: 'correct', modality: 'visual', preparatory });
+        expect(a).toMatchObject({
+          objectiveId: objective,
+          result: 'correct',
+          modality: part === 'T3.7' ? 'auditory' : 'visual',
+          preparatory,
+        });
         expect(a.originObjectiveId).toBeNull();
         // what the family may record (sheet §5), and never more than the matrix gives the objective
         for (const c of a.competencies) {
@@ -124,8 +134,8 @@ describe('stage T3, version 2.0 tried before it is switched on', () => {
     const { classroomId, teacherId } = await teacherWithClassroom(app, 't3v2-none');
     const user = { id: teacherId, kind: 'teacher' } as never;
     const games = app.get(GamesService);
-    await expect(games.openTrialRound(user, classroomId, 'T3.7', 1, 7, '2.0')).rejects.toThrow(/not ready/);
-    await expect(games.openTrialRound(user, classroomId, 'T3.7', 1, 7)).resolves.toMatchObject({
+    await expect(games.openTrialRound(user, classroomId, 'T3.8', 1, 7, '2.0')).rejects.toThrow(/not ready/);
+    await expect(games.openTrialRound(user, classroomId, 'T3.8', 1, 7)).resolves.toMatchObject({
       questions: expect.any(Array),
     });
   });

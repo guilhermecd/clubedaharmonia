@@ -2,7 +2,7 @@ import { type ListenOption, type ListenQuestion } from '@clube/games';
 import { parsePitchedNote as p } from '@clube/theory';
 import { describe, expect, it } from 'vitest';
 import i18n from '../i18n';
-import { listenFeedback, listenQuestionText, optionLabel } from './listen-text';
+import { listenFeedback, listenQuestionText, optionLabel, staffPlacesLabel } from './listen-text';
 
 const t = i18n.t.bind(i18n);
 type Listen = Omit<ListenQuestion, 'correctIndex'>;
@@ -56,5 +56,60 @@ describe('T4.8 Ouça nas duas claves: texts', () => {
       title: 'Mais grave.',
       line: 'A nota escrita é Dó; a segunda é Si, mais grave.',
     });
+  });
+});
+
+describe('T3.7 Ouça na pauta (v2.0): texts', () => {
+  const staff = (...names: string[]): ListenOption => ({ kind: 'staff', value: notes(...names) });
+  const v2 = { kind: 'listen', index: 0, sounds: [], mustHear: true, replayAfterAnswer: true } as const;
+
+  it('the staves say their places, never the names nor a shape that tells them apart', () => {
+    expect(staffPlacesLabel(t, notes('E4', 'F4', 'G4'))).toBe('notas na 1ª linha, no 1º espaço, na 2ª linha');
+    expect(staffPlacesLabel(t, notes('A4'))).toBe('a nota no 2º espaço');
+  });
+
+  it('AM and AX: what the staves share, and the notes heard after the answer', () => {
+    const right = staff('G4', 'A4', 'G4', 'A4');
+    const am: Listen = { ...v2, prompt: 'staffMelody', options: [staff('G4', 'A4', 'B4', 'A4'), right] };
+    expect(listenQuestionText(t, am).hint).toBe('As duas pautas começam na mesma nota.');
+    expect(listenFeedback(t, am, right, am.options[0]!, false)).toEqual({
+      title: 'Era a Opção 2.',
+      line: 'Você ouviu Sol, Lá, Sol, Lá.',
+    });
+    expect(listenFeedback(t, am, right, right, true).title).toBe('Isso!');
+  });
+
+  it('AF: the melody from the written note, and its last note', () => {
+    const af: Listen = {
+      ...v2,
+      prompt: 'lastNote',
+      options: [staff('F4'), staff('B4')],
+      written: notes('G4', 'A4', 'B4'),
+      shown: 1,
+    };
+    expect(listenQuestionText(t, af)).toEqual({
+      title: 'Qual é a última nota da melodia?',
+      hint: 'A melodia começa na nota escrita.',
+    });
+    expect(listenFeedback(t, af, af.options[1]!, af.options[0]!, false)).toEqual({
+      title: 'Era a Opção 2.',
+      line: 'Você ouviu Sol, Lá, Si: a última é Si.',
+    });
+  });
+
+  it('AR: the second note lower, the same or higher', () => {
+    const ar: Listen = {
+      ...v2,
+      prompt: 'nextNote',
+      options: [staff('A4', 'G4'), staff('A4', 'A4'), staff('A4', 'B4')],
+    };
+    expect(listenQuestionText(t, ar).hint).toBe('A primeira nota é a mesma nas três pautas.');
+    expect(listenFeedback(t, ar, ar.options[1]!, ar.options[1]!, true)).toEqual({
+      title: 'Isso!',
+      line: 'A primeira nota é Lá; a segunda é Lá, a mesma nota.',
+    });
+    expect(listenFeedback(t, ar, ar.options[0]!, ar.options[2]!, false).line).toBe(
+      'A primeira nota é Lá; a segunda é Sol, mais grave.',
+    );
   });
 });

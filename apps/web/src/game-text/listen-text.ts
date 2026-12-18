@@ -35,6 +35,14 @@ const noteNames = (notes: readonly PitchedNote[]) => names(notes.map((n) => n.no
 const optionNumber = (q: PublicListen, option: ListenOption) =>
   q.options.findIndex((o) => optionKey(o) === optionKey(option)) + 1;
 
+/** T3 v2.0: what a staff of the answers shows, place by place ("1ª linha, 1º espaço, 2ª linha"), never the names. */
+export function staffPlacesLabel(t: TFunction, notes: readonly PitchedNote[]): string {
+  const places = notes.map((n) => positionText(t, staffPosition(n))).join(', ');
+  return (t as unknown as Translate)(notes.length === 1 ? 'listen.staffPlace' : 'listen.staffPlaces', {
+    position: places,
+  });
+}
+
 /** The words of an option (also what screen readers say for a figure or a drawing). */
 export function optionLabel(t: TFunction, option: ListenOption): string {
   const tr = t as unknown as Translate;
@@ -72,6 +80,9 @@ export function listenQuestionText(t: TFunction, q: PublicListen): { title: stri
   const title = tr(`listen.questions.${q.prompt}`, { instrument: theInstrument(t, q.instrument) });
   if (q.prompt === 'middleOne') return { title, hint: tr('listen.notTheEnds') };
   if (q.prompt === 'staffNote') return { title, hint: tr('listen.reference') };
+  // T3 v2.0: what the staves have in common, never what tells them apart
+  if (q.prompt === 'lastNote' || q.prompt === 'nextNote') return { title, hint: tr(`listen.${q.prompt}Hint`) };
+  if (q.prompt === 'staffMelody' && q.replayAfterAnswer) return { title, hint: tr('listen.sameStartHint') };
   if (q.prompt === 'clefMelody' || q.prompt === 'soundOfStaff' || q.prompt === 'secondToWritten') {
     return { title, hint: tr(`listen.${q.prompt}Hint`) };
   }
@@ -116,6 +127,28 @@ export function listenFeedback(
   const yes = tr('listen.feedback.correct');
   const f = (key: string, values: Record<string, unknown> = {}) => tr(`listen.feedback.${key}`, values);
   const value = right.value as TextAnswer;
+  // T3 v2.0 (T3.7): the notes heard, by name, and the right staff lighting as they sound again
+  if (q.replayAfterAnswer || q.prompt === 'lastNote' || q.prompt === 'nextNote') {
+    const was = correct ? yes : f('optionWas', { number: optionNumber(q, right) });
+    const heard = right.kind === 'staff' ? right.value : [];
+    if (q.prompt === 'lastNote') {
+      const melody = q.written ?? [];
+      return { title: was, line: f('lastNoteIs', { names: noteNames(melody), last: noteNames(melody.slice(-1)) }) };
+    }
+    if (q.prompt === 'nextNote') {
+      const [first, second] = heard;
+      const relation = diatonicIndex(second!) - diatonicIndex(first!);
+      return {
+        title: was,
+        line: f('nextNoteIs', {
+          first: noteNames([first!]),
+          second: noteNames([second!]),
+          relation: f(`relations.${relation < 0 ? 'secondLower' : relation > 0 ? 'secondHigher' : 'equal'}`),
+        }),
+      };
+    }
+    return { title: was, line: f('melodyHeard', { names: noteNames(heard) }) };
+  }
   switch (q.prompt) {
     case 'singable': {
       const line = f(value === 'yes' ? 'singableYes' : 'singableNo');

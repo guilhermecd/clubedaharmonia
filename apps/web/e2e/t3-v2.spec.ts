@@ -35,6 +35,8 @@ const LEVELS = [
   ['T3.6', 1],
   ['T3.6', 2],
   ['T3.6', 3],
+  ['T3.7', 1],
+  ['T3.7', 2],
 ] as const;
 
 for (const [part, level] of LEVELS) {
@@ -117,4 +119,30 @@ test('T3.6: a key chosen in silence can be changed before "Pronto"; the keyboard
   await ready.click();
   await expect(page.getByRole('status')).toHaveAttribute('data-result', 'correct');
   await fits(page, info);
+});
+
+test('T3.7: the answers wait for the melody to the end; a sound that does not play is never a mistake', async ({
+  page,
+  request,
+}, info) => {
+  // the piano does not load: the melody cannot play
+  await page.route('**/audio/piano/**', (route) => route.abort());
+  const { sessionId } = await tryRound(page, request, info, 'T3.7', 1, 3, '2.0');
+  const { question, answer } = (await rightAnswers(sessionId))[0]!;
+  if (question.kind !== 'listen' || !('optionIndex' in answer)) throw new Error('a listen question');
+  const answers = page.getByRole('region', { name: ptBR.round.answersRegion });
+  await expect(page.getByRole('alert')).toHaveText(ptBR.listen.soundFailed);
+  for (const button of await answers.getByRole('button').all()) await expect(button).toBeDisabled();
+  await expect(page.getByRole('status')).toHaveCount(0);
+  await fits(page, info);
+
+  // the piano comes back: "Ouvir" plays it to the end, and only then the answers open
+  await page.unroute('**/audio/piano/**');
+  await page.getByRole('button', { name: /Ouvir/ }).first().click();
+  await expect(page.getByText(ptBR.listen.hearToTheEnd)).toBeVisible();
+  await expect(answers.getByRole('button').first()).toBeDisabled();
+  await expect(answers.getByRole('button').first()).toBeEnabled({ timeout: 15_000 });
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await answers.getByRole('button').nth(answer.optionIndex).click();
+  await expect(page.getByRole('status')).toHaveAttribute('data-result', 'correct');
 });

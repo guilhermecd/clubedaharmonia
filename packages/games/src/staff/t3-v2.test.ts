@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import {
   type FindQuestion,
+  type ListenQuestion,
   type KeySequenceQuestion,
   type PlaceQuestion,
   type SequenceQuestion,
@@ -89,7 +90,7 @@ function expectLevel(substage: string, level: number, objective: string) {
     expect(longestFamilyRun(questions.map((q) => ({ id: q.family })))).toBeLessThanOrEqual(3);
     for (const q of questions) {
       expect(q.objective).toBe(objective);
-      expect(q.modality).toBe('visual');
+      expect(q.modality).toBe(substage === 'T3.7' ? 'auditory' : 'visual');
       const answer = rightAnswer(q.question);
       expect(answerFits(q.question, answer)).toBe(true);
       expect(gradeAnswer(q.question, answer).result).toBe('correct');
@@ -132,6 +133,8 @@ describe('T3 v2.0 · competencies recorded by each question (table approved 18/1
     'T3-O10': { TK: ['C08', 'C07'], TG: ['C08', 'C07'], TA: ['C08', 'C07'] },
     'T3-O11': { TK: ['C08', 'C07'], TC: ['C08', 'C07'], KP: ['C09', 'C07'] },
     'T3-O12': { TK: ['C08', 'C07'], TC: ['C08', 'C07'], SK: ['C08', 'C07', 'C02'] },
+    'T3-O13': { AM: ['C08', 'C02'], AF: ['C08', 'C02'] },
+    'T3-O14': { AX: ['C08', 'C02'], AR: ['C08', 'C01'] },
   };
   it.each([
     ['T3.1', 1, 'T3-O01', true],
@@ -146,6 +149,8 @@ describe('T3 v2.0 · competencies recorded by each question (table approved 18/1
     ['T3.6', 1, 'T3-O10', false],
     ['T3.6', 2, 'T3-O11', false],
     ['T3.6', 3, 'T3-O12', false],
+    ['T3.7', 1, 'T3-O13', false],
+    ['T3.7', 2, 'T3-O14', false],
   ] as const)('%s level %i (%s): the table, inside what the sheet allows; preparatory: %s', (part, level, o, prep) => {
     for (const questions of rounds(part, level).slice(0, 50)) {
       for (const q of questions) {
@@ -708,5 +713,184 @@ describe('T3 v2.0 · T3.6 Leia e toque (O10–O12)', () => {
       });
     }
     expect([...pairings].sort()).toEqual(['3:false', '3:true', '4:false', '4:true']);
+  });
+});
+
+describe('T3 v2.0 · T3.7 Ouça na pauta (O13, O14)', () => {
+  it('O13: AM 6, AF 4', () => expectLevel('T3.7', 1, 'T3-O13'));
+  it('O14: AX 6, AR 4', () => expectLevel('T3.7', 2, 'T3-O14'));
+
+  const melodyOf = (o: ListenQuestion['options'][number]) => (o as { value: readonly PitchedNote[] }).value;
+  const movesOf = (m: readonly PitchedNote[]) => m.slice(1).map((n, i) => index(n) - index(m[i]!));
+  const listens = (level: 1 | 2, family: string) =>
+    rounds('T3.7', level).map((qs) => qs.filter((q) => q.family === family).map((q) => q.question as ListenQuestion));
+  /** The sound: piano, every note the same length, force and spacing; its notes in order. */
+  function expectEvenSound(q: ListenQuestion, notes: readonly PitchedNote[]) {
+    expect(q.sounds).toHaveLength(1);
+    const { events } = q.sounds[0]!;
+    expect(events.map((e) => e.pitch)).toEqual(notes.map(sci));
+    events.forEach((e, i) => {
+      expect(e).toMatchObject({ instrument: 'piano', duration: events[0]!.duration, gain: events[0]!.gain });
+      expect(e.at).toBeCloseTo(i * (events[1]?.at ?? 0));
+    });
+    expect(q).toMatchObject({ mustHear: true, replayAfterAnswer: true });
+  }
+  /** How often a way to choose without listening is right: it must be close to a coin. */
+  const coin = (hits: number, total: number) => {
+    expect(hits / total).toBeGreaterThan(0.35);
+    expect(hits / total).toBeLessThan(0.65);
+  };
+
+  it('AM: 3–4 notes to neighbours, never the same twice in a row; same start and length; parting on the 2nd, 3rd and 4th', () => {
+    const parts = new Map<string, number>();
+    let higherEnd = 0;
+    let ends = 0;
+    let moreUp = 0;
+    let total = 0;
+    for (const round of listens(1, 'AM')) {
+      for (const q of round) {
+        expect(q.prompt).toBe('staffMelody');
+        const [a, b] = q.options.map(melodyOf) as [PitchedNote[], PitchedNote[]];
+        const right = melodyOf(q.options[q.correctIndex]!);
+        expectEvenSound(q, right);
+        expect(a.length).toBe(b.length);
+        expect([3, 4]).toContain(a.length);
+        expect(sci(a[0]!)).toBe(sci(b[0]!));
+        for (const m of [a, b]) {
+          for (const step of movesOf(m)) expect(Math.abs(step)).toBe(1);
+          for (const n of m) expect(inPool(n, ALL_12)).toBe(true);
+        }
+        const at = a.findIndex((n, i) => sci(n) !== sci(b[i]!));
+        expect(at).toBeGreaterThan(0);
+        parts.set(`${a.length}:${at}`, (parts.get(`${a.length}:${at}`) ?? 0) + 1);
+        // ways to choose without listening
+        const other = melodyOf(q.options[1 - q.correctIndex]!);
+        if (index(right.at(-1)!) !== index(other.at(-1)!)) {
+          ends++;
+          higherEnd += index(right.at(-1)!) > index(other.at(-1)!) ? 1 : 0;
+        }
+        const ups = (m: readonly PitchedNote[]) => movesOf(m).filter((x) => x > 0).length;
+        if (ups(right) !== ups(other)) {
+          total++;
+          moreUp += ups(right) > ups(other) ? 1 : 0;
+        }
+      }
+    }
+    expect([...parts.keys()].sort()).toEqual(['3:1', '3:2', '4:1', '4:2', '4:3']);
+    coin(higherEnd, ends);
+    coin(moreUp, total);
+  });
+
+  it('AF: only the first note before the answer; two last notes the melody could reach, lower first', () => {
+    let nearer = 0;
+    let onFirst = 0;
+    let rightOnFirst = 0;
+    let higher = 0;
+    let total = 0;
+    const lengths = new Set<number>();
+    for (const round of listens(1, 'AF')) {
+      for (const q of round) {
+        expect(q).toMatchObject({ prompt: 'lastNote', shown: 1 });
+        const melody = q.written!;
+        expectEvenSound(q, melody);
+        lengths.add(melody.length);
+        for (const step of movesOf(melody)) expect(Math.abs(step)).toBe(1);
+        const [low, high] = q.options.map((o) => melodyOf(o)[0]!) as [PitchedNote, PitchedNote];
+        expect(index(low)).toBeLessThan(index(high));
+        const right = melodyOf(q.options[q.correctIndex]!)[0]!;
+        const other = melodyOf(q.options[1 - q.correctIndex]!)[0]!;
+        expect(sci(right)).toBe(sci(melody.at(-1)!));
+        // the other one could be the end of a melody of this length too (same distance parity)
+        expect((index(other) - index(melody[0]!) + melody.length - 1) % 2).toBe(0);
+        expect(Math.abs(index(other) - index(melody[0]!))).toBeLessThanOrEqual(melody.length - 1);
+        const d = (n: PitchedNote) => Math.abs(index(n) - index(melody[0]!));
+        expect(d(right)).not.toBe(d(other));
+        nearer += d(right) < d(other) ? 1 : 0;
+        // "the note the melody started on" is no answer either
+        if (d(right) === 0 || d(other) === 0) {
+          onFirst++;
+          rightOnFirst += d(right) === 0 ? 1 : 0;
+        }
+        higher += q.correctIndex;
+        total++;
+      }
+    }
+    expect([...lengths].sort()).toEqual([3, 4]);
+    coin(higher, total);
+    coin(nearer, total);
+    coin(rightOnFirst, onFirst);
+  });
+
+  it('AX: 4–5 notes, neighbours or the same; at least 3 of 6 share 2 notes or more, 2 of these the last note; repeats and turns in every round', () => {
+    let higherEnd = 0;
+    let ends = 0;
+    let withRepeat = 0;
+    let total = 0;
+    for (const round of listens(2, 'AX')) {
+      let prefix = 0;
+      let prefixEnd = 0;
+      for (const q of round) {
+        const [a, b] = q.options.map(melodyOf) as [PitchedNote[], PitchedNote[]];
+        const right = melodyOf(q.options[q.correctIndex]!);
+        const other = melodyOf(q.options[1 - q.correctIndex]!);
+        expectEvenSound(q, right);
+        expect(a.length).toBe(b.length);
+        expect([4, 5]).toContain(a.length);
+        expect(sci(a[0]!)).toBe(sci(b[0]!));
+        expect(a.map(sci)).not.toEqual(b.map(sci));
+        for (const m of [a, b]) {
+          for (const step of movesOf(m)) expect(Math.abs(step)).toBeLessThanOrEqual(1);
+          // never the same note three times in a row
+          expect(movesOf(m).some((x, i) => x === 0 && movesOf(m)[i + 1] === 0)).toBe(false);
+        }
+        const common = a.findIndex((n, i) => sci(n) !== sci(b[i]!));
+        if (common >= 2) {
+          prefix++;
+          if (sci(a.at(-1)!) === sci(b.at(-1)!)) prefixEnd++;
+        }
+        if (index(right.at(-1)!) !== index(other.at(-1)!)) {
+          ends++;
+          higherEnd += index(right.at(-1)!) > index(other.at(-1)!) ? 1 : 0;
+        }
+        // only one of the two has a repeated note: is it the right one?
+        if (movesOf(right).includes(0) !== movesOf(other).includes(0)) {
+          total++;
+          withRepeat += movesOf(right).includes(0) ? 1 : 0;
+        }
+      }
+      expect(prefix).toBeGreaterThanOrEqual(3);
+      expect(prefixEnd).toBeGreaterThanOrEqual(2);
+    }
+    coin(higherEnd, ends);
+    // "the one with a repeated note" is no clue either
+    coin(withRepeat, total);
+  });
+
+  it('AR: the first note and a neighbour or the same; 3 staves low to high; 2–1–1 a round, the extra alternating', () => {
+    for (const [r, round] of listens(2, 'AR').entries()) {
+      const counts = [0, 0, 0];
+      for (const q of round) {
+        expect(q.prompt).toBe('nextNote');
+        const staves = q.options.map(melodyOf);
+        const [first] = staves[0]! as [PitchedNote];
+        staves.forEach((s, i) => {
+          expect(sci(s[0]!)).toBe(sci(first));
+          expect(index(s[1]!) - index(first)).toBe(i - 1);
+        });
+        expectEvenSound(q, staves[q.correctIndex]!);
+        counts[q.correctIndex]!++;
+      }
+      expect([...counts].sort()).toEqual([1, 1, 2]);
+      // the extra changes with the student's round
+      void r;
+    }
+    const extraOf = (seed: number, round: number) => {
+      const qs = drawTrailRoundV2('T3.7', 2, seed, round).filter((q) => q.family === 'AR');
+      const counts = [0, 0, 0];
+      for (const q of qs) counts[(q.question as ListenQuestion).correctIndex]!++;
+      return counts.indexOf(2);
+    };
+    const extras = new Set([0, 1, 2, 3].map((round) => extraOf(7, round)));
+    expect(extras.size).toBeGreaterThan(1);
   });
 });

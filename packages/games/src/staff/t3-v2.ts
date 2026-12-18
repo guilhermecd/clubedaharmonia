@@ -47,7 +47,8 @@ import type {
 } from '../keyboard/questions';
 import { type Random, pick, shuffle } from '../random';
 import { balancedPositions } from '../recipe';
-import { type Family, type LevelSpec, withEvidence } from '../v2/rounds';
+import { type ListenOption, type ListenQuestion, type Sound } from '../listen/questions';
+import { type Family, type LevelSpec, type V2Question, withEvidence } from '../v2/rounds';
 import { drawNote, notesBetween, placeAnswer, staffText } from './t3';
 
 /** The 9 places inside the staff, Mi4 (1st line) to Fá5 (5th line). */
@@ -89,6 +90,10 @@ export const T3_POSSIBLE_COMPETENCIES: Readonly<Record<string, readonly string[]
   TC: ['C08', 'C07'],
   KP: ['C09', 'C07'],
   SK: ['C08', 'C07', 'C02'],
+  AM: ['C08', 'C02'],
+  AF: ['C08', 'C02', 'C01'],
+  AX: ['C08', 'C02'],
+  AR: ['C08', 'C01', 'C02'],
 };
 
 /**
@@ -430,6 +435,18 @@ function shuffledTurns<T>(state: DrawState, key: string, values: readonly T[], r
       state.random,
       Array.from({ length: n }, (_, i) => values[(i + round) % values.length]!),
     );
+    all.set(key, deck);
+  }
+  return deck.pop()!;
+}
+
+/** The values given, each once, in a shuffled order over the questions of a round. */
+function shuffledTurnsOf<T>(state: DrawState, key: string, values: readonly T[]): T {
+  const all = decks.get(state) ?? new Map<string, unknown[]>();
+  decks.set(state, all);
+  let deck = all.get(key) as T[] | undefined;
+  if (!deck || deck.length === 0) {
+    deck = shuffle(state.random, [...values]);
     all.set(key, deck);
   }
   return deck.pop()!;
@@ -815,6 +832,255 @@ const SK: Family = {
   },
 };
 
+// ---- T3.7 Ouça na pauta (O13, O14). The rules of the T3 sheet (§6.5), not the melodies of T4.8.
+
+/** T3.7 reads Dó4 to Sol5. */
+const T37 = ALL_12;
+const inT37 = (n: PitchedNote) => T37.some((m) => sci(m) === sci(n));
+/** Every note of a T3.7 sound: the piano, the same length, force and spacing (no rhythm, no accent). */
+const NOTE_EVERY = 0.6;
+const NOTE_LENGTH = 0.57;
+const NOTE_GAIN = 0.8;
+const t3Sound = (notes: readonly PitchedNote[]): Sound => ({
+  events: notes.map((n, i) => ({
+    at: i * NOTE_EVERY,
+    duration: NOTE_LENGTH,
+    gain: NOTE_GAIN,
+    pitch: sci(n),
+    instrument: 'piano' as const,
+  })),
+});
+/** O13: to a neighbour, never the same note. O14: neighbours and repeated notes. */
+const O13_STEPS = [-1, 1] as const;
+const O14_STEPS = [-1, 0, 1] as const;
+
+/**
+ * `notes` carried on to `length` inside Dó4–Sol5, each step one of `moves`, never the same note
+ * three times in a row (a melody, not a note held); undefined at a dead end.
+ */
+function walkOn(state: DrawState, notes: PitchedNote[], length: number, moves: readonly number[]) {
+  while (notes.length < length) {
+    const held = notes.length >= 2 && sci(notes.at(-1)!) === sci(notes.at(-2)!);
+    const next = moves
+      .filter((m) => !(held && m === 0))
+      .map((m) => diatonicShift(notes.at(-1)!, m))
+      .filter(inT37);
+    if (next.length === 0) return undefined;
+    notes.push(pick(state.random, next));
+  }
+  return notes;
+}
+
+/**
+ * Two melodies of the same first notes (`common`) and length; at note `common` the other one
+ * takes another step, then walks on its own. With `sameEnd`, the two meet again on the last
+ * note. Both are valid melodies of the level; never the same melody.
+ */
+function twoWalks(
+  state: DrawState,
+  length: number,
+  common: number,
+  moves: readonly number[],
+  sameEnd: boolean,
+): { right: PitchedNote[]; other: PitchedNote[] } {
+  for (let tries = 0; tries < 2000; tries++) {
+    const right = walkOn(state, [pick(state.random, T37)], length, moves);
+    if (!right) continue;
+    const step = steps(right[common - 1]!, right[common]!);
+    const other = right.slice(0, common);
+    const held = common >= 2 && sci(other.at(-1)!) === sci(other.at(-2)!);
+    const turn = moves.filter((m) => m !== step && !(held && m === 0));
+    if (turn.length === 0) continue;
+    other.push(diatonicShift(other.at(-1)!, pick(state.random, turn)));
+    if (!inT37(other.at(-1)!) || !walkOn(state, other, length, moves)) continue;
+    const ends = sci(other.at(-1)!) === sci(right.at(-1)!);
+    if (ends !== sameEnd) continue;
+    return { right, other };
+  }
+  throw new Error(`no two melodies of ${length} notes parting after ${common}`);
+}
+
+const staffChoice = (value: readonly PitchedNote[]): ListenOption => ({ kind: 'staff', value });
+
+/** Two staves, the right one at `want`. */
+const twoStaves = (right: readonly PitchedNote[], other: readonly PitchedNote[], want: number): ListenOption[] =>
+  want === 0 ? [staffChoice(right), staffChoice(other)] : [staffChoice(other), staffChoice(right)];
+
+/** A listening question of T3.7: the sound plays to its end before the answers open, and again after. */
+const hearing = (q: Omit<ListenQuestion, 'mustHear' | 'replayAfterAnswer'>): ListenQuestion => ({
+  ...q,
+  mustHear: true,
+  replayAfterAnswer: true,
+});
+
+/**
+ * The 6 AM of a round: how long and where the two staves part (the 2nd, 3rd or 4th note). The
+ * last one alternates by round, so 3 and 4 notes are 3–3 or 2–4.
+ */
+const AM_SHAPES = [
+  [3, 1],
+  [3, 2],
+  [4, 1],
+  [4, 2],
+  [4, 3],
+] as const;
+const amShape = (round: number) => (round % 2 === 0 ? ([3, 2] as const) : ([4, 3] as const));
+
+/**
+ * AM: "Qual pauta mostra esta melodia?" A melody of 3–4 notes, each to a neighbour, never the same
+ * note twice in a row; two staves with the same first note and length, parting at a note that
+ * changes from question to question. The staves never sound before the answer.
+ */
+const AM: Family = {
+  id: 'AM',
+  game: 'listen',
+  options: 2,
+  modality: 'auditory',
+  draw: ({ state, want, round }): ListenQuestion => {
+    const [length, common] = shuffledTurnsOf(state, 'amShape', [...AM_SHAPES, amShape(round)]);
+    const { right, other } = twoWalks(state, length, common, O13_STEPS, false);
+    return hearing({
+      kind: 'listen',
+      index: state.index,
+      prompt: 'staffMelody',
+      sounds: [t3Sound(right)],
+      options: twoStaves(right, other, want),
+      correctIndex: want,
+    });
+  },
+};
+
+/**
+ * AF: "Qual é a última nota?" The first note written; the melody (3–4 notes, to neighbours, never
+ * the same note twice in a row) heard from it; two staves of one note, the last note and another
+ * one the same melody length could reach, lower first. Only the first note shows before the
+ * answer; the whole melody after.
+ */
+const AF: Family = {
+  id: 'AF',
+  game: 'listen',
+  options: 2,
+  modality: 'auditory',
+  draw: ({ state, want, round }): ListenQuestion => {
+    const length = inTurn(state, 'afLength', [3, 4] as const, round);
+    // the last note is the nearer one to the first note in half the AF, the farther in the others:
+    // "the nearer one" is no answer without listening (a walk ends near its start more often)
+    const nearer = evenly(state, 'afNearer', [true, false] as const);
+    for (let tries = 0; tries < 500; tries++) {
+      const melody = walkOn(state, [pick(state.random, T37)], length, O13_STEPS);
+      if (!melody) continue;
+      const [first] = melody as [PitchedNote];
+      const last = melody.at(-1)!;
+      // the ends a melody of this length can reach from the first note (same parity: no clue there)
+      const reach = Array.from({ length }, (_, i) => diatonicShift(first, 2 * i - (length - 1))).filter(
+        (n) => inT37(n) && sci(n) !== sci(last),
+      );
+      // the right one lower (want 0) or higher than the other
+      const away = (n: PitchedNote) => Math.abs(steps(first, n));
+      const others = reach.filter(
+        (n) =>
+          (want === 0 ? steps(last, n) > 0 : steps(last, n) < 0) &&
+          (nearer ? away(n) > away(last) : away(n) < away(last)),
+      );
+      if (others.length === 0) continue;
+      const other = pick(state.random, others);
+      return hearing({
+        kind: 'listen',
+        index: state.index,
+        prompt: 'lastNote',
+        sounds: [t3Sound(melody)],
+        options: twoStaves([last], [other], want),
+        correctIndex: want,
+        written: melody,
+        shown: 1,
+      });
+    }
+    throw new Error('no melody for AF');
+  },
+};
+
+/**
+ * The 6 AX of a round (§6.5): where the two staves part and whether they meet again on the last
+ * note. At least 3 share 2 notes or more at the start, and 2 of these the last note too; the last
+ * shape alternates by round.
+ */
+const AX_SHAPES = [
+  { common: 2, sameEnd: true },
+  { common: 3, sameEnd: true },
+  { common: 2, sameEnd: false },
+  { common: 1, sameEnd: false },
+  { common: 1, sameEnd: false },
+] as const;
+const axShape = (round: number) =>
+  round % 2 === 0 ? ({ common: 3, sameEnd: false } as const) : ({ common: 1, sameEnd: true } as const);
+
+/**
+ * AX: "Qual pauta mostra esta melodia?" 4–5 notes, to neighbours or the same note; two staves of
+ * the same first note and length (same piano, length and spacing in the sound).
+ */
+const AX: Family = {
+  id: 'AX',
+  game: 'listen',
+  options: 2,
+  modality: 'auditory',
+  draw: ({ state, want, round }): ListenQuestion => {
+    const { common, sameEnd } = shuffledTurnsOf(state, 'axShape', [...AX_SHAPES, axShape(round)]);
+    // meeting again after parting needs a note between: 5 notes when they part on the 4th
+    const length = common + (sameEnd ? 2 : 1) > 4 ? 5 : evenly(state, 'axLength', [4, 5] as const);
+    const { right, other } = twoWalks(state, length, common, O14_STEPS, sameEnd);
+    return hearing({
+      kind: 'listen',
+      index: state.index,
+      prompt: 'staffMelody',
+      sounds: [t3Sound(right)],
+      options: twoStaves(right, other, want),
+      correctIndex: want,
+    });
+  },
+};
+
+/**
+ * AR: the first note written and played, then the next one heard: lower, the same or higher, a
+ * neighbour or the same. Three staves, low to high, each with the first note and one of the three;
+ * choosing reads them (C08) after hearing the relation (C01). 2–1–1 a round through the answer
+ * balance, the extra alternating.
+ */
+const AR: Family = {
+  id: 'AR',
+  game: 'listen',
+  options: 3,
+  modality: 'auditory',
+  draw: ({ state, want }): ListenQuestion => {
+    // room for a neighbour on both sides
+    const first = drawNote(state, T37.slice(1, -1));
+    const options = [-1, 0, 1].map((m) => staffChoice([first, diatonicShift(first, m)]));
+    const second = diatonicShift(first, want - 1);
+    return hearing({
+      kind: 'listen',
+      index: state.index,
+      prompt: 'nextNote',
+      sounds: [t3Sound([first, second])],
+      options,
+      correctIndex: want,
+    });
+  },
+};
+
+/** At least one heard melody with a repeated note and one turning back, in the 6 AX of a round (§6.5). */
+function axRound(questions: readonly V2Question[]): boolean {
+  const heard = questions
+    .filter((q) => q.family === 'AX')
+    .map((q) => (q.question as ListenQuestion).options[(q.question as ListenQuestion).correctIndex]!)
+    .map((o) => (o as { value: readonly PitchedNote[] }).value);
+  const moves = heard.map((m) => m.slice(1).map((n, i) => Math.sign(steps(m[i]!, n))));
+  const repeats = moves.some((ms) => ms.includes(0));
+  const turns = moves.some((ms) => {
+    const way = ms.filter((x) => x !== 0);
+    return way.some((x, i) => i > 0 && x !== way[i - 1]);
+  });
+  return repeats && turns;
+}
+
 // ---- levels
 
 const C08 = ['C08'];
@@ -936,6 +1202,22 @@ export const T3_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
       // the order of exact pitches on the keys reproduces the melody: C02 (approved table)
       { family: recording(SK, ['C08', 'C07', 'C02']), id: 'SK', count: SK_COUNT },
     ]),
+  ],
+  'T3.7': [
+    level('T3-O13', [
+      { family: recording(AM, C08_C02), id: 'AM', count: 6 },
+      // the last note heard and read (C08, C02); no C01 (decision 4 of 18/12/2026)
+      { family: recording(AF, C08_C02), id: 'AF', count: 4 },
+    ]),
+    level(
+      'T3-O14',
+      [
+        { family: recording(AX, C08_C02), id: 'AX', count: 6 },
+        // the relation heard (C01) and the staves read to answer (C08)
+        { family: recording(AR, ['C08', 'C01']), id: 'AR', count: 4 },
+      ],
+      { check: axRound },
+    ),
   ],
 };
 

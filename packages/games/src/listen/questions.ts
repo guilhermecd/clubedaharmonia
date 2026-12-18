@@ -71,7 +71,9 @@ export type ListenPrompt =
   | 'staffNote' // T3.7 level 2, after the Dó central
   | 'clefMelody' // T4.8 AP: "Qual pauta mostra esta melodia?", staves on either clef
   | 'soundOfStaff' // T4.8 PA: "Qual som é a melodia desta pauta?"
-  | 'secondToWritten'; // T4.8 AR: the written note sounds, then a hidden one
+  | 'secondToWritten' // T4.8 AR: the written note sounds, then a hidden one
+  | 'lastNote' // T3 v2.0 AF: the first note written, the melody heard: "Qual é a última nota?"
+  | 'nextNote'; // T3 v2.0 AR: "Qual pauta mostra as duas notas que você ouviu?"
 
 /** Text answers, each with its own words on the screen. */
 export const TEXT_ANSWERS = [
@@ -148,6 +150,13 @@ export interface ListenQuestion {
   readonly clefSign?: Clef;
   /** Notes of `written` shown before the answer (AR: 1, the reference); all when absent. */
   readonly shown?: number;
+  /**
+   * T3 v2.0: the answers wait until the sound has played once to its end, so a sound that did
+   * not play never becomes a mistake of the student.
+   */
+  readonly mustHear?: boolean;
+  /** T3 v2.0: after any answer, right or wrong, the melody plays again with its notes lit. */
+  readonly replayAfterAnswer?: boolean;
 }
 
 /** Key of an option, to compare options and keep answers from repeating. */

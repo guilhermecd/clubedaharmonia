@@ -5,8 +5,12 @@
 ## Pedagogia
 
 - [Trilha 1 — fichas por etapa](trilha/README.md)
-- [Referencial metodológico](metodologia/METODOLOGIA-CLUBE-DA-HARMONIA.md)
-- [Registro de decisões e pendências](validacao/REGISTRO-DE-DECISOES.md)
+- [Referencial metodológico](metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.2.md)
+- [Registro de decisões e pendências](validacao/REGISTRO-DE-DECISOES-v3.2.md)
+- [Matriz de competências v0.8](metodologia/MATRIZ-COMPETENCIAS-T1-T7-v0.8.md)
+- [Contrato dos jogos v1.1](metodologia/CONTRATO-PEDAGOGICO-DOS-JOGOS-v1.1.md)
+- [Plano integrado de validação v1.2](validacao/PLANO-VALIDACAO-T1-T7-v1.2.md)
+- [Pesquisa D18 (23 referências)](referencias/D18-PESQUISA-PEDAGOGICA-EXTERNA-v1.0.md)
 - [Contexto e regras](planejamento/2a-contexto.md)
 - [Plano T6–T12](planejamento/2b-plano-T6-a-T12.md)
 - [Plano original da fase 1 (histórico)](planejamento/2d-fase-1-plano-original.md)

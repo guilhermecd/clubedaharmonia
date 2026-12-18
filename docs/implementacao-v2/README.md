@@ -1,0 +1,30 @@
+# Registro de implementação — adequação T1–T4 à v2.0
+
+Acompanha a execução do [diagnóstico](../diagnostico-adequacao-T1-T4.md), aprovado por Guilherme em 18/12/2026 com as decisões abaixo. Cada fase tem uma branch, um Pull Request e um arquivo próprio aqui, com: requisitos pedagógicos, o que foi reaproveitado, alterações, arquivos, testes executados, resultados, divergências, pendências e riscos.
+
+As fichas e os YAML aprovados (`docs/trilha/*/revisao-v2.0/`) são a fonte do conteúdo e não são alterados para acomodar limitações técnicas. Inconsistências ou exigências simultaneamente inviáveis ficam registradas aqui e vão para aprovação.
+
+## Decisões de 18/12/2026
+
+| # | Decisão |
+|---|---|
+| 1 | Migração da T1 pelo mapa do registro T1 v2.0, mesmo com redução de numeração; a mesma política na troca da T4.8 (hastes → Ouça nas duas claves). Sem perda de conteúdo aprovado, progresso ou desbloqueio; histórico preso à versão em que foi produzido; nenhum domínio automático; migração testável, idempotente e recuperável; versões não se misturam numa tentativa. |
+| 2 | Modelo de progressão por turma. D11 é o padrão; o híbrido é experimental e só liga com autorização. Cada tentativa grava modelo e versão; trocar o modelo não apaga rodadas boas nem conquistas. |
+| 3 | Uma chave por etapa, desligada no início; disponibilidade da etapa separada da versão pedagógica; teste antes de ativar; volta à versão anterior sem perder histórico. |
+| 4 | YAML ativos preservados até a ativação; testes próprios leem `revisao-v2.0/CONFIGURACAO.yaml`. |
+| 5 | Ordem: E2E → infraestrutura → T4 → T3 → T2 → T1 → validação integrada e migração. Uma branch e um PR por fase; sem merge automático. |
+| 6 | Agora: só a infraestrutura de dados (objetivo, competência, família, origem, versão, modelo, resultado ✓/~/✗, guiada/independente, ajuda, momento, intervalos, transferência e retenção). Sem domínio automático nem bloqueio novo. Telas de laboratório, relatórios de competência, revisão espaçada e indicadores ficam para depois. Nada da D18. |
+| 7 | A falha original do CI (T4.7 nível 2, phone-360, `fits()` recebeu 25,6 px, repetida no retry) é investigada à parte da colisão de e-mails. |
+
+## Fases
+
+| Fase | Branch | Registro | Estado |
+|---|---|---|---|
+| Diagnóstico | `docs/adequacao-v2-diagnostico` | [diagnóstico](../diagnostico-adequacao-T1-T4.md) | Aprovado |
+| 0 · E2E | `fix/e2e-t4` | [fase-0-e2e.md](fase-0-e2e.md) | Em andamento |
+| 1 · Infraestrutura | — | — | Autorizada, não iniciada |
+| 2 · T4 v2.0 | — | — | Aguarda |
+| 3 · T3 v2.0 | — | — | Aguarda |
+| 4 · T2 v2.0 | — | — | Aguarda |
+| 5 · T1 v2.0 | — | — | Aguarda |
+| 6 · Validação integrada e migração | — | — | Aguarda |

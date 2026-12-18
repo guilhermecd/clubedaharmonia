@@ -67,8 +67,13 @@ function placeText(t: TFunction, place: StaffAnswer | undefined): string {
 /** The question of a staff answered with words: "Qual delas é o Ré?", "Qual está na 2ª linha?" */
 export function staffTextQuestion(t: TFunction, q: Omit<StaffTextQuestion, 'correctIndex'>): string {
   if (q.ask === 'stemSide') return t(`staff.questions.stemSide.${q.direction ?? 'up'}`);
+  if (q.ask === 'whichRegister') {
+    return t(`staff.questions.whichRegister.${q.register ?? 'higher'}`, {
+      note: noteName({ letter: q.letter ?? 'C', accidental: 0 }),
+    });
+  }
   const letter = q.ask === 'isG' ? 'G' : q.letter;
-  return t(`staff.questions.${q.ask === 'isG' ? 'isNote' : q.ask}`, {
+  return t(`staff.questions.${q.ask === 'isG' ? 'isNote' : (q.ask as Exclude<typeof q.ask, 'whichRegister'>)}`, {
     note: letter ? noteName({ letter, accidental: 0 }) : '',
     place: placeText(t, q.place),
   });
@@ -245,6 +250,13 @@ export function staffTextFeedback(
         title: correct ? t('staff.correct') : t(high ? 'staff.pair.isHigher' : 'staff.pair.isLower'),
         line: t(high ? 'staff.pair.secondHigher' : 'staff.pair.secondLower'),
       };
+    }
+    case 'clefLine':
+      return { title: correct ? t('staff.correct') : t('staff.clefLine.wrong'), line: t('staff.clefLine.line') };
+    case 'whichRegister': {
+      const number = right === 'note1' ? 1 : 2;
+      const line = t(`staff.register.${q.register ?? 'higher'}`, { note: noteName(note.note), number });
+      return { title: correct ? t('staff.names.whichRight', { number }) : t('staff.pair.wrong', { number }), line };
     }
     case 'keyOrder': {
       const left = right === 'note1Left';

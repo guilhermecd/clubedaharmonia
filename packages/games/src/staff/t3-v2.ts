@@ -20,11 +20,13 @@
  * are preparatory evidence (`preparatory`): their C08 never shows reading by itself.
  */
 import {
+  type Letter,
   type PitchedNote,
   diatonicIndex,
   diatonicShift,
   midiOf,
   parsePitchedNote,
+  staffPosition,
   toScientificPitch,
 } from '@clube/theory';
 import { type DrawState, evenly, pickNew, pickVaried } from '../drawing';
@@ -33,6 +35,9 @@ import type {
   KeyboardView,
   Movement,
   Movement3,
+  PlacePrompt,
+  PlaceQuestion,
+  SequenceQuestion,
   StaffAnswer,
   StaffQuestion,
   StaffTextQuestion,
@@ -71,6 +76,10 @@ export const T3_POSSIBLE_COMPETENCIES: Readonly<Record<string, readonly string[]
   NM: ['C08', 'C06'],
   SG: ['C08'],
   VZ: ['C08', 'C06'],
+  SP: ['C08', 'C06'],
+  PN: ['C09'],
+  SN: ['C08', 'C06', 'C02'],
+  RG: ['C08', 'C07'],
 };
 
 /**
@@ -204,8 +213,8 @@ function ps(pool: readonly PitchedNote[]): Family {
 // ---- T3.2 Mais agudo na pauta (treble clef, no names)
 
 /** Every pair of places `min` to `max` apart, lower first. */
-const pairsApart = (min: number, max: number) =>
-  INSIDE.flatMap((low, i) => INSIDE.slice(i + min, i + max + 1).map((high) => [low, high] as const));
+const pairsApart = (min: number, max: number, pool: readonly PitchedNote[] = INSIDE) =>
+  pool.flatMap((low, i) => pool.slice(i + min, i + max + 1).map((high) => [low, high] as const));
 /** O03: 4 places apart or more ("≥4 passos gráficos"). */
 const FAR = pairsApart(4, 8);
 /** O04: neighbours. */
@@ -312,10 +321,15 @@ export const stepsOfMovement = (movement: string): number[] =>
 
 const MOVEMENTS_BY_NOTES = { 3: movementsOf(2), 4: movementsOf(3) } as const;
 
+/** True when two movements differ in exactly one move: the distractor nearest to the answer. */
+const oneMoveApart = (a: string, b: string) =>
+  stepsOfMovement(a).filter((step, i) => step !== stepsOfMovement(b)[i]).length === 1;
+
 /**
  * TR: 3 or 4 neighbour or repeated notes, "Como a melodia andou?", 4 movements as options in
- * their fixed order (the place of the right one comes from which ones are shown). Nothing sounds
- * before the answer.
+ * their fixed order (the place of the right one comes from which ones are shown). Among the 3
+ * distractors, at least one differs from the answer in one move only; the others come from all
+ * the other movements (owner, 18/12/2026). Nothing sounds before the answer.
  */
 const TR: Family = {
   id: 'TR',
@@ -324,7 +338,13 @@ const TR: Family = {
   draw: ({ state, want }): StaffTextQuestion => {
     const length = evenly(state, 'trLength', [3, 4] as const);
     const all = MOVEMENTS_BY_NOTES[length];
-    const fits = all.filter((_, r) => r >= want && all.length - 1 - r >= 3 - want);
+    const sides = (r: number) => ({ before: all.slice(0, r), after: all.slice(r + 1) });
+    // the right one needs `want` options before it, 3 - want after it, and a near one among them
+    const fits = all.filter((m, r) => {
+      const { before, after } = sides(r);
+      const near = [...(want > 0 ? before : []), ...(want < 3 ? after : [])].some((o) => oneMoveApart(o, m));
+      return before.length >= want && after.length >= 3 - want && near;
+    });
     const right = pickVaried(state, fits, (m) => `tr:${m}`);
     const moves = stepsOfMovement(right);
     const reach = (start: PitchedNote) => {
@@ -336,12 +356,24 @@ const TR: Family = {
       state,
       INSIDE.filter((n) => reach(n).every(inside)),
     );
-    const r = all.indexOf(right);
-    const before = shuffle(state.random, all.slice(0, r)).slice(0, want);
-    const after = shuffle(state.random, all.slice(r + 1)).slice(0, 3 - want);
-    const options = all.filter((m) => m === right || before.includes(m) || after.includes(m)) as (
-      Movement | Movement3
-    )[];
+    const { before, after } = sides(all.indexOf(right));
+    // one near distractor first, on a side that has room for it; the others from the rest
+    const near = pick(
+      state.random,
+      [...(want > 0 ? before : []), ...(want < 3 ? after : [])].filter((o) => oneMoveApart(o, right)),
+    );
+    const fill = (side: readonly string[], n: number) =>
+      side.includes(near)
+        ? [
+            near,
+            ...shuffle(
+              state.random,
+              side.filter((o) => o !== near),
+            ).slice(0, n - 1),
+          ]
+        : shuffle(state.random, side).slice(0, n);
+    const chosen = [...fill(before, want), ...fill(after, 3 - want)];
+    const options = all.filter((m) => m === right || chosen.includes(m)) as (Movement | Movement3)[];
     return staffText(state, 'movement', reach(start), options, right as StaffAnswer);
   },
 };
@@ -362,12 +394,29 @@ const NM_SOL: Family = {
   }),
 };
 
-/** SG: Sol4 and another note of Fá4–Si4, "Qual delas é o Sol?" */
+/** The two ways SG asks, the one with a question more alternating by round. */
+const SG_WAYS = ['whichNote', 'clefLine'] as const;
+const sgCount = new WeakMap<DrawState, number>();
+
+/**
+ * SG: "Qual delas é o Sol?" (Sol4 and another note of Fá4–Si4), or "Em que linha a clave de sol
+ * marca o Sol?" (the staff with its clef and no note; the 2nd line and another line). Both ways
+ * evenly over the rounds, the extra one alternating (owner, 18/12/2026).
+ */
 const SG: Family = {
   id: 'SG',
   game: 'lightning',
   options: 2,
-  draw: ({ state, want }) => {
+  draw: ({ state, want, round }) => {
+    const nth = sgCount.get(state) ?? 0;
+    sgCount.set(state, nth + 1);
+    const way = SG_WAYS[(nth + round) % 2]!;
+    if (way === 'clefLine') {
+      // lines from the bottom: the 2nd and one above it, or the 1st and the 2nd
+      const other = want === 0 ? pick(state.random, ['line3', 'line4', 'line5'] as const) : 'line1';
+      const options: StaffAnswer[] = want === 0 ? ['line2', other] : [other, 'line2'];
+      return staffText(state, 'clefLine', [], options, 'line2');
+    }
     const other = drawNote(
       state,
       AROUND_SOL.filter((n) => sci(n) !== sci(SOL)),
@@ -402,12 +451,170 @@ const VZ_SOL: Family = {
   },
 };
 
+// ---- T3.4 As notas da pauta and T3.5 Dó central
+
+/** O06: Mi4 to Ré5 (the 7 names once each). */
+const T34_N1 = notesBetween('E4', 'D5');
+/** O08: Dó4 to Sol4. */
+const T35_N1 = notesBetween('C4', 'G4');
+/** O09: Dó4 to Sol5, the whole reach of T3 (the only ledger line is the Dó central's). */
+const ALL_12 = notesBetween('C4', 'G5');
+const MIDDLE_C = parsePitchedNote('C4');
+const LETTERS: readonly Letter[] = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+
+/** NM: "Que nota é esta?", 4 different names in scale order, the right one at `want`. */
+function nm(pool: readonly PitchedNote[]): Family {
+  return {
+    id: 'NM',
+    game: 'lightning',
+    options: 4,
+    draw: ({ state, want }): StaffQuestion => {
+      const note = drawNote(state, pool);
+      return {
+        kind: 'staff',
+        index: state.index,
+        note,
+        options: Array.from({ length: 4 }, (_, i) => diatonicShift(note, i - want).note.letter),
+        correctIndex: want,
+      };
+    },
+  };
+}
+
+/** SP: two notes with different names, "Qual delas é o Ré?"; the other note 1–3 places away. */
+function sp(pool: readonly PitchedNote[]): Family {
+  return {
+    id: 'SP',
+    game: 'lightning',
+    options: 2,
+    draw: ({ state, want }) => {
+      const right = drawNote(state, pool);
+      const other = pick(
+        state.random,
+        pool.filter((n) => n.note.letter !== right.note.letter && Math.abs(steps(right, n)) <= 3),
+      );
+      const notes = want === 0 ? [right, other] : [other, right];
+      return staffText(state, 'whichNote', notes, ['note1', 'note2'], want === 0 ? 'note1' : 'note2', {
+        letter: right.note.letter,
+      });
+    },
+  };
+}
+
+/** RG: two notes with the same name an octave apart, "Qual delas é o Mi mais agudo?" (or mais grave). */
+const RG: Family = {
+  id: 'RG',
+  game: 'lightning',
+  options: 2,
+  draw: ({ state, want }) => {
+    const low = drawNote(
+      state,
+      ALL_12.filter((n) => ALL_12.some((m) => steps(n, m) === 7)),
+    );
+    const high = diatonicShift(low, 7);
+    const register = evenly(state, 'rg', ['lower', 'higher'] as const);
+    const asked = register === 'lower' ? low : high;
+    const other = register === 'lower' ? high : low;
+    const notes = want === 0 ? [asked, other] : [other, asked];
+    return staffText(state, 'whichRegister', notes, ['note1', 'note2'], want === 0 ? 'note1' : 'note2', {
+      letter: low.note.letter,
+      register,
+    });
+  },
+};
+
+/** How a PN asks: a name alone (every place with it is right), a name and its register, or the Dó central. */
+type PnWay = 'name' | 'register' | 'middleC';
+const pnCount = new WeakMap<DrawState, number>();
+const stepOf = (note: PitchedNote) => staffPosition(note).step;
+
+/**
+ * PN, Ponha na pauta on the treble clef, inside `pool` (the reach of the level, §6.2): the note
+ * moves one place at a time, only inside the reach (so the only ledger line is the Dó central's),
+ * and nothing sounds before "Pronto". A name alone takes every place with that name; a register
+ * ("o Mi mais agudo") or the Dó central one exact place. It starts on any place of the reach that
+ * is no right answer, from above and from below evenly when both have room. The ways of the
+ * level's PN come in `ways`, in turn.
+ */
+function pn(pool: readonly PitchedNote[], ways: readonly PnWay[], names: readonly PitchedNote[] = pool): Family {
+  const range = { minStep: stepOf(pool[0]!), maxStep: stepOf(pool.at(-1)!) };
+  const repeated = pool.filter((n) => pool.some((m) => m !== n && m.note.letter === n.note.letter));
+  return {
+    id: 'PN',
+    game: 'place',
+    draw: ({ state }): PlaceQuestion => {
+      const nth = pnCount.get(state) ?? 0;
+      pnCount.set(state, nth + 1);
+      const way = ways[nth % ways.length]!;
+      let prompt: PlacePrompt;
+      let targets: number[];
+      if (way === 'middleC') {
+        prompt = { type: 'note', letter: 'C', register: 'middleC' };
+        targets = [stepOf(MIDDLE_C)];
+      } else if (way === 'register') {
+        const note = drawNote(state, repeated);
+        const same = pool.filter((n) => n.note.letter === note.note.letter);
+        const register = note === same[0] ? 'lower' : 'higher';
+        prompt = { type: 'note', letter: note.note.letter, register };
+        targets = [stepOf(note)];
+      } else {
+        const { letter } = drawNote(state, names).note;
+        prompt = { type: 'note', letter };
+        targets = pool.filter((n) => n.note.letter === letter).map(stepOf);
+      }
+      const starts = pool.map(stepOf).filter((step) => !targets.includes(step));
+      if (starts.length === 0) throw new Error('no place to start that is not an answer');
+      const from = evenly(state, 'pnFrom', ['above', 'below'] as const);
+      const sided = starts.filter((step) => (from === 'above' ? step > targets[0]! : step < targets.at(-1)!));
+      const start = pick(state.random, sided.length > 0 ? sided : starts);
+      return { kind: 'place', index: state.index, prompt, start, ...range, targets };
+    },
+  };
+}
+
+/**
+ * SN: 3 or 4 notes of Mi4–Fá5, neighbours, repeated or a third apart, never all the same; the
+ * names in order from a bank of the 7 names, each one usable again (§6.4). Of the 2 SN of a round,
+ * one repeats a note and the other does not. ~ with one name right or more.
+ */
+const SN: Family = {
+  id: 'SN',
+  game: 'sequence',
+  draw: ({ state }): SequenceQuestion => {
+    const length = evenly(state, 'snLength', [3, 4] as const);
+    const repeat = evenly(state, 'snRepeat', [true, false] as const);
+    const inside = (n: PitchedNote) => INSIDE.some((m) => sci(m) === sci(n));
+    for (let tries = 0; tries < 500; tries++) {
+      const notes = [pick(state.random, INSIDE)];
+      while (notes.length < length) notes.push(diatonicShift(notes.at(-1)!, pick(state.random, [-2, -1, 0, 1, 2])));
+      const repeats = notes.some((n, i) => i > 0 && steps(n, notes[i - 1]!) === 0);
+      const allSame = notes.every((n) => steps(n, notes[0]!) === 0);
+      if (!notes.every(inside) || repeats !== repeat || allSame) continue;
+      return {
+        kind: 'sequence',
+        index: state.index,
+        notes,
+        cards: LETTERS,
+        answer: notes.map((n) => n.note.letter),
+        partialFromOne: true,
+        reusableCards: true,
+      };
+    }
+    throw new Error('no melody for SN');
+  },
+};
+
 // ---- levels
 
 const C08 = ['C08'];
 const C08_C01 = ['C08', 'C01'];
 const C08_C02 = ['C08', 'C02'];
 const C08_C06 = ['C08', 'C06'];
+const C09 = ['C09'];
+
+/** The notes of a pool whose name the pool has twice (Mi4 and Mi5...). */
+const twice = (pool: readonly PitchedNote[]) =>
+  pool.filter((n) => pool.some((m) => m !== n && m.note.letter === n.note.letter));
 
 /** A level: its objective, the matrix's competencies for it, and its recipe. */
 function level(objective: string, recipe: LevelSpec['recipe'], extra: Partial<LevelSpec> = {}): LevelSpec {
@@ -472,7 +679,34 @@ export const T3_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
       { family: recording(VZ_SOL, C08_C06), id: 'VZ', count: 3 },
     ]),
   ],
+  'T3.4': [
+    level('T3-O06', [
+      { family: recording(nm(T34_N1), C08_C06), id: 'NM', count: 6 },
+      { family: recording(sp(T34_N1), C08_C06), id: 'SP', count: 2 },
+      { family: recording(pn(T34_N1, ['name']), C09), id: 'PN', count: 2 },
+    ]),
+    level('T3-O07', [
+      { family: recording(nm(INSIDE), C08_C06), id: 'NM', count: 6 },
+      // the names in order: no movement to read or play (owner, 18/12/2026), so no C02
+      { family: recording(SN, C08_C06), id: 'SN', count: 2 },
+      // a name the staff has twice (Mi, Fá: both places right), and one with its register
+      { family: recording(pn(INSIDE, ['name', 'register'], twice(INSIDE)), C09), id: 'PN', count: 2 },
+    ]),
+  ],
+  'T3.5': [
+    level('T3-O08', [
+      { family: recording(nm(T35_N1), C08_C06), id: 'NM', count: 5 },
+      // without the distance of O03 (sheet, decisions of elaboration)
+      { family: recording(cp(pairsApart(1, 4, T35_N1)), C08_C01), id: 'CP', count: 2 },
+      { family: recording(pn(T35_N1, ['middleC', 'name', 'name'], T35_N1.slice(1)), C09), id: 'PN', count: 3 },
+    ]),
+    level('T3-O09', [
+      { family: recording(nm(ALL_12), C08_C06), id: 'NM', count: 5 },
+      { family: recording(RG, ['C08', 'C07']), id: 'RG', count: 2 },
+      { family: recording(pn(ALL_12, ['name', 'register', 'middleC'], twice(ALL_12)), C09), id: 'PN', count: 3 },
+    ]),
+  ],
 };
 
 /** Exported for the tests. */
-export { AROUND_SOL, FAR, INSIDE, NEIGHBOURS };
+export { ALL_12, AROUND_SOL, FAR, INSIDE, NEIGHBOURS, T34_N1, T35_N1 };

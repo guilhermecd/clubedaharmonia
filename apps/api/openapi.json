@@ -2566,6 +2566,15 @@
             ],
             "description": "note: which side of the staff; either when missing"
           },
+          "register": {
+            "type": "string",
+            "enum": [
+              "lower",
+              "higher",
+              "middleC"
+            ],
+            "description": "note (T3 v2.0): a reference of register, one exact place: the lower or the higher of the two with that name, or the Dó central"
+          },
           "direction": {
             "type": "string",
             "enum": [
@@ -3048,6 +3057,19 @@
             "example": true,
             "description": "staffText (T3 v2.0): nothing sounds, not even after the answer (a staff without a clef)"
           },
+          "register": {
+            "type": "string",
+            "enum": [
+              "lower",
+              "higher"
+            ],
+            "description": "staffText, whichRegister (T3 v2.0): the note asked is the lower or the higher of the two with `letter`"
+          },
+          "reusable": {
+            "type": "boolean",
+            "example": true,
+            "description": "sequence (T3 v2.0): `names` is a bank of the 7 names, each one usable as many times as needed"
+          },
           "write": {
             "description": "place: what to write",
             "allOf": [
@@ -3108,7 +3130,7 @@
               "space3",
               "line4"
             ],
-            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; whichOutside: aboveLine1, aboveSpace1... belowSpace2 (places outside the staff, from it); movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown, and three moves for four notes (upSameDown...); direction: ascending, descending; compareSame: lower, same, higher; keyOrder: note1Left, note1Right; keyChoice: 2, 3, key1, key2, yes, no",
+            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; whichOutside: aboveLine1, aboveSpace1... belowSpace2 (places outside the staff, from it); movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown, and three moves for four notes (upSameDown...); direction: ascending, descending; compareSame: lower, same, higher; keyOrder: note1Left, note1Right; clefLine: line1 to line5; keyChoice: 2, 3, key1, key2, yes, no",
             "type": "array",
             "items": {
               "type": "string"
@@ -3217,6 +3239,8 @@
               "direction",
               "compareSame",
               "keyOrder",
+              "clefLine",
+              "whichRegister",
               "compareClefs",
               "stemDirection",
               "stemSide",
@@ -4203,6 +4227,19 @@
             "example": true,
             "description": "staffText (T3 v2.0): nothing sounds, not even after the answer (a staff without a clef)"
           },
+          "register": {
+            "type": "string",
+            "enum": [
+              "lower",
+              "higher"
+            ],
+            "description": "staffText, whichRegister (T3 v2.0): the note asked is the lower or the higher of the two with `letter`"
+          },
+          "reusable": {
+            "type": "boolean",
+            "example": true,
+            "description": "sequence (T3 v2.0): `names` is a bank of the 7 names, each one usable as many times as needed"
+          },
           "write": {
             "description": "place: what to write",
             "allOf": [
@@ -4263,7 +4300,7 @@
               "space3",
               "line4"
             ],
-            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; whichOutside: aboveLine1, aboveSpace1... belowSpace2 (places outside the staff, from it); movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown, and three moves for four notes (upSameDown...); direction: ascending, descending; compareSame: lower, same, higher; keyOrder: note1Left, note1Right; keyChoice: 2, 3, key1, key2, yes, no",
+            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; whichOutside: aboveLine1, aboveSpace1... belowSpace2 (places outside the staff, from it); movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown, and three moves for four notes (upSameDown...); direction: ascending, descending; compareSame: lower, same, higher; keyOrder: note1Left, note1Right; clefLine: line1 to line5; keyChoice: 2, 3, key1, key2, yes, no",
             "type": "array",
             "items": {
               "type": "string"
@@ -4372,6 +4409,8 @@
               "direction",
               "compareSame",
               "keyOrder",
+              "clefLine",
+              "whichRegister",
               "compareClefs",
               "stemDirection",
               "stemSide",

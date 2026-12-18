@@ -9,13 +9,15 @@ const PLACE =
  * Monte a sequência: empty places and cards with words, some of them extra. A card tapped goes
  * to the first empty place, the one in orange; a place tapped gives its card back. "Pronto"
  * waits for every place. It knows nothing about notes: T4.7 orders names of notes, T8 will build
- * scales. The places and the cards come apart, so the screen says where each one goes. Keeps
+ * scales. With `reusable` (T3 v2.0), the cards are a bank: a name goes to several places. The
+ * places and the cards come apart, so the screen says where each one goes. Keeps
  * what was put: use it in a component with a `key` per question.
  */
 export function useSequenceBoard({
   cards,
   places,
   disabled = false,
+  reusable = false,
   answer,
   onReady,
 }: {
@@ -24,6 +26,8 @@ export function useSequenceBoard({
   /** How many places there are to fill. */
   places: number;
   disabled?: boolean;
+  /** A bank of words: each card goes to as many places as needed, and none is ever used up. */
+  reusable?: boolean;
   /** The right word of each place, once graded: it shows under each one missed. */
   answer?: readonly string[] | undefined;
   /** The position of the card in each place, in order. */
@@ -98,9 +102,14 @@ export function useSequenceBoard({
 
   const controls = !answer && (
     <div className="flex flex-col gap-3">
-      <div role="group" aria-label={t('sequence.cards')} className="grid gap-2" style={columns(cards.length)}>
+      <div
+        role="group"
+        aria-label={t('sequence.cards')}
+        className="grid gap-2"
+        style={columns(reusable ? 4 : cards.length)}
+      >
         {cards.map((word, card) => {
-          const used = put.includes(card);
+          const used = !reusable && put.includes(card);
           return (
             <button
               key={card}

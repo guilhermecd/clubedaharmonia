@@ -1284,6 +1284,7 @@ export const ptBR = {
   sequence: {
     question: 'Monte a sequência',
     hint: 'Toque nos nomes, na ordem das notas. Um nome sobra.',
+    hintBank: 'Toque nos nomes, na ordem das notas. Um nome pode se repetir.',
     staffLabel: 'Pauta com a {{clef}} e {{count}} notas em sequência',
     places: 'Sua sequência',
     cards: 'Nomes para escolher',
@@ -1349,6 +1350,11 @@ export const ptBR = {
       direction: 'A melodia sobe ou desce?',
       compareSame: 'A Nota 2 é igual, mais grave ou mais aguda que a Nota 1?',
       keyOrder: 'Qual teclado mostra as notas na mesma ordem?',
+      clefLine: 'Em que linha a clave de sol marca o Sol?',
+      whichRegister: {
+        lower: 'Qual delas é o {{note}} mais grave?',
+        higher: 'Qual delas é o {{note}} mais agudo?',
+      },
       stemDirection: 'Para onde vai a haste?',
       stemSide: {
         up: 'A haste vai para cima. De que lado ela fica?',
@@ -1492,6 +1498,18 @@ export const ptBR = {
       left: 'esquerda',
       right: 'direita',
     },
+    // T3 v2.0 (SG): the line of the clef
+    clefLine: {
+      label: 'Pauta com a clave de sol, sem notas',
+      answeredLabel: 'Pauta com a clave de sol e o Sol na 2ª linha',
+      wrong: 'Era a 2ª linha.',
+      line: 'A clave de sol começa a se enrolar na 2ª linha: a nota dessa linha é o Sol.',
+    },
+    // T3 v2.0 (RG): two notes with the same name
+    register: {
+      higher: 'Os dois são {{note}}. O mais agudo fica mais alto na pauta: é a Nota {{number}}.',
+      lower: 'Os dois são {{note}}. O mais grave fica mais baixo na pauta: é a Nota {{number}}.',
+    },
     sameClef: {
       same: 'As duas notas estão no mesmo lugar da pauta: é a mesma nota.',
     },
@@ -1571,6 +1589,9 @@ export const ptBR = {
       note: 'Ponha o {{note}}',
       noteAbove: 'Ponha o {{note}} em cima da pauta',
       noteBelow: 'Ponha o {{note}} embaixo da pauta',
+      noteLower: 'Ponha o {{note}} mais grave',
+      noteHigher: 'Ponha o {{note}} mais agudo',
+      middleC: 'Ponha o Dó central',
       key: 'Ponha a nota desta tecla',
       keyHint: 'O ponto marca o Dó central.',
       samePitch: 'Na outra clave, a posição muda, mas a altura é a mesma.',

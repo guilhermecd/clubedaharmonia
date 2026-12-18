@@ -133,6 +133,31 @@ describe('T4 v2.0 texts', () => {
       });
     });
 
+    it('SG: the line of the clef, on a staff without notes', () => {
+      const q = { ...two('clefLine', ['line1', 'line2']), notes: [] };
+      expect(staffTextQuestion(t, q)).toBe('Em que linha a clave de sol marca o Sol?');
+      expect(q.options.map((o) => staffAnswerText(t, o))).toEqual(['1ª linha', '2ª linha']);
+      expect(staffTextFeedback(t, q, 'line2', false)).toEqual({
+        title: 'Era a 2ª linha.',
+        line: 'A clave de sol começa a se enrolar na 2ª linha: a nota dessa linha é o Sol.',
+      });
+    });
+
+    it('RG: the Mi mais agudo or mais grave of two', () => {
+      const q = {
+        ...two('whichRegister', ['note1', 'note2']),
+        notes: [p('E5'), p('E4')],
+        letter: 'E' as const,
+        register: 'higher' as const,
+      };
+      expect(staffTextQuestion(t, q)).toBe('Qual delas é o Mi mais agudo?');
+      expect(staffTextQuestion(t, { ...q, register: 'lower' })).toBe('Qual delas é o Mi mais grave?');
+      expect(staffTextFeedback(t, q, 'note1', false)).toEqual({
+        title: expect.stringContaining('1') as string,
+        line: 'Os dois são Mi. O mais agudo fica mais alto na pauta: é a Nota 1.',
+      });
+    });
+
     it('TR: four notes, three moves; no names in T3.2', () => {
       const q = {
         ...two('movement', ['upUpUp', 'upSameDown', 'downUpSame', 'downDownDown']),

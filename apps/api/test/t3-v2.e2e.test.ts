@@ -5,6 +5,12 @@ import { GamesService } from '../src/games/games.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { answerRound, createTestApp, resetDatabase, teacherWithClassroom } from './support/test-app.js';
 
+/**
+ * Competencies the approved table records beyond what the matrix v0.7 gives the objective, to
+ * harmonize in the documents (docs/implementacao-v2/fase-3-t3.md): CP reads C01 in O08.
+ */
+const DIVERGENCES = ['T3-O08:CP:C01'];
+
 /** T3 version 2.0, built part by part and switched off for students (`ACTIVE_CONTENT_VERSION.T3`). */
 describe('stage T3, version 2.0 tried before it is switched on', () => {
   let app: INestApplication;
@@ -24,6 +30,10 @@ describe('stage T3, version 2.0 tried before it is switched on', () => {
     ['T3.2', 1, 'T3-O03', true],
     ['T3.2', 2, 'T3-O04', true],
     ['T3.3', 1, 'T3-O05', false],
+    ['T3.4', 1, 'T3-O06', false],
+    ['T3.4', 2, 'T3-O07', false],
+    ['T3.5', 1, 'T3-O08', false],
+    ['T3.5', 2, 'T3-O09', false],
   ] as const)(
     '%s level %i: each answer keeps %s, its family, competencies, modality and preparatory: %s',
     async (part, level, objective, preparatory) => {
@@ -54,19 +64,46 @@ describe('stage T3, version 2.0 tried before it is switched on', () => {
         // what the family may record (sheet §5), and never more than the matrix gives the objective
         for (const c of a.competencies) {
           expect(T3_POSSIBLE_COMPETENCIES[a.family!]).toContain(c);
-          expect(T3_OBJECTIVE_COMPETENCIES[objective]).toContain(c);
+          if (!DIVERGENCES.includes(`${objective}:${a.family}:${c}`)) {
+            expect(T3_OBJECTIVE_COMPETENCIES[objective]).toContain(c);
+          }
         }
-        expect(a.competencies[0]).toBe('C08');
+        // Ponha na pauta writes (C09) and records nothing of reading
+        expect(a.competencies[0]).toBe(a.family === 'PN' ? 'C09' : 'C08');
       }
     },
   );
+
+  it('SN: a bank of the 7 names, used again; each answer keeps how many names are right', async () => {
+    const { token, classroomId, teacherId } = await teacherWithClassroom(app, 't3v2-sn');
+    const user = { id: teacherId, kind: 'teacher' } as never;
+    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T3.4', 2, 7, '2.0');
+    const sn = (round.questions as unknown as Record<string, unknown>[]).filter((q) => q.kind === 'sequence');
+    expect(sn).toHaveLength(2);
+    for (const q of sn) expect(q).toMatchObject({ names: ['C', 'D', 'E', 'F', 'G', 'A', 'B'], reusable: true });
+    // PN: one exact place asked by its register, and one name alone
+    const pn = (round.questions as unknown as { kind: string; write?: { register?: string } }[]).filter(
+      (q) => q.kind === 'place',
+    );
+    expect(pn.filter((q) => q.write?.register)).toHaveLength(1);
+
+    await answerRound(app, token, round.sessionId, 0);
+    const answers = await prisma.answer.findMany({ where: { gameSessionsId: round.sessionId, family: 'SN' } });
+    expect(answers).toHaveLength(2);
+    for (const a of answers) {
+      const { right, total } = a.components as { right: number; total: number };
+      expect([3, 4]).toContain(total);
+      expect(right).toBeLessThan(total);
+      expect(a.result).toBe(right > 0 ? 'partial' : 'wrong');
+    }
+  });
 
   it('a part not built yet in 2.0 is refused, and 1.0 still plays it', async () => {
     const { classroomId, teacherId } = await teacherWithClassroom(app, 't3v2-none');
     const user = { id: teacherId, kind: 'teacher' } as never;
     const games = app.get(GamesService);
-    await expect(games.openTrialRound(user, classroomId, 'T3.4', 1, 7, '2.0')).rejects.toThrow(/not ready/);
-    await expect(games.openTrialRound(user, classroomId, 'T3.4', 1, 7)).resolves.toMatchObject({
+    await expect(games.openTrialRound(user, classroomId, 'T3.6', 1, 7, '2.0')).rejects.toThrow(/not ready/);
+    await expect(games.openTrialRound(user, classroomId, 'T3.6', 1, 7)).resolves.toMatchObject({
       questions: expect.any(Array),
     });
   });

@@ -24,6 +24,10 @@ export function writeQuestionText(t: TFunction, prompt: Place['prompt']): string
   switch (prompt.type) {
     case 'note': {
       const note = letterName(prompt.letter);
+      // T3 v2.0: a reference of register, one exact place
+      if (prompt.register === 'middleC') return t('staff.write.middleC');
+      if (prompt.register)
+        return t(prompt.register === 'lower' ? 'staff.write.noteLower' : 'staff.write.noteHigher', { note });
       if (!prompt.side) return t('staff.write.note', { note });
       return t(prompt.side === 'above' ? 'staff.write.noteAbove' : 'staff.write.noteBelow', { note });
     }

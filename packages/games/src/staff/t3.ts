@@ -57,6 +57,8 @@ export interface Asked {
   direction?: Stem['direction'];
   /** T3 v2.0: nothing sounds (a staff without a clef). */
   silent?: boolean;
+  /** T3 v2.0 (whichRegister): the lower or the higher of the two. */
+  register?: 'lower' | 'higher';
   /** T3 v2.0 (keyOrder): the keyboard of the options. */
   keyboard?: KeyboardView;
 }

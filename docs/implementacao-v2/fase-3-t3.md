@@ -69,9 +69,53 @@ Cada família tem teste do gerador real (400 rodadas por nível), mais API e nav
 | Navegador Linux, `t4.spec.ts` em 360 px (regressão da extração) | 57 de 57 |
 | Tipos (games, web, API), ESLint, Prettier | sem erros |
 
-### Decisões pendentes do 3A
+### Decisões do 3A, aprovadas em 18/12/2026
 
-1. **CT no O04:** notas vizinhas (1 posição), escolha minha. Manter ou permitir até 3 posições?
-2. **SG:** só "Qual delas é o Sol?". Acrescentar a forma "a segunda linha", que a ficha também permite?
-3. **TR:** os 3 distratores saem de todos os outros movimentos. Manter, ou só movimentos que diferem em um passo (mais difícil)?
-4. **Gabarito equilibrado família a família** (§7 da T3), diferente da T4. Confirma?
+1. **CT no O04:** mantém notas vizinhas (distância 1), em contraste com as distâncias amplas do O03.
+2. **SG:** entra a forma "a segunda linha como referência da clave de sol". As duas formas se equilibram ao longo das rodadas, com a sobra alternando (feito no 3B).
+3. **TR:** distratores próximos e distintos misturados. Pelo menos um difere da trajetória em exatamente um movimento; os outros não precisam. Alternativas distintas, válidas e sem pista indevida (feito no 3B).
+4. **Gabarito:** segue a ficha da T3, "por conjunto de opções compatível". O equilíbrio família a família vale quando coincide com esses conjuntos; diferença máxima de um quando viável, alternando a sobra.
+5. **`answers.preparatory`** aprovado, com ressalva: a marca qualifica **só o C08** do item. Não invalida as outras competências que o mesmo item avalia; C01/C02 visuais no O03/O04 são aplicações legítimas, sem provar percepção auditiva. Registrado no comentário do código (`LevelSpec.preparatory`) e aqui.
+6. Aprovados também: separação de competências, nada soa na pauta sem clave, ajustes de retorno, YAML original preservado.
+
+## Pedaço 3B · T3.4 e T3.5 (feito)
+
+**Ajustes do 3A:**
+- **SG:** "Em que linha a clave de sol marca o Sol?" (pauta com a clave e sem notas; alternativas a 2ª linha e outra linha). Com 3 SG por rodada, uma forma aparece 2 vezes e a outra 1, e a que tem 2 troca de rodada para rodada. Depois da resposta, o Sol aparece na 2ª linha e soa.
+- **TR:** um distrator a um movimento da resposta em toda questão; os outros dois saem de todos os demais movimentos (em parte das questões, algum difere em 2 ou 3).
+
+**Famílias novas** (`t3-v2.ts`): NM (4 nomes distintos em ordem da escala), SP, PN, SN, CP do O08, RG.
+
+| Objetivo | Receita | Competências gravadas | Alcance |
+|---|---|---|---|
+| O06 | 6 NM, 2 SP, 2 PN | NM, SP: C08+C06 · PN: C09 | Mi4–Ré5 |
+| O07 | 6 NM, 2 SN, 2 PN | NM, SN: C08+C06 · PN: C09 | Mi4–Fá5 |
+| O08 | 5 NM, 2 CP, 3 PN | NM: C08+C06 · CP: C08+C01 · PN: C09 | Dó4–Sol4 |
+| O09 | 5 NM, 2 RG, 3 PN | NM: C08+C06 · RG: C08+C07 · PN: C09 | Dó4–Sol5 |
+
+- **Ponha na pauta (regra da T3, não a da T4):** a nota começa em qualquer posição do alcance que **não** seja resposta, vindo de cima e de baixo em partes iguais quando há espaço; os botões andam uma posição e param nos limites do alcance do objetivo, então a única linha suplementar possível é a do Dó central. Nada soa enquanto a nota se move; a nota certa soa depois do "Pronto". Nome sozinho ("Ponha o Mi"): toda posição com esse nome é ✓. Com referência de registro ("Ponha o Mi mais agudo", "Ponha o Dó central"): só a posição exata é ✓; o mesmo nome em outra oitava é ~ (não conta para os 8), como já fazia a correção da T4.
+  - O06: 2 nomes sozinhos (Mi4–Ré5 tem cada nome uma vez, então um só lugar certo).
+  - O07: 1 nome que a pauta tem duas vezes (Mi ou Fá: os dois lugares valem) e 1 com registro ("o Fá mais agudo").
+  - O08: o Dó central e 2 nomes de Ré4 a Sol4.
+  - O09: um nome que a pauta tem duas vezes, um com registro e o Dó central.
+- **SN:** 3 ou 4 notas de Mi4–Fá5, vizinhas, repetidas ou a uma terça, nunca todas iguais; das 2 SN da rodada, uma repete nota e a outra não. O banco tem os 7 nomes e cada um pode ser usado de novo (campo `reusableCards`, `reusable` no DTO). Ordem exata; ✓ todos certos, ~ algum certo, ✗ nenhum. Cada resposta grava `components` = `{ right, total }`. Nada soa ao tocar os nomes; depois do "Pronto", a sequência certa soa com as notas acesas.
+- **SN sem C02:** pedir os nomes em ordem não exige interpretar movimento (decisão 2 de 18/12/2026), então grava C08+C06.
+- **CP no O08:** pares dentro de Dó4–Sol4, de 1 a 4 posições (sem a distância mínima do O03). Grava C01, que a matriz v0.7 não dá ao O08: divergência já registrada acima; o teste da API aceita só essa.
+- **RG:** "Qual delas é o Mi mais agudo?" (ou mais grave): duas notas de mesmo nome a uma oitava, em Dó4–Sol5; as duas perguntas em partes iguais.
+
+| Teste | Resultado |
+|---|---|
+| Geradores reais da 2.0, T3.1 a T3.5 (400 rodadas por nível): receitas, competências, gabarito, equilíbrio, alcance, SG nas duas formas, TR com distrator próximo, PN (início nunca certo, de cima e de baixo, alvos múltiplos e exatos, ~ em outra oitava), SN (banco reutilizável, repetição), RG | 40 de 40 |
+| `packages/games` inteiro (T4 e 1.0 sem mudança) | 602 de 602 |
+| API: rodadas da 2.0 da T3.1 à T3.5, SN gravando `components`, T3.6 recusada na 2.0; T4 e trilha | 30 de 30 |
+| Front: testes de unidade com os textos novos | 198 de 198 |
+| Navegador Chromium Linux, 3 tamanhos: T3.1 a T3.5 da 2.0 inteiras (2 sementes por nível), todas erradas, CT. Na 1ª passada, "todas erradas" da T3.5 N1 falhou nos 3 tamanhos por erro do teste (a resposta errada caía na posição inicial, onde o "Pronto" espera a nota se mover); corrigido o teste e repetidos os 27 "todas erradas" | 84 de 84 |
+| Navegador Linux, `t4.spec.ts` em 360 px (regressão do `SequenceBoard` e do `giveAnswer`) | 57 de 57 |
+| Tipos, ESLint, Prettier | sem erros |
+
+### Decisões pendentes do 3B
+
+1. **PN do O06 só com nome sozinho.** Em Mi4–Ré5 cada nome aparece uma vez, então "Ponha o Mi" já tem um só lugar certo e não há registro a distinguir. Manter?
+2. **Divisão das formas de PN** (O07: nome duplo + registro; O08: Dó central + 2 nomes; O09: nome duplo + registro + Dó central). A ficha não fixa a divisão.
+3. **SN:** saltos até terça e "uma das duas repete nota". A ficha só pede 3–4 notas e repetição permitida.
+4. **NM:** os 4 nomes são vizinhos na escala (ex.: Dó, Ré, Mi, Fá), com a resposta em qualquer posição. Alternativa: nomes espalhados.

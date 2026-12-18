@@ -2,6 +2,22 @@ import { ptBR } from '@clube/i18n';
 import { expect, test } from '@playwright/test';
 import { giveAnswer, rightAnswers } from './support/answers';
 import { fits, playRound, tryRound } from './support/trial';
+import type { TrailAnswer, TrailQuestion } from '@clube/games';
+
+/** A wrong answer: the next option, a place next to the right one, or the names turned round. */
+function wrongAnswer(question: TrailQuestion, answer: TrailAnswer): TrailAnswer {
+  if ('optionIndex' in answer && 'options' in question) {
+    return { optionIndex: (answer.optionIndex + 1) % question.options.length };
+  }
+  if ('step' in answer && question.kind === 'place') {
+    // a place next to the right one, never where the note starts ("Pronto" waits for a move)
+    const steps = [answer.step + 1, answer.step - 1, answer.step + 2, answer.step - 2];
+    const step = steps.find((s) => s >= question.minStep && s <= question.maxStep && s !== question.start)!;
+    return { step };
+  }
+  if ('names' in answer) return { names: [...answer.names.slice(1), answer.names[0]!] };
+  throw new Error(`no wrong answer for ${question.kind}`);
+}
 
 /** T3 version 2.0, tried by a teacher before it is switched on (built part by part). */
 const LEVELS = [
@@ -10,6 +26,10 @@ const LEVELS = [
   ['T3.2', 1],
   ['T3.2', 2],
   ['T3.3', 1],
+  ['T3.4', 1],
+  ['T3.4', 2],
+  ['T3.5', 1],
+  ['T3.5', 2],
 ] as const;
 
 for (const [part, level] of LEVELS) {
@@ -33,9 +53,8 @@ for (const [part, level] of LEVELS) {
     const { sessionId } = await tryRound(page, request, info, part, level, 5, '2.0');
     for (const [i, { question, answer }] of (await rightAnswers(sessionId)).entries()) {
       await expect(page.getByRole('progressbar', { name: `Pergunta ${i + 1} de 10` })).toBeVisible();
-      if (!('optionIndex' in answer) || !('options' in question)) throw new Error('T3.1–T3.3 have options only');
-      await giveAnswer(page, question, { optionIndex: (answer.optionIndex + 1) % question.options.length });
-      await expect(page.getByRole('status')).toHaveAttribute('data-result', 'wrong');
+      await giveAnswer(page, question, wrongAnswer(question, answer));
+      await expect(page.getByRole('status')).toHaveAttribute('data-result', /wrong|partial/);
       // a staff without a clef has no sound to hear again
       const listen = page.getByRole('status').getByRole('button', { name: ptBR.round.listenNote });
       await expect(listen).toHaveCount(part === 'T3.1' ? 0 : 1);

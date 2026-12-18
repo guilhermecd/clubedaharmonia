@@ -90,7 +90,8 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
   }
   if (q.kind === 'sequence') {
     const notes = (q.notes ?? []).map(pitchedFrom);
-    return { kind: 'sequence', index: q.index, ...sign, notes, cards: (q.names ?? []) as Letter[] };
+    const reusable = q.reusable ? { reusableCards: true } : {};
+    return { kind: 'sequence', index: q.index, ...sign, notes, cards: (q.names ?? []) as Letter[], ...reusable };
   }
   if (q.kind === 'keySequence') {
     const notes = (q.notes ?? []).map(pitchedFrom);
@@ -119,6 +120,7 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
       ...(q.stems ? { stems: q.stems as Stem[] } : {}),
       ...(q.direction ? { direction: q.direction as Stem['direction'] } : {}),
       ...(q.silent ? { silent: true } : {}),
+      ...(q.register ? { register: q.register as 'lower' | 'higher' } : {}),
       ...(q.keyboard ? { keyboard: keyboardView(q.keyboard) } : {}),
       options: (q.choices ?? []) as StaffAnswer[],
     };

@@ -1,5 +1,5 @@
 import { noteInClef } from '@clube/games';
-import { type Clef, type PitchedNote, otherClef, stemOf } from '@clube/theory';
+import { type Clef, type PitchedNote, otherClef, parsePitchedNote, stemOf } from '@clube/theory';
 import { type ReactNode, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { playKey, playNote } from '../audio/piano';
@@ -31,6 +31,8 @@ import { noteName } from '../game-text/treble-reading-text';
 import { type QuestionViewProps, highlightNote, shortcutsHint } from './question-view';
 import { useStaffPlayer } from './staff-player';
 import { textAnswerKeys } from './text-keyboard';
+
+const SOL = parsePitchedNote('G4');
 
 /** Relâmpago: up to 4 answers under a staff, a lit key or a text. */
 export function LightningView({
@@ -79,7 +81,8 @@ export function LightningView({
       if (question.kind === 'keyChoice' && question.ask === 'whichKey') void playKey(question.keyboard.lit[index]!);
       if (question.kind === 'staff') void playNote(question.note);
       // a staff without a clef (T3 v2.0) shows places, not pitches: nothing sounds
-      if (question.kind === 'staffText' && question.ask !== 'whichClef' && !question.silent)
+      if (question.kind === 'staffText' && question.ask === 'clefLine') void playNote(SOL);
+      else if (question.kind === 'staffText' && question.ask !== 'whichClef' && !question.silent)
         void playShown(question.notes);
     }
     game.answer({ optionIndex: index });
@@ -171,7 +174,16 @@ export function LightningView({
     const answer = grade ? question.options[grade.result.correctIndex ?? 0] : undefined;
     // "Qual é a clave?": the staff has no clef until the answer, and its note no octave
     const rightClef = question.ask === 'whichClef' ? (answer as Clef | undefined) : clef;
-    const notes = question.ask === 'whichClef' && rightClef ? [noteInClef(question, rightClef)] : question.notes;
+    // "Em que linha a clave de sol marca o Sol?": a staff without notes; the Sol comes with the answer
+    const clefLine = question.ask === 'clefLine';
+    const notes =
+      question.ask === 'whichClef' && rightClef
+        ? [noteInClef(question, rightClef)]
+        : clefLine
+          ? grade
+            ? [SOL]
+            : []
+          : question.notes;
     title =
       question.letter && question.ask !== 'whichClef'
         ? highlightNote(staffTextQuestion(t, question), question.letter)
@@ -200,20 +212,22 @@ export function LightningView({
           ...(stems ? { stem: stems[i] } : {}),
         }))}
         label={
-          stems
-            ? stemStaffText(t, question, Boolean(grade))
-            : two
-              ? t('staff.twoNotesLabel')
-              : writtenName && !grade
-                ? t('staff.namedNoClefLabel', { note: writtenName })
-                : question.clef || writtenName
-                  ? t('lightning.staffLabel', { clef: clefName(t, rightClef ?? 'treble') })
-                  : t('staff.noClefLabel')
+          clefLine
+            ? t(grade ? 'staff.clefLine.answeredLabel' : 'staff.clefLine.label')
+            : stems
+              ? stemStaffText(t, question, Boolean(grade))
+              : two
+                ? t('staff.twoNotesLabel')
+                : writtenName && !grade
+                  ? t('staff.namedNoClefLabel', { note: writtenName })
+                  : question.clef || writtenName
+                    ? t('lightning.staffLabel', { clef: clefName(t, rightClef ?? 'treble') })
+                    : t('staff.noClefLabel')
         }
       />
     );
     if (answer && grade) feedbackText = staffTextFeedback(t, question, answer, grade.result.isCorrect, part);
-    listen = question.silent ? undefined : () => void playShown(notes);
+    listen = question.silent ? undefined : () => void (clefLine ? playNote(SOL) : playShown(notes));
   } else if (question.kind === 'keyChoice') {
     const { lit } = question.keyboard;
     const two = question.ask === 'whichKey';

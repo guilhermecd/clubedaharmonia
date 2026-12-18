@@ -166,6 +166,8 @@ export type StaffTextAsk =
   | 'direction' // T3 v2.0 (DR): two notes, "A melodia sobe ou desce?" (`ascending`, `descending`)
   | 'compareSame' // T3 v2.0 (CI): two notes on the same clef, "A Nota 2 é igual, mais grave ou mais aguda que a Nota 1?"
   | 'keyOrder' // T3 v2.0 (CT): two notes, "Qual teclado mostra as notas na mesma ordem?" (two keyboards as options)
+  | 'clefLine' // T3 v2.0 (SG): a staff with the clef and no note, "Em que linha a clave de sol marca o Sol?"
+  | 'whichRegister' // T3 v2.0 (RG): two notes with the same name (`letter`), "Qual delas é o Mi mais agudo?" (`register`)
   | 'compareClefs' // Nota 1 on `clefSign`, Nota 2 on the other clef: "A Nota 2 é igual, mais grave ou mais aguda…?"
   | 'stemDirection' // a note without its stem: "Para onde vai a haste?"
   | 'stemSide' // the same, with the way it goes (`direction`): "De que lado ela fica?"
@@ -250,6 +252,8 @@ export interface StaffTextQuestion {
   readonly silent?: boolean;
   /** keyOrder: the keyboard both options draw, the same in both; `lit` has the keys of the notes, low first. */
   readonly keyboard?: KeyboardView;
+  /** whichRegister: the one asked for, the lower or the higher of the two. */
+  readonly register?: 'lower' | 'higher';
   readonly options: readonly StaffAnswer[];
   readonly correctIndex: number;
 }
@@ -300,8 +304,17 @@ export interface SameNoteQuestion {
 
 /** What a Ponha na pauta asks the student to write. */
 export type PlacePrompt =
-  /** "Ponha o Lá" (any octave on the staff), or "Ponha o Lá em cima da pauta" (`side`). */
-  | { readonly type: 'note'; readonly letter: Letter; readonly side?: 'above' | 'below' }
+  /**
+   * "Ponha o Lá" (any octave on the staff), or "Ponha o Lá em cima da pauta" (`side`). T3 v2.0,
+   * with a reference of register (`register`, one exact place): "Ponha o Mi mais agudo",
+   * "Ponha o Dó central".
+   */
+  | {
+      readonly type: 'note';
+      readonly letter: Letter;
+      readonly side?: 'above' | 'below';
+      readonly register?: 'lower' | 'higher' | 'middleC';
+    }
   /** "Ponha a nota desta tecla": the lit key; the octave counts, told by the marked Dó central. */
   | { readonly type: 'key'; readonly keyboard: KeyboardView }
   /** "Ponha a nota logo acima desta" (up) or "logo abaixo" (down). */
@@ -364,6 +377,11 @@ export interface SequenceQuestion {
    * version 1.0), ~ with half of them or more.
    */
   readonly partialFromOne?: boolean;
+  /**
+   * T3 v2.0 (SN): the cards are a bank of names (the 7, in order), each one usable as many times
+   * as needed; without it, each card goes to one place only.
+   */
+  readonly reusableCards?: boolean;
 }
 
 /** Any question of a trail round. */
@@ -431,6 +449,7 @@ export function answerFits(question: TrailQuestion, answer: TrailAnswer): boolea
   }
   if (question.kind === 'sequence') {
     if (!('names' in answer) || answer.names.length !== question.notes.length) return false;
+    if (question.reusableCards) return answer.names.every((name) => question.cards.includes(name));
     // each card goes to one place only
     const left = [...question.cards];
     return answer.names.every((name) => {

@@ -26,6 +26,7 @@ function SequenceQuestionView({ question, game, paused, errorLine, frame }: Ques
   const board = useSequenceBoard({
     cards: cards.map(letterName),
     places: notes.length,
+    reusable: question.reusableCards ?? false,
     disabled: game.pending !== undefined || paused,
     answer: right?.map(letterName),
     onReady: (order) => {
@@ -51,7 +52,7 @@ function SequenceQuestionView({ question, game, paused, errorLine, frame }: Ques
     <RoundTemplate
       {...frame}
       question={t('sequence.question')}
-      questionHint={grade ? undefined : t('sequence.hint')}
+      questionHint={grade ? undefined : t(question.reusableCards ? 'sequence.hintBank' : 'sequence.hint')}
       tight={Boolean(grade)}
       stimulus={
         <div className="flex flex-col gap-3">

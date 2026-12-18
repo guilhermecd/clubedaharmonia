@@ -59,6 +59,8 @@ const ASKS = [
   'direction',
   'compareSame',
   'keyOrder',
+  'clefLine',
+  'whichRegister',
   'compareClefs',
   'stemDirection',
   'stemSide',
@@ -258,6 +260,13 @@ export class PlacePromptDto {
   @ApiPropertyOptional({ enum: ['above', 'below'], description: 'note: which side of the staff; either when missing' })
   side?: string;
 
+  @ApiPropertyOptional({
+    enum: ['lower', 'higher', 'middleC'],
+    description:
+      'note (T3 v2.0): a reference of register, one exact place: the lower or the higher of the two with that name, or the Dó central',
+  })
+  register?: string;
+
   @ApiPropertyOptional({ enum: ['up', 'down'], description: 'step: right above or right below' })
   direction?: string;
 
@@ -369,6 +378,19 @@ export class TrailQuestionDto {
   })
   silent?: boolean;
 
+  @ApiPropertyOptional({
+    enum: ['lower', 'higher'],
+    description:
+      'staffText, whichRegister (T3 v2.0): the note asked is the lower or the higher of the two with `letter`',
+  })
+  register?: string;
+
+  @ApiPropertyOptional({
+    example: true,
+    description: 'sequence (T3 v2.0): `names` is a bank of the 7 names, each one usable as many times as needed',
+  })
+  reusable?: boolean;
+
   @ApiPropertyOptional({ type: PlacePromptDto, description: 'place: what to write' })
   write?: PlacePromptDto;
 
@@ -405,7 +427,7 @@ export class TrailQuestionDto {
       'above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; ' +
       'whichOutside: aboveLine1, aboveSpace1... belowSpace2 (places outside the staff, from it); ' +
       'movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown, and three moves for four notes (upSameDown...); ' +
-      'direction: ascending, descending; compareSame: lower, same, higher; keyOrder: note1Left, note1Right; ' +
+      'direction: ascending, descending; compareSame: lower, same, higher; keyOrder: note1Left, note1Right; clefLine: line1 to line5; ' +
       'keyChoice: 2, 3, key1, key2, yes, no',
   })
   choices?: string[];

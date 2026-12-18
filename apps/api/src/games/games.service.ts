@@ -485,7 +485,12 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...(q.clefSign ? { clefSign: q.clefSign } : {}),
       write:
         p.type === 'note'
-          ? { type: p.type, letter: p.letter, ...(p.side ? { side: p.side } : {}) }
+          ? {
+              type: p.type,
+              letter: p.letter,
+              ...(p.side ? { side: p.side } : {}),
+              ...(p.register ? { register: p.register } : {}),
+            }
           : p.type === 'key'
             ? { type: p.type, keyboard: keyboardDto(p.keyboard) }
             : p.type === 'step'
@@ -512,6 +517,7 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...(q.clefSign ? { clefSign: q.clefSign } : {}),
       notes: q.notes.map(pitched),
       names: [...q.cards],
+      ...(q.reusableCards ? { reusable: true } : {}),
     };
   }
   if (q.kind === 'keySequence') {
@@ -536,6 +542,7 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...(q.stems ? { stems: q.stems.map((stem) => ({ ...stem })) } : {}),
       ...(q.direction ? { direction: q.direction } : {}),
       ...(q.silent ? { silent: true } : {}),
+      ...(q.register ? { register: q.register } : {}),
       ...(q.keyboard ? { keyboard: keyboardDto(q.keyboard) } : {}),
       choices: [...q.options],
     };
@@ -637,6 +644,11 @@ function questionJson(q: TrailQuestion, answer: TrailAnswer) {
  * the keys of the right name at their place, apart (a ✓ in every competency is never assumed).
  */
 function componentsOf(question: TrailQuestion, answer: TrailAnswer) {
+  // T3 v2.0 (SN): the names right in their place, out of all (a name has no octave to count apart)
+  if (question.kind === 'sequence' && question.reusableCards && 'names' in answer) {
+    const right = question.answer.filter((name, i) => answer.names[i] === name).length;
+    return { components: { right, total: question.answer.length } };
+  }
   if (question.kind !== 'keySequence' || !('keys' in answer)) return {};
   const { exact, named } = keySequenceCounts(question.targets, answer.keys);
   return { components: { right: exact, named, total: question.targets.length } };

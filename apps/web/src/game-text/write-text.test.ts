@@ -3,7 +3,7 @@ import type { PublicQuestion } from '@clube/games';
 import { describe, expect, it } from 'vitest';
 import i18n from '../i18n';
 import { findFeedback, keySequenceFeedback } from './keyboard-text';
-import { pairsFeedback, sameNoteFeedback, writeFeedback } from './write-text';
+import { pairsFeedback, sameNoteFeedback, writeFeedback, writeQuestionText } from './write-text';
 
 const t = i18n.t.bind(i18n);
 type Pairs = Extract<PublicQuestion, { kind: 'pairs' }>;
@@ -67,5 +67,14 @@ describe('T4 v2.0: Pares and Ponha na pauta outside the staff', () => {
       line: 'As notas são Sol, Lá, Lá, Si. Algum nome está certo, mas na tecla de outra oitava.',
     });
     expect(keySequenceFeedback(t, notes, { exact: 0, named: 0 }, 'wrong').title).toBe('Veja as teclas certas.');
+  });
+});
+
+describe('T3 v2.0: Ponha na pauta with a reference of register', () => {
+  it('a name alone, its register, or the Dó central', () => {
+    expect(writeQuestionText(t, { type: 'note', letter: 'E' })).toBe('Ponha o Mi');
+    expect(writeQuestionText(t, { type: 'note', letter: 'E', register: 'higher' })).toBe('Ponha o Mi mais agudo');
+    expect(writeQuestionText(t, { type: 'note', letter: 'E', register: 'lower' })).toBe('Ponha o Mi mais grave');
+    expect(writeQuestionText(t, { type: 'note', letter: 'C', register: 'middleC' })).toBe('Ponha o Dó central');
   });
 });

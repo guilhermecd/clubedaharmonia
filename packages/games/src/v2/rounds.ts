@@ -93,6 +93,8 @@ export interface LevelSpec {
   /**
    * The level's evidence is preparatory (T3-O01 to O04: places and relations on the staff, not
    * the reading of a given pitch). Its C08 never shows reading by itself (owner, 18/12/2026).
+   * The mark qualifies the C08 only: the other competencies of the same item (C01, C02 read on
+   * the staff in O03 and O04) stay valid visual applications, with no proof of hearing.
    */
   readonly preparatory?: boolean;
   /** Reviews: the objectives of origin whose evidence is preparatory. */

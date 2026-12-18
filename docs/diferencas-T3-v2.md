@@ -21,12 +21,12 @@ Fotos em 390×844, 360×800 e 1280×800 (`docs/telas/`):
 | Pares sem repetir | Um par de notas nunca se repete na mesma rodada (CP, CT, DR, CI). | §7: "evitar repetições de exemplos". |
 | DR (O03) | "A melodia sobe ou desce?", respostas **Sobe** e **Desce**, com pares a 4 posições ou mais. | O O03 é de "posições distantes"; a ficha não dá distância própria para a DR. |
 | CT (nova) | A pauta com a Nota 1 e a Nota 2; duas alternativas **lado a lado**, cada uma com o mesmo teclado em miniatura, **Dó4 a Sol5** (todo o alcance da T3), com as teclas das duas notas acesas e numeradas "1" e "2": numa, na ordem certa; na outra, trocadas. O texto ("O 1 à esquerda", "O 1 à direita") fica só para leitor de tela. | §5: "não exige nome nem altura exata; duas alternativas distintas; referência gráfica consistente". As teclas acesas são as das notas, mas nada pede para reconhecê-las. Uma em cima da outra não cabia no celular (passava 176 px antes da resposta); o teclado Dó4–Si5 (14 brancas) ficava apertado demais lado a lado. |
-| CT (O04) | Notas vizinhas (1 posição). | **Escolha minha:** a ficha não dá distância para a CT no O04. O objetivo é "posições vizinhas, iguais e trajetórias". Alternativa: até 3 posições. |
+| CT (O04) | Notas vizinhas (1 posição). | Aprovado em 18/12/2026: contrasta com as distâncias amplas do O03. |
 | CI (O04) | "A Nota 2 é igual, mais grave ou mais aguda que a Nota 1?", três respostas; vizinhas ou iguais. Com 4 CI e 3 respostas, cada rodada tem 2–1–1, e a resposta com 2 troca a cada rodada; toda rodada tem pelo menos um "Igual". | §5 e §6.1 ("mesma altura só com resposta igualdade"). |
-| TR (O04) | 3 ou 4 notas vizinhas ou repetidas, nunca todas iguais; "Como a melodia andou?", 4 alternativas na ordem fixa (subiu, repetiu, desceu). Com 4 notas, a resposta tem 3 movimentos ("Subiu, repetiu, desceu"). As 3 erradas saem de todos os outros movimentos possíveis. | §5. A ficha não diz quantas alternativas: 4, como a REL da T4. **Alternativa:** distratores só com um movimento diferente (mais difíceis). |
+| TR (O04) | 3 ou 4 notas vizinhas ou repetidas, nunca todas iguais; "Como a melodia andou?", 4 alternativas na ordem fixa (subiu, repetiu, desceu). Com 4 notas, a resposta tem 3 movimentos ("Subiu, repetiu, desceu"). Desde o 3B, uma das erradas difere da resposta em um movimento só; as outras saem de todos os demais. | §5. A ficha não diz quantas alternativas: 4, como a REL da T4. Distrator próximo: decisão de 18/12/2026. |
 | TR: retorno sem nomes | Na T3.2, o retorno diz o movimento e "Compare cada nota com a seguinte.", sem os nomes das notas (ensinados só na T3.3). | Ordem da trilha. |
 | NM e VZ (T3.3) | Alternativas sempre **Fá, Sol, Lá, Si**; as duas notas da VZ ficam em Fá4–Si4. | §6.1 ("Em O05 as quatro opções são Fá/Sol/Lá/Si"). |
-| SG (T3.3) | Só a forma "Qual delas é o Sol?": Sol4 e outra nota de Fá4–Si4. | §5 permite "selecionar Sol4 entre duas notas **ou** identificar a segunda linha". Usei só a primeira, que lê a nota na pauta. **Alternativa:** metade das SG perguntando a linha do Sol. |
+| SG (T3.3) | Duas formas (desde o 3B): "Qual delas é o Sol?" (Sol4 e outra nota de Fá4–Si4) e "Em que linha a clave de sol marca o Sol?" (pauta com clave e sem notas, a 2ª linha e outra). 2 de uma e 1 da outra por rodada, trocando a cada rodada. | §5 ("selecionar Sol4 entre duas notas ou identificar a segunda linha"); decisão de 18/12/2026. |
 | Modo `tight` depois da resposta | Na CT e na TR, a linha "Modo professor" e a etiqueta da etapa saem no celular depois da resposta, como já acontecia na T4. | O retorno de erro de 2 linhas não cabia em 360 px. |
 
 ### Competências (tabela aprovada em 18/12/2026)
@@ -44,3 +44,26 @@ Cada questão grava só o que a família dela pede (`answers.competencies`), sem
 - **Três camadas separadas no código:** as competências **associadas ao objetivo** (`T3_OBJECTIVE_COMPETENCIES`, tiradas da matriz v0.7, §4; a ficha da T3 não dá uma lista por objetivo. É informação técnica derivada, para relatório, **não uma definição pedagógica oficial**, e não é gravada); as **possíveis da família** (`T3_POSSIBLE_COMPETENCIES`, iguais às do YAML, conferidas por teste); e as **exigidas pelo item** (gravadas).
 - **Evidência preparatória:** coluna nova `answers.preparatory` (migração só aditiva; as respostas antigas ficam `false`). O01 a O04 gravam `true`: o C08 delas é preparação espacial e relacional (pauta sem clave, posições e relações), não leitura de altura determinada, e não serve sozinho como prova de leitura. Nas revisões (T3.8), a marca segue o objetivo de origem.
 - **C01 e C02 visuais** (O03, O04) ficam com a modalidade `visual`: aplicação da relação gráfica, não evidência auditiva (matriz §4).
+
+## Pedaço 3B · T3.4 e T3.5 (O06 a O09)
+
+Fotos em 390×844, 360×800 e 1280×800 (`docs/telas/`):
+- `t3v2-sg-linha-*.png`: SG pela 2ª linha, antes da resposta;
+- `t3v2-rg-erro-*.png`: RG depois do erro;
+- `t3v2-pn-registro-*.png` e `t3v2-pn-registro-erro-*.png`: "Ponha o … mais agudo/grave", antes e depois do erro (~);
+- `t3v2-sn-*.png` e `t3v2-sn-erro-*.png`: SN com o banco de 7 nomes, antes e depois do erro.
+
+| Ponto | Como ficou | Por quê / alternativa |
+|---|---|---|
+| NM | 4 nomes distintos, vizinhos na escala, com a resposta em qualquer posição (equilibrada). Nome sem registro. | §5 ("quatro nomes distintos dentre os ensinados"). **Alternativa:** nomes espalhados. |
+| SP | Duas notas de nomes diferentes, a outra a 1–3 posições; só uma tem o nome pedido. | §5 ("exatamente uma alternativa válida"). |
+| PN: início | Qualquer posição do alcance que não seja resposta, vindo de cima e de baixo em partes iguais quando há espaço. **Não** usa a distância de 2–5 posições da T4. | §6.2. |
+| PN: alcance | Os botões param nos limites do objetivo (O06 Mi4–Ré5, O07 Mi4–Fá5, O08 Dó4–Sol4, O09 Dó4–Sol5). A única linha suplementar possível é a do Dó central. | §6.2 ("linha suplementar somente em C4"). |
+| PN: gabarito | Nome sozinho: toda posição com o nome é ✓ (ex.: "Ponha o Mi" em Mi4–Fá5 → Mi4 ou Mi5). Com registro ("o Mi mais agudo", "o Dó central"): só a posição exata é ✓; o mesmo nome em outra oitava é ~, outro nome ✗. | §6.2. A correção de outra oitava (~) já existia na T4. |
+| PN: som | Nada soa enquanto a nota se move; a nota certa soa depois do "Pronto". | §6.2. |
+| PN: formas por nível | O06: 2 nomes sozinhos; O07: 1 nome que a pauta tem duas vezes + 1 com registro; O08: Dó central + 2 nomes; O09: nome duplo + registro + Dó central. | **Escolha minha:** a ficha não fixa a divisão. Em Mi4–Ré5 (O06) cada nome aparece uma vez, então não há registro a distinguir. |
+| SN | 3 ou 4 notas de Mi4–Fá5 (vizinhas, repetidas ou a uma terça; nunca todas iguais); uma das duas SN repete nota. Banco com os 7 nomes, que podem ser usados de novo, em 2 linhas de 4 colunas. Ordem exata; ✓ todos, ~ algum, ✗ nenhum; `components` = acertos/total. | §6.4. **Escolha minha:** saltos até terça e a divisão "uma repete, outra não". |
+| SN: som | Tocar um nome não soa; depois do "Pronto", a sequência certa soa com as notas acesas. | §6.4. |
+| SN: competências | C08+C06, sem C02. | Decisão 2 de 18/12/2026: só nomes em ordem, sem interpretar movimento. |
+| CP (O08) | Pares de Dó4–Sol4, de 1 a 4 posições, nas três perguntas da CP. Grava C08+C01. | Sem a distância mínima do O03. O C01 no O08 é divergência com a matriz, já registrada. |
+| RG | "Qual delas é o Mi mais agudo?" ou "mais grave?", em partes iguais; duas notas de mesmo nome a uma oitava, em Dó4–Sol5. Retorno: "Os dois são Mi. O mais agudo fica mais alto na pauta: é a Nota 2." | §5. |

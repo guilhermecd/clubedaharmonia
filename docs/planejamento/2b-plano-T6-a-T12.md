@@ -1,4 +1,6 @@
-# O que falta na Trilha 1: T6 a T12
+# Plano de conteúdo da Trilha 1: T6 a T12
+
+Estado atualizado: T6 e T7 têm ficha elaborada. Os resumos originais abaixo são históricos; prevalecem as fichas e decisões locais. Próxima etapa: [T8 — transição](../trilha/T7-tom-e-semitom/TRANSICAO-T8.md).
 
 O assunto, o que o aluno faz e a pergunta de ouvido vêm do plano da Fase 1. "Cuidados" reúne decisões já tomadas e sugestões; o que é **sugestão** está marcado, e o Guilherme ainda não aprovou.
 

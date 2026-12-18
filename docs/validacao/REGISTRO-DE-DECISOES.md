@@ -24,6 +24,10 @@ Atualização: 17/12/2026. Registro inicial consolidado com base nos documentos 
 
 As oito decisões T6-D01 a T6-D08 foram transferidas, sem alteração de conteúdo ou estado, para o [registro de decisões da T6](../trilha/T6-compasso-simples/REGISTRO-DE-DECISOES.md). As decisões gerais e as pendências que afetam outras etapas permanecem aqui.
 
+## Especificações locais da T7
+
+A estrutura de 11 partes, 23 níveis e 35 rodadas foi aprovada por Guilherme em 17/12/2026. As decisões T7-D00 a T7-D05 e escolhas de elaboração T7-E01 a T7-E08 constam do [registro da T7](../trilha/T7-tom-e-semitom/REGISTRO-DE-DECISOES.md). Encerramento documental não é validação nem implementação. O [guia de transição](../trilha/T7-tom-e-semitom/TRANSICAO-T8.md) reúne as dependências para a próxima etapa.
+
 ## Pendências e propostas transversais
 
 | ID | Questão | Próximo passo | Prioridade |
@@ -33,9 +37,9 @@ As oito decisões T6-D01 a T6-D08 foram transferidas, sem alteração de conteú
 | D06 | Limite de pontuação e figuras fracionárias | Validar mínima/semínima pontuadas e uso de semicolcheias em piloto. | Alta T6 |
 | D07 | Aprovação final da ficha T6 | Guilherme revisa entrega; professores validam questões finais e alunos testam. | Alta T6 |
 | D16 | Indicadores de domínio, transferência e retenção | Aprovar critérios de amostragem, dados e relatório; não confundir com passagem. | Média |
-| D17 | Rodadas boas consecutivas ou acumuladas? | Verificar comportamento real do app; documentação só indica quantidade de rodadas boas. | Alta antes de programar T6 |
+| D17 | Rodadas boas consecutivas ou acumuladas? | Verificar comportamento real do app; documentação só indica quantidade de rodadas boas. | Alta antes de programar T6/T7 |
 | D18 | Referências pedagógicas externas | Pesquisar futuramente educação musical infantil, aprendizagem e avaliação, distinguindo das fontes internas. | Média |
-| D19 | Dificuldade e abrangência de T7–T12 | Revisar cada proposta quando chegar sua vez; não consolidar antecipadamente cortes sugeridos (T8–T11). | Conforme etapa |
+| D19 | Dificuldade e abrangência de T8–T12 | Revisar cada proposta quando chegar sua vez; não consolidar antecipadamente cortes sugeridos (T8–T11). | Conforme etapa |
 
 ## Inconsistências anteriores: fila de correção pontual
 
@@ -61,8 +65,9 @@ As referências abaixo são às fichas preservadas. Nenhum original foi modifica
 | T3 | 8 | 16 | 25 | Pronta no app, conforme contexto |
 | T4 | 9 | 14 | 24 | Programada, em teste, conforme contexto |
 | T5 | 8 | 18 | 27 | Ficha escrita, aguardando validação |
-| T6 | 9 | 17 | 27 | Ficha escrita nesta entrega, aguardando revisão/validação |
-| **Total T1–T6** | **49** | **107** | **162** | Não equivale a validação pedagógica |
-| T7–T12 | — | — | — | Planejadas, fichas ainda não escritas |
+| T6 | 9 | 17 | 27 | Ficha concluída em autoria, aguardando validação |
+| T7 | 11 | 23 | 35 | Ficha elaborada e conferida, aguardando validação |
+| **Total T1–T7** | **60** | **130** | **197** | Não equivale a validação pedagógica |
+| T8–T12 | — | — | — | Planejadas, fichas ainda não escritas |
 
-Próximo ponto de continuidade: revisar e validar a ficha T6; depois iniciar a T7 — Tom e semitom — com resumo para aprovação, consulta direta das referências e objetivos mensuráveis. Não reabrir T1–T5 sem necessidade concreta.
+Próximo ponto de continuidade: iniciar a fundamentação da T8 — Escala maior — a partir da transição documentada e das referências internas, com proposta de estrutura para aprovação. T6 e T7 continuam sujeitas à validação pedagógica e técnica. Não reabrir etapas anteriores sem necessidade concreta.

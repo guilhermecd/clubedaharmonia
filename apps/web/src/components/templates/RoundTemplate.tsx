@@ -40,7 +40,11 @@ export function RoundTemplate({
   dialog?: ReactNode;
   /** On computers, the answers take the whole width under the question (a two-octave keyboard). */
   wideAnswers?: boolean;
-  /** A tall round after the answer: phones drop the stage tag, so the feedback covers nothing. */
+  /**
+   * A tall round after the answer: phones drop the stage tag and the line on how the round is
+   * played, and keep less room above the answers, so the feedback covers nothing (T4.7: a wrong
+   * Si5 shows the note asked above the staff, the key tapped below it and 3 lines of feedback).
+   */
   tight?: boolean;
 }) {
   const { t } = useTranslation();
@@ -54,7 +58,11 @@ export function RoundTemplate({
           aria-label={t('round.questionRegion')}
           className={`flex min-w-0 flex-col gap-2 md:flex-[1_1_380px] md:gap-4 md:pt-0 ${note ? 'pt-1' : 'pt-5'}`}
         >
-          {note && <p className="text-sm leading-5 font-semibold text-texto-secundario">{note}</p>}
+          {note && (
+            <p className={`text-sm leading-5 font-semibold text-texto-secundario ${tight ? 'max-md:hidden' : ''}`}>
+              {note}
+            </p>
+          )}
           <span
             className={`self-start rounded-lg bg-superficie px-2.5 py-1 text-base leading-6 font-semibold text-texto-secundario ${tight ? 'max-md:hidden' : ''}`}
           >
@@ -66,7 +74,7 @@ export function RoundTemplate({
           {questionHint && <p className="text-base leading-6 text-texto-secundario md:text-lg">{questionHint}</p>}
           {stimulus && <div className="mt-3 md:mt-0">{stimulus}</div>}
         </section>
-        <div className="min-h-4 flex-1 md:hidden" />
+        <div className={`flex-1 md:hidden ${tight ? 'min-h-2' : 'min-h-4'}`} />
         <section
           aria-label={t('round.answersRegion')}
           className={`flex min-w-0 flex-col gap-3 pb-4 md:pb-0 ${wideAnswers ? 'md:basis-full' : 'md:flex-[1_1_320px]'}`}

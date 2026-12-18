@@ -19,3 +19,8 @@
 
 Escolhas de elaboração sob autorização: N1/P1 sol, A/P4 sol, B/P4 fá, C/P2 fá; B/K7 com ligadura, B/Q4 retorno; origem explícita, não cotas integrais do nível. L7/L8/L9 distinguem classificação, contraste e correspondência. Preservar os parâmetros E03/E04, parcial de escrita/percursos E02 como regra local a validar; Pares harmonizado com contrato. Figuras originais referenciadas, não redesenhadas; suspeita de erro de posição não confirmada nos diagramas. 
 Pendências: V1–V5, gabarito concreto/gerador, áudio e acessibilidade, licenças, adequação etária, CP e piloto; decisão futura sobre dia 30 C17–C19, feedback enxuto T7 e persistência técnica. Não alterar código ou configuração ativa. D19 T8–T12 em aberto. 
+
+
+## Compatibilização documental pós-PR #29
+
+T7-C01–C07: compatibilização autorizada pelo responsável; preservar objetivos, receitas, YAML, D11/D17, histórico e 14 níveis T4. Diferenciar objetivo/família/item, modalidades, preparação, diagnóstico e domínio. TRA harmonizada documentalmente; divergência técnica e 15 níveis relatados pendentes, sem presumir causa. Esquema sem conversão; T3 sem novos requisitos. Merge depende de autorização.

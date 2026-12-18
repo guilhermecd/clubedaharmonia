@@ -510,7 +510,7 @@ Feedback completo permanece: resultado + relação musical relevante + próxima 
 
 ## Configuração estruturada
 
-A fonte canônica dos dados estruturados é [CONFIGURACAO.yaml](CONFIGURACAO.yaml), versionada com receitas T7-R07, D17, balanceamento e piloto T7-R06. Esta ficha é a fonte normativa das regras pedagógicas, enunciados e gabaritos. Campos novos descrevem requisitos, não uma API implementada. `pitch_path` é variante de `find`. Para a cota de jogo longo em T7.5 N3, o jogo principal do nível é `place`, como indicado no resumo; o campo `game` da parte é `lightning` (N1–N2). A implementação deverá considerar essa distinção por nível.
+A fonte oficial dos dados estruturados é [CONFIGURACAO.yaml](CONFIGURACAO.yaml), versionada com receitas T7-R07, D17, balanceamento e piloto T7-R06. Esta ficha é a fonte normativa das regras pedagógicas, enunciados e gabaritos. Campos novos descrevem requisitos, não uma API implementada. `pitch_path` é variante de `find`. Para a cota de jogo longo em T7.5 N3, o jogo principal do nível é `place`, como indicado no resumo; o campo `game` da parte é `lightning` (N1–N2). A implementação deverá considerar essa distinção por nível.
 
 ## Fundamentação bibliográfica e decisões metodológicas
 
@@ -568,3 +568,8 @@ A proposta não é uma redução linear de um livro em perguntas. É uma organiz
 - [ ] A convenção dos acidentes no compasso e sua exceção com ligadura está clara e correta na notação e no áudio? Validar exemplos K01–K10 e se a faixa de oitavas é confortável.
 - [ ] O seletor de acidente no Ponha na pauta e os caminhos com mudança de direção são fáceis de manipular, incluindo pretas, teclado rolável e repetição de tecla? Validar regras de quase certo, também nos Pares (INC-08) e verificar aderência técnica à D17 acumulativa.
 - [ ] O desempenho por objetivo e a revisão A/B/C fornecem evidência suficiente sem fadiga excessiva? Medir duração e dificuldades nos pilotos, sem reduzir conteúdo apenas para igualar número de rodadas anteriores.
+
+
+## Compatibilização documental pós-PR #29
+
+A fonte oficial dos dados estruturados é CONFIGURACAO.yaml, em formato anterior ao esquema clube-trilha/1. A expressão fonte canônica anteriormente usada não significa adoção desse esquema. [Mapa condicional de evidências](EVIDENCIAS-POR-FAMILIA.md): alvo do objetivo não equivale a evidência por item; modalidade depende da informação necessária antes da resposta. Nenhuma alteração de receitas ou progressão.

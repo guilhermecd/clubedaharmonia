@@ -1,0 +1,3 @@
+# Conferência documental
+
+Verificação por cálculo nesta publicação: 21 receitas regulares de 10, 3 revisões de 10, 61 famílias, 22 níveis. Distribuição {"lightning":26,"spot":6,"sequence":7,"find":3,"pitch_path":7,"pairs":1,"place":2,"listen":9}. 21+9+3=33 D11; 21+2=23 híbrido. 330/230 itens, 264/184 acertos mínimos. 46/34 itens auditivos: contraste 11/11, correspondência 11/11, classificação/seleção independente 24/12. Totais T1–T8: 70 partes, 151 níveis/objetivos, 20 competências, 8 mecânicas, 157 receitas, 229/159 rodadas. Não executados testes do aplicativo, parser de produção ou gerador exaustivo.

@@ -39,12 +39,13 @@ export class SubmitAnswerDto {
   @ApiPropertyOptional({
     type: [Number],
     example: [60, 72],
-    description: 'Keyboard questions (find): the keys tapped, in order (MIDI numbers)',
+    description:
+      'Keyboard questions (find): the keys tapped, in order (MIDI numbers); keySequence: the key of each note, in order (up to 4, a key may repeat)',
   })
   @IsOptional()
   @IsArray()
   @ArrayMinSize(1)
-  @ArrayMaxSize(3)
+  @ArrayMaxSize(4)
   @IsInt({ each: true })
   @Min(21, { each: true })
   @Max(108, { each: true })

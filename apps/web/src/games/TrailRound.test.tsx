@@ -123,6 +123,10 @@ function dto(q: TrailQuestion) {
     const { kind, index, clefSign, notes, cards } = q;
     return { kind, index, clefSign, notes: notes.map(pitched), names: cards };
   }
+  if (q.kind === 'keySequence') {
+    const { kind, index, clefSign, notes } = q;
+    return { kind, index, clefSign, notes: notes.map(pitched), keyboard: keyboard(q.keyboard) };
+  }
   const st = q.stimulus;
   return {
     kind: q.kind,

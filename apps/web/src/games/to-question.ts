@@ -85,6 +85,10 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
     const notes = (q.notes ?? []).map(pitchedFrom);
     return { kind: 'sequence', index: q.index, ...sign, notes, cards: (q.names ?? []) as Letter[] };
   }
+  if (q.kind === 'keySequence') {
+    const notes = (q.notes ?? []).map(pitchedFrom);
+    return { kind: 'keySequence', index: q.index, ...sign, notes, keyboard: keyboardView(q.keyboard!) };
+  }
   if (q.kind === 'place') {
     const { keyboard, reference, ...asked } = q.write!;
     const prompt = {

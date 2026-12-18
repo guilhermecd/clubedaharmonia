@@ -1,5 +1,6 @@
 import { gameOf } from '@clube/games';
 import { ptBR } from '@clube/i18n';
+import { type PitchedNote, diatonicShift, midiOf } from '@clube/theory';
 import { type APIRequestContext, type Page, type TestInfo, expect, test } from '@playwright/test';
 import { E2E_API_URL } from '../playwright.config';
 import { giveAnswer, query, rightAnswers } from './support/answers';
@@ -68,6 +69,13 @@ async function tryRound(
 
 /** The same, for its questions alone. */
 const tryPart = async (...args: Parameters<typeof tryRound>) => (await tryRound(...args)).questions;
+
+/** The white key next to a key on the keyboard shown (above it, or below at the top). */
+function nextWhite(keyboard: { first: PitchedNote; whiteKeys: number }, key: number): number {
+  const keys = Array.from({ length: keyboard.whiteKeys }, (_, i) => midiOf(diatonicShift(keyboard.first, i)));
+  const at = keys.indexOf(key);
+  return keys[at + 1] ?? keys[at - 1]!;
+}
 
 /** Nothing scrolls on a phone, and no answer is under the feedback. */
 async function fits(page: Page, info: TestInfo) {
@@ -319,6 +327,8 @@ for (const [part, level] of [
   ['T4.5', 2],
   ['T4.6', 1],
   ['T4.6', 2],
+  ['T4.7', 1],
+  ['T4.7', 2],
 ] as const) {
   for (const seed of [3, 8]) {
     test(`v2.0 ${part} level ${level}, seed ${seed}: the whole round fits, to the result`, async ({
@@ -343,6 +353,8 @@ for (const [part, level] of [
   ['T4.5', 2],
   ['T4.6', 1],
   ['T4.6', 2],
+  ['T4.7', 1],
+  ['T4.7', 2],
 ] as const) {
   test(`v2.0 ${part} level ${level}, every answer wrong: the feedback covers nothing`, async ({
     page,
@@ -363,7 +375,10 @@ for (const [part, level] of [
                 { pairs: [...answer.pairs.slice(1), answer.pairs[0]!] }
               : 'step' in answer && question.kind === 'place'
                 ? { step: answer.step + 1 <= question.maxStep ? answer.step + 1 : answer.step - 1 }
-                : answer;
+                : 'keys' in answer && (question.kind === 'find' || question.kind === 'keySequence')
+                  ? // the white key next to each: another name
+                    { keys: answer.keys.map((key) => nextWhite(question.keyboard, key)) }
+                  : answer;
       await giveAnswer(page, question, wrong);
       await expect(page.getByRole('status')).toHaveAttribute('data-result', /wrong|partial/);
       await fits(page, info);

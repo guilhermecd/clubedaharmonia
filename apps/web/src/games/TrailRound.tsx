@@ -22,6 +22,7 @@ import { ListenView } from './ListenView';
 import { PairsView } from './PairsView';
 import { PlaceView } from './PlaceView';
 import type { RoundEnd } from './round-end';
+import { KeySequenceView } from './KeySequenceView';
 import { SameNoteView } from './SameNoteView';
 import { SequenceView } from './SequenceView';
 import { SpotView } from './SpotView';
@@ -215,5 +216,6 @@ export function TrailRound({
   if (question.kind === 'place') return <PlaceView question={question} {...shared} />;
   if (question.kind === 'pairs') return <PairsView question={question} {...shared} />;
   if (question.kind === 'sequence') return <SequenceView question={question} {...shared} />;
+  if (question.kind === 'keySequence') return <KeySequenceView question={question} {...shared} />;
   return <LightningView question={question} {...shared} />;
 }

@@ -121,6 +121,8 @@ describe('stage T4', () => {
       ['T4.5', 2, 'T4-O07'],
       ['T4.6', 1, 'T4-O08'],
       ['T4.6', 2, 'T4-O09'],
+      ['T4.7', 1, 'T4-O10'],
+      ['T4.7', 2, 'T4-O11'],
     ] as const)(
       '%s level %i: the round is of 2.0 and each answer keeps %s and its family',
       async (part, level, objective) => {
@@ -145,7 +147,7 @@ describe('stage T4', () => {
     it('a level not built in 2.0 yet cannot be tried in it', async () => {
       const { classroomId, teacherId } = await teacherWithClassroom(app, 'v2-none');
       const user = { id: teacherId, kind: 'teacher' } as never;
-      await expect(app.get(GamesService).openTrialRound(user, classroomId, 'T4.7', 1, 11, '2.0')).rejects.toThrow(
+      await expect(app.get(GamesService).openTrialRound(user, classroomId, 'T4.8', 1, 11, '2.0')).rejects.toThrow(
         /not ready/,
       );
     });

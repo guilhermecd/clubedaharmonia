@@ -79,3 +79,21 @@ Critérios, tirados da matriz (`docs/metodologia/MATRIZ-COMPETENCIAS-T1-T6-v0.7.
 Objetivos **sem** "conforme item" (O01, O02, O04, O05: "C08; C06"; O06: "C08; C06"; O07: "C07; C08"): hoje cada questão grava as duas, como a ficha diz. Dois casos para você olhar, sem mudança até decidir:
 - **CLV** (O01, O06): o nome vem dado e a resposta é a clave. Pelo critério da matriz, só C08.
 - **SUP** (O04, O05): a resposta é o lugar (linha/espaço), não o nome. Pelo critério da matriz, só C08.
+
+## Pedaço 2C · T4.7 Leia e toque (O10, O11)
+
+Fotos em 390×844, 360×800 e 1280×800: `docs/telas/t4v2-loc-mapa-*.png` (Fá2–Fá3 com o mapa), `t4v2-loc-oitava-*.png` (o Fá de outra oitava, ~), `t4v2-teclas-*.png` (sequência no teclado, antes da resposta), `t4v2-teclas-erro-*.png` e `t4v2-teclas-mapa-erro-*.png` (depois de uma resposta parcial), `t4v2-eq-fa-erro-*.png` (EQ da clave de fá, decisão 2 do 2B).
+
+| Ponto | Como ficou | Por quê / alternativa |
+|---|---|---|
+| Correção de LOC e CMP-I | Tecla exata ✓; mesmo nome em outra oitava ~ ("É Fá, mas a nota escrita está em outra oitava."); outra nota ou preta ✗. | Ficha §5. **Muda em relação à v1**, que aceitava os dois Fás como certos quando o Dó central não aparecia. Só na 2.0. |
+| Referência do Fá2 (O10) | O mapa do teclado (o mesmo do 2B) mostra o pedaço Fá2–Fá3 e o Dó central. O Fá2 é a primeira tecla, sem nome escrito. | Ficha: "referência Fá2 fora dos alvos em minimapa que mostre C4". Escrever "Fá" na tecla daria pista do Fá3. |
+| Teclados de O11 | 15 brancas: fá C2–C4 ou C3–C5, sol C3–C5 ou C4–C6, escolhidos antes das notas. Todos contêm o Dó central (ponto), então sem mapa. | Ficha §5. |
+| Sequência no teclado (nova) | Tela própria: a melodia na pauta, uma casa por nota, o teclado, **Apagar** (tira a última tecla) e **Pronto**. Uma tecla pode repetir. Antes da resposta, a casa mostra só ✓ de "tocada", sem nome. Depois: a tecla de cada casa com ✓/✗, as teclas certas marcadas no teclado e a melodia tocada com cada nota acesa. | Ficha: "corrigir escolhas antes de confirmar, reproduzir após confirmação"; "instrumental grava altura MIDI na ordem". A tela de toque da v1 manda a resposta sozinha e não deixa repetir tecla. |
+| Correção da sequência no teclado | ✓ todas as teclas exatas; ~ pelo menos uma casa com o nome certo (em qualquer oitava); ✗ nenhuma. Exatas e nomes certos contados à parte; o título diz as exatas ("Quase! 2 de 4 teclas certas."). | Ficha: "~ pelo menos um componente válido de nome/altura"; "contadores nominais e exatos separados". |
+| Sequências por rodada | Sempre 1 nominal e 2 no teclado. O10: 3–4 notas vizinhas ou repetidas; O11: até 2 posições de distância. Sem cota de repetição ou de salto. | A ficha não fixa cota para O10/O11 (a de repetição é da O03). |
+| CMP-I | As duas notas a 2 posições ou mais (regra da v1). | A ficha pede "alturas distintas"; vizinhas também seriam distintas. Diga se quer permitir vizinhas. |
+| Competências de O10/O11 | Cada questão grava só C08 até a aprovação da tabela (seção das decisões do 2B). | "C08; C07/C06/C02 conforme item". |
+| Tela de 360 px | A sequência no teclado não cabia: teclado mais baixo, casas menores, dica de uma linha, "Apagar" curto. | Teste de recorte em 360×800. |
+| EQ da clave de fá | A pauta reserva espaço em cima quando a nota está na clave de fá (o Ré4 saía cortado). | Achado na foto. |
+| API | `keySequence` no DTO da questão; a resposta `keys` aceita até 4 teclas (eram 3). | |

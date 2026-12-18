@@ -4,7 +4,7 @@
  * the right answer, and grades each answer here.
  */
 
-import { type Clef, type Letter, type PitchedNote, type Stem, noteAtStep } from '@clube/theory';
+import { type Clef, type Letter, type PitchedNote, type Stem, noteAtStep, whiteKeyNote } from '@clube/theory';
 import type { ListenQuestion } from '../listen/questions';
 
 /** A keyboard on screen: where it starts, how many white keys, and what shows on it. */
@@ -67,6 +67,26 @@ export interface FindQuestion {
    * Right keys (MIDI numbers). Secret until the answer. With more keys than `taps`, any one is
    * right: a group question, or the two Fás of T4.7 (the note on the staff comes first).
    */
+  readonly targets: readonly number[];
+  /**
+   * T4 v2.0: one right key, and a white key with the same name in another octave is ~ (the
+   * name read right, the register not).
+   */
+  readonly octaveIsPartial?: boolean;
+}
+
+/**
+ * T4 v2.0 · Monte a sequência no teclado: a melody on the staff, its keys tapped in order. A key
+ * may come again (a repeated note). All the notes are on the keyboard shown.
+ */
+export interface KeySequenceQuestion {
+  readonly kind: 'keySequence';
+  readonly index: number;
+  /** Clef of the staff; without it, treble. */
+  readonly clefSign?: Clef;
+  readonly notes: readonly PitchedNote[];
+  readonly keyboard: KeyboardView;
+  /** The key of each note, in order (MIDI numbers). Secret until the answer. */
   readonly targets: readonly number[];
 }
 
@@ -333,14 +353,15 @@ export type TrailQuestion =
   | SameNoteQuestion
   | PlaceQuestion
   | PairsQuestion
-  | SequenceQuestion;
+  | SequenceQuestion
+  | KeySequenceQuestion;
 
 /** The questions answered by choosing one of the options. */
-export type OptionQuestion = Exclude<TrailQuestion, { kind: 'find' | 'place' | 'pairs' | 'sequence' }>;
+export type OptionQuestion = Exclude<TrailQuestion, { kind: 'find' | 'place' | 'pairs' | 'sequence' | 'keySequence' }>;
 
 /** True for a question answered by choosing one of its options. */
 export const hasOptions = (q: TrailQuestion): q is OptionQuestion =>
-  q.kind !== 'find' && q.kind !== 'place' && q.kind !== 'pairs' && q.kind !== 'sequence';
+  q.kind !== 'find' && q.kind !== 'place' && q.kind !== 'pairs' && q.kind !== 'sequence' && q.kind !== 'keySequence';
 
 /**
  * An answer: the option chosen, the keys tapped in order, the place on the staff, the
@@ -374,6 +395,7 @@ export interface TrailGrade {
 /** True when the answer has the shape the question expects. */
 export function answerFits(question: TrailQuestion, answer: TrailAnswer): boolean {
   if (question.kind === 'find') return 'keys' in answer && answer.keys.length === question.taps;
+  if (question.kind === 'keySequence') return 'keys' in answer && answer.keys.length === question.notes.length;
   if (question.kind === 'place') {
     return 'step' in answer && answer.step >= question.minStep && answer.step <= question.maxStep;
   }
@@ -411,11 +433,23 @@ export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): Trail
     const result = right === length ? 'correct' : partial ? 'partial' : 'wrong';
     return { result, correctNames: question.answer };
   }
+  if (question.kind === 'keySequence') {
+    const keys = 'keys' in answer ? answer.keys : [];
+    const { exact, named } = keySequenceCounts(question.targets, keys);
+    const result = exact === question.targets.length ? 'correct' : named > 0 ? 'partial' : 'wrong';
+    return { result, correctKeys: question.targets };
+  }
   if (question.kind !== 'find') {
     const chosen = 'optionIndex' in answer ? answer.optionIndex : -1;
     return { result: chosen === question.correctIndex ? 'correct' : 'wrong', correctIndex: question.correctIndex };
   }
   const keys = 'keys' in answer ? answer.keys : [];
+  if (question.octaveIsPartial) {
+    const [tapped] = keys;
+    const [target] = question.targets;
+    const result = tapped === target ? 'correct' : sameWhiteName(tapped, target!) ? 'partial' : 'wrong';
+    return { result, correctKeys: question.targets };
+  }
   const targets = new Set(question.targets);
   if (question.prompt.type === 'group') {
     // any key of a group of the right size; the whole group is the answer to show
@@ -435,9 +469,29 @@ export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): Trail
   return { result, correctKeys: question.targets };
 }
 
+/** True when two keys are white keys with the same name (in any octave). */
+const sameWhiteName = (a: number | undefined, b: number): boolean => {
+  const name = a === undefined ? undefined : whiteKeyNote(a)?.note.letter;
+  return name !== undefined && name === whiteKeyNote(b)?.note.letter;
+};
+
+/**
+ * Monte a sequência no teclado: places with the exact key, and places with the right name in
+ * any octave (the exact ones too), counted apart.
+ */
+export function keySequenceCounts(
+  targets: readonly number[],
+  keys: readonly number[],
+): { exact: number; named: number } {
+  return {
+    exact: targets.filter((key, i) => keys[i] === key).length,
+    named: targets.filter((key, i) => sameWhiteName(keys[i], key)).length,
+  };
+}
+
 /** The right answer of a question; on a keyboard, every right key, and on the staff the lowest right place. */
 export function rightAnswerOf(question: TrailQuestion): TrailAnswer {
-  if (question.kind === 'find') return { keys: question.targets };
+  if (question.kind === 'find' || question.kind === 'keySequence') return { keys: question.targets };
   if (question.kind === 'place') return { step: question.targets[0]! };
   if (question.kind === 'pairs') return { pairs: question.matches };
   if (question.kind === 'sequence') return { names: question.answer };
@@ -500,11 +554,12 @@ export type PublicQuestion =
   | Omit<SameNoteQuestion, 'correctIndex'>
   | Omit<PlaceQuestion, 'targets'>
   | Omit<PairsQuestion, 'matches'>
-  | Omit<SequenceQuestion, 'answer'>;
+  | Omit<SequenceQuestion, 'answer'>
+  | Omit<KeySequenceQuestion, 'targets'>;
 
 /** Removes the right answer from a question. */
 export function publicQuestion(question: TrailQuestion): PublicQuestion {
-  if (question.kind === 'find' || question.kind === 'place') {
+  if (question.kind === 'find' || question.kind === 'place' || question.kind === 'keySequence') {
     const { targets: _targets, ...rest } = question;
     return rest;
   }

@@ -2110,7 +2110,7 @@
               60,
               72
             ],
-            "description": "Keyboard questions (find): the keys tapped, in order (MIDI numbers)",
+            "description": "Keyboard questions (find): the keys tapped, in order (MIDI numbers); keySequence: the key of each note, in order (up to 4, a key may repeat)",
             "type": "array",
             "items": {
               "type": "number"
@@ -2948,7 +2948,8 @@
               "sameNote",
               "place",
               "pairs",
-              "sequence"
+              "sequence",
+              "keySequence"
             ]
           },
           "index": {
@@ -2972,7 +2973,7 @@
             }
           },
           "notes": {
-            "description": "staffText: one note, or two side by side; sequence: the notes to name, in order",
+            "description": "staffText: one note, or two side by side; sequence: the notes to name, in order; keySequence: the notes to play, in order",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PitchedNoteDto"
@@ -3127,7 +3128,7 @@
             ]
           },
           "keyboard": {
-            "description": "find: the keyboard to tap; keyChoice: to look at",
+            "description": "find, keySequence: the keyboard to tap; keyChoice: to look at",
             "allOf": [
               {
                 "$ref": "#/components/schemas/KeyboardViewDto"
@@ -4079,7 +4080,8 @@
               "sameNote",
               "place",
               "pairs",
-              "sequence"
+              "sequence",
+              "keySequence"
             ]
           },
           "index": {
@@ -4103,7 +4105,7 @@
             }
           },
           "notes": {
-            "description": "staffText: one note, or two side by side; sequence: the notes to name, in order",
+            "description": "staffText: one note, or two side by side; sequence: the notes to name, in order; keySequence: the notes to play, in order",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PitchedNoteDto"
@@ -4258,7 +4260,7 @@
             ]
           },
           "keyboard": {
-            "description": "find: the keyboard to tap; keyChoice: to look at",
+            "description": "find, keySequence: the keyboard to tap; keyChoice: to look at",
             "allOf": [
               {
                 "$ref": "#/components/schemas/KeyboardViewDto"

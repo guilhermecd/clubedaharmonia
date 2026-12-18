@@ -26,7 +26,12 @@
  *   that name, a key, a neighbour, a side of the staff or another clef one exact place;
  *   transcription only A3–E4, 2 from treble to bass and 2 from bass to treble;
  * - teclado → pauta: 8 white keys, the stretch chosen first among those with a target of the
- *   level; a map of the keyboard when the stretch has no Dó central.
+ *   level; a map of the keyboard when the stretch has no Dó central;
+ * - Leia e toque (O10/O11): the exact key ✓, the same name in another octave ~; O10 on Fá2–Fá3
+ *   with the map of the keyboard, O11 on 15 white keys (bass C2–C4 or C3–C5, treble C3–C5 or
+ *   C4–C6), the stretch chosen before the notes; comparisons of two different notes; sequences
+ *   of 3–4 notes (O10 neighbours or repeated, O11 up to 2 places apart), 1 nominal and 2 on the
+ *   keyboard a round, every note of one on the keyboard shown.
  */
 import {
   type Clef,
@@ -42,6 +47,9 @@ import {
 } from '@clube/theory';
 import { type DrawState, evenly, half, pickVaried } from '../drawing';
 import type {
+  FindQuestion,
+  KeySequenceQuestion,
+  KeyboardView,
   Movement,
   OutsidePlace,
   PairCard,
@@ -57,7 +65,7 @@ import type {
 import { type Random, pick, randomInt, shuffle } from '../random';
 import { balancedPositions } from '../recipe';
 import type { Family, LevelSpec } from '../v2/rounds';
-import { drawNote, notesBetween, staffText } from './t3';
+import { drawNote, drawPair, notesBetween, staffText } from './t3';
 import { CLEF_STEPS, ON_BOTH_CLEFS, sameNotes, signOf, spotName, staffName } from './t4';
 
 type Side = 'above' | 'below';
@@ -209,22 +217,31 @@ function seqNames(clef: Clef, pool: readonly PitchedNote[]): Family {
         const allSame = notes.every((n) => diatonicIndex(n) === diatonicIndex(start));
         if (notes.every((n) => inPool(pool, n)) && repeats === repeat && !allSame) break;
       }
-      const answer = notes.map((n) => n.note.letter);
-      // a plausible extra card: a neighbour name the melody does not use
-      const extra = shuffle(
-        state.random,
-        notes.flatMap((n) => [diatonicShift(n, -1), diatonicShift(n, 1)]).map((n) => n.note.letter),
-      ).find((letter) => !answer.includes(letter))!;
-      return {
-        kind: 'sequence',
-        index: state.index,
-        ...signOf(clef),
-        notes,
-        cards: shuffle(state.random, [...answer, extra]),
-        answer,
-        partialFromOne: true,
-      };
+      return namesInOrder(state, clef, notes);
     },
+  };
+}
+
+/** The names of a melody in order: a card for each note, repeated as it repeats, and one more. */
+function namesInOrder(state: DrawState, clef: Clef, notes: readonly PitchedNote[]): SequenceQuestion {
+  const answer = notes.map((n) => n.note.letter);
+  // a plausible extra card: a neighbour name the melody does not use (any other with leaps)
+  const neighbours = notes.flatMap((n) => [diatonicShift(n, -1), diatonicShift(n, 1)]).map((n) => n.note.letter);
+  const all: readonly Letter[] = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+  const extra =
+    shuffle(state.random, neighbours).find((letter) => !answer.includes(letter)) ??
+    pick(
+      state.random,
+      all.filter((letter) => !answer.includes(letter)),
+    );
+  return {
+    kind: 'sequence',
+    index: state.index,
+    ...signOf(clef),
+    notes,
+    cards: shuffle(state.random, [...answer, extra]),
+    answer,
+    partialFromOne: true,
   };
 }
 
@@ -524,6 +541,136 @@ const TRA: Family = {
   },
 };
 
+// ---- T4.7 Leia e toque
+
+/** A stretch of the keyboard, by its first white key. */
+interface Stretch {
+  readonly first: PitchedNote;
+  readonly whiteKeys: number;
+}
+const keysOf = ({ first, whiteKeys }: Stretch) => Array.from({ length: whiteKeys }, (_, i) => diatonicShift(first, i));
+const viewOf = (stretch: Stretch): KeyboardView => ({
+  first: stretch.first,
+  whiteKeys: stretch.whiteKeys,
+  labels: false,
+  lit: [],
+  ...(keysOf(stretch).some((key) => midiOf(key) === MIDDLE_C) ? {} : { minimap: true }),
+});
+
+/** What a level of T4.7 reads and where it plays: the clefs, their notes and stretches, the moves of its melodies. */
+interface ReadAndTouch {
+  readonly clefs: readonly Clef[];
+  readonly pool: Readonly<Partial<Record<Clef, readonly PitchedNote[]>>>;
+  readonly stretches: Readonly<Partial<Record<Clef, readonly Stretch[]>>>;
+  /** Places from one note of a melody to the next. */
+  readonly moves: readonly number[];
+}
+
+const stretch = (first: string, whiteKeys: number): Stretch => ({ first: parsePitchedNote(first), whiteKeys });
+const O10_TOUCH: ReadAndTouch = {
+  clefs: ['bass'],
+  pool: { bass: notesBetween('G2', 'F3') },
+  stretches: { bass: [stretch('F2', 8)] },
+  moves: [-1, 0, 1],
+};
+const O11_TOUCH: ReadAndTouch = {
+  clefs: ['treble', 'bass'],
+  pool: { bass: notesBetween('C2', 'E4'), treble: notesBetween('A3', 'C6') },
+  stretches: { bass: [stretch('C2', 15), stretch('C3', 15)], treble: [stretch('C3', 15), stretch('C4', 15)] },
+  moves: [-2, -1, 0, 1, 2],
+};
+
+/** The clef, then the stretch (among those with notes of the level), then its notes of the level. */
+function placeToTouch(state: DrawState, level: ReadAndTouch, family: string, enough = 1) {
+  const clef = level.clefs.length === 1 ? level.clefs[0]! : clefFor(state, family);
+  const pool = level.pool[clef]!;
+  const onIt = (s: Stretch) => keysOf(s).filter((key) => inPool(pool, key));
+  const stretches = level.stretches[clef]!.filter((s) => onIt(s).length >= enough);
+  const chosen = pickVaried(state, stretches, (s) => `stretch:${clef}${toScientificPitch(s.first)}`);
+  return { clef, stretch: chosen, notes: onIt(chosen) };
+}
+
+/** LOC: a note on the staff, its exact key. */
+function loc(level: ReadAndTouch): Family {
+  return {
+    id: 'LOC',
+    game: 'find',
+    draw: ({ state }): FindQuestion => {
+      const { clef, stretch: s, notes } = placeToTouch(state, level, 'LOC');
+      const note = drawNote(state, notes);
+      return {
+        kind: 'find',
+        index: state.index,
+        keyboard: viewOf(s),
+        prompt: { type: 'staff', note, ...signOf(clef) },
+        taps: 1,
+        targets: [midiOf(note)],
+        octaveIsPartial: true,
+      };
+    },
+  };
+}
+
+/** CMP-I: two different notes on the staff, "toque a mais grave" or "a mais aguda", evenly. */
+function cmpI(level: ReadAndTouch): Family {
+  return {
+    id: 'CMP-I',
+    game: 'find',
+    draw: ({ state }): FindQuestion => {
+      const { clef, stretch: s, notes } = placeToTouch(state, level, 'CMP-I', 3);
+      const direction = evenly(state, 'cmpI', ['down', 'up'] as const);
+      const { notes: pair, right } = drawPair(state, notes, direction);
+      return {
+        kind: 'find',
+        index: state.index,
+        keyboard: viewOf(s),
+        prompt: { type: 'staffPair', notes: pair, direction, ...signOf(clef) },
+        taps: 1,
+        targets: [midiOf(right)],
+        octaveIsPartial: true,
+      };
+    },
+  };
+}
+
+/** 3 or 4 notes of the pool, each one `moves` places from the one before; never one note only. */
+function melody(state: DrawState, pool: readonly PitchedNote[], moves: readonly number[]): PitchedNote[] {
+  const length = evenly(state, 'seqLength', [3, 4]);
+  for (let tries = 0; tries < 300; tries++) {
+    const notes = [pick(state.random, pool)];
+    while (notes.length < length) notes.push(diatonicShift(notes.at(-1)!, pick(state.random, moves)));
+    const oneNote = notes.every((n) => diatonicIndex(n) === diatonicIndex(notes[0]!));
+    if (!oneNote && notes.every((n) => inPool(pool, n))) return notes;
+  }
+  throw new Error('no melody in the pool');
+}
+
+/**
+ * SEQ: 1 nominal (the names, as SEQ-N) and 2 on the keyboard (the keys in order, the exact
+ * pitch) a round; the notes of one on the keyboard shown.
+ */
+function seq(level: ReadAndTouch): Family {
+  return {
+    id: 'SEQ',
+    game: 'sequence',
+    draw: ({ state }): SequenceQuestion | KeySequenceQuestion => {
+      const { clef, stretch: s, notes: onKeys } = placeToTouch(state, level, 'SEQ', 3);
+      const notes = melody(state, onKeys, level.moves);
+      if (evenly(state, 'seqKind', ['nominal', 'keys', 'keys'] as const) === 'nominal') {
+        return namesInOrder(state, clef, notes);
+      }
+      return {
+        kind: 'keySequence',
+        index: state.index,
+        ...signOf(clef),
+        notes,
+        keyboard: viewOf(s),
+        targets: notes.map(midiOf),
+      };
+    },
+  };
+}
+
 /** 5 targets above the staff and 5 below, over the 10 questions. */
 const fiveAndFive = (random: Random) =>
   shuffle(random, [...Array<Side>(5).fill('above'), ...Array<Side>(5).fill('below')]);
@@ -541,7 +688,7 @@ function outsideLevel(objective: string, clef: Clef, sides: Record<Side, readonl
   return {
     objective,
     objectiveCompetencies: ['C08', 'C06'],
-      evidencedByAll: ['C08', 'C06'],
+    evidencedByAll: ['C08', 'C06'],
     recipe: [
       { family: nom(clef, pool, sides), id: 'NOM', count: 4 },
       { family: sup(clef), id: 'SUP', count: 3 },
@@ -634,6 +781,29 @@ export const T4_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
         { family: PNR, id: 'PNR', count: 3 },
         { family: kp(ALL_17), id: 'KP', count: 3 },
         { family: TRA, id: 'TRA', count: 4 },
+      ],
+    },
+  ],
+  'T4.7': [
+    {
+      objective: 'T4-O10',
+      // "C08; C07/C06/C02 conforme item": C07/C06/C02 per question once the table is approved
+      objectiveCompetencies: ['C08', 'C07', 'C06', 'C02'],
+      evidencedByAll: ['C08'],
+      recipe: [
+        { family: loc(O10_TOUCH), id: 'LOC', count: 5 },
+        { family: cmpI(O10_TOUCH), id: 'CMP-I', count: 2 },
+        { family: seq(O10_TOUCH), id: 'SEQ', count: 3 },
+      ],
+    },
+    {
+      objective: 'T4-O11',
+      objectiveCompetencies: ['C08', 'C07', 'C06', 'C02'],
+      evidencedByAll: ['C08'],
+      recipe: [
+        { family: loc(O11_TOUCH), id: 'LOC', count: 4 },
+        { family: cmpI(O11_TOUCH), id: 'CMP-I', count: 3 },
+        { family: seq(O11_TOUCH), id: 'SEQ', count: 3 },
       ],
     },
   ],

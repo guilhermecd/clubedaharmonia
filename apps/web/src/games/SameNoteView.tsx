@@ -28,7 +28,8 @@ export function SameNoteView({ question, game, paused, errorLine, frame }: Quest
       tight={Boolean(grade)}
       stimulus={
         <Staff
-          tall="below"
+          // A3–E4 go below the treble staff and above the bass staff
+          tall={noteClef === 'bass' ? 'above' : 'below'}
           clef={noteClef}
           notes={[{ note, tone: correct ? 'correct' : undefined }]}
           label={
@@ -61,7 +62,14 @@ export function SameNoteView({ question, game, paused, errorLine, frame }: Quest
             cornerMark
             renderOption={(i) => (
               <span className="flex w-full flex-col items-center" aria-hidden="true">
-                <Staff option oneNote tall="above" clef={optionsClef} label="" notes={[{ note: options[i]! }]} />
+                <Staff
+                  option
+                  oneNote
+                  tall={optionsClef === 'bass' ? 'above' : 'below'}
+                  clef={optionsClef}
+                  label=""
+                  notes={[{ note: options[i]! }]}
+                />
                 {t('staff.sameNote.option', { number: i + 1 })}
               </span>
             )}

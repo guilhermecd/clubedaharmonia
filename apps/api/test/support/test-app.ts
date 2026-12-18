@@ -82,6 +82,8 @@ export function answerTo(q: TrailQuestion, right: boolean): TrailAnswer {
   }
   if (q.kind === 'pairs') return { pairs: right ? q.matches : [...q.matches.slice(1), q.matches[0]!] };
   if (q.kind === 'sequence') return { names: right ? q.answer : [...q.answer.slice(1), q.answer[0]!] };
+  // a semitone below each key: never the key, never its name
+  if (q.kind === 'keySequence') return { keys: right ? [...q.targets] : q.targets.map((key) => key - 1) };
   if (right) return { keys: q.targets.slice(0, q.taps) };
   // a key that is not an answer: one semitone below the lowest target is never one
   return { keys: Array.from({ length: q.taps }, () => Math.min(...q.targets) - 1) };

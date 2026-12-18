@@ -89,6 +89,12 @@ function distanceLine(t: TFunction, tapped: number, right: number): string {
   return t(steps < 0 ? 'find.keysLeft' : 'find.keysRight', { ...names, count: Math.abs(steps) });
 }
 
+/** T4 v2.0: the right name on a key of another octave (~). */
+const otherOctave = (t: TFunction, asked: PitchedNote) => ({
+  title: t('staff.write.almost'),
+  line: t('staff.touch.otherOctave', { note: letterName(asked.note.letter) }),
+});
+
 /**
  * Title and line of the feedback for "Ache no instrumento", from the question, the keys
  * tapped and the grade. Follows the sheet of T2 ("Isso! Mi, a última branca antes do grupo de 3.").
@@ -183,9 +189,11 @@ export function findFeedback(
       };
     }
     case 'staff':
+      if (result === 'partial') return otherOctave(t, prompt.note);
       return staffTouchFeedback(t, prompt.note, first, result === 'correct', clef);
     case 'staffPair': {
       const asked = noteToTap(prompt)!;
+      if (result === 'partial') return otherOctave(t, asked);
       const feedback = staffTouchFeedback(t, asked, first, result === 'correct', clef);
       // the other note of the two: read right, but it is not the one asked for
       const theOther = result !== 'correct' && prompt.notes.some((n) => midiOf(n) === first);
@@ -381,4 +389,21 @@ export function keyChoiceMistake(
   // "Esta tecla é o Dó?" — "Sim" means the student took it for a Dó
   const said = chosen === 'yes' ? letterName(q.letter!) : t('keyChoice.otherNote');
   return { right: keyName(lit[0]!) ?? '', chosen: said };
+}
+
+/** Monte a sequência no teclado (T4 v2.0): how many keys were exact, and the notes by name. */
+export function keySequenceFeedback(
+  t: TFunction,
+  notes: readonly PitchedNote[],
+  { exact, named }: { exact: number; named: number },
+  result: 'correct' | 'partial' | 'wrong',
+): { title: string; line: string } {
+  const total = notes.length;
+  if (result === 'correct') return { title: t('staff.correct'), line: t('keySequence.rightLine', { count: total }) };
+  const names = notes.map((n) => letterName(n.note.letter)).join(', ');
+  const line = t('keySequence.notes', { names });
+  return {
+    title: result === 'partial' ? t('keySequence.partial', { count: exact, total }) : t('keySequence.wrong'),
+    line: named > exact ? `${line} ${t('keySequence.otherOctave')}` : line,
+  };
 }

@@ -2,7 +2,14 @@ import { midiOf, whiteKeyNote } from '@clube/theory';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { playKey } from '../audio/piano';
-import { type KeyMark, type MiddleCPlace, PianoKeyboard, Staff, type StaffNote } from '../components/molecules';
+import {
+  KeyboardMinimap,
+  type KeyMark,
+  type MiddleCPlace,
+  PianoKeyboard,
+  Staff,
+  type StaffNote,
+} from '../components/molecules';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import { clefName, readsWithClefs } from '../game-text/clef-text';
@@ -106,12 +113,17 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
           <p
             className={`text-base leading-6 font-semibold text-texto-secundario ${staffNote && grade ? 'max-md:hidden' : ''}`}
           >
-            {question.keyboard.labels
-              ? t('keyboard.sounds')
-              : readsWithClefs(part) && question.keyboard.whiteKeys > 8
-                ? t(MIDDLE_C_LINE[middleCPlace])
-                : t('keyboard.soundsNoNames')}
+            {question.keyboard.minimap
+              ? t('staff.write.keyHintMap')
+              : question.keyboard.labels
+                ? t('keyboard.sounds')
+                : readsWithClefs(part) && question.keyboard.whiteKeys > 8
+                  ? t(MIDDLE_C_LINE[middleCPlace])
+                  : t('keyboard.soundsNoNames')}
           </p>
+          {question.keyboard.minimap && (
+            <KeyboardMinimap first={question.keyboard.first} whiteKeys={question.keyboard.whiteKeys} />
+          )}
           <PianoKeyboard
             key={current}
             view={question.keyboard}

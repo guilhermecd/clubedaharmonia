@@ -365,6 +365,7 @@ function answerHelp(question: TrailQuestion): string {
   if (question.kind === 'place') return `send step: from ${question.minStep} to ${question.maxStep}`;
   if (question.kind === 'pairs') return 'send pairs: the position of a different name for each card';
   if (question.kind === 'sequence') return `send names: ${question.notes.length} of the cards, each one once`;
+  if (question.kind === 'keySequence') return `send keys: ${question.notes.length} key(s), in order`;
   return 'send optionIndex: one of the options';
 }
 
@@ -497,6 +498,15 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       names: [...q.cards],
     };
   }
+  if (q.kind === 'keySequence') {
+    return {
+      kind: q.kind,
+      index: q.index,
+      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
+      notes: q.notes.map(pitched),
+      keyboard: keyboardDto(q.keyboard),
+    };
+  }
   if (q.kind === 'staffText') {
     return {
       kind: q.kind,
@@ -573,6 +583,15 @@ function noteRead(q: TrailQuestion, answer: TrailAnswer): PitchedNote | undefine
   if (q.kind === 'place') return noteAtStep(q.targets[0]!, q.clefSign ?? 'treble');
   if (q.kind === 'pairs') return q.cards[missedCard(q.matches, answer)]!.note;
   if (q.kind === 'sequence') return q.notes[missedNote(q.answer, answer)];
+  if (q.kind === 'keySequence') {
+    const keys = 'keys' in answer ? answer.keys : [];
+    return q.notes[
+      Math.max(
+        0,
+        q.targets.findIndex((key, i) => keys[i] !== key),
+      )
+    ];
+  }
   if (q.kind === 'spot') return q.options[q.correctIndex]?.note;
   if (q.kind === 'staffText' && (q.ask === 'isNote' || q.ask === 'isG' || q.ask === 'whichLedger')) return q.notes[0];
   if (q.kind === 'staffText' && q.ask === 'whichNote') return q.notes[q.correctIndex];

@@ -45,13 +45,34 @@ Branch `feat/t4-v2` · Fonte: `docs/trilha/T4-clave-de-fa-e-linhas-suplementares
 | Navegador Linux, 3 tamanhos: T4.5 e T4.6 da 2.0 inteiras (2 sementes por nível) e todas erradas | 36 de 36 |
 | Tipos (games, web, API), ESLint, Prettier | sem erros |
 
+## Decisões de 18/12 sobre o 2B (feito)
+
+- Competências separadas: as do objetivo (`objectiveCompetencies`) e as evidenciadas pela questão (`competencies`, gravadas). Com "conforme item", só a sem condição até a aprovação da tabela em `docs/diferencas-T4-v2.md`.
+- EQ nas duas direções, a excedente alternando por rodada. CMP-H sem padrão ligado à clave (teste).
+
+## Pedaço 2C · T4.7 (feito)
+
+- **Famílias:** LOC, CMP-I, SEQ (1 nominal e 2 no teclado por rodada). Níveis O10 e O11.
+- **Correção da 2.0:** tecla exata ✓, mesmo nome em outra oitava ~ (`octaveIsPartial`).
+- **Questão nova:** `keySequence` (Monte a sequência no teclado), com tela própria (`KeySequenceView`), Apagar e Pronto; a API a mostra e corrige.
+- **Diferenças:** `docs/diferencas-T4-v2.md`, seção 2C.
+
+| Teste | Resultado |
+|---|---|
+| Geradores reais da 2.0, T4.1 a T4.7 (400 rodadas por nível), competências e EQ | 32 de 32 |
+| `packages/games`: pauta, 2.0, teclado, modos | 211 de 211 |
+| API: rodadas da 2.0 de T4.1 a T4.7 (T4.8 ainda recusada), health | 16 de 16 |
+| Textos e tela de rodada do front | 68 de 68 |
+| Navegador Linux, 3 tamanhos: T4.5 e T4.7 da 2.0 inteiras e todas erradas, mais fotos | 54 de 54 |
+| Tipos (games, web, API), ESLint, Prettier | sem erros |
+
 ## Plano da T4 em pedaços (um commit testado por pedaço; um PR no fim)
 
 | Pedaço | Conteúdo | Telas novas |
 |---|---|---|
 | 2A ✓ | Sorteio por versão (a API sorteia pela versão ativa; o professor experimenta a 2.0 com `PREVIEW_PARTS`); T4.1–T4.4: NOM, REF, CLV (pauta sem clave), VIZ, REL, SEQ-N, ERR, SUP com as regras de gabarito da §5 | pauta sem clave; opções de posição (SUP) |
 | 2B ✓ | T4.5 (PAR-N, PAR-H, EQ, CMP-H) e T4.6 (PN, KP com janelas de 8 brancas, PV, PNR, TRA) | ajustes nas telas existentes |
-| 2C | T4.7 (LOC, CMP-I, SEQ nominal e instrumental, recortes da P01, minimapa do Dó central, parcial por componente) | minimapa; sequência no teclado |
+| 2C ✓ | T4.7 (LOC, CMP-I, SEQ nominal e instrumental, recortes da P01, minimapa do Dó central, parcial por componente) | minimapa; sequência no teclado |
 | 2D | T4.8 Ouça nas duas claves (AP, PA, AR) | áudio → pauta e pauta → áudio |
 | 2E | T4.9 (O13 e O14, cobertura 1–2–1–1–1–1–1–2 e 1–1–1–1–2–1–1–2, origem gravada), Trilha da turma, fotos, diferenças, script de migração da T4.8 (só simulado; sem rodar em produção) | — |
 

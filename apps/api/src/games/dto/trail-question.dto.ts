@@ -276,7 +276,8 @@ export class PairCardDto {
  * stemSpot (4 cards with a note and its stem, 1 of them wrong), sameNote (a note on `clefSign`, treble without it, and 2 staves on the other clef),
  * place (a note to move on the staff: the answer is its step),
  * pairs (3 notes to link to 3 names, or to 3 notes on the other clef: the answer is `pairs`),
- * sequence (3 or 4 notes on a staff and cards with names, 1 more than the notes: the answer is `names`, in order).
+ * sequence (3 or 4 notes on a staff and cards with names, 1 more than the notes: the answer is `names`, in order),
+ * keySequence (3 or 4 notes on a staff and a keyboard: the answer is `keys`, the key of each note in order; a key may repeat).
  */
 export class TrailQuestionDto {
   @ApiProperty({
@@ -293,6 +294,7 @@ export class TrailQuestionDto {
       'place',
       'pairs',
       'sequence',
+      'keySequence',
     ],
   })
   kind: string;
@@ -308,7 +310,8 @@ export class TrailQuestionDto {
 
   @ApiPropertyOptional({
     type: [PitchedNoteDto],
-    description: 'staffText: one note, or two side by side; sequence: the notes to name, in order',
+    description:
+      'staffText: one note, or two side by side; sequence: the notes to name, in order; keySequence: the notes to play, in order',
   })
   notes?: PitchedNoteDto[];
 
@@ -400,7 +403,10 @@ export class TrailQuestionDto {
   @ApiPropertyOptional({ type: NameStimulusDto, description: 'name: what the question shows' })
   stimulus?: NameStimulusDto;
 
-  @ApiPropertyOptional({ type: KeyboardViewDto, description: 'find: the keyboard to tap; keyChoice: to look at' })
+  @ApiPropertyOptional({
+    type: KeyboardViewDto,
+    description: 'find, keySequence: the keyboard to tap; keyChoice: to look at',
+  })
   keyboard?: KeyboardViewDto;
 
   @ApiPropertyOptional({ type: FindPromptDto, description: 'find: what to tap' })

@@ -11,6 +11,8 @@ import {
 } from '@clube/theory';
 import { describe, expect, it } from 'vitest';
 import {
+  type FindQuestion,
+  type KeySequenceQuestion,
   type PairsQuestion,
   type PlaceQuestion,
   type SameNoteQuestion,
@@ -51,8 +53,8 @@ function rightAnswer(q: TrailQuestion) {
   if (q.kind === 'sequence') return { names: [...q.answer] };
   if (q.kind === 'pairs') return { pairs: [...q.matches] };
   if (q.kind === 'place') return { step: q.targets[0]! };
-  if ('correctIndex' in q) return { optionIndex: q.correctIndex };
-  throw new Error(`no answer for ${q.kind}`);
+  if (q.kind === 'find' || q.kind === 'keySequence') return { keys: [...q.targets] };
+  return { optionIndex: q.correctIndex };
 }
 
 /** Each place of the right answer floor or ceil of n/k, for questions with k options. */
@@ -496,6 +498,8 @@ describe('T4 v2.0 · competencies of the objective and of each question', () => 
     ['T4.5', 2, ['C07', 'C08'], ['C07', 'C08']],
     ['T4.6', 1, ['C09', 'C08', 'C07'], ['C09']],
     ['T4.6', 2, ['C09', 'C08', 'C07'], ['C09']],
+    ['T4.7', 1, ['C08', 'C07', 'C06', 'C02'], ['C08']],
+    ['T4.7', 2, ['C08', 'C07', 'C06', 'C02'], ['C08']],
   ] as const)(
     '%s level %i: the objective keeps %j; with "conforme item", each question only the one without a condition until the table is approved',
     (part, level, objective, evidenced) => {
@@ -505,4 +509,104 @@ describe('T4 v2.0 · competencies of the objective and of each question', () => 
       }
     },
   );
+});
+
+/** The keys of a keyboard on screen, low to high. */
+const keysOn = (k: { first: PitchedNote; whiteKeys: number }) =>
+  Array.from({ length: k.whiteKeys }, (_, i) => midiOf(diatonicShift(k.first, i)));
+
+describe('T4 v2.0 · T4.7 Leia e toque', () => {
+  const STRETCHES: Record<Clef, string[]> = { bass: ['C2', 'C3'], treble: ['C3', 'C4'] };
+
+  it.each([
+    [1, 'T4-O10', { LOC: 5, 'CMP-I': 2, SEQ: 3 }],
+    [2, 'T4-O11', { LOC: 4, 'CMP-I': 3, SEQ: 3 }],
+  ] as const)(
+    'level %i (%s): recipe; 1 nominal and 2 keyboard sequences; every note on the keys shown',
+    (level, objective, recipe) => {
+      expectLevel('T4.7', level, objective, recipe);
+      const pool: Record<Clef, readonly PitchedNote[]> =
+        level === 1
+          ? { bass: notesBetween('G2', 'F3'), treble: [] }
+          : { bass: notesBetween('C2', 'E4'), treble: notesBetween('A3', 'C6') };
+      for (const { questions } of rounds('T4.7', level)) {
+        for (const q of [...byFamily(questions, 'LOC'), ...byFamily(questions, 'CMP-I')] as FindQuestion[]) {
+          const clef = clefOf(q.prompt as { clefSign?: Clef });
+          const { keyboard } = q;
+          if (level === 1) {
+            expect(clef).toBe('bass');
+            expect([sci(keyboard.first), keyboard.whiteKeys, keyboard.minimap]).toEqual(['F2', 8, true]);
+          } else {
+            expect(keyboard.whiteKeys).toBe(15);
+            expect(STRETCHES[clef]).toContain(sci(keyboard.first));
+            expect(keyboard.minimap).toBeUndefined();
+          }
+          expect(q.octaveIsPartial).toBe(true);
+          expect(q.targets).toHaveLength(1);
+          expect(keysOn(keyboard)).toContain(q.targets[0]);
+          const notes =
+            q.prompt.type === 'staffPair' ? q.prompt.notes : q.prompt.type === 'staff' ? [q.prompt.note] : [];
+          for (const n of notes) expect(inRange(n, pool[clef])).toBe(true);
+          for (const n of notes) expect(keysOn(keyboard)).toContain(midiOf(n));
+          if (q.prompt.type === 'staffPair') {
+            const [a, b] = q.prompt.notes;
+            expect(sci(a!)).not.toBe(sci(b!));
+            const low = midiOf(a!) < midiOf(b!) ? a! : b!;
+            const high = low === a ? b! : a!;
+            expect(q.targets[0]).toBe(midiOf(q.prompt.direction === 'up' ? high : low));
+          }
+        }
+        const seqs = byFamily(questions, 'SEQ');
+        expect(seqs.filter((q) => q.kind === 'sequence')).toHaveLength(1);
+        expect(seqs.filter((q) => q.kind === 'keySequence')).toHaveLength(2);
+        for (const q of seqs as (SequenceQuestion | KeySequenceQuestion)[]) {
+          const clef = clefOf(q);
+          expect([3, 4]).toContain(q.notes.length);
+          q.notes.forEach((n, i) => {
+            expect(inRange(n, pool[clef])).toBe(true);
+            if (i > 0) {
+              const leap = Math.abs(diatonicIndex(n) - diatonicIndex(q.notes[i - 1]!));
+              expect(leap).toBeLessThanOrEqual(level === 1 ? 1 : 2);
+            }
+          });
+          if (q.kind === 'keySequence') {
+            expect(q.targets).toEqual(q.notes.map(midiOf));
+            for (const key of q.targets) expect(keysOn(q.keyboard)).toContain(key);
+          } else {
+            expect(q.partialFromOne).toBe(true);
+          }
+        }
+      }
+    },
+  );
+
+  it('LOC and CMP-I: the exact key ✓, the same name in another octave ~, another name ✗', () => {
+    for (const level of [1, 2]) {
+      const q = drawTrailRoundV2('T4.7', level, 4).find((x) => x.family === 'LOC')!.question as FindQuestion;
+      const target = q.targets[0]!;
+      const keys = keysOn(q.keyboard);
+      const octave = keys.find((k) => k !== target && (k - target) % 12 === 0);
+      if (octave !== undefined) expect(gradeAnswer(q, { keys: [octave] }).result).toBe('partial');
+      const other = keys.find((k) => (k - target) % 12 !== 0)!;
+      expect(gradeAnswer(q, { keys: [other] }).result).toBe('wrong');
+    }
+  });
+
+  it('keyboard sequence: all exact ✓; one right name (any octave) ~; none ✗; a key may repeat', () => {
+    let repeated = false;
+    for (let seed = 1; seed <= 60; seed++) {
+      const q = drawTrailRoundV2('T4.7', 1, seed).find((x) => x.question.kind === 'keySequence')!
+        .question as KeySequenceQuestion;
+      if (new Set(q.targets).size < q.targets.length) repeated = true;
+      const keys = keysOn(q.keyboard);
+      const away = (key: number) => keys.find((k) => (k - key) % 12 !== 0 && !q.targets.includes(k)) ?? keys[0]!;
+      expect(gradeAnswer(q, { keys: [...q.targets] }).result).toBe('correct');
+      expect(gradeAnswer(q, { keys: [q.targets[0]!, ...q.targets.slice(1).map(away)] }).result).toBe('partial');
+      const none = q.targets.map(
+        (key) => keys.find((k) => (k - key) % 12 !== 0 && q.targets.every((t) => (t - k) % 12 !== 0)) ?? away(key),
+      );
+      expect(gradeAnswer(q, { keys: none }).result).toBe('wrong');
+    }
+    expect(repeated).toBe(true);
+  });
 });

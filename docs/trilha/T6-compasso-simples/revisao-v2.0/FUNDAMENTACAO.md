@@ -1,0 +1,3 @@
+# T6 — Fundamentação v2.0
+
+A seção [Referências da ficha](FICHA.md#referências) preserva a fundamentação completa original; não duplicar como fonte normativa. Na conferência transversal, reinspeção de Lacerda, Compêndio, caps. V–VIII pp. 11–20 (PDF 9–13); Med, Teoria da Música, cap. XIX pp. 114–119 (PDF 58–60); Ramires/Figueiredo, Exercícios de Teoria Musical, pp. 39–41 (PDF 43–45). Sustentam unidade, subdivisão e agrupamento; intensidade não é sinônimo de acento. A percepção de 2/4 e 4/4 refere-se a padrões controlados, não inferência inequívoca de qualquer música. As escolhas de ordem, 80 BPM, 12 pulsos, critérios e receitas são próprias do Clube. Não houve nova inspeção dos livros nesta consolidação nem pesquisa D18. Não reproduzir livros, exercícios ou partituras.

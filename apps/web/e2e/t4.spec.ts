@@ -19,6 +19,13 @@ interface Question {
   maxStep?: number;
 }
 
+/**
+ * Tells apart the e-mails of tests that start at the same moment: several tests of one part run
+ * in parallel in the same project, and the time alone gave two of them the same e-mail (409).
+ */
+const uniqueTag = (info: TestInfo) =>
+  `${info.project.name}-${info.testId.slice(-8)}-${info.repeatEachIndex}-${info.retry}-${Date.now()}`;
+
 /** A new teacher, signed in on the page, opens a trial round of a part. */
 async function tryRound(
   page: Page,
@@ -35,7 +42,7 @@ async function tryRound(
   };
   const teacher = await post('/auth/teachers/register', {
     name: 'Bia',
-    email: `t4-${part}-${info.project.name}-${Date.now()}@test.local`,
+    email: `t4-${part}-${uniqueTag(info)}@test.local`,
     password: 'uma senha longa',
   });
   const school = await post('/schools', { name: 'Escola' }, teacher.accessToken);
@@ -342,7 +349,7 @@ test('Revisão: the 3rd good round of level 2 finishes the T4', async ({ page, r
   };
   const teacher = await api('/auth/teachers/register', {
     name: 'Bia',
-    email: `t4-done-${info.project.name}-${Date.now()}@test.local`,
+    email: `t4-done-${uniqueTag(info)}@test.local`,
     password: 'uma senha longa',
   });
   const school = await api('/schools', { name: 'Escola' }, teacher.accessToken);

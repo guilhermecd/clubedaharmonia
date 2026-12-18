@@ -13,3 +13,4 @@ export * from './keyboard';
 export * from './staff';
 export * from './listen';
 export * from './modes';
+export * from './recipe';

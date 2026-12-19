@@ -104,7 +104,7 @@ Por projeto: 5 + 5 + 2 = 12, exatamente o que a execução mostrou.
 |---|---|---|---|
 | Suíte completa, sem a T2 | ~20 min de relógio; ~40 min cobrados por push no PR (2 eventos) | ~13–18 min de relógio | **10min38s de relógio; 38 min cobrados, 1 evento** |
 | PR só de documentação | ~20 min × 2 | ~1 min | **49s–1min03s de relógio; 3 min cobrados** (2 + `check`), 1 evento |
-| PR com YAML pedagógico | ~20 min × 2 | ~3 min | a medir |
+| PR com YAML pedagógico | ~20 min × 2 | ~3 min | **1min54s de relógio; 5 min cobrados** (4 + `check`), 1 evento |
 | PR de uma etapa | ~20 min × 2 | ~10–12 min | a medir |
 
 - O relógio caiu pela metade. Os minutos cobrados por atualização de PR ficaram quase iguais (38 contra ~40): as 3 partes repetem instalação, navegador e build, e isso consome o que se ganhou ao tirar o evento duplicado. A economia em minutos vem das faixas leves.
@@ -116,7 +116,7 @@ Por projeto: 5 + 5 + 2 = 12, exatamente o que a execução mostrou.
 | Cenário | Esperado | Medido |
 |---|---|---|
 | 1. PR só Markdown | `docs`, ~1 min | `docs` (PR #39, [668ede1](https://github.com/guilhermecd/clubedaharmonia/actions/runs/50543272312) e [c9bbc4b](https://github.com/guilhermecd/clubedaharmonia/actions/runs/50543394223)): 49s e 1min03s, 3 min cobrados; `changes`, `quick` e `check` passaram; `verify`, `yaml` e `e2e` pulados. Validado. |
-| 2. PR com YAML pedagógico | `yaml` | |
+| 2. PR com YAML pedagógico | `yaml` | `yaml` (PR #40, `ea0fe1d`, [execução](https://github.com/guilhermecd/clubedaharmonia/actions/runs/50543675139)): uma linha em branco no YAML da T1, dados lidos idênticos. 1min54s, 5 min cobrados; `changes` 7s, `quick` 8s, `yaml` 1min19s (646 testes de `packages/games` em 14 arquivos, incluindo os 16 de estrutura dos YAML), `check` 6s; `verify` e `e2e` pulados. Validado. |
 | 3. Só T2 (gerador ou spec) | `stage`, navegador só `t2-v2.spec.ts` | |
 | 4. Componente compartilhado | `full` | |
 | 5. O próprio CI (este PR) | `full` | `full`, 10min38s, 38 min cobrados, `check` verde |

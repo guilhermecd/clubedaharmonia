@@ -49,8 +49,15 @@ export function levelText(t: TFunction, substage: string, level: number): string
 }
 
 /** Title and sentence of the example card of a part, or undefined when the sheet has none. */
-export function cardText(t: TFunction, substage: string): { title: string; text: string } | undefined {
+export function cardText(
+  t: TFunction,
+  substage: string,
+  version: string = activeVersionOf(substage.split('.')[0] ?? substage),
+): { title: string; text: string } | undefined {
   const table = t('trail.card', { returnObjects: true }) as Table;
-  const card = lookup(table, substage.split('.')) as { title?: string; text?: string } | undefined;
+  // content 2.0: its own card where it has one (the version the stage plays now, unless said)
+  const v2 = version === '2.0' ? (t('trail.cardV2', { returnObjects: true }) as Table) : undefined;
+  const card = ((v2 && lookup(v2, substage.split('.'))) ?? lookup(table, substage.split('.'))) as
+    { title?: string; text?: string } | undefined;
   return card?.title && card.text ? { title: card.title, text: card.text } : undefined;
 }

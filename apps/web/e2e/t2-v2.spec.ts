@@ -22,6 +22,12 @@ function wrongAnswer(question: TrailQuestion, answer: TrailAnswer): TrailAnswer 
 const LEVELS = [
   ['T2.1', 1],
   ['T2.2', 1],
+  ['T2.3', 1],
+  ['T2.3', 2],
+  ['T2.3', 3],
+  ['T2.4', 1],
+  ['T2.4', 2],
+  ['T2.4', 3],
 ] as const;
 
 for (const [part, level] of LEVELS) {
@@ -103,4 +109,87 @@ test('T2.2: a black key where the Dó is asked is wrong, and the black keys have
   await expect(page.getByRole('status')).toHaveAttribute('data-result', 'wrong');
   await expect(page.getByRole('status')).toContainText(ptBR.find.blackNatural);
   await fits(page, info);
+});
+
+/** Opens a round of the 2.0 and answers it right up to its first question that `wanted` picks. */
+async function upTo(
+  page: Parameters<typeof giveAnswer>[0],
+  sessionId: string,
+  wanted: (q: TrailQuestion) => boolean,
+): Promise<{ question: TrailQuestion; answer: TrailAnswer } | undefined> {
+  const questions = await rightAnswers(sessionId);
+  const at = questions.findIndex(({ question }) => wanted(question));
+  if (at < 0) return undefined;
+  for (const { question, answer } of questions.slice(0, at)) {
+    await giveAnswer(page, question, answer);
+    await page.getByRole('button', { name: ptBR.round.continue }).click();
+  }
+  return questions[at];
+}
+
+test('T2.1: the bigger area of each group, above the keys, taps the group near its edges', async ({
+  page,
+  request,
+}, info) => {
+  const { sessionId } = await tryRound(page, request, info, 'T2.1', 1, 3, '2.0');
+  const found = await upTo(page, sessionId, (q) => q.kind === 'find' && q.prompt.type === 'group');
+  if (!found || found.question.kind !== 'find') throw new Error('a round of T2.1 asks for a group');
+  const answers = page.getByRole('region', { name: ptBR.round.answersRegion });
+  const areas = answers.getByRole('button', { name: /^Grupo de pretas \d$/ });
+  // one area above each whole group: the 2 of the stretch, none telling which is right
+  await expect(areas).toHaveCount(2);
+  const right = found.question.targets[0]!;
+  const area = answers.locator(`[data-group-area="${right}"]`);
+  const box = (await area.boundingBox())!;
+  // the areas never cover a white key: they end where the keyboard starts
+  for (const key of await answers.locator('button[data-midi]').all()) {
+    const k = (await key.boundingBox())!;
+    expect(k.y).toBeGreaterThanOrEqual(box.y + box.height - 1);
+  }
+  // a tap 3 px inside its right edge is the group
+  await page.mouse.click(box.x + box.width - 3, box.y + box.height / 2);
+  await expect(page.getByRole('status')).toHaveAttribute('data-result', 'correct');
+  // after the answer the whole group is marked, and the areas no longer take a tap
+  for (const midi of found.question.targets) {
+    await expect(answers.locator(`button[data-midi="${midi}"]`)).toHaveAttribute('data-mark', 'correct');
+  }
+  for (const a of await areas.all()) await expect(a).toBeDisabled();
+  await fits(page, info);
+});
+
+test('T2.1: a tap just below the area, on a white key, is that white key', async ({ page, request }, info) => {
+  const { sessionId } = await tryRound(page, request, info, 'T2.1', 1, 3, '2.0');
+  const found = await upTo(page, sessionId, (q) => q.kind === 'find' && q.prompt.type === 'group');
+  if (!found || found.question.kind !== 'find') throw new Error('a round of T2.1 asks for a group');
+  const answers = page.getByRole('region', { name: ptBR.round.answersRegion });
+  const first = found.question.targets[0]!;
+  const box = (await answers.locator(`[data-group-area="${first}"]`).boundingBox())!;
+  // 3 px inside the left edge of the area, but below it: the white key under the edge of the group
+  const white = (await answers.locator(`button[data-midi="${first - 1}"]`).boundingBox())!;
+  await page.mouse.click(box.x + 3, white.y + white.height - 10);
+  await expect(page.getByRole('status')).toHaveAttribute('data-result', 'wrong');
+  await fits(page, info);
+});
+
+test('T2.3: "Toque o …" with no names on the keys; T2.4 N1 with 3 and 4 options', async ({ page, request }, info) => {
+  const { sessionId } = await tryRound(page, request, info, 'T2.3', 1, 3, '2.0');
+  const found = await upTo(page, sessionId, (q) => q.kind === 'find' && q.prompt.type === 'note');
+  if (!found) throw new Error('a round of T2.3 asks for a note');
+  const answers = page.getByRole('region', { name: ptBR.round.answersRegion });
+  // no name written on any key while the question is open
+  for (const name of ['Dó', 'Ré', 'Mi', 'Fá', 'Sol', 'Lá', 'Si']) {
+    await expect(answers.getByText(name, { exact: true })).toHaveCount(0);
+  }
+  await giveAnswer(page, found.question, found.answer);
+  await expect(page.getByRole('status')).toHaveAttribute('data-result', 'correct');
+
+  for (const [level, count] of [
+    [1, 3],
+    [2, 4],
+  ] as const) {
+    const round = await tryRound(page, request, info, 'T2.4', level, 3, '2.0');
+    const n1 = await upTo(page, round.sessionId, (q) => q.kind === 'name');
+    if (!n1) throw new Error('a round of T2.4 names a key');
+    await expect(answers.getByRole('button')).toHaveCount(count);
+  }
 });

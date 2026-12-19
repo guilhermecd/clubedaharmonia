@@ -19,11 +19,14 @@ const tryPath = (classroomId: string | undefined, substage: string) =>
 export const tryLevelPath = (classroomId: string | undefined, substage: string, again?: { level: number }) =>
   `${tryPath(classroomId, substage)}${again ? `?level=${again.level}&again=1` : ''}`;
 
-export const tryCardPath = (classroomId: string | undefined, substage: string, level: number) =>
-  `${tryPath(classroomId, substage)}/card?level=${level}`;
+/** `version`: a content version tried before it is switched on (`?version=2.0`). */
+const versionQuery = (version?: string) => (version ? `&version=${version}` : '');
 
-export const tryPlayPath = (classroomId: string | undefined, substage: string, level: number) =>
-  `${tryPath(classroomId, substage)}/play?level=${level}`;
+export const tryCardPath = (classroomId: string | undefined, substage: string, level: number, version?: string) =>
+  `${tryPath(classroomId, substage)}/card?level=${level}${versionQuery(version)}`;
+
+export const tryPlayPath = (classroomId: string | undefined, substage: string, level: number, version?: string) =>
+  `${tryPath(classroomId, substage)}/play?level=${level}${versionQuery(version)}`;
 
 /** The level in the address, kept inside the levels of the part. */
 export function levelFrom(search: URLSearchParams, levels: number): number {

@@ -3206,6 +3206,11 @@
             "example": true,
             "description": "find (T2 v2.0): a natural note is asked; a black key tapped is wrong, and the feedback says to look among the white keys"
           },
+          "groupArea": {
+            "type": "boolean",
+            "example": true,
+            "description": "find (T2 v2.0): each whole group of black keys has a bigger area to tap above the keyboard, never over a white key"
+          },
           "silentTaps": {
             "type": "boolean",
             "example": true,
@@ -4400,6 +4405,11 @@
             "type": "boolean",
             "example": true,
             "description": "find (T2 v2.0): a natural note is asked; a black key tapped is wrong, and the feedback says to look among the white keys"
+          },
+          "groupArea": {
+            "type": "boolean",
+            "example": true,
+            "description": "find (T2 v2.0): each whole group of black keys has a bigger area to tap above the keyboard, never over a white key"
           },
           "silentTaps": {
             "type": "boolean",

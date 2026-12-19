@@ -32,6 +32,7 @@ export function TryLevelPage() {
   }
   // the card shows on entering the part, not when only changing the level after a round
   const toCard = part.hasCard && !search.has('again');
+  const version = search.get('version') ?? undefined;
   return (
     <TeacherTemplate title={`${part.id} · ${substageTitle(t, part.id)}`} back={back}>
       <p className="-mt-3 text-base leading-6 text-texto-secundario">{gameName(t, part.game)}</p>
@@ -39,7 +40,8 @@ export function TryLevelPage() {
         className="flex w-full max-w-prose flex-col gap-5"
         onSubmit={(event) => {
           event.preventDefault();
-          void navigate((toCard ? tryCardPath : tryPlayPath)(classroomId, part.id, level));
+          // ?version=2.0 goes on to the card and the round
+          void navigate((toCard ? tryCardPath : tryPlayPath)(classroomId, part.id, level, version));
         }}
       >
         <fieldset className="flex flex-col gap-2">

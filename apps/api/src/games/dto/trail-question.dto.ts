@@ -488,6 +488,13 @@ export class TrailQuestionDto {
 
   @ApiPropertyOptional({
     example: true,
+    description:
+      'find (T2 v2.0): each whole group of black keys has a bigger area to tap above the keyboard, never over a white key',
+  })
+  groupArea?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
     description: 'keySequence (T3 v2.0): the keys tapped make no sound before "Pronto"',
   })
   silentTaps?: boolean;

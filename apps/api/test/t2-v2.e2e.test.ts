@@ -29,6 +29,12 @@ describe('stage T2, version 2.0 tried before it is switched on', () => {
   it.each([
     ['T2.1', 1, 'T2-O01'],
     ['T2.2', 1, 'T2-O02'],
+    ['T2.3', 1, 'T2-O03'],
+    ['T2.3', 2, 'T2-O04'],
+    ['T2.3', 3, 'T2-O05'],
+    ['T2.4', 1, 'T2-O06'],
+    ['T2.4', 2, 'T2-O07'],
+    ['T2.4', 3, 'T2-O08'],
   ] as const)(
     '%s level %i: each answer keeps %s, its family, competencies and modality',
     async (part, level, objective) => {
@@ -39,12 +45,15 @@ describe('stage T2, version 2.0 tried before it is switched on', () => {
         contentVersion: '2.0',
       });
       for (const q of round.questions as unknown as Record<string, unknown>[]) {
-        // 8 white keys, no names on them
-        expect(q).toMatchObject({ keyboard: { whiteKeys: 8, labels: false } });
-        // T2.2: a natural note is asked; T2.1 asks for groups and places, never a name
+        // 8 white keys, no names on them (N1: the keyboard of the lit key)
+        const keys = q.kind === 'name' ? (q.stimulus as Record<string, unknown>) : q;
+        expect(keys).toMatchObject({ keyboard: { whiteKeys: 8, labels: false } });
+        // a natural note is asked from T2.2 on; T2.1 asks for groups (with their bigger area) and places
         if (q.kind === 'find') {
-          if (part === 'T2.2') expect(q).toMatchObject({ naturalOnly: true });
-          else expect(q).not.toHaveProperty('naturalOnly');
+          if (part === 'T2.1') expect(q).not.toHaveProperty('naturalOnly');
+          else expect(q).toMatchObject({ naturalOnly: true });
+          if ((q.prompt as { type: string }).type === 'group') expect(q).toMatchObject({ groupArea: true });
+          else expect(q).not.toHaveProperty('groupArea');
         }
       }
       expect(JSON.stringify(round)).not.toMatch(/correctIndex|"targets"|seed/);
@@ -53,17 +62,23 @@ describe('stage T2, version 2.0 tried before it is switched on', () => {
       expect(grade).toMatchObject({ finished: true, correctCount: 10 });
       const answers = await prisma.answer.findMany({ where: { gameSessionsId: round.sessionId } });
       expect(answers).toHaveLength(10);
+      // N3 of T2.4: localization, kept with its objective of origin, never naming
+      const origin = ({ 'T2-O06': 'T2-O03', 'T2-O07': 'T2-O04', 'T2-O08': 'T2-O05' } as Record<string, string>)[
+        objective
+      ];
       for (const a of answers) {
+        expect(a.originObjectiveId).toBe(a.family === 'N3' ? origin : null);
         expect(a).toMatchObject({
           objectiveId: objective,
-          originObjectiveId: null,
           result: 'correct',
           modality: 'visual',
           // G1–G3 are preparatory evidence of C06, documented; T3's flag (C08 only) is not used
           preparatory: false,
         });
         expect(a.competencies).toEqual(T2_FAMILY_COMPETENCIES[a.family!]);
-        for (const c of a.competencies) expect(T2_OBJECTIVE_COMPETENCIES[objective]).toContain(c);
+        for (const c of a.competencies) {
+          expect(T2_OBJECTIVE_COMPETENCIES[a.originObjectiveId ?? objective]).toContain(c);
+        }
         if (part === 'T2.1') expect(T2_PREPARATORY_FAMILIES).toContain(a.family);
       }
     },
@@ -90,8 +105,8 @@ describe('stage T2, version 2.0 tried before it is switched on', () => {
     const { classroomId, teacherId } = await teacherWithClassroom(app, 't2v2-none');
     const user = { id: teacherId, kind: 'teacher' } as never;
     const games = app.get(GamesService);
-    await expect(games.openTrialRound(user, classroomId, 'T2.3', 1, 7, '2.0')).rejects.toThrow(/not ready/);
-    await expect(games.openTrialRound(user, classroomId, 'T2.3', 1, 7)).resolves.toMatchObject({
+    await expect(games.openTrialRound(user, classroomId, 'T2.5', 1, 7, '2.0')).rejects.toThrow(/not ready/);
+    await expect(games.openTrialRound(user, classroomId, 'T2.5', 1, 7)).resolves.toMatchObject({
       questions: expect.any(Array),
     });
   });

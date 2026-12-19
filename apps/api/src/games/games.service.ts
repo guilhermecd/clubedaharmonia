@@ -570,6 +570,7 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
           : { ...p };
     const confirm = q.confirm ? { confirm: true } : {};
     const naturalOnly = q.naturalOnly ? { naturalOnly: true } : {};
+    const groupArea = q.groupArea ? { groupArea: true } : {};
     return {
       kind: q.kind,
       index: q.index,
@@ -578,6 +579,7 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       taps: q.taps,
       ...confirm,
       ...naturalOnly,
+      ...groupArea,
     };
   }
   if (q.kind === 'listen') {

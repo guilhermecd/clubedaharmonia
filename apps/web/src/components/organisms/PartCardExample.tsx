@@ -1,9 +1,12 @@
-import type { Sound } from '@clube/games';
+import { type Sound, activeVersionOf } from '@clube/games';
+import { parsePitchedNote } from '@clube/theory';
+import { letterName } from '../../game-text/keyboard-text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { playSound } from '../../audio/sounds';
 import { useListen } from '../../settings/sound-notice';
 import { Icon } from '../atoms';
+import { PianoKeyboard } from '../molecules';
 import { ClefCardExample } from './ClefCardExample';
 import { StaffCardExample } from './StaffCardExample';
 
@@ -52,8 +55,33 @@ function CardSounds({ substage }: { substage: string }) {
   );
 }
 
+/**
+ * T2.3 v2.0: the names on a keyboard that does not start on the Dó (Fá to Fá), so the names are
+ * read from the groups of black keys, not from the place on the screen. Only on the card: the
+ * questions have no names on the keys.
+ */
+function KeyboardNamesExample() {
+  const { t } = useTranslation();
+  return (
+    <PianoKeyboard
+      view={{ first: parsePitchedNote('F3'), whiteKeys: 8, labels: true, lit: [] }}
+      noteName={(n) => letterName(n.note.letter)}
+      label={t('trail.cardExample.keyboardNames')}
+      fit
+    />
+  );
+}
+
 /** What there is to see or hear on the example card of a part: the same for the student and the teacher. */
-export function PartCardExample({ substage }: { substage: string }) {
+export function PartCardExample({
+  substage,
+  version = activeVersionOf(substage.split('.')[0] ?? substage),
+}: {
+  substage: string;
+  /** The content version (the one the stage plays now, unless said). */
+  version?: string | undefined;
+}) {
+  if (version === '2.0' && substage === 'T2.3') return <KeyboardNamesExample />;
   if (substage.startsWith('T4.')) return <ClefCardExample substage={substage} />;
   return substage.startsWith('T3.') ? <StaffCardExample substage={substage} /> : <CardSounds substage={substage} />;
 }

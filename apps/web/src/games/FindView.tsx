@@ -135,7 +135,9 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
           ? t('find.tapsLeft', { count: left })
           : confirm && !grade
             ? t('find.confirmHint')
-            : prompt.hint
+            : question.groupArea && !grade
+              ? t('find.hintGroupArea')
+              : prompt.hint
       }
       answers={
         <>
@@ -170,6 +172,7 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
             // T3.6 starts on the Dó central, already known by its place
             middleC={readsWithClefs(part) && reference === undefined}
             dot={reference}
+            groupAreas={Boolean(question.groupArea)}
             noteName={(n) => noteName(n.note)}
           />
           {confirm && !grade && (

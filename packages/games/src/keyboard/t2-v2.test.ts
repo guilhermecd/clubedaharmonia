@@ -6,6 +6,7 @@ import {
   type FindQuestion,
   type KeyChoiceQuestion,
   type LevelSpec,
+  type NameQuestion,
   type TrailQuestion,
   type V2Question,
   answerFits,
@@ -14,7 +15,15 @@ import {
   gradeAnswer,
   longestFamilyRun,
 } from '../index';
-import { G3_PLACES, T2_FAMILY_COMPETENCIES, T2_OBJECTIVE_COMPETENCIES, T2_PREPARATORY_FAMILIES, T2_V2 } from './t2-v2';
+import { longestRun } from './rounds';
+import {
+  G3_PLACES,
+  T2_FAMILY_COMPETENCIES,
+  T2_OBJECTIVE_COMPETENCIES,
+  T2_PREPARATORY_FAMILIES,
+  T2_V2,
+  targetName,
+} from './t2-v2';
 
 const SEEDS = 400;
 
@@ -30,6 +39,7 @@ interface SheetLevel {
   objectiveId: string;
   competence: string;
   recipe: Record<string, number>;
+  familyOriginOverrides?: Record<string, string>;
 }
 const SHEET_PARTS = YAML.substages as { id: string; levels: number; levelSpecs: SheetLevel[] }[];
 const SHEET_FAMILIES = YAML.families as Record<string, { game: string }>;
@@ -69,7 +79,11 @@ describe('T2 v2.0 · checked against the YAML (revisao-v2.0/CONFIGURACAO.yaml)',
         expect(spec.objective).toBe(yaml.objectiveId);
         const recipe = Object.fromEntries(spec.recipe.map((line) => [line.id, line.count]));
         expect(recipe).toEqual(yaml.recipe);
-        for (const line of spec.recipe) expect(line.family.game, line.id).toBe(SHEET_FAMILIES[line.id]!.game);
+        for (const line of spec.recipe) {
+          expect(line.family.game, line.id).toBe(SHEET_FAMILIES[line.id]!.game);
+          // N3 of T2.4 keeps the objective of origin the YAML gives it
+          expect(line.origin, `${spec.objective} ${line.id}`).toBe(yaml.familyOriginOverrides?.[line.id]);
+        }
       });
     }
   });
@@ -105,7 +119,7 @@ describe('T2 v2.0 · checked against the decisions of 18/12/2026 (fase-4-t2.md �
           expect(q.modality).toBe('visual');
           // G1–G3 are preparatory evidence of C06, documented: never marked with T3's C08 flag
           expect(q.preparatory).toBe(false);
-          expect(q.objectiveCompetencies).toEqual(T2_OBJECTIVE_COMPETENCIES[q.objective]);
+          expect(q.objectiveCompetencies).toEqual(T2_OBJECTIVE_COMPETENCIES[q.origin ?? q.objective]);
         }
       }
     }
@@ -118,15 +132,23 @@ function expectRounds(part: string, level: number) {
   for (const questions of rounds(part, level)) {
     expect(questions).toHaveLength(10);
     expect(longestFamilyRun(questions.map((q) => ({ id: q.family })))).toBeLessThanOrEqual(3);
+    // the same name asked at most twice in a row, but in O02 (all about the Dó)
+    if (part !== 'T2.2') expect(longestRun(questions.map((q) => targetName(q.question)))).toBeLessThanOrEqual(2);
     for (const q of questions) {
       const answer = rightAnswer(q.question);
       expect(answerFits(q.question, answer)).toBe(true);
       expect(gradeAnswer(q.question, answer).result).toBe('correct');
-      if ('keyboard' in q.question) {
-        const view = q.question.keyboard;
+      const shown =
+        q.question.kind === 'name' && q.question.stimulus.type === 'key'
+          ? { keyboard: q.question.stimulus.keyboard }
+          : 'keyboard' in q.question
+            ? q.question
+            : undefined;
+      if (shown?.keyboard) {
+        const view = shown.keyboard;
         expect(view.whiteKeys).toBe(8);
         expect(view.labels).toBe(false);
-        const whites = whitesOf(q.question as FindQuestion);
+        const whites = whitesOf({ keyboard: view });
         // inside Dó3–Si5 (keyboardRangeMidi)
         expect(whites[0]!).toBeGreaterThanOrEqual(SHEET_RULES.keyboardRangeMidi[0]);
         expect(whites.at(-1)!).toBeLessThanOrEqual(SHEET_RULES.keyboardRangeMidi[1]);
@@ -284,5 +306,184 @@ describe('T2.2 · Ache o Dó (O02)', () => {
     const without: LevelSpec = { ...spec, fixedTargetName: false };
     expect(() => drawLevel(without, 1)).toThrow(/No round of T2-O02/);
     expect(T2_V2['T2.1']![0]!.fixedTargetName).toBeUndefined();
+  });
+});
+
+const AROUND_2 = ['C', 'D', 'E'];
+const AROUND_3 = ['F', 'G', 'A', 'B'];
+const ALL_7 = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+const NAMES = 'CDEFGAB';
+const step = (letter: string, by: number) => NAMES[(NAMES.indexOf(letter) + by + 7) % 7]!;
+
+/** Every white key of a keyboard named `letter`. */
+const named = (view: FindQuestion['keyboard'], letter: string) =>
+  whitesOf({ keyboard: view }).filter((k) => letterOf(k) === letter);
+
+describe('T2.3 · Toque a nota (O03–O05)', () => {
+  const LEVELS = [
+    [1, 'T2-O03', AROUND_2, AROUND_2],
+    [2, 'T2-O04', AROUND_3, ALL_7],
+    [3, 'T2-O05', ALL_7, ALL_7],
+  ] as const;
+
+  for (const [level, objective, letters, known] of LEVELS) {
+    it(`${objective}: keeps the recipe, the balance and the stretches in every round`, () =>
+      expectRounds('T2.3', level));
+
+    it(`${objective}: every name of the level asked, only those; the names it refers to already taught`, () => {
+      const asked = new Set<string>();
+      for (const questions of rounds('T2.3', level)) {
+        for (const q of questions) {
+          const name = targetName(q.question)!;
+          expect(letters).toContain(name);
+          asked.add(name);
+          const view = (q.question as FindQuestion | KeyChoiceQuestion).keyboard;
+          // never a stretch starting on the name asked: one place, its group whole beside it
+          expect(view.first.note.letter).not.toBe(name);
+          expect(named(view, name)).toHaveLength(1);
+        }
+        for (const q of of<FindQuestion>(questions, 'L1')) {
+          expect(q.prompt.type).toBe('note');
+          // every key with the name is right
+          expect(q.targets).toEqual(named(q.keyboard, targetName(q)!));
+          expect(q.naturalOnly).toBe(true);
+        }
+        for (const q of of<FindQuestion>(questions, 'L2')) {
+          const name = letterOf(q.targets[0]!)!;
+          const p = q.prompt;
+          if (p.type === 'between') {
+            expect([p.low, p.high]).toEqual([step(name, -1), step(name, 1)]);
+            expect(known).toContain(p.low);
+            expect(known).toContain(p.high);
+          } else if (p.type === 'step') {
+            expect(p.letter).toBe(step(name, p.direction === 'up' ? -1 : 1));
+            expect(known).toContain(p.letter);
+          } else throw new Error(`L2 asks by a relation, not ${p.type}`);
+          expect(q.targets).toEqual(named(q.keyboard, name));
+          expect(q.naturalOnly).toBe(true);
+        }
+        for (const q of of<KeyChoiceQuestion>(questions, 'L3')) expectWhichKey(q);
+      }
+      expect([...asked].sort()).toEqual([...letters].sort());
+    });
+  }
+
+  it('L2 uses both kinds of relation, and both ways of "logo antes/depois"', () => {
+    const kinds = new Set<string>();
+    for (const questions of rounds('T2.3', 3)) {
+      for (const q of of<FindQuestion>(questions, 'L2')) {
+        kinds.add(q.prompt.type === 'step' ? `step-${q.prompt.direction}` : q.prompt.type);
+      }
+    }
+    expect([...kinds].sort()).toEqual(['between', 'step-down', 'step-up']);
+  });
+
+  it('every key named as asked is right when a stretch has it twice', () => {
+    // Fá3–Fá4 has two Fás: "Toque o Fá" takes either
+    const q: FindQuestion = {
+      kind: 'find',
+      index: 0,
+      keyboard: { first: { note: { letter: 'F', accidental: 0 }, octave: 3 }, whiteKeys: 8, labels: false, lit: [] },
+      prompt: { type: 'note', letter: 'F' },
+      taps: 1,
+      targets: [53, 65],
+      naturalOnly: true,
+    };
+    expect(gradeAnswer(q, { keys: [53] }).result).toBe('correct');
+    expect(gradeAnswer(q, { keys: [65] }).result).toBe('correct');
+    expect(gradeAnswer(q, { keys: [55] }).result).toBe('wrong');
+  });
+});
+
+/** Two white keys lit, different names, one of them the name asked, at most 3 apart; "Tecla 1" on the left. */
+function expectWhichKey(q: KeyChoiceQuestion) {
+  expect(q.ask).toBe('whichKey');
+  expect(q.options).toEqual(['key1', 'key2']);
+  const [a, b] = q.keyboard.lit;
+  expect(a!).toBeLessThan(b!);
+  const names = [letterOf(a!), letterOf(b!)];
+  expect(names.filter((n) => n === q.letter)).toHaveLength(1);
+  expect(names[q.correctIndex]).toBe(q.letter);
+  const whites = whitesOf(q);
+  expect(whites.indexOf(b!) - whites.indexOf(a!)).toBeLessThanOrEqual(3);
+}
+
+describe('T2.4 · Que nota é esta? (O06–O08)', () => {
+  const LEVELS = [
+    [1, 'T2-O06', AROUND_2, 'T2-O03'],
+    [2, 'T2-O07', AROUND_3, 'T2-O04'],
+    [3, 'T2-O08', ALL_7, 'T2-O05'],
+  ] as const;
+
+  for (const [level, objective, letters, origin] of LEVELS) {
+    it(`${objective}: keeps the recipe, the balance and the stretches in every round`, () =>
+      expectRounds('T2.4', level));
+
+    it(`${objective}: N1 names a lit key; N2 one yes and one no; N3 is localization of ${origin}`, () => {
+      const answers = new Set<string>();
+      for (const questions of rounds('T2.4', level)) {
+        for (const q of of<NameQuestion>(questions, 'N1')) {
+          const name = q.options[q.correctIndex]!;
+          answers.add(name);
+          if (level === 1) expect(q.options).toEqual(['C', 'D', 'E']);
+          if (level === 2) expect(q.options).toEqual(['F', 'G', 'A', 'B']);
+          if (level === 3) {
+            // 4 names in a row, going round, the lit one among them
+            expect(q.options).toEqual([0, 1, 2, 3].map((i) => step(q.options[0]!, i)));
+          }
+          const view = (q.stimulus as { keyboard: FindQuestion['keyboard'] }).keyboard;
+          expect(view.lit).toHaveLength(1);
+          expect(letterOf(view.lit[0]!)).toBe(name);
+          expect(view.labels).toBe(false);
+        }
+        // each place of the answer floor or ceil of 6/k
+        const places = of<NameQuestion>(questions, 'N1').map((q) => q.correctIndex);
+        const k = letters.length === 3 ? 3 : 4;
+        for (let p = 0; p < k; p++) {
+          expect(places.filter((x) => x === p).length).toBeGreaterThanOrEqual(Math.floor(6 / k));
+          expect(places.filter((x) => x === p).length).toBeLessThanOrEqual(Math.ceil(6 / k));
+        }
+        const n2 = of<KeyChoiceQuestion>(questions, 'N2');
+        expect(n2.map((q) => q.options[q.correctIndex]).sort()).toEqual(['no', 'yes']);
+        for (const q of n2) {
+          const lit = letterOf(q.keyboard.lit[0]!)!;
+          expect(letters).toContain(q.letter);
+          expect(letters).toContain(lit);
+          expect(lit === q.letter).toBe(q.options[q.correctIndex] === 'yes');
+        }
+        const n3 = questions.filter((q) => q.family === 'N3');
+        for (const q of n3) {
+          expect(q.origin).toBe(origin);
+          expect(q.objective).toBe(objective);
+          expect(q.competencies).toEqual(['C06']);
+          expectWhichKey(q.question as KeyChoiceQuestion);
+          expect(letters).toContain((q.question as KeyChoiceQuestion).letter);
+        }
+        expect(questions.filter((q) => q.origin !== undefined)).toEqual(n3);
+      }
+      expect([...answers].sort()).toEqual([...letters].sort());
+    });
+  }
+
+  it('O08: the lit name at every place of the 4 options, never always in the middle', () => {
+    const places = new Set<number>();
+    for (const questions of rounds('T2.4', 3).slice(0, 50)) {
+      for (const q of of<NameQuestion>(questions, 'N1')) places.add(q.correctIndex);
+    }
+    expect([...places].sort()).toEqual([0, 1, 2, 3]);
+  });
+});
+
+describe('T2.3 and T2.4 · the answer moves on the screen', () => {
+  it('the same name is found at different places of the 8 keys', () => {
+    const placesOf = new Map<string, Set<number>>();
+    for (const questions of rounds('T2.3', 3)) {
+      for (const q of of<FindQuestion>(questions, 'L1')) {
+        const name = targetName(q)!;
+        const at = whitesOf(q).indexOf(q.targets[0]!);
+        placesOf.set(name, (placesOf.get(name) ?? new Set()).add(at));
+      }
+    }
+    for (const [name, places] of placesOf) expect(places.size, name).toBeGreaterThanOrEqual(2);
   });
 });

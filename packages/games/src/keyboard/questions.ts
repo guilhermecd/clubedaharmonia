@@ -92,6 +92,11 @@ export interface FindQuestion {
    * says to look among the white keys: the black ones have names too, seen later (sheet §3).
    */
   readonly naturalOnly?: boolean;
+  /**
+   * T2 v2.0 (G1, sheet §5): each whole group of black keys also has a bigger area to tap, above
+   * the keyboard, never over a white key; any of them may be tapped, so none tells the answer.
+   */
+  readonly groupArea?: boolean;
 }
 
 /**

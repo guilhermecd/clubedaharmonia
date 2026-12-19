@@ -169,6 +169,7 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
       taps: q.taps ?? 1,
       ...(q.confirm ? { confirm: true } : {}),
       ...(q.naturalOnly ? { naturalOnly: true } : {}),
+      ...(q.groupArea ? { groupArea: true } : {}),
     };
   }
   const st = q.stimulus!;

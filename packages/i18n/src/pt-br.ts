@@ -572,6 +572,19 @@ export const ptBR = {
     substagesV2: {
       T4: { 8: 'Ouça nas duas claves' },
     },
+    /** Cards of content 2.0 where they differ from 1.0 (the stage plays 1.0 until it is switched on). */
+    cardV2: {
+      T2: {
+        3: {
+          title: 'Cada tecla branca tem um nome',
+          text: 'Dó, Ré e Mi ficam em volta das 2 pretas. Fá, Sol, Lá e Si, em volta das 3 pretas. O nome vem dos grupos de pretas, não do lugar na tela. Nas perguntas, os nomes saem das teclas.',
+        },
+      },
+    },
+    cardExample: {
+      keyboardNames:
+        'Teclado com os nomes nas teclas brancas: Fá, Sol, Lá e Si em volta das 3 pretas; Dó, Ré e Mi em volta das 2 pretas',
+    },
     games: {
       listen: 'Ouça e responda',
       find: 'Ache no instrumento',
@@ -778,6 +791,7 @@ export const ptBR = {
     whiteKey: 'Tecla branca {{number}}',
     namedKey: 'Tecla {{note}}',
     blackKey: 'Tecla preta {{number}}',
+    groupArea: 'Grupo de pretas {{number}}',
     lit: 'acesa',
     sounds: 'Toda tecla tocada soa.',
     soundsNoNames: 'Sem nomes nas teclas. Toda tecla tocada soa.',
@@ -847,6 +861,7 @@ export const ptBR = {
     octaveUp: 'Toque outro {{note}}, mais agudo',
     octaveDown: 'Toque outro {{note}}, mais grave',
     hintGroup: 'As pretas vêm em grupos de 2 e de 3.',
+    hintGroupArea: 'Toque nas pretas ou na faixa em cima delas.',
     hintNeighbor: 'Primeiro ache o grupo de {{size}}.',
     hintStep: 'Primeiro ache o {{note}}.',
     hintAround2: 'Procure o grupo de 2 pretas.',

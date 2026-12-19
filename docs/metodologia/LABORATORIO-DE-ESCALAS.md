@@ -1,0 +1,45 @@
+# Laboratório de Escalas — decisão conceitual
+
+18/12/2026 · Conceito aprovado pelo proprietário do projeto nesta data. Especificação detalhada, validação e implementação pendentes. Este documento registra a decisão transversal; não substitui fichas ou configurações vigentes.
+
+## 1. Finalidade e decisão aprovada
+
+Disponibilizar um ambiente opcional de exploração, prática personalizada e aplicação de escalas, separado da progressão obrigatória. O aluno poderá escolher a nota tônica, sua alteração (natural, sustenido ou bemol, quando disponível) e a modalidade de treinamento. O catálogo e as atividades crescem conforme os conhecimentos ensinados. Não criar um nível obrigatório por escala, nem exigir a participação para desbloquear etapas. Participação não comprova automaticamente domínio.
+
+Justificativa: favorecer autonomia, prática focalizada e generalização da estrutura da escala sem ampliar artificialmente a trilha. Benefícios são hipóteses pedagógicas a validar, não resultados demonstrados.
+
+## 2. Relação com a T8 e D18
+
+A [ficha T8](../trilha/T8-escala-maior/FICHA.md) já prevê laboratório opcional não pontuado com cinco escalas, criação de até 12 alturas e comparação auditiva de sequências de graus. A ampliação conceitual aprovada aproveita essa base, não cria uma obrigação adicional nem altera C20, receitas, objetivos, níveis ou cobertura exigida. Preservar ausência de instrumento físico ou canto obrigatório, apoio gradual e exploração não pontuada, conforme [metodologia v3.3](METODOLOGIA-CLUBE-DA-HARMONIA-v3.3.md) e [D18](../validacao/REGISTRO-APROVACAO-D18.md).
+
+D11 e D17 permanecem vigentes; híbrido, CP e recuperação espaçada mantêm seu caráter experimental. Treino escolhido pelo aluno não equivale a amostra independente de domínio; eventual uso de evidências depende de protocolo próprio aprovado.
+
+## 3. Evolução prevista
+
+| Etapa | Possibilidades de exploração |
+| --- | --- |
+| T7 | Tons, semitons e acidentes como preparação; eventual integração ao laboratório a especificar. |
+| T8 | Estrutura e construção de escalas maiores, graus, teclado, pauta, escuta e aplicação. |
+| T9 | Armaduras de clave, somente após aprovação do conteúdo correspondente. |
+| Posteriores | Expansão conforme conhecimentos e decisões de cada etapa. |
+
+As modalidades são possibilidades de produto, não requisitos de implementação já aprovados. Respeitar a [transição T8–T9](../trilha/T8-escala-maior/TRANSICAO-T9.md).
+
+## 4. Catálogo proposto — pendente de aprovação detalhada
+
+- Referências da T8: Dó, Sol, Ré, Fá e Si bemol maiores.
+- Expansão sugerida: Lá, Mi, Si, Mi bemol, Lá bemol e Ré bemol maiores.
+- Expansão posterior: Fá sustenido, Dó sustenido, Sol bemol e Dó bemol maiores.
+- Escalas com grafias que exijam acidentes duplos: adiar até ensino e decisão específicos.
+
+As 15 grafias convencionais correspondem a 12 classes de altura de tônica no temperamento igual. Não confundir equivalência sonora com identidade de grafia. Não liberar automaticamente todas as 21 combinações de nota e alteração. A seleção deve oferecer apenas combinações autorizadas pelo catálogo da etapa. O momento exato de liberação das escalas adicionais está pendente; não antecipar armaduras na T8.
+
+## 5. Especificação futura
+
+Definir catálogo por etapa, interface de seleção, modalidades e famílias reutilizáveis, parâmetros de geração, grafia e gabaritos, feedback, acessibilidade, áudio, persistência e eventual evidência de aprendizagem. Separar exploração com ajuda de resposta independente. Testar legibilidade em celulares, ausência de pistas indevidas e validade das combinações. Submeter a revisão conceitual e pedagógica e testes com usuários conforme plano vigente antes de ativação.
+
+A arquitetura mais ampla de trilha, revisão e laboratórios musicais é proposta para discussão, não decisão de reorganização do aplicativo.
+
+## 6. Registro e limites
+
+Aprovação explícita do conceito e autorização para documentar: proprietário do projeto, 18/12/2026, conversa central de governança. Este registro é a fonte específica da decisão; não atribui novo identificador geral D sem harmonização futura. Nenhuma alteração de código, configuração ativa, progressão, matriz ou fichas nesta entrega. Não implica autorização de implementação, migração ou ativação. Validação humana e especificação detalhada pendentes.

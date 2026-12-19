@@ -4,6 +4,8 @@
 
 ## Pedagogia
 
+- [Laboratório de Escalas — conceito aprovado](metodologia/LABORATORIO-DE-ESCALAS.md)
+
 - [Trilha 1 — fichas por etapa](trilha/README.md)
 - [Referencial metodológico](metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.2.md)
 - [Registro de decisões e pendências](validacao/REGISTRO-DE-DECISOES-v3.2.md)

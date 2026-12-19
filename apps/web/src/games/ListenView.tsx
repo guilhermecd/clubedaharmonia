@@ -248,7 +248,11 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
           <div className="flex flex-col gap-3">
             {gapShown}
             <PianoKeyboard
-              view={{ ...keysView, lit: litEvent !== undefined ? [melodyKeys[litEvent]!] : [] }}
+              // T2 v2.0: the whole melody lit while it is not playing, one key at a time while it plays
+              view={{
+                ...keysView,
+                lit: litEvent !== undefined ? [melodyKeys[litEvent]!] : heardNames ? [...melodyKeys] : [],
+              }}
               marks={{}}
               label={t(heardNames ? 'listen.heardKeys' : 'listen.melodyKeys')}
               noteName={(n) => noteName(n.note)}

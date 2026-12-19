@@ -570,6 +570,7 @@ export const ptBR = {
     },
     // titles that change in content 2.0 (T4.8 leaves the stems for listening)
     substagesV2: {
+      T2: { 7: 'Ouça e descubra as notas' },
       T4: { 8: 'Ouça nas duas claves' },
     },
     /** Cards of content 2.0 where they differ from 1.0 (the stage plays 1.0 until it is switched on). */

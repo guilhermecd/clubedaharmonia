@@ -31,8 +31,10 @@ import {
   midiOf,
   nextLetter,
   pitchedNote,
+  toScientificPitch,
   whiteKeyNote,
 } from '@clube/theory';
+import type { ListenOption, ListenQuestion, Sound } from '../listen/questions';
 import { type DrawState, evenly } from '../drawing';
 import { longestRun } from './rounds';
 import { type Random, pick, randomInt, shuffle } from '../random';
@@ -82,6 +84,13 @@ export const T2_FAMILY_COMPETENCIES: Readonly<Record<string, readonly string[]>>
   // complementary evidence: never enough by itself for C07
   R2: ['C07', 'C06'],
   R3: ['C07', 'C06'],
+  // C02 primary, with C06 as the names the sound is told in; never C01 by default (18/12/2026).
+  // A5 chooses the exact key: C07 to harmonize later, not recorded (decision 1).
+  A1: ['C02', 'C06'],
+  A2: ['C02', 'C06'],
+  A3: ['C02', 'C06'],
+  A4: ['C02', 'C06'],
+  A5: ['C02', 'C06'],
 };
 
 /** The families whose C06 is preparatory: orientation by the groups, not the names (decision 1). */
@@ -102,6 +111,9 @@ export const T2_OBJECTIVE_COMPETENCIES: Readonly<Record<string, readonly string[
   'T2-O11': ['C06'],
   'T2-O12': ['C07'],
   'T2-O13': ['C07'],
+  'T2-O14': ['C02'],
+  'T2-O15': ['C02'],
+  'T2-O16': ['C02'],
 };
 
 /**
@@ -758,6 +770,336 @@ const r3 = (letters: readonly Letter[]): Family => ({
 /** O12: the Dó and the Sol. */
 const DO_SOL: readonly Letter[] = ['C', 'G'];
 
+// ---- T2.7 Ouça e descubra as notas (O14, O15, O16)
+
+/**
+ * The melodies of T2.7 walk on the white keys of Dó4–Si5, the auditory range approved for now
+ * (decision 2 of 18/12/2026, to validate): a melody is a list of places from 0 (Dó4) to 13 (Si5).
+ */
+const HEARD_FROM = pitchedNote('C', 4);
+const HEARD_WHITES = 14;
+const heardNote = (place: number) => diatonicShift(HEARD_FROM, place);
+const heardKey = (place: number) => midiOf(heardNote(place));
+const nameAt = (place: number): Letter => LETTERS[place % 7]!;
+const heardIn = (place: number) => place >= 0 && place < HEARD_WHITES;
+/** Moves of T2.7: to the white neighbour or the same key again. */
+const MOVES = [-1, 0, 1] as const;
+
+/**
+ * 0.45 s a note and 0.10 s between them (decision 3 of 18/12/2026: calibration hypotheses, not
+ * values validated): every attack is heard, a repeated note too.
+ */
+const NOTE_SECONDS = 0.45;
+const NOTE_GAP = 0.1;
+/** Exported for the tests of the sound. */
+export const t2Sound = (melody: readonly number[]): Sound => ({
+  events: melody.map((place, i) => ({
+    at: i * (NOTE_SECONDS + NOTE_GAP),
+    duration: NOTE_SECONDS,
+    gain: 0.8,
+    pitch: toScientificPitch(heardNote(place)),
+    instrument: 'piano' as const,
+  })),
+});
+
+/** What a melody does: always the same way, a note repeated, a turn back. */
+const repeats = (m: readonly number[]) => m.some((p, i) => i > 0 && p === m[i - 1]);
+const turns = (m: readonly number[]) => {
+  const moves = m
+    .slice(1)
+    .map((p, i) => Math.sign(p - m[i]!))
+    .filter((s) => s !== 0);
+  return moves.some((s, i) => i > 0 && s !== moves[i - 1]);
+};
+/** Passes Si–Dó (either way). */
+const crossesSiDo = (m: readonly number[]) =>
+  m.some((p, i) => i > 0 && Math.min(p, m[i - 1]!) % 7 === 6 && Math.abs(p - m[i - 1]!) === 1);
+
+type Shape = 'repeat' | 'turn' | 'cross' | 'any';
+const hasShape = (m: readonly number[], shape: Shape) =>
+  shape === 'repeat' ? repeats(m) : shape === 'turn' ? turns(m) : shape === 'cross' ? crossesSiDo(m) : true;
+
+/** A walk of `length` places from `start`, each move one of `MOVES`, inside the range. */
+function walkFrom(random: Random, start: number, length: number): number[] {
+  const melody = [start];
+  while (melody.length < length) {
+    const at = melody.at(-1)!;
+    melody.push(
+      at +
+        pick(
+          random,
+          MOVES.filter((m) => heardIn(at + m)),
+        ),
+    );
+  }
+  return melody;
+}
+
+/** A melody of `length` that has `shape`, from a start whose name is balanced in the round. */
+function melodyOf(state: DrawState, key: string, length: number, shape: Shape, ok = (_: number[]) => true): number[] {
+  // the Si–Dó within reach: Lá to Ré in 4 notes, Sol to Mi in 5
+  const near = (l: Letter) => Math.min(7 - LETTERS.indexOf(l), LETTERS.indexOf(l) + 1) <= length - 1;
+  const letter =
+    shape === 'cross'
+      ? evenly(state, `${key}:start:cross${length}`, LETTERS.filter(near))
+      : evenly(state, `${key}:start`, LETTERS);
+  const starts = Array.from({ length: HEARD_WHITES }, (_, p) => p).filter((p) => nameAt(p) === letter);
+  for (let tries = 0; tries < 2000; tries++) {
+    const melody = walkFrom(state.random, pick(state.random, starts), length);
+    if (hasShape(melody, shape) && ok(melody)) return melody;
+  }
+  throw new Error(`no melody of ${length} with ${shape} from ${letter}`);
+}
+
+/**
+ * A listening question of T2.7: it plays once to its end before the answers open (a sound that
+ * failed only asks to play again), then freely; after any answer the melody plays again with its
+ * keys lighting (decision 4 of 18/12/2026).
+ */
+const hearing = (
+  state: DrawState,
+  melody: readonly number[],
+  q: Pick<ListenQuestion, 'prompt' | 'options' | 'correctIndex'> & Partial<ListenQuestion>,
+): ListenQuestion => ({
+  kind: 'listen',
+  index: state.index,
+  sounds: [t2Sound(melody)],
+  startLetter: nameAt(melody[0]!),
+  melodyKeys: melody.map(heardKey),
+  mustHear: true,
+  replayAfterAnswer: true,
+  ...q,
+});
+const namesOption = (melody: readonly number[]): ListenOption => ({ kind: 'names', value: melody.map(nameAt) });
+
+/**
+ * O14 · three notes always the same way from the given first one, and both ways possible from it
+ * (Mi4–Sol5): the way and the first name balanced in the round.
+ */
+function monotonic(state: DrawState, key: string): { melody: number[]; other: number[] } {
+  const way = evenly(state, `${key}:way`, [1, -1] as const);
+  const letter = evenly(state, `${key}:start`, LETTERS);
+  const start = pick(
+    state.random,
+    Array.from({ length: HEARD_WHITES }, (_, p) => p).filter(
+      (p) => nameAt(p) === letter && heardIn(p - 2) && heardIn(p + 2),
+    ),
+  );
+  const run = (w: number) => [start, start + w, start + 2 * w];
+  return { melody: run(way), other: run(-way) };
+}
+
+/** A1 of O14 · "Começa no Ré. Qual sequência você ouviu?": the two ways, the heard one at `want`. */
+const A1_O14: Family = {
+  id: 'A1',
+  game: 'listen',
+  options: 2,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    const { melody, other } = monotonic(state, 'A1');
+    const options = want === 0 ? [melody, other] : [other, melody];
+    return hearing(state, melody, { prompt: 'whichNames', options: options.map(namesOption), correctIndex: want });
+  },
+};
+
+/** A2 · "Começa no Fá. Qual foi a última nota?": the two ends, never played before the answer. */
+const A2: Family = {
+  id: 'A2',
+  game: 'listen',
+  options: 2,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    const { melody, other } = monotonic(state, 'A2');
+    const ends = [melody.at(-1)!, other.at(-1)!];
+    const options = (want === 0 ? ends : ends.reverse()).map((p) => namesOption([p]));
+    return hearing(state, melody, { prompt: 'lastName', options, correctIndex: want });
+  },
+};
+
+/** The shapes of O15 in turn, shared by A1 and A3: each round has turns back and repeated notes. */
+const O15_SHAPES: readonly Shape[] = ['repeat', 'turn'];
+
+/**
+ * Melodies of the same start and length as `melody`, each a walk of neighbours or the same note,
+ * all different: they part from it after the first note or later (a common beginning, sheet §8).
+ * In O15 they repeat and turn back as it does, so "the one that turns" or "the one that repeats" is
+ * no answer.
+ */
+function othersLike(random: Random, melody: readonly number[], count: number, bent: boolean): number[][] | undefined {
+  const seen = new Set([melody.join()]);
+  const others: number[][] = [];
+  for (let tries = 0; tries < 5000 && others.length < count; tries++) {
+    // the place where it parts: the 2nd note or later, the 3rd or later for one of them
+    const from =
+      others.length === 0 && melody.length > 2
+        ? 2 + randomInt(random, melody.length - 2)
+        : 1 + randomInt(random, melody.length - 1);
+    const before = melody.slice(0, from);
+    const at = before.at(-1)!;
+    const turn = pick(
+      random,
+      MOVES.map((m) => at + m).filter((p) => heardIn(p) && p !== melody[from]),
+    );
+    const other = [...before, ...walkFrom(random, turn, melody.length - from)];
+    const alike = repeats(other) === repeats(melody) && turns(other) === turns(melody);
+    if ((bent && !alike) || seen.has(other.join())) continue;
+    seen.add(other.join());
+    others.push(other);
+  }
+  // not enough of them from this melody: the caller draws another one
+  return others.length < count ? undefined : others;
+}
+
+/** A1 of O15/O16 · 3 melodies to choose from, the heard one at `want`. */
+const a1Like = (lengths: readonly number[], shapes: readonly Shape[], bent: boolean): Family => ({
+  id: 'A1',
+  game: 'listen',
+  options: 3,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    const shape = evenly(state, 'shape', shapes);
+    // O15: 3 notes repeat (5 such melodies from a note), 4 turn back (3 turning melodies of 3 notes
+    // would not exist): the 3 options alike
+    const length = bent ? (shape === 'repeat' ? lengths[0]! : lengths[1]!) : evenly(state, 'A1:length', lengths);
+    for (let tries = 0; tries < 200; tries++) {
+      const base = melodyOf(state, 'A1', length, shape);
+      const found = othersLike(state.random, base, 2, bent);
+      if (!found) continue;
+      // the heard one is any of the three that has the shape: the one the others part from is not
+      // always the answer, so "the one sharing most with the others" is no answer either
+      const trio = [base, ...found];
+      const melody = pick(
+        state.random,
+        trio.filter((m) => hasShape(m, shape)),
+      );
+      const others = shuffle(
+        state.random,
+        trio.filter((m) => m !== melody),
+      );
+      const options = [...others.slice(0, want), melody, ...others.slice(want)];
+      return hearing(state, melody, { prompt: 'whichNames', options: options.map(namesOption), correctIndex: want });
+    }
+    throw new Error('no melodies for A1');
+  },
+});
+
+/**
+ * A3 · "Começa no Mi. Ouça e escolha o nome que falta.": 3–4 notes, one hidden after the first;
+ * the 3 options, low to high, are the names that keep it a melody of neighbours or the same note
+ * (the hidden one is the last, or between two equal notes), so each one fits the names shown.
+ */
+const A3: Family = {
+  id: 'A3',
+  game: 'listen',
+  options: 3,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    // the middle option hidden is a repeated note: that melody repeats, whatever the turn
+    const planned = evenly(state, 'shape', O15_SHAPES);
+    const shape = want === 1 ? 'repeat' : planned;
+    const length = evenly(state, 'A3:length', [3, 4] as const);
+    for (let tries = 0; tries < 200; tries++) {
+      const melody = melodyOf(state, 'A3', length, shape);
+      // where the hidden note can be: 3 names fit there
+      const gaps = melody
+        .map((_, g) => g)
+        .filter((g) => g > 0 && (g === melody.length - 1 || melody[g - 1] === melody[g + 1]))
+        // the hidden one is the lowest, middle or highest option (`want`)
+        .filter((g) => melody[g]! - melody[g - 1]! === want - 1)
+        .filter((g) => heardIn(melody[g - 1]! - 1) && heardIn(melody[g - 1]! + 1));
+      if (gaps.length === 0) continue;
+      const gap = pick(state.random, gaps);
+      const around = melody[gap - 1]!;
+      const options = [around - 1, around, around + 1].map((p) => namesOption([p]));
+      return hearing(state, melody, {
+        prompt: 'missingName',
+        options,
+        correctIndex: want,
+        gapNames: melody.map((p, i) => (i === gap ? null : nameAt(p))),
+      });
+    }
+    throw new Error('no melody for A3');
+  },
+};
+
+/** The shapes of the 4 A4 of a round, in turn: a repeated note, a turn back, the Si–Dó, any. */
+const A4_SHAPES: readonly Shape[] = ['repeat', 'turn', 'cross', 'any'];
+
+/**
+ * A4 · "Começa no Lá. Monte os nomes da melodia que você ouviu.": 4–5 notes, the first name given
+ * and fixed; the bank of the 7 names, each usable again, silent until "Pronto". Only the places
+ * after the first are graded (✓ all, ~ some, ✗ none).
+ */
+const A4: Family = {
+  id: 'A4',
+  game: 'sequence',
+  modality: 'auditory',
+  draw: ({ state }): SequenceQuestion => {
+    const shape = evenly(state, 'A4:shape', A4_SHAPES);
+    const melody = melodyOf(state, 'A4', evenly(state, 'A4:length', [4, 5] as const), shape);
+    const names = melody.map(nameAt);
+    return {
+      kind: 'sequence',
+      index: state.index,
+      notes: melody.map(heardNote),
+      cards: LETTERS,
+      answer: names,
+      reusableCards: true,
+      given: names[0]!,
+      partialFromOne: true,
+      heard: t2Sound(melody),
+    };
+  },
+};
+
+/**
+ * A5 · "Ouça a melodia. Qual tecla é a última?": 4–5 notes from the lit key (its name said); 3
+ * keys numbered on the keyboard, ends the melody could reach, none played before the answer. The
+ * right one is the lowest, middle or highest (`want`), and the one nearest the first key in a third
+ * of them: "the nearest" is no answer without listening.
+ */
+const A5: Family = {
+  id: 'A5',
+  game: 'listen',
+  options: 3,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    const nearest = evenly(state, 'A5:nearest', [true, false, false] as const);
+    const length = evenly(state, 'A5:length', [4, 5] as const);
+    for (let tries = 0; tries < 2000; tries++) {
+      const melody = melodyOf(state, 'A5', length, 'any');
+      const [first] = melody as [number];
+      const end = melody.at(-1)!;
+      const reach = Array.from({ length: 2 * length - 1 }, (_, i) => first - (length - 1) + i).filter(
+        (p) => heardIn(p) && p !== end,
+      );
+      const two = shuffle(state.random, reach).slice(0, 2);
+      if (two.length < 2) continue;
+      const keys = [...two, end].sort((a, b) => a - b);
+      if (keys.indexOf(end) !== want) continue;
+      const away = (p: number) => Math.abs(p - first);
+      const isNearest = keys.every((p) => p === end || away(p) > away(end));
+      if (isNearest !== nearest) continue;
+      // 8 white keys from Dó, Mi, Fá or Si (no group of black keys cut), inside Dó4–Si5
+      const from = shuffle(state.random, [0, 2, 3, 6]).find((f) => [first, ...keys].every((p) => p >= f && p < f + 8));
+      if (from === undefined) continue;
+      return hearing(state, melody, {
+        prompt: 'lastKey',
+        options: keys.map((p) => ({ kind: 'key' as const, value: heardKey(p) })),
+        correctIndex: want,
+        keyboard: { first: heardNote(from), whiteKeys: 8, labels: false, lit: [heardKey(first)] },
+      });
+    }
+    throw new Error('no melody for A5');
+  },
+};
+
+/** O15: turns back and repeated notes both heard in the round, in A1 and A3 (sheet §6). */
+const o15Round = (questions: readonly V2Question[]) => {
+  const heard = questions.map((q) => (q.question as ListenQuestion).melodyKeys!);
+  return heard.some((m) => repeats(m)) && heard.some((m) => turns(m));
+};
+
 /** The name a question of T2 asks about (its answer, or the name asked), for the rule of repeats. */
 export function targetName(q: TrailQuestion): Letter | undefined {
   if (q.kind === 'name') return q.options[q.correctIndex];
@@ -920,5 +1262,24 @@ export const T2_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
       ],
       { check: fewRepeats },
     ),
+  ],
+  'T2.7': [
+    level('T2-O14', [
+      { family: recording(A1_O14), id: 'A1', count: 6 },
+      { family: recording(A2), id: 'A2', count: 4 },
+    ]),
+    level(
+      'T2-O15',
+      [
+        { family: recording(a1Like([3, 4], O15_SHAPES, true)), id: 'A1', count: 6 },
+        { family: recording(A3), id: 'A3', count: 4 },
+      ],
+      { check: o15Round },
+    ),
+    level('T2-O16', [
+      { family: recording(A4), id: 'A4', count: 4 },
+      { family: recording(a1Like([4, 5], ['repeat', 'turn', 'cross'], false)), id: 'A1', count: 4 },
+      { family: recording(A5), id: 'A5', count: 2 },
+    ]),
   ],
 };

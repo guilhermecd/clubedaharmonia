@@ -44,6 +44,11 @@ const ASKS = [
   'secondToWritten',
   'lastNote',
   'nextNote',
+  // T2 v2.0 (T2.7)
+  'whichNames',
+  'lastName',
+  'missingName',
+  'lastKey',
   // staffText (and lower, higher)
   'lineOrSpace',
   'whichLine',
@@ -228,8 +233,14 @@ export class SoundDto {
 
 /** An answer of Ouça e responda: words, arrows, an instrument, a line drawing, note names or a small staff. */
 export class ListenOptionDto {
-  @ApiProperty({ enum: ['text', 'arrow', 'instrument', 'contour', 'names', 'staff'] })
+  @ApiProperty({ enum: ['text', 'arrow', 'instrument', 'contour', 'names', 'staff', 'key'] })
   kind: string;
+
+  @ApiPropertyOptional({
+    example: 67,
+    description: 'key (T2 v2.0, A5): a key of the question keyboard (MIDI number), numbered from the left',
+  })
+  key?: number;
 
   @ApiPropertyOptional({ example: 'sound1', description: 'text, arrow, instrument: what the option says' })
   value?: string;
@@ -583,4 +594,11 @@ export class TrailQuestionDto {
     description: 'listen, T3 v2.0: after any answer, right or wrong, the melody plays again with its notes lit',
   })
   replayAfterAnswer?: boolean;
+
+  @ApiPropertyOptional({
+    type: [String],
+    example: ['E', 'F', '', 'F'],
+    description: 'listen, missingName (T2 v2.0, A3): the names of the melody, the hidden one empty',
+  })
+  gapNames?: string[];
 }

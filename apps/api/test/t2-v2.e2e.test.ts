@@ -40,6 +40,9 @@ describe('stage T2, version 2.0 tried before it is switched on', () => {
     ['T2.5', 3, 'T2-O11'],
     ['T2.6', 1, 'T2-O12'],
     ['T2.6', 2, 'T2-O13'],
+    ['T2.7', 1, 'T2-O14'],
+    ['T2.7', 2, 'T2-O15'],
+    ['T2.7', 3, 'T2-O16'],
   ] as const)(
     '%s level %i: each answer keeps %s, its family, competencies and modality',
     async (part, level, objective) => {
@@ -52,7 +55,12 @@ describe('stage T2, version 2.0 tried before it is switched on', () => {
       for (const q of round.questions as unknown as Record<string, unknown>[]) {
         // 8 white keys, no names on them (N1: the keyboard of the lit key); T2.5: names only, no keyboard
         const keys = q.kind === 'name' ? (q.stimulus as Record<string, unknown>) : q;
-        if (part === 'T2.5') expect(keys).not.toHaveProperty('keyboard');
+        if (part === 'T2.7') {
+          // heard to its end before answering; A5 on 8 white keys, A4 with the bank of the 7 names
+          expect(q).toMatchObject({ mustHear: true, sounds: [{ events: expect.any(Array) }] });
+          if (q.ask === 'lastKey') expect(q).toMatchObject({ keyboard: { whiteKeys: 8, labels: false } });
+          if (q.kind === 'sequence') expect(q).toMatchObject({ notes: [], reusable: true, given: expect.any(String) });
+        } else if (part === 'T2.5') expect(keys).not.toHaveProperty('keyboard');
         else expect(keys).toMatchObject({ keyboard: { whiteKeys: part === 'T2.6' ? 15 : 8, labels: false } });
         // a natural note is asked from T2.2 on; T2.1 asks for groups (with their bigger area) and places
         if (q.kind === 'find') {
@@ -77,12 +85,12 @@ describe('stage T2, version 2.0 tried before it is switched on', () => {
         expect(a).toMatchObject({
           objectiveId: objective,
           result: 'correct',
-          modality: 'visual',
+          modality: part === 'T2.7' ? 'auditory' : 'visual',
           // G1–G3 are preparatory evidence of C06, documented; T3's flag (C08 only) is not used
           preparatory: false,
         });
         expect(a.competencies).toEqual(T2_FAMILY_COMPETENCIES[a.family!]);
-        // the competency of the objective first; T2.6 may add C06, complementary (R2, R3)
+        // the competency of the objective first; T2.6 may add C06, complementary (R2, R3); T2.7, C06 as the names
         expect(a.competencies[0]).toBe(T2_OBJECTIVE_COMPETENCIES[a.originObjectiveId ?? objective]![0]);
         for (const c of a.competencies.slice(1)) expect(c).toBe('C06');
         if (part === 'T2.1') expect(T2_PREPARATORY_FAMILIES).toContain(a.family);
@@ -111,8 +119,8 @@ describe('stage T2, version 2.0 tried before it is switched on', () => {
     const { classroomId, teacherId } = await teacherWithClassroom(app, 't2v2-none');
     const user = { id: teacherId, kind: 'teacher' } as never;
     const games = app.get(GamesService);
-    await expect(games.openTrialRound(user, classroomId, 'T2.7', 1, 7, '2.0')).rejects.toThrow(/not ready/);
-    await expect(games.openTrialRound(user, classroomId, 'T2.7', 1, 7)).resolves.toMatchObject({
+    await expect(games.openTrialRound(user, classroomId, 'T2.8', 1, 7, '2.0')).rejects.toThrow(/not ready/);
+    await expect(games.openTrialRound(user, classroomId, 'T2.8', 1, 7)).resolves.toMatchObject({
       questions: expect.any(Array),
     });
   });
@@ -199,6 +207,38 @@ describe('stage T2, version 2.0 tried before it is switched on', () => {
       await prisma.answer.findFirstOrThrow({ where: { gameSessionsId: round.sessionId, position: second } }),
     ).toMatchObject({
       components: { right: all.length, missed: 0, wrong: 1, total: all.length },
+    });
+  });
+
+  it('T2.7 A4: the places after the given name graded, a name used twice, the components apart', async () => {
+    const { token, classroomId, teacherId } = await teacherWithClassroom(app, 't2v2-a4');
+    const user = { id: teacherId, kind: 'teacher' } as never;
+    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T2.7', 3, 7, '2.0');
+    const session = await prisma.gameSession.findUniqueOrThrow({ where: { id: round.sessionId } });
+    const stored = (session.questions as unknown as { question: { kind: string; answer?: string[] } }[]).map(
+      (q) => q.question,
+    );
+    const at = stored.findIndex((q) => q.kind === 'sequence');
+    if (at > 0) await answerRound(app, token, round.sessionId, at, at);
+    const names = stored[at]!.answer!;
+    // the given name, then the 2nd right and the rest all the given name again (a name can repeat)
+    const sent = names.map((n, i) => (i <= 1 ? n : names[0]!));
+    const body = (
+      await api(app)
+        .post(`/games/sessions/${round.sessionId}/answers`)
+        .auth(token, { type: 'bearer' })
+        .send({ position: at, names: sent })
+        .expect(200)
+    ).body as { result: string };
+    const right = names.filter((n, i) => i > 0 && sent[i] === n).length;
+    expect(body.result).toBe(right === names.length - 1 ? 'correct' : 'partial');
+    expect(
+      await prisma.answer.findFirstOrThrow({ where: { gameSessionsId: round.sessionId, position: at } }),
+    ).toMatchObject({
+      components: { right, total: names.length - 1 },
+      family: 'A4',
+      competencies: ['C02', 'C06'],
+      modality: 'auditory',
     });
   });
 });

@@ -2923,8 +2923,14 @@
               "instrument",
               "contour",
               "names",
-              "staff"
+              "staff",
+              "key"
             ]
+          },
+          "key": {
+            "type": "number",
+            "example": 67,
+            "description": "key (T2 v2.0, A5): a key of the question keyboard (MIDI number), numbered from the left"
           },
           "value": {
             "type": "string",
@@ -3299,6 +3305,10 @@
               "secondToWritten",
               "lastNote",
               "nextNote",
+              "whichNames",
+              "lastName",
+              "missingName",
+              "lastKey",
               "lineOrSpace",
               "whichLine",
               "whichSpace",
@@ -3393,6 +3403,19 @@
           "replayAfterAnswer": {
             "type": "boolean",
             "description": "listen, T3 v2.0: after any answer, right or wrong, the melody plays again with its notes lit"
+          },
+          "gapNames": {
+            "example": [
+              "E",
+              "F",
+              "",
+              "F"
+            ],
+            "description": "listen, missingName (T2 v2.0, A3): the names of the melody, the hidden one empty",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -4522,6 +4545,10 @@
               "secondToWritten",
               "lastNote",
               "nextNote",
+              "whichNames",
+              "lastName",
+              "missingName",
+              "lastKey",
               "lineOrSpace",
               "whichLine",
               "whichSpace",
@@ -4616,6 +4643,19 @@
           "replayAfterAnswer": {
             "type": "boolean",
             "description": "listen, T3 v2.0: after any answer, right or wrong, the melody plays again with its notes lit"
+          },
+          "gapNames": {
+            "example": [
+              "E",
+              "F",
+              "",
+              "F"
+            ],
+            "description": "listen, missingName (T2 v2.0, A3): the names of the melody, the hidden one empty",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "substage": {
             "type": "string",

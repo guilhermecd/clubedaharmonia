@@ -521,6 +521,9 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       given: q.given,
       ...(q.direction ? { direction: q.direction } : {}),
       places: q.notes.length,
+      // T2 v2.0 (A4): the melody to hear, and the bank of the 7 names
+      ...(q.heard ? { sounds: [{ events: q.heard.events.map((e) => ({ ...e })) }], mustHear: true } : {}),
+      ...(q.reusableCards ? { reusable: true } : {}),
     };
   }
   if (q.kind === 'sequence') {
@@ -607,9 +610,11 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
           ? { kind: o.kind, heights: [...o.value] }
           : o.kind === 'names'
             ? { kind: o.kind, letters: [...o.value] }
-            : o.kind === 'staff'
-              ? { kind: o.kind, notes: o.value.map(pitched), ...(o.clefSign ? { clefSign: o.clefSign } : {}) }
-              : { kind: o.kind, value: o.value },
+            : o.kind === 'key'
+              ? { kind: o.kind, key: o.value }
+              : o.kind === 'staff'
+                ? { kind: o.kind, notes: o.value.map(pitched), ...(o.clefSign ? { clefSign: o.clefSign } : {}) }
+                : { kind: o.kind, value: o.value },
       ),
       ...(q.written ? { written: q.written.map(pitched) } : {}),
       ...(q.clefSign ? { clefSign: q.clefSign } : {}),
@@ -619,6 +624,8 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...(q.instrument ? { instrument: q.instrument } : {}),
       ...(q.startLetter ? { startLetter: q.startLetter } : {}),
       ...(q.melodyKeys ? { melodyKeys: [...q.melodyKeys] } : {}),
+      ...(q.gapNames ? { gapNames: q.gapNames.map((l) => l ?? '') } : {}),
+      ...(q.keyboard ? { keyboard: keyboardDto(q.keyboard) } : {}),
     };
   }
   const st = q.stimulus;

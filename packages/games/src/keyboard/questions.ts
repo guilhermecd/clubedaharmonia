@@ -5,7 +5,7 @@
  */
 
 import { type Clef, type Letter, type PitchedNote, type Stem, keyboard, noteAtStep, whiteKeyNote } from '@clube/theory';
-import type { ListenQuestion } from '../listen/questions';
+import type { ListenQuestion, Sound } from '../listen/questions';
 
 /** A keyboard on screen: where it starts, how many white keys, and what shows on it. */
 export interface KeyboardView {
@@ -435,6 +435,12 @@ export interface SequenceQuestion {
   readonly given?: Letter;
   /** T2 v2.0 (V5): the way the names go, said in the question. */
   readonly direction?: 'up' | 'down';
+  /**
+   * T2 v2.0 (A4): the melody heard, from the given first note; the cards are the bank of the 7
+   * names (`reusableCards`), silent until "Pronto". The answers wait until it has played to its
+   * end once (a sound that failed is never a mistake).
+   */
+  readonly heard?: Sound;
 }
 
 /** Any question of a trail round. */

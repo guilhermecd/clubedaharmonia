@@ -293,7 +293,8 @@ Suíte completa em 18/12/2026, na branch com tudo da T3 v2.0:
 2. **AF:** o YAML permite C01; a decisão de 18/12 grava só C08+C02.
 3. **AR:** o YAML permite C02; grava C08+C01 (decisão 2 do 3D).
 4. **Interação diferente da T4:** "Pronto" na T3.6 × toque que responde na T4.7 (revisão de usabilidade entre etapas).
-5. O YAML v2.0 continua `implementationCompatible: false` e `status: especificacao-pedagogica-aprovada-validacao-pendente`; não foi alterado. Os YAML ativos (1.0) também não.
+5. A **matriz v0.9** entrou na `main` durante este bloco (PR #33, T8). Ela não detalha a T3 objetivo por objetivo; as divergências 1 a 3 continuam valendo para a harmonização.
+6. O YAML v2.0 continua `implementationCompatible: false` e `status: especificacao-pedagogica-aprovada-validacao-pendente`; não foi alterado. Os YAML ativos (1.0) também não.
 
 ### Pendências antes da ativação
 

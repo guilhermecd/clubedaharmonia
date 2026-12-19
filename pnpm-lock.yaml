@@ -254,6 +254,15 @@ importers:
         specifier: ^6.19.1
         version: 6.19.1
 
+  tools/ci:
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
 packages:
 
   '@adobe/css-tools@4.5.0':

@@ -575,6 +575,10 @@ export const ptBR = {
     /** Cards of content 2.0 where they differ from 1.0 (the stage plays 1.0 until it is switched on). */
     cardV2: {
       T2: {
+        5: {
+          title: 'Os nomes têm uma ordem',
+          text: 'Indo para o agudo: Dó, Ré, Mi, Fá, Sol, Lá, Si, e depois do Si vem outro Dó, mais agudo. Indo para o grave, a ordem se inverte: antes do Dó vem o Si, mais grave. O nome se repete; a altura, não.',
+        },
         3: {
           title: 'Cada tecla branca tem um nome',
           text: 'Dó, Ré e Mi ficam em volta das 2 pretas. Fá, Sol, Lá e Si, em volta das 3 pretas. O nome vem dos grupos de pretas, não do lugar na tela. Nas perguntas, os nomes saem das teclas.',
@@ -584,6 +588,8 @@ export const ptBR = {
     cardExample: {
       keyboardNames:
         'Teclado com os nomes nas teclas brancas: Fá, Sol, Lá e Si em volta das 3 pretas; Dó, Ré e Mi em volta das 2 pretas',
+      keyboardOrder:
+        'Teclado com os nomes de Mi a Mi: Mi, Fá, Sol, Lá, Si, Dó, Ré, Mi. Depois do Si vem o Dó, e o último Mi é mais agudo que o primeiro',
     },
     games: {
       listen: 'Ouça e responda',
@@ -945,6 +951,22 @@ export const ptBR = {
     betweenLine: 'Entre o {{low}} e o {{high}} mora o {{note}}.',
     gapLine: '{{sequence}}.',
     answeredKeys: 'O {{given}} e o {{note}} acesos no teclado',
+    // T2 v2.0 (T2.5): the order of the names and the way are said in the question
+    afterInOrder: 'Na ordem das notas naturais, qual vem depois do {{note}}?',
+    beforeInOrder: 'Na ordem das notas naturais, qual vem antes do {{note}}?',
+    betweenUp: 'Indo para o agudo, qual nota natural fica entre o {{low}} e o {{high}}?',
+    betweenDown: 'Indo para o grave, qual nota natural fica entre o {{high}} e o {{low}}?',
+    gapUp: 'Que nota falta? Os nomes vão para o agudo.',
+    gapDown: 'Que nota falta? Os nomes vão para o grave.',
+    afterInOrderLine: 'Na ordem das notas, depois do {{given}} vem o {{note}}.',
+    beforeInOrderLine: 'Na ordem das notas, antes do {{given}} vem o {{note}}.',
+    afterInOrderWrap: 'Depois do Si, os nomes voltam ao Dó, numa altura mais aguda.',
+    beforeInOrderWrap: 'Antes do Dó vem o Si, numa altura mais grave.',
+    betweenWayLine: 'Indo para o {{way}}: {{sequence}}.',
+    gapWayLine: 'Confira cada vizinha, indo para o {{way}}: {{sequence}}.',
+    wayUp: 'agudo',
+    wayDown: 'grave',
+    runKeys: 'Teclado com as notas da sequência acesas',
   },
   listen: {
     name: 'Ouça e responda',
@@ -1342,6 +1364,13 @@ export const ptBR = {
     rightLine: 'As {{count}} notas estão em ordem.',
     partial: 'Quase! {{count}} de {{total}} certas.',
     seeOrder: 'Veja a ordem certa.',
+    // T2 v2.0 (V5): names only, the first one given
+    namesQuestion: 'Comece no {{note}} e siga para o {{way}}',
+    namesHint: 'Organize {{count}} notas naturais vizinhas. O {{note}} já está no lugar; um nome sobra.',
+    givenPlace: '1ª casa: {{word}}, já no lugar',
+    namesRight: 'As {{count}} notas estão em ordem, indo para o {{way}}.',
+    namesPartial: 'Quase! {{count}} de {{total}} casas certas.',
+    namesLine: 'Confira cada vizinha, indo para o {{way}}: {{sequence}}.',
   },
   // T4 v2.0: the notes of the staff played in order on the keyboard
   keySequence: {

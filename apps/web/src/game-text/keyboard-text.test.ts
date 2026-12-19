@@ -1,7 +1,8 @@
 import type { FindPrompt } from '@clube/games';
 import { describe, expect, it } from 'vitest';
 import i18n from '../i18n';
-import { findFeedback, findMistake, findPromptText } from './keyboard-text';
+import { runKeys } from '../games/text-keyboard';
+import { findFeedback, findMistake, findPromptText, nameFeedback, nameQuestionText } from './keyboard-text';
 
 const t = i18n.t.bind(i18n);
 
@@ -40,5 +41,45 @@ describe('T2 v2.0: Ache no instrumento', () => {
     );
     const step: FindPrompt = { type: 'step', letter: 'C', direction: 'up' };
     expect(findFeedback(t, step, [61], 'wrong', [62], undefined, true).line).toMatch(/^Nesta atividade/);
+  });
+});
+
+describe('T2 v2.0: Antes e depois (T2.5)', () => {
+  it('the order of the names and the way are said in the question', () => {
+    expect(nameQuestionText(t, { type: 'before', letter: 'G', inOrder: true })).toBe(
+      'Na ordem das notas naturais, qual vem antes do Sol?',
+    );
+    expect(nameQuestionText(t, { type: 'between', low: 'B', high: 'D', direction: 'up' })).toBe(
+      'Indo para o agudo, qual nota natural fica entre o Si e o Ré?',
+    );
+    expect(nameQuestionText(t, { type: 'between', low: 'B', high: 'D', direction: 'down' })).toBe(
+      'Indo para o grave, qual nota natural fica entre o Ré e o Si?',
+    );
+    expect(nameQuestionText(t, { type: 'gap', sequence: ['G', 'F', null, 'D'], direction: 'down' })).toBe(
+      'Que nota falta? Os nomes vão para o grave.',
+    );
+    // 1.0 keeps its words
+    expect(nameQuestionText(t, { type: 'before', letter: 'G' })).toBe('Que nota vem antes do Sol?');
+  });
+
+  it('the feedback says the names go on after the Si, higher, and back before the Dó, lower', () => {
+    expect(nameFeedback(t, { type: 'after', letter: 'B', inOrder: true }, 'C', false).line).toBe(
+      'Depois do Si, os nomes voltam ao Dó, numa altura mais aguda.',
+    );
+    expect(nameFeedback(t, { type: 'before', letter: 'C', inOrder: true }, 'B', true).line).toBe(
+      'Antes do Dó vem o Si, numa altura mais grave.',
+    );
+    expect(nameFeedback(t, { type: 'between', low: 'B', high: 'D', direction: 'down' }, 'C', true).line).toBe(
+      'Indo para o grave: Ré, Dó, Si.',
+    );
+    expect(nameFeedback(t, { type: 'gap', sequence: ['G', 'F', null, 'D'], direction: 'down' }, 'E', false).line).toBe(
+      'Confira cada vizinha, indo para o grave: Sol, Fá, Mi, Ré.',
+    );
+  });
+
+  it('the run sounds in Dó4–Si5, by neighbouring keys, the way it goes', () => {
+    expect(runKeys(['A', 'B', 'C', 'D'], 'up').keys).toEqual([69, 71, 72, 74]);
+    expect(runKeys(['D', 'C', 'B'], 'down').keys).toEqual([74, 72, 71]);
+    expect(runKeys(['D', 'C', 'B'], 'down').view.first).toMatchObject({ note: { letter: 'B' }, octave: 4 });
   });
 });

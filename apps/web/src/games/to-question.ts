@@ -13,7 +13,7 @@ import type {
   StaffAnswer,
   StaffTextAsk,
 } from '@clube/games';
-import type { Clef, Letter, Stem } from '@clube/theory';
+import { type Clef, type Letter, type Stem, pitchedNote } from '@clube/theory';
 import type { PairCardDto, TrailQuestionDto } from '../api/generated';
 import { pitchedFrom } from '../game-text/staff-game-text';
 
@@ -92,9 +92,18 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
     };
   }
   if (q.kind === 'sequence') {
-    const notes = (q.notes ?? []).map(pitchedFrom);
     const reusable = q.reusable ? { reusableCards: true } : {};
-    return { kind: 'sequence', index: q.index, ...sign, notes, cards: (q.names ?? []) as Letter[], ...reusable };
+    const cards = (q.names ?? []) as Letter[];
+    if (q.given) {
+      // T2 v2.0 (V5): no notes come before the answer (they would tell it); one place for each,
+      // all on the given name, and the sounds are made from the right names once graded
+      const given = q.given as Letter;
+      const notes = Array.from({ length: q.places ?? cards.length }, () => pitchedNote(given, 4));
+      const direction = q.direction === 'down' ? ('down' as const) : ('up' as const);
+      return { kind: 'sequence', index: q.index, notes, cards, given, direction, partialFromOne: true };
+    }
+    const notes = (q.notes ?? []).map(pitchedFrom);
+    return { kind: 'sequence', index: q.index, ...sign, notes, cards, ...reusable };
   }
   if (q.kind === 'keySequence') {
     const notes = (q.notes ?? []).map(pitchedFrom);
@@ -177,9 +186,22 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
     st.type === 'key'
       ? { type: 'key', keyboard: keyboardView(st.keyboard!) }
       : st.type === 'gap'
-        ? { type: 'gap', sequence: (st.sequence ?? []).map((l) => (l ? (l as Letter) : null)) }
+        ? {
+            type: 'gap',
+            sequence: (st.sequence ?? []).map((l) => (l ? (l as Letter) : null)),
+            ...wayOf(st.direction),
+          }
         : st.type === 'between'
-          ? { type: 'between', low: st.low as Letter, high: st.high as Letter }
-          : { type: st.type as 'after' | 'before', letter: st.letter as Letter };
+          ? { type: 'between', low: st.low as Letter, high: st.high as Letter, ...wayOf(st.direction) }
+          : {
+              type: st.type as 'after' | 'before',
+              letter: st.letter as Letter,
+              ...(st.inOrder ? { inOrder: true as const } : {}),
+            };
   return { kind: 'name', index: q.index, stimulus, options };
+}
+
+/** T2 v2.0: the way said in a question about the order of the names. */
+function wayOf(direction: string | undefined): { direction?: 'up' | 'down' } {
+  return direction === 'up' || direction === 'down' ? { direction } : {};
 }

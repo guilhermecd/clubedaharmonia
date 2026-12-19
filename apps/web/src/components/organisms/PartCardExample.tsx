@@ -56,17 +56,18 @@ function CardSounds({ substage }: { substage: string }) {
 }
 
 /**
- * T2.3 v2.0: the names on a keyboard that does not start on the Dó (Fá to Fá), so the names are
- * read from the groups of black keys, not from the place on the screen. Only on the card: the
- * questions have no names on the keys.
+ * T2 v2.0, the names on a keyboard that does not start on the Dó. T2.3 (Fá to Fá): the names are
+ * read from the groups of black keys, not from the place on the screen; only on the card, the
+ * questions have no names on the keys. T2.5 (Mi to Mi): after the Si comes the Dó, and the last Mi
+ * is higher than the first: the same name, not the same sound.
  */
-function KeyboardNamesExample() {
+function KeyboardNamesExample({ from, label }: { from: string; label: 'keyboardNames' | 'keyboardOrder' }) {
   const { t } = useTranslation();
   return (
     <PianoKeyboard
-      view={{ first: parsePitchedNote('F3'), whiteKeys: 8, labels: true, lit: [] }}
+      view={{ first: parsePitchedNote(from), whiteKeys: 8, labels: true, lit: [] }}
       noteName={(n) => letterName(n.note.letter)}
-      label={t('trail.cardExample.keyboardNames')}
+      label={t(`trail.cardExample.${label}`)}
       fit
     />
   );
@@ -81,7 +82,8 @@ export function PartCardExample({
   /** The content version (the one the stage plays now, unless said). */
   version?: string | undefined;
 }) {
-  if (version === '2.0' && substage === 'T2.3') return <KeyboardNamesExample />;
+  if (version === '2.0' && substage === 'T2.3') return <KeyboardNamesExample from="F3" label="keyboardNames" />;
+  if (version === '2.0' && substage === 'T2.5') return <KeyboardNamesExample from="E3" label="keyboardOrder" />;
   if (substage.startsWith('T4.')) return <ClefCardExample substage={substage} />;
   return substage.startsWith('T3.') ? <StaffCardExample substage={substage} /> : <CardSounds substage={substage} />;
 }

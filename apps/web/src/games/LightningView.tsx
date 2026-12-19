@@ -1,4 +1,4 @@
-import { noteInClef } from '@clube/games';
+import { type NameStimulus, noteInClef } from '@clube/games';
 import { type Clef, type PitchedNote, otherClef, parsePitchedNote, stemOf } from '@clube/theory';
 import { type ReactNode, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -308,8 +308,12 @@ export function LightningView({
       stimulus={stimulus}
       // notes far from the staff need a taller drawing; so do the keyboards of CT and the 4
       // movements of TR (T3 v2.0)
+      // T2.5 v2.0: the longer questions about the order of the names, and the keyboard after them
       tight={
-        (readsWithClefs(part) || Boolean(keyOrder) || (question.kind === 'staffText' && question.ask === 'movement')) &&
+        (readsWithClefs(part) ||
+          Boolean(keyOrder) ||
+          (question.kind === 'staffText' && question.ask === 'movement') ||
+          (question.kind === 'name' && saysTheWay(question.stimulus))) &&
         Boolean(grade)
       }
       answers={
@@ -376,5 +380,12 @@ export function LightningView({
         )
       }
     />
+  );
+}
+
+/** T2.5 v2.0: a question that says the order of the names or the way they go. */
+function saysTheWay(stimulus: NameStimulus): boolean {
+  return (
+    ('inOrder' in stimulus && Boolean(stimulus.inOrder)) || ('direction' in stimulus && Boolean(stimulus.direction))
   );
 }

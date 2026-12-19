@@ -291,15 +291,22 @@ export function nameQuestionText(t: TFunction, stimulus: NameStimulus): string {
     case 'key':
       return t('names.questionKey');
     case 'after':
-      return t('names.after', { note: letterName(stimulus.letter) });
+      return t(stimulus.inOrder ? 'names.afterInOrder' : 'names.after', { note: letterName(stimulus.letter) });
     case 'before':
-      return t('names.before', { note: letterName(stimulus.letter) });
-    case 'between':
-      return t('names.between', { low: letterName(stimulus.low), high: letterName(stimulus.high) });
+      return t(stimulus.inOrder ? 'names.beforeInOrder' : 'names.before', { note: letterName(stimulus.letter) });
+    case 'between': {
+      const names = { low: letterName(stimulus.low), high: letterName(stimulus.high) };
+      if (!stimulus.direction) return t('names.between', names);
+      return t(stimulus.direction === 'up' ? 'names.betweenUp' : 'names.betweenDown', names);
+    }
     case 'gap':
-      return t('names.gap');
+      return !stimulus.direction ? t('names.gap') : t(stimulus.direction === 'up' ? 'names.gapUp' : 'names.gapDown');
   }
 }
+
+/** "agudo" or "grave", for the way a run of names goes. */
+export const wayName = (t: TFunction, direction: 'up' | 'down') =>
+  t(direction === 'up' ? 'names.wayUp' : 'names.wayDown');
 
 /** "Dó, Ré, __, Fá", or with the gap filled in. */
 export function gapText(sequence: readonly (Letter | null)[], fill?: Letter): string {
@@ -320,6 +327,10 @@ export function nameFeedback(
       return { title, line: t('find.notePlace', { note, place: placeOf(t, right) }) };
     case 'after': {
       const wrap = stimulus.letter === 'B';
+      if (stimulus.inOrder) {
+        const given = letterName(stimulus.letter);
+        return { title, line: t(wrap ? 'names.afterInOrderWrap' : 'names.afterInOrderLine', { given, note }) };
+      }
       return {
         title,
         line: t(wrap ? 'names.afterWrap' : 'names.afterLine', { given: letterName(stimulus.letter), note }),
@@ -327,6 +338,10 @@ export function nameFeedback(
     }
     case 'before': {
       const wrap = stimulus.letter === 'C';
+      if (stimulus.inOrder) {
+        const given = letterName(stimulus.letter);
+        return { title, line: t(wrap ? 'names.beforeInOrderWrap' : 'names.beforeInOrderLine', { given, note }) };
+      }
       return {
         title,
         line: t(wrap ? 'names.beforeWrap' : 'names.beforeLine', { given: letterName(stimulus.letter), note }),
@@ -334,10 +349,20 @@ export function nameFeedback(
     }
     case 'between': {
       const names = { low: letterName(stimulus.low), high: letterName(stimulus.high), note };
+      if (stimulus.direction) {
+        const run = [names.low, note, names.high];
+        const sequence = (stimulus.direction === 'up' ? run : run.reverse()).join(', ');
+        return { title, line: t('names.betweenWayLine', { way: wayName(t, stimulus.direction), sequence }) };
+      }
       return { title, line: t('names.betweenLine', names) };
     }
-    case 'gap':
-      return { title, line: t('names.gapLine', { sequence: gapText(stimulus.sequence, right) }) };
+    case 'gap': {
+      const sequence = gapText(stimulus.sequence, right);
+      if (stimulus.direction) {
+        return { title, line: t('names.gapWayLine', { way: wayName(t, stimulus.direction), sequence }) };
+      }
+      return { title, line: t('names.gapLine', { sequence }) };
+    }
   }
 }
 

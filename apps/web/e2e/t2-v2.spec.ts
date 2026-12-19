@@ -7,6 +7,11 @@ import { fits, nextWhite, playRound, tryRound } from './support/trial';
 
 /** A wrong answer: the next option, or a white key that is not the right one. */
 function wrongAnswer(question: TrailQuestion, answer: TrailAnswer): TrailAnswer {
+  if ('names' in answer && question.kind === 'sequence') {
+    // the given first name, then the others turned by one: no place after it right
+    const [given, ...rest] = answer.names;
+    return { names: [given!, ...rest.slice(1), rest[0]!] };
+  }
   if ('optionIndex' in answer && 'options' in question) {
     return { optionIndex: (answer.optionIndex + 1) % question.options.length };
   }
@@ -28,6 +33,9 @@ const LEVELS = [
   ['T2.4', 1],
   ['T2.4', 2],
   ['T2.4', 3],
+  ['T2.5', 1],
+  ['T2.5', 2],
+  ['T2.5', 3],
 ] as const;
 
 for (const [part, level] of LEVELS) {
@@ -192,4 +200,31 @@ test('T2.3: "Toque o …" with no names on the keys; T2.4 N1 with 3 and 4 option
     if (!n1) throw new Error('a round of T2.4 names a key');
     await expect(answers.getByRole('button')).toHaveCount(count);
   }
+});
+
+/** Names in Dó-Ré-Mi, as the screen shows them. */
+const SOLFEGE: Record<string, string> = { C: 'Dó', D: 'Ré', E: 'Mi', F: 'Fá', G: 'Sol', A: 'Lá', B: 'Si' };
+const letterName = (letter: string) => SOLFEGE[letter]!;
+
+test('T2.5 V5: nothing before "Pronto"; a montage half right is ~, the given name kept apart', async ({
+  page,
+  request,
+}, info) => {
+  const { sessionId } = await tryRound(page, request, info, 'T2.5', 3, 3, '2.0');
+  const found = await upTo(page, sessionId, (q) => q.kind === 'sequence');
+  if (!found || found.question.kind !== 'sequence' || !('names' in found.answer)) throw new Error('a montage');
+  const answers = page.getByRole('region', { name: ptBR.round.answersRegion });
+  const names = [...found.answer.names];
+  // no keyboard and no staff before the answer
+  await expect(page.locator('button[data-midi], [data-midi]')).toHaveCount(0);
+  await expect(page.getByText(`1ª casa: ${letterName(names[0]!)}, já no lugar`)).toBeAttached();
+  // the last two swapped: right up to there
+  [names[names.length - 2], names[names.length - 1]] = [names.at(-1)!, names.at(-2)!];
+  await giveAnswer(page, found.question, { names });
+  const places = names.length - 1;
+  await expect(page.getByRole('status')).toHaveAttribute('data-result', places > 2 ? 'partial' : 'wrong');
+  // after it, the run on a keyboard with names
+  await expect(page.getByRole('img', { name: ptBR.names.runKeys })).toBeVisible();
+  await expect(answers.getByRole('button', { name: ptBR.sequence.ready })).toHaveCount(0);
+  await fits(page, info);
 });

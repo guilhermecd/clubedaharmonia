@@ -37,6 +37,8 @@ const LEVELS = [
   ['T3.6', 3],
   ['T3.7', 1],
   ['T3.7', 2],
+  ['T3.8', 1],
+  ['T3.8', 2],
 ] as const;
 
 for (const [part, level] of LEVELS) {
@@ -62,9 +64,9 @@ for (const [part, level] of LEVELS) {
       await expect(page.getByRole('progressbar', { name: `Pergunta ${i + 1} de 10` })).toBeVisible();
       await giveAnswer(page, question, wrongAnswer(question, answer));
       await expect(page.getByRole('status')).toHaveAttribute('data-result', /wrong|partial/);
-      // a staff without a clef has no sound to hear again
+      // a staff without a clef has no sound to hear again (T3.1, and its questions in the review)
       const listen = page.getByRole('status').getByRole('button', { name: ptBR.round.listenNote });
-      await expect(listen).toHaveCount(part === 'T3.1' ? 0 : 1);
+      await expect(listen).toHaveCount('silent' in question && question.silent ? 0 : 1);
       await fits(page, info);
       await page.getByRole('button', { name: ptBR.round.continue }).click();
     }

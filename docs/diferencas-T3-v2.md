@@ -110,3 +110,17 @@ Fotos em 390×844, 360×800 e 1280×800 (`docs/telas/`):
 | AR | Três pautas (descer, igual, subir), da mais grave para a mais aguda; 2–1–1 com sobra alternando. | §5 e §6.5; C08 só porque a resposta é uma pauta. **Diferente da T4.8**, que responde com texto. |
 | Pautas empilhadas | AM e AX: uma embaixo da outra, mais compridas; depois da resposta, o botão Ouvir de cima sai e a etiqueta da etapa some no celular. AF e AR: lado a lado. | §7 ("pautas empilhadas no celular"); 5 notas lado a lado ficavam apertadas em 360 px. |
 | AR em 360 px | "Opção 2" quebra em duas linhas no botão estreito depois da resposta. | Só estética; pendente. |
+
+## Pedaço 3E · T3.8 Revisão (O15 e O16) e fechamento
+
+As questões da revisão usam as mesmas telas das partes, já fotografadas nos pedaços anteriores. As fotos `t3v2-ar-*.png` e `t3v2-ar-acerto-*.png` foram refeitas com os botões "1", "2", "3".
+
+| Ponto | Como ficou | Por quê / alternativa |
+|---|---|---|
+| Receitas | O15 e O16 iguais ao YAML, origem por origem; 10 questões, 2 auditivas por nível; cobertura 1/1/1/2/2/1/2 e 1/1/1/1/2/2/2. | Ficha §7 e YAML. |
+| O que cada questão grava | Objetivo da revisão, objetivo de origem, competências da família na parte de origem, modalidade e C08 preparatório (origens O01–O04). | Pedido de 18/12 e mesmo modelo da T4.9. |
+| Ordem das questões | Sorteada (no máximo 3 da mesma família seguidas). | Como na T4.9. **Leitura minha** do "na ordem" da ficha: quantidade por parte, não ordem das questões. |
+| AX isolada | A regra "repetição e volta na rodada" não vale para uma AX só. | A regra é da amostra de 6 AX do O14. |
+| D11 e piloto | Sem mudança: 1 rodada boa no nível 1, 3 no último; piloto só configurado, desligado. | Pedido de 18/12. |
+| Botões das pautas na T3.7 | "1", "2", "3", com nome acessível completo. | Decisão 4 do 3D. |
+| Migração | Só simulada (`pnpm migration:simulate T3`), sem nada substituído; idempotente e reversível no teste. | Ficha e README da implementação, item 11. |

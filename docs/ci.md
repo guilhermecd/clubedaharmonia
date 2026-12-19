@@ -41,7 +41,6 @@ A seleção depende de fatos sobre o código. Os testes de `tools/ci/src/select.
 - O que o registro reexporta de uma etapa só é usado por arquivos dessa etapa.
 - Nenhum código lê arquivos Markdown. Por isso uma mudança só em docs não quebra o app.
 - Só os testes de `packages/games` leem os YAML de `docs/`. Por isso a faixa `yaml` roda os testes certos.
-- A versão da imagem do Playwright no CI é a mesma de `@playwright/test` no `pnpm-lock.yaml`.
 
 ## Jobs
 
@@ -71,16 +70,46 @@ Compartilhar o build entre elas não foi feito, por dois motivos:
 
 ## Tempos
 
-Estimativas antes da mudança. Os tempos medidos ficam no resumo de cada execução, no fim do job `check`.
+### Medido: suíte completa (PR #38, commit `def6a88`, [execução 50504434914](https://github.com/guilhermecd/clubedaharmonia/actions/runs/50504434914))
 
-| Caso | Antes | Estimativa |
+| Job | Tempo | Minutos cobrados |
 |---|---|---|
-| PR só de documentação | ~20 min × 2 eventos | ~1 min |
-| PR com YAML pedagógico | ~20 min × 2 | ~3 min |
-| PR de uma etapa | ~20 min × 2 | ~10–12 min |
-| PR com código compartilhado, `main`, diária, manual | ~20 min × 2 (T2: estourou 40 min) | ~13–18 min de relógio |
+| `changes` | 7s | 1 |
+| `quick` | 9s | 1 |
+| `verify` | 4min38s | 5 |
+| `e2e (1/3)` phone | 9min55s (125 passaram, 5 pulados) | 10 |
+| `e2e (2/3)` phone-360 | 10min (125 passaram, 5 pulados) | 10 |
+| `e2e (3/3)` desktop | 9min42s (128 passaram, 2 pulados) | 10 |
+| `check` | 9s | 1 |
+| **Total** | **10min38s de relógio** | **38** (37 + `check`) |
 
-Em minutos cobrados, a suíte completa custa mais do que um job único: são 3 partes, cada uma com instalação e build próprios. Em troca, sai uma execução por atualização em vez de duas, e as faixas leves custam quase nada.
+Navegador: 390 testes, 378 passaram, 12 pulados, 0 falhas.
+
+**Os 12 pulados são os condicionais por tamanho de tela, todos previstos:**
+
+| Teste | Pulado em | Motivo |
+|---|---|---|
+| `classrooms`: tabela na tela larga | phone, phone-360 | celular mostra cartões |
+| `classrooms`: margens por largura | phone, phone-360 | um projeto basta; ele percorre as larguras |
+| `staff-drawing`: nenhuma pauta corta clave ou nota (sol e fá) | phone, phone-360 | o tamanho de cada pauta está nos casos, não na tela |
+| `teacher-menu`: menu lateral | phone, phone-360 | o menu lateral é de tela larga |
+| `classrooms`: cartões no celular | desktop | tela larga mostra tabela |
+| `teacher-menu`: gaveta | desktop | a gaveta é de celular |
+
+Por projeto: 5 + 5 + 2 = 12, exatamente o que a execução mostrou.
+
+### Comparação com as estimativas
+
+| Caso | Antes | Estimativa | Medido |
+|---|---|---|---|
+| Suíte completa, sem a T2 | ~20 min de relógio; ~40 min cobrados por push no PR (2 eventos) | ~13–18 min de relógio | **10min38s de relógio; 38 min cobrados, 1 evento** |
+| PR só de documentação | ~20 min × 2 | ~1 min | a medir |
+| PR com YAML pedagógico | ~20 min × 2 | ~3 min | a medir |
+| PR de uma etapa | ~20 min × 2 | ~10–12 min | a medir |
+
+- O relógio caiu pela metade. Os minutos cobrados por atualização de PR ficaram quase iguais (38 contra ~40): as 3 partes repetem instalação, navegador e build, e isso consome o que se ganhou ao tirar o evento duplicado. A economia em minutos vem das faixas leves.
+- Com a T2 v2 (~200 testes a mais, os de escuta mais lentos), cada parte deve ir a uns 15–17 min. Antes, o job único passava de 40 min e era cancelado.
+- O custo da preparação repetida (instalação, Chromium, build) em cada parte ainda não foi separado; está nos tempos por passo de cada parte.
 
 ## Validação (PR da otimização)
 
@@ -90,7 +119,7 @@ Em minutos cobrados, a suíte completa custa mais do que um job único: são 3 p
 | 2. PR com YAML pedagógico | `yaml` | |
 | 3. Só T2 (gerador ou spec) | `stage`, navegador só `t2-v2.spec.ts` | |
 | 4. Componente compartilhado | `full` | |
-| 5. O próprio CI (este PR) | `full` | |
+| 5. O próprio CI (este PR) | `full` | `full`, 10min38s, 38 min cobrados, `check` verde |
 | 6. Manual completa | `full` | |
 | 7. Diária | `skip` ou `full`, conforme a `main` | |
 | 8. Teste quebrado de propósito | `check` vermelho | |

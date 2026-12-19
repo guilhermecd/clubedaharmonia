@@ -28,8 +28,8 @@ As fichas e os YAML aprovados (`docs/trilha/*/revisao-v2.0/`) são a fonte do co
 | Diagnóstico | `docs/adequacao-v2-diagnostico` | [diagnóstico](../diagnostico-adequacao-T1-T4.md) | Aprovado |
 | 0 · E2E | `fix/e2e-t4` | [fase-0-e2e.md](fase-0-e2e.md) | Integrada (PR #26); teste de regressão do Si5 na fase 2 |
 | 1 · Infraestrutura | `feat/v2-infra` | [fase-1-infra.md](fase-1-infra.md) | Integrada (PR #27) |
-| 2 · T4 v2.0 | `feat/t4-v2` | [fase-2-t4.md](fase-2-t4.md) | Em andamento (ativação desligada) |
-| 3 · T3 v2.0 | — | — | Aguarda |
+| 2 · T4 v2.0 | `feat/t4-v2` | [fase-2-t4.md](fase-2-t4.md) | Integrada (PR #31); ativação desligada |
+| 3 · T3 v2.0 | `feat/t3-v2` | [fase-3-t3.md](fase-3-t3.md) | Em andamento (ativação desligada) |
 | 4 · T2 v2.0 | — | — | Aguarda |
 | 5 · T1 v2.0 | — | — | Aguarda |
 | 6 · Validação integrada e migração | — | — | Aguarda |

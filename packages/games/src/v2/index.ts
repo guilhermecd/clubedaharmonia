@@ -1,11 +1,13 @@
+import { T3_V2 } from '../staff/t3-v2';
 import { T4_V2 } from '../staff/t4-v2';
 import { type LevelSpec, type V2Question, drawLevel } from './rounds';
 
 export * from './rounds';
 export { MOVEMENTS, T4_OBJECTIVE_COMPETENCIES } from '../staff/t4-v2';
+export { T3_OBJECTIVE_COMPETENCIES, T3_POSSIBLE_COMPETENCIES, stepsOfMovement } from '../staff/t3-v2';
 
-/** The levels of version 2.0 built so far, by part (T4 first; T3, T2 and T1 come after). */
-const LEVELS_V2: Readonly<Record<string, readonly LevelSpec[]>> = { ...T4_V2 };
+/** The levels of version 2.0 built so far, by part (T4, then T3; T2 and T1 come after). */
+const LEVELS_V2: Readonly<Record<string, readonly LevelSpec[]>> = { ...T4_V2, ...T3_V2 };
 
 /** The level of version 2.0 of a part, or undefined while it is not built. */
 export const levelSpecV2 = (substage: string, level: number): LevelSpec | undefined => LEVELS_V2[substage]?.[level - 1];

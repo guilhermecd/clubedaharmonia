@@ -56,6 +56,8 @@ export interface StoredQuestion extends PlannedQuestion {
     readonly competencies: readonly string[];
     /** By eye or by ear (absent in rounds stored before it was kept: by eye). */
     readonly modality?: Modality;
+    /** Preparatory evidence (T3-O01 to O04); absent: not preparatory. */
+    readonly preparatory?: boolean;
   };
 }
 
@@ -256,6 +258,7 @@ export class GamesService {
                   originObjectiveId: planned.evidence.origin ?? null,
                   competencies: [...planned.evidence.competencies],
                   modality: planned.evidence.modality ?? 'visual',
+                  preparatory: planned.evidence.preparatory ?? false,
                   ...componentsOf(question, answer),
                 }
               : {}),
@@ -393,11 +396,18 @@ function trailQuestions(
   if (version !== '2.0')
     return drawTrailRound(substage, level, seed).map((question) => ({ substage, level, question }));
   return drawTrailRoundV2(substage, level, seed, round).map(
-    ({ question, objective, family, origin, competencies, modality }) => ({
+    ({ question, objective, family, origin, competencies, modality, preparatory }) => ({
       substage,
       level,
       question,
-      evidence: { objective, family, ...(origin ? { origin } : {}), competencies, modality },
+      evidence: {
+        objective,
+        family,
+        ...(origin ? { origin } : {}),
+        competencies,
+        modality,
+        ...(preparatory ? { preparatory } : {}),
+      },
     }),
   );
 }
@@ -428,6 +438,7 @@ const keyboardDto = (k: KeyboardView): KeyboardViewDto => ({
   labels: k.labels,
   lit: [...k.lit],
   ...(k.minimap ? { minimap: true } : {}),
+  ...(k.reference !== undefined ? { reference: k.reference } : {}),
 });
 
 const pairCard = (card: PairCard) => ({
@@ -475,7 +486,12 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...(q.clefSign ? { clefSign: q.clefSign } : {}),
       write:
         p.type === 'note'
-          ? { type: p.type, letter: p.letter, ...(p.side ? { side: p.side } : {}) }
+          ? {
+              type: p.type,
+              letter: p.letter,
+              ...(p.side ? { side: p.side } : {}),
+              ...(p.register ? { register: p.register } : {}),
+            }
           : p.type === 'key'
             ? { type: p.type, keyboard: keyboardDto(p.keyboard) }
             : p.type === 'step'
@@ -502,6 +518,7 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...(q.clefSign ? { clefSign: q.clefSign } : {}),
       notes: q.notes.map(pitched),
       names: [...q.cards],
+      ...(q.reusableCards ? { reusable: true } : {}),
     };
   }
   if (q.kind === 'keySequence') {
@@ -511,6 +528,7 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...(q.clefSign ? { clefSign: q.clefSign } : {}),
       notes: q.notes.map(pitched),
       keyboard: keyboardDto(q.keyboard),
+      ...(q.silentTaps ? { silentTaps: true } : {}),
     };
   }
   if (q.kind === 'staffText') {
@@ -525,6 +543,9 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...(q.letter ? { letter: q.letter } : {}),
       ...(q.stems ? { stems: q.stems.map((stem) => ({ ...stem })) } : {}),
       ...(q.direction ? { direction: q.direction } : {}),
+      ...(q.silent ? { silent: true } : {}),
+      ...(q.register ? { register: q.register } : {}),
+      ...(q.keyboard ? { keyboard: keyboardDto(q.keyboard) } : {}),
       choices: [...q.options],
     };
   }
@@ -547,7 +568,8 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
         : p.type === 'staffPair'
           ? { type: p.type, direction: p.direction, notes: p.notes.map(pitched), ...sign }
           : { ...p };
-    return { kind: q.kind, index: q.index, keyboard: keyboardDto(q.keyboard), prompt, taps: q.taps };
+    const confirm = q.confirm ? { confirm: true } : {};
+    return { kind: q.kind, index: q.index, keyboard: keyboardDto(q.keyboard), prompt, taps: q.taps, ...confirm };
   }
   if (q.kind === 'listen') {
     return {
@@ -567,6 +589,8 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...(q.written ? { written: q.written.map(pitched) } : {}),
       ...(q.clefSign ? { clefSign: q.clefSign } : {}),
       ...(q.shown !== undefined ? { shown: q.shown } : {}),
+      ...(q.mustHear ? { mustHear: true } : {}),
+      ...(q.replayAfterAnswer ? { replayAfterAnswer: true } : {}),
       ...(q.instrument ? { instrument: q.instrument } : {}),
       ...(q.startLetter ? { startLetter: q.startLetter } : {}),
       ...(q.melodyKeys ? { melodyKeys: [...q.melodyKeys] } : {}),
@@ -625,6 +649,11 @@ function questionJson(q: TrailQuestion, answer: TrailAnswer) {
  * the keys of the right name at their place, apart (a ✓ in every competency is never assumed).
  */
 function componentsOf(question: TrailQuestion, answer: TrailAnswer) {
+  // T3 v2.0 (SN): the names right in their place, out of all (a name has no octave to count apart)
+  if (question.kind === 'sequence' && question.reusableCards && 'names' in answer) {
+    const right = question.answer.filter((name, i) => answer.names[i] === name).length;
+    return { components: { right, total: question.answer.length } };
+  }
   if (question.kind !== 'keySequence' || !('keys' in answer)) return {};
   const { exact, named } = keySequenceCounts(question.targets, answer.keys);
   return { components: { right: exact, named, total: question.targets.length } };

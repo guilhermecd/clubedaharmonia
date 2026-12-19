@@ -4,7 +4,8 @@ import { Button, Icon, ListenButton } from '../atoms';
 
 /**
  * Feedback after each answer: seal (✓ green, ~ amber or ✗ grey), title, a one-line explanation,
- * "Ouvir" and the orange "Continuar" (the only orange button of the round).
+ * "Ouvir" and the orange "Continuar" (the only orange button of the round). Without `onListen`
+ * there is no "Ouvir": nothing of the question has a sound (T3 v2.0, a staff without a clef).
  * Phone: panel rising from the bottom. Computer: band at the foot, result left, buttons right.
  * Never red: a mistake shows the right answer in a neutral tone.
  */
@@ -18,7 +19,7 @@ export function Feedback({
   result: 'correct' | 'partial' | 'wrong';
   title: string;
   line: string;
-  onListen: () => void;
+  onListen?: (() => void) | undefined;
   onContinue: () => void;
 }) {
   const { t } = useTranslation();
@@ -52,12 +53,14 @@ export function Feedback({
           <Icon name={correct ? 'check' : result === 'partial' ? 'partial' : 'cross'} />
         </span>
         <h2 className="col-start-2 row-start-1 text-2xl leading-[30px] font-bold">{title}</h2>
-        <ListenButton
-          label={t('round.listenNote')}
-          showLabel={t('round.listen')}
-          onListen={onListen}
-          className="col-start-3 row-start-1 md:row-span-2"
-        />
+        {onListen && (
+          <ListenButton
+            label={t('round.listenNote')}
+            showLabel={t('round.listen')}
+            onListen={onListen}
+            className="col-start-3 row-start-1 md:row-span-2"
+          />
+        )}
         <p className="col-span-3 row-start-2 text-lg leading-[27px] font-medium md:col-span-1 md:col-start-2">{line}</p>
         <Button
           ref={continueRef}

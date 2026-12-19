@@ -1,4 +1,4 @@
-import type { StaffAnswer, StaffTextQuestion } from '@clube/games';
+import type { Movement3, StaffAnswer, StaffTextQuestion } from '@clube/games';
 import {
   type Clef,
   type Letter,
@@ -44,7 +44,18 @@ export function staffAnswerText(t: TFunction, answer: StaffAnswer): string {
     if (place[1] === 'above' || place[1] === 'below') return t(`staff.answers.${place[1]}`, { number });
     return place[1] === 'line' ? t('staff.answers.lineNumber', { number }) : t('staff.answers.spaceNumber', { number });
   }
-  return t(`staff.answers.${answer as Exclude<StaffAnswer, `${'line' | 'space' | 'above' | 'below'}${number}`>}`);
+  // the three moves of four notes (T3 v2.0), one by one: "Subiu, repetiu, desceu"
+  const moves = /^(up|same|down)(Up|Same|Down)(Up|Same|Down)$/.exec(answer);
+  if (moves) {
+    const words = moves
+      .slice(1)
+      .map((m) => t(`staff.movement.moves.${m.toLowerCase() as 'up' | 'same' | 'down'}`))
+      .join(', ');
+    return words[0]!.toUpperCase() + words.slice(1);
+  }
+  return t(
+    `staff.answers.${answer as Exclude<StaffAnswer, `${'line' | 'space' | 'above' | 'below'}${number}` | Movement3>}`,
+  );
 }
 
 /** "na 2ª linha", "no 3º espaço", for the place a question asks about. */
@@ -56,8 +67,13 @@ function placeText(t: TFunction, place: StaffAnswer | undefined): string {
 /** The question of a staff answered with words: "Qual delas é o Ré?", "Qual está na 2ª linha?" */
 export function staffTextQuestion(t: TFunction, q: Omit<StaffTextQuestion, 'correctIndex'>): string {
   if (q.ask === 'stemSide') return t(`staff.questions.stemSide.${q.direction ?? 'up'}`);
+  if (q.ask === 'whichRegister') {
+    return t(`staff.questions.whichRegister.${q.register ?? 'higher'}`, {
+      note: noteName({ letter: q.letter ?? 'C', accidental: 0 }),
+    });
+  }
   const letter = q.ask === 'isG' ? 'G' : q.letter;
-  return t(`staff.questions.${q.ask === 'isG' ? 'isNote' : q.ask}`, {
+  return t(`staff.questions.${q.ask === 'isG' ? 'isNote' : (q.ask as Exclude<typeof q.ask, 'whichRegister'>)}`, {
     note: letter ? noteName({ letter, accidental: 0 }) : '',
     place: placeText(t, q.place),
   });
@@ -218,6 +234,37 @@ export function staffTextFeedback(
         line: t(high ? 'staff.sameNote.higher' : 'staff.sameNote.lower', { first, second }),
       };
     }
+    case 'direction': {
+      const up = right === 'ascending';
+      return {
+        title: correct ? t('staff.correct') : t(up ? 'staff.direction.up' : 'staff.direction.down'),
+        line: t(up ? 'staff.direction.upLine' : 'staff.direction.downLine'),
+      };
+    }
+    case 'compareSame': {
+      if (right === 'same') {
+        return { title: t(correct ? 'staff.correct' : 'staff.sameNote.isSame'), line: t('staff.sameClef.same') };
+      }
+      const high = right === 'higher';
+      return {
+        title: correct ? t('staff.correct') : t(high ? 'staff.pair.isHigher' : 'staff.pair.isLower'),
+        line: t(high ? 'staff.pair.secondHigher' : 'staff.pair.secondLower'),
+      };
+    }
+    case 'clefLine':
+      return { title: correct ? t('staff.correct') : t('staff.clefLine.wrong'), line: t('staff.clefLine.line') };
+    case 'whichRegister': {
+      const number = right === 'note1' ? 1 : 2;
+      const line = t(`staff.register.${q.register ?? 'higher'}`, { note: noteName(note.note), number });
+      return { title: correct ? t('staff.names.whichRight', { number }) : t('staff.pair.wrong', { number }), line };
+    }
+    case 'keyOrder': {
+      const left = right === 'note1Left';
+      return {
+        title: correct ? t('staff.correct') : t(left ? 'staff.keyOrder.wrongLeft' : 'staff.keyOrder.wrongRight'),
+        line: t(left ? 'staff.keyOrder.lowFirst' : 'staff.keyOrder.highFirst'),
+      };
+    }
     case 'stemDirection':
     case 'stemSide':
     case 'whichStem':
@@ -237,6 +284,12 @@ export function staffTextFeedback(
     case 'movement': {
       const answer = staffAnswerText(t, right).toLowerCase();
       const names = q.notes.map((n) => noteName(n.note)).join(', ');
+      // T3.2: the names are taught only in T3.3
+      if (substage === 'T3.2') {
+        return correct
+          ? { title: t('staff.correct'), line: t('staff.movement.wrong', { answer }) }
+          : { title: t('staff.movement.wrong', { answer }), line: t('staff.movement.look') };
+      }
       return correct
         ? {
             title: t('staff.correct'),

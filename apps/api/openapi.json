@@ -2523,6 +2523,11 @@
           "minimap": {
             "type": "boolean",
             "description": "A small map of the whole keyboard with this stretch and the Dó central (the stretch has no Dó central)"
+          },
+          "reference": {
+            "type": "number",
+            "example": 67,
+            "description": "T3 v2.0: a white key (MIDI) marked with a dot as the reference of register (Dó central, Sol of the 2nd line, Dó of the 3rd space); never a key asked for"
           }
         },
         "required": [
@@ -2565,6 +2570,15 @@
               "below"
             ],
             "description": "note: which side of the staff; either when missing"
+          },
+          "register": {
+            "type": "string",
+            "enum": [
+              "lower",
+              "higher",
+              "middleC"
+            ],
+            "description": "note (T3 v2.0): a reference of register, one exact place: the lower or the higher of the two with that name, or the Dó central"
           },
           "direction": {
             "type": "string",
@@ -3043,6 +3057,24 @@
             ],
             "description": "staff (T4 v2.0): the name asked is of the place right above or below the note shown"
           },
+          "silent": {
+            "type": "boolean",
+            "example": true,
+            "description": "staffText (T3 v2.0): nothing sounds, not even after the answer (a staff without a clef)"
+          },
+          "register": {
+            "type": "string",
+            "enum": [
+              "lower",
+              "higher"
+            ],
+            "description": "staffText, whichRegister (T3 v2.0): the note asked is the lower or the higher of the two with `letter`"
+          },
+          "reusable": {
+            "type": "boolean",
+            "example": true,
+            "description": "sequence (T3 v2.0): `names` is a bank of the 7 names, each one usable as many times as needed"
+          },
           "write": {
             "description": "place: what to write",
             "allOf": [
@@ -3103,7 +3135,7 @@
               "space3",
               "line4"
             ],
-            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; whichOutside: aboveLine1, aboveSpace1... belowSpace2 (places outside the staff, from it); movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown; keyChoice: 2, 3, key1, key2, yes, no",
+            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; whichOutside: aboveLine1, aboveSpace1... belowSpace2 (places outside the staff, from it); movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown, and three moves for four notes (upSameDown...); direction: ascending, descending; compareSame: lower, same, higher; keyOrder: note1Left, note1Right; clefLine: line1 to line5; keyChoice: 2, 3, key1, key2, yes, no",
             "type": "array",
             "items": {
               "type": "string"
@@ -3136,7 +3168,7 @@
             ]
           },
           "keyboard": {
-            "description": "find, keySequence: the keyboard to tap; keyChoice: to look at",
+            "description": "find, keySequence: the keyboard to tap; keyChoice: to look at; staffText, keyOrder: the keyboard both options draw, the keys of the two notes lit, low first",
             "allOf": [
               {
                 "$ref": "#/components/schemas/KeyboardViewDto"
@@ -3155,6 +3187,16 @@
             "type": "number",
             "example": 1,
             "description": "find: taps that answer the question (2 or 3 for \"todos os Dós\")"
+          },
+          "confirm": {
+            "type": "boolean",
+            "example": true,
+            "description": "find (T3 v2.0): a tap chooses a key without a sound, another tap changes it, and \"Pronto\" sends the answer"
+          },
+          "silentTaps": {
+            "type": "boolean",
+            "example": true,
+            "description": "keySequence (T3 v2.0): the keys tapped make no sound before \"Pronto\""
           },
           "ask": {
             "type": "string",
@@ -3196,6 +3238,8 @@
               "clefMelody",
               "soundOfStaff",
               "secondToWritten",
+              "lastNote",
+              "nextNote",
               "lineOrSpace",
               "whichLine",
               "whichSpace",
@@ -3209,6 +3253,11 @@
               "whichLedger",
               "whichOutside",
               "movement",
+              "direction",
+              "compareSame",
+              "keyOrder",
+              "clefLine",
+              "whichRegister",
               "compareClefs",
               "stemDirection",
               "stemSide",
@@ -3267,7 +3316,7 @@
             }
           },
           "written": {
-            "description": "listen, T4.8: the staff of the question. soundOfStaff: the melody, not played before the answer; secondToWritten: the written note and the hidden one heard after it",
+            "description": "listen, T4.8: the staff of the question. soundOfStaff: the melody, not played before the answer; secondToWritten: the written note and the hidden one heard after it. T3 v2.0 lastNote: the melody heard, only its first note shown before the answer",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PitchedNoteDto"
@@ -3276,7 +3325,15 @@
           "shown": {
             "type": "number",
             "example": 1,
-            "description": "listen, secondToWritten: notes of `written` shown before the answer"
+            "description": "listen, secondToWritten (T4.8) and lastNote (T3 v2.0): notes of `written` shown before the answer"
+          },
+          "mustHear": {
+            "type": "boolean",
+            "description": "listen, T3 v2.0: the answers open only after the sound has played to its end once, so a sound that did not play is never a mistake of the student"
+          },
+          "replayAfterAnswer": {
+            "type": "boolean",
+            "description": "listen, T3 v2.0: after any answer, right or wrong, the melody plays again with its notes lit"
           }
         },
         "required": [
@@ -4190,6 +4247,24 @@
             ],
             "description": "staff (T4 v2.0): the name asked is of the place right above or below the note shown"
           },
+          "silent": {
+            "type": "boolean",
+            "example": true,
+            "description": "staffText (T3 v2.0): nothing sounds, not even after the answer (a staff without a clef)"
+          },
+          "register": {
+            "type": "string",
+            "enum": [
+              "lower",
+              "higher"
+            ],
+            "description": "staffText, whichRegister (T3 v2.0): the note asked is the lower or the higher of the two with `letter`"
+          },
+          "reusable": {
+            "type": "boolean",
+            "example": true,
+            "description": "sequence (T3 v2.0): `names` is a bank of the 7 names, each one usable as many times as needed"
+          },
           "write": {
             "description": "place: what to write",
             "allOf": [
@@ -4250,7 +4325,7 @@
               "space3",
               "line4"
             ],
-            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; whichOutside: aboveLine1, aboveSpace1... belowSpace2 (places outside the staff, from it); movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown; keyChoice: 2, 3, key1, key2, yes, no",
+            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; whichOutside: aboveLine1, aboveSpace1... belowSpace2 (places outside the staff, from it); movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown, and three moves for four notes (upSameDown...); direction: ascending, descending; compareSame: lower, same, higher; keyOrder: note1Left, note1Right; clefLine: line1 to line5; keyChoice: 2, 3, key1, key2, yes, no",
             "type": "array",
             "items": {
               "type": "string"
@@ -4283,7 +4358,7 @@
             ]
           },
           "keyboard": {
-            "description": "find, keySequence: the keyboard to tap; keyChoice: to look at",
+            "description": "find, keySequence: the keyboard to tap; keyChoice: to look at; staffText, keyOrder: the keyboard both options draw, the keys of the two notes lit, low first",
             "allOf": [
               {
                 "$ref": "#/components/schemas/KeyboardViewDto"
@@ -4302,6 +4377,16 @@
             "type": "number",
             "example": 1,
             "description": "find: taps that answer the question (2 or 3 for \"todos os Dós\")"
+          },
+          "confirm": {
+            "type": "boolean",
+            "example": true,
+            "description": "find (T3 v2.0): a tap chooses a key without a sound, another tap changes it, and \"Pronto\" sends the answer"
+          },
+          "silentTaps": {
+            "type": "boolean",
+            "example": true,
+            "description": "keySequence (T3 v2.0): the keys tapped make no sound before \"Pronto\""
           },
           "ask": {
             "type": "string",
@@ -4343,6 +4428,8 @@
               "clefMelody",
               "soundOfStaff",
               "secondToWritten",
+              "lastNote",
+              "nextNote",
               "lineOrSpace",
               "whichLine",
               "whichSpace",
@@ -4356,6 +4443,11 @@
               "whichLedger",
               "whichOutside",
               "movement",
+              "direction",
+              "compareSame",
+              "keyOrder",
+              "clefLine",
+              "whichRegister",
               "compareClefs",
               "stemDirection",
               "stemSide",
@@ -4414,7 +4506,7 @@
             }
           },
           "written": {
-            "description": "listen, T4.8: the staff of the question. soundOfStaff: the melody, not played before the answer; secondToWritten: the written note and the hidden one heard after it",
+            "description": "listen, T4.8: the staff of the question. soundOfStaff: the melody, not played before the answer; secondToWritten: the written note and the hidden one heard after it. T3 v2.0 lastNote: the melody heard, only its first note shown before the answer",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PitchedNoteDto"
@@ -4423,7 +4515,15 @@
           "shown": {
             "type": "number",
             "example": 1,
-            "description": "listen, secondToWritten: notes of `written` shown before the answer"
+            "description": "listen, secondToWritten (T4.8) and lastNote (T3 v2.0): notes of `written` shown before the answer"
+          },
+          "mustHear": {
+            "type": "boolean",
+            "description": "listen, T3 v2.0: the answers open only after the sound has played to its end once, so a sound that did not play is never a mistake of the student"
+          },
+          "replayAfterAnswer": {
+            "type": "boolean",
+            "description": "listen, T3 v2.0: after any answer, right or wrong, the melody plays again with its notes lit"
           },
           "substage": {
             "type": "string",

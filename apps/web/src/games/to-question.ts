@@ -23,6 +23,7 @@ const keyboardView = (k: NonNullable<TrailQuestionDto['keyboard']>): KeyboardVie
   labels: k.labels,
   lit: k.lit,
   ...(k.minimap ? { minimap: true } : {}),
+  ...(k.reference !== undefined ? { reference: k.reference } : {}),
 });
 
 const signOf = (clefSign?: string) => (clefSign ? { clefSign: clefSign as Clef } : {});
@@ -56,6 +57,8 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
       ...(q.written ? { written: q.written.map(pitchedFrom) } : {}),
       ...(q.written && q.clefSign ? { clefSign: q.clefSign as Clef } : {}),
       ...(q.shown !== undefined ? { shown: q.shown } : {}),
+      ...(q.mustHear ? { mustHear: true } : {}),
+      ...(q.replayAfterAnswer ? { replayAfterAnswer: true } : {}),
       ...(q.instrument ? { instrument: q.instrument as Instrument } : {}),
       ...(q.startLetter ? { startLetter: q.startLetter as Letter } : {}),
       ...(q.melodyKeys ? { melodyKeys: q.melodyKeys } : {}),
@@ -90,11 +93,13 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
   }
   if (q.kind === 'sequence') {
     const notes = (q.notes ?? []).map(pitchedFrom);
-    return { kind: 'sequence', index: q.index, ...sign, notes, cards: (q.names ?? []) as Letter[] };
+    const reusable = q.reusable ? { reusableCards: true } : {};
+    return { kind: 'sequence', index: q.index, ...sign, notes, cards: (q.names ?? []) as Letter[], ...reusable };
   }
   if (q.kind === 'keySequence') {
     const notes = (q.notes ?? []).map(pitchedFrom);
-    return { kind: 'keySequence', index: q.index, ...sign, notes, keyboard: keyboardView(q.keyboard!) };
+    const silentTaps = q.silentTaps ? { silentTaps: true } : {};
+    return { kind: 'keySequence', index: q.index, ...sign, notes, keyboard: keyboardView(q.keyboard!), ...silentTaps };
   }
   if (q.kind === 'place') {
     const { keyboard, reference, ...asked } = q.write!;
@@ -118,6 +123,9 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
       ...(q.letter ? { letter: q.letter as Letter } : {}),
       ...(q.stems ? { stems: q.stems as Stem[] } : {}),
       ...(q.direction ? { direction: q.direction as Stem['direction'] } : {}),
+      ...(q.silent ? { silent: true } : {}),
+      ...(q.register ? { register: q.register as 'lower' | 'higher' } : {}),
+      ...(q.keyboard ? { keyboard: keyboardView(q.keyboard) } : {}),
       options: (q.choices ?? []) as StaffAnswer[],
     };
   }
@@ -159,6 +167,7 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
             }
           : (q.prompt as unknown as FindPrompt),
       taps: q.taps ?? 1,
+      ...(q.confirm ? { confirm: true } : {}),
     };
   }
   const st = q.stimulus!;

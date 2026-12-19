@@ -7,7 +7,7 @@ import { AnswerGrid, ContourDrawing, PianoKeyboard, SoundButtons, Staff, WayArro
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import { clefName } from '../game-text/clef-text';
-import { listenFeedback, listenQuestionText, optionLabel } from '../game-text/listen-text';
+import { listenFeedback, listenQuestionText, optionLabel, staffPlacesLabel } from '../game-text/listen-text';
 import { noteName } from '../game-text/treble-reading-text';
 import { type QuestionViewProps, shortcutsHint } from './question-view';
 import { COUNT_DELAY } from './staff-player';
@@ -31,22 +31,35 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
   // after the answer, the note sounding now: it lights on the keyboard (T2.7) or on the staff (T3)
   const [litEvent, setLitEvent] = useState<number | undefined>();
   const playToken = useRef(0);
+  // T3 v2.0: the answers open once the sound has played to its end; a sound that failed is never a
+  // mistake of the student, it only asks to play again
+  // (kept with the sounds they belong to, so a new question starts unheard)
   const listenSounds = question.sounds;
+  const [heardSounds, setHeardSounds] = useState<typeof listenSounds>();
+  const [failedSounds, setFailedSounds] = useState<typeof listenSounds>();
+  const heard = heardSounds === listenSounds;
+  const soundFailed = failedSounds === listenSounds;
   const play = async (indexes: readonly number[], light = false) => {
     const token = ++playToken.current;
+    setFailedSounds(undefined);
     await stopSounds().catch(() => undefined);
+    let failed = false;
     for (const [n, i] of indexes.entries()) {
       if (n > 0) await new Promise((r) => window.setTimeout(r, SOUND_GAP * 1000));
       // answered, moved on or left meanwhile: nothing else plays
       if (token !== playToken.current) return;
       setPlaying(i);
       await playSound(listenSounds[i]!, light ? (e) => token === playToken.current && setLitEvent(e) : undefined).catch(
-        () => undefined,
+        () => {
+          failed = true;
+        },
       );
     }
     if (token === playToken.current) {
       setPlaying(undefined);
       setLitEvent(undefined);
+      setFailedSounds(failed ? listenSounds : undefined);
+      if (!failed && indexes.length === listenSounds.length) setHeardSounds(listenSounds);
     }
   };
   useEffect(() => {
@@ -71,7 +84,8 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
   // T3.7 and T4.8: after a mistake, the melody plays again with its notes lighting one by one
   const written = question.written;
   const replayOnMistake = Boolean(
-    grade && !grade.result.isCorrect && (question.options[0]?.kind === 'staff' || written),
+    grade &&
+    (question.replayAfterAnswer || (!grade.result.isCorrect && (question.options[0]?.kind === 'staff' || written))),
   );
   // T4.8 PA: the right sound is the one that plays again
   const replayed = question.prompt === 'soundOfStaff' ? (grade?.result.correctIndex ?? 0) : 0;
@@ -91,7 +105,9 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
 
   const text = listenQuestionText(t, question);
   const labels = question.options.map((o, i) =>
-    o.kind === 'staff' ? `${t('listen.staffOption', { number: i + 1 })}: ${optionLabel(t, o)}` : optionLabel(t, o),
+    o.kind === 'staff'
+      ? `${t('listen.staffOption', { number: i + 1 })}: ${question.replayAfterAnswer ? staffPlacesLabel(t, o.value) : optionLabel(t, o)}`
+      : optionLabel(t, o),
   );
   const chosenAt = grade && 'optionIndex' in grade.answer ? grade.answer.optionIndex : undefined;
   const pendingAt = game.pending && 'optionIndex' in game.pending ? game.pending.optionIndex : undefined;
@@ -100,7 +116,17 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
   const melodyKeys = question.melodyKeys;
   const replayLit = () => void play([replayed], true);
   // T3.7 level 2: the first note heard is the Dó central, which is not on the staff
-  const litOnStaff = litEvent === undefined ? undefined : question.prompt === 'staffNote' ? litEvent - 1 : litEvent;
+  // T3 v2.0 AF: the one note of the right staff stays plain (the melody lights on the staff above)
+  const litOnStaff =
+    litEvent === undefined
+      ? undefined
+      : question.prompt === 'staffNote'
+        ? litEvent - 1
+        : question.prompt === 'lastNote'
+          ? undefined
+          : litEvent;
+  const locked = Boolean(question.mustHear && !heard && !grade);
+  const wideStaves = Boolean(question.replayAfterAnswer && question.prompt === 'staffMelody');
   const replayAll = () => void play(question.sounds.map((_, i) => i));
   const feedbackText =
     grade && right && chosenAt !== undefined
@@ -131,7 +157,7 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
   const shownMelody = rightStaff?.clefSign ? rightStaff.value : written;
   const shownClef = rightStaff?.clefSign ?? writtenClef;
   const onOtherClef =
-    grade && shownMelody && (rightStaff?.clefSign || written) && shownMelody.every((n) => inBothClefs(n))
+    grade && shownMelody && (rightStaff?.clefSign || question.clefSign) && shownMelody.every((n) => inBothClefs(n))
       ? otherClef(shownClef)
       : undefined;
   return (
@@ -139,8 +165,10 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
       {...frame}
       question={text.title}
       questionHint={text.hint}
+      // T3 v2.0 AM/AX after the answer: the two long staves and the feedback, which plays it again
+      tight={Boolean(grade && wideStaves)}
       stimulus={
-        showKeys && melodyKeys ? (
+        grade && wideStaves ? undefined : showKeys && melodyKeys ? (
           <PianoKeyboard
             view={{ ...TEXT_KEYBOARD, lit: litEvent !== undefined ? [melodyKeys[litEvent]!] : [] }}
             marks={{}}
@@ -168,6 +196,13 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
               <>
                 {writtenStaff}
                 <SoundButtons count={question.sounds.length} playing={playing} onPlay={(i) => void play([i])} />
+                {soundFailed ? (
+                  <p role="alert" className="text-center text-lg">
+                    {t('listen.soundFailed')}
+                  </p>
+                ) : (
+                  locked && <p className="text-center text-lg">{t('listen.hearToTheEnd')}</p>
+                )}
               </>
             )}
           </div>
@@ -188,7 +223,11 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
               game.answer({ optionIndex: index });
             }}
             keyboard={!paused}
-            columns={kinds.has('names') ? 1 : question.options.length === 3 && !kinds.has('instrument') ? 3 : 2}
+            locked={locked}
+            columns={
+              // T3 v2.0 AM/AX: the two staves one under the other, long enough to read 5 notes on a phone
+              kinds.has('names') || wideStaves ? 1 : question.options.length === 3 && !kinds.has('instrument') ? 3 : 2
+            }
             compact={labels.some((l) => l.length > 8) || kinds.has('instrument')}
             plain={kinds.has('staff')}
             renderOption={
@@ -201,6 +240,7 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
                         <span className="flex w-full flex-col items-center gap-1" aria-hidden="true">
                           <Staff
                             option
+                            wide={wideStaves}
                             label=""
                             clef={o.clefSign ?? 'treble'}
                             {...(o.clefSign
@@ -214,7 +254,8 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
                           <span className="flex items-center gap-1 text-lg leading-6">
                             {grade && i === grade.result.correctIndex && <Icon name="check" size={20} />}
                             {grade && i === chosenAt && !grade.result.isCorrect && <Icon name="cross" size={20} />}
-                            {t('listen.staffOption', { number: i + 1 })}
+                            {/* T3 v2.0: the number alone, the same on every staff; the full label is the button's name */}
+                            {question.replayAfterAnswer ? i + 1 : t('listen.staffOption', { number: i + 1 })}
                           </span>
                         </span>
                       );

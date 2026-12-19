@@ -10,6 +10,7 @@ import { clefName } from '../game-text/clef-text';
 import { MIDDLE_C } from '../game-text/staff-text';
 import { noteName } from '../game-text/treble-reading-text';
 import { nearestStep, writeFeedback, writeQuestionText } from '../game-text/write-text';
+import { referenceName } from '../game-text/keyboard-text';
 import { type QuestionViewProps, highlightNote, resultOf } from './question-view';
 
 /** Ponha na pauta: the student moves a note on the staff. The right note sounds after "Pronto". */
@@ -56,7 +57,8 @@ function PlaceQuestionView({ question, game, paused, errorLine, frame }: Questio
       <PianoKeyboard
         view={prompt.keyboard}
         fit
-        middleC
+        middleC={prompt.keyboard.reference === undefined}
+        dot={prompt.keyboard.reference}
         label={t(keyboardLabel(prompt.keyboard), {
           count: whiteKeys,
           middle: diatonicDistance(first, MIDDLE_C) + 1,
@@ -95,7 +97,9 @@ function PlaceQuestionView({ question, game, paused, errorLine, frame }: Questio
       question={prompt.type === 'note' ? highlightNote(title, prompt.letter) : title}
       questionHint={
         prompt.type === 'key' && !grade
-          ? t(prompt.keyboard.minimap ? 'staff.write.keyHintMap' : 'staff.write.keyHint')
+          ? prompt.keyboard.reference !== undefined
+            ? t('keyboard.dotIs', { reference: referenceName(t, prompt.keyboard.reference) })
+            : t(prompt.keyboard.minimap ? 'staff.write.keyHintMap' : 'staff.write.keyHint')
           : undefined
       }
       stimulus={stimulus ?? staff}

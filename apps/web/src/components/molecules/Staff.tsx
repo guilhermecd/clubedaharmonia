@@ -31,6 +31,8 @@ const TONE_COLOR: Record<NoteTone, string> = {
 const FADED = 0.35;
 const CARD_WIDTH = 180;
 const OPTION_WIDTH = 150;
+/** An answer staff alone on its line (T3.7 v2.0): 4–5 notes spread out, no taller than two side by side. */
+const WIDE_OPTION_WIDTH = 240;
 /** One note in a card of Ache o erro: shorter, so its lines stand further apart. */
 const ONE_NOTE_WIDTH = 110;
 /** Only the clef, in an answer button. */
@@ -60,6 +62,7 @@ export function Staff({
   clef = 'treble',
   label,
   option = false,
+  wide = false,
   numbers,
   litLine,
   clefOnly = false,
@@ -71,6 +74,8 @@ export function Staff({
   clef?: Clef | null;
   label: string;
   option?: boolean;
+  /** With `option`: a longer staff, alone on its line, for 4–5 notes. */
+  wide?: boolean;
   /** Numbers the 5 lines or the 4 spaces, from the bottom. */
   numbers?: StaffNumbers | undefined;
   /** A line in orange, from 1 (the bottom one). */
@@ -93,7 +98,9 @@ export function Staff({
       : oneNote
         ? ONE_NOTE_WIDTH
         : option
-          ? OPTION_WIDTH
+          ? wide
+            ? WIDE_OPTION_WIDTH
+            : OPTION_WIDTH
           : CARD_WIDTH;
   const withText = notes.some((n) => n.label);
   // with stems, the same height in every question
@@ -102,6 +109,7 @@ export function Staff({
     notes.map((n) => [toScientificPitch(n.note), n.tone, n.label, n.stem, n.oldStem]),
     clef,
     option,
+    wide,
     numbers,
     litLine,
     clefOnly,
@@ -154,7 +162,9 @@ export function Staff({
         clefOnly
           ? 'w-[84px]'
           : option
-            ? 'w-full max-w-[210px]'
+            ? wide
+              ? 'w-full max-w-[324px]'
+              : 'w-full max-w-[210px]'
             : `w-full max-w-[324px] ${numbers ? '' : 'md:max-w-[420px]'}`
       }
     />

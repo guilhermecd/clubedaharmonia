@@ -20,7 +20,14 @@ import {
   staffPosition,
   toScientificPitch,
 } from '@clube/theory';
-import type { FindQuestion, StaffAnswer, StaffQuestion, StaffTextAsk, StaffTextQuestion } from '../keyboard/questions';
+import type {
+  FindQuestion,
+  KeyboardView,
+  StaffAnswer,
+  StaffQuestion,
+  StaffTextAsk,
+  StaffTextQuestion,
+} from '../keyboard/questions';
 import { type DrawState, type QuestionType, half, pickVaried } from '../drawing';
 import { staffNameOptions } from '../lightning/treble-reading';
 import type { ListenOption, ListenQuestion, SoundEvent } from '../listen/questions';
@@ -48,6 +55,12 @@ export interface Asked {
   letter?: Letter;
   stems?: readonly Stem[];
   direction?: Stem['direction'];
+  /** T3 v2.0: nothing sounds (a staff without a clef). */
+  silent?: boolean;
+  /** T3 v2.0 (whichRegister): the lower or the higher of the two. */
+  register?: 'lower' | 'higher';
+  /** T3 v2.0 (keyOrder): the keyboard of the options. */
+  keyboard?: KeyboardView;
 }
 
 export function staffText(

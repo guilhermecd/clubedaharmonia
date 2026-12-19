@@ -22,6 +22,11 @@ export interface KeyboardView {
    * stretch without the Dó central (the octave of the lit key must be told). No numbers.
    */
   readonly minimap?: boolean;
+  /**
+   * T3 v2.0: a white key (MIDI) marked with a dot as the reference of register (the Dó central,
+   * the Sol of the 2nd line, the Dó of the 3rd space); never a key asked for.
+   */
+  readonly reference?: number;
 }
 
 /** What a "find" question asks; the screen turns it into words. */
@@ -73,6 +78,11 @@ export interface FindQuestion {
    * name read right, the register not).
    */
   readonly octaveIsPartial?: boolean;
+  /**
+   * T3 v2.0: a tap chooses a key without a sound and another tap changes it; "Pronto" sends the
+   * answer, and only then the right key sounds.
+   */
+  readonly confirm?: boolean;
 }
 
 /**
@@ -88,6 +98,8 @@ export interface KeySequenceQuestion {
   readonly keyboard: KeyboardView;
   /** The key of each note, in order (MIDI numbers). Secret until the answer. */
   readonly targets: readonly number[];
+  /** T3 v2.0: the keys tapped make no sound before "Pronto"; then the melody sounds. */
+  readonly silentTaps?: boolean;
 }
 
 /** What a name question shows. */
@@ -162,7 +174,12 @@ export type StaffTextAsk =
   | 'whichClef' // a staff without its clef, with the name under the note: "Qual é a clave?"
   | 'whichLedger' // "Em que linha suplementar está a nota?"
   | 'whichOutside' // T4 v2.0 (SUP): "Onde está a nota?", lines and spaces outside the staff (`aboveSpace1`)
-  | 'movement' // T4 v2.0 (REL): three notes, "Como a melodia andou?" (`upUp`, `downSame`...)
+  | 'movement' // T4 v2.0 (REL): three notes, "Como a melodia andou?" (`upUp`, `downSame`...); T3 v2.0 (TR): also four (`upSameDown`)
+  | 'direction' // T3 v2.0 (DR): two notes, "A melodia sobe ou desce?" (`ascending`, `descending`)
+  | 'compareSame' // T3 v2.0 (CI): two notes on the same clef, "A Nota 2 é igual, mais grave ou mais aguda que a Nota 1?"
+  | 'keyOrder' // T3 v2.0 (CT): two notes, "Qual teclado mostra as notas na mesma ordem?" (two keyboards as options)
+  | 'clefLine' // T3 v2.0 (SG): a staff with the clef and no note, "Em que linha a clave de sol marca o Sol?"
+  | 'whichRegister' // T3 v2.0 (RG): two notes with the same name (`letter`), "Qual delas é o Mi mais agudo?" (`register`)
   | 'compareClefs' // Nota 1 on `clefSign`, Nota 2 on the other clef: "A Nota 2 é igual, mais grave ou mais aguda…?"
   | 'stemDirection' // a note without its stem: "Para onde vai a haste?"
   | 'stemSide' // the same, with the way it goes (`direction`): "De que lado ela fica?"
@@ -182,6 +199,10 @@ export type StaffAnswer =
   | `${'above' | 'below'}${1 | 2}`
   | OutsidePlace
   | Movement
+  | Movement3
+  | 'ascending'
+  | 'descending'
+  | KeyOrder
   | Clef
   | 'note1'
   | 'note2'
@@ -201,6 +222,18 @@ export type OutsidePlace = `${'above' | 'below'}${'Line' | 'Space'}${1 | 2}`;
 
 /** The two moves of three notes: up, down or the same, the first move then the second (never both the same). */
 export type Movement = Exclude<`${'up' | 'same' | 'down'}${'Up' | 'Same' | 'Down'}`, 'sameSame'>;
+
+/** The three moves of four notes (T3 v2.0, TR), never all the same note. */
+export type Movement3 = Exclude<
+  `${'up' | 'same' | 'down'}${'Up' | 'Same' | 'Down'}${'Up' | 'Same' | 'Down'}`,
+  'sameSameSame'
+>;
+
+/**
+ * T3 v2.0 (CT): a keyboard with the keys of the two notes marked "1" and "2". `note1Left`: the
+ * "1" on the left key (Nota 1 is the lower one); `note1Right`: on the right key.
+ */
+export type KeyOrder = 'note1Left' | 'note1Right';
 
 /** Relâmpago on the staff with words as answers. */
 export interface StaffTextQuestion {
@@ -224,6 +257,15 @@ export interface StaffTextQuestion {
   readonly stems?: readonly Stem[];
   /** stemSide: the way the stem goes. */
   readonly direction?: Stem['direction'];
+  /**
+   * T3 v2.0: nothing sounds, not even after the answer. A staff without a clef shows places, not
+   * pitches (sheet T3 v2.0, §3: "não reproduzir uma altura arbitrária").
+   */
+  readonly silent?: boolean;
+  /** keyOrder: the keyboard both options draw, the same in both; `lit` has the keys of the notes, low first. */
+  readonly keyboard?: KeyboardView;
+  /** whichRegister: the one asked for, the lower or the higher of the two. */
+  readonly register?: 'lower' | 'higher';
   readonly options: readonly StaffAnswer[];
   readonly correctIndex: number;
 }
@@ -274,8 +316,17 @@ export interface SameNoteQuestion {
 
 /** What a Ponha na pauta asks the student to write. */
 export type PlacePrompt =
-  /** "Ponha o Lá" (any octave on the staff), or "Ponha o Lá em cima da pauta" (`side`). */
-  | { readonly type: 'note'; readonly letter: Letter; readonly side?: 'above' | 'below' }
+  /**
+   * "Ponha o Lá" (any octave on the staff), or "Ponha o Lá em cima da pauta" (`side`). T3 v2.0,
+   * with a reference of register (`register`, one exact place): "Ponha o Mi mais agudo",
+   * "Ponha o Dó central".
+   */
+  | {
+      readonly type: 'note';
+      readonly letter: Letter;
+      readonly side?: 'above' | 'below';
+      readonly register?: 'lower' | 'higher' | 'middleC';
+    }
   /** "Ponha a nota desta tecla": the lit key; the octave counts, told by the marked Dó central. */
   | { readonly type: 'key'; readonly keyboard: KeyboardView }
   /** "Ponha a nota logo acima desta" (up) or "logo abaixo" (down). */
@@ -338,6 +389,11 @@ export interface SequenceQuestion {
    * version 1.0), ~ with half of them or more.
    */
   readonly partialFromOne?: boolean;
+  /**
+   * T3 v2.0 (SN): the cards are a bank of names (the 7, in order), each one usable as many times
+   * as needed; without it, each card goes to one place only.
+   */
+  readonly reusableCards?: boolean;
 }
 
 /** Any question of a trail round. */
@@ -405,6 +461,7 @@ export function answerFits(question: TrailQuestion, answer: TrailAnswer): boolea
   }
   if (question.kind === 'sequence') {
     if (!('names' in answer) || answer.names.length !== question.notes.length) return false;
+    if (question.reusableCards) return answer.names.every((name) => question.cards.includes(name));
     // each card goes to one place only
     const left = [...question.cards];
     return answer.names.every((name) => {

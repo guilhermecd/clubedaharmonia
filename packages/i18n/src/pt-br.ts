@@ -785,6 +785,16 @@ export const ptBR = {
     middleCOnTheLeft: 'O Dó central está mais para a esquerda. Arraste o teclado.',
     middleCOnTheRight: 'O Dó central está mais para a direita. Arraste o teclado.',
     drag: 'Arraste o teclado para os lados.',
+    // T3 v2.0: a key with a dot, the reference of register
+    reference: {
+      middleC: 'o Dó central',
+      sol: 'o Sol da 2ª linha',
+      highC: 'o Dó do 3º espaço',
+    },
+    dotIs: 'O ponto marca {{reference}}.',
+    dotOnTheLeft: 'O ponto marca {{reference}}, mais para a esquerda. Arraste o teclado.',
+    dotOnTheRight: 'O ponto marca {{reference}}, mais para a direita. Arraste o teclado.',
+    dotted: 'com o ponto',
     minimap: {
       below: 'Mapa do teclado: o pedaço mostrado fica abaixo do Dó central.',
       above: 'Mapa do teclado: o pedaço mostrado fica acima do Dó central.',
@@ -843,6 +853,7 @@ export const ptBR = {
     hintAll: 'São {{count}} no teclado.',
     hintUp: 'A tecla acesa é um {{note}}. Mais agudo fica para a direita.',
     hintDown: 'A tecla acesa é um {{note}}. Mais grave fica para a esquerda.',
+    confirmHint: 'Escolha a tecla e toque em Pronto. Antes disso, dá para trocar.',
     tapsLeft_one: 'Falta {{count}} tecla.',
     tapsLeft_other: 'Faltam {{count}} teclas.',
     correct: 'Isso!',
@@ -954,7 +965,16 @@ export const ptBR = {
       clefMelody: 'Qual pauta mostra esta melodia?',
       soundOfStaff: 'Qual som toca esta pauta?',
       secondToWritten: 'O segundo som é mais grave, igual ou mais agudo que a nota escrita?',
+      lastNote: 'Qual é a última nota da melodia?',
+      nextNote: 'Qual pauta mostra as duas notas que você ouviu?',
     },
+    // T3 v2.0 (T3.7): the help line under the question
+    sameStartHint: 'As duas pautas começam na mesma nota.',
+    lastNoteHint: 'A melodia começa na nota escrita.',
+    nextNoteHint: 'A primeira nota é a mesma nas três pautas.',
+    hearToTheEnd: 'Ouça até o fim para responder.',
+    soundFailed: 'O som não tocou. Toque em Ouvir para tentar de novo.',
+    staffPlaces: 'notas {{position}}',
     // T4.8: the help line under the question
     clefMelodyHint: 'Olhe a clave de cada pauta.',
     soundOfStaffHint: 'Ouça os sons quantas vezes quiser.',
@@ -1143,6 +1163,10 @@ export const ptBR = {
       secondIs: 'A nota escrita é {{first}}; a segunda é {{second}}, {{relation}}.',
       relations: { secondLower: 'mais grave', equal: 'a mesma nota', secondHigher: 'mais aguda' },
       staffMelodyAgain: 'Ouça de novo: as notas acendem na pauta.',
+      // T3 v2.0 (T3.7)
+      melodyHeard: 'Você ouviu {{names}}.',
+      lastNoteIs: 'Você ouviu {{names}}: a última é {{last}}.',
+      nextNoteIs: 'A primeira nota é {{first}}; a segunda é {{second}}, {{relation}}.',
       staffNoteAgain: 'Ouça de novo: a nota acende na pauta.',
       melodyWas: 'A melodia {{direction}}.',
       melodyAgain: 'Ouça de novo: as teclas acendem.',
@@ -1284,6 +1308,7 @@ export const ptBR = {
   sequence: {
     question: 'Monte a sequência',
     hint: 'Toque nos nomes, na ordem das notas. Um nome sobra.',
+    hintBank: 'Toque nos nomes, na ordem das notas. Um nome pode se repetir.',
     staffLabel: 'Pauta com a {{clef}} e {{count}} notas em sequência',
     places: 'Sua sequência',
     cards: 'Nomes para escolher',
@@ -1345,6 +1370,15 @@ export const ptBR = {
       whichOutside: 'Onde está a nota, fora da pauta?',
       movement: 'Como a melodia andou?',
       compareClefs: 'A Nota 2 é igual, mais grave ou mais aguda que a Nota 1?',
+      // T3 v2.0: two notes, which way (DR), the same clef with "Igual" (CI), the order on the keyboard (CT)
+      direction: 'A melodia sobe ou desce?',
+      compareSame: 'A Nota 2 é igual, mais grave ou mais aguda que a Nota 1?',
+      keyOrder: 'Qual teclado mostra as notas na mesma ordem?',
+      clefLine: 'Em que linha a clave de sol marca o Sol?',
+      whichRegister: {
+        lower: 'Qual delas é o {{note}} mais grave?',
+        higher: 'Qual delas é o {{note}} mais agudo?',
+      },
       stemDirection: 'Para onde vai a haste?',
       stemSide: {
         up: 'A haste vai para cima. De que lado ela fica?',
@@ -1381,6 +1415,11 @@ export const ptBR = {
       downUp: 'Desceu, subiu',
       downSame: 'Desceu, repetiu',
       downDown: 'Desceu, desceu',
+      // T3 v2.0
+      ascending: 'Sobe',
+      descending: 'Desce',
+      note1Left: 'O 1 à esquerda',
+      note1Right: 'O 1 à direita',
       treble: 'Clave de sol',
       bass: 'Clave de fá',
       same: 'Igual',
@@ -1462,6 +1501,41 @@ export const ptBR = {
     movement: {
       wrong: 'A melodia fez: {{answer}}.',
       notes: 'As notas são {{names}}.',
+      // T3.2 v2.0: before the names are taught
+      look: 'Compare cada nota com a seguinte.',
+      // the moves of four notes, written one by one (T3 v2.0): "Subiu, repetiu, desceu"
+      moves: { up: 'subiu', same: 'repetiu', down: 'desceu' },
+    },
+    // T3 v2.0: which way two notes go (DR) and their order on the keyboard (CT)
+    direction: {
+      up: 'A melodia sobe.',
+      down: 'A melodia desce.',
+      upLine: 'A Nota 2 está mais alta na pauta: é mais aguda.',
+      downLine: 'A Nota 2 está mais baixa na pauta: é mais grave.',
+    },
+    keyOrder: {
+      wrongLeft: 'Era o teclado com o 1 à esquerda.',
+      wrongRight: 'Era o teclado com o 1 à direita.',
+      lowFirst: 'A Nota 1 é a mais grave: no teclado, fica à esquerda da Nota 2.',
+      highFirst: 'A Nota 1 é a mais aguda: no teclado, fica à direita da Nota 2.',
+      label: 'Teclado com a tecla 1 à {{side}} e a tecla 2 à {{other}}',
+      left: 'esquerda',
+      right: 'direita',
+    },
+    // T3 v2.0 (SG): the line of the clef
+    clefLine: {
+      label: 'Pauta com a clave de sol, sem notas',
+      answeredLabel: 'Pauta com a clave de sol e o Sol na 2ª linha',
+      wrong: 'Era a 2ª linha.',
+      line: 'A clave de sol começa a se enrolar na 2ª linha: a nota dessa linha é o Sol.',
+    },
+    // T3 v2.0 (RG): two notes with the same name
+    register: {
+      higher: 'Os dois são {{note}}. O mais agudo fica mais alto na pauta: é a Nota {{number}}.',
+      lower: 'Os dois são {{note}}. O mais grave fica mais baixo na pauta: é a Nota {{number}}.',
+    },
+    sameClef: {
+      same: 'As duas notas estão no mesmo lugar da pauta: é a mesma nota.',
     },
     neighbour: {
       above: 'Logo acima do {{shown}} vem o {{note}}.',
@@ -1539,6 +1613,9 @@ export const ptBR = {
       note: 'Ponha o {{note}}',
       noteAbove: 'Ponha o {{note}} em cima da pauta',
       noteBelow: 'Ponha o {{note}} embaixo da pauta',
+      noteLower: 'Ponha o {{note}} mais grave',
+      noteHigher: 'Ponha o {{note}} mais agudo',
+      middleC: 'Ponha o Dó central',
       key: 'Ponha a nota desta tecla',
       keyHint: 'O ponto marca o Dó central.',
       samePitch: 'Na outra clave, a posição muda, mas a altura é a mesma.',

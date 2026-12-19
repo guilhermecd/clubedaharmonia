@@ -337,6 +337,9 @@ model Answer {
   competencies      String[]     @default([])
   /// By eye or by ear; null in content 1.0.
   modality          EvidenceModality?
+  /// Preparatory evidence (T3-O01 to O04, content 2.0): places and relations on the staff, not
+  /// the reading of a given pitch; its C08 never shows reading by itself.
+  preparatory       Boolean      @default(false)
   /// Right parts out of all, for answers with components (sequences, pairs): `{ right, total }`.
   components        Json?
   /// False when revealing help made it guided practice.

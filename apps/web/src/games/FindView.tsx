@@ -1,5 +1,5 @@
 import { midiOf, whiteKeyNote } from '@clube/theory';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { playKey } from '../audio/piano';
 import {
@@ -11,9 +11,10 @@ import {
   type StaffNote,
 } from '../components/molecules';
 import { Feedback } from '../components/organisms';
+import { Button } from '../components/atoms';
 import { RoundTemplate } from '../components/templates';
 import { clefName, readsWithClefs } from '../game-text/clef-text';
-import { findFeedback, findPromptText, noteToTap } from '../game-text/keyboard-text';
+import { findFeedback, findPromptText, noteToTap, referenceName } from '../game-text/keyboard-text';
 import { staffNoteName } from '../game-text/staff-game-text';
 import { noteName } from '../game-text/treble-reading-text';
 import { type QuestionViewProps, highlightNote, resultOf } from './question-view';
@@ -25,7 +26,18 @@ const MIDDLE_C_LINE = {
   right: 'keyboard.middleCOnTheRight',
 } as const;
 
-/** Ache no instrumento: a keyboard to tap. */
+/** The same, for the reference of register of T3 v2.0. */
+const DOT_LINE = {
+  inView: 'keyboard.dotIs',
+  left: 'keyboard.dotOnTheLeft',
+  right: 'keyboard.dotOnTheRight',
+} as const;
+
+/**
+ * Ache no instrumento: a keyboard to tap. T3 v2.0 (`confirm`): a tap chooses a key in silence,
+ * another tap changes it, "Pronto" sends it, and then the right key sounds; the keyboard starts
+ * at its left end whatever the answer, with a dot on the reference of register.
+ */
 export function FindView({ question, game, part, paused, errorLine, frame }: QuestionViewProps<'find'>) {
   const { t } = useTranslation();
   const { grade, current } = game;
@@ -35,7 +47,14 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
   const tapped = taps.question === current ? taps.keys : [];
   const [middleCPlace, setMiddleCPlace] = useState<MiddleCPlace>('inView');
   const prompt = findPromptText(t, question.prompt, question.taps);
+  const confirm = Boolean(question.confirm);
+  const reference = question.keyboard.reference;
   const tap = (midi: number) => {
+    if (confirm) {
+      // chosen, not sent: no sound, and another key takes its place
+      if (!grade && game.pending === undefined) setTaps({ question: current, keys: [midi] });
+      return;
+    }
     void playKey(midi);
     if (grade || game.pending !== undefined || tapped.includes(midi)) return;
     const keys = [...tapped, midi];
@@ -43,6 +62,11 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
     if (keys.length === question.taps) game.answer({ keys });
   };
   const answeredKeys = grade && 'keys' in grade.answer ? grade.answer.keys : tapped;
+  // T3 v2.0: the right key sounds once the answer is sent
+  const rightKey = confirm && grade ? grade.result.correctKeys?.[0] : undefined;
+  useEffect(() => {
+    if (rightKey !== undefined) void playKey(rightKey);
+  }, [rightKey, current]);
   const marks: Record<number, KeyMark> = {};
   for (const key of answeredKeys) marks[key] = 'chosen';
   if (grade) {
@@ -106,20 +130,26 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
       wideAnswers={question.keyboard.whiteKeys > 7}
       tight={Boolean(staffNote && grade)}
       questionHint={
-        question.taps > 1 && !grade && tapped.length > 0 ? t('find.tapsLeft', { count: left }) : prompt.hint
+        question.taps > 1 && !grade && tapped.length > 0
+          ? t('find.tapsLeft', { count: left })
+          : confirm && !grade
+            ? t('find.confirmHint')
+            : prompt.hint
       }
       answers={
         <>
           <p
             className={`text-base leading-6 font-semibold text-texto-secundario ${staffNote && grade ? 'max-md:hidden' : ''}`}
           >
-            {question.keyboard.minimap
-              ? t('staff.write.keyHintMap')
-              : question.keyboard.labels
-                ? t('keyboard.sounds')
-                : readsWithClefs(part) && question.keyboard.whiteKeys > 8
-                  ? t(MIDDLE_C_LINE[middleCPlace])
-                  : t('keyboard.soundsNoNames')}
+            {reference !== undefined
+              ? t(DOT_LINE[middleCPlace], { reference: referenceName(t, reference) })
+              : question.keyboard.minimap
+                ? t('staff.write.keyHintMap')
+                : question.keyboard.labels
+                  ? t('keyboard.sounds')
+                  : readsWithClefs(part) && question.keyboard.whiteKeys > 8
+                    ? t(MIDDLE_C_LINE[middleCPlace])
+                    : t('keyboard.soundsNoNames')}
           </p>
           {question.keyboard.minimap && (
             <KeyboardMinimap first={question.keyboard.first} whiteKeys={question.keyboard.whiteKeys} />
@@ -131,14 +161,25 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
             onTap={tap}
             disabled={Boolean(grade) || game.pending !== undefined || paused}
             // one octave from Fá to Fá is never dragged (T4.7)
-            fit={Boolean(grade) || (readsWithClefs(part) && question.keyboard.whiteKeys <= 8)}
+            fit={Boolean(grade) || ((readsWithClefs(part) || confirm) && question.keyboard.whiteKeys <= 8)}
             short={readsWithClefs(part) && Boolean(grade)}
-            reveal={staffNote && midiOf(staffNote)}
-            onMiddleC={readsWithClefs(part) ? setMiddleCPlace : undefined}
+            // T3 v2.0: the start never depends on the answer
+            reveal={confirm ? undefined : staffNote && midiOf(staffNote)}
+            onMiddleC={readsWithClefs(part) || reference !== undefined ? setMiddleCPlace : undefined}
             // T3.6 starts on the Dó central, already known by its place
-            middleC={readsWithClefs(part)}
+            middleC={readsWithClefs(part) && reference === undefined}
+            dot={reference}
             noteName={(n) => noteName(n.note)}
           />
+          {confirm && !grade && (
+            <Button
+              fullWidth
+              disabled={tapped.length < question.taps || game.pending !== undefined || paused}
+              onClick={() => game.answer({ keys: tapped })}
+            >
+              {t('sequence.ready')}
+            </Button>
+          )}
           {errorLine}
         </>
       }

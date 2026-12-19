@@ -42,6 +42,8 @@ const ASKS = [
   'clefMelody',
   'soundOfStaff',
   'secondToWritten',
+  'lastNote',
+  'nextNote',
   // staffText (and lower, higher)
   'lineOrSpace',
   'whichLine',
@@ -56,6 +58,11 @@ const ASKS = [
   'whichLedger',
   'whichOutside',
   'movement',
+  'direction',
+  'compareSame',
+  'keyOrder',
+  'clefLine',
+  'whichRegister',
   'compareClefs',
   'stemDirection',
   'stemSide',
@@ -87,6 +94,13 @@ export class KeyboardViewDto {
       'A small map of the whole keyboard with this stretch and the Dó central (the stretch has no Dó central)',
   })
   minimap?: boolean;
+
+  @ApiPropertyOptional({
+    example: 67,
+    description:
+      'T3 v2.0: a white key (MIDI) marked with a dot as the reference of register (Dó central, Sol of the 2nd line, Dó of the 3rd space); never a key asked for',
+  })
+  reference?: number;
 }
 
 export class FindPromptDto {
@@ -255,6 +269,13 @@ export class PlacePromptDto {
   @ApiPropertyOptional({ enum: ['above', 'below'], description: 'note: which side of the staff; either when missing' })
   side?: string;
 
+  @ApiPropertyOptional({
+    enum: ['lower', 'higher', 'middleC'],
+    description:
+      'note (T3 v2.0): a reference of register, one exact place: the lower or the higher of the two with that name, or the Dó central',
+  })
+  register?: string;
+
   @ApiPropertyOptional({ enum: ['up', 'down'], description: 'step: right above or right below' })
   direction?: string;
 
@@ -360,6 +381,25 @@ export class TrailQuestionDto {
   })
   neighbour?: string;
 
+  @ApiPropertyOptional({
+    example: true,
+    description: 'staffText (T3 v2.0): nothing sounds, not even after the answer (a staff without a clef)',
+  })
+  silent?: boolean;
+
+  @ApiPropertyOptional({
+    enum: ['lower', 'higher'],
+    description:
+      'staffText, whichRegister (T3 v2.0): the note asked is the lower or the higher of the two with `letter`',
+  })
+  register?: string;
+
+  @ApiPropertyOptional({
+    example: true,
+    description: 'sequence (T3 v2.0): `names` is a bank of the 7 names, each one usable as many times as needed',
+  })
+  reusable?: boolean;
+
   @ApiPropertyOptional({ type: PlacePromptDto, description: 'place: what to write' })
   write?: PlacePromptDto;
 
@@ -395,7 +435,8 @@ export class TrailQuestionDto {
       'staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, ' +
       'above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; ' +
       'whichOutside: aboveLine1, aboveSpace1... belowSpace2 (places outside the staff, from it); ' +
-      'movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown; ' +
+      'movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown, and three moves for four notes (upSameDown...); ' +
+      'direction: ascending, descending; compareSame: lower, same, higher; keyOrder: note1Left, note1Right; clefLine: line1 to line5; ' +
       'keyChoice: 2, 3, key1, key2, yes, no',
   })
   choices?: string[];
@@ -414,7 +455,8 @@ export class TrailQuestionDto {
 
   @ApiPropertyOptional({
     type: KeyboardViewDto,
-    description: 'find, keySequence: the keyboard to tap; keyChoice: to look at',
+    description:
+      'find, keySequence: the keyboard to tap; keyChoice: to look at; staffText, keyOrder: the keyboard both options draw, the keys of the two notes lit, low first',
   })
   keyboard?: KeyboardViewDto;
 
@@ -423,6 +465,19 @@ export class TrailQuestionDto {
 
   @ApiPropertyOptional({ example: 1, description: 'find: taps that answer the question (2 or 3 for "todos os Dós")' })
   taps?: number;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      'find (T3 v2.0): a tap chooses a key without a sound, another tap changes it, and "Pronto" sends the answer',
+  })
+  confirm?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description: 'keySequence (T3 v2.0): the keys tapped make no sound before "Pronto"',
+  })
+  silentTaps?: boolean;
 
   @ApiPropertyOptional({ enum: ASKS, description: 'listen, staffText, keyChoice: what the question asks' })
   ask?: string;
@@ -448,13 +503,24 @@ export class TrailQuestionDto {
   @ApiPropertyOptional({
     type: [PitchedNoteDto],
     description:
-      'listen, T4.8: the staff of the question. soundOfStaff: the melody, not played before the answer; secondToWritten: the written note and the hidden one heard after it',
+      'listen, T4.8: the staff of the question. soundOfStaff: the melody, not played before the answer; secondToWritten: the written note and the hidden one heard after it. T3 v2.0 lastNote: the melody heard, only its first note shown before the answer',
   })
   written?: PitchedNoteDto[];
 
   @ApiPropertyOptional({
     example: 1,
-    description: 'listen, secondToWritten: notes of `written` shown before the answer',
+    description: 'listen, secondToWritten (T4.8) and lastNote (T3 v2.0): notes of `written` shown before the answer',
   })
   shown?: number;
+
+  @ApiPropertyOptional({
+    description:
+      'listen, T3 v2.0: the answers open only after the sound has played to its end once, so a sound that did not play is never a mistake of the student',
+  })
+  mustHear?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'listen, T3 v2.0: after any answer, right or wrong, the melody plays again with its notes lit',
+  })
+  replayAfterAnswer?: boolean;
 }

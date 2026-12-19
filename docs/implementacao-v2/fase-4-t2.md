@@ -328,3 +328,35 @@ Fotos em `docs/telas/t2v2-*-360.png` e `-1280.png`: `v1`, `v1-erro`, `v3-grave`,
 - A4, montar subindo a partir do nome dado: 4%.
 
 **Layout:** depois da resposta, a pergunta fica compacta e o teclado da melodia mais baixo. Sem isso, em 360 e 390 px o retorno cobria até 103 px das opções.
+
+## Bloco 4F · T2.8 e fechamento (feito, noite de 19/12)
+
+**T2.8, revisão:**
+- O17 e O18 têm uma questão de cada família da receita do YAML, e cada questão guarda o objetivo de origem (`familyOriginOverrides`, conferido contra o YAML no teste).
+- Cada uma grava as competências da família e a modalidade da origem: A1, A2, A4 e A5 auditivas, o resto visual. A competência do objetivo é a da origem, porque a revisão é "transversal" e não cria competência nova.
+- G1 e G3 continuam evidência preparatória de C06, só documentada (decisão 1 de 19/12).
+- **O17** usa os mesmos geradores da origem (L1 e N1 com os 7 nomes, V1 em roda, R1 com os 7 nomes, A1 do O15).
+- **O18** usa a versão mais difícil de cada família: 7 nomes, 15 brancas na R1 e na R3, 4–5 notas na A1, a A4 e a A5. Cada item é sorteado na hora e nenhum é cópia de um item de treino. Mas "inédito" não é garantido contra o que o aluno já viu: o sorteio não sabe o histórico dele.
+- O mesmo nome nunca vem mais de 2 vezes seguidas. As 7 partes aparecem em toda rodada.
+- Cartão da T2.8 na 2.0: retomar tudo em situações novas, "a resposta só aparece depois que você escolher".
+
+**Migração simulada (`pnpm migration:simulate T2`, transação sempre desfeita):**
+- O mapa é de identidade (8 partes, 18 níveis), e nada é substituído.
+- Teste com 4 alunos: um concluiu tudo, um está na T2.7 com rodada aberta, um está no começo da T2.4, um só tem partes liberadas pela turma.
+- Resultado: 2 partes movidas para o mesmo nível sem rodadas boas da 1.0; conclusões mantidas como 1.0; nenhuma parte aberta perdida; rodada aberta continua 1.0; nenhuma resposta antiga ganha objetivo da 2.0; a segunda execução não move nada; a volta para a 1.0 funciona.
+- No banco de desenvolvimento: 4 partes, 2 mantidas, 2 movidas, nada perdido.
+- **T2.7 (decisão 7):** o código e as conclusões da 1.0 ficam. Nenhuma conclusão antiga vira evidência da reconstrução melódica nova (O16), e nada é oferecido nem bloqueado agora. A recuperação opcional fica registrada para depois.
+
+**Correção encontrada na regressão:** os cartões da T2.5 (feito no 4C) e da T2.6 citavam "agudo" antes de "grave", contra a regra de uma ordem só por tela. O teste de traduções (`packages/i18n`) apontou, e os dois textos foram reescritos.
+
+## Pendências antes da ativação da T2 2.0
+
+1. Validação com o César, o Renan e alunos: textos, cartões, a dificuldade do O15 e do O16, os distratores do O08 e a R2.
+2. Calibração da escuta: Dó4–Si5, 0,45 s + 0,10 s, nota repetida, em aparelhos reais.
+3. Substituição automática de itens inválidos (decisão 8): ainda não existe. Hoje o motor só sorteia itens válidos e testados, e não há item "revelado" previsto na T2, mas se aparecer um item inválido, a rodada precisaria ficar inconclusiva.
+4. Forma única de marcar competências preparatórias (G1–G3 na T2, C08 na T3).
+5. Harmonização da matriz: C07 na A5; C06 complementar na R2 e na R3.
+6. Usabilidade: Pronto × toque direto entre T2, T3 e T4; 44 px com rolagem × 40 px sem rolagem.
+7. Títulos e cartões da 2.0 (T2.3, T2.5–T2.8) só aparecem na pré-visualização: na ativação, passam a valer para os alunos.
+8. Migração real com backup e procedimento de volta, só com autorização.
+9. CI duplicado (push e PR): diagnóstico e proposta depois da T2, como combinado.

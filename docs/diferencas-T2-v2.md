@@ -47,3 +47,10 @@ Ficha: `docs/trilha/T2-notas-no-teclado/revisao-v2.0/FICHA.md`. Registro da impl
 5. **A5, confirmação:** toque na tecla numerada e Pronto (decisão 5). Tocar uma tecla sem número não faz nada.
 6. **Título da T2.7 na 2.0:** "Ouça e descubra as notas", só na pré-visualização. Os alunos continuam vendo o da 1.0.
 7. **Teclado do retorno:** a partir do Dó da oitava mais grave da melodia, com nomes, com pelo menos 8 brancas.
+
+## 4F · T2.8 e fechamento
+
+1. **O18 "inédito":** os itens são sorteados com a versão mais difícil de cada família, mas sem consultar o histórico do aluno. Um item igual a um já visto é improvável, mas não impossível.
+2. **G1 no O17:** continua preparatório (só documentado), como na origem.
+3. **Cartões da T2.5 e da T2.6 reescritos** para citar o grave antes do agudo.
+4. **Cartão da T2.8 na 2.0:** texto novo. T2.1, T2.2 e T2.4 continuam com os cartões da 1.0, que já servem à 2.0.

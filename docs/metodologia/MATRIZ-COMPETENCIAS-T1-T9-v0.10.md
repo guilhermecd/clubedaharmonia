@@ -164,3 +164,7 @@ CP experimental: ≥10 independentes válidos, ≥2 momentos predefinidos, ≥5 
 C21: compreensão e aplicação das armaduras; a função/alcance O01–03; b organização O04–07; c correspondência O08–10; d construção O11–13; e interpretação O14–20; f percepção O21–23. I T9.1, D T9.2–5, A T9.6–8, integração T9.9. C01/C02/C06/C07 A; C08/C09 D/A; C11/C14 A condicional; C17 A; C18 D/A; C19/C20 A; demais sem vínculo novo. Evidência somente se operação indispensável. O24/O25 conservam origem. AC53 O18 ou O19 conforme operação. AC05/06 recuperação O02/03. CP 56 itens, 2 momentos de 28, cotas 2/3/6/6/6/5, 23 integrais e 4/5 auditivos em cada; cobertura essencial correta, sem bloqueio. C21.b cobertura cruzada insuficiente; não certificar. Ver FICHA.md da T9.
 
 [Documentação T9](../trilha/T9-armaduras-de-clave/README.md)
+
+### Totais documentais vigentes T1–T9
+
+Histórico T1–T8: 70 partes, 151 níveis/objetivos, 157 receitas, 20 competências, 229/159 rodadas D11/híbrido. T9 acrescenta 9 partes, 22 níveis, 25 objetivos, 24 receitas, C21 e 32/23 rodadas. Total projetado: 79 partes, 173 níveis, 176 objetivos, 181 receitas, 21 competências, 261/182 rodadas (2610/1820 itens mínimos). Híbrido inativo; totais não equivalem a exposição real ou validação.

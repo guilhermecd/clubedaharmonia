@@ -131,3 +131,7 @@ CP experimental: ≥10 independentes válidos, ≥2 momentos predefinidos, ≥5 
 T9: 9 partes, 25 objetivos, 22 níveis, 32 rodadas D11, 23 piloto inativo. Totais T1–T9: 79 partes, 173 níveis, 261 rodadas D11, 182 piloto (projeção a partir dos totais oficiais T8); 21 competências. Preservar D11/D17, 10 itens, 8 integrais, duas boas no último nível regular e três na revisão; parcial diagnóstico. Cinco escalas obrigatórias Dó, Sol, Ré, Fá, Si♭; Lá e Mi♭ opcionais. Armadura não determina sozinha tonalidade. T8 estrutura antes de atalhos; T10 intervalos, sem antecipar círculo, menores ou cifras. Recuperação opcional, sem dívida; laboratório sem bloqueio. T9.2.N1 e T9.3.N1: cinco itens novos e cinco recuperação, monitorar resultados separados. Não ativar piloto, CP ou conteúdo.
 
 [Documentação T9](../trilha/T9-armaduras-de-clave/README.md)
+
+### Totais documentais vigentes T1–T9
+
+Histórico T1–T8: 70 partes, 151 níveis/objetivos, 157 receitas, 20 competências, 229/159 rodadas D11/híbrido. T9 acrescenta 9 partes, 22 níveis, 25 objetivos, 24 receitas, C21 e 32/23 rodadas. Total projetado: 79 partes, 173 níveis, 176 objetivos, 181 receitas, 21 competências, 261/182 rodadas (2610/1820 itens mínimos). Híbrido inativo; totais não equivalem a exposição real ou validação.

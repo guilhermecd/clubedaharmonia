@@ -54,6 +54,15 @@ export default tseslint.config(
     rules: { '@typescript-eslint/consistent-type-imports': 'off' },
   },
   {
+    // scripts of the CI: Node only; its test runner (node:test) awaits the promises of describe/it itself
+    files: ['tools/**/*.ts'],
+    languageOptions: { globals: globals.node },
+  },
+  {
+    files: ['tools/**/*.test.ts'],
+    rules: { '@typescript-eslint/no-floating-promises': 'off' },
+  },
+  {
     files: ['apps/web/**/*.{ts,tsx}'],
     languageOptions: { globals: globals.browser },
     plugins: { 'react-hooks': reactHooks, 'jsx-a11y': jsxA11y },

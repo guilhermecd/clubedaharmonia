@@ -7,6 +7,8 @@ export const E2E_API_URL = 'http://localhost:3100';
 // against the real API. Needs the database up: `pnpm db:up` at the root.
 export default defineConfig({
   testDir: 'e2e',
+  // the API of the tests must reach its database before any test runs
+  globalSetup: './e2e/support/global-setup.ts',
   fullyParallel: true,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   retries: process.env.CI ? 1 : 0,

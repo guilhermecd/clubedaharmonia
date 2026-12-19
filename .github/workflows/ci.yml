@@ -1,18 +1,125 @@
-# Checks every push and pull request: lint, format, types, build, unit and API tests,
-# and end-to-end tests in a real browser (phone and desktop).
+# CI of the project. One run per pull request update (no second run for the push), one per push to main,
+# one each night at 3h (Brasília) when main changed since the last complete run that passed, and the
+# whole suite by hand (Actions → CI → Run workflow). How the checks are chosen: docs/ci.md.
+#
+# The job `check` is the one to require in the protection of main: it always ends, and it passes only
+# when every job the change needs passed. A failed, cancelled or wrongly skipped job makes it fail.
 name: CI
 
 on:
-  push:
-    branches: ['**']
   pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * *' # 3h in Brasília (UTC-3, no daylight saving time)
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: 'full (the whole suite) or one stage, as T2'
+        default: full
+        type: string
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # one run per pull request (a new push cancels the one still running); main runs are never cancelled
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  actions: read # the nightly run looks for the last complete run; the last job reads the times
 
 jobs:
-  check:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      lane: ${{ steps.select.outputs.lane }}
+      specs: ${{ steps.select.outputs.specs }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      - name: Last complete run that passed (nightly only)
+        id: last
+        if: github.event_name == 'schedule'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/ci/src/last-full.ts
+
+      - name: Choose the checks
+        id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          SCOPE: ${{ inputs.scope }}
+          HEAD: ${{ github.sha }}
+          BASE: >-
+            ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha
+            || github.event_name == 'push' && github.event.before
+            || steps.last.outputs.sha || '' }}
+        run: node tools/ci/src/select.ts
+
+  quick:
+    # every lane but skip: rules that need no install
+    needs: changes
+    if: needs.changes.outputs.lane != 'skip'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      - name: No JavaScript (TypeScript only)
+        run: |
+          files=$(git ls-files '*.js' '*.mjs' '*.cjs' '*.jsx')
+          if [ -n "$files" ]; then echo "Use TypeScript instead of:"; echo "$files"; exit 1; fi
+
+      - name: Rules of the CI itself
+        working-directory: tools/ci
+        run: npm test
+
+      - name: Links of the Markdown files changed
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          files=$(git diff --name-only --diff-filter=d "$BASE"...HEAD -- '*.md')
+          if [ -z "$files" ]; then echo "No Markdown file changed."; exit 0; fi
+          node tools/ci/src/links.ts $files
+
+  yaml:
+    # pedagogical YAML: its structure and the tests that read it (all of them are in packages/games)
+    needs: changes
+    if: needs.changes.outputs.lane == 'yaml'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Build what the games need
+        run: pnpm --filter "@clube/games^..." build
+      - name: YAML structure and the tests that read it
+        run: pnpm --filter @clube/games test
+
+  verify:
+    # every check but the browser: build, lint, format, types, unit and API tests
+    needs: changes
+    if: needs.changes.outputs.lane == 'stage' || needs.changes.outputs.lane == 'full'
     runs-on: ubuntu-latest
     timeout-minutes: 40
 
@@ -36,18 +143,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-
       - uses: pnpm/action-setup@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
           cache: pnpm
-
-      - name: No JavaScript (TypeScript only)
-        run: |
-          files=$(git ls-files '*.js' '*.mjs' '*.cjs' '*.jsx')
-          if [ -n "$files" ]; then echo "Use TypeScript instead of:"; echo "$files"; exit 1; fi
 
       - name: Install
         run: pnpm install --frozen-lockfile
@@ -67,16 +167,128 @@ jobs:
       - name: Unit and API tests
         run: pnpm test
 
-      - name: Install browser
+  e2e:
+    # the browser suite in three parts at the same time; each part is one screen (phone, phone-360, desktop)
+    name: e2e ${{ needs.changes.outputs.lane }} (${{ matrix.shard }}/3)
+    needs: changes
+    if: needs.changes.outputs.lane == 'stage' || needs.changes.outputs.lane == 'full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+
+    # on the runner itself, not in a container: the API reaches the database only at localhost without
+    # encryption (apps/api/src/prisma/connection.ts forces TLS for any other address, on purpose)
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: clube
+          POSTGRES_PASSWORD: clube
+          POSTGRES_DB: clube
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U clube"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      # throwaway database of this run only (same as docker-compose.yml); the API of the tests uses clube_web_test
+      DATABASE_URL: postgresql://clube:clube@localhost:5433/clube
+      SPECS: ${{ needs.changes.outputs.specs }}
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Browser (the version of @playwright/test in the lockfile)
         run: pnpm --filter @clube/web exec playwright install --with-deps chromium
 
-      - name: End-to-end tests (browser)
-        run: pnpm --filter @clube/web test:e2e
+      - name: Build the packages the front uses
+        run: pnpm --filter "@clube/web^..." build
+
+      # after the build: the specs import the packages (@clube/i18n…) from their dist
+      - name: The three parts together are the whole suite, each test once
+        if: matrix.shard == 1
+        working-directory: apps/web
+        run: |
+          list() { pnpm --silent exec playwright test --list $SPECS "$@" | grep ' › ' | sort; }
+          list > "$RUNNER_TEMP/all.txt"
+          for i in 1 2 3; do list --shard=$i/3; done | sort > "$RUNNER_TEMP/parts.txt"
+          echo "$(wc -l < "$RUNNER_TEMP/all.txt") tests in the suite chosen"
+          test -s "$RUNNER_TEMP/all.txt"
+          diff "$RUNNER_TEMP/all.txt" "$RUNNER_TEMP/parts.txt"
+
+      - name: End-to-end tests (browser), part ${{ matrix.shard }} of 3
+        working-directory: apps/web
+        run: pnpm exec playwright test --shard=${{ matrix.shard }}/3 $SPECS
 
       - name: Keep the browser report when something fails
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: apps/web/playwright-report
           retention-days: 7
+
+  check:
+    # the result of the run: required in the protection of main
+    if: always()
+    needs: [changes, quick, yaml, verify, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job this change needs passed
+        env:
+          LANE: ${{ needs.changes.outputs.lane }}
+          CHANGES: ${{ needs.changes.result }}
+          QUICK: ${{ needs.quick.result }}
+          YAML: ${{ needs.yaml.result }}
+          VERIFY: ${{ needs.verify.result }}
+          E2E: ${{ needs.e2e.result }}
+        run: |
+          echo "lane=$LANE changes=$CHANGES quick=$QUICK yaml=$YAML verify=$VERIFY e2e=$E2E"
+          [ "$CHANGES" = success ] || { echo "Choosing the checks failed."; exit 1; }
+          case "$LANE" in
+            skip)  need="" ;;
+            docs)  need="QUICK" ;;
+            yaml)  need="QUICK YAML" ;;
+            stage|full) need="QUICK VERIFY E2E" ;;
+            *) echo "Unknown lane '$LANE'."; exit 1 ;;
+          esac
+          for job in QUICK YAML VERIFY E2E; do
+            result=${!job}
+            if echo " $need " | grep -q " $job "; then
+              [ "$result" = success ] || { echo "$job needed and ended as '$result'."; exit 1; }
+            else
+              [ "$result" = skipped ] || [ "$result" = success ] || { echo "$job ended as '$result'."; exit 1; }
+            fi
+          done
+          echo "Lane '$LANE': every job needed passed."
+
+      - uses: actions/checkout@v4
+        if: always()
+        with:
+          sparse-checkout: tools/ci # files at the root, as .node-version, come too
+
+      - uses: actions/setup-node@v4
+        if: always()
+        with:
+          node-version-file: .node-version
+
+      - name: Time of the run and billed minutes
+        if: always()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/ci/src/timing.ts

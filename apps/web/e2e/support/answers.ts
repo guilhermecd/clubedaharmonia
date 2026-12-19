@@ -24,7 +24,8 @@ export async function rightAnswers(sessionId: string): Promise<{ question: Trail
   return drawn.map(({ question }) => {
     const answer = rightAnswerOf(question);
     // "toque qualquer Dó": as many keys as the question asks for
-    if (question.kind === 'find' && 'keys' in answer) {
+    // T2 v2.0 (R3): all of them, with "Pronto"
+    if (question.kind === 'find' && 'keys' in answer && !question.multiSelect) {
       return { question, answer: { keys: answer.keys.slice(0, question.taps) } };
     }
     return { question, answer };
@@ -34,13 +35,19 @@ export async function rightAnswers(sessionId: string): Promise<{ question: Trail
 /** Gives an answer on the screen, as a student does. */
 export async function giveAnswer(page: Page, question: TrailQuestion, answer: TrailAnswer): Promise<void> {
   const answers = page.getByRole('region', { name: ptBR.round.answersRegion });
-  if ('optionIndex' in answer) {
+  // T2 v2.0 (A5): a numbered key on the keyboard, chosen in silence, then "Pronto"
+  if ('optionIndex' in answer && question.kind === 'listen' && question.keyboard) {
+    const option = question.options[answer.optionIndex]!;
+    if (option.kind !== 'key') throw new Error('A5 answers with keys');
+    await page.locator(`button[data-midi="${option.value}"]`).click();
+    await answers.getByRole('button', { name: ptBR.sequence.ready }).click();
+  } else if ('optionIndex' in answer) {
     await answers.getByRole('button').nth(answer.optionIndex).click();
   } else if ('keys' in answer) {
     for (const key of answer.keys) await answers.locator(`button[data-midi="${key}"]`).click();
     // Monte a sequência no teclado waits for "Pronto"
     // and so does a key chosen in silence (T3 v2.0)
-    if (question.kind === 'keySequence' || (question.kind === 'find' && question.confirm)) {
+    if (question.kind === 'keySequence' || (question.kind === 'find' && (question.confirm || question.multiSelect))) {
       await answers.getByRole('button', { name: ptBR.sequence.ready }).click();
     }
   } else if ('step' in answer && question.kind === 'place') {
@@ -59,7 +66,8 @@ export async function giveAnswer(page: Page, question: TrailQuestion, answer: Tr
     const cards = page.getByRole('group', { name: ptBR.sequence.cards }).getByRole('button');
     // a repeated note has a card of its own each time (T4 v2.0): the next one not used yet
     const used = new Set<number>();
-    for (const name of answer.names) {
+    // T2 v2.0 (V5): the first name is given, already in its place
+    for (const name of question.given !== undefined ? answer.names.slice(1) : answer.names) {
       // a bank of names (T3 v2.0): the same card again
       const card = question.cards.findIndex((c, i) => c === name && (question.reusableCards || !used.has(i)));
       used.add(card);

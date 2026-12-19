@@ -44,7 +44,7 @@ export function findPromptText(t: TFunction, prompt: FindPrompt, taps: number): 
       };
     case 'inside':
       return {
-        title: t('find.inside', { size: prompt.size }),
+        title: prompt.size === 3 ? t('find.inside3', gapOf(prompt.gap)) : t('find.inside', { size: prompt.size }),
         hint: t('find.hintNeighbor', { size: prompt.size }),
       };
     case 'step': {
@@ -62,11 +62,22 @@ export function findPromptText(t: TFunction, prompt: FindPrompt, taps: number): 
         hint: t('CDE'.includes(prompt.letter) ? 'find.hintAround2' : 'find.hintAround3'),
       };
     case 'allNotes':
+      // T2 v2.0 (R3, multiSelect): `taps` is 0 here, and nothing says how many
+      if (taps === 0)
+        return { title: t('find.selectAll', { note: letterName(prompt.letter) }), hint: t('find.hintSelect') };
       return {
         title: t('find.allNotes', { note: letterName(prompt.letter) }),
         hint: t('find.hintAll', { count: taps }),
       };
     case 'octave':
+      if (prompt.nearest) {
+        return {
+          title: t(prompt.direction === 'up' ? 'find.octaveNearestUp' : 'find.octaveNearestDown', {
+            note: letterName(prompt.letter),
+          }),
+          hint: t(prompt.direction === 'up' ? 'find.hintUp' : 'find.hintDown', { note: letterName(prompt.letter) }),
+        };
+      }
       return {
         title: t(prompt.direction === 'up' ? 'find.octaveUp' : 'find.octaveDown', { note: letterName(prompt.letter) }),
         hint: t(prompt.direction === 'up' ? 'find.hintUp' : 'find.hintDown', { note: letterName(prompt.letter) }),
@@ -77,6 +88,9 @@ export function findPromptText(t: TFunction, prompt: FindPrompt, taps: number): 
       return { title: t(prompt.direction === 'up' ? 'find.staffHigher' : 'find.staffLower') };
   }
 }
+
+/** T2 v2.0: the two black keys of the group of 3 a white key sits between (1st and 2nd, 2nd and 3rd). */
+const gapOf = (gap: 1 | 2) => ({ first: gap, second: gap + 1 });
 
 /** How far the tapped white key is from the right one, in words. */
 function distanceLine(t: TFunction, tapped: number, right: number): string {
@@ -114,6 +128,25 @@ export function findFeedback(
   result: 'correct' | 'partial' | 'wrong',
   correctKeys: readonly number[],
   clef?: Clef,
+  naturalOnly = false,
+  multi = false,
+): { title: string; line: string } {
+  const first = tapped[0]!;
+  const tappedBlack = !keyName(first);
+  const feedback = promptFeedback(t, prompt, tapped, result, correctKeys, clef, multi);
+  // T2 v2.0: a natural note was asked; the black keys have names too, seen later (sheet §3)
+  return naturalOnly && tappedBlack && result !== 'correct' ? { ...feedback, line: t('find.blackNatural') } : feedback;
+}
+
+function promptFeedback(
+  t: TFunction,
+  prompt: FindPrompt,
+  tapped: readonly number[],
+  result: 'correct' | 'partial' | 'wrong',
+  correctKeys: readonly number[],
+  clef?: Clef,
+  /** T2 v2.0 (R3): a selection sent with "Pronto". */
+  multi = false,
 ): { title: string; line: string } {
   const first = tapped[0]!;
   const tappedBlack = !keyName(first);
@@ -131,6 +164,11 @@ export function findFeedback(
       return { title: t('find.neighborWrongTitle'), line: t(`find.neighborWrong${side}`, { size: prompt.size }) };
     }
     case 'inside':
+      if (prompt.size === 3) {
+        return result === 'correct'
+          ? { title: t('find.correct'), line: t('find.insideLine3', gapOf(prompt.gap)) }
+          : { title: t('find.neighborWrongTitle'), line: t('find.insideWrong3', gapOf(prompt.gap)) };
+      }
       return result === 'correct'
         ? { title: t('find.correct'), line: t('find.insideLine', { size: prompt.size }) }
         : { title: t('find.neighborWrongTitle'), line: t('find.insideWrong', { size: prompt.size }) };
@@ -177,6 +215,9 @@ export function findFeedback(
           : result === 'partial'
             ? t('find.allPartial', { note, count: missing })
             : t('find.allWrong', { note, count });
+      // T2 v2.0 (R3): what went wrong, never more than the keys say
+      if (multi && result === 'partial') return { title, line: t('find.selectPartialLine') };
+      if (multi && result === 'wrong') return { title, line: t('find.selectWrongLine', { note }) };
       return { title, line: t('find.allLine', { note, place: placeOf(t, prompt.letter) }) };
     }
     case 'octave': {
@@ -185,7 +226,14 @@ export function findFeedback(
       if (result === 'correct') {
         return {
           title: t(up ? 'find.octaveCorrectUp' : 'find.octaveCorrectDown'),
-          line: t('find.octaveLine', { note }),
+          line: t(prompt.nearest ? 'find.octaveNearestLine' : 'find.octaveLine', { note }),
+        };
+      }
+      // T2 v2.0 (R1): a key with the name, but farther than the next one
+      if (prompt.nearest && keyName(first) && whiteKeyNote(first)?.note.letter === prompt.letter) {
+        return {
+          title: t('find.octaveWrong', { note }),
+          line: t(up ? 'find.octaveFartherUp' : 'find.octaveFartherDown', { note }),
         };
       }
       return {
@@ -237,7 +285,13 @@ export function findMistake(
       };
     }
     case 'inside':
-      return { right: t('find.mistakeInside', { size: prompt.size }), chosen: tappedName(tapped[0]!) };
+      return {
+        right:
+          prompt.size === 3
+            ? t('find.mistakeInside3', gapOf(prompt.gap))
+            : t('find.mistakeInside', { size: prompt.size }),
+        chosen: tappedName(tapped[0]!),
+      };
     case 'step':
       return {
         right: t(prompt.direction === 'up' ? 'find.mistakeStepUp' : 'find.mistakeStepDown', {
@@ -261,15 +315,22 @@ export function nameQuestionText(t: TFunction, stimulus: NameStimulus): string {
     case 'key':
       return t('names.questionKey');
     case 'after':
-      return t('names.after', { note: letterName(stimulus.letter) });
+      return t(stimulus.inOrder ? 'names.afterInOrder' : 'names.after', { note: letterName(stimulus.letter) });
     case 'before':
-      return t('names.before', { note: letterName(stimulus.letter) });
-    case 'between':
-      return t('names.between', { low: letterName(stimulus.low), high: letterName(stimulus.high) });
+      return t(stimulus.inOrder ? 'names.beforeInOrder' : 'names.before', { note: letterName(stimulus.letter) });
+    case 'between': {
+      const names = { low: letterName(stimulus.low), high: letterName(stimulus.high) };
+      if (!stimulus.direction) return t('names.between', names);
+      return t(stimulus.direction === 'up' ? 'names.betweenUp' : 'names.betweenDown', names);
+    }
     case 'gap':
-      return t('names.gap');
+      return !stimulus.direction ? t('names.gap') : t(stimulus.direction === 'up' ? 'names.gapUp' : 'names.gapDown');
   }
 }
+
+/** "agudo" or "grave", for the way a run of names goes. */
+export const wayName = (t: TFunction, direction: 'up' | 'down') =>
+  t(direction === 'up' ? 'names.wayUp' : 'names.wayDown');
 
 /** "Dó, Ré, __, Fá", or with the gap filled in. */
 export function gapText(sequence: readonly (Letter | null)[], fill?: Letter): string {
@@ -290,6 +351,10 @@ export function nameFeedback(
       return { title, line: t('find.notePlace', { note, place: placeOf(t, right) }) };
     case 'after': {
       const wrap = stimulus.letter === 'B';
+      if (stimulus.inOrder) {
+        const given = letterName(stimulus.letter);
+        return { title, line: t(wrap ? 'names.afterInOrderWrap' : 'names.afterInOrderLine', { given, note }) };
+      }
       return {
         title,
         line: t(wrap ? 'names.afterWrap' : 'names.afterLine', { given: letterName(stimulus.letter), note }),
@@ -297,6 +362,10 @@ export function nameFeedback(
     }
     case 'before': {
       const wrap = stimulus.letter === 'C';
+      if (stimulus.inOrder) {
+        const given = letterName(stimulus.letter);
+        return { title, line: t(wrap ? 'names.beforeInOrderWrap' : 'names.beforeInOrderLine', { given, note }) };
+      }
       return {
         title,
         line: t(wrap ? 'names.beforeWrap' : 'names.beforeLine', { given: letterName(stimulus.letter), note }),
@@ -304,10 +373,20 @@ export function nameFeedback(
     }
     case 'between': {
       const names = { low: letterName(stimulus.low), high: letterName(stimulus.high), note };
+      if (stimulus.direction) {
+        const run = [names.low, note, names.high];
+        const sequence = (stimulus.direction === 'up' ? run : run.reverse()).join(', ');
+        return { title, line: t('names.betweenWayLine', { way: wayName(t, stimulus.direction), sequence }) };
+      }
       return { title, line: t('names.betweenLine', names) };
     }
-    case 'gap':
-      return { title, line: t('names.gapLine', { sequence: gapText(stimulus.sequence, right) }) };
+    case 'gap': {
+      const sequence = gapText(stimulus.sequence, right);
+      if (stimulus.direction) {
+        return { title, line: t('names.gapWayLine', { way: wayName(t, stimulus.direction), sequence }) };
+      }
+      return { title, line: t('names.gapLine', { sequence }) };
+    }
   }
 }
 

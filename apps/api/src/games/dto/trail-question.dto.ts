@@ -44,6 +44,11 @@ const ASKS = [
   'secondToWritten',
   'lastNote',
   'nextNote',
+  // T2 v2.0 (T2.7)
+  'whichNames',
+  'lastName',
+  'missingName',
+  'lastKey',
   // staffText (and lower, higher)
   'lineOrSpace',
   'whichLine',
@@ -110,7 +115,7 @@ export class FindPromptDto {
       'group: any key of a group of black keys; neighbor: the white key next to a group; note: one note; ' +
       'allNotes: every key with that name; octave: the same name as the lit key, higher or lower; ' +
       'staff: the note shown on the staff, in its octave; staffPair: the lower or the higher of two notes; ' +
-      'inside: the white key between the 2 black ones; step: the white key right after or before a note; ' +
+      'inside: the white key between 2 black keys of a group; step: the white key right after or before a note; ' +
       'between: the note between two others',
   })
   type: string;
@@ -121,6 +126,12 @@ export class FindPromptDto {
   @ApiPropertyOptional({ enum: ['left', 'right'], description: 'neighbor: which side of the group' })
   side?: string;
 
+  @ApiPropertyOptional({
+    enum: [1, 2],
+    description: 'inside, group of 3 (T2 v2.0): between its 1st and 2nd black keys (1) or its 2nd and 3rd (2)',
+  })
+  gap?: number;
+
   @ApiPropertyOptional({ enum: LETTERS, description: 'note, allNotes, octave, step: the note in the question' })
   letter?: string;
 
@@ -129,6 +140,12 @@ export class FindPromptDto {
     description: 'octave: higher or lower than the lit key; step: after or before; staffPair: the higher or the lower',
   })
   direction?: string;
+
+  @ApiPropertyOptional({
+    example: true,
+    description: 'octave (T2 v2.0, R1): "o próximo", the key 7 white keys away; a farther one with the name is wrong',
+  })
+  nearest?: boolean;
 
   @ApiPropertyOptional({ enum: LETTERS, description: 'between: the neighbour below' })
   low?: string;
@@ -173,6 +190,18 @@ export class NameStimulusDto {
     description: 'gap: the run of names, with an empty string where the gap is',
   })
   sequence?: string[];
+
+  @ApiPropertyOptional({
+    example: true,
+    description: 'after, before (T2 v2.0): the order of the names going up is said in the question',
+  })
+  inOrder?: boolean;
+
+  @ApiPropertyOptional({
+    enum: ['up', 'down'],
+    description: 'between, gap (T2 v2.0): the way the names go, said in the question',
+  })
+  direction?: string;
 }
 
 /** One note or noise inside a sound of Ouça e responda. */
@@ -204,8 +233,14 @@ export class SoundDto {
 
 /** An answer of Ouça e responda: words, arrows, an instrument, a line drawing, note names or a small staff. */
 export class ListenOptionDto {
-  @ApiProperty({ enum: ['text', 'arrow', 'instrument', 'contour', 'names', 'staff'] })
+  @ApiProperty({ enum: ['text', 'arrow', 'instrument', 'contour', 'names', 'staff', 'key'] })
   kind: string;
+
+  @ApiPropertyOptional({
+    example: 67,
+    description: 'key (T2 v2.0, A5): a key of the question keyboard (MIDI number), numbered from the left',
+  })
+  key?: number;
 
   @ApiPropertyOptional({ example: 'sound1', description: 'text, arrow, instrument: what the option says' })
   value?: string;
@@ -365,8 +400,23 @@ export class TrailQuestionDto {
   @ApiPropertyOptional({ type: [StemDto], description: 'staffText, whichStem: the stem of each note' })
   stems?: StemDto[];
 
-  @ApiPropertyOptional({ enum: ['up', 'down'], description: 'staffText, stemSide: the way the stem goes' })
+  @ApiPropertyOptional({
+    enum: ['up', 'down'],
+    description:
+      'staffText, stemSide: the way the stem goes; sequence (T2 v2.0, V5): the way the names go, said in the question',
+  })
   direction?: string;
+
+  @ApiPropertyOptional({
+    enum: LETTERS,
+    description:
+      'sequence (T2 v2.0, V5): the first name, given and fixed in the first place; it is not graded. Without a staff, ' +
+      '`notes` is empty and `places` says how many names there are (the sounds come after the answer)',
+  })
+  given?: string;
+
+  @ApiPropertyOptional({ example: 4, description: 'sequence (T2 v2.0, V5): how many places, the given one included' })
+  places?: number;
 
   @ApiPropertyOptional({
     enum: ['treble', 'bass'],
@@ -475,6 +525,27 @@ export class TrailQuestionDto {
 
   @ApiPropertyOptional({
     example: true,
+    description:
+      'find (T2 v2.0): a natural note is asked; a black key tapped is wrong, and the feedback says to look among the white keys',
+  })
+  naturalOnly?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      'find (T2 v2.0): each whole group of black keys has a bigger area to tap above the keyboard, never over a white key',
+  })
+  groupArea?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      'find (T2 v2.0, R3): select every key asked for, unselect freely, and send a selection that is not empty; `taps` is 1 and nothing says how many',
+  })
+  multiSelect?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
     description: 'keySequence (T3 v2.0): the keys tapped make no sound before "Pronto"',
   })
   silentTaps?: boolean;
@@ -523,4 +594,11 @@ export class TrailQuestionDto {
     description: 'listen, T3 v2.0: after any answer, right or wrong, the melody plays again with its notes lit',
   })
   replayAfterAnswer?: boolean;
+
+  @ApiPropertyOptional({
+    type: [String],
+    example: ['E', 'F', '', 'F'],
+    description: 'listen, missingName (T2 v2.0, A3): the names of the melody, the hidden one empty',
+  })
+  gapNames?: string[];
 }

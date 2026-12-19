@@ -18,6 +18,7 @@ export function useSequenceBoard({
   places,
   disabled = false,
   reusable = false,
+  fixed,
   answer,
   onReady,
 }: {
@@ -28,6 +29,11 @@ export function useSequenceBoard({
   disabled?: boolean;
   /** A bank of words: each card goes to as many places as needed, and none is ever used up. */
   reusable?: boolean;
+  /**
+   * T2 v2.0 (V5): a word already in a first place of its own, before the `places` to fill; it
+   * cannot be taken out, and after the answer it is neither ✓ nor ✗ (it is not graded).
+   */
+  fixed?: string | undefined;
   /** The right word of each place, once graded: it shows under each one missed. */
   answer?: readonly string[] | undefined;
   /** The position of the card in each place, in order. */
@@ -45,12 +51,24 @@ export function useSequenceBoard({
 
   const missed = answer?.some((word, i) => cards[put[i] ?? -1] !== word);
   const columns = (count: number) => ({ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` });
+  const shift = fixed === undefined ? 0 : 1;
 
   const row = (
-    <ol aria-label={t('sequence.places')} className="grid gap-2" style={columns(places)}>
+    <ol aria-label={t('sequence.places')} className="grid gap-2" style={columns(places + shift)}>
+      {fixed !== undefined && (
+        <li className="flex flex-col gap-1.5" data-given>
+          {/* looks like a place already filled, not like a card to tap */}
+          <span className={`${PLACE} border-2 border-primaria bg-item-ativo text-texto`}>
+            <span aria-hidden="true">{fixed}</span>
+            <span className="sr-only">{t('sequence.givenPlace', { word: fixed })}</span>
+          </span>
+          {/* under it, only its room: the row keeps one height */}
+          {missed && <span className={`${PLACE} invisible`} aria-hidden="true" />}
+        </li>
+      )}
       {put.map((card, i) => {
         const word = card === undefined ? undefined : cards[card]!;
-        const number = i + 1;
+        const number = i + 1 + shift;
         if (answer) {
           const right = word === answer[i];
           return (

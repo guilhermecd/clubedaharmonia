@@ -570,7 +570,40 @@ export const ptBR = {
     },
     // titles that change in content 2.0 (T4.8 leaves the stems for listening)
     substagesV2: {
+      T2: { 7: 'Ouça e descubra as notas' },
       T4: { 8: 'Ouça nas duas claves' },
+    },
+    /** Cards of content 2.0 where they differ from 1.0 (the stage plays 1.0 until it is switched on). */
+    cardV2: {
+      T2: {
+        8: {
+          title: 'Revisão',
+          text: 'Agora você junta tudo o que aprendeu na T2: os grupos de pretas, o Dó, os nomes das teclas brancas, a ordem dos nomes, as oitavas e as melodias de ouvido. Algumas perguntas trazem teclados, começos e melodias que você ainda não viu. Responda com calma: a resposta só aparece depois que você escolher.',
+        },
+        7: {
+          title: 'Ouça e descubra as notas',
+          text: 'A melodia começa numa nota que a pergunta diz o nome. Depois, cada som vai para a tecla branca vizinha, mais grave ou mais aguda, ou repete a mesma tecla: uma nota repetida soa de novo, na mesma altura. Ouça a melodia inteira antes de responder; depois, ouça quantas vezes quiser. Siga os movimentos, um por um, para descobrir os nomes.',
+        },
+        6: {
+          title: 'Os nomes se repetem',
+          text: 'Os dois Dós acesos têm o mesmo nome, em alturas diferentes: o da esquerda é mais grave, o da direita é mais agudo. Do primeiro ao segundo são 8 teclas brancas, contando os dois: 7 passos. Essa distância se chama oitava. O próximo Dó mais grave fica 7 teclas brancas para a esquerda; o próximo mais agudo, 7 para a direita. Nas perguntas, o teclado tem 15 teclas brancas: arraste para os lados para ver tudo.',
+        },
+        5: {
+          title: 'Os nomes têm uma ordem',
+          text: 'Os nomes vêm nesta ordem: Dó, Ré, Mi, Fá, Sol, Lá, Si. Indo para o grave, a ordem se inverte, e antes do Dó vem o Si, mais grave. Indo para o agudo, depois do Si vem outro Dó, mais agudo. O nome se repete; a altura, não.',
+        },
+        3: {
+          title: 'Cada tecla branca tem um nome',
+          text: 'Dó, Ré e Mi ficam em volta das 2 pretas. Fá, Sol, Lá e Si, em volta das 3 pretas. O nome vem dos grupos de pretas, não do lugar na tela. Nas perguntas, os nomes saem das teclas.',
+        },
+      },
+    },
+    cardExample: {
+      keyboardNames:
+        'Teclado com os nomes nas teclas brancas: Fá, Sol, Lá e Si em volta das 3 pretas; Dó, Ré e Mi em volta das 2 pretas',
+      keyboardOctave: 'Teclado de Dó a Dó com os nomes, os dois Dós acesos e as 8 teclas brancas numeradas, de 1 a 8',
+      keyboardOrder:
+        'Teclado com os nomes de Mi a Mi: Mi, Fá, Sol, Lá, Si, Dó, Ré, Mi. Depois do Si vem o Dó, e o último Mi é mais agudo que o primeiro',
     },
     games: {
       listen: 'Ouça e responda',
@@ -778,9 +811,12 @@ export const ptBR = {
     whiteKey: 'Tecla branca {{number}}',
     namedKey: 'Tecla {{note}}',
     blackKey: 'Tecla preta {{number}}',
+    groupArea: 'Grupo de pretas {{number}}',
     lit: 'acesa',
     sounds: 'Toda tecla tocada soa.',
     soundsNoNames: 'Sem nomes nas teclas. Toda tecla tocada soa.',
+    // T2 v2.0 (R3): marking a key is silent
+    silentNoNames: 'Sem nomes nas teclas. Marcar não faz som.',
     soundsMiddleC: 'O pontinho marca o Dó central.',
     middleCOnTheLeft: 'O Dó central está mais para a esquerda. Arraste o teclado.',
     middleCOnTheRight: 'O Dó central está mais para a direita. Arraste o teclado.',
@@ -838,6 +874,7 @@ export const ptBR = {
     neighborLeft: 'Toque a branca logo à esquerda do grupo de {{size}}',
     neighborRight: 'Toque a branca logo à direita do grupo de {{size}}',
     inside: 'Toque a branca entre as {{size}} pretas',
+    inside3: 'Toque a branca entre a {{first}}ª e a {{second}}ª preta do grupo de 3',
     stepUp: 'Toque a branca logo depois do {{note}}',
     stepDown: 'Toque a branca logo antes do {{note}}',
     between: 'Toque a nota que mora entre o {{low}} e o {{high}}',
@@ -846,11 +883,23 @@ export const ptBR = {
     octaveUp: 'Toque outro {{note}}, mais agudo',
     octaveDown: 'Toque outro {{note}}, mais grave',
     hintGroup: 'As pretas vêm em grupos de 2 e de 3.',
+    hintGroupArea: 'Toque nas pretas ou na faixa em cima delas.',
     hintNeighbor: 'Primeiro ache o grupo de {{size}}.',
     hintStep: 'Primeiro ache o {{note}}.',
     hintAround2: 'Procure o grupo de 2 pretas.',
     hintAround3: 'Procure o grupo de 3 pretas.',
     hintAll: 'São {{count}} no teclado.',
+    // T2 v2.0 (T2.6): "o próximo", and a selection with "Pronto" that never says how many
+    selectAll: 'Selecione todos os {{note}}s deste teclado',
+    hintSelect: 'Toque para marcar ou desmarcar. Arraste para ver o teclado todo: as marcas ficam.',
+    octaveNearestUp: 'Toque o próximo {{note}} mais agudo que a tecla marcada',
+    octaveNearestDown: 'Toque o próximo {{note}} mais grave que a tecla marcada',
+    octaveNearestLine: 'É outro {{note}}, uma oitava para o lado pedido: 8 teclas brancas contando as duas.',
+    octaveFartherUp: 'Esse também é um {{note}}, mas não é o próximo. O próximo fica 7 teclas brancas para a direita.',
+    octaveFartherDown:
+      'Esse também é um {{note}}, mas não é o próximo. O próximo fica 7 teclas brancas para a esquerda.',
+    selectPartialLine: 'Os nomes se repetem: confira também as teclas fora da parte visível.',
+    selectWrongLine: 'Marque só os {{note}}s: alguma tecla marcada tinha outro nome.',
     hintUp: 'A tecla acesa é um {{note}}. Mais agudo fica para a direita.',
     hintDown: 'A tecla acesa é um {{note}}. Mais grave fica para a esquerda.',
     confirmHint: 'Escolha a tecla e toque em Pronto. Antes disso, dá para trocar.',
@@ -871,12 +920,16 @@ export const ptBR = {
     neighborWrongRight: 'A certa fica logo à direita do grupo de {{size}}. Ela acendeu no teclado.',
     insideLine: 'É a branca no meio do grupo de {{size}}.',
     insideWrong: 'A certa fica no meio do grupo de {{size}}. Ela acendeu no teclado.',
+    insideLine3: 'É a branca entre a {{first}}ª e a {{second}}ª preta do grupo de 3.',
+    insideWrong3: 'A certa fica entre a {{first}}ª e a {{second}}ª preta do grupo de 3. Ela acendeu no teclado.',
     stepLineUp: 'É a branca logo depois do {{note}}.',
     stepLineDown: 'É a branca logo antes do {{note}}.',
     stepWrongUp: 'O {{note}} é {{place}}. A certa vem logo depois dele.',
     stepWrongDown: 'O {{note}} é {{place}}. A certa vem logo antes dele.',
     betweenLine: 'O {{note}} mora entre o {{low}} e o {{high}}.',
     blackNoName: 'Essa tecla preta ainda não tem nome. Procure entre as brancas.',
+    blackNatural:
+      'Nesta atividade, procure a nota natural nas teclas brancas. As pretas também têm nomes, que veremos depois.',
     noteCorrect: 'Isso! É o {{note}}.',
     noteWrong: 'Era o {{note}}.',
     notePlace: '{{note}} é {{place}}.',
@@ -902,6 +955,7 @@ export const ptBR = {
     mistakeSomeOf_one: 'só {{count}} {{note}}',
     mistakeSomeOf_other: 'só {{count}} {{note}}s',
     mistakeInside: 'a branca no meio do grupo de {{size}}',
+    mistakeInside3: 'a branca entre a {{first}}ª e a {{second}}ª preta do grupo de 3',
     mistakeStepUp: 'a branca logo depois do {{note}}',
     mistakeStepDown: 'a branca logo antes do {{note}}',
     staff: 'Toque esta nota no teclado',
@@ -924,6 +978,22 @@ export const ptBR = {
     betweenLine: 'Entre o {{low}} e o {{high}} mora o {{note}}.',
     gapLine: '{{sequence}}.',
     answeredKeys: 'O {{given}} e o {{note}} acesos no teclado',
+    // T2 v2.0 (T2.5): the order of the names and the way are said in the question
+    afterInOrder: 'Na ordem das notas naturais, qual vem depois do {{note}}?',
+    beforeInOrder: 'Na ordem das notas naturais, qual vem antes do {{note}}?',
+    betweenUp: 'Indo para o agudo, qual nota natural fica entre o {{low}} e o {{high}}?',
+    betweenDown: 'Indo para o grave, qual nota natural fica entre o {{high}} e o {{low}}?',
+    gapUp: 'Que nota falta? Os nomes vão para o agudo.',
+    gapDown: 'Que nota falta? Os nomes vão para o grave.',
+    afterInOrderLine: 'Na ordem das notas, depois do {{given}} vem o {{note}}.',
+    beforeInOrderLine: 'Na ordem das notas, antes do {{given}} vem o {{note}}.',
+    afterInOrderWrap: 'Depois do Si, os nomes voltam ao Dó, numa altura mais aguda.',
+    beforeInOrderWrap: 'Antes do Dó vem o Si, numa altura mais grave.',
+    betweenWayLine: 'Indo para o {{way}}: {{sequence}}.',
+    gapWayLine: 'Confira cada vizinha, indo para o {{way}}: {{sequence}}.',
+    wayUp: 'agudo',
+    wayDown: 'grave',
+    runKeys: 'Teclado com as notas da sequência acesas',
   },
   listen: {
     name: 'Ouça e responda',
@@ -967,7 +1037,18 @@ export const ptBR = {
       secondToWritten: 'O segundo som é mais grave, igual ou mais agudo que a nota escrita?',
       lastNote: 'Qual é a última nota da melodia?',
       nextNote: 'Qual pauta mostra as duas notas que você ouviu?',
+      // T2 v2.0 (T2.7): the first name is said in the question
+      whichNames: 'Começa no {{note}}. Qual sequência você ouviu?',
+      lastName: 'Começa no {{note}}. Qual foi a última nota?',
+      missingName: 'Começa no {{note}}. Ouça e escolha o nome que falta.',
+      lastKey: 'Ouça a melodia. Qual tecla é a última?',
     },
+    // T2 v2.0 (T2.7)
+    lastKeyHint: 'A melodia começa na tecla acesa, o {{note}}. Escolha uma tecla numerada e toque em Pronto.',
+    gapLabel: 'Os nomes da melodia: {{names}}',
+    gapMark: '___',
+    keyOption: 'Tecla {{number}}',
+    heardKeys: 'As teclas da melodia, com os nomes',
     // T3 v2.0 (T3.7): the help line under the question
     sameStartHint: 'As duas pautas começam na mesma nota.',
     lastNoteHint: 'A melodia começa na nota escrita.',
@@ -1058,6 +1139,16 @@ export const ptBR = {
     },
     contourLabel: 'Desenho: {{shape}}',
     feedback: {
+      // T2 v2.0 (T2.7): the melody by name, and what to listen for
+      namesUp: 'Começou no {{first}} e subiu de branca em branca: {{names}}.',
+      namesDown: 'Começou no {{first}} e desceu de branca em branca: {{names}}.',
+      namesHeard: 'A melodia: {{names}}.',
+      namesRepeat: 'Ouça cada movimento: uma nota pode se repetir sem mudar de altura.',
+      namesMoves: 'Ouça de novo, movimento por movimento.',
+      lastNameWas: 'A última foi o {{note}}.',
+      missingWas: 'Faltava o {{note}}.',
+      keyWas: 'Era a tecla {{number}}.',
+      lastKeyIs: 'A última tecla é o {{note}}.',
       singableYes: 'É som musical: dá para cantar.',
       singableNo: 'É barulho: não tem uma nota certa para cantar.',
       wasMusical: 'Era som musical.',
@@ -1321,6 +1412,18 @@ export const ptBR = {
     rightLine: 'As {{count}} notas estão em ordem.',
     partial: 'Quase! {{count}} de {{total}} certas.',
     seeOrder: 'Veja a ordem certa.',
+    // T2 v2.0 (V5): names only, the first one given
+    namesQuestion: 'Comece no {{note}} e siga para o {{way}}',
+    namesHint: 'Organize {{count}} notas naturais vizinhas. O {{note}} já está no lugar; um nome sobra.',
+    givenPlace: '1ª casa: {{word}}, já no lugar',
+    namesRight: 'As {{count}} notas estão em ordem, indo para o {{way}}.',
+    namesPartial: 'Quase! {{count}} de {{total}} casas certas.',
+    namesLine: 'Confira cada vizinha, indo para o {{way}}: {{sequence}}.',
+    // T2 v2.0 (A4): a melody heard, rebuilt with the bank of the 7 names
+    heardQuestion: 'Começa no {{note}}. Monte os nomes da melodia que você ouviu.',
+    heardHint: 'O {{note}} já está no lugar. Um nome pode aparecer mais de uma vez.',
+    heardRight: 'A melodia: {{sequence}}.',
+    heardLine: 'Compare com a melodia, movimento por movimento: {{sequence}}.',
   },
   // T4 v2.0: the notes of the staff played in order on the keyboard
   keySequence: {

@@ -7,8 +7,8 @@ import { STAGE_FILES, classify, decide, specsOfStage } from './select.ts';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const SPECS = readdirSync(`${ROOT}apps/web/e2e`).filter((name) => name.endsWith('.spec.ts'));
-/** Spec files as on the T2 branch, to check the T2 lane before it reaches main. */
-const SPECS_WITH_T2 = [...SPECS, 't2-v2.spec.ts'];
+/** Spec files with the T2 one, whether or not it is in main yet. */
+const SPECS_WITH_T2 = [...new Set([...SPECS, 't2-v2.spec.ts'])];
 
 const pr = (files: string[], specFiles = SPECS) => decide({ event: 'pull_request', files, specFiles });
 

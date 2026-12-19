@@ -1,4 +1,4 @@
-import { type PitchedNote, keyboard } from '@clube/theory';
+import { type KeyboardKey, type PitchedNote, keyboard } from '@clube/theory';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../atoms';
@@ -23,6 +23,18 @@ const MIN_WHITE = 44;
 const DOT = 6;
 /** MIDI number of the Dó central. */
 const MIDDLE_C = 60;
+
+/** The black keys of each whole group on a keyboard, from the left (a group cut by an edge is left out). */
+function wholeGroups(blacks: readonly KeyboardKey[]): KeyboardKey[][] {
+  const groups: KeyboardKey[][] = [];
+  for (const key of blacks) {
+    const last = groups.at(-1);
+    const same = last?.[0]?.group?.size === key.group?.size && last?.[0]?.group?.octave === key.group?.octave;
+    if (last && same) last.push(key);
+    else groups.push([key]);
+  }
+  return groups.filter((g) => g.length === g[0]!.group!.size);
+}
 
 /** Where the Dó central is: on the screen, or past one end of what shows of the keyboard. */
 export type MiddleCPlace = 'inView' | 'left' | 'right';
@@ -66,6 +78,7 @@ export function PianoKeyboard({
   onMiddleC,
   short = false,
   mini = false,
+  groupAreas = false,
 }: {
   view: KeyboardViewProps;
   marks?: Readonly<Record<number, KeyMark>>;
@@ -103,6 +116,12 @@ export function PianoKeyboard({
    * `fit`, only to look at.
    */
   mini?: boolean;
+  /**
+   * T2 v2.0 (G1): a strip above each whole group of black keys, as wide as the group, that taps
+   * the group: a bigger target than the narrow black keys, above the keyboard so it never covers a
+   * white key. Every group has one, so none tells the answer.
+   */
+  groupAreas?: boolean;
 }) {
   const { t } = useTranslation();
   const keys = useMemo(() => keyboard(view.first, view.whiteKeys), [view.first, view.whiteKeys]);
@@ -111,6 +130,8 @@ export function PianoKeyboard({
   const scroller = useRef<HTMLDivElement>(null);
   const [scrolls, setScrolls] = useState(false);
   const litKey = view.lit[0];
+  // two keys lit (Tecla 1 or 2): the middle between them, so both are whole on a narrow screen
+  const lastLit = view.lit.at(-1);
   const [middleCPlace, setMiddleCPlace] = useState<MiddleCPlace>();
   const findMiddleC = () => {
     const box = scroller.current;
@@ -132,14 +153,18 @@ export function PianoKeyboard({
     const check = () => setScrolls(box.scrollWidth > box.clientWidth + 1);
     check();
     const target = litKey !== undefined ? box.querySelector<HTMLElement>(`[data-midi="${litKey}"]`) : null;
+    const last = lastLit !== undefined ? box.querySelector<HTMLElement>(`[data-midi="${lastLit}"]`) : null;
     if (reveal !== undefined) {
       const key = box.querySelector<HTMLElement>(`[data-midi="${reveal}"]`);
       const inView = !key || key.offsetLeft + key.offsetWidth <= box.clientWidth;
       box.scrollLeft = inView ? 0 : box.scrollWidth;
-    } else box.scrollLeft = target ? target.offsetLeft + target.offsetWidth / 2 - box.clientWidth / 2 : 0;
+    } else if (target) {
+      const right = (last ?? target).offsetLeft + (last ?? target).offsetWidth;
+      box.scrollLeft = (target.offsetLeft + right) / 2 - box.clientWidth / 2;
+    } else box.scrollLeft = 0;
     window.addEventListener('resize', check);
     return () => window.removeEventListener('resize', check);
-  }, [litKey, reveal, view.first, view.whiteKeys, fit]);
+  }, [litKey, lastLit, reveal, view.first, view.whiteKeys, fit]);
   // after the effect above, which moves the keyboard
   useEffect(() => {
     findMiddleC();
@@ -149,6 +174,8 @@ export function PianoKeyboard({
 
   const n = whites.length;
   const interactive = Boolean(onTap);
+  // the whole groups of black keys on the keyboard, from the left
+  const groups = groupAreas ? wholeGroups(blacks) : [];
 
   const face = (midi: number) => marks[midi] ?? (view.lit.includes(midi) ? 'lit' : 'plain');
   const markIcon = (midi: number) => {
@@ -187,6 +214,29 @@ export function PianoKeyboard({
             : (label ?? t(view.lit.length > 0 ? 'keyboard.litLabel' : 'keyboard.label', { count: n }))
         }
       >
+        {groups.length > 0 && (
+          <div className="relative mx-auto h-12" style={{ minWidth: fit ? 0 : n * MIN_WHITE, maxWidth: n * MAX_WHITE }}>
+            {groups.map((group, i) => {
+              const first = group[0]!;
+              const last = group.at(-1)!;
+              return (
+                <button
+                  key={first.midi}
+                  type="button"
+                  data-group-area={first.midi}
+                  aria-label={t('keyboard.groupArea', { number: i + 1 })}
+                  disabled={disabled}
+                  onClick={() => onTap?.(first.midi)}
+                  className="absolute inset-y-0 rounded-t-xl border-2 border-b-0 border-borda bg-superficie"
+                  style={{
+                    left: `${((first.whiteIndex + 1 - 0.29) / n) * 100}%`,
+                    width: `${((last.whiteIndex - first.whiteIndex + 0.58) / n) * 100}%`,
+                  }}
+                />
+              );
+            })}
+          </div>
+        )}
         <div
           className={`relative mx-auto flex ${mini ? 'h-[64px] md:h-[96px]' : `${short ? 'h-[160px]' : 'h-[196px]'} md:h-[220px]`}`}
           style={{ minWidth: fit ? 0 : n * MIN_WHITE, maxWidth: n * MAX_WHITE }}
@@ -197,6 +247,7 @@ export function PianoKeyboard({
               <Key
                 key={key.midi}
                 data-midi={key.midi}
+                data-mark={marks[key.midi]}
                 {...keyProps(key.midi, whiteName(i))}
                 className={[
                   'flex h-full flex-1 flex-col items-center justify-end gap-1 rounded-b-xl border border-fora-borda pb-3 text-base font-bold transition-[background-color,transform]',
@@ -218,6 +269,7 @@ export function PianoKeyboard({
               <Key
                 key={key.midi}
                 data-midi={key.midi}
+                data-mark={marks[key.midi]}
                 {...keyProps(key.midi, t('keyboard.blackKey', { number: i + 1 }))}
                 className={[
                   'absolute top-0 flex h-[58%] -translate-x-1/2 flex-col items-center justify-end rounded-b-lg pb-2 text-texto-sobre-primaria',

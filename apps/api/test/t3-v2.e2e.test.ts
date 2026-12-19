@@ -144,8 +144,8 @@ describe('stage T3, version 2.0 tried before it is switched on', () => {
     const { classroomId, teacherId } = await teacherWithClassroom(app, 't3v2-none');
     const user = { id: teacherId, kind: 'teacher' } as never;
     const games = app.get(GamesService);
-    await expect(games.openTrialRound(user, classroomId, 'T2.1', 1, 7, '2.0')).rejects.toThrow(/not ready/);
-    await expect(games.openTrialRound(user, classroomId, 'T2.1', 1, 7)).resolves.toMatchObject({
+    await expect(games.openTrialRound(user, classroomId, 'T1.1', 1, 7, '2.0')).rejects.toThrow(/not ready/);
+    await expect(games.openTrialRound(user, classroomId, 'T1.1', 1, 7)).resolves.toMatchObject({
       questions: expect.any(Array),
     });
   });

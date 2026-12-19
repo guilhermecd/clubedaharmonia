@@ -4,8 +4,8 @@
  * the right answer, and grades each answer here.
  */
 
-import { type Clef, type Letter, type PitchedNote, type Stem, noteAtStep, whiteKeyNote } from '@clube/theory';
-import type { ListenQuestion } from '../listen/questions';
+import { type Clef, type Letter, type PitchedNote, type Stem, keyboard, noteAtStep, whiteKeyNote } from '@clube/theory';
+import type { ListenQuestion, Sound } from '../listen/questions';
 
 /** A keyboard on screen: where it starts, how many white keys, and what shows on it. */
 export interface KeyboardView {
@@ -35,8 +35,12 @@ export type FindPrompt =
   | { readonly type: 'group'; readonly size: 2 | 3 }
   /** "Toque a branca logo à esquerda do grupo de 2". */
   | { readonly type: 'neighbor'; readonly side: 'left' | 'right'; readonly size: 2 | 3 }
-  /** "Toque a branca entre as 2 pretas". */
+  /**
+   * "Toque a branca entre as 2 pretas"; T2 v2.0 also in the group of 3, between its 1st and 2nd
+   * black keys (`gap` 1) or its 2nd and 3rd (`gap` 2).
+   */
   | { readonly type: 'inside'; readonly size: 2 }
+  | { readonly type: 'inside'; readonly size: 3; readonly gap: 1 | 2 }
   /** "Toque a branca logo depois do Dó" (up) or "logo antes" (down). */
   | { readonly type: 'step'; readonly letter: Letter; readonly direction: 'up' | 'down' }
   /** "Toque a nota que mora entre o Ré e o Fá". */
@@ -46,7 +50,11 @@ export type FindPrompt =
   /** "Toque todos os Dós": every key with that name on the keyboard. */
   | { readonly type: 'allNotes'; readonly letter: Letter }
   /** A key is lit: "Toque outro Sol, mais agudo" (or "mais grave"). */
-  | { readonly type: 'octave'; readonly letter: Letter; readonly direction: 'up' | 'down' }
+  /**
+   * "Toque outro Dó, mais agudo". T2 v2.0 (R1, `nearest`): "o próximo Dó", the one 7 white keys
+   * away; a farther one with the same name is wrong.
+   */
+  | { readonly type: 'octave'; readonly letter: Letter; readonly direction: 'up' | 'down'; readonly nearest?: true }
   /**
    * A note on the staff: "Toque esta nota no teclado". The octave counts, unless the question
    * has two right keys (T4.7, level 1). Without `clefSign`, the treble clef.
@@ -83,6 +91,22 @@ export interface FindQuestion {
    * answer, and only then the right key sounds.
    */
   readonly confirm?: boolean;
+  /**
+   * T2 v2.0: the question asks for a natural note. A black key tapped is wrong, and the feedback
+   * says to look among the white keys: the black ones have names too, seen later (sheet §3).
+   */
+  readonly naturalOnly?: boolean;
+  /**
+   * T2 v2.0 (G1, sheet §5): each whole group of black keys also has a bigger area to tap, above
+   * the keyboard, never over a white key; any of them may be tapped, so none tells the answer.
+   */
+  readonly groupArea?: boolean;
+  /**
+   * T2 v2.0 (R3): select every key asked for. A tap selects or unselects, in silence; "Pronto"
+   * sends a selection that is not empty. Nothing tells how many: `taps` is 1 and not used. The
+   * exact set is ✓, some of it with no wrong key ~, any wrong key ✗.
+   */
+  readonly multiSelect?: boolean;
 }
 
 /**
@@ -106,12 +130,21 @@ export interface KeySequenceQuestion {
 export type NameStimulus =
   /** A key lights up and sounds: "Que nota é esta?" */
   | { readonly type: 'key'; readonly keyboard: KeyboardView }
-  /** Only text: "Que nota vem depois do Mi?" */
-  | { readonly type: 'after' | 'before'; readonly letter: Letter }
-  /** "Que nota mora entre o Ré e o Fá?" */
-  | { readonly type: 'between'; readonly low: Letter; readonly high: Letter }
-  /** A run of names with a gap, going up or down: "Dó, Ré, __, Fá". `null` is the gap. */
-  | { readonly type: 'gap'; readonly sequence: readonly (Letter | null)[] };
+  /**
+   * Only text: "Que nota vem depois do Mi?". T2 v2.0 (`inOrder`): "Na ordem das notas naturais,
+   * qual vem depois do Mi?", the order of the names going up said in the question.
+   */
+  | { readonly type: 'after' | 'before'; readonly letter: Letter; readonly inOrder?: true }
+  /**
+   * "Que nota mora entre o Ré e o Fá?". T2 v2.0 (`direction`): the way is said, so the answer is
+   * one ("em direção ao grave, entre o Ré e o Si" is the Dó, never the long way round).
+   */
+  | { readonly type: 'between'; readonly low: Letter; readonly high: Letter; readonly direction?: 'up' | 'down' }
+  /**
+   * A run of names with a gap, going up or down: "Dó, Ré, __, Fá". `null` is the gap. T2 v2.0
+   * (`direction`): the way is said in the question.
+   */
+  | { readonly type: 'gap'; readonly sequence: readonly (Letter | null)[]; readonly direction?: 'up' | 'down' };
 
 /** Relâmpago without a staff: 4 names, always neighbours of the right one. */
 export interface NameQuestion {
@@ -394,6 +427,20 @@ export interface SequenceQuestion {
    * as needed; without it, each card goes to one place only.
    */
   readonly reusableCards?: boolean;
+  /**
+   * T2 v2.0 (V5): no staff. The first name is given and fixed in the first place (`answer[0]`);
+   * it is no evidence and does not count, so the grade is over the other places. `notes` are the
+   * sounds, played only after the answer.
+   */
+  readonly given?: Letter;
+  /** T2 v2.0 (V5): the way the names go, said in the question. */
+  readonly direction?: 'up' | 'down';
+  /**
+   * T2 v2.0 (A4): the melody heard, from the given first note; the cards are the bank of the 7
+   * names (`reusableCards`), silent until "Pronto". The answers wait until it has played to its
+   * end once (a sound that failed is never a mistake).
+   */
+  readonly heard?: Sound;
 }
 
 /** Any question of a trail round. */
@@ -450,7 +497,17 @@ export interface TrailGrade {
 
 /** True when the answer has the shape the question expects. */
 export function answerFits(question: TrailQuestion, answer: TrailAnswer): boolean {
-  if (question.kind === 'find') return 'keys' in answer && answer.keys.length === question.taps;
+  if (question.kind === 'find') {
+    if (!('keys' in answer)) return false;
+    if (!question.multiSelect) return answer.keys.length === question.taps;
+    // R3: one key or more, each once, all on the keyboard
+    const onKeyboard = new Set(keyboard(question.keyboard.first, question.keyboard.whiteKeys).map((k) => k.midi));
+    return (
+      answer.keys.length > 0 &&
+      new Set(answer.keys).size === answer.keys.length &&
+      answer.keys.every((k) => onKeyboard.has(k))
+    );
+  }
   if (question.kind === 'keySequence') return 'keys' in answer && answer.keys.length === question.notes.length;
   if (question.kind === 'place') {
     return 'step' in answer && answer.step >= question.minStep && answer.step <= question.maxStep;
@@ -461,6 +518,12 @@ export function answerFits(question: TrailQuestion, answer: TrailAnswer): boolea
   }
   if (question.kind === 'sequence') {
     if (!('names' in answer) || answer.names.length !== question.notes.length) return false;
+    // V5: the given name stays in the first place; the cards fill the others
+    if (question.given !== undefined) {
+      const { given, ...rest } = question;
+      if (answer.names[0] !== given) return false;
+      return answerFits({ ...rest, notes: rest.notes.slice(1) }, { names: answer.names.slice(1) });
+    }
     if (question.reusableCards) return answer.names.every((name) => question.cards.includes(name));
     // each card goes to one place only
     const left = [...question.cards];
@@ -484,8 +547,10 @@ export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): Trail
   }
   if (question.kind === 'sequence') {
     const names = 'names' in answer ? answer.names : [];
-    const right = question.answer.filter((name, i) => names[i] === name).length;
-    const { length } = question.answer;
+    // V5: the given first name is not graded
+    const from = question.given === undefined ? 0 : 1;
+    const right = question.answer.filter((name, i) => i >= from && names[i] === name).length;
+    const length = question.answer.length - from;
     const partial = question.partialFromOne ? right >= 1 : right >= length / 2;
     const result = right === length ? 'correct' : partial ? 'partial' : 'wrong';
     return { result, correctNames: question.answer };
@@ -508,6 +573,13 @@ export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): Trail
     return { result, correctKeys: question.targets };
   }
   const targets = new Set(question.targets);
+  if (question.multiSelect) {
+    // R3: any wrong key ✗; the whole set ✓; some of it and nothing wrong ~
+    const wrong = keys.some((k) => !targets.has(k));
+    const hits = keys.filter((k) => targets.has(k)).length;
+    const result = wrong ? 'wrong' : hits === targets.size ? 'correct' : 'partial';
+    return { result, correctKeys: question.targets };
+  }
   if (question.prompt.type === 'group') {
     // any key of a group of the right size; the whole group is the answer to show
     const tapped = keys[0];

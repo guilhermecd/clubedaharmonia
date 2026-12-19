@@ -46,10 +46,18 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
   const [taps, setTaps] = useState<{ question: number; keys: number[] }>({ question: -1, keys: [] });
   const tapped = taps.question === current ? taps.keys : [];
   const [middleCPlace, setMiddleCPlace] = useState<MiddleCPlace>('inView');
-  const prompt = findPromptText(t, question.prompt, question.taps);
+  // T2 v2.0 (R3): select and unselect in silence, "Pronto" sends; nothing says how many
+  const multi = Boolean(question.multiSelect);
+  const prompt = findPromptText(t, question.prompt, multi ? 0 : question.taps);
   const confirm = Boolean(question.confirm);
   const reference = question.keyboard.reference;
   const tap = (midi: number) => {
+    if (multi) {
+      if (grade || game.pending !== undefined) return;
+      const keys = tapped.includes(midi) ? tapped.filter((k) => k !== midi) : [...tapped, midi];
+      setTaps({ question: current, keys });
+      return;
+    }
     if (confirm) {
       // chosen, not sent: no sound, and another key takes its place
       if (!grade && game.pending === undefined) setTaps({ question: current, keys: [midi] });
@@ -102,6 +110,8 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
       resultOf(grade.result),
       grade.result.correctKeys ?? [],
       readsWithClefs(part) ? clef : undefined,
+      Boolean(question.naturalOnly),
+      multi,
     );
   return (
     <RoundTemplate
@@ -128,13 +138,16 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
         )
       }
       wideAnswers={question.keyboard.whiteKeys > 7}
-      tight={Boolean(staffNote && grade)}
+      // T2.6 (15 white keys): the feedback is long, and the keyboard stays clear of it
+      tight={Boolean((staffNote || question.keyboard.whiteKeys > 8) && grade)}
       questionHint={
         question.taps > 1 && !grade && tapped.length > 0
           ? t('find.tapsLeft', { count: left })
           : confirm && !grade
             ? t('find.confirmHint')
-            : prompt.hint
+            : question.groupArea && !grade
+              ? t('find.hintGroupArea')
+              : prompt.hint
       }
       answers={
         <>
@@ -149,7 +162,7 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
                   ? t('keyboard.sounds')
                   : readsWithClefs(part) && question.keyboard.whiteKeys > 8
                     ? t(MIDDLE_C_LINE[middleCPlace])
-                    : t('keyboard.soundsNoNames')}
+                    : t(multi ? 'keyboard.silentNoNames' : 'keyboard.soundsNoNames')}
           </p>
           {question.keyboard.minimap && (
             <KeyboardMinimap first={question.keyboard.first} whiteKeys={question.keyboard.whiteKeys} />
@@ -169,12 +182,14 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
             // T3.6 starts on the Dó central, already known by its place
             middleC={readsWithClefs(part) && reference === undefined}
             dot={reference}
+            groupAreas={Boolean(question.groupArea)}
             noteName={(n) => noteName(n.note)}
           />
-          {confirm && !grade && (
+          {(confirm || multi) && !grade && (
             <Button
               fullWidth
-              disabled={tapped.length < question.taps || game.pending !== undefined || paused}
+              // R3: never empty
+              disabled={tapped.length < (multi ? 1 : question.taps) || game.pending !== undefined || paused}
               onClick={() => game.answer({ keys: tapped })}
             >
               {t('sequence.ready')}

@@ -511,6 +511,21 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...(q.partners ? { partners: q.partners.map(pairCard) } : {}),
     };
   }
+  if (q.kind === 'sequence' && q.given !== undefined) {
+    // T2 v2.0 (V5): no staff; the notes would tell the answer, so only how many places there are
+    return {
+      kind: q.kind,
+      index: q.index,
+      notes: [],
+      names: [...q.cards],
+      given: q.given,
+      ...(q.direction ? { direction: q.direction } : {}),
+      places: q.notes.length,
+      // T2 v2.0 (A4): the melody to hear, and the bank of the 7 names
+      ...(q.heard ? { sounds: [{ events: q.heard.events.map((e) => ({ ...e })) }], mustHear: true } : {}),
+      ...(q.reusableCards ? { reusable: true } : {}),
+    };
+  }
   if (q.kind === 'sequence') {
     return {
       kind: q.kind,
@@ -569,7 +584,20 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
           ? { type: p.type, direction: p.direction, notes: p.notes.map(pitched), ...sign }
           : { ...p };
     const confirm = q.confirm ? { confirm: true } : {};
-    return { kind: q.kind, index: q.index, keyboard: keyboardDto(q.keyboard), prompt, taps: q.taps, ...confirm };
+    const naturalOnly = q.naturalOnly ? { naturalOnly: true } : {};
+    const groupArea = q.groupArea ? { groupArea: true } : {};
+    const multiSelect = q.multiSelect ? { multiSelect: true } : {};
+    return {
+      kind: q.kind,
+      index: q.index,
+      keyboard: keyboardDto(q.keyboard),
+      prompt,
+      taps: q.taps,
+      ...confirm,
+      ...naturalOnly,
+      ...groupArea,
+      ...multiSelect,
+    };
   }
   if (q.kind === 'listen') {
     return {
@@ -582,9 +610,11 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
           ? { kind: o.kind, heights: [...o.value] }
           : o.kind === 'names'
             ? { kind: o.kind, letters: [...o.value] }
-            : o.kind === 'staff'
-              ? { kind: o.kind, notes: o.value.map(pitched), ...(o.clefSign ? { clefSign: o.clefSign } : {}) }
-              : { kind: o.kind, value: o.value },
+            : o.kind === 'key'
+              ? { kind: o.kind, key: o.value }
+              : o.kind === 'staff'
+                ? { kind: o.kind, notes: o.value.map(pitched), ...(o.clefSign ? { clefSign: o.clefSign } : {}) }
+                : { kind: o.kind, value: o.value },
       ),
       ...(q.written ? { written: q.written.map(pitched) } : {}),
       ...(q.clefSign ? { clefSign: q.clefSign } : {}),
@@ -594,6 +624,8 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...(q.instrument ? { instrument: q.instrument } : {}),
       ...(q.startLetter ? { startLetter: q.startLetter } : {}),
       ...(q.melodyKeys ? { melodyKeys: [...q.melodyKeys] } : {}),
+      ...(q.gapNames ? { gapNames: q.gapNames.map((l) => l ?? '') } : {}),
+      ...(q.keyboard ? { keyboard: keyboardDto(q.keyboard) } : {}),
     };
   }
   const st = q.stimulus;
@@ -605,7 +637,11 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       st.type === 'key'
         ? { type: st.type, keyboard: keyboardDto(st.keyboard) }
         : st.type === 'gap'
-          ? { type: st.type, sequence: st.sequence.map((l) => l ?? '') }
+          ? {
+              type: st.type,
+              sequence: st.sequence.map((l) => l ?? ''),
+              ...(st.direction ? { direction: st.direction } : {}),
+            }
           : { ...st },
   };
 }
@@ -650,9 +686,22 @@ function questionJson(q: TrailQuestion, answer: TrailAnswer) {
  */
 function componentsOf(question: TrailQuestion, answer: TrailAnswer) {
   // T3 v2.0 (SN): the names right in their place, out of all (a name has no octave to count apart)
+  // T2 v2.0 (V5): the places after the given name, right in their place, out of those
+  if (question.kind === 'sequence' && question.given !== undefined && 'names' in answer) {
+    const right = question.answer.filter((name, i) => i > 0 && answer.names[i] === name).length;
+    return { components: { right, total: question.answer.length - 1 } };
+  }
   if (question.kind === 'sequence' && question.reusableCards && 'names' in answer) {
     const right = question.answer.filter((name, i) => answer.names[i] === name).length;
     return { components: { right, total: question.answer.length } };
+  }
+  // T2 v2.0 (R3): the keys right, the ones missed and the wrong ones, apart (never more score)
+  if (question.kind === 'find' && question.multiSelect && 'keys' in answer) {
+    const targets = new Set(question.targets);
+    const right = answer.keys.filter((k) => targets.has(k)).length;
+    return {
+      components: { right, missed: targets.size - right, wrong: answer.keys.length - right, total: targets.size },
+    };
   }
   if (question.kind !== 'keySequence' || !('keys' in answer)) return {};
   const { exact, named } = keySequenceCounts(question.targets, answer.keys);

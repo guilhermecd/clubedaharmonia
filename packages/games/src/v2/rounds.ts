@@ -99,6 +99,12 @@ export interface LevelSpec {
   readonly preparatory?: boolean;
   /** Reviews: the objectives of origin whose evidence is preparatory. */
   readonly preparatoryOrigins?: readonly string[];
+  /**
+   * The sheet's approved exception to "the same target name at most twice in a row" for a level
+   * whose every question is about one fixed name (T2-O02, the Dó: `fixedTargetNameException` in
+   * the T2 YAML). Only this rule is lifted; every other rule of the round still holds.
+   */
+  readonly fixedTargetName?: boolean;
 }
 
 /** A question of version 2.0 and what it is evidence of. */
@@ -154,7 +160,7 @@ export function drawLevel(spec: LevelSpec, seed: number, round = 0): V2Question[
     const asked = questions.map((q) => q.question);
     if (
       longestRun(asked.map(rightAnswerKey)) <= MAX_SAME_ANSWER_RUN &&
-      longestRun(asked.map(noteAsked)) <= MAX_SAME_NOTE_RUN &&
+      (spec.fixedTargetName || longestRun(asked.map(noteAsked)) <= MAX_SAME_NOTE_RUN) &&
       (spec.check?.(questions) ?? true)
     ) {
       return questions;

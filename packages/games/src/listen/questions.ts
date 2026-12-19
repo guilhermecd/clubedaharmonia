@@ -4,6 +4,7 @@
  * the API drew. The answer is an option index, graded like Relâmpago.
  */
 import { type Clef, type Letter, type PitchedNote, toScientificPitch } from '@clube/theory';
+import type { KeyboardView } from '../keyboard/questions';
 
 /** Pitched instruments the app has samples of. */
 export const INSTRUMENTS = ['piano', 'flute', 'guitar', 'violin', 'voice', 'xylophone'] as const;
@@ -73,7 +74,11 @@ export type ListenPrompt =
   | 'soundOfStaff' // T4.8 PA: "Qual som é a melodia desta pauta?"
   | 'secondToWritten' // T4.8 AR: the written note sounds, then a hidden one
   | 'lastNote' // T3 v2.0 AF: the first note written, the melody heard: "Qual é a última nota?"
-  | 'nextNote'; // T3 v2.0 AR: "Qual pauta mostra as duas notas que você ouviu?"
+  | 'nextNote' // T3 v2.0 AR: "Qual pauta mostra as duas notas que você ouviu?"
+  | 'whichNames' // T2 v2.0 A1: "Começa no Ré. Qual sequência você ouviu?"
+  | 'lastName' // T2 v2.0 A2: "Começa no Fá. Qual foi a última nota?"
+  | 'missingName' // T2 v2.0 A3: "Começa no Mi. Ouça e escolha o nome que falta."
+  | 'lastKey'; // T2 v2.0 A5: "Ouça a melodia. Qual tecla é a última?"
 
 /** Text answers, each with its own words on the screen. */
 export const TEXT_ANSWERS = [
@@ -121,7 +126,9 @@ export type ListenOption =
   | { readonly kind: 'contour'; readonly value: readonly number[] }
   | { readonly kind: 'names'; readonly value: readonly Letter[] }
   /** A small staff with 1 to 4 notes, on the treble clef unless `clefSign` says (T4.8). */
-  | { readonly kind: 'staff'; readonly value: readonly PitchedNote[]; readonly clefSign?: Clef };
+  | { readonly kind: 'staff'; readonly value: readonly PitchedNote[]; readonly clefSign?: Clef }
+  /** T2 v2.0 (A5): a key of the question's keyboard (MIDI number), numbered under it from the left. */
+  | { readonly kind: 'key'; readonly value: number };
 
 /** Ouça e responda. */
 export interface ListenQuestion {
@@ -157,6 +164,17 @@ export interface ListenQuestion {
   readonly mustHear?: boolean;
   /** T3 v2.0: after any answer, right or wrong, the melody plays again with its notes lit. */
   readonly replayAfterAnswer?: boolean;
+  /**
+   * T2 v2.0 (A3): the names of the melody with the hidden one as null ("Mi, Fá, ___, Fá"). Every
+   * option fills it into a melody of neighbours or repeated notes.
+   */
+  readonly gapNames?: readonly (Letter | null)[];
+  /**
+   * T2 v2.0 (A5): the keyboard of the question, the first note's key lit; the options are keys of
+   * it, chosen in silence and sent with "Pronto". After the answer, the melody's keys
+   * (`melodyKeys`) light on it.
+   */
+  readonly keyboard?: KeyboardView;
 }
 
 /** Key of an option, to compare options and keep answers from repeating. */

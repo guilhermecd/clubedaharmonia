@@ -2,7 +2,7 @@ import { type ListenOption, type ListenQuestion } from '@clube/games';
 import { parsePitchedNote as p } from '@clube/theory';
 import { describe, expect, it } from 'vitest';
 import i18n from '../i18n';
-import { listenFeedback, listenQuestionText, optionLabel, staffPlacesLabel } from './listen-text';
+import { gapLine, listenFeedback, listenQuestionText, optionLabel, staffPlacesLabel } from './listen-text';
 
 const t = i18n.t.bind(i18n);
 type Listen = Omit<ListenQuestion, 'correctIndex'>;
@@ -111,5 +111,51 @@ describe('T3.7 Ouça na pauta (v2.0): texts', () => {
     expect(listenFeedback(t, ar, ar.options[0]!, ar.options[2]!, false).line).toBe(
       'A primeira nota é Lá; a segunda é Sol, mais grave.',
     );
+  });
+});
+
+describe('T2 v2.0 Ouça e descubra as notas (T2.7): texts', () => {
+  const names = (...v: string[]): ListenOption => ({ kind: 'names', value: v as never });
+  // Ré4, Mi4, Fá4
+  const up: Listen = {
+    kind: 'listen',
+    index: 0,
+    prompt: 'whichNames',
+    sounds: [],
+    options: [names('D', 'C', 'B'), names('D', 'E', 'F')],
+    startLetter: 'D',
+    melodyKeys: [62, 64, 65],
+  };
+
+  it('says the first name in the question, and the melody by name after it', () => {
+    expect(listenQuestionText(t, up)).toEqual({ title: 'Começa no Ré. Qual sequência você ouviu?' });
+    expect(listenFeedback(t, up, up.options[1]!, up.options[1]!, true)).toEqual({
+      title: 'Isso!',
+      line: 'Começou no Ré e subiu de branca em branca: Ré, Mi, Fá.',
+    });
+  });
+
+  it('a repeated note: listen to each move', () => {
+    // Mi4, Fá4, Fá4, Mi4
+    const q: Listen = { ...up, prompt: 'missingName', startLetter: 'E', melodyKeys: [64, 65, 65, 64] };
+    expect(gapLine(t, ['E', 'F', null, 'E'])).toBe('Mi, Fá, ___, Mi');
+    expect(gapLine(t, ['E', 'F', null, 'E'], 'F')).toBe('Mi, Fá, Fá, Mi');
+    expect(listenFeedback(t, q, names('F'), names('G'), false)).toEqual({
+      title: 'Faltava o Fá.',
+      line: 'A melodia: Mi, Fá, Fá, Mi. Ouça cada movimento: uma nota pode se repetir sem mudar de altura.',
+    });
+  });
+
+  it('A5: the key by its number, and the last one by name', () => {
+    const keys: ListenOption[] = [60, 64, 65].map((value) => ({ kind: 'key', value }));
+    const q: Listen = { ...up, prompt: 'lastKey', options: keys, startLetter: 'D', melodyKeys: [62, 64, 64, 65] };
+    expect(listenQuestionText(t, q)).toEqual({
+      title: 'Ouça a melodia. Qual tecla é a última?',
+      hint: 'A melodia começa na tecla acesa, o Ré. Escolha uma tecla numerada e toque em Pronto.',
+    });
+    expect(listenFeedback(t, q, keys[2]!, keys[1]!, false)).toEqual({
+      title: 'Era a tecla 3.',
+      line: 'A melodia: Ré, Mi, Mi, Fá. A última tecla é o Fá.',
+    });
   });
 });

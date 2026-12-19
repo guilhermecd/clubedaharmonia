@@ -1,9 +1,12 @@
-import type { Sound } from '@clube/games';
+import { type Sound, activeVersionOf } from '@clube/games';
+import { diatonicShift, midiOf, parsePitchedNote } from '@clube/theory';
+import { letterName } from '../../game-text/keyboard-text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { playSound } from '../../audio/sounds';
 import { useListen } from '../../settings/sound-notice';
 import { Icon } from '../atoms';
+import { PianoKeyboard } from '../molecules';
 import { ClefCardExample } from './ClefCardExample';
 import { StaffCardExample } from './StaffCardExample';
 
@@ -52,8 +55,48 @@ function CardSounds({ substage }: { substage: string }) {
   );
 }
 
+/**
+ * T2 v2.0, the names on a keyboard that does not start on the Dó. T2.3 (Fá to Fá): the names are
+ * read from the groups of black keys, not from the place on the screen; only on the card, the
+ * questions have no names on the keys. T2.5 (Mi to Mi): after the Si comes the Dó, and the last Mi
+ * is higher than the first: the same name, not the same sound.
+ */
+function KeyboardNamesExample({
+  from,
+  label,
+  octave = false,
+}: {
+  from: string;
+  label: 'keyboardNames' | 'keyboardOrder' | 'keyboardOctave';
+  /** T2.6: the two Dós lit, and the 8 white keys from one to the other numbered. */
+  octave?: boolean;
+}) {
+  const { t } = useTranslation();
+  const first = parsePitchedNote(from);
+  const whites = Array.from({ length: 8 }, (_, i) => midiOf(diatonicShift(first, i)));
+  return (
+    <PianoKeyboard
+      view={{ first, whiteKeys: 8, labels: true, lit: octave ? [whites[0]!, whites[7]!] : [] }}
+      numbers={octave ? whites : undefined}
+      noteName={(n) => letterName(n.note.letter)}
+      label={t(`trail.cardExample.${label}`)}
+      fit
+    />
+  );
+}
+
 /** What there is to see or hear on the example card of a part: the same for the student and the teacher. */
-export function PartCardExample({ substage }: { substage: string }) {
+export function PartCardExample({
+  substage,
+  version = activeVersionOf(substage.split('.')[0] ?? substage),
+}: {
+  substage: string;
+  /** The content version (the one the stage plays now, unless said). */
+  version?: string | undefined;
+}) {
+  if (version === '2.0' && substage === 'T2.3') return <KeyboardNamesExample from="F3" label="keyboardNames" />;
+  if (version === '2.0' && substage === 'T2.5') return <KeyboardNamesExample from="E3" label="keyboardOrder" />;
+  if (version === '2.0' && substage === 'T2.6') return <KeyboardNamesExample from="C4" label="keyboardOctave" octave />;
   if (substage.startsWith('T4.')) return <ClefCardExample substage={substage} />;
   return substage.startsWith('T3.') ? <StaffCardExample substage={substage} /> : <CardSounds substage={substage} />;
 }

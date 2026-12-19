@@ -225,7 +225,7 @@ Lista completa em `fase-4-t2.md`, "Pendências antes da ativação da T2 2.0":
 
 ## 7. Estado do Git
 
-- Branch `feat/t2-v2`, só local, com 21 commits à frente da `main` e nenhum atrás. A `origin/main` não mudou.
+- Branch `feat/t2-v2`, só local, com 21 commits à frente da `main` (contando o deste ajuste) e nenhum atrás. A `origin/main` não mudou.
 - Fora do Git, de propósito: `docs/trilha/T5-figuras-e-pausas.md` (seu) e os `docs/prompt_*.md`.
 
 ## 8. Commits
@@ -240,7 +240,7 @@ Lista completa em `fase-4-t2.md`, "Pendências antes da ativação da T2 2.0":
 | `61e85be`, `86dd32c`, `7c5efb8`, `d5d7124` | 4E: T2.7, telas, título e teclado do retorno, docs e fotos |
 | `085e18b`, `87c0269`, `6fcd501` | 4F: T2.8 e migração simulada, ordem grave/agudo, docs |
 | `7307b02` | revisão de 20/12: R1, R2, O15, A1 do O16, A5 |
-| (seguinte) | docs da revisão, relatório final e fotos |
+| `4aed562` | docs da revisão, relatório final e fotos |
 
 ## 9. Proposta de texto do PR
 

@@ -13,9 +13,20 @@ const SPECS_WITH_T2 = [...SPECS, 't2-v2.spec.ts'];
 const pr = (files: string[], specFiles = SPECS) => decide({ event: 'pull_request', files, specFiles });
 
 describe('classify', () => {
-  it('documentation: Markdown anywhere and anything in docs/ that is not YAML', () => {
-    for (const file of ['README.md', 'CLAUDE.md', 'apps/web/README.md', 'docs/ci.md', 'docs/telas/t2v2-a1.png'])
+  it('documentation: Markdown anywhere, and the known kinds of document in docs/', () => {
+    for (const file of [
+      'README.md',
+      'CLAUDE.md',
+      'apps/web/README.md',
+      'docs/ci.md',
+      'docs/telas/t2v2-a1.png',
+      'docs/telas/T1-6-voz-3-exemplos.mp3',
+    ])
       assert.equal(classify(file).kind, 'docs', file);
+  });
+  it('an unknown kind of file in docs/ runs everything', () => {
+    for (const file of ['docs/dados.json', 'docs/trilha/T2/gerador.ts', 'docs/script.py', 'docs/sem-extensao'])
+      assert.equal(classify(file).kind, 'full', file);
   });
   it('pedagogical YAML in docs/', () => {
     assert.equal(classify('docs/trilha/T2-notas-no-teclado/revisao-v2.0/CONFIGURACAO.yaml').kind, 'yaml');
@@ -75,11 +86,13 @@ describe('decide: the scenarios of the validation', () => {
     const s = pr(['packages/games/src/staff/t3-v2.ts', 'packages/games/src/staff/t4-v2.ts']);
     assert.deepEqual(s.specs, ['e2e/t3-v2.spec.ts', 'e2e/t4.spec.ts']);
   });
-  it('3c. a stage file together with YAML stays in the stage lane (pnpm test reads the YAML)', () => {
+  it('3c. pedagogical YAML together with code runs everything', () => {
     assert.equal(
       pr(['packages/games/src/staff/t3-v2.ts', 'docs/trilha/T3/revisao-v2.0/CONFIGURACAO.yaml']).lane,
-      'stage',
+      'full',
     );
+    assert.equal(pr(['apps/web/e2e/t4.spec.ts', 'docs/trilha/T4/CONFIGURACAO.yaml', 'docs/a.md']).lane, 'full');
+    assert.equal(pr(['apps/web/src/a.tsx', 'docs/trilha/T4/CONFIGURACAO.yaml']).lane, 'full');
   });
   it('3d. a stage with no spec of its own runs everything', () => {
     assert.equal(

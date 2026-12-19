@@ -17,10 +17,10 @@ Push em outras branches, sem PR aberto, não roda o CI. Antes cada push com PR a
 
 | Faixa | Quando | Jobs |
 |---|---|---|
-| `docs` | Só Markdown (em qualquer pasta) e arquivos de `docs/` que não são YAML | `quick`: sem JavaScript, testes do próprio CI, links relativos dos `.md` alterados |
-| `yaml` | YAML de `docs/` (com ou sem Markdown) | `quick` + `yaml`: estrutura de todos os YAML de `docs/trilha` e os testes que os leem (`packages/games`) |
-| `stage` | Só arquivos de uma etapa (gerador v2, testes da etapa), com ou sem docs | `quick` + `verify` completo + navegador só com os specs da etapa, nos 3 tamanhos |
-| `full` | Qualquer outra coisa: código compartilhado, front, API, i18n, teoria, lockfile, configuração, o próprio CI, arquivo desconhecido | `quick` + `verify` + navegador completo em 3 partes |
+| `docs` | Só Markdown (em qualquer pasta) e, em `docs/`, os tipos conhecidos de documento: `.md`, imagens (`.png`, `.jpg`, `.gif`, `.webp`, `.svg`), `.pdf` e `.mp3` | `quick`: sem JavaScript, testes do próprio CI, links relativos dos `.md` alterados |
+| `yaml` | YAML de `docs/` (com ou sem documentação), **sem nenhum código** | `quick` + `yaml`: estrutura de todos os YAML de `docs/trilha` e os testes que os leem (`packages/games`) |
+| `stage` | Só arquivos de uma etapa (gerador v2, testes da etapa), com ou sem documentação, **sem YAML** | `quick` + `verify` completo + navegador só com os specs da etapa, nos 3 tamanhos |
+| `full` | Qualquer outra coisa: código compartilhado, front, API, i18n, teoria, lockfile, configuração, o próprio CI, arquivo desconhecido (inclusive um tipo desconhecido dentro de `docs/`), YAML pedagógico junto com código | `quick` + `verify` + navegador completo em 3 partes |
 | `skip` | Só na diária, quando nada relevante mudou | nenhum |
 
 **Na dúvida, roda tudo.** O classificador (`tools/ci/src/select.ts`) só reconhece como "de uma etapa" estes arquivos:

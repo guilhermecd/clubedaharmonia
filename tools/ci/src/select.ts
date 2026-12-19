@@ -3,11 +3,13 @@
  *
  * Lanes, from the lightest to the heaviest:
  * - `skip`: the nightly run, when nothing relevant changed since the last complete run that passed;
- * - `docs`: only documentation (Markdown and pictures in `docs/`): documentation checks;
+ * - `docs`: only documentation (Markdown anywhere; in `docs/`, the known kinds of document listed in
+ *   `DOC_FILE`): documentation checks;
  * - `yaml`: pedagogical YAML in `docs/` (and maybe documentation): its structure and the tests that read it;
- * - `stage`: files that belong to one stage only (its v2 generator, its tests): every check, and in the
- *   browser only the specs of that stage;
- * - `full`: anything else, or any doubt: every check, the whole browser suite.
+ * - `stage`: files that belong to one stage only (its v2 generator, its tests), maybe with documentation:
+ *   every check, and in the browser only the specs of that stage;
+ * - `full`: anything else, or any doubt: every check, the whole browser suite. Pedagogical YAML together
+ *   with code is `full` too.
  *
  * Runs as is in Node 24 (`node tools/ci/src/select.ts`), with no install.
  */
@@ -47,10 +49,13 @@ export const STAGE_FILES: readonly RegExp[] = [
   /^apps\/api\/test\/(?:migration-)?t(\d+)(?:-v\d+)?\.e2e\.test\.ts$/,
 ];
 
+/** The kinds of file in `docs/` that are documentation: text, pictures, sound examples. Any other is `full`. */
+export const DOC_FILE = /^docs\/.+\.(?:md|png|jpe?g|gif|webp|svg|pdf|mp3)$/i;
+
 /** Says what a changed file is. Anything not recognized is `full`: in doubt, run everything. */
 export function classify(file: string): FileClass {
   if (/^docs\/.+\.ya?ml$/i.test(file)) return { file, kind: 'yaml' };
-  if (file.startsWith('docs/')) return { file, kind: 'docs' };
+  if (DOC_FILE.test(file)) return { file, kind: 'docs' };
   if (/\.md$/i.test(file) && !file.startsWith('.github/')) return { file, kind: 'docs' };
   for (const pattern of STAGE_FILES) {
     const match = pattern.exec(file);
@@ -119,6 +124,8 @@ export function decide({ event, files, scope, specFiles }: DecideInput): Selecti
     return FULL(`shared or unrecognized files: ${fullFiles.slice(0, 5).join(', ')}${fullFiles.length > 5 ? '…' : ''}`);
 
   const stages = [...new Set(classes.flatMap((c) => (c.stage ? [c.stage] : [])))].sort();
+  if (stages.length > 0 && classes.some((c) => c.kind === 'yaml'))
+    return FULL('pedagogical YAML together with code: the whole suite');
   if (stages.length > 0) {
     const specs: string[] = [];
     for (const stage of stages) {

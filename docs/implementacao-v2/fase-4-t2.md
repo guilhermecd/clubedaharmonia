@@ -349,14 +349,53 @@ Fotos em `docs/telas/t2v2-*-360.png` e `-1280.png`: `v1`, `v1-erro`, `v3-grave`,
 
 **Correção encontrada na regressão:** os cartões da T2.5 (feito no 4C) e da T2.6 citavam "agudo" antes de "grave", contra a regra de uma ordem só por tela. O teste de traduções (`packages/i18n`) apontou, e os dois textos foram reescritos.
 
+## Revisão de 20/12/2026 (relatórios 4D–4F)
+
+A estrutura da Fase 4 foi aprovada, condicionada aos ajustes abaixo (sem refazer a implementação).
+
+**Decisões registradas:**
+- **R1** C07; **R2** e **R3** C07 + C06. C07 é primária, e a R2 é evidência complementar que, sozinha, não demonstra C07. Modalidade visual e origem preservadas nas revisões.
+- **R1:** conferir a distribuição de nomes, posições e direções sem sacrificar cobertura para manter 50% de itens com tecla mais distante.
+- **R2:** manter os recortes de 15 brancas e as condições. Achar o nome do início do teclado é estratégia estrutural válida, mas não mostra a localização de cada ocorrência. Reduzir a previsibilidade pelo nome quando possível.
+- **O14:** 2 opções mantidas. A direção pode bastar. C02 é a evidência auditiva primária, e o C06 não demonstra a identificação independente de todas as notas (limitação registrada, sem mudar matriz nem YAML).
+- **O15 A1:** comprimento e tipo de movimento soltos (3 ou 4 notas; repetição, volta ou as duas). 2 ou 3 opções conforme a viabilidade, e o tipo da certa nunca é pista.
+- **O15 A3:** lacunas internas e finais, com pelo menos 2 opções válidas. 2 ou 3 opções, e posição equilibrada à parte por quantidade.
+- **A4** aprovada como está. **A5** com 3 teclas. Distribuição de posição e distância conferida, e C07 só como questão de harmonização documental.
+- **Áudio:** título "Ouça e descubra as notas" aprovado. Dó4–Si5, piano, 0,45 s + 0,10 s, ainda não homologados. A calibração com o César, o Renan e alunos é obrigatória antes da ativação.
+- **O17/O18** aprovados. Ineditismo por sorteio, sem consulta ao histórico. Repetições ocasionais são possíveis, e novidade sorteada não comprova transferência: a avaliação de transferência usará exemplos com exposição controlada. Sem sistema de exclusão de itens vistos agora.
+- **Migração simulada** aprovada, para executar de novo depois dos ajustes. As conclusões antigas da T2.7 valem para a progressão, nunca como evidência da reconstrução melódica nova.
+
+**Ajustes feitos (commit `7307b02`):**
+
+| Família | Antes | Depois |
+|---|---|---|
+| R1 | Itens com tecla mais distante sempre do nome do início (Dó, Mi, Fá, Si); no O12, o Dó em ~75% | Nome sorteado primeiro, equilibrado (O12: Dó e Sol meio a meio). Para o nome do início, um terço cada: tecla mais distante, referência no meio (direção decide) e qualquer recorte |
+| R2 | Pelo nome: 81% (O12) e 80% (O13) | Item de resposta 2 pergunta, em ~2 de 3, um nome que também pode ser 3: 72% e 67%. Ré, Sol e Lá continuam no terço restante |
+| O15 A1 | 3 notas sempre repetem, 4 sempre voltam; 3 opções | 5 planos (3 rep., 3 volta, 4 rep., 4 volta, 4 ambos). Opções todas do mesmo tipo da ouvida; 2 só quando não existe terceira desse tipo a partir daquela tecla (teste enumera todas) |
+| O15 A3 | Lacuna só no fim ou entre iguais; 3 opções | Interna ou final; opções = todos os nomes que cabem (2 ou 3); posição equilibrada por quantidade; nunca lacuna na borda da faixa (um nome possível não tocaria) |
+| A1 do O16/O18 | "Mais começo em comum" 38%, "maior extensão" 38% | Opções do mesmo tipo e a ouvida qualquer uma: 33–34% |
+| A5 | "A mais perto" 41%, "a mais longe" 17% | Mais perto, do meio ou mais longe da acesa, um terço cada, sem empate: 32,6% e 33,6% |
+
+A revisão O17 usa o mesmo gerador A1 do O15, então herda os ajustes. O O18 usa o A1 e a A5 do O16, também ajustados.
+
+**R1, limitação registrada:** com 2 teclas de um nome (a maioria dos itens), a outra é a resposta. Por isso, "a mais perto com o nome, sem olhar a direção" acerta cerca de 90% (antes, 98%), e "a tecla do nome na ponta" sobe de ~70% para ~80%. Troquei uma pista pela outra de propósito: agora a direção decide em cerca de 1 de cada 5 itens (há uma tecla com o nome de cada lado), antes em 1 de cada 33. Mudar isso exige outros recortes na ficha.
+
+**Itens inválidos ou revelados:** o sorteio só devolve itens que passam nas regras. Quando não acha um item válido, a rodada não abre (erro no sorteio) e nada é gravado. Por isso, nenhum item inválido chega ao aluno nem conta como evidência. A correção usa a cópia gravada, e o gabarito nunca vai para a tela (teste da API em todos os níveis). Resposta fora das opções é recusada com 400 (testado, inclusive item de 2 opções). Não existe ainda um caminho de "rodada inconclusiva" para um item que se revele inválido depois de gravado: pendência antes da ativação.
+
+**Totais conferidos** (YAML e código; `versions.test.ts`): 8 partes, 18 níveis, 18 objetivos, 4 mecânicas (find, lightning, sequence, listen), 27 rodadas D11, 19 no piloto híbrido. O modelo ativo continua D11, e o piloto não foi ativado.
+
 ## Pendências antes da ativação da T2 2.0
 
-1. Validação com o César, o Renan e alunos: textos, cartões, a dificuldade do O15 e do O16, os distratores do O08 e a R2.
-2. Calibração da escuta: Dó4–Si5, 0,45 s + 0,10 s, nota repetida, em aparelhos reais.
-3. Substituição automática de itens inválidos (decisão 8): ainda não existe. Hoje o motor só sorteia itens válidos e testados, e não há item "revelado" previsto na T2, mas se aparecer um item inválido, a rodada precisaria ficar inconclusiva.
-4. Forma única de marcar competências preparatórias (G1–G3 na T2, C08 na T3).
-5. Harmonização da matriz: C07 na A5; C06 complementar na R2 e na R3.
-6. Usabilidade: Pronto × toque direto entre T2, T3 e T4; 44 px com rolagem × 40 px sem rolagem.
-7. Títulos e cartões da 2.0 (T2.3, T2.5–T2.8) só aparecem na pré-visualização: na ativação, passam a valer para os alunos.
-8. Migração real com backup e procedimento de volta, só com autorização.
-9. CI duplicado (push e PR): diagnóstico e proposta depois da T2, como combinado.
+1. **Validação V1–V5** com o César, o Renan e alunos: textos, cartões, dificuldade do O15 e do O16, distratores do O08, R2.
+2. **Calibração auditiva** (obrigatória): Dó4–Si5, piano, 0,45 s + 0,10 s, ataques da nota repetida, em aparelhos reais.
+3. **Substituição de itens inválidos ou revelados** (decisão 8): ainda não existe. Hoje nenhum item inválido chega a ser gravado, mas falta o caminho de rodada inconclusiva, sem penalização, para um item que se revele inválido depois.
+4. **Identificação transversal de competências preparatórias** (G1–G3 na T2, C08 na T3).
+5. **Harmonização da matriz:** C07 na A5; C06 complementar na R2 e na R3.
+6. **Limitações diagnósticas registradas:** R2 (nome do início), O14 (direção basta), R1 (2 ocorrências).
+7. **Ineditismo controlado** para avaliar transferência (O18).
+8. **Usabilidade:** 44 px com rolagem × ~40 px sem rolagem; toque direto × botão Pronto entre T2, T3 e T4.
+9. **Laboratório completo do teclado** e **atividades guiadas direcionadas após dificuldade:** adiados, sem revogar as decisões.
+10. **Esquema canônico YAML.**
+11. **Títulos e cartões da 2.0** (T2.3, T2.5–T2.8) só aparecem na pré-visualização; na ativação, passam a valer para os alunos.
+12. **Ativação e migração real**, com backup e procedimento de volta, só com autorização.
+13. **CI duplicado** (push e PR): tratado à parte, depois da integração da Fase 4.

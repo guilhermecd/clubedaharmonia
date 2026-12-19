@@ -1,0 +1,3 @@
+# Itens originais para V1/V2
+
+Exemplos não constituem banco fixo. EM07 Mi–Fá em Dó maior: ST. EM12 semitons 3–4 e 7–8. EM16 partida Dó4: destinos Ré4 Mi4 Fá4 Sol4 Lá4 Si4 Dó5. EM24 Ré maior: Fá♯ e Dó♯. EM27 Si♭ maior: Dó Ré Mi♭ Fá Sol Lá Si♭ após partida Si♭. EM32 Dó maior descendente, Mi = grau 3. EM40 Sol maior em clave sol: Fá♯5 quinta linha. EM44 Ré maior, Sol♭ no lugar de Fá♯: altura equivalente, grafia inadequada. EM53 alturas relativas 0,2,4,5,7,9,11,12 = maior; 0,2,4,6,7,9,11,12 não maior. EM61 Dó–[ ]–[ ]–Sol, sempre subir em Dó maior: Ré/Mi, Ré/Fá, Mi/Fá válidos. Revisar clareza, alternativas, feedback e dificuldade antes de uso. Catálogo completo por família pendente V1/V2.

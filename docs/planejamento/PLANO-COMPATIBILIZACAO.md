@@ -45,3 +45,7 @@ Extensão T7: 23 IDs/skills preservados; 25 receitas, revisão com origem, pitch
 ## Complemento pós-PR #29
 
 Esquema clube-trilha/1 aprovado conceitualmente no PR #30; nenhuma conversão autorizada nesta entrega. Preservar configurações ativas e históricas. PR #31: T4 v2.0 desativada, migração simulada; 14 níveis pedagógicos, relatório 15 pendente de investigação sem hipótese causal. TRA O09 decisão C09+C08+C07, divergência técnica pendente. Separar competências do objetivo, possibilidades da família e evidências do item; modalidade visual/auditiva distinta do formato da tarefa; origem e revisão distintas. Adequação T3 em início, sem novos requisitos técnicos. Mapa T7 é documental, não API. Nenhum código ou progressão alterado.
+
+
+## T8 — 18/12/2026
+Especificação pedagógica aprovada, integração documental proposta; V1–V5, extensões técnicas, conversão e ativação pendentes. [T8](../trilha/T8-escala-maior/README.md). Não alterar configurações ativas.

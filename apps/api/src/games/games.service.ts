@@ -569,7 +569,16 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
           ? { type: p.type, direction: p.direction, notes: p.notes.map(pitched), ...sign }
           : { ...p };
     const confirm = q.confirm ? { confirm: true } : {};
-    return { kind: q.kind, index: q.index, keyboard: keyboardDto(q.keyboard), prompt, taps: q.taps, ...confirm };
+    const naturalOnly = q.naturalOnly ? { naturalOnly: true } : {};
+    return {
+      kind: q.kind,
+      index: q.index,
+      keyboard: keyboardDto(q.keyboard),
+      prompt,
+      taps: q.taps,
+      ...confirm,
+      ...naturalOnly,
+    };
   }
   if (q.kind === 'listen') {
     return {

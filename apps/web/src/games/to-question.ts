@@ -168,6 +168,7 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
           : (q.prompt as unknown as FindPrompt),
       taps: q.taps ?? 1,
       ...(q.confirm ? { confirm: true } : {}),
+      ...(q.naturalOnly ? { naturalOnly: true } : {}),
     };
   }
   const st = q.stimulus!;

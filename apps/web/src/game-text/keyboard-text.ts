@@ -44,7 +44,7 @@ export function findPromptText(t: TFunction, prompt: FindPrompt, taps: number): 
       };
     case 'inside':
       return {
-        title: t('find.inside', { size: prompt.size }),
+        title: prompt.size === 3 ? t('find.inside3', gapOf(prompt.gap)) : t('find.inside', { size: prompt.size }),
         hint: t('find.hintNeighbor', { size: prompt.size }),
       };
     case 'step': {
@@ -77,6 +77,9 @@ export function findPromptText(t: TFunction, prompt: FindPrompt, taps: number): 
       return { title: t(prompt.direction === 'up' ? 'find.staffHigher' : 'find.staffLower') };
   }
 }
+
+/** T2 v2.0: the two black keys of the group of 3 a white key sits between (1st and 2nd, 2nd and 3rd). */
+const gapOf = (gap: 1 | 2) => ({ first: gap, second: gap + 1 });
 
 /** How far the tapped white key is from the right one, in words. */
 function distanceLine(t: TFunction, tapped: number, right: number): string {
@@ -114,6 +117,22 @@ export function findFeedback(
   result: 'correct' | 'partial' | 'wrong',
   correctKeys: readonly number[],
   clef?: Clef,
+  naturalOnly = false,
+): { title: string; line: string } {
+  const first = tapped[0]!;
+  const tappedBlack = !keyName(first);
+  const feedback = promptFeedback(t, prompt, tapped, result, correctKeys, clef);
+  // T2 v2.0: a natural note was asked; the black keys have names too, seen later (sheet §3)
+  return naturalOnly && tappedBlack && result !== 'correct' ? { ...feedback, line: t('find.blackNatural') } : feedback;
+}
+
+function promptFeedback(
+  t: TFunction,
+  prompt: FindPrompt,
+  tapped: readonly number[],
+  result: 'correct' | 'partial' | 'wrong',
+  correctKeys: readonly number[],
+  clef?: Clef,
 ): { title: string; line: string } {
   const first = tapped[0]!;
   const tappedBlack = !keyName(first);
@@ -131,6 +150,11 @@ export function findFeedback(
       return { title: t('find.neighborWrongTitle'), line: t(`find.neighborWrong${side}`, { size: prompt.size }) };
     }
     case 'inside':
+      if (prompt.size === 3) {
+        return result === 'correct'
+          ? { title: t('find.correct'), line: t('find.insideLine3', gapOf(prompt.gap)) }
+          : { title: t('find.neighborWrongTitle'), line: t('find.insideWrong3', gapOf(prompt.gap)) };
+      }
       return result === 'correct'
         ? { title: t('find.correct'), line: t('find.insideLine', { size: prompt.size }) }
         : { title: t('find.neighborWrongTitle'), line: t('find.insideWrong', { size: prompt.size }) };
@@ -237,7 +261,13 @@ export function findMistake(
       };
     }
     case 'inside':
-      return { right: t('find.mistakeInside', { size: prompt.size }), chosen: tappedName(tapped[0]!) };
+      return {
+        right:
+          prompt.size === 3
+            ? t('find.mistakeInside3', gapOf(prompt.gap))
+            : t('find.mistakeInside', { size: prompt.size }),
+        chosen: tappedName(tapped[0]!),
+      };
     case 'step':
       return {
         right: t(prompt.direction === 'up' ? 'find.mistakeStepUp' : 'find.mistakeStepDown', {

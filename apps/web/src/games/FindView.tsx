@@ -102,6 +102,7 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
       resultOf(grade.result),
       grade.result.correctKeys ?? [],
       readsWithClefs(part) ? clef : undefined,
+      Boolean(question.naturalOnly),
     );
   return (
     <RoundTemplate

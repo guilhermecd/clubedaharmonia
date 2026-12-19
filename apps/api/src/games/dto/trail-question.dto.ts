@@ -110,7 +110,7 @@ export class FindPromptDto {
       'group: any key of a group of black keys; neighbor: the white key next to a group; note: one note; ' +
       'allNotes: every key with that name; octave: the same name as the lit key, higher or lower; ' +
       'staff: the note shown on the staff, in its octave; staffPair: the lower or the higher of two notes; ' +
-      'inside: the white key between the 2 black ones; step: the white key right after or before a note; ' +
+      'inside: the white key between 2 black keys of a group; step: the white key right after or before a note; ' +
       'between: the note between two others',
   })
   type: string;
@@ -120,6 +120,12 @@ export class FindPromptDto {
 
   @ApiPropertyOptional({ enum: ['left', 'right'], description: 'neighbor: which side of the group' })
   side?: string;
+
+  @ApiPropertyOptional({
+    enum: [1, 2],
+    description: 'inside, group of 3 (T2 v2.0): between its 1st and 2nd black keys (1) or its 2nd and 3rd (2)',
+  })
+  gap?: number;
 
   @ApiPropertyOptional({ enum: LETTERS, description: 'note, allNotes, octave, step: the note in the question' })
   letter?: string;
@@ -472,6 +478,13 @@ export class TrailQuestionDto {
       'find (T3 v2.0): a tap chooses a key without a sound, another tap changes it, and "Pronto" sends the answer',
   })
   confirm?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      'find (T2 v2.0): a natural note is asked; a black key tapped is wrong, and the feedback says to look among the white keys',
+  })
+  naturalOnly?: boolean;
 
   @ApiPropertyOptional({
     example: true,

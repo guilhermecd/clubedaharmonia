@@ -35,8 +35,12 @@ export type FindPrompt =
   | { readonly type: 'group'; readonly size: 2 | 3 }
   /** "Toque a branca logo à esquerda do grupo de 2". */
   | { readonly type: 'neighbor'; readonly side: 'left' | 'right'; readonly size: 2 | 3 }
-  /** "Toque a branca entre as 2 pretas". */
+  /**
+   * "Toque a branca entre as 2 pretas"; T2 v2.0 also in the group of 3, between its 1st and 2nd
+   * black keys (`gap` 1) or its 2nd and 3rd (`gap` 2).
+   */
   | { readonly type: 'inside'; readonly size: 2 }
+  | { readonly type: 'inside'; readonly size: 3; readonly gap: 1 | 2 }
   /** "Toque a branca logo depois do Dó" (up) or "logo antes" (down). */
   | { readonly type: 'step'; readonly letter: Letter; readonly direction: 'up' | 'down' }
   /** "Toque a nota que mora entre o Ré e o Fá". */
@@ -83,6 +87,11 @@ export interface FindQuestion {
    * answer, and only then the right key sounds.
    */
   readonly confirm?: boolean;
+  /**
+   * T2 v2.0: the question asks for a natural note. A black key tapped is wrong, and the feedback
+   * says to look among the white keys: the black ones have names too, seen later (sheet §3).
+   */
+  readonly naturalOnly?: boolean;
 }
 
 /**

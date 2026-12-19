@@ -103,3 +103,31 @@ Validação com César, Renan e alunos; calibração e audibilidade do áudio; h
 5. Parâmetros de áudio da T2 diferentes dos da T3 (esperado: etapas separadas).
 6. "Ouvir até o fim" não está na ficha T2; adotado pela decisão 4 de 18/12/2026, coerente com o contrato v1.2.
 7. T2.7 muda de conteúdo inteiro mantendo o código da parte (decisão 7).
+
+## Bloco 4A · T2.1 e T2.2 (feito)
+
+| Objetivo | Receita (YAML) | Competências gravadas | Teclado |
+|---|---|---|---|
+| O01 | G1 3, G2 3, G3 4 | C06 (preparatória: orientação pelos grupos, documentada) | 8 brancas começando em Dó, Mi, Fá ou Si, oitavas 3 e 4 |
+| O02 | D1 4, D2 4, D3 2 | C06 | 8 brancas começando em Mi, Fá ou Si, oitavas 3 e 4 (um Dó só) |
+
+- **Arquivo novo** `packages/games/src/keyboard/t2-v2.ts`; a T2 1.0 (`keyboard/t2.ts`) não mudou.
+- **Recortes:** de Dó3 a Si5; cada recorte tem exatamente um grupo de 2 e um de 3 inteiros (o gerador recusa o contrário), nenhum grupo cortado, sem nomes nas teclas. Os inícios e as oitavas se revezam por família (cada um antes de repetir), então a resposta muda de lugar na tela: o Dó da D1 cai na 2ª, 5ª ou 6ª tecla em partes iguais (teste).
+- **G1:** qualquer preta do grupo pedido vale; os dois tamanhos em toda rodada. **G2:** o grupo inteiro aceso, opções 2 e 3; com 3 G2, 2–1 com a sobra alternando por rodada (motor). **G3:** 7 lugares sem nomes (esquerda e direita de cada grupo, entre as 2 pretas, entre a 1ª e a 2ª e entre a 2ª e a 3ª do grupo de 3); por rodada 2 laterais e 2 internas; os 7 aparecem (teste). Texto novo: "Toque a branca entre a 1ª e a 2ª preta do grupo de 3".
+- **D1/D2/D3:** o Dó; a branca logo antes ou logo depois dele (2 de cada por rodada); "Esta tecla é o Dó?" com um Sim e um Não por rodada, o Não acendendo Ré, Si ou Fá.
+- **Tecla preta onde se pede nota natural** (D1, D2): ✗, com o texto da ficha ("Nesta atividade, procure a nota natural nas teclas brancas. As pretas também têm nomes, que veremos depois."). Campo `naturalOnly` na questão (DTO, Swagger, `openapi.json`, conversor do front). A 1.0 mantém o texto dela ("Essa tecla preta ainda não tem nome…"), que contradiz a v2.0 mas fica até a ativação.
+- **Exceção do O02:** `LevelSpec.fixedTargetName`, só para o objetivo listado em `fixedTargetNameException` do YAML (teste). Ela retira apenas a regra "mesmo nome no máximo 2 vezes seguidas"; as demais (família, gabarito, Sim/Não) continuam. Teste: sem a exceção, o O02 não sorteia.
+- **Toque direto** (decisão 5): uma tecla responde, como na 1.0 e na T4.
+- **Preparatória (G1–G3):** registrada em `T2_PREPARATORY_FAMILIES` e na documentação; a coluna `answers.preparatory` fica `false` (ela qualifica só o C08 da T3). Ver proposta no relatório.
+
+| Teste | Resultado |
+|---|---|
+| Geradores reais (400 rodadas por nível): contra o YAML (objetivo, receita, família e jogo, competência do nível, exceção do alvo fixo, Sim/Não); contra as decisões (competências da tabela, modalidade, preparatório falso); recortes, grupos, G1/G2/G3, D1/D2/D3, tecla preta ✗, O02 sem a exceção | 16 de 16 |
+| `packages/games` inteiro | 646 de 646 |
+| API: rodadas da 2.0 de T2.1 e T2.2 gravando objetivo, família, competências, modalidade; `naturalOnly`; tecla preta ✗; T2.3 recusada na 2.0 e jogada na 1.0; T3 v2, T4 v2, trilha; health (`openapi.json`) | 46 + 3 de 49 |
+| Front, unidade (textos novos e o da 1.0 preservado) | 204 de 204 |
+| Navegador Chromium Linux, 3 tamanhos: T2.1 e T2.2 da 2.0 inteiras (2 sementes), todas erradas, G3 interna do grupo de 3, tecla preta na D1; `keyboard.spec` (T2 1.0). Na 1ª passada o teste da tecla preta falhou nos 3 tamanhos: o conversor do front descartava `naturalOnly`; corrigido | 27 de 27 |
+| Navegador Linux em 360 px, regressão: `t3-v2.spec`, `t4.spec` | 108 de 108 |
+| ESLint, Prettier, tipos | sem erros |
+
+O teste da T3 v2 que usava a T2.1 como "parte ainda sem 2.0" passou a usar a T1.1.

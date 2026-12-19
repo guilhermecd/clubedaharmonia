@@ -1,6 +1,6 @@
 # Objetivos
 
-> Especificação pedagógica consolidada; não publicada nem ativa. V1–V5 pendentes.
+> Documentação pedagógica aprovada para integração; etapa não implementada, não ativa e com validação V1–V5 pendente.
 
 | ID | Operação observável | Dimensão |
 |---|---|---|

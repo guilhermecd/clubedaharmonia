@@ -1,6 +1,6 @@
 # Fundamentação — referências bibliográficas
 
-Versão candidata, não publicada. Localizadores PDF contam a partir de 1; páginas impressas são distintas. Conferência visual de trechos selecionados, não revisão integral das obras.
+Documentação aprovada para integração; etapa não implementada, não ativa e com validação V1–V5 pendente. Localizadores PDF contam a partir de 1; páginas impressas são distintas. Conferência visual de trechos selecionados, não revisão integral das obras.
 
 | Obra | Localizador conferido | Conteúdo observado | Aplicação própria |
 |---|---|---|---|

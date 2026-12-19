@@ -1,6 +1,6 @@
 # Evidências por família
 
-> Especificação pedagógica consolidada; não publicada nem ativa. V1–V5 pendentes.
+> Documentação pedagógica aprovada para integração; etapa não implementada, não ativa e com validação V1–V5 pendente.
 
 | Família | Operação | Objetivo |
 |---|---|---|
@@ -56,7 +56,7 @@
 | AC50 | Interpretar sequência contextual | O18 |
 | AC51 | Interpretar outro registro | O19 |
 | AC52 | Interpretar após barra | O19 |
-| AC53 | Identificar erro contextual | O19 |
+| AC53 | Identificar erro contextual | O18 ou O19, conforme variante |
 | AC54 | Interpretar ligadura e novo ataque | O20 |
 | AC55 | Identificar erro de ligadura | O20 |
 | AC56 | Discriminar igual/diferente | O21 |
@@ -69,3 +69,5 @@
 | AC63 | Escolher execução sonora | O23 |
 
 AC53 intracompasso: O18; alcance: O19. AC58 experimental. Evidência apenas da operação exigida; acerto parcial diagnóstico. Áudio indispensável AC56–63. Pares: três correspondências corretas integral, uma parcial, zero erro; duas impossíveis em bijeção. Sequências: todos corretos integral, ao menos metade arredondada para cima parcial quando autorizado. Escrita e demais critérios específicos: consultar CONFIGURACAO.yaml. Não inferir competências complementares automaticamente.
+
+AC53 — origem por item: registrar família AC53 e variante (`intracompasso` → O18; `alcance` → O19), além do objetivo de revisão quando aplicável. O19 no cadastro é referência, não atribuição automática. T9.7.N2: três AC53 intracompasso (duas persistências e uma substituição); T9.7.N3: duas AC53 de alcance; T9.7.N4: uma AC53, origem conforme operação efetiva. Revisão B: TR-B, alcance entre registros, O19 de origem e O25 integrador, sem comprovação integral de O25 por si só. A e C não contêm AC53. Registrar origem antes da resposta conforme erro único exigido; não creditar ambas automaticamente. Implementação e verificação do registro pendentes.

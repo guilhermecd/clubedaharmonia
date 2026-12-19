@@ -1,6 +1,6 @@
 # T9 — Armaduras de clave
 
-Especificação pedagógica consolidada v1.0, candidata à publicação; não implementada, V1–V5 pendentes. 9 partes, 25 objetivos, 63 famílias, 22 níveis, 24 receitas, 32/23 rodadas D11/híbrido experimental. C21.
+Especificação pedagógica consolidada v1.0, aprovada para integração; etapa não implementada, não ativa e com validação V1–V5 pendente. 9 partes, 25 objetivos, 63 famílias, 22 níveis, 24 receitas, 32/23 rodadas D11/híbrido experimental. C21.
 
 - [FICHA](FICHA.md)
 - [CONFIGURACAO](CONFIGURACAO.yaml)

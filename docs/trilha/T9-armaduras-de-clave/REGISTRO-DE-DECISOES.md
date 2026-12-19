@@ -1,10 +1,10 @@
 # Registro de decisões
 
-> Especificação pedagógica consolidada; não publicada nem ativa. V1–V5 pendentes.
+> Documentação pedagógica aprovada para integração; etapa não implementada, não ativa e com validação V1–V5 pendente.
 
 P01–P52: aprovação explícita histórica; P53–P104: elaboração sob autonomia, texto literal não recuperado; P105–P294: aprovações subsequentes, incluindo continuidade por comandos breves. Este índice não substitui registro literal.
 
-P277/P291: revisão B AC26 substitui AC29. P285–294: diversidade semântica, cotas individuais versus pares, cobertura sem bloqueio, escrita isolada intermediária, AC53 por objetivo, exceções auditivas locais, transferência candidata, lacunas históricas e bibliografia pendente. Publicação não autorizada.
+P277/P291: revisão B AC26 substitui AC29. P285–294: diversidade semântica, cotas individuais versus pares, cobertura sem bloqueio, escrita isolada intermediária, AC53 por objetivo, exceções auditivas locais, transferência candidata, lacunas históricas e bibliografia pendente. Naquele momento, publicação não autorizada.
 
 Não renumerar IDs nem inventar redações históricas. Ratificação das definições intermediárias ainda necessária.
 
@@ -24,7 +24,7 @@ Aprovadas explicitamente: localizadores bibliográficos, síntese comparativa, l
 Aprovadas explicitamente pelo responsável: critérios individuais e parciais diagnósticos, diversidade semântica, prioridade de variantes cognitivas e recuperação, independência D11, cotas P312, correções dos exemplos, base v0.4, produção de partituras e não publicação.
 
 
-## Revisão 0.6 — estado vigente
+## Revisão 0.6 — estado histórico
 P325–P334 aprovadas explicitamente: prancha candidata, receitas iniciais sustenidos e bemóis, origem das evidências, proporção experimental, D11/D17, vinte estímulos, base v0.5, partituras contextualizadas e não publicação. Receitas incorporadas nesta versão.
 
 
@@ -41,3 +41,6 @@ Aprovação explícita, sem ressalvas: P355 metodologia; P356 matriz; P357 contr
 
 
 Consolidação autorizada pelo responsável após comparação com T8: 12 documentos, sem novas decisões curriculares. Histórico intermediário preservado nos pacotes anteriores; não atribuir aprovação individual a P53–P104.
+
+## Estado atual
+Publicação documental autorizada posteriormente; auditoria independente do PR #36 favorável à integração, condicionada às verificações finais. Restrições anteriores são históricas. Merge, implementação e ativação não autorizados. P53–P104 sem recuperação literal nem aprovação individual presumida.

@@ -1,6 +1,6 @@
 # Itens de referência
 
-> Especificação pedagógica consolidada; não publicada nem ativa. V1–V5 pendentes.
+> Documentação pedagógica aprovada para integração; etapa não implementada, não ativa e com validação V1–V5 pendente.
 
 Posições (de baixo para cima): Fá♯ sol Fá5 linha 5, fá Fá3 linha 4; Dó♯ sol Dó5 espaço 3, fá Dó3 espaço 2; Si♭ sol Si4 linha 3, fá Si2 linha 2; Mi♭ sol Mi5 espaço 4, fá Mi3 espaço 3. Terceiros opcionais: Sol♯ sol Sol5 espaço acima da pauta, fá Sol3 espaço 4; Lá♭ sol Lá4 espaço 2, fá Lá2 espaço 1.
 
@@ -244,3 +244,5 @@ C–B = Dó–Si; #/b = acidentes; :n duração em tempos. Sem gravações.
 | S14 | B4:3 Bb4:1 | B4:3 B4:1 |
 
 AC56: A/B diferentes ou A/A iguais (2/2 por rodada). AC57: referência A e opções A/B, alternar ordem. AC58 experimental: seis ataques D4 E4 F4 G4 A4 B4 versus D4 E4 F4 G#4 A4 B4; resposta quarto ataque. AC59: S01, âncora D4, pauta com armadura vazia versus Sol; áudio B. AC60: mesma pauta D4 E4 F4 G4, opções vazio/Sol, áudio B. AC61: S03 sob Sol, âncora E4, áudio B, bequadro no Fá. AC62: S02 sob Fá, áudio A incorreto, B correto; balancear 2/2. AC63: S04 sob Fá, escolher A. S07–10 exigem contexto explícito para evidência de regra, não apenas discriminação. S13–14 correspondem a K09/TR-C apenas quanto à operação de sustentação e novo ataque, não a reprodução integral de TR-C. Para itens com métrica, duração e silêncio seguem partitura. Para ataques isolados, piano uniforme, 400 ms, intervalo entre inícios 500 ms, pausa entre estímulos 600 ms (parâmetros candidatos). Replay livre, sem pista visual, sem ouvido absoluto, sem alternativas enarmônicas equivalentes. Áudio inválido se não reproduzido. Não confundir igualdade sonora com grafia. Testes reais pendentes.
+
+AC53 — origem por item: registrar família AC53 e variante (`intracompasso` → O18; `alcance` → O19), além do objetivo de revisão quando aplicável. O19 no cadastro é referência, não atribuição automática. T9.7.N2: três AC53 intracompasso (duas persistências e uma substituição); T9.7.N3: duas AC53 de alcance; T9.7.N4: uma AC53, origem conforme operação efetiva. Revisão B: TR-B, alcance entre registros, O19 de origem e O25 integrador, sem comprovação integral de O25 por si só. A e C não contêm AC53. Registrar origem antes da resposta conforme erro único exigido; não creditar ambas automaticamente. Implementação e verificação do registro pendentes.

@@ -1,6 +1,6 @@
 # Ficha pedagógica
 
-> Especificação pedagógica consolidada; não publicada nem ativa. V1–V5 pendentes.
+> Documentação pedagógica aprovada para integração; etapa não implementada, não ativa e com validação V1–V5 pendente.
 
 Público 8–15, prioridade 8–11. Pré-requisitos T1–T8. C21: função, convenções, correspondência, produção, interpretação e percepção.
 
@@ -73,3 +73,6 @@ Dois momentos prospectivos de 28 itens; 23 integrais e 4/5 auditivos em cada. Se
 c: em M1 cinco escala→armadura, em M2 cinco armadura→escala, mais uma verificação estrutural por momento. d: M1 sol Dó/Sol/Si♭, fá Ré/Fá; M2 claves opostas; uma conversão por momento, sentidos opostos, um sustenido e um bemol. b: seis itens não cobrem dez combinações de escala e clave; não afirmar cobertura cruzada. e: distribuir 12 operações entre leitura, escrita, locais, persistência, registro, barra e ligadura; validar suficiência antes de declarar domínio. f: cinco itens por momento, discriminação, correspondência e verificação. a: quatro itens, função e alcance em ambos momentos.
 
 C01/C02/C06/C07/C08/C09/C11/C14/C17–C20 somente quando operação exigida. C11 exige duração, C14 exige métrica, C19 exige identidade sonora/grafia pertinente. Estados: não avaliado, insuficiente, em desenvolvimento, critério experimental atingido. Retenção e transferência separadas. Não selecionar retrospectivamente melhores rodadas; cobertura ausente exige nova coleta prospectiva. Laboratório não produz evidência independente automaticamente.
+
+AC53 — origem por item: registrar família AC53 e variante (`intracompasso` → O18; `alcance` → O19), além do objetivo de revisão quando aplicável. O19 no cadastro é referência, não atribuição automática. T9.7.N2: três AC53 intracompasso (duas persistências e uma substituição); T9.7.N3: duas AC53 de alcance; T9.7.N4: uma AC53, origem conforme operação efetiva. Revisão B: TR-B, alcance entre registros, O19 de origem e O25 integrador, sem comprovação integral de O25 por si só. A e C não contêm AC53. Registrar origem antes da resposta conforme erro único exigido; não creditar ambas automaticamente. Implementação e verificação do registro pendentes.
+C21.b: cobertura cruzada experimental insuficiente; não declarar domínio dessa dimensão mesmo com mínimos agregados atingidos.

@@ -81,12 +81,13 @@ export class SubmitAnswerDto {
     enum: LETTERS,
     isArray: true,
     example: ['G', 'A', 'B'],
-    description: 'Monte a sequência (sequence): the names in the order they were put, one for each place',
+    description:
+      'Monte a sequência (sequence): the names in the order they were put, one for each place (T2 v2.0, V5: the given first name included, up to 5)',
   })
   @IsOptional()
   @IsArray()
   @ArrayMinSize(3)
-  @ArrayMaxSize(4)
+  @ArrayMaxSize(5)
   @IsIn(LETTERS, { each: true })
   names?: string[];
 

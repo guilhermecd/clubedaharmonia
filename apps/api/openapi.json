@@ -2142,7 +2142,7 @@
               "A",
               "B"
             ],
-            "description": "Monte a sequência (sequence): the names in the order they were put, one for each place",
+            "description": "Monte a sequência (sequence): the names in the order they were put, one for each place (T2 v2.0, V5: the given first name included, up to 5)",
             "items": {
               "type": "string",
               "enum": [
@@ -2701,6 +2701,19 @@
             "items": {
               "type": "string"
             }
+          },
+          "inOrder": {
+            "type": "boolean",
+            "example": true,
+            "description": "after, before (T2 v2.0): the order of the names going up is said in the question"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "between, gap (T2 v2.0): the way the names go, said in the question"
           }
         },
         "required": [
@@ -3047,7 +3060,25 @@
               "up",
               "down"
             ],
-            "description": "staffText, stemSide: the way the stem goes"
+            "description": "staffText, stemSide: the way the stem goes; sequence (T2 v2.0, V5): the way the names go, said in the question"
+          },
+          "given": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "sequence (T2 v2.0, V5): the first name, given and fixed in the first place; it is not graded. Without a staff, `notes` is empty and `places` says how many names there are (the sounds come after the answer)"
+          },
+          "places": {
+            "type": "number",
+            "example": 4,
+            "description": "sequence (T2 v2.0, V5): how many places, the given one included"
           },
           "clefSign": {
             "type": "string",
@@ -4247,7 +4278,25 @@
               "up",
               "down"
             ],
-            "description": "staffText, stemSide: the way the stem goes"
+            "description": "staffText, stemSide: the way the stem goes; sequence (T2 v2.0, V5): the way the names go, said in the question"
+          },
+          "given": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "sequence (T2 v2.0, V5): the first name, given and fixed in the first place; it is not graded. Without a staff, `notes` is empty and `places` says how many names there are (the sounds come after the answer)"
+          },
+          "places": {
+            "type": "number",
+            "example": 4,
+            "description": "sequence (T2 v2.0, V5): how many places, the given one included"
           },
           "clefSign": {
             "type": "string",

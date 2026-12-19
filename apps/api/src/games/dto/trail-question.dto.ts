@@ -179,6 +179,18 @@ export class NameStimulusDto {
     description: 'gap: the run of names, with an empty string where the gap is',
   })
   sequence?: string[];
+
+  @ApiPropertyOptional({
+    example: true,
+    description: 'after, before (T2 v2.0): the order of the names going up is said in the question',
+  })
+  inOrder?: boolean;
+
+  @ApiPropertyOptional({
+    enum: ['up', 'down'],
+    description: 'between, gap (T2 v2.0): the way the names go, said in the question',
+  })
+  direction?: string;
 }
 
 /** One note or noise inside a sound of Ouça e responda. */
@@ -371,8 +383,23 @@ export class TrailQuestionDto {
   @ApiPropertyOptional({ type: [StemDto], description: 'staffText, whichStem: the stem of each note' })
   stems?: StemDto[];
 
-  @ApiPropertyOptional({ enum: ['up', 'down'], description: 'staffText, stemSide: the way the stem goes' })
+  @ApiPropertyOptional({
+    enum: ['up', 'down'],
+    description:
+      'staffText, stemSide: the way the stem goes; sequence (T2 v2.0, V5): the way the names go, said in the question',
+  })
   direction?: string;
+
+  @ApiPropertyOptional({
+    enum: LETTERS,
+    description:
+      'sequence (T2 v2.0, V5): the first name, given and fixed in the first place; it is not graded. Without a staff, ' +
+      '`notes` is empty and `places` says how many names there are (the sounds come after the answer)',
+  })
+  given?: string;
+
+  @ApiPropertyOptional({ example: 4, description: 'sequence (T2 v2.0, V5): how many places, the given one included' })
+  places?: number;
 
   @ApiPropertyOptional({
     enum: ['treble', 'bass'],

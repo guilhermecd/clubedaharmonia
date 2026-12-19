@@ -120,12 +120,21 @@ export interface KeySequenceQuestion {
 export type NameStimulus =
   /** A key lights up and sounds: "Que nota é esta?" */
   | { readonly type: 'key'; readonly keyboard: KeyboardView }
-  /** Only text: "Que nota vem depois do Mi?" */
-  | { readonly type: 'after' | 'before'; readonly letter: Letter }
-  /** "Que nota mora entre o Ré e o Fá?" */
-  | { readonly type: 'between'; readonly low: Letter; readonly high: Letter }
-  /** A run of names with a gap, going up or down: "Dó, Ré, __, Fá". `null` is the gap. */
-  | { readonly type: 'gap'; readonly sequence: readonly (Letter | null)[] };
+  /**
+   * Only text: "Que nota vem depois do Mi?". T2 v2.0 (`inOrder`): "Na ordem das notas naturais,
+   * qual vem depois do Mi?", the order of the names going up said in the question.
+   */
+  | { readonly type: 'after' | 'before'; readonly letter: Letter; readonly inOrder?: true }
+  /**
+   * "Que nota mora entre o Ré e o Fá?". T2 v2.0 (`direction`): the way is said, so the answer is
+   * one ("em direção ao grave, entre o Ré e o Si" is the Dó, never the long way round).
+   */
+  | { readonly type: 'between'; readonly low: Letter; readonly high: Letter; readonly direction?: 'up' | 'down' }
+  /**
+   * A run of names with a gap, going up or down: "Dó, Ré, __, Fá". `null` is the gap. T2 v2.0
+   * (`direction`): the way is said in the question.
+   */
+  | { readonly type: 'gap'; readonly sequence: readonly (Letter | null)[]; readonly direction?: 'up' | 'down' };
 
 /** Relâmpago without a staff: 4 names, always neighbours of the right one. */
 export interface NameQuestion {
@@ -408,6 +417,14 @@ export interface SequenceQuestion {
    * as needed; without it, each card goes to one place only.
    */
   readonly reusableCards?: boolean;
+  /**
+   * T2 v2.0 (V5): no staff. The first name is given and fixed in the first place (`answer[0]`);
+   * it is no evidence and does not count, so the grade is over the other places. `notes` are the
+   * sounds, played only after the answer.
+   */
+  readonly given?: Letter;
+  /** T2 v2.0 (V5): the way the names go, said in the question. */
+  readonly direction?: 'up' | 'down';
 }
 
 /** Any question of a trail round. */
@@ -475,6 +492,12 @@ export function answerFits(question: TrailQuestion, answer: TrailAnswer): boolea
   }
   if (question.kind === 'sequence') {
     if (!('names' in answer) || answer.names.length !== question.notes.length) return false;
+    // V5: the given name stays in the first place; the cards fill the others
+    if (question.given !== undefined) {
+      const { given, ...rest } = question;
+      if (answer.names[0] !== given) return false;
+      return answerFits({ ...rest, notes: rest.notes.slice(1) }, { names: answer.names.slice(1) });
+    }
     if (question.reusableCards) return answer.names.every((name) => question.cards.includes(name));
     // each card goes to one place only
     const left = [...question.cards];
@@ -498,8 +521,10 @@ export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): Trail
   }
   if (question.kind === 'sequence') {
     const names = 'names' in answer ? answer.names : [];
-    const right = question.answer.filter((name, i) => names[i] === name).length;
-    const { length } = question.answer;
+    // V5: the given first name is not graded
+    const from = question.given === undefined ? 0 : 1;
+    const right = question.answer.filter((name, i) => i >= from && names[i] === name).length;
+    const length = question.answer.length - from;
     const partial = question.partialFromOne ? right >= 1 : right >= length / 2;
     const result = right === length ? 'correct' : partial ? 'partial' : 'wrong';
     return { result, correctNames: question.answer };

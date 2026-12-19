@@ -7,6 +7,7 @@ import {
   type KeyChoiceQuestion,
   type LevelSpec,
   type NameQuestion,
+  type SequenceQuestion,
   type TrailQuestion,
   type V2Question,
   answerFits,
@@ -22,6 +23,7 @@ import {
   T2_OBJECTIVE_COMPETENCIES,
   T2_PREPARATORY_FAMILIES,
   T2_V2,
+  crossesEdge,
   targetName,
 } from './t2-v2';
 
@@ -59,6 +61,7 @@ const of = <Q extends TrailQuestion>(questions: readonly V2Question[], family: s
 function rightAnswer(q: TrailQuestion) {
   if ('correctIndex' in q) return { optionIndex: q.correctIndex };
   if (q.kind === 'find') return { keys: [q.targets[0]!] };
+  if (q.kind === 'sequence') return { names: q.answer };
   throw new Error(`no right answer for ${q.kind}`);
 }
 
@@ -428,8 +431,10 @@ describe('T2.4 · Que nota é esta? (O06–O08)', () => {
           if (level === 1) expect(q.options).toEqual(['C', 'D', 'E']);
           if (level === 2) expect(q.options).toEqual(['F', 'G', 'A', 'B']);
           if (level === 3) {
-            // 4 names in a row, going round, the lit one among them
-            expect(q.options).toEqual([0, 1, 2, 3].map((i) => step(q.options[0]!, i)));
+            // 4 different names: in a row around the lit one, or two pairs alike by the groups
+            expect(new Set(q.options).size).toBe(4);
+            const inRow = [0, 1, 2, 3].every((i) => q.options[i] === step(q.options[0]!, i));
+            expect(inRow || isSamePlace(q.options, name)).toBe(true);
           }
           const view = (q.stimulus as { keyboard: FindQuestion['keyboard'] }).keyboard;
           expect(view.lit).toHaveLength(1);
@@ -485,5 +490,220 @@ describe('T2.3 and T2.4 · the answer moves on the screen', () => {
       }
     }
     for (const [name, places] of placesOf) expect(places.size, name).toBeGreaterThanOrEqual(2);
+  });
+});
+
+/** The look-alike of a name by the other group of black keys (decision of 19/12/2026). */
+const SAME_PLACE: Record<string, string[]> = {
+  C: ['F'],
+  F: ['C'],
+  E: ['B'],
+  B: ['E'],
+  D: ['G', 'A'],
+  G: ['D'],
+  A: ['D'],
+};
+
+/** The lit name, a look-alike, and the neighbour of each on the same side. */
+function isSamePlace(options: readonly string[], lit: string): boolean {
+  return SAME_PLACE[lit]!.some((alike) =>
+    [1, -1].some((side) => {
+      const want = [lit, step(lit, side), alike, step(alike, side)];
+      return want.every((l) => options.includes(l));
+    }),
+  );
+}
+
+describe('T2.4 O08 · two kinds of options (decision of 19/12/2026)', () => {
+  it('3 N1 with neighbours and 3 with names alike by the groups in every round, the answer at every place', () => {
+    const placesByKind = { row: new Set<number>(), alike: new Set<number>() };
+    for (const questions of rounds('T2.4', 3)) {
+      const kinds = of<NameQuestion>(questions, 'N1').map((q) => {
+        const row = [0, 1, 2, 3].every((i) => q.options[i] === step(q.options[0]!, i));
+        placesByKind[row ? 'row' : 'alike'].add(q.correctIndex);
+        // the options, in the order of the names going round: never revealing by their order
+        const at = (l: string) => NAMES.indexOf(l);
+        const turns = q.options.filter((l, i) => i > 0 && at(l) < at(q.options[i - 1]!)).length;
+        expect(turns).toBeLessThanOrEqual(1);
+        return row ? 'row' : 'alike';
+      });
+      expect(kinds.filter((k) => k === 'row')).toHaveLength(3);
+    }
+    expect([...placesByKind.row].sort()).toEqual([0, 1, 2, 3]);
+    expect([...placesByKind.alike].sort()).toEqual([0, 1, 2, 3]);
+  });
+
+  it('every name is answered with names alike by the groups (the 7 covered)', () => {
+    const lit = new Set<string>();
+    for (const questions of rounds('T2.4', 3)) {
+      for (const q of of<NameQuestion>(questions, 'N1')) {
+        const name = q.options[q.correctIndex]!;
+        if (isSamePlace(q.options, name)) lit.add(name);
+      }
+    }
+    expect([...lit].sort()).toEqual([...ALL_7].sort());
+  });
+});
+
+/** The answer of a text question, read from its stimulus: the order of the names, going round. */
+function textAnswer(q: NameQuestion): string {
+  const st = q.stimulus;
+  if (st.type === 'before') return step(st.letter, -1);
+  if (st.type === 'after') return step(st.letter, 1);
+  if (st.type === 'between') return step(st.low, 1);
+  if (st.type === 'gap') {
+    const at = st.sequence.indexOf(null);
+    const by = st.direction === 'down' ? -1 : 1;
+    return at > 0 ? step(st.sequence[at - 1]!, by) : step(st.sequence[at + 1]!, -by);
+  }
+  throw new Error('a text question');
+}
+
+describe('T2.5 · Antes e depois (O09–O11)', () => {
+  for (const level of [1, 2, 3]) {
+    it(`level ${level}: keeps the recipe and the balance in every round; no keyboard before the answer`, () => {
+      expectRounds('T2.5', level);
+      for (const questions of rounds('T2.5', level).slice(0, 50)) {
+        for (const { question } of questions) {
+          expect('keyboard' in question).toBe(false);
+          if (question.kind === 'name') {
+            expect(question.stimulus.type).not.toBe('key');
+            expect(new Set(question.options).size).toBe(4);
+            // a single answer, the one the names give
+            expect(question.options[question.correctIndex]).toBe(textAnswer(question));
+          }
+        }
+      }
+    });
+  }
+
+  it('O09 never passes the Si–Dó: not in the given names, the answers or a "between"', () => {
+    for (const questions of rounds('T2.5', 1)) {
+      for (const q of of<NameQuestion>(questions, 'V1')) {
+        expect(q.stimulus).toMatchObject({ type: 'before', inOrder: true });
+        expect((q.stimulus as { letter: string }).letter).not.toBe('C');
+      }
+      for (const q of of<NameQuestion>(questions, 'V2')) {
+        expect(q.stimulus).toMatchObject({ type: 'after', inOrder: true });
+        expect((q.stimulus as { letter: string }).letter).not.toBe('B');
+      }
+      for (const q of of<NameQuestion>(questions, 'V3')) {
+        expect(q.stimulus).toMatchObject({ type: 'between', direction: 'up' });
+        expect(['B', 'C']).not.toContain(q.options[q.correctIndex]);
+      }
+    }
+  });
+
+  it('O10 crosses both ways in every round: Dó→Si (before the Dó), Si→Dó (after the Si), a "between" over it', () => {
+    for (const questions of rounds('T2.5', 2)) {
+      const before = of<NameQuestion>(questions, 'V1').map((q) => (q.stimulus as { letter: string }).letter);
+      const after = of<NameQuestion>(questions, 'V2').map((q) => (q.stimulus as { letter: string }).letter);
+      expect(before.filter((l) => l === 'C')).toHaveLength(1);
+      expect(after.filter((l) => l === 'B')).toHaveLength(1);
+      const v3 = of<NameQuestion>(questions, 'V3');
+      expect(v3.map((q) => (q.stimulus as { direction: string }).direction).sort()).toEqual(['down', 'up']);
+      expect(v3.filter((q) => ['B', 'C'].includes(q.options[q.correctIndex]!))).toHaveLength(1);
+    }
+  });
+
+  it('O11 V4: 3–5 names, a gap inside, the way said; lengths, ways and crossings vary', () => {
+    const seen = new Set<string>();
+    const starts = new Set<string>();
+    for (const questions of rounds('T2.5', 3)) {
+      const v4 = of<NameQuestion>(questions, 'V4');
+      let crossing = 0;
+      for (const q of v4) {
+        const st = q.stimulus as { type: 'gap'; sequence: (string | null)[]; direction: 'up' | 'down' };
+        expect(st.type).toBe('gap');
+        const gap = st.sequence.indexOf(null);
+        expect(gap).toBeGreaterThan(0);
+        expect(gap).toBeLessThan(st.sequence.length - 1);
+        expect(st.sequence.filter((l) => l === null)).toHaveLength(1);
+        const by = st.direction === 'up' ? 1 : -1;
+        const run = st.sequence.map((l, i) => l ?? step(st.sequence[i - 1]!, by));
+        for (let i = 1; i < run.length; i++) expect(run[i]).toBe(step(run[i - 1]!, by));
+        if (crossesEdge(run as never, by)) crossing++;
+        seen.add(`${run.length}-${st.direction}`);
+        starts.add(run[0]!);
+      }
+      expect(crossing).toBe(2);
+    }
+    expect(seen.size).toBe(6);
+    expect([...starts].sort()).toEqual([...ALL_7].sort());
+  });
+
+  it('O11 V5: the first name given, the others in order with no skip, one card that fits nowhere', () => {
+    const seen = new Set<string>();
+    for (const questions of rounds('T2.5', 3)) {
+      const v5 = of<SequenceQuestion>(questions, 'V5');
+      expect(v5).toHaveLength(3);
+      for (const q of v5) {
+        const by = q.direction === 'up' ? 1 : -1;
+        expect(q.given).toBe(q.answer[0]);
+        expect(q.answer.length).toBeGreaterThanOrEqual(3);
+        expect(q.answer.length).toBeLessThanOrEqual(5);
+        for (let i = 1; i < q.answer.length; i++) expect(q.answer[i]).toBe(step(q.answer[i - 1]!, by));
+        // the cards: the names after the given one, and one more, all different, the given one not among them
+        expect(q.cards).toHaveLength(q.answer.length);
+        expect(new Set(q.cards).size).toBe(q.cards.length);
+        expect(q.cards).not.toContain(q.given);
+        const odd = q.cards.filter((c) => !q.answer.includes(c));
+        expect(odd).toHaveLength(1);
+        expect([step(q.answer.at(-1)!, by), step(q.answer[0]!, -by)]).toContain(odd[0]);
+        // the sounds: the names, by step, in Dó4–Si5
+        expect(q.notes.map((n) => n.note.letter)).toEqual(q.answer);
+        for (const n of q.notes) {
+          expect(n.octave * 12 + 12 + 'C D EF G A B'.indexOf(n.note.letter)).toBeGreaterThanOrEqual(60);
+          expect(n.octave).toBeLessThanOrEqual(5);
+        }
+        seen.add(`${q.answer.length}-${q.direction}-${crossesEdge(q.answer as never, by)}`);
+      }
+    }
+    expect(seen.size).toBe(12);
+  });
+
+  it('V5 grade: ✓ all the places after the given one, ~ some, ✗ none; the given name never counts', () => {
+    const q: SequenceQuestion = {
+      kind: 'sequence',
+      index: 0,
+      notes: [],
+      cards: ['B', 'C', 'D', 'E'],
+      answer: ['A', 'B', 'C', 'D'],
+      partialFromOne: true,
+      given: 'A',
+      direction: 'up',
+    };
+    const fit = { ...q, notes: q.answer.map((l) => ({ note: { letter: l, accidental: 0 }, octave: 4 })) } as never;
+    expect(gradeAnswer(fit, { names: ['A', 'B', 'C', 'D'] }).result).toBe('correct');
+    expect(gradeAnswer(fit, { names: ['A', 'B', 'D', 'C'] }).result).toBe('partial');
+    // only the given name in its place: nothing right
+    expect(gradeAnswer(fit, { names: ['A', 'C', 'D', 'E'] }).result).toBe('wrong');
+    expect(answerFits(fit, { names: ['A', 'B', 'C', 'D'] })).toBe(true);
+    // the given name stays first; a card is used once
+    expect(answerFits(fit, { names: ['B', 'A', 'C', 'D'] })).toBe(false);
+    expect(answerFits(fit, { names: ['A', 'B', 'B', 'D'] })).toBe(false);
+  });
+
+  it('putting the cards in the order of the names from the Dó does not get the montage right', () => {
+    let right = 0;
+    let all = 0;
+    for (const questions of rounds('T2.5', 3)) {
+      for (const q of of<SequenceQuestion>(questions, 'V5')) {
+        const sorted = [...q.cards].sort((a, b) => NAMES.indexOf(a) - NAMES.indexOf(b)).slice(0, q.answer.length - 1);
+        all++;
+        if (gradeAnswer(q, { names: [q.given!, ...sorted] }).result === 'correct') right++;
+      }
+    }
+    // far from systematic: about one in five, the runs that go up from inside the line by chance
+    expect(right / all).toBeLessThan(0.25);
+  });
+
+  it('records C06, by eye; the given name of V5 is no evidence of its own', () => {
+    for (const level of [1, 2, 3]) {
+      for (const q of rounds('T2.5', level)[0]!) {
+        expect(q.competencies).toEqual(['C06']);
+        expect(q.modality).toBe('visual');
+      }
+    }
   });
 });

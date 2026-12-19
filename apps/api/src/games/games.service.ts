@@ -511,6 +511,18 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...(q.partners ? { partners: q.partners.map(pairCard) } : {}),
     };
   }
+  if (q.kind === 'sequence' && q.given !== undefined) {
+    // T2 v2.0 (V5): no staff; the notes would tell the answer, so only how many places there are
+    return {
+      kind: q.kind,
+      index: q.index,
+      notes: [],
+      names: [...q.cards],
+      given: q.given,
+      ...(q.direction ? { direction: q.direction } : {}),
+      places: q.notes.length,
+    };
+  }
   if (q.kind === 'sequence') {
     return {
       kind: q.kind,
@@ -616,7 +628,11 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       st.type === 'key'
         ? { type: st.type, keyboard: keyboardDto(st.keyboard) }
         : st.type === 'gap'
-          ? { type: st.type, sequence: st.sequence.map((l) => l ?? '') }
+          ? {
+              type: st.type,
+              sequence: st.sequence.map((l) => l ?? ''),
+              ...(st.direction ? { direction: st.direction } : {}),
+            }
           : { ...st },
   };
 }
@@ -661,6 +677,11 @@ function questionJson(q: TrailQuestion, answer: TrailAnswer) {
  */
 function componentsOf(question: TrailQuestion, answer: TrailAnswer) {
   // T3 v2.0 (SN): the names right in their place, out of all (a name has no octave to count apart)
+  // T2 v2.0 (V5): the places after the given name, right in their place, out of those
+  if (question.kind === 'sequence' && question.given !== undefined && 'names' in answer) {
+    const right = question.answer.filter((name, i) => i > 0 && answer.names[i] === name).length;
+    return { components: { right, total: question.answer.length - 1 } };
+  }
   if (question.kind === 'sequence' && question.reusableCards && 'names' in answer) {
     const right = question.answer.filter((name, i) => answer.names[i] === name).length;
     return { components: { right, total: question.answer.length } };

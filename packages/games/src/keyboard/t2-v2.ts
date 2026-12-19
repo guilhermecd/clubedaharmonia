@@ -25,6 +25,7 @@
 import {
   LETTERS,
   type Letter,
+  diatonicShift,
   groupKeys,
   keyboard,
   midiOf,
@@ -34,7 +35,7 @@ import {
 } from '@clube/theory';
 import { type DrawState, evenly } from '../drawing';
 import { longestRun } from './rounds';
-import { type Random, pick } from '../random';
+import { type Random, pick, randomInt, shuffle } from '../random';
 import { balancedPositions } from '../recipe';
 import { type Family, type LevelSpec, type V2Question, withEvidence } from '../v2/rounds';
 import type {
@@ -45,6 +46,7 @@ import type {
   KeyChoiceQuestion,
   KeyboardView,
   NameQuestion,
+  SequenceQuestion,
   TrailQuestion,
 } from './questions';
 
@@ -68,6 +70,12 @@ export const T2_FAMILY_COMPETENCIES: Readonly<Record<string, readonly string[]>>
   N2: ['C06'],
   // a localization kept with its objective of origin (O03–O05), never evidence of naming
   N3: ['C06'],
+  V1: ['C06'],
+  V2: ['C06'],
+  V3: ['C06'],
+  V4: ['C06'],
+  // the first name, given, is no evidence: the places after it are graded
+  V5: ['C06'],
 };
 
 /** The families whose C06 is preparatory: orientation by the groups, not the names (decision 1). */
@@ -83,6 +91,9 @@ export const T2_OBJECTIVE_COMPETENCIES: Readonly<Record<string, readonly string[
   'T2-O06': ['C06'],
   'T2-O07': ['C06'],
   'T2-O08': ['C06'],
+  'T2-O09': ['C06'],
+  'T2-O10': ['C06'],
+  'T2-O11': ['C06'],
 };
 
 const recording = (family: Family): Family => {
@@ -391,10 +402,41 @@ const aroundOf = (letter: Letter, at: number): Letter[] =>
   Array.from({ length: 4 }, (_, i) => nextLetter(letter, i - at));
 
 /**
+ * The name at the same place by the other group of black keys, never right next to it: Dó and
+ * Fá (left of a group), Mi and Si (right of a group), Ré with Sol or Lá (inside). Sol and Lá are
+ * neighbours, so each of them goes with the Ré. A hypothesis of confusion, not yet seen in class.
+ */
+const SAME_PLACE: Readonly<Record<Letter, readonly Letter[]>> = {
+  C: ['F'],
+  F: ['C'],
+  E: ['B'],
+  B: ['E'],
+  D: ['G', 'A'],
+  G: ['D'],
+  A: ['D'],
+};
+
+/**
+ * O08, decision of 19/12/2026: the lit name, its look-alike by the other group, and the neighbour
+ * of each on the same side (Dó, Ré, Fá, Sol): two pairs alike, so no option stands out. In the
+ * order of the names, going round, turned so the lit one is at the balanced place.
+ */
+export function sameGroupPlaceOptions(state: DrawState, letter: Letter, at: number): Letter[] {
+  const alike = pick(state.random, SAME_PLACE[letter]);
+  const side = evenly(state, 'N1:side', [1, -1] as const);
+  const set = new Set([letter, nextLetter(letter, side), alike, nextLetter(alike, side)]);
+  if (set.size !== 4) throw new Error(`the options around ${letter} and ${alike} must be 4 names`);
+  // in the order of the names from the lit one, then turned
+  const round = Array.from({ length: 7 }, (_, i) => nextLetter(letter, i)).filter((l) => set.has(l));
+  return Array.from({ length: 4 }, (_, i) => round[(i - at + 4) % 4]!);
+}
+
+/**
  * N1 · "Que nota é esta?": one white key lit. The options are fixed in O06 (Dó, Ré, Mi) and O07
  * (Fá, Sol, Lá, Si), in the order of the names, so the lit name follows the balanced place of the
- * answer; in O08, 4 names in a row around the lit one (its neighbours, the usual confusions), the
- * lit one at the balanced place, never always in the middle.
+ * answer. In O08 (decision of 19/12/2026), half the questions have 4 names in a row around the lit
+ * one (its neighbours) and half the names at the same place by the other group
+ * (`sameGroupPlaceOptions`); the lit one at the balanced place, never always in the middle.
  */
 const n1 = (fixed: readonly Letter[] | undefined): Family => ({
   id: 'N1',
@@ -402,7 +444,13 @@ const n1 = (fixed: readonly Letter[] | undefined): Family => ({
   options: fixed?.length ?? 4,
   draw: ({ state, want }) => {
     const letter = fixed ? fixed[want]! : targetOf(state, LETTERS);
-    const options = fixed ? [...fixed] : aroundOf(letter, want);
+    const kind = fixed ? 'fixed' : evenly(state, 'N1:options', ['neighbours', 'samePlace'] as const);
+    const options =
+      kind === 'fixed'
+        ? [...fixed!]
+        : kind === 'neighbours'
+          ? aroundOf(letter, want)
+          : sameGroupPlaceOptions(state, letter, want);
     const view = stretchFor(state, 'N1', letter);
     const question: NameQuestion = {
       kind: 'name',
@@ -434,9 +482,144 @@ const n2 = (letters: readonly Letter[]): Family => ({
   },
 });
 
+// ---- T2.5 Antes e depois (O09–O11): names only, no keyboard before the answer
+
+/** O09 keeps inside Dó…Si (`line`): no question passes from the Si to the Dó or back. */
+type Chain = 'line' | 'circle';
+
+/** 4 names in the order of the names, going round, the right one at the balanced place. */
+const nameChoice = (state: DrawState, stimulus: NameQuestion['stimulus'], right: Letter, at: number): NameQuestion => ({
+  kind: 'name',
+  index: state.index,
+  stimulus,
+  options: aroundOf(right, at),
+  correctIndex: at,
+});
+
+/**
+ * The given name for a step (`before` −1, `after` +1). On the line, never across the Si–Dó. On
+ * the circle with `cross`, the round has the one that crosses (Dó before, Si after) once in every
+ * 4 (O10: "incluir as relações atravessando Si–Dó"); without it (O11), any name.
+ */
+function givenFor(state: DrawState, family: string, step: 1 | -1, chain: Chain, cross: boolean): Letter {
+  const edge: Letter = step === 1 ? 'B' : 'C';
+  if (chain === 'line')
+    return evenly(
+      state,
+      `${family}:given`,
+      LETTERS.filter((l) => l !== edge),
+    );
+  if (!cross) return evenly(state, `${family}:given`, LETTERS);
+  if (evenly(state, `${family}:cross`, [true, false, false, false])) return edge;
+  return evenly(
+    state,
+    `${family}:given`,
+    LETTERS.filter((l) => l !== edge),
+  );
+}
+
+/** V1 and V2 · "Na ordem das notas naturais, qual vem antes do Sol?" / "depois do Si?". */
+const beside = (id: 'V1' | 'V2', chain: Chain, cross = chain === 'circle'): Family => ({
+  id,
+  game: 'lightning',
+  options: 4,
+  draw: ({ state, want }) => {
+    const step = id === 'V1' ? -1 : 1;
+    const letter = givenFor(state, id, step, chain, cross);
+    const stimulus = { type: id === 'V1' ? 'before' : 'after', letter, inOrder: true } as const;
+    return nameChoice(state, stimulus, nextLetter(letter, step), want);
+  },
+});
+
+/**
+ * V3 · "Na sequência em direção ao agudo, qual nota natural fica entre Si e Ré?": the ends two
+ * names apart in the way said, one name between. O09 goes up and stays on the line; O10 goes
+ * both ways, one of its two crossing the Si–Dó (the answer is the Si or the Dó).
+ */
+const middle = (chain: Chain): Family => ({
+  id: 'V3',
+  game: 'lightning',
+  options: 4,
+  draw: ({ state, want }) => {
+    const direction = chain === 'line' ? 'up' : evenly(state, 'V3:direction', ['up', 'down'] as const);
+    const crosses = chain === 'circle' && evenly(state, 'V3:cross', [true, false]);
+    const answers: readonly Letter[] = crosses ? ['B', 'C'] : ['D', 'E', 'F', 'G', 'A'];
+    const right = evenly(state, `V3:${crosses}`, answers);
+    const stimulus = { type: 'between', low: nextLetter(right, -1), high: nextLetter(right), direction } as const;
+    return nameChoice(state, stimulus, right, want);
+  },
+});
+
+/** A run of `length` names from `start`, going up (+1) or down (−1). */
+const runOf = (start: Letter, length: number, step: 1 | -1) =>
+  Array.from({ length }, (_, i) => nextLetter(start, i * step));
+
+/** Whether a run passes from the Si to the Dó (up) or from the Dó to the Si (down). */
+export const crossesEdge = (run: readonly Letter[], step: 1 | -1) =>
+  run.slice(0, -1).some((l) => l === (step === 1 ? 'B' : 'C'));
+
+/**
+ * A run of 3 to 5 names for V4 and V5: its length, its way and whether it crosses the Si–Dó
+ * spread over the round (O11: "cruzar Si–Dó em parte dos itens"); the start, any name that gives
+ * it, so it does not always start on the Dó.
+ */
+function drawRun(state: DrawState, family: string): { run: Letter[]; step: 1 | -1 } {
+  const length = evenly(state, `${family}:length`, [3, 4, 5]);
+  const step = evenly(state, `${family}:direction`, [1, -1] as const);
+  const cross = evenly(state, `${family}:cross`, [true, false]);
+  const starts = LETTERS.filter((l) => crossesEdge(runOf(l, length, step), step) === cross);
+  const start = evenly(state, `${family}:start:${length}:${step}:${cross}`, starts);
+  return { run: runOf(start, length, step), step };
+}
+
+/** V4 · "Sol, Fá, __, Ré. Qual nota falta?": one gap inside the run, the way said. */
+const V4: Family = {
+  id: 'V4',
+  game: 'lightning',
+  options: 4,
+  draw: ({ state, want }) => {
+    const { run, step } = drawRun(state, 'V4');
+    const at = 1 + randomInt(state.random, run.length - 2);
+    const sequence = run.map((l, i) => (i === at ? null : l));
+    return nameChoice(state, { type: 'gap', sequence, direction: step === 1 ? 'up' : 'down' }, run[at]!, want);
+  },
+};
+
+/**
+ * V5 · "Comece no Lá e siga para o agudo": 3 to 5 neighbouring names in order, the first given
+ * and fixed. The cards are the other names and one that fits nowhere (the next one past the end,
+ * or the one before the start), all different. The sounds, in Dó4–Si5, come only after the answer.
+ */
+const V5: Family = {
+  id: 'V5',
+  game: 'sequence',
+  draw: ({ state }) => {
+    const { run, step } = drawRun(state, 'V5');
+    const extra = evenly(state, 'V5:extra', ['past', 'before'] as const);
+    const odd = extra === 'past' ? nextLetter(run.at(-1)!, step) : nextLetter(run[0]!, -step);
+    let pitch = pitchedNote(run[0]!, step === 1 ? 4 : 5);
+    const notes = run.map((_, i) => {
+      if (i > 0) pitch = diatonicShift(pitch, step);
+      return pitch;
+    });
+    const question: SequenceQuestion = {
+      kind: 'sequence',
+      index: state.index,
+      notes,
+      cards: shuffle(state.random, [...run.slice(1), odd]),
+      answer: run,
+      partialFromOne: true,
+      given: run[0]!,
+      direction: step === 1 ? 'up' : 'down',
+    };
+    return question;
+  },
+};
+
 /** The name a question of T2 asks about (its answer, or the name asked), for the rule of repeats. */
 export function targetName(q: TrailQuestion): Letter | undefined {
   if (q.kind === 'name') return q.options[q.correctIndex];
+  if (q.kind === 'sequence') return q.given;
   if (q.kind === 'keyChoice') return q.letter;
   if (q.kind !== 'find') return undefined;
   if (q.prompt.type === 'note') return q.prompt.letter;
@@ -540,6 +723,37 @@ export const T2_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
         { family: recording(n1(undefined)), id: 'N1', count: 6 },
         { family: recording(n2(LETTERS)), id: 'N2', count: 2, yesNo: true },
         { family: recording(whichKey('N3', LETTERS)), id: 'N3', count: 2, origin: 'T2-O05' },
+      ],
+      { check: fewRepeats },
+    ),
+  ],
+  'T2.5': [
+    level(
+      'T2-O09',
+      [
+        { family: recording(beside('V1', 'line')), id: 'V1', count: 4 },
+        { family: recording(beside('V2', 'line')), id: 'V2', count: 4 },
+        { family: recording(middle('line')), id: 'V3', count: 2 },
+      ],
+      { check: fewRepeats },
+    ),
+    level(
+      'T2-O10',
+      [
+        { family: recording(beside('V1', 'circle')), id: 'V1', count: 4 },
+        { family: recording(beside('V2', 'circle')), id: 'V2', count: 4 },
+        { family: recording(middle('circle')), id: 'V3', count: 2 },
+      ],
+      { check: fewRepeats },
+    ),
+    level(
+      'T2-O11',
+      [
+        { family: recording(V4), id: 'V4', count: 4 },
+        // around the circle, no crossing required: the runs of V4 and V5 cross in part of the items
+        { family: recording(beside('V1', 'circle', false)), id: 'V1', count: 2 },
+        { family: recording(beside('V2', 'circle', false)), id: 'V2', count: 1 },
+        { family: recording(V5), id: 'V5', count: 3 },
       ],
       { check: fewRepeats },
     ),

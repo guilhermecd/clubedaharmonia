@@ -1,0 +1,810 @@
+# Especificação pedagógica; JSON é subconjunto YAML 1.2. Não é configuração ativa nem conversão canônica.
+{
+  "version": "1.0",
+  "stage": "T8",
+  "status": "pedagogical_specification_not_active",
+  "scales": {
+    "Dó": [
+      "Dó",
+      "Ré",
+      "Mi",
+      "Fá",
+      "Sol",
+      "Lá",
+      "Si",
+      "Dó"
+    ],
+    "Sol": [
+      "Sol",
+      "Lá",
+      "Si",
+      "Dó",
+      "Ré",
+      "Mi",
+      "Fá♯",
+      "Sol"
+    ],
+    "Ré": [
+      "Ré",
+      "Mi",
+      "Fá♯",
+      "Sol",
+      "Lá",
+      "Si",
+      "Dó♯",
+      "Ré"
+    ],
+    "Fá": [
+      "Fá",
+      "Sol",
+      "Lá",
+      "Si♭",
+      "Dó",
+      "Ré",
+      "Mi",
+      "Fá"
+    ],
+    "Si♭": [
+      "Si♭",
+      "Dó",
+      "Ré",
+      "Mi♭",
+      "Fá",
+      "Sol",
+      "Lá",
+      "Si♭"
+    ]
+  },
+  "steps_up": [
+    2,
+    2,
+    1,
+    2,
+    2,
+    2,
+    1
+  ],
+  "steps_down": [
+    1,
+    2,
+    2,
+    2,
+    1,
+    2,
+    2
+  ],
+  "parts": [
+    {
+      "id": "T8.1",
+      "name": "Descobrindo a escala maior"
+    },
+    {
+      "id": "T8.2",
+      "name": "A estrutura da escala maior"
+    },
+    {
+      "id": "T8.3",
+      "name": "Graus e tônica"
+    },
+    {
+      "id": "T8.4",
+      "name": "Construindo escalas com sustenidos"
+    },
+    {
+      "id": "T8.5",
+      "name": "Construindo escalas com bemóis"
+    },
+    {
+      "id": "T8.6",
+      "name": "Escalas descendentes"
+    },
+    {
+      "id": "T8.7",
+      "name": "A escala maior na pauta"
+    },
+    {
+      "id": "T8.8",
+      "name": "Reconhecendo a escala maior pelo ouvido"
+    },
+    {
+      "id": "T8.9",
+      "name": "A escala maior na música"
+    },
+    {
+      "id": "T8.10",
+      "name": "Revisão integrada"
+    }
+  ],
+  "levels": [
+    {
+      "id": "T8.1.N1",
+      "competency": "C20.a",
+      "objective": "Reconhecer a ordem de Dó maior em ambas direções",
+      "recipe": {
+        "EM01": 4,
+        "EM02": 3,
+        "EM03": 3
+      }
+    },
+    {
+      "id": "T8.1.N2",
+      "competency": "C20.b",
+      "objective": "Ordenar Dó maior com repetição da tônica",
+      "recipe": {
+        "EM04": 3,
+        "EM05": 3,
+        "EM06": 4
+      }
+    },
+    {
+      "id": "T8.2.N1",
+      "competency": "C20.a",
+      "objective": "Classificar distâncias adjacentes de Dó maior",
+      "recipe": {
+        "EM07": 4,
+        "EM08": 3,
+        "EM09": 3
+      }
+    },
+    {
+      "id": "T8.2.N2",
+      "competency": "C20.a",
+      "objective": "Reconhecer e reconstruir padrão maior e localizar semitons",
+      "recipe": {
+        "EM10": 3,
+        "EM11": 3,
+        "EM12": 2,
+        "EM13": 2
+      }
+    },
+    {
+      "id": "T8.2.N3",
+      "competency": "C20.b",
+      "objective": "Construir Dó maior por deslocamentos",
+      "recipe": {
+        "EM14": 3,
+        "EM15": 2,
+        "EM16": 1,
+        "EM17": 4
+      }
+    },
+    {
+      "id": "T8.3.N1",
+      "competency": "C20.c",
+      "objective": "Relacionar notas e graus em escala fornecida",
+      "recipe": {
+        "EM18": 4,
+        "EM19": 3,
+        "EM20": 3
+      }
+    },
+    {
+      "id": "T8.3.N2",
+      "competency": "C20.c",
+      "objective": "Identificar tônica, nome da escala e repetição na oitava",
+      "recipe": {
+        "EM21": 4,
+        "EM22": 3,
+        "EM23": 3
+      }
+    },
+    {
+      "id": "T8.4.N1",
+      "competency": "C20.b",
+      "objective": "Construir e verificar Sol maior ascendente, incluindo grafia",
+      "recipe": {
+        "EM24": 3,
+        "EM25": 2,
+        "EM26": 2,
+        "EM27": 1,
+        "EM28": 2
+      }
+    },
+    {
+      "id": "T8.4.N2",
+      "competency": "C20.b",
+      "objective": "Construir e verificar Ré maior ascendente, incluindo grafia",
+      "recipe": {
+        "EM24": 3,
+        "EM25": 2,
+        "EM26": 2,
+        "EM27": 1,
+        "EM28": 2
+      }
+    },
+    {
+      "id": "T8.5.N1",
+      "competency": "C20.b",
+      "objective": "Construir e verificar Fá maior ascendente, incluindo grafia",
+      "recipe": {
+        "EM24": 3,
+        "EM25": 2,
+        "EM26": 2,
+        "EM27": 1,
+        "EM28": 2
+      }
+    },
+    {
+      "id": "T8.5.N2",
+      "competency": "C20.b",
+      "objective": "Construir e verificar Si♭ maior ascendente, incluindo grafia",
+      "recipe": {
+        "EM24": 3,
+        "EM25": 2,
+        "EM26": 2,
+        "EM27": 1,
+        "EM28": 2
+      }
+    },
+    {
+      "id": "T8.6.N1",
+      "competency": "C20.a",
+      "objective": "Reconstruir ordem e padrão descendentes preservando graus",
+      "recipe": {
+        "EM29": 3,
+        "EM30": 3,
+        "EM31": 2,
+        "EM32": 2
+      }
+    },
+    {
+      "id": "T8.6.N2",
+      "competency": "C20.b",
+      "objective": "Construir escalas descendentes a partir da tônica superior",
+      "recipe": {
+        "EM33": 3,
+        "EM34": 1,
+        "EM35": 2,
+        "EM36": 4
+      }
+    },
+    {
+      "id": "T8.7.N1",
+      "competency": "C20.d",
+      "objective": "Identificar notas, graus e acidentes nas duas claves",
+      "recipe": {
+        "EM37": 4,
+        "EM38": 3,
+        "EM39": 3
+      }
+    },
+    {
+      "id": "T8.7.N2",
+      "competency": "C20.d",
+      "objective": "Completar segmentos escritos com posição e acidente",
+      "recipe": {
+        "EM40": 4,
+        "EM41": 3,
+        "EM42": 3
+      }
+    },
+    {
+      "id": "T8.7.N3",
+      "competency": "C20.d",
+      "objective": "Identificar e corrigir desvios de altura, ordem e grafia",
+      "recipe": {
+        "EM43": 3,
+        "EM44": 2,
+        "EM45": 3,
+        "EM46": 2
+      }
+    },
+    {
+      "id": "T8.8.N1",
+      "competency": "C20.e",
+      "objective": "Contrastar estruturas sonoras com referência",
+      "recipe": {
+        "EM47": 4,
+        "EM48": 3,
+        "EM49": 3
+      }
+    },
+    {
+      "id": "T8.8.N2",
+      "competency": "C20.e",
+      "objective": "Corresponder áudio a representação",
+      "recipe": {
+        "EM50": 4,
+        "EM51": 3,
+        "EM52": 3
+      }
+    },
+    {
+      "id": "T8.8.N3",
+      "competency": "C20.e",
+      "objective": "Classificar estrutura maior independentemente",
+      "recipe": {
+        "EM53": 3,
+        "EM54": 3,
+        "EM55": 4
+      }
+    },
+    {
+      "id": "T8.9.N1",
+      "competency": "C20.f",
+      "objective": "Identificar pertencimento à escala explicitada",
+      "recipe": {
+        "EM56": 4,
+        "EM57": 3,
+        "EM58": 3
+      }
+    },
+    {
+      "id": "T8.9.N2",
+      "competency": "C20.f",
+      "objective": "Selecionar ou produzir notas sob condições melódicas",
+      "recipe": {
+        "EM59": 4,
+        "EM60": 3,
+        "EM61": 3
+      }
+    },
+    {
+      "id": "T8.10.N1",
+      "competency": "C20.a–f",
+      "objective": "Revisão integrada"
+    }
+  ],
+  "families": [
+    {
+      "id": "EM01",
+      "game": "lightning",
+      "description": "Escolher Dó maior ordenada entre três"
+    },
+    {
+      "id": "EM02",
+      "game": "lightning",
+      "description": "Identificar direção solicitada"
+    },
+    {
+      "id": "EM03",
+      "game": "spot",
+      "description": "Localizar única nota substituída que rompe ordem"
+    },
+    {
+      "id": "EM04",
+      "game": "sequence",
+      "description": "Ordenar oito ocorrências nominais, partida fixa; tônicas intercambiáveis quando apenas nome"
+    },
+    {
+      "id": "EM05",
+      "game": "sequence",
+      "description": "Completar segmento de 3–4 notas"
+    },
+    {
+      "id": "EM06",
+      "game": "lightning",
+      "description": "Identificar nota ausente"
+    },
+    {
+      "id": "EM07",
+      "game": "lightning",
+      "description": "Classificar distância adjacente"
+    },
+    {
+      "id": "EM08",
+      "game": "lightning",
+      "description": "Escolher par com distância pedida"
+    },
+    {
+      "id": "EM09",
+      "game": "find",
+      "description": "Produzir próxima altura pela distância explícita"
+    },
+    {
+      "id": "EM10",
+      "game": "lightning",
+      "description": "Escolher fórmula maior entre três contrastes semanticamente distintos"
+    },
+    {
+      "id": "EM11",
+      "game": "lightning",
+      "description": "Completar distância ausente"
+    },
+    {
+      "id": "EM12",
+      "game": "lightning",
+      "description": "Localizar semitons entre graus"
+    },
+    {
+      "id": "EM13",
+      "game": "spot",
+      "description": "Identificar único passo errado"
+    },
+    {
+      "id": "EM14",
+      "game": "find",
+      "variant": "pitch_path",
+      "description": "Construir quatro alturas T–T–ST"
+    },
+    {
+      "id": "EM15",
+      "game": "find",
+      "variant": "pitch_path",
+      "description": "Completar quatro destinos a partir de prefixo"
+    },
+    {
+      "id": "EM16",
+      "game": "find",
+      "variant": "pitch_path",
+      "description": "Construir Dó maior integral, sete destinos"
+    },
+    {
+      "id": "EM17",
+      "game": "lightning",
+      "description": "Escolher altura que completa relação estrutural"
+    },
+    {
+      "id": "EM18",
+      "game": "lightning",
+      "description": "Nota para grau"
+    },
+    {
+      "id": "EM19",
+      "game": "lightning",
+      "description": "Grau para nota"
+    },
+    {
+      "id": "EM20",
+      "game": "pairs",
+      "description": "Três correspondências bijetivas nota/grau"
+    },
+    {
+      "id": "EM21",
+      "game": "lightning",
+      "description": "Identificar tônica em escala fornecida"
+    },
+    {
+      "id": "EM22",
+      "game": "lightning",
+      "description": "Identificar nome da escala fornecida"
+    },
+    {
+      "id": "EM23",
+      "game": "lightning",
+      "description": "Identificar repetição da tônica na oitava"
+    },
+    {
+      "id": "EM24",
+      "game": "lightning",
+      "description": "Identificar alteração necessária"
+    },
+    {
+      "id": "EM25",
+      "game": "sequence",
+      "description": "Completar segmento nominal"
+    },
+    {
+      "id": "EM26",
+      "game": "find",
+      "variant": "pitch_path",
+      "description": "Construir segmento de 3–4 alturas"
+    },
+    {
+      "id": "EM27",
+      "game": "find",
+      "variant": "pitch_path",
+      "description": "Construir escala integral"
+    },
+    {
+      "id": "EM28",
+      "game": "spot",
+      "description": "Identificar única nota cuja altura rompe estrutura"
+    },
+    {
+      "id": "EM29",
+      "game": "lightning",
+      "description": "Reconhecer ordem descendente"
+    },
+    {
+      "id": "EM30",
+      "game": "lightning",
+      "description": "Reconhecer/completar passos reversos"
+    },
+    {
+      "id": "EM31",
+      "game": "sequence",
+      "description": "Reconstruir sequência nominal descendente"
+    },
+    {
+      "id": "EM32",
+      "game": "lightning",
+      "description": "Identificar grau na descida"
+    },
+    {
+      "id": "EM33",
+      "game": "find",
+      "variant": "pitch_path",
+      "description": "Construir segmento descendente"
+    },
+    {
+      "id": "EM34",
+      "game": "find",
+      "variant": "pitch_path",
+      "description": "Construir escala descendente integral"
+    },
+    {
+      "id": "EM35",
+      "game": "sequence",
+      "description": "Completar segmento nominal descendente"
+    },
+    {
+      "id": "EM36",
+      "game": "lightning",
+      "description": "Escolher destino seguinte"
+    },
+    {
+      "id": "EM37",
+      "game": "lightning",
+      "description": "Identificar nota destacada na pauta"
+    },
+    {
+      "id": "EM38",
+      "game": "lightning",
+      "description": "Identificar grau exigindo leitura, sem pista ordinal"
+    },
+    {
+      "id": "EM39",
+      "game": "find",
+      "description": "Localizar altura exata escrita"
+    },
+    {
+      "id": "EM40",
+      "game": "place",
+      "description": "Produzir posição e acidente ausentes"
+    },
+    {
+      "id": "EM41",
+      "game": "lightning",
+      "description": "Escolher grafia ausente correta"
+    },
+    {
+      "id": "EM42",
+      "game": "sequence",
+      "description": "Completar segmento nominal correspondente à pauta"
+    },
+    {
+      "id": "EM43",
+      "game": "spot",
+      "description": "Identificar única altura ou ordem incorreta conforme enunciado"
+    },
+    {
+      "id": "EM44",
+      "game": "spot",
+      "description": "Identificar grafia incorreta, inclusive enarmônica"
+    },
+    {
+      "id": "EM45",
+      "game": "lightning",
+      "description": "Escolher correção de altura, ordem ou grafia"
+    },
+    {
+      "id": "EM46",
+      "game": "place",
+      "description": "Produzir correção escrita"
+    },
+    {
+      "id": "EM47",
+      "game": "listen",
+      "description": "Escolher estrutura correspondente à referência"
+    },
+    {
+      "id": "EM48",
+      "game": "listen",
+      "description": "Escolher estrutura diferente da referência"
+    },
+    {
+      "id": "EM49",
+      "game": "listen",
+      "description": "Contrastar segmentos; evidência parcial"
+    },
+    {
+      "id": "EM50",
+      "game": "listen",
+      "description": "Corresponder áudio a diagrama estático de passos"
+    },
+    {
+      "id": "EM51",
+      "game": "listen",
+      "description": "Corresponder áudio a teclado estático; referência audível se altura exata"
+    },
+    {
+      "id": "EM52",
+      "game": "listen",
+      "description": "Corresponder áudio a representação; direção não pode resolver sozinha"
+    },
+    {
+      "id": "EM53",
+      "game": "listen",
+      "description": "Classificar ascendente maior/não maior"
+    },
+    {
+      "id": "EM54",
+      "game": "listen",
+      "description": "Classificar descendente maior/não maior"
+    },
+    {
+      "id": "EM55",
+      "game": "listen",
+      "description": "Escolher única maior entre três sem referência"
+    },
+    {
+      "id": "EM56",
+      "game": "lightning",
+      "description": "Identificar pertencimento à escala dada"
+    },
+    {
+      "id": "EM57",
+      "game": "spot",
+      "description": "Identificar única nota fora da condição explícita"
+    },
+    {
+      "id": "EM58",
+      "game": "lightning",
+      "description": "Escolher melodia inteiramente na escala dada"
+    },
+    {
+      "id": "EM59",
+      "game": "lightning",
+      "description": "Escolher única nota válida entre opções"
+    },
+    {
+      "id": "EM60",
+      "game": "find",
+      "description": "Produzir qualquer altura válida"
+    },
+    {
+      "id": "EM61",
+      "game": "sequence",
+      "description": "Completar melodia por condições locais e globais"
+    }
+  ],
+  "review": {
+    "A": [
+      {
+        "family": "EM01",
+        "origin_part": "T8.1"
+      },
+      {
+        "family": "EM10",
+        "origin_part": "T8.2"
+      },
+      {
+        "family": "EM18",
+        "origin_part": "T8.3"
+      },
+      {
+        "family": "EM27",
+        "origin_part": "T8.4",
+        "scale": "Sol"
+      },
+      {
+        "family": "EM24",
+        "origin_part": "T8.5",
+        "scale": "Fá"
+      },
+      {
+        "family": "EM31",
+        "origin_part": "T8.6"
+      },
+      {
+        "family": "EM40",
+        "origin_part": "T8.7"
+      },
+      {
+        "family": "EM47",
+        "origin_part": "T8.8"
+      },
+      {
+        "family": "EM60",
+        "origin_part": "T8.9"
+      },
+      {
+        "family": "EM53",
+        "origin_part": "T8.8"
+      }
+    ],
+    "B": [
+      {
+        "family": "EM04",
+        "origin_part": "T8.1"
+      },
+      {
+        "family": "EM13",
+        "origin_part": "T8.2"
+      },
+      {
+        "family": "EM20",
+        "origin_part": "T8.3"
+      },
+      {
+        "family": "EM24",
+        "origin_part": "T8.4",
+        "scale": "Ré"
+      },
+      {
+        "family": "EM27",
+        "origin_part": "T8.5",
+        "scale": "Si♭"
+      },
+      {
+        "family": "EM34",
+        "origin_part": "T8.6"
+      },
+      {
+        "family": "EM44",
+        "origin_part": "T8.7"
+      },
+      {
+        "family": "EM50",
+        "origin_part": "T8.8"
+      },
+      {
+        "family": "EM57",
+        "origin_part": "T8.9"
+      },
+      {
+        "family": "EM54",
+        "origin_part": "T8.8"
+      }
+    ],
+    "C": [
+      {
+        "family": "EM03",
+        "origin_part": "T8.1"
+      },
+      {
+        "family": "EM12",
+        "origin_part": "T8.2"
+      },
+      {
+        "family": "EM22",
+        "origin_part": "T8.3"
+      },
+      {
+        "family": "EM25",
+        "origin_part": "T8.4",
+        "scale": "Sol ou Ré"
+      },
+      {
+        "family": "EM28",
+        "origin_part": "T8.5",
+        "scale": "Fá ou Si♭"
+      },
+      {
+        "family": "EM30",
+        "origin_part": "T8.6"
+      },
+      {
+        "family": "EM46",
+        "origin_part": "T8.7"
+      },
+      {
+        "family": "EM53",
+        "origin_part": "T8.8"
+      },
+      {
+        "family": "EM61",
+        "origin_part": "T8.9"
+      },
+      {
+        "family": "EM55",
+        "origin_part": "T8.8"
+      }
+    ]
+  },
+  "progression": {
+    "items": 10,
+    "correct": 8,
+    "d11_rounds": 33,
+    "hybrid_rounds": 23,
+    "hybrid_active": false,
+    "cumulative": true
+  },
+  "audio": {
+    "note_ms": 400,
+    "ioi_ms": 500,
+    "gap_ms": 600
+  },
+  "validation": "pending"
+}

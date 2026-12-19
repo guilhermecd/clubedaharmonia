@@ -1,0 +1,1352 @@
+{
+  "version": "1.0",
+  "stage": "T9",
+  "status": "pedagogical_specification_not_active",
+  "parts": [
+    {
+      "id": "T9.1",
+      "name": "Função e alcance"
+    },
+    {
+      "id": "T9.2",
+      "name": "Sustenidos"
+    },
+    {
+      "id": "T9.3",
+      "name": "Bemóis"
+    },
+    {
+      "id": "T9.4",
+      "name": "Escalas maiores"
+    },
+    {
+      "id": "T9.5",
+      "name": "Construção"
+    },
+    {
+      "id": "T9.6",
+      "name": "Leitura e realização"
+    },
+    {
+      "id": "T9.7",
+      "name": "Acidentes locais"
+    },
+    {
+      "id": "T9.8",
+      "name": "Percepção auditiva"
+    },
+    {
+      "id": "T9.9",
+      "name": "Revisão integrada"
+    }
+  ],
+  "levels": [
+    {
+      "id": "T9.1.N1",
+      "rodadas_boas_d11": 1,
+      "recipe": {
+        "AC01": 2,
+        "AC02": 3,
+        "AC03": 1,
+        "AC04": 2,
+        "AC05": 2
+      },
+      "objetivos_presentes": [
+        "O01",
+        "O02"
+      ]
+    },
+    {
+      "id": "T9.1.N2",
+      "rodadas_boas_d11": 2,
+      "recipe": {
+        "AC04": 1,
+        "AC05": 2,
+        "AC06": 3,
+        "AC07": 2,
+        "AC08": 2
+      },
+      "objetivos_presentes": [
+        "O02",
+        "O03"
+      ]
+    },
+    {
+      "id": "T9.2.N1",
+      "rodadas_boas_d11": 1,
+      "recipe": {
+        "AC09": 1,
+        "AC10": 2,
+        "AC12": 2,
+        "AC05": 2,
+        "AC06": 3
+      },
+      "objetivos_presentes": [
+        "O02",
+        "O03",
+        "O04"
+      ]
+    },
+    {
+      "id": "T9.2.N2",
+      "rodadas_boas_d11": 2,
+      "recipe": {
+        "AC09": 2,
+        "AC10": 2,
+        "AC11": 1,
+        "AC12": 1,
+        "AC13": 2,
+        "AC14": 1,
+        "AC15": 1
+      },
+      "objetivos_presentes": [
+        "O04",
+        "O05"
+      ]
+    },
+    {
+      "id": "T9.3.N1",
+      "rodadas_boas_d11": 1,
+      "recipe": {
+        "AC16": 1,
+        "AC17": 2,
+        "AC19": 2,
+        "AC05": 2,
+        "AC06": 3
+      },
+      "objetivos_presentes": [
+        "O02",
+        "O03",
+        "O06"
+      ]
+    },
+    {
+      "id": "T9.3.N2",
+      "rodadas_boas_d11": 2,
+      "recipe": {
+        "AC16": 2,
+        "AC17": 2,
+        "AC18": 1,
+        "AC19": 1,
+        "AC20": 2,
+        "AC21": 1,
+        "AC22": 1
+      },
+      "objetivos_presentes": [
+        "O06",
+        "O07"
+      ]
+    },
+    {
+      "id": "T9.4.N1",
+      "rodadas_boas_d11": 1,
+      "recipe": {
+        "AC23": 4,
+        "AC24": 4,
+        "AC25": 2
+      },
+      "objetivos_presentes": [
+        "O08"
+      ]
+    },
+    {
+      "id": "T9.4.N2",
+      "rodadas_boas_d11": 1,
+      "recipe": {
+        "AC26": 4,
+        "AC27": 3,
+        "AC28": 3
+      },
+      "objetivos_presentes": [
+        "O09",
+        "O10"
+      ]
+    },
+    {
+      "id": "T9.4.N3",
+      "rodadas_boas_d11": 2,
+      "recipe": {
+        "AC23": 1,
+        "AC24": 1,
+        "AC26": 1,
+        "AC29": 4,
+        "AC30": 3
+      },
+      "objetivos_presentes": [
+        "O08",
+        "O09",
+        "O10"
+      ]
+    },
+    {
+      "id": "T9.5.N1",
+      "rodadas_boas_d11": 1,
+      "recipe": {
+        "AC31": 4,
+        "AC32": 1,
+        "AC33": 4,
+        "AC34": 1
+      },
+      "objetivos_presentes": [
+        "O11",
+        "O12"
+      ]
+    },
+    {
+      "id": "T9.5.N2",
+      "rodadas_boas_d11": 2,
+      "recipe": {
+        "AC31": 1,
+        "AC33": 1,
+        "AC35": 4,
+        "AC36": 4
+      },
+      "objetivos_presentes": [
+        "O11",
+        "O12",
+        "O13"
+      ]
+    },
+    {
+      "id": "T9.6.N1",
+      "rodadas_boas_d11": 1,
+      "recipe": {
+        "AC37": 4,
+        "AC38": 4,
+        "AC39": 2
+      },
+      "objetivos_presentes": [
+        "O14"
+      ]
+    },
+    {
+      "id": "T9.6.N2",
+      "rodadas_boas_d11": 1,
+      "recipe": {
+        "AC37": 1,
+        "AC40": 3,
+        "AC41": 3,
+        "AC42": 3
+      },
+      "objetivos_presentes": [
+        "O14",
+        "O15"
+      ]
+    },
+    {
+      "id": "T9.6.N3",
+      "rodadas_boas_d11": 2,
+      "recipe": {
+        "AC37": 1,
+        "AC42": 1,
+        "AC43": 3,
+        "AC44": 3,
+        "AC45": 2
+      },
+      "objetivos_presentes": [
+        "O14",
+        "O15",
+        "O16"
+      ]
+    },
+    {
+      "id": "T9.7.N1",
+      "rodadas_boas_d11": 1,
+      "recipe": {
+        "AC46": 4,
+        "AC47": 3,
+        "AC48": 3
+      },
+      "objetivos_presentes": [
+        "O17"
+      ]
+    },
+    {
+      "id": "T9.7.N2",
+      "rodadas_boas_d11": 1,
+      "recipe": {
+        "AC49": 4,
+        "AC50": 3,
+        "AC53": 3
+      },
+      "objetivos_presentes": [
+        "O18",
+        "O19"
+      ]
+    },
+    {
+      "id": "T9.7.N3",
+      "rodadas_boas_d11": 1,
+      "recipe": {
+        "AC51": 4,
+        "AC52": 4,
+        "AC53": 2
+      },
+      "objetivos_presentes": [
+        "O18",
+        "O19"
+      ]
+    },
+    {
+      "id": "T9.7.N4",
+      "rodadas_boas_d11": 2,
+      "recipe": {
+        "AC54": 4,
+        "AC55": 4,
+        "AC52": 1,
+        "AC53": 1
+      },
+      "objetivos_presentes": [
+        "O18",
+        "O19",
+        "O20"
+      ]
+    },
+    {
+      "id": "T9.8.N1",
+      "rodadas_boas_d11": 1,
+      "recipe": {
+        "AC56": 4,
+        "AC57": 6
+      },
+      "objetivos_presentes": [
+        "O21"
+      ]
+    },
+    {
+      "id": "T9.8.N2",
+      "rodadas_boas_d11": 1,
+      "recipe": {
+        "AC59": 4,
+        "AC60": 3,
+        "AC61": 3
+      },
+      "objetivos_presentes": [
+        "O22"
+      ]
+    },
+    {
+      "id": "T9.8.N3",
+      "rodadas_boas_d11": 2,
+      "recipe": {
+        "AC62": 4,
+        "AC63": 5,
+        "AC59": 1
+      },
+      "objetivos_presentes": [
+        "O22",
+        "O23"
+      ]
+    },
+    {
+      "id": "T9.9.N1",
+      "rodadas_boas_d11": 3,
+      "variantes": {
+        "A": [
+          "AC02",
+          "AC10",
+          "AC17",
+          "AC24",
+          "AC31",
+          "AC38",
+          "AC46",
+          "AC56",
+          "AC60",
+          "AC50"
+        ],
+        "B": [
+          "AC07",
+          "AC13",
+          "AC20",
+          "AC26",
+          "AC36",
+          "AC40",
+          "AC49",
+          "AC59",
+          "AC62",
+          "AC53"
+        ],
+        "C": [
+          "AC08",
+          "AC15",
+          "AC22",
+          "AC30",
+          "AC35",
+          "AC44",
+          "AC54",
+          "AC57",
+          "AC63",
+          "AC55"
+        ]
+      },
+      "objetivos_presentes": [
+        "O24",
+        "O25"
+      ]
+    }
+  ],
+  "families": [
+    {
+      "id": "AC01",
+      "objetivo": "O01",
+      "dimensao": "C21.a",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Selecionar exclusivamente a região da armadura",
+        "parcial": null,
+        "validade": "Mostrar armadura não vazia e regiões distintas"
+      },
+      "description": "Localizar armadura",
+      "game": "lightning"
+    },
+    {
+      "id": "AC02",
+      "objetivo": "O01",
+      "dimensao": "C21.a",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Classificar corretamente a função fixa ou local (ou ausência de alteração fixa)",
+        "parcial": null,
+        "validade": "Não confundir armadura vazia com acidente local"
+      },
+      "description": "Distinguir função",
+      "game": "lightning"
+    },
+    {
+      "id": "AC03",
+      "objetivo": "O01",
+      "dimensao": "C21.a",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Três associações corretas",
+        "parcial": "Uma associação correta",
+        "validade": "Três funções distintas; bijeção; sem armadura vazia"
+      },
+      "description": "Associar regiões e funções",
+      "game": "pairs"
+    },
+    {
+      "id": "AC04",
+      "objetivo": "O02",
+      "dimensao": "C21.a",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Nome ou conjunto exato de nomes afetados",
+        "parcial": null,
+        "validade": "Não exigir nome da escala antes de T9.4"
+      },
+      "description": "Identificar nome afetado",
+      "game": "lightning"
+    },
+    {
+      "id": "AC05",
+      "objetivo": "O02",
+      "dimensao": "C21.a",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Conjunto exato de ocorrências afetadas",
+        "parcial": null,
+        "validade": "4–6 ocorrências, afetadas e não afetadas; sem locais"
+      },
+      "description": "Selecionar ocorrências afetadas",
+      "game": "lightning"
+    },
+    {
+      "id": "AC06",
+      "objetivo": "O03",
+      "dimensao": "C21.a",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Tecla da altura efetiva exata",
+        "parcial": "Classe sonora correta em oitava errada",
+        "validade": "Registro explícito; incluir afetadas e não afetadas"
+      },
+      "description": "Localizar altura no teclado em registros",
+      "game": "find"
+    },
+    {
+      "id": "AC07",
+      "objetivo": "O03",
+      "dimensao": "C21.a",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Altura efetiva solicitada após barra",
+        "parcial": null,
+        "validade": "Sem locais; barra não altera armadura"
+      },
+      "description": "Interpretar após barra",
+      "game": "lightning"
+    },
+    {
+      "id": "AC08",
+      "objetivo": "O03",
+      "dimensao": "C21.a",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Selecionar única interpretação errada",
+        "parcial": null,
+        "validade": "Exatamente um erro de alcance"
+      },
+      "description": "Identificar erro de alcance",
+      "game": "spot"
+    },
+    {
+      "id": "AC09",
+      "objetivo": "O04",
+      "dimensao": "C21.b",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Conjunto nominal exato dos sustenidos",
+        "parcial": null,
+        "validade": "Um ou dois conforme nível; ambas as claves"
+      },
+      "description": "Reconhecer composição com sustenidos",
+      "game": "lightning"
+    },
+    {
+      "id": "AC10",
+      "objetivo": "O04",
+      "dimensao": "C21.b",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Linha ou espaço convencional solicitado",
+        "parcial": null,
+        "validade": "Identificar sinal e clave sem ambiguidade"
+      },
+      "description": "Identificar posição de sustenido",
+      "game": "lightning"
+    },
+    {
+      "id": "AC11",
+      "objetivo": "O04",
+      "dimensao": "C21.b",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Três associações corretas",
+        "parcial": "Uma associação correta",
+        "validade": "Vazio, um e dois sustenidos; bijeção"
+      },
+      "description": "Associar armaduras 0/1/2 sustenidos",
+      "game": "pairs"
+    },
+    {
+      "id": "AC12",
+      "objetivo": "O04",
+      "dimensao": "C21.b",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Escolher representação equivalente na outra clave",
+        "parcial": null,
+        "validade": "Mesma composição, posição convencional na clave destino"
+      },
+      "description": "Reconhecer em outra clave",
+      "game": "lightning"
+    },
+    {
+      "id": "AC13",
+      "objetivo": "O05",
+      "dimensao": "C21.b",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Dois móveis corretos na ordem",
+        "parcial": "Um móvel correto na posição",
+        "validade": "Quatro cartões; dois destinos móveis"
+      },
+      "description": "Ordenar dois sustenidos",
+      "game": "sequence"
+    },
+    {
+      "id": "AC14",
+      "objetivo": "O05",
+      "dimensao": "C21.b",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Completar trecho solicitado da ordem com referência disponível",
+        "parcial": null,
+        "validade": "Avaliar apenas primeiros dois; não exigir ordem completa de memória"
+      },
+      "description": "Recuperar ordem completa como referência",
+      "game": "lightning"
+    },
+    {
+      "id": "AC15",
+      "objetivo": "O05",
+      "dimensao": "C21.b",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Selecionar único erro de composição, posição ou ordem",
+        "parcial": null,
+        "validade": "Uma violação inequívoca"
+      },
+      "description": "Identificar erro de sustenidos",
+      "game": "spot"
+    },
+    {
+      "id": "AC16",
+      "objetivo": "O06",
+      "dimensao": "C21.b",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Conjunto nominal exato dos bemóis",
+        "parcial": null,
+        "validade": "Um ou dois conforme nível; ambas as claves"
+      },
+      "description": "Reconhecer composição com bemóis",
+      "game": "lightning"
+    },
+    {
+      "id": "AC17",
+      "objetivo": "O06",
+      "dimensao": "C21.b",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Linha ou espaço convencional solicitado",
+        "parcial": null,
+        "validade": "Identificar sinal e clave sem ambiguidade"
+      },
+      "description": "Identificar posição de bemol",
+      "game": "lightning"
+    },
+    {
+      "id": "AC18",
+      "objetivo": "O06",
+      "dimensao": "C21.b",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Três associações corretas",
+        "parcial": "Uma associação correta",
+        "validade": "Vazio, um e dois bemóis; bijeção"
+      },
+      "description": "Associar armaduras 0/1/2 bemóis",
+      "game": "pairs"
+    },
+    {
+      "id": "AC19",
+      "objetivo": "O06",
+      "dimensao": "C21.b",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Escolher representação equivalente na outra clave",
+        "parcial": null,
+        "validade": "Mesma composição, posição convencional na clave destino"
+      },
+      "description": "Reconhecer em outra clave",
+      "game": "lightning"
+    },
+    {
+      "id": "AC20",
+      "objetivo": "O07",
+      "dimensao": "C21.b",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Dois móveis corretos na ordem",
+        "parcial": "Um móvel correto na posição",
+        "validade": "Quatro cartões; dois destinos móveis"
+      },
+      "description": "Ordenar dois bemóis",
+      "game": "sequence"
+    },
+    {
+      "id": "AC21",
+      "objetivo": "O07",
+      "dimensao": "C21.b",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Completar trecho solicitado da ordem com referência disponível",
+        "parcial": null,
+        "validade": "Avaliar apenas primeiros dois"
+      },
+      "description": "Recuperar ordem completa como referência",
+      "game": "lightning"
+    },
+    {
+      "id": "AC22",
+      "objetivo": "O07",
+      "dimensao": "C21.b",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Selecionar único erro de composição, posição ou ordem",
+        "parcial": null,
+        "validade": "Mistura de sinais só como configuração inválida; um erro"
+      },
+      "description": "Identificar erro de bemóis",
+      "game": "spot"
+    },
+    {
+      "id": "AC23",
+      "objetivo": "O08",
+      "dimensao": "C21.c",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Conjunto exato das alterações da escala dada",
+        "parcial": null,
+        "validade": "Escala completa e grafia diatônica"
+      },
+      "description": "Identificar conjunto de alterações da escala",
+      "game": "lightning"
+    },
+    {
+      "id": "AC24",
+      "objetivo": "O08",
+      "dimensao": "C21.c",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Selecionar armadura correspondente à escala dada",
+        "parcial": null,
+        "validade": "Cinco escalas obrigatórias; não inferir tonalidade"
+      },
+      "description": "Escolher armadura da escala",
+      "game": "lightning"
+    },
+    {
+      "id": "AC25",
+      "objetivo": "O08",
+      "dimensao": "C21.c",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Dois sinais na ordem correta",
+        "parcial": "Um móvel correto na posição",
+        "validade": "Ré ou Si♭; dois destinos"
+      },
+      "description": "Ordenar alterações de Ré ou Si♭",
+      "game": "sequence"
+    },
+    {
+      "id": "AC26",
+      "objetivo": "O09",
+      "dimensao": "C21.c",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Selecionar escala maior correspondente",
+        "parcial": null,
+        "validade": "Não perguntar tonalidade real da música"
+      },
+      "description": "Identificar escala maior correspondente",
+      "game": "lightning"
+    },
+    {
+      "id": "AC27",
+      "objetivo": "O09",
+      "dimensao": "C21.c",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Três associações corretas",
+        "parcial": "Uma associação correta",
+        "validade": "Três escalas distintas e armaduras bijetivas"
+      },
+      "description": "Associar três pares",
+      "game": "pairs"
+    },
+    {
+      "id": "AC28",
+      "objetivo": "O10",
+      "dimensao": "C21.c",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Todos os móveis corretos na sequência da escala",
+        "parcial": "Pelo menos metade dos móveis corretos nas posições",
+        "validade": "Tônica fornecida; não pontuar fixos; não exigir intervalos formais"
+      },
+      "description": "Reconstruir escala com tônica dada",
+      "game": "sequence"
+    },
+    {
+      "id": "AC29",
+      "objetivo": "O10",
+      "dimensao": "C21.c",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Identificar corretamente a estrutura T/ST solicitada",
+        "parcial": null,
+        "validade": "Exigir análise de distâncias, não só nome da escala"
+      },
+      "description": "Verificar padrão de distâncias",
+      "game": "lightning"
+    },
+    {
+      "id": "AC30",
+      "objetivo": "O10",
+      "dimensao": "C21.c",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Selecionar única incompatibilidade estrutural",
+        "parcial": null,
+        "validade": "Um erro de altura; não bastar reconhecer nome da escala"
+      },
+      "description": "Identificar incompatibilidade estrutural",
+      "game": "spot"
+    },
+    {
+      "id": "AC31",
+      "objetivo": "O11",
+      "dimensao": "C21.d",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Conjunto, ordem e posições exatos em sol",
+        "parcial": "Regra P de construção",
+        "validade": "Cinco configurações; vazio confirmado explicitamente"
+      },
+      "description": "Construir em sol",
+      "game": "place"
+    },
+    {
+      "id": "AC32",
+      "objetivo": "O11",
+      "dimensao": "C21.d",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Completar armadura em sol corretamente",
+        "parcial": "Regra P de construção",
+        "validade": "Ré ou Si♭; primeiro sinal fixo não pontua"
+      },
+      "description": "Completar em sol",
+      "game": "place"
+    },
+    {
+      "id": "AC33",
+      "objetivo": "O12",
+      "dimensao": "C21.d",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Conjunto, ordem e posições exatos em fá",
+        "parcial": "Regra P de construção",
+        "validade": "Cinco configurações; vazio confirmado explicitamente"
+      },
+      "description": "Construir em fá",
+      "game": "place"
+    },
+    {
+      "id": "AC34",
+      "objetivo": "O12",
+      "dimensao": "C21.d",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Completar armadura em fá corretamente",
+        "parcial": "Regra P de construção",
+        "validade": "Ré ou Si♭; primeiro sinal fixo não pontua"
+      },
+      "description": "Completar em fá",
+      "game": "place"
+    },
+    {
+      "id": "AC35",
+      "objetivo": "O13",
+      "dimensao": "C21.d",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Converter sol para fá com conjunto, ordem e posições exatos",
+        "parcial": "Regra P de construção",
+        "validade": "Destino vazio; sem pistas de quantidade"
+      },
+      "description": "Converter sol para fá",
+      "game": "place"
+    },
+    {
+      "id": "AC36",
+      "objetivo": "O13",
+      "dimensao": "C21.d",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Converter fá para sol com conjunto, ordem e posições exatos",
+        "parcial": "Regra P de construção",
+        "validade": "Destino vazio; sem pistas de quantidade"
+      },
+      "description": "Converter fá para sol",
+      "game": "place"
+    },
+    {
+      "id": "AC37",
+      "objetivo": "O14",
+      "dimensao": "C21.e",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Nome nominal ou altura exata conforme enunciado",
+        "parcial": null,
+        "validade": "Declarar granularidade; sem locais"
+      },
+      "description": "Identificar nota efetiva",
+      "game": "lightning"
+    },
+    {
+      "id": "AC38",
+      "objetivo": "O14",
+      "dimensao": "C21.e",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Tecla da altura exata",
+        "parcial": "Classe sonora correta em oitava errada",
+        "validade": "Sem locais; registro explícito"
+      },
+      "description": "Localizar altura exata no teclado",
+      "game": "find"
+    },
+    {
+      "id": "AC39",
+      "objetivo": "O14",
+      "dimensao": "C21.e",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Classificar corretamente igualdade sonora",
+        "parcial": null,
+        "validade": "Mesma posição escrita; alterar armadura; balancear respostas"
+      },
+      "description": "Comparar mesma posição sob armaduras",
+      "game": "lightning"
+    },
+    {
+      "id": "AC40",
+      "objetivo": "O15",
+      "dimensao": "C21.e",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Todos os nomes efetivos na ordem",
+        "parcial": "Pelo menos metade das posições móveis corretas",
+        "validade": "3–5 notas; sem locais"
+      },
+      "description": "Ler sequência de nomes",
+      "game": "sequence"
+    },
+    {
+      "id": "AC41",
+      "objetivo": "O15",
+      "dimensao": "C21.e",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Todas as teclas efetivas na ordem",
+        "parcial": "Pelo menos metade das posições móveis corretas",
+        "validade": "3–5 notas; registro explícito"
+      },
+      "description": "Realizar sequência no teclado",
+      "game": "find"
+    },
+    {
+      "id": "AC42",
+      "objetivo": "O15",
+      "dimensao": "C21.e",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Selecionar única interpretação errada",
+        "parcial": null,
+        "validade": "Um erro; sem locais"
+      },
+      "description": "Identificar erro de leitura",
+      "game": "spot"
+    },
+    {
+      "id": "AC43",
+      "objetivo": "O16",
+      "dimensao": "C21.e",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Posição escrita exata sob armadura dada",
+        "parcial": null,
+        "validade": "Sem locais; grafia e registro determinados"
+      },
+      "description": "Escrever nota",
+      "game": "place"
+    },
+    {
+      "id": "AC44",
+      "objetivo": "O16",
+      "dimensao": "C21.e",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Posição escrita exata correspondente à tecla",
+        "parcial": null,
+        "validade": "Uma grafia autorizada; sem locais"
+      },
+      "description": "Representar tecla na pauta",
+      "game": "place"
+    },
+    {
+      "id": "AC45",
+      "objetivo": "O16",
+      "dimensao": "C21.e",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Todas as posições escritas corretas na ordem",
+        "parcial": "Pelo menos metade das posições móveis corretas",
+        "validade": "3–5 notas; sem locais"
+      },
+      "description": "Escrever sequência",
+      "game": "place"
+    },
+    {
+      "id": "AC46",
+      "objetivo": "O17",
+      "dimensao": "C21.e",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Altura efetiva após acidente local",
+        "parcial": null,
+        "validade": "Sinal absoluto; não somar alterações"
+      },
+      "description": "Interpretar acidente local",
+      "game": "lightning"
+    },
+    {
+      "id": "AC47",
+      "objetivo": "O17",
+      "dimensao": "C21.e",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Tecla da altura efetiva exata",
+        "parcial": "Classe sonora correta em oitava errada",
+        "validade": "Registro explícito"
+      },
+      "description": "Localizar altura com acidente local",
+      "game": "find"
+    },
+    {
+      "id": "AC48",
+      "objetivo": "O17",
+      "dimensao": "C21.e",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Selecionar único acidente local necessário",
+        "parcial": null,
+        "validade": "Sem local anterior; excluir sinal redundante"
+      },
+      "description": "Escolher sinal local necessário",
+      "game": "lightning"
+    },
+    {
+      "id": "AC49",
+      "objetivo": "O18",
+      "dimensao": "C21.e",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Interpretar corretamente persistência ou substituição solicitada",
+        "parcial": null,
+        "validade": "Mesmo registro e compasso"
+      },
+      "description": "Interpretar persistência ou substituição",
+      "game": "lightning"
+    },
+    {
+      "id": "AC50",
+      "objetivo": "O18",
+      "dimensao": "C21.e",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Todas as alturas efetivas na ordem",
+        "parcial": "Pelo menos metade das posições móveis corretas",
+        "validade": "Compasso completo; persistência/substituição"
+      },
+      "description": "Interpretar sequência contextual",
+      "game": "sequence"
+    },
+    {
+      "id": "AC51",
+      "objetivo": "O19",
+      "dimensao": "C21.e",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Altura efetiva no outro registro",
+        "parcial": null,
+        "validade": "Mesmo nome, outra oitava; local não se propaga"
+      },
+      "description": "Interpretar outro registro",
+      "game": "lightning"
+    },
+    {
+      "id": "AC52",
+      "objetivo": "O19",
+      "dimensao": "C21.e",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Altura efetiva no novo compasso",
+        "parcial": null,
+        "validade": "Novo ataque; sem ligadura salvo variante explícita"
+      },
+      "description": "Interpretar após barra",
+      "game": "lightning"
+    },
+    {
+      "id": "AC53",
+      "objetivo": "O19",
+      "dimensao": "C21.e",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Selecionar único erro contextual",
+        "parcial": null,
+        "validade": "Registrar O18 ou O19 conforme operação necessária"
+      },
+      "description": "Identificar erro contextual",
+      "game": "spot"
+    },
+    {
+      "id": "AC54",
+      "objetivo": "O20",
+      "dimensao": "C21.e",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Interpretar corretamente altura ligada ou novo ataque solicitado",
+        "parcial": null,
+        "validade": "Ligadura entre alturas idênticas; métrica completa"
+      },
+      "description": "Interpretar ligadura e novo ataque",
+      "game": "lightning"
+    },
+    {
+      "id": "AC55",
+      "objetivo": "O20",
+      "dimensao": "C21.e",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Selecionar único erro de interpretação da ligadura ou novo ataque",
+        "parcial": null,
+        "validade": "Não confundir ligadura de prolongamento e expressão"
+      },
+      "description": "Identificar erro de ligadura",
+      "game": "spot"
+    },
+    {
+      "id": "AC56",
+      "objetivo": "O21",
+      "dimensao": "C21.f",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Classificar corretamente igualdade ou diferença sonora",
+        "parcial": null,
+        "validade": "Áudio indispensável; balancear 2/2 em N1"
+      },
+      "description": "Discriminar igual/diferente",
+      "game": "listen"
+    },
+    {
+      "id": "AC57",
+      "objetivo": "O21",
+      "dimensao": "C21.f",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Selecionar áudio correspondente à referência",
+        "parcial": null,
+        "validade": "Alternativas sonoramente distintas; replay livre"
+      },
+      "description": "Associar som à referência",
+      "game": "listen"
+    },
+    {
+      "id": "AC58",
+      "objetivo": "O21",
+      "dimensao": "C21.f",
+      "experimental": true,
+      "criterio_resposta": {
+        "integral": "Selecionar região alterada",
+        "parcial": null,
+        "validade": "Experimental; seis ataques; alteração única"
+      },
+      "description": "Localizar região sonora alterada",
+      "game": "listen"
+    },
+    {
+      "id": "AC59",
+      "objetivo": "O22",
+      "dimensao": "C21.f",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Selecionar representação escrita correspondente ao áudio",
+        "parcial": null,
+        "validade": "Âncora quando necessária; sem equivalentes sonoros concorrentes"
+      },
+      "description": "Associar áudio à pauta",
+      "game": "listen"
+    },
+    {
+      "id": "AC60",
+      "objetivo": "O22",
+      "dimensao": "C21.f",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Selecionar armadura compatível com áudio e pauta",
+        "parcial": null,
+        "validade": "Cada alternativa produz sequência sonora distinta"
+      },
+      "description": "Escolher armadura pelo áudio",
+      "game": "listen"
+    },
+    {
+      "id": "AC61",
+      "objetivo": "O22",
+      "dimensao": "C21.f",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Selecionar acidente local compatível com áudio e contexto",
+        "parcial": null,
+        "validade": "Alternativas sonoramente distintas; referência quando necessária"
+      },
+      "description": "Escolher sinal local pelo áudio",
+      "game": "listen"
+    },
+    {
+      "id": "AC62",
+      "objetivo": "O23",
+      "dimensao": "C21.f",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Classificar execução como correta ou incorreta",
+        "parcial": null,
+        "validade": "Áudio indispensável; balancear 2/2 em N3"
+      },
+      "description": "Verificar execução",
+      "game": "listen"
+    },
+    {
+      "id": "AC63",
+      "objetivo": "O23",
+      "dimensao": "C21.f",
+      "experimental": false,
+      "criterio_resposta": {
+        "integral": "Selecionar execução sonora correspondente à escrita",
+        "parcial": null,
+        "validade": "Alternativas distintas em altura; timbre/duração controlados"
+      },
+      "description": "Escolher execução sonora",
+      "game": "listen"
+    }
+  ],
+  "competencia": "C21",
+  "armaduras": {
+    "Dó": [],
+    "Sol": [
+      "Fá♯"
+    ],
+    "Ré": [
+      "Fá♯",
+      "Dó♯"
+    ],
+    "Fá": [
+      "Si♭"
+    ],
+    "Si♭": [
+      "Si♭",
+      "Mi♭"
+    ]
+  },
+  "opcionais": {
+    "Lá": [
+      "Fá♯",
+      "Dó♯",
+      "Sol♯"
+    ],
+    "Mi♭": [
+      "Si♭",
+      "Mi♭",
+      "Lá♭"
+    ]
+  },
+  "progressao": {
+    "itens": 10,
+    "acertos_integrais": 8,
+    "hibrido_ativo": false,
+    "rodadas_hibrido": 23
+  },
+  "excecoes": {
+    "T9.5.N1": {
+      "colocacao": 10
+    },
+    "T9.5.N2": {
+      "colocacao": 10,
+      "longas": 4
+    },
+    "T9.8.N1": {
+      "binarias": 4,
+      "principal": 6
+    },
+    "T9.8.N3": {
+      "binarias": 4,
+      "principal": 5
+    }
+  },
+  "pendencias": [
+    "geradores e independência D11",
+    "esquema oficial",
+    "validação V1–V5",
+    "conferência independente das partituras",
+    "histórico P53–P104",
+    "áudio e CP experimental"
+  ],
+  "posicoes_convencionais": {
+    "sol": {
+      "Fá♯": "Fá5 linha 5",
+      "Dó♯": "Dó5 espaço 3",
+      "Si♭": "Si4 linha 3",
+      "Mi♭": "Mi5 espaço 4",
+      "Sol♯": "Sol5 espaço acima",
+      "Lá♭": "Lá4 espaço 2"
+    },
+    "fá": {
+      "Fá♯": "Fá3 linha 4",
+      "Dó♯": "Dó3 espaço 2",
+      "Si♭": "Si2 linha 2",
+      "Mi♭": "Mi3 espaço 3",
+      "Sol♯": "Sol3 espaço 4",
+      "Lá♭": "Lá2 espaço 1"
+    }
+  },
+  "cp_experimental": {
+    "ativo_como_bloqueio": false,
+    "momentos": 2,
+    "itens_por_momento": 28,
+    "minimo_integral": 23,
+    "minimo_auditivo": 4,
+    "cotas": [
+      2,
+      3,
+      6,
+      6,
+      6,
+      5
+    ]
+  },
+  "variantes_AC53": {
+    "intracompasso": "O18",
+    "alcance": "O19"
+  },
+  "cotas_T9_4_N2": {
+    "individuais": 7,
+    "minimo_por_escala": 1,
+    "reforcos_escalas_distintas": 2,
+    "pares": 3,
+    "escalas_distintas_por_par": 3,
+    "cobertura_conjunta_pares": 5,
+    "alternancia": "prospectiva",
+    "decisao": "P312"
+  },
+  "CC01_aprovada": {
+    "receitas": {
+      "T9.2.N1": {
+        "AC09": 1,
+        "AC10": 2,
+        "AC12": 2,
+        "AC05": 2,
+        "AC06": 3
+      },
+      "T9.3.N1": {
+        "AC16": 1,
+        "AC17": 2,
+        "AC19": 2,
+        "AC05": 2,
+        "AC06": 3
+      }
+    },
+    "origem_recuperacao": {
+      "AC05": "O02",
+      "AC06": "O03"
+    },
+    "status": "incorporada",
+    "restricao": "apenas armadura de um acidente do tipo da parte; sem locais; sem nome da escala exigido",
+    "decisoes": [
+      "P326",
+      "P327",
+      "P328",
+      "P329"
+    ]
+  },
+  "compatibilidade_esquema": {
+    "precedente": "T8 main",
+    "canonico": "clube-trilha/1 — proposta conceitual consultada; conversão não autorizada",
+    "certificado": false
+  }
+}

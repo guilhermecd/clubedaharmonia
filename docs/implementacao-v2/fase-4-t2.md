@@ -92,7 +92,7 @@ Final: theory, i18n, games, web, API, API ponta a ponta, Playwright, lint, forma
 
 ## Pendências transversais (registradas, fora desta fase)
 
-Validação com César, Renan e alunos; calibração e audibilidade do áudio; harmonização da matriz (inclusive A5/C07); divergências documentais da T3/T4; "Pronto" × toque direto entre etapas; esquema canônico YAML; ativação das versões revisadas; migração real com backup e reversão; substituição automática de itens; laboratório do teclado e recuperação guiada.
+Validação com César, Renan e alunos; calibração e audibilidade do áudio; harmonização da matriz (inclusive A5/C07); divergências documentais da T3/T4; "Pronto" × toque direto entre etapas; esquema canônico YAML; ativação das versões revisadas; migração real com backup e reversão; substituição automática de itens; laboratório do teclado e recuperação guiada. Acrescentadas em 19/12/2026: uma forma única, para todas as etapas, de identificar competências preparatórias item a item (hoje `answers.preparatory` só qualifica o C08 da T3); e a correção da execução duplicada do CI (depois da T2, com diagnóstico dos gatilhos antes de alterar).
 
 ## Divergências documentais identificadas no diagnóstico
 
@@ -131,3 +131,45 @@ Validação com César, Renan e alunos; calibração e audibilidade do áudio; h
 | ESLint, Prettier, tipos | sem erros |
 
 O teste da T3 v2 que usava a T2.1 como "parte ainda sem 2.0" passou a usar a T1.1.
+
+## Decisões de 19/12/2026 (aprovação do 4A)
+
+1. **Competências preparatórias, opção A (provisória):** sem migração. G1–G3 são evidência preparatória de C06, identificável pelo objetivo (O01) e pela família (`T2_PREPARATORY_FAMILIES`). `preparatory = false` nas respostas da T2 **não** é evidência plena de conhecimento dos nomes; a distinção vale também nas revisões O17/O18 (a origem é preservada). Pendência transversal registrada acima.
+2. **Área de toque ampliada dos grupos:** implementar agora (feito no 4B).
+3. **Dica da D1** ("Procure o grupo de 2 pretas."): mantida. O Dó nunca é destacado antes da resposta.
+4. **CI duplicado:** tarefa técnica separada, depois da T2, com diagnóstico e proposta antes de alterar.
+
+## Bloco 4B · T2.3 e T2.4 (feito)
+
+| Objetivo | Receita (YAML) | Nomes | Competência gravada |
+|---|---|---|---|
+| O03 | L1 4, L2 3, L3 3 | Dó, Ré, Mi | C06 |
+| O04 | L1 4, L2 3, L3 3 | Fá, Sol, Lá, Si | C06 |
+| O05 | L1 4, L2 3, L3 3 | os 7 | C06 |
+| O06 | N1 6, N2 2, N3 2 (origem O03) | Dó, Ré, Mi; N1 com as 3 opções fixas | C06 |
+| O07 | N1 6, N2 2, N3 2 (origem O04) | Fá, Sol, Lá, Si; N1 com as 4 fixas | C06 |
+| O08 | N1 6, N2 2, N3 2 (origem O05) | os 7; N1 com 4 nomes seguidos em volta do aceso | C06 |
+
+- **Recortes:** 8 brancas, sem nomes, começando em Mi, Fá ou Si (oitavas 3 e 4), **nunca no nome perguntado**: o nome aparece uma vez só, com seu grupo inteiro ao lado. Inícios e oitavas revezam por família e por nome; o mesmo nome cai em lugares diferentes da tela (teste).
+- **L1:** "Toque o …"; vale toda tecla com o nome (nos recortes sorteados há uma; o teste de correção confere duas ocorrências num recorte Fá–Fá).
+- **L2:** "entre o X e o Z", "logo depois do X" ou "logo antes do Z", só com nomes já ensinados (no O03, só Dó, Ré e Mi; no O04 e no O05, os 7). "Depois" é sempre para o agudo, na ordem dos nomes. Os três tipos aparecem (teste).
+- **L3 / N3:** duas brancas acesas, de nomes diferentes, **exatamente uma** com o nome pedido, no máximo 3 brancas de distância; "Tecla 1" é a da esquerda e o lado certo é equilibrado na rodada.
+- **N1:** uma branca acesa. Opções fixas no O06/O07 (na ordem dos nomes, então o nome aceso segue o lugar equilibrado da resposta); no O08, 4 nomes seguidos em volta do aceso (os vizinhos, confusões comuns), com o certo nos 4 lugares (teste).
+- **N2:** "Esta tecla é o …?" com **um Sim e um Não por rodada** (equilíbrio próprio da família, separado da N3, que também tem 2 opções); o Não acende um vizinho dentro do nível.
+- **N3:** grava `originObjectiveId` O03/O04/O05, com as competências da origem; não conta como nomeação.
+- **Mesmo nome no máximo 2 vezes seguidas** (§3), pelo nome de que a questão trata.
+- **Tecla preta** onde se pede nota natural (L1, L2): o retorno da 4A.
+- **Área ampliada dos grupos (G1):** faixa de 48 px acima de cada grupo inteiro, da largura do grupo, sem cobrir nenhuma branca; as duas faixas sempre aparecem (nenhuma revela a resposta); o toque vale pelo grupo; depois da resposta o grupo inteiro fica marcado e as faixas se desligam. Campo `groupArea` na questão (só G1 da 2.0); dica "Toque nas pretas ou na faixa em cima delas.". A 1.0 não muda.
+- **Cartão da T2.3 na 2.0:** teclado de Fá a Fá com os nomes (não começa no Dó, então o nome vem dos grupos, não do lugar), e o texto acrescenta "O nome vem dos grupos de pretas, não do lugar na tela. Nas perguntas, os nomes saem das teclas.". Textos em `trail.cardV2`; o cartão e o caminho de experimentar passaram a levar `?version=2.0`. Para os alunos (1.0), o cartão é o de antes.
+
+| Teste | Resultado |
+|---|---|
+| Geradores reais (400 rodadas por nível): contra o YAML (receita, família e jogo, origem da N3) e contra as decisões (C06, modalidade, nomes do nível, relações, uma das duas teclas, Sim e Não, opções fixas e plausíveis, lugar da resposta, repetição de nomes) | 32 de 32 |
+| `packages/games` inteiro | 662 de 662 |
+| API: rodadas da 2.0 dos 8 níveis (T2.1 a T2.4) gravando objetivo, origem da N3, competências, modalidade; `naturalOnly`, `groupArea`; T2.5 recusada na 2.0; T3 v2; health | 34 de 34 |
+| Front, unidade (cartão por versão; faixa dos grupos) | 208 de 208 |
+| Navegador Chromium Linux, 3 tamanhos: T2.1 a T2.4 da 2.0 inteiras (2 sementes), todas erradas, faixa do grupo (toque 3 px dentro da borda direita vale o grupo; toque abaixo da borda esquerda é a branca de baixo; grupo inteiro marcado; faixas desligadas), L1 sem nomes, N1 com 3 e 4 opções | 87 de 87 |
+| Regressão: `keyboard.spec` e `trial.spec` (3 tamanhos); `t3-v2.spec` e `t4.spec` em 360 | 3 e 108 |
+| ESLint, Prettier, tipos | sem erros |
+
+Fotos em `docs/telas/t2v2-*-360.png` e `-1280.png`: `g1-area`, `g3-interna-3`, `d1`, `d1-preta`, `cartao-T2.3`, `l1`, `l3`, `n1-3-opcoes`, `n1-4-opcoes`.

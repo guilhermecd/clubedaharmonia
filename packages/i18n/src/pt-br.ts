@@ -586,11 +586,11 @@ export const ptBR = {
         },
         6: {
           title: 'Os nomes se repetem',
-          text: 'Os dois Dós acesos têm o mesmo nome, em alturas diferentes: o da direita é mais agudo. Do primeiro ao segundo são 8 teclas brancas, contando os dois: 7 passos. Essa distância se chama oitava. O próximo Dó mais grave fica 7 teclas brancas para a esquerda. Nas perguntas, o teclado tem 15 teclas brancas: arraste para os lados para ver tudo.',
+          text: 'Os dois Dós acesos têm o mesmo nome, em alturas diferentes: o da esquerda é mais grave, o da direita é mais agudo. Do primeiro ao segundo são 8 teclas brancas, contando os dois: 7 passos. Essa distância se chama oitava. O próximo Dó mais grave fica 7 teclas brancas para a esquerda; o próximo mais agudo, 7 para a direita. Nas perguntas, o teclado tem 15 teclas brancas: arraste para os lados para ver tudo.',
         },
         5: {
           title: 'Os nomes têm uma ordem',
-          text: 'Indo para o agudo: Dó, Ré, Mi, Fá, Sol, Lá, Si, e depois do Si vem outro Dó, mais agudo. Indo para o grave, a ordem se inverte: antes do Dó vem o Si, mais grave. O nome se repete; a altura, não.',
+          text: 'Os nomes vêm nesta ordem: Dó, Ré, Mi, Fá, Sol, Lá, Si. Indo para o grave, a ordem se inverte, e antes do Dó vem o Si, mais grave. Indo para o agudo, depois do Si vem outro Dó, mais agudo. O nome se repete; a altura, não.',
         },
         3: {
           title: 'Cada tecla branca tem um nome',

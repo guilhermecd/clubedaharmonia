@@ -179,6 +179,7 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
       ...(q.confirm ? { confirm: true } : {}),
       ...(q.naturalOnly ? { naturalOnly: true } : {}),
       ...(q.groupArea ? { groupArea: true } : {}),
+      ...(q.multiSelect ? { multiSelect: true } : {}),
     };
   }
   const st = q.stimulus!;

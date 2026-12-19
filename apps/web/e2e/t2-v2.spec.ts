@@ -36,6 +36,8 @@ const LEVELS = [
   ['T2.5', 1],
   ['T2.5', 2],
   ['T2.5', 3],
+  ['T2.6', 1],
+  ['T2.6', 2],
 ] as const;
 
 for (const [part, level] of LEVELS) {
@@ -277,4 +279,91 @@ test('360 px with keys of 44 px: lit keys whole, the drag said, and dragging nev
       await page.getByRole('button', { name: ptBR.round.continue }).click();
     }
   }
+});
+
+test('T2.6 R3: select, unselect and drag keep the marks; never empty; nothing says how many; ~ and ✗', async ({
+  page,
+  request,
+}, info) => {
+  test.slow();
+  const { sessionId } = await tryRound(page, request, info, 'T2.6', 2, 3, '2.0');
+  const found = await upTo(page, sessionId, (q) => q.kind === 'find' && Boolean(q.multiSelect));
+  if (!found || found.question.kind !== 'find') throw new Error('a selection');
+  const q = found.question;
+  const answers = page.getByRole('region', { name: ptBR.round.answersRegion });
+  const ready = answers.getByRole('button', { name: ptBR.sequence.ready });
+  const key = (midi: number) => answers.locator(`button[data-midi="${midi}"]`);
+  // nothing on the screen says how many (2 or 3)
+  await expect(page.getByRole('heading', { level: 1 })).not.toContainText(/\d/);
+  await expect(page.getByText(ptBR.find.hintSelect)).toBeVisible();
+  await expect(ready).toBeDisabled();
+  const [first, ...rest] = q.targets;
+  // select, unselect, select again: the key stays marked after the keyboard is dragged both ways
+  await key(first!).click();
+  await expect(key(first!)).toHaveAttribute('aria-pressed', 'true');
+  await key(first!).click();
+  await expect(key(first!)).not.toHaveAttribute('aria-pressed', 'true');
+  await expect(ready).toBeDisabled();
+  await key(first!).click();
+  const scroller = page
+    .locator('[role=group]')
+    .filter({ has: page.locator(`[data-midi="${first}"]`) })
+    .first();
+  await scroller.evaluate((el) => {
+    el.scrollLeft = el.scrollWidth;
+  });
+  await scroller.evaluate((el) => {
+    el.scrollLeft = 0;
+  });
+  await expect(key(first!)).toHaveAttribute('aria-pressed', 'true');
+  // more taps never send it by themselves
+  await expect(page.getByRole('status')).toHaveCount(0);
+  await ready.click();
+  // only some of them, none wrong: ~
+  await expect(page.getByRole('status')).toHaveAttribute('data-result', 'partial');
+  await expect(page.getByRole('status')).toContainText(ptBR.find.selectPartialLine);
+  for (const k of rest) await expect(key(k)).toHaveAttribute('data-mark', 'missed');
+  await fits(page, info);
+  await page.getByRole('button', { name: ptBR.round.continue }).click();
+
+  // the next selection: all the right ones and a wrong one is ✗
+  const questions = await rightAnswers(sessionId);
+  const at = questions.findIndex(
+    ({ question }, i) => i > q.index && question.kind === 'find' && Boolean(question.multiSelect),
+  );
+  if (at < 0) return;
+  for (const { question, answer } of questions.slice(q.index + 1, at)) {
+    await giveAnswer(page, question, answer);
+    await page.getByRole('button', { name: ptBR.round.continue }).click();
+  }
+  const next = questions[at]!.question;
+  if (next.kind !== 'find') return;
+  for (const k of next.targets) await key(k).click();
+  await key(nextWhite(next.keyboard, next.targets[0]!)).click();
+  await ready.click();
+  await expect(page.getByRole('status')).toHaveAttribute('data-result', 'wrong');
+  await expect(page.getByRole('status')).toContainText('alguma tecla marcada tinha outro nome');
+  await fits(page, info);
+});
+
+test('T2.6 R1: a farther key with the name is not the next one', async ({ page, request }, info) => {
+  const { sessionId } = await tryRound(page, request, info, 'T2.6', 1, 3, '2.0');
+  const found = await upTo(page, sessionId, (q) => {
+    if (q.kind !== 'find' || q.prompt.type !== 'octave') return false;
+    // a key with the name farther than the next one, the way asked
+    const ref = q.keyboard.lit[0]!;
+    const up = q.prompt.direction === 'up';
+    return keyboard(q.keyboard.first, 15).some(
+      (k) => k.color === 'white' && (k.midi - ref) % 12 === 0 && (up ? k.midi - ref > 12 : ref - k.midi > 12),
+    );
+  });
+  const q = found?.question;
+  if (q?.kind !== 'find' || q.prompt.type !== 'octave') throw new Error('R1 farther');
+  const ref = q.keyboard.lit[0]!;
+  const farther = ref + (q.prompt.direction === 'up' ? 24 : -24);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('próximo');
+  await page.getByRole('region', { name: ptBR.round.answersRegion }).locator(`button[data-midi="${farther}"]`).click();
+  await expect(page.getByRole('status')).toHaveAttribute('data-result', 'wrong');
+  await expect(page.getByRole('status')).toContainText('mas não é o próximo');
+  await fits(page, info);
 });

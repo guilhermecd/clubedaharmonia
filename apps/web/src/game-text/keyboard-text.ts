@@ -62,11 +62,22 @@ export function findPromptText(t: TFunction, prompt: FindPrompt, taps: number): 
         hint: t('CDE'.includes(prompt.letter) ? 'find.hintAround2' : 'find.hintAround3'),
       };
     case 'allNotes':
+      // T2 v2.0 (R3, multiSelect): `taps` is 0 here, and nothing says how many
+      if (taps === 0)
+        return { title: t('find.selectAll', { note: letterName(prompt.letter) }), hint: t('find.hintSelect') };
       return {
         title: t('find.allNotes', { note: letterName(prompt.letter) }),
         hint: t('find.hintAll', { count: taps }),
       };
     case 'octave':
+      if (prompt.nearest) {
+        return {
+          title: t(prompt.direction === 'up' ? 'find.octaveNearestUp' : 'find.octaveNearestDown', {
+            note: letterName(prompt.letter),
+          }),
+          hint: t(prompt.direction === 'up' ? 'find.hintUp' : 'find.hintDown', { note: letterName(prompt.letter) }),
+        };
+      }
       return {
         title: t(prompt.direction === 'up' ? 'find.octaveUp' : 'find.octaveDown', { note: letterName(prompt.letter) }),
         hint: t(prompt.direction === 'up' ? 'find.hintUp' : 'find.hintDown', { note: letterName(prompt.letter) }),
@@ -118,10 +129,11 @@ export function findFeedback(
   correctKeys: readonly number[],
   clef?: Clef,
   naturalOnly = false,
+  multi = false,
 ): { title: string; line: string } {
   const first = tapped[0]!;
   const tappedBlack = !keyName(first);
-  const feedback = promptFeedback(t, prompt, tapped, result, correctKeys, clef);
+  const feedback = promptFeedback(t, prompt, tapped, result, correctKeys, clef, multi);
   // T2 v2.0: a natural note was asked; the black keys have names too, seen later (sheet §3)
   return naturalOnly && tappedBlack && result !== 'correct' ? { ...feedback, line: t('find.blackNatural') } : feedback;
 }
@@ -133,6 +145,8 @@ function promptFeedback(
   result: 'correct' | 'partial' | 'wrong',
   correctKeys: readonly number[],
   clef?: Clef,
+  /** T2 v2.0 (R3): a selection sent with "Pronto". */
+  multi = false,
 ): { title: string; line: string } {
   const first = tapped[0]!;
   const tappedBlack = !keyName(first);
@@ -201,6 +215,9 @@ function promptFeedback(
           : result === 'partial'
             ? t('find.allPartial', { note, count: missing })
             : t('find.allWrong', { note, count });
+      // T2 v2.0 (R3): what went wrong, never more than the keys say
+      if (multi && result === 'partial') return { title, line: t('find.selectPartialLine') };
+      if (multi && result === 'wrong') return { title, line: t('find.selectWrongLine', { note }) };
       return { title, line: t('find.allLine', { note, place: placeOf(t, prompt.letter) }) };
     }
     case 'octave': {
@@ -209,7 +226,14 @@ function promptFeedback(
       if (result === 'correct') {
         return {
           title: t(up ? 'find.octaveCorrectUp' : 'find.octaveCorrectDown'),
-          line: t('find.octaveLine', { note }),
+          line: t(prompt.nearest ? 'find.octaveNearestLine' : 'find.octaveLine', { note }),
+        };
+      }
+      // T2 v2.0 (R1): a key with the name, but farther than the next one
+      if (prompt.nearest && keyName(first) && whiteKeyNote(first)?.note.letter === prompt.letter) {
+        return {
+          title: t('find.octaveWrong', { note }),
+          line: t(up ? 'find.octaveFartherUp' : 'find.octaveFartherDown', { note }),
         };
       }
       return {

@@ -575,6 +575,10 @@ export const ptBR = {
     /** Cards of content 2.0 where they differ from 1.0 (the stage plays 1.0 until it is switched on). */
     cardV2: {
       T2: {
+        6: {
+          title: 'Os nomes se repetem',
+          text: 'Os dois Dós acesos têm o mesmo nome, em alturas diferentes: o da direita é mais agudo. Do primeiro ao segundo são 8 teclas brancas, contando os dois: 7 passos. Essa distância se chama oitava. O próximo Dó mais grave fica 7 teclas brancas para a esquerda. Nas perguntas, o teclado tem 15 teclas brancas: arraste para os lados para ver tudo.',
+        },
         5: {
           title: 'Os nomes têm uma ordem',
           text: 'Indo para o agudo: Dó, Ré, Mi, Fá, Sol, Lá, Si, e depois do Si vem outro Dó, mais agudo. Indo para o grave, a ordem se inverte: antes do Dó vem o Si, mais grave. O nome se repete; a altura, não.',
@@ -588,6 +592,7 @@ export const ptBR = {
     cardExample: {
       keyboardNames:
         'Teclado com os nomes nas teclas brancas: Fá, Sol, Lá e Si em volta das 3 pretas; Dó, Ré e Mi em volta das 2 pretas',
+      keyboardOctave: 'Teclado de Dó a Dó com os nomes, os dois Dós acesos e as 8 teclas brancas numeradas, de 1 a 8',
       keyboardOrder:
         'Teclado com os nomes de Mi a Mi: Mi, Fá, Sol, Lá, Si, Dó, Ré, Mi. Depois do Si vem o Dó, e o último Mi é mais agudo que o primeiro',
     },
@@ -801,6 +806,8 @@ export const ptBR = {
     lit: 'acesa',
     sounds: 'Toda tecla tocada soa.',
     soundsNoNames: 'Sem nomes nas teclas. Toda tecla tocada soa.',
+    // T2 v2.0 (R3): marking a key is silent
+    silentNoNames: 'Sem nomes nas teclas. Marcar não faz som.',
     soundsMiddleC: 'O pontinho marca o Dó central.',
     middleCOnTheLeft: 'O Dó central está mais para a esquerda. Arraste o teclado.',
     middleCOnTheRight: 'O Dó central está mais para a direita. Arraste o teclado.',
@@ -873,6 +880,17 @@ export const ptBR = {
     hintAround2: 'Procure o grupo de 2 pretas.',
     hintAround3: 'Procure o grupo de 3 pretas.',
     hintAll: 'São {{count}} no teclado.',
+    // T2 v2.0 (T2.6): "o próximo", and a selection with "Pronto" that never says how many
+    selectAll: 'Selecione todos os {{note}}s deste teclado',
+    hintSelect: 'Toque para marcar ou desmarcar. Arraste para ver o teclado todo: as marcas ficam.',
+    octaveNearestUp: 'Toque o próximo {{note}} mais agudo que a tecla marcada',
+    octaveNearestDown: 'Toque o próximo {{note}} mais grave que a tecla marcada',
+    octaveNearestLine: 'É outro {{note}}, uma oitava para o lado pedido: 8 teclas brancas contando as duas.',
+    octaveFartherUp: 'Esse também é um {{note}}, mas não é o próximo. O próximo fica 7 teclas brancas para a direita.',
+    octaveFartherDown:
+      'Esse também é um {{note}}, mas não é o próximo. O próximo fica 7 teclas brancas para a esquerda.',
+    selectPartialLine: 'Os nomes se repetem: confira também as teclas fora da parte visível.',
+    selectWrongLine: 'Marque só os {{note}}s: alguma tecla marcada tinha outro nome.',
     hintUp: 'A tecla acesa é um {{note}}. Mais agudo fica para a direita.',
     hintDown: 'A tecla acesa é um {{note}}. Mais grave fica para a esquerda.',
     confirmHint: 'Escolha a tecla e toque em Pronto. Antes disso, dá para trocar.',

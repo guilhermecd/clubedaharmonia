@@ -1,5 +1,5 @@
 import { type Sound, activeVersionOf } from '@clube/games';
-import { parsePitchedNote } from '@clube/theory';
+import { diatonicShift, midiOf, parsePitchedNote } from '@clube/theory';
 import { letterName } from '../../game-text/keyboard-text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -61,11 +61,23 @@ function CardSounds({ substage }: { substage: string }) {
  * questions have no names on the keys. T2.5 (Mi to Mi): after the Si comes the Dó, and the last Mi
  * is higher than the first: the same name, not the same sound.
  */
-function KeyboardNamesExample({ from, label }: { from: string; label: 'keyboardNames' | 'keyboardOrder' }) {
+function KeyboardNamesExample({
+  from,
+  label,
+  octave = false,
+}: {
+  from: string;
+  label: 'keyboardNames' | 'keyboardOrder' | 'keyboardOctave';
+  /** T2.6: the two Dós lit, and the 8 white keys from one to the other numbered. */
+  octave?: boolean;
+}) {
   const { t } = useTranslation();
+  const first = parsePitchedNote(from);
+  const whites = Array.from({ length: 8 }, (_, i) => midiOf(diatonicShift(first, i)));
   return (
     <PianoKeyboard
-      view={{ first: parsePitchedNote(from), whiteKeys: 8, labels: true, lit: [] }}
+      view={{ first, whiteKeys: 8, labels: true, lit: octave ? [whites[0]!, whites[7]!] : [] }}
+      numbers={octave ? whites : undefined}
       noteName={(n) => letterName(n.note.letter)}
       label={t(`trail.cardExample.${label}`)}
       fit
@@ -84,6 +96,7 @@ export function PartCardExample({
 }) {
   if (version === '2.0' && substage === 'T2.3') return <KeyboardNamesExample from="F3" label="keyboardNames" />;
   if (version === '2.0' && substage === 'T2.5') return <KeyboardNamesExample from="E3" label="keyboardOrder" />;
+  if (version === '2.0' && substage === 'T2.6') return <KeyboardNamesExample from="C4" label="keyboardOctave" octave />;
   if (substage.startsWith('T4.')) return <ClefCardExample substage={substage} />;
   return substage.startsWith('T3.') ? <StaffCardExample substage={substage} /> : <CardSounds substage={substage} />;
 }

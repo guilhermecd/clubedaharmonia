@@ -83,3 +83,36 @@ describe('T2 v2.0: Antes e depois (T2.5)', () => {
     expect(runKeys(['D', 'C', 'B'], 'down').view.first).toMatchObject({ note: { letter: 'B' }, octave: 4 });
   });
 });
+
+describe('T2 v2.0: Os nomes se repetem (T2.6)', () => {
+  it('R3 asks to select all, and nothing says how many', () => {
+    const text = findPromptText(t, { type: 'allNotes', letter: 'C' }, 0);
+    expect(text.title).toBe('Selecione todos os Dós deste teclado');
+    expect(`${text.title} ${text.hint}`).not.toMatch(/\d/);
+    // 1.0 keeps its hint with the count
+    expect(findPromptText(t, { type: 'allNotes', letter: 'C' }, 3).hint).toBe('São 3 no teclado.');
+  });
+
+  it('R3 feedback: ~ looks off screen, ✗ says a key had another name', () => {
+    const prompt = { type: 'allNotes', letter: 'C' } as const;
+    // Dó3, Dó4, Dó5
+    expect(findFeedback(t, prompt, [48], 'partial', [48, 60, 72], undefined, true, true).line).toBe(
+      'Os nomes se repetem: confira também as teclas fora da parte visível.',
+    );
+    expect(findFeedback(t, prompt, [48, 50], 'wrong', [48, 60, 72], undefined, true, true).line).toBe(
+      'Marque só os Dós: alguma tecla marcada tinha outro nome.',
+    );
+  });
+
+  it('R1 asks for the next one, and a farther key with the name is not it', () => {
+    const prompt = { type: 'octave', letter: 'C', direction: 'up', nearest: true } as const;
+    expect(findPromptText(t, prompt, 1).title).toBe('Toque o próximo Dó mais agudo que a tecla marcada');
+    // lit Dó3 (48): Dó5 (72) is farther than Dó4 (60)
+    expect(findFeedback(t, prompt, [72], 'wrong', [60]).line).toBe(
+      'Esse também é um Dó, mas não é o próximo. O próximo fica 7 teclas brancas para a direita.',
+    );
+    expect(findFeedback(t, prompt, [60], 'correct', [60]).line).toBe(
+      'É outro Dó, uma oitava para o lado pedido: 8 teclas brancas contando as duas.',
+    );
+  });
+});

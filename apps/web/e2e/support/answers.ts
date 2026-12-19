@@ -24,7 +24,8 @@ export async function rightAnswers(sessionId: string): Promise<{ question: Trail
   return drawn.map(({ question }) => {
     const answer = rightAnswerOf(question);
     // "toque qualquer Dó": as many keys as the question asks for
-    if (question.kind === 'find' && 'keys' in answer) {
+    // T2 v2.0 (R3): all of them, with "Pronto"
+    if (question.kind === 'find' && 'keys' in answer && !question.multiSelect) {
       return { question, answer: { keys: answer.keys.slice(0, question.taps) } };
     }
     return { question, answer };
@@ -40,7 +41,7 @@ export async function giveAnswer(page: Page, question: TrailQuestion, answer: Tr
     for (const key of answer.keys) await answers.locator(`button[data-midi="${key}"]`).click();
     // Monte a sequência no teclado waits for "Pronto"
     // and so does a key chosen in silence (T3 v2.0)
-    if (question.kind === 'keySequence' || (question.kind === 'find' && question.confirm)) {
+    if (question.kind === 'keySequence' || (question.kind === 'find' && (question.confirm || question.multiSelect))) {
       await answers.getByRole('button', { name: ptBR.sequence.ready }).click();
     }
   } else if ('step' in answer && question.kind === 'place') {

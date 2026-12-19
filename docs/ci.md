@@ -103,7 +103,7 @@ Por projeto: 5 + 5 + 2 = 12, exatamente o que a execução mostrou.
 | Caso | Antes | Estimativa | Medido |
 |---|---|---|---|
 | Suíte completa, sem a T2 | ~20 min de relógio; ~40 min cobrados por push no PR (2 eventos) | ~13–18 min de relógio | **10min38s de relógio; 38 min cobrados, 1 evento** |
-| PR só de documentação | ~20 min × 2 | ~1 min | a medir |
+| PR só de documentação | ~20 min × 2 | ~1 min | **49s–1min03s de relógio; 3 min cobrados** (2 + `check`), 1 evento |
 | PR com YAML pedagógico | ~20 min × 2 | ~3 min | a medir |
 | PR de uma etapa | ~20 min × 2 | ~10–12 min | a medir |
 
@@ -115,7 +115,7 @@ Por projeto: 5 + 5 + 2 = 12, exatamente o que a execução mostrou.
 
 | Cenário | Esperado | Medido |
 |---|---|---|
-| 1. PR só Markdown | `docs`, ~1 min | |
+| 1. PR só Markdown | `docs`, ~1 min | `docs` (PR #39, [668ede1](https://github.com/guilhermecd/clubedaharmonia/actions/runs/50543272312) e [c9bbc4b](https://github.com/guilhermecd/clubedaharmonia/actions/runs/50543394223)): 49s e 1min03s, 3 min cobrados; `changes`, `quick` e `check` passaram; `verify`, `yaml` e `e2e` pulados. Validado. |
 | 2. PR com YAML pedagógico | `yaml` | |
 | 3. Só T2 (gerador ou spec) | `stage`, navegador só `t2-v2.spec.ts` | |
 | 4. Componente compartilhado | `full` | |
@@ -123,4 +123,4 @@ Por projeto: 5 + 5 + 2 = 12, exatamente o que a execução mostrou.
 | 6. Manual completa | `full` | |
 | 7. Diária | `skip` ou `full`, conforme a `main` | |
 | 8. Teste quebrado de propósito | `check` vermelho | |
-| 9. Push novo com execução em andamento | a anterior é cancelada, uma só execução | |
+| 9. Push novo com execução em andamento | a anterior é cancelada, uma só execução | Inconclusivo no PR #39: dois pushes com 6s de intervalo (`d2abfdd`, `c9bbc4b`); o `d2abfdd` não gerou execução nenhuma (nem cancelada), só o `c9bbc4b`. Nenhuma execução duplicada. A repetir no PR do cenário 3, com a primeira execução comprovadamente em andamento. |

@@ -18,3 +18,12 @@ Ficha: `docs/trilha/T2-notas-no-teclado/revisao-v2.0/FICHA.md`. Registro da impl
 4. **Área ampliada dos grupos:** uma faixa acima das pretas, não entre elas; tocar a branca abaixo continua sendo a branca. Só na G1 (na G2 a resposta é por botão).
 5. **Teclado em 360 px:** com 8 brancas o teclado ainda arrasta para o lado em 360 (como na 1.0, para manter 44 px por tecla); os grupos inteiros ficam visíveis no início. Se quiser, encaixo as 8 teclas na tela (teclas de ~40 px).
 6. **Cartão da T2.6** (repetição dos nomes): fica para o 4D, com a parte.
+
+## 4C · T2.5
+
+1. **Opções das questões de texto (V1–V4):** 4 nomes seguidos, em roda, em volta da resposta, como na 1.0. Em O09 isso pode pôr "Si, Dó" lado a lado nas opções, embora nenhuma pergunta atravesse. Se preferir opções sem essa vizinhança no O09, é ajuste pequeno.
+2. **V5, nota a mais:** é a seguinte ao fim ou a anterior ao começo, em metade das montagens cada (o erro de pular uma vizinha e o de começar do lado errado). A ficha diz só "distrator plausível quando pertinente".
+3. **V5, alturas:** subindo, a partir da oitava 4; descendo, a partir da oitava 5, para ficar em Dó4–Si5 (faixa auditiva provisória). Só se ouve no retorno.
+4. **O11, V1 e V2:** sem travessia obrigatória, já que a ficha pede travessia "em parte dos itens" e ela vem das lacunas e montagens (metade delas). Os nomes dados percorrem os 7.
+5. **Teclado do retorno nas questões de antes, depois e entre:** é o da 1.0 (Dó4 a Dó5, ou de Fá quando a resposta é Si ou Dó). Em 360 px ele rola até a resposta.
+6. **Teclado centralizado entre as teclas acesas:** a mudança vale também para a 1.0 (só posição, nenhum conteúdo).

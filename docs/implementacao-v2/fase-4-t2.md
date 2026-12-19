@@ -173,3 +173,50 @@ O teste da T3 v2 que usava a T2.1 como "parte ainda sem 2.0" passou a usar a T1.
 | ESLint, Prettier, tipos | sem erros |
 
 Fotos em `docs/telas/t2v2-*-360.png` e `-1280.png`: `g1-area`, `g3-interna-3`, `d1`, `d1-preta`, `cartao-T2.3`, `l1`, `l3`, `n1-3-opcoes`, `n1-4-opcoes`.
+
+## Decisões de 19/12/2026 (aprovação do 4B)
+
+1. **Teclado em 360 px:** ficam as teclas de 44 px, com rolagem (provisório). Garantido no 4C: as teclas acesas ficam inteiras (o teclado centraliza entre a primeira e a última acesa, o que vale também na 1.0); a dica "Arraste o teclado para os lados." aparece; rolar não registra resposta; a tecla certa fica pelo menos meio visível. **Questão de validação de usabilidade:** 44 px com rolagem × cerca de 40 px sem rolagem.
+2. **Opções do N1 no O08:** 3 questões com vizinhos (4 nomes seguidos) e 3 com nomes de mesmo lugar nos grupos (Dó/Fá, Mi/Si, Ré com Sol ou Lá) mais o vizinho de cada um, do mesmo lado. Sol e Lá, por serem vizinhos, formam par só com o Ré. Quatro nomes diferentes, resposta única, lugar da resposta equilibrado, os 7 nomes cobertos. A ordem é a dos nomes, em roda, girada para pôr a resposta no lugar sorteado, então nem a composição nem a ordem indicam a resposta. As confusões são hipótese, ainda não observadas com alunos.
+3. **Ocorrência única:** a geração continua preferindo um lugar só, com o grupo inteiro ao lado, sem que isso vire regra pedagógica. A correção nominal continua aceitando todas as ocorrências (o teste permanece).
+
+## Bloco 4C · T2.5 (feito)
+
+| Objetivo | Receita (YAML) | O que varia | Competência |
+|---|---|---|---|
+| O09 | V1 4, V2 4, V3 2 | nomes dados; V3 só para o agudo; nunca cruza Si–Dó | C06 |
+| O10 | V1 4, V2 4, V3 2 | toda rodada tem "antes do Dó" (Dó→Si), "depois do Si" (Si→Dó) e uma V3 que cruza; V3 nos dois sentidos | C06 |
+| O11 | V4 4, V1 2, V2 1, V5 3 | tamanho 3–5, direção e travessia revezam por família; início em qualquer nome que sirva | C06 |
+
+- **V1/V2:** "Na ordem das notas naturais, qual vem antes do Sol?" (ordem crescente dos nomes, dita). **V3:** "Indo para o agudo/grave, qual nota natural fica entre…", direção dita e resposta única. **V4:** 3 a 5 nomes, uma lacuna interna, direção dita ("Os nomes vão para o grave"). Opções: 4 nomes seguidos em volta da resposta, com a resposta num lugar equilibrado.
+- **Sem teclado nem pauta antes da resposta.** Depois dela aparece um teclado com nomes: nas questões de antes/depois e entre, o da 1.0; na lacuna, a sequência inteira acesa, com a nota que faltava marcada.
+- **V5 (montagem):**
+  - A 1ª nota é dada e fica fixa, com visual de casa preenchida. Ela não é cartão, não tem ✓ nem ✗ e não conta.
+  - Os cartões são as outras notas mais uma que não cabe: a seguinte ao fim ou a anterior ao começo. Todos são diferentes.
+  - Pode tirar e trocar antes do Pronto.
+  - Correção: ✓ se todas as casas avaliadas estão certas, ~ se algumas, ✗ se nenhuma. Os componentes são gravados à parte (`components: { right, total }`, sem a nota dada).
+  - O som (Dó4–Si5) toca só depois do Pronto, aceso nota a nota num teclado com nomes.
+  - A API **não manda as notas** da V5, porque elas diriam a resposta: manda só a nota dada, a direção e o número de casas. A resposta passou a aceitar até 5 nomes.
+- **Acerto sem saber:**
+  - Pôr os cartões na ordem a partir do Dó acerta 242 de 1.200 montagens (20%); o teste exige menos de 25%.
+  - Subir sempre a partir da nota dada, sem olhar a direção, acerta 596 de 1.200 (50%). É exatamente o erro de direção que a V5 deve flagrar.
+- **Repetição:** o mesmo nome no máximo 2 vezes seguidas, pelo nome de que a questão trata.
+- **Sem C02:** a sequência tocar no retorno não grava evidência auditiva. Fica só C06, modalidade visual.
+- **Cartão da T2.5 na 2.0:**
+  - Explica a ordem dos nomes, o Dó depois do Si e a ordem invertida indo para o grave.
+  - Diz que "o nome se repete; a altura, não".
+  - Mostra um teclado de Mi a Mi com nomes.
+
+| Teste | Resultado |
+|---|---|
+| Geradores reais (400 rodadas por nível): receita, família e jogo (YAML); O09 sem travessia; O10 com travessia nos dois sentidos em toda rodada; gabarito único das questões de texto; lacunas (tamanho, lacuna interna, sentido, travessia em 2 de 4, os 7 inícios); montagens (subindo e descendo, 3–5, com e sem travessia: as 12 combinações; cartões; nota fora; sons em Dó4–Si5); correção ✓/~/✗ sem a nota dada; ordenar a partir do Dó; N1 do O08 (3 + 3, lugares, os 7 nomes) | 44 de 44 |
+| `packages/games` inteiro | 674 de 674 |
+| API: rodadas da 2.0 da T2.1 à T2.5 (11 níveis); V5 sem as notas na tela, ~ com as duas últimas trocadas, componentes sem a nota dada; T3 v2, T4 v2, health | 38 de 38 |
+| Front, unidade (textos da T2.5, sequência no teclado, casa fixa) | 213 de 213 |
+| Navegador Chromium Linux, 3 tamanhos: T2.1 a T2.5 da 2.0 inteiras (2 sementes) e todas erradas; V5 parcial; teclado em 360 (teclas acesas inteiras, dica de arrastar, rolar sem responder); `keyboard.spec`, `trial.spec` | 121 de 121 |
+| Regressão em 360 px: `t3-v2.spec`, `t4.spec` | 108 de 108 |
+| ESLint, Prettier, tipos | sem erros |
+
+Na 1ª passada, as rodadas da T2.5 não cabiam em 360 px depois da resposta (32 px a mais): o enunciado mais longo e o teclado do retorno. Corrigido com o layout compacto depois da resposta, só nas questões da 2.0.
+
+Fotos em `docs/telas/t2v2-*-360.png` e `-1280.png`: `v1`, `v1-erro`, `v3-grave`, `v4`, `v4-certo`, `v5`, `v5-parcial`, `cartao-T2.5`.

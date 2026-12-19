@@ -384,6 +384,17 @@ A revisão O17 usa o mesmo gerador A1 do O15, então herda os ajustes. O O18 usa
 
 **Totais conferidos** (YAML e código; `versions.test.ts`): 8 partes, 18 níveis, 18 objetivos, 4 mecânicas (find, lightning, sequence, listen), 27 rodadas D11, 19 no piloto híbrido. O modelo ativo continua D11, e o piloto não foi ativado.
 
+## Aprovação do relatório final (20/12/2026)
+
+O relatório final foi aprovado, incluindo os ajustes da R1, R2, O15 e A5 e a correção das pistas da A1 no O16 e no O18. As limitações diagnósticas da R1 ficam aceitas provisoriamente, sem mudar recortes nem geradores nesta fase. Ficam registradas estas ressalvas:
+- A R1 não demonstra sozinha o domínio da direção nem o C07.
+- A R2 continua como evidência complementar.
+- As limitações serão investigadas durante a validação pedagógica.
+- Estratégias sem escuta com acerto perto do acaso não comprovam que não exista nenhuma pista.
+- O tratamento de itens que se revelem inválidos depois de gerados continua pendente antes da ativação.
+
+O push e o PR estão autorizados. Merge, ativação e migração real continuam dependendo de autorização. A otimização do CI vai numa branch à parte, depois da integração da T2.
+
 ## Pendências antes da ativação da T2 2.0
 
 1. **Validação V1–V5** com o César, o Renan e alunos: textos, cartões, dificuldade do O15 e do O16, distratores do O08, R2.

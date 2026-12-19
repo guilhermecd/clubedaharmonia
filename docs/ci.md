@@ -49,10 +49,11 @@ A seleção depende de fatos sobre o código. Os testes de `tools/ci/src/select.
 - **`quick`**: verificações que não precisam de instalação.
 - **`yaml`**: só na faixa `yaml`.
 - **`verify`**: instalação, build, lint, formatação, tipos, testes de unidade e da API (Postgres temporário).
-- **`e2e (1/3)`, `(2/3)`, `(3/3)`**: Playwright no container oficial `mcr.microsoft.com/playwright:v1.66.0-noble`, que já traz o navegador e as bibliotecas.
+- **`e2e (1/3)`, `(2/3)`, `(3/3)`**: Playwright na própria máquina do GitHub, com o Chromium da versão do lockfile.
   - Cada parte corresponde a um tamanho de tela (phone, phone-360, desktop), porque o Playwright divide a lista de testes em ordem, projeto por projeto. Assim os testes de escuta, mais lentos, ficam repartidos igualmente.
   - A parte 1 confere que as três partes juntas são exatamente a suíte escolhida, cada teste uma vez.
-  - O banco é o serviço `postgres` do job (`E2E_DATABASE_SERVER`).
+  - Antes do primeiro teste, `apps/web/e2e/support/global-setup.ts` confere que a API dos testes usa o banco (`/health` com `database: ok`). Se não usar, a execução para com um erro só, em vez de centenas de testes reprovados.
+  - **Por que não no container oficial do Playwright** (tentado e desfeito): dentro de um container, o banco fica no endereço `postgres`, não em `localhost`. A API exige conexão criptografada com qualquer banco fora de `localhost` (`apps/api/src/prisma/connection.ts`, de propósito, por causa do Supabase), e o Postgres temporário não tem SSL. O resultado foi o erro P1011 (`TlsConnectionError`) e 381 testes reprovados. `sslmode=disable` no endereço não resolve, porque essa regra apaga o `sslmode` do endereço. Afrouxar a regra só para testes mexeria numa proteção de segurança, então o navegador voltou para a máquina do GitHub, como era antes.
 - **`check`**: o resultado. Roda sempre e só passa se todos os jobs que a faixa exige passaram.
   - Falha, cancelamento ou pulo indevido de um job exigido fazem o `check` falhar.
   - No fim, escreve no resumo o tempo de cada job e os minutos cobrados (cada job é arredondado para cima, em minutos inteiros).

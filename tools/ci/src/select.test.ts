@@ -207,15 +207,6 @@ describe('guards: what the lanes take for granted', () => {
     for (const reader of readers) assert.match(reader, /^packages\/games\/src\/.+\.test\.ts$/, reader);
   });
 
-  it('the Playwright container of the CI is the version of @playwright/test in the lockfile', () => {
-    const ci = read('.github/workflows/ci.yml');
-    const image = /mcr\.microsoft\.com\/playwright:v([\d.]+)-/.exec(ci)?.[1];
-    const declared = /PLAYWRIGHT_IMAGE_VERSION: '([\d.]+)'/.exec(ci)?.[1];
-    const locked = /'@playwright\/test@([\d.]+)':/.exec(read('pnpm-lock.yaml'))?.[1];
-    assert.ok(image && locked);
-    assert.deepEqual([image, declared], [locked, locked]);
-  });
-
   it('every browser spec of a stage is found by its stage', () => {
     for (const spec of SPECS.filter((s) => /^t\d/.test(s))) {
       const stage = classify(`apps/web/e2e/${spec}`).stage!;

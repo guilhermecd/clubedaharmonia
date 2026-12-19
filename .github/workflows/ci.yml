@@ -28,9 +28,6 @@ permissions:
   contents: read
   actions: read # the nightly run looks for the last complete run; the last job reads the times
 
-env:
-  PLAYWRIGHT_IMAGE_VERSION: '1.66.0' # the container below; must match @playwright/test in pnpm-lock.yaml
-
 jobs:
   changes:
     runs-on: ubuntu-latest
@@ -182,11 +179,8 @@ jobs:
       matrix:
         shard: [1, 2, 3]
 
-    # the official image of Playwright: browser and system libraries ready, same as the local runs
-    container:
-      image: mcr.microsoft.com/playwright:v1.66.0-noble
-      options: --ipc=host
-
+    # on the runner itself, not in a container: the API reaches the database only at localhost without
+    # encryption (apps/api/src/prisma/connection.ts forces TLS for any other address, on purpose)
     services:
       postgres:
         image: postgres:17
@@ -194,6 +188,7 @@ jobs:
           POSTGRES_USER: clube
           POSTGRES_PASSWORD: clube
           POSTGRES_DB: clube
+        ports: ['5433:5432']
         options: >-
           --health-cmd "pg_isready -U clube"
           --health-interval 2s
@@ -201,10 +196,8 @@ jobs:
           --health-retries 20
 
     env:
-      # inside a container, the database is reached by the name of its service
-      E2E_DATABASE_SERVER: postgresql://clube:clube@postgres:5432
-      # prisma.config.ts needs it already for the build of the API (prisma generate)
-      DATABASE_URL: postgresql://clube:clube@postgres:5432/clube
+      # throwaway database of this run only (same as docker-compose.yml); the API of the tests uses clube_web_test
+      DATABASE_URL: postgresql://clube:clube@localhost:5433/clube
       SPECS: ${{ needs.changes.outputs.specs }}
 
     steps:
@@ -218,11 +211,8 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      - name: Same Playwright as the container
-        run: |
-          installed=$(pnpm --silent --filter @clube/web exec playwright --version | awk '{print $2}')
-          echo "@playwright/test $installed, image $PLAYWRIGHT_IMAGE_VERSION"
-          test "$installed" = "$PLAYWRIGHT_IMAGE_VERSION"
+      - name: Browser (the version of @playwright/test in the lockfile)
+        run: pnpm --filter @clube/web exec playwright install --with-deps chromium
 
       - name: Build the packages the front uses
         run: pnpm --filter "@clube/web^..." build

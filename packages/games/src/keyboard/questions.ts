@@ -4,7 +4,7 @@
  * the right answer, and grades each answer here.
  */
 
-import { type Clef, type Letter, type PitchedNote, type Stem, noteAtStep, whiteKeyNote } from '@clube/theory';
+import { type Clef, type Letter, type PitchedNote, type Stem, keyboard, noteAtStep, whiteKeyNote } from '@clube/theory';
 import type { ListenQuestion } from '../listen/questions';
 
 /** A keyboard on screen: where it starts, how many white keys, and what shows on it. */
@@ -50,7 +50,11 @@ export type FindPrompt =
   /** "Toque todos os Dós": every key with that name on the keyboard. */
   | { readonly type: 'allNotes'; readonly letter: Letter }
   /** A key is lit: "Toque outro Sol, mais agudo" (or "mais grave"). */
-  | { readonly type: 'octave'; readonly letter: Letter; readonly direction: 'up' | 'down' }
+  /**
+   * "Toque outro Dó, mais agudo". T2 v2.0 (R1, `nearest`): "o próximo Dó", the one 7 white keys
+   * away; a farther one with the same name is wrong.
+   */
+  | { readonly type: 'octave'; readonly letter: Letter; readonly direction: 'up' | 'down'; readonly nearest?: true }
   /**
    * A note on the staff: "Toque esta nota no teclado". The octave counts, unless the question
    * has two right keys (T4.7, level 1). Without `clefSign`, the treble clef.
@@ -97,6 +101,12 @@ export interface FindQuestion {
    * the keyboard, never over a white key; any of them may be tapped, so none tells the answer.
    */
   readonly groupArea?: boolean;
+  /**
+   * T2 v2.0 (R3): select every key asked for. A tap selects or unselects, in silence; "Pronto"
+   * sends a selection that is not empty. Nothing tells how many: `taps` is 1 and not used. The
+   * exact set is ✓, some of it with no wrong key ~, any wrong key ✗.
+   */
+  readonly multiSelect?: boolean;
 }
 
 /**
@@ -481,7 +491,17 @@ export interface TrailGrade {
 
 /** True when the answer has the shape the question expects. */
 export function answerFits(question: TrailQuestion, answer: TrailAnswer): boolean {
-  if (question.kind === 'find') return 'keys' in answer && answer.keys.length === question.taps;
+  if (question.kind === 'find') {
+    if (!('keys' in answer)) return false;
+    if (!question.multiSelect) return answer.keys.length === question.taps;
+    // R3: one key or more, each once, all on the keyboard
+    const onKeyboard = new Set(keyboard(question.keyboard.first, question.keyboard.whiteKeys).map((k) => k.midi));
+    return (
+      answer.keys.length > 0 &&
+      new Set(answer.keys).size === answer.keys.length &&
+      answer.keys.every((k) => onKeyboard.has(k))
+    );
+  }
   if (question.kind === 'keySequence') return 'keys' in answer && answer.keys.length === question.notes.length;
   if (question.kind === 'place') {
     return 'step' in answer && answer.step >= question.minStep && answer.step <= question.maxStep;
@@ -547,6 +567,13 @@ export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): Trail
     return { result, correctKeys: question.targets };
   }
   const targets = new Set(question.targets);
+  if (question.multiSelect) {
+    // R3: any wrong key ✗; the whole set ✓; some of it and nothing wrong ~
+    const wrong = keys.some((k) => !targets.has(k));
+    const hits = keys.filter((k) => targets.has(k)).length;
+    const result = wrong ? 'wrong' : hits === targets.size ? 'correct' : 'partial';
+    return { result, correctKeys: question.targets };
+  }
   if (question.prompt.type === 'group') {
     // any key of a group of the right size; the whole group is the answer to show
     const tapped = keys[0];

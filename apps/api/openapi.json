@@ -2110,7 +2110,7 @@
               60,
               72
             ],
-            "description": "Keyboard questions (find): the keys tapped, in order (MIDI numbers); keySequence: the key of each note, in order (up to 4, a key may repeat)",
+            "description": "Keyboard questions (find): the keys tapped, in order (MIDI numbers); keySequence: the key of each note, in order (up to 4, a key may repeat); find with multiSelect (T2 v2.0, R3): the keys selected, up to every key of 15 white keys (25)",
             "type": "array",
             "items": {
               "type": "number"
@@ -2784,6 +2784,11 @@
             ],
             "description": "octave: higher or lower than the lit key; step: after or before; staffPair: the higher or the lower"
           },
+          "nearest": {
+            "type": "boolean",
+            "example": true,
+            "description": "octave (T2 v2.0, R1): \"o próximo\", the key 7 white keys away; a farther one with the name is wrong"
+          },
           "low": {
             "type": "string",
             "enum": [
@@ -3241,6 +3246,11 @@
             "type": "boolean",
             "example": true,
             "description": "find (T2 v2.0): each whole group of black keys has a bigger area to tap above the keyboard, never over a white key"
+          },
+          "multiSelect": {
+            "type": "boolean",
+            "example": true,
+            "description": "find (T2 v2.0, R3): select every key asked for, unselect freely, and send a selection that is not empty; `taps` is 1 and nothing says how many"
           },
           "silentTaps": {
             "type": "boolean",
@@ -4459,6 +4469,11 @@
             "type": "boolean",
             "example": true,
             "description": "find (T2 v2.0): each whole group of black keys has a bigger area to tap above the keyboard, never over a white key"
+          },
+          "multiSelect": {
+            "type": "boolean",
+            "example": true,
+            "description": "find (T2 v2.0, R3): select every key asked for, unselect freely, and send a selection that is not empty; `taps` is 1 and nothing says how many"
           },
           "silentTaps": {
             "type": "boolean",

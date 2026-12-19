@@ -40,12 +40,13 @@ export class SubmitAnswerDto {
     type: [Number],
     example: [60, 72],
     description:
-      'Keyboard questions (find): the keys tapped, in order (MIDI numbers); keySequence: the key of each note, in order (up to 4, a key may repeat)',
+      'Keyboard questions (find): the keys tapped, in order (MIDI numbers); keySequence: the key of each note, in order (up to 4, a key may repeat); ' +
+      'find with multiSelect (T2 v2.0, R3): the keys selected, up to every key of 15 white keys (25)',
   })
   @IsOptional()
   @IsArray()
   @ArrayMinSize(1)
-  @ArrayMaxSize(4)
+  @ArrayMaxSize(25)
   @IsInt({ each: true })
   @Min(21, { each: true })
   @Max(108, { each: true })

@@ -76,6 +76,12 @@ export const T2_FAMILY_COMPETENCIES: Readonly<Record<string, readonly string[]>>
   V4: ['C06'],
   // the first name, given, is no evidence: the places after it are graded
   V5: ['C06'],
+  // C07 primary; C06 too where the item asks for the name with no key of it marked (R2, R3).
+  // R1 shows a key with the name: finding the next one is C07 alone.
+  R1: ['C07'],
+  // complementary evidence: never enough by itself for C07
+  R2: ['C07', 'C06'],
+  R3: ['C07', 'C06'],
 };
 
 /** The families whose C06 is preparatory: orientation by the groups, not the names (decision 1). */
@@ -94,7 +100,15 @@ export const T2_OBJECTIVE_COMPETENCIES: Readonly<Record<string, readonly string[
   'T2-O09': ['C06'],
   'T2-O10': ['C06'],
   'T2-O11': ['C06'],
+  'T2-O12': ['C07'],
+  'T2-O13': ['C07'],
 };
+
+/**
+ * Families whose evidence is complementary (decisions of 18/12/2026): R2 counts the names, and a
+ * count alone never shows C07. Documented, not recorded on the answer (like the preparatory G1–G3).
+ */
+export const T2_COMPLEMENTARY_FAMILIES: readonly string[] = ['R2'];
 
 const recording = (family: Family): Family => {
   const competencies = T2_FAMILY_COMPETENCIES[family.id] ?? [];
@@ -140,7 +154,7 @@ function find(
   view: KeyboardView,
   prompt: FindPrompt,
   targets: readonly number[],
-  extra: Pick<FindQuestion, 'naturalOnly' | 'groupArea'> = {},
+  extra: Pick<FindQuestion, 'naturalOnly' | 'groupArea' | 'multiSelect'> = {},
 ) {
   const whites = new Set(whitesOf(view));
   const blacks = new Set(keysOf(view).map((k) => k.midi));
@@ -487,6 +501,22 @@ const n2 = (letters: readonly Letter[]): Family => ({
 /** O09 keeps inside Dó…Si (`line`): no question passes from the Si to the Dó or back. */
 type Chain = 'line' | 'circle';
 
+/**
+ * O09 (decision of 19/12/2026): an answer that fits 4 names in a row inside Dó…Si with it at the
+ * balanced place `at`, so the options never put the Si next to the Dó; each one before any comes
+ * again, by place.
+ */
+function lineAnswer(state: DrawState, key: string, answers: readonly Letter[], at: number): Letter {
+  const fits = answers.filter((l) => LETTERS.indexOf(l) - at >= 0 && LETTERS.indexOf(l) - at + 3 <= 6);
+  return evenly(state, `${key}:line:${at}`, fits);
+}
+
+/** O09: 4 names in a row inside Dó…Si, the right one at place `at`. */
+const lineChoice = (state: DrawState, stimulus: NameQuestion['stimulus'], right: Letter, at: number): NameQuestion => {
+  const from = LETTERS.indexOf(right) - at;
+  return { kind: 'name', index: state.index, stimulus, options: LETTERS.slice(from, from + 4), correctIndex: at };
+};
+
 /** 4 names in the order of the names, going round, the right one at the balanced place. */
 const nameChoice = (state: DrawState, stimulus: NameQuestion['stimulus'], right: Letter, at: number): NameQuestion => ({
   kind: 'name',
@@ -525,6 +555,17 @@ const beside = (id: 'V1' | 'V2', chain: Chain, cross = chain === 'circle'): Fami
   options: 4,
   draw: ({ state, want }) => {
     const step = id === 'V1' ? -1 : 1;
+    if (chain === 'line') {
+      // the answers inside Dó…Si: before any name but the Dó, after any name but the Si
+      const answers = LETTERS.filter((l) => l !== (step === -1 ? 'B' : 'C'));
+      const right = lineAnswer(state, id, answers, want);
+      const stimulus = {
+        type: id === 'V1' ? 'before' : 'after',
+        letter: nextLetter(right, -step),
+        inOrder: true,
+      } as const;
+      return lineChoice(state, stimulus, right, want);
+    }
     const letter = givenFor(state, id, step, chain, cross);
     const stimulus = { type: id === 'V1' ? 'before' : 'after', letter, inOrder: true } as const;
     return nameChoice(state, stimulus, nextLetter(letter, step), want);
@@ -544,9 +585,9 @@ const middle = (chain: Chain): Family => ({
     const direction = chain === 'line' ? 'up' : evenly(state, 'V3:direction', ['up', 'down'] as const);
     const crosses = chain === 'circle' && evenly(state, 'V3:cross', [true, false]);
     const answers: readonly Letter[] = crosses ? ['B', 'C'] : ['D', 'E', 'F', 'G', 'A'];
-    const right = evenly(state, `V3:${crosses}`, answers);
+    const right = chain === 'line' ? lineAnswer(state, 'V3', answers, want) : evenly(state, `V3:${crosses}`, answers);
     const stimulus = { type: 'between', low: nextLetter(right, -1), high: nextLetter(right), direction } as const;
-    return nameChoice(state, stimulus, right, want);
+    return chain === 'line' ? lineChoice(state, stimulus, right, want) : nameChoice(state, stimulus, right, want);
   },
 });
 
@@ -616,13 +657,114 @@ const V5: Family = {
   },
 };
 
+// ---- T2.6 Os nomes se repetem (O12, O13): 15 white keys
+
+/**
+ * The 4 stretches of 15 white keys (`startNames15`): Dó3–Dó5, Mi3–Mi5, Fá3–Fá5, Si3–Si5. The
+ * name they start on is there 3 times, every other one twice; no group of black keys is cut.
+ */
+const STARTS_15: readonly Letter[] = ['C', 'E', 'F', 'B'];
+const stretch15 = (letter: Letter): KeyboardView => ({
+  first: pitchedNote(letter, 3),
+  whiteKeys: 15,
+  labels: false,
+  lit: [],
+});
+
+/**
+ * R1 · "Toque o próximo Sol mais grave que a tecla marcada": a key with the name lit, and the
+ * next one with that name the way asked, exactly 7 white keys away. Only ways that have one;
+ * the name, the start of the keyboard, the way and the lit key all vary. A farther key with the
+ * name is wrong ("o próximo", not "qualquer outro").
+ */
+const r1 = (letters: readonly Letter[]): Family => ({
+  id: 'R1',
+  game: 'find',
+  draw: ({ state }) => {
+    // half the items have a farther key with the name the way asked (the name the keyboard starts
+    // on, lit at one end): "o próximo" is told from "qualquer outro", and the key at the end of the
+    // keyboard is not always right
+    const farther = evenly(state, 'R1:farther', [true, false]) && letters.some((l) => STARTS_15.includes(l));
+    const letter = farther
+      ? evenly(
+          state,
+          'R1:fartherName',
+          letters.filter((l) => STARTS_15.includes(l)),
+        )
+      : targetOf(state, letters);
+    const view = stretch15(farther ? letter : evenly(state, `R1:start:${letter}`, STARTS_15));
+    const keys = whitesNamed(view, letter);
+    const direction = evenly(state, 'R1:direction', ['up', 'down'] as const);
+    if (farther) {
+      // from the end, toward the middle one
+      const ref = direction === 'up' ? keys[0]! : keys.at(-1)!;
+      return find(state, { ...view, lit: [ref] }, { type: 'octave', letter, direction, nearest: true }, [keys[1]!], {
+        naturalOnly: true,
+      });
+    }
+    // the keys that have a next one that way
+    const refs = direction === 'up' ? keys.slice(0, -1) : keys.slice(1);
+    const ref = evenly(state, `R1:ref:${letter}:${keys.length}:${direction}`, refs);
+    const target = keys[keys.indexOf(ref) + (direction === 'up' ? 1 : -1)]!;
+    return find(state, { ...view, lit: [ref] }, { type: 'octave', letter, direction, nearest: true }, [target], {
+      naturalOnly: true,
+    });
+  },
+});
+
+/**
+ * R2 · "Quantos Dós tem este teclado?", the 15 keys whole on the screen, no names; 2 or 3 (the
+ * balanced answer of the round). A 3 is the name the keyboard starts on. O12 (Dó and Sol): 3 only
+ * for the Dó on Dó3–Dó5. O13: a 2 is any other name on any stretch, so Dó, Mi, Fá and Si are
+ * sometimes 2 and sometimes 3, and the name alone does not tell the count. Complementary
+ * evidence: never enough by itself for C07.
+ */
+const r2 = (letters: readonly Letter[]): Family => ({
+  id: 'R2',
+  game: 'lightning',
+  options: 2,
+  draw: ({ state, want }) => {
+    const three = want === 1;
+    const starts = STARTS_15.filter((l) => !three || letters.includes(l));
+    const start = evenly(state, `R2:start:${three}`, starts);
+    const letter = three
+      ? start
+      : evenly(
+          state,
+          `R2:name:${start}`,
+          letters.filter((l) => l !== start),
+        );
+    return keyChoice(state, 'countNotes', stretch15(start), ['2', '3'], want, letter);
+  },
+});
+
+/**
+ * R3 · "Selecione todos os Dós deste teclado": 15 white keys to drag, select and unselect, and
+ * "Pronto" (never empty). Nothing says how many there are (2 or 3).
+ */
+const r3 = (letters: readonly Letter[]): Family => ({
+  id: 'R3',
+  game: 'find',
+  draw: ({ state }) => {
+    const letter = targetOf(state, letters);
+    const view = stretch15(evenly(state, `R3:start:${letter}`, STARTS_15));
+    return find(state, view, { type: 'allNotes', letter }, whitesNamed(view, letter), {
+      naturalOnly: true,
+      multiSelect: true,
+    });
+  },
+});
+
+/** O12: the Dó and the Sol. */
+const DO_SOL: readonly Letter[] = ['C', 'G'];
+
 /** The name a question of T2 asks about (its answer, or the name asked), for the rule of repeats. */
 export function targetName(q: TrailQuestion): Letter | undefined {
   if (q.kind === 'name') return q.options[q.correctIndex];
   if (q.kind === 'sequence') return q.given;
   if (q.kind === 'keyChoice') return q.letter;
   if (q.kind !== 'find') return undefined;
-  if (q.prompt.type === 'note') return q.prompt.letter;
+  if (q.prompt.type === 'note' || q.prompt.type === 'octave' || q.prompt.type === 'allNotes') return q.prompt.letter;
   if (q.prompt.type === 'between' || q.prompt.type === 'step') return letterOf(q.targets[0]!);
   return undefined;
 }
@@ -754,6 +896,27 @@ export const T2_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
         { family: recording(beside('V1', 'circle', false)), id: 'V1', count: 2 },
         { family: recording(beside('V2', 'circle', false)), id: 'V2', count: 1 },
         { family: recording(V5), id: 'V5', count: 3 },
+      ],
+      { check: fewRepeats },
+    ),
+  ],
+  'T2.6': [
+    level(
+      'T2-O12',
+      [
+        { family: recording(r1(DO_SOL)), id: 'R1', count: 6 },
+        { family: recording(r2(DO_SOL)), id: 'R2', count: 2 },
+        { family: recording(r3(DO_SOL)), id: 'R3', count: 2 },
+      ],
+      // the Dó and the Sol only: a name comes back often, but never 3 times in a row
+      { check: fewRepeats },
+    ),
+    level(
+      'T2-O13',
+      [
+        { family: recording(r1(LETTERS)), id: 'R1', count: 4 },
+        { family: recording(r2(LETTERS)), id: 'R2', count: 3 },
+        { family: recording(r3(LETTERS)), id: 'R3', count: 3 },
       ],
       { check: fewRepeats },
     ),

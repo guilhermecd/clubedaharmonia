@@ -60,7 +60,7 @@ const of = <Q extends TrailQuestion>(questions: readonly V2Question[], family: s
 
 function rightAnswer(q: TrailQuestion) {
   if ('correctIndex' in q) return { optionIndex: q.correctIndex };
-  if (q.kind === 'find') return { keys: [q.targets[0]!] };
+  if (q.kind === 'find') return { keys: q.multiSelect ? [...q.targets] : [q.targets[0]!] };
   if (q.kind === 'sequence') return { names: q.answer };
   throw new Error(`no right answer for ${q.kind}`);
 }
@@ -149,7 +149,8 @@ function expectRounds(part: string, level: number) {
             : undefined;
       if (shown?.keyboard) {
         const view = shown.keyboard;
-        expect(view.whiteKeys).toBe(8);
+        // T2.6: 15 white keys (startNames15); the rest, 8
+        expect(view.whiteKeys).toBe(part === 'T2.6' ? 15 : 8);
         expect(view.labels).toBe(false);
         const whites = whitesOf({ keyboard: view });
         // inside Dó3–Si5 (keyboardRangeMidi)
@@ -577,6 +578,24 @@ describe('T2.5 · Antes e depois (O09–O11)', () => {
     });
   }
 
+  it('O09 options: 4 names in a row inside Dó…Si (never the Si next to the Dó), the answer at every place', () => {
+    const places = new Set<number>();
+    const answers = new Set<string>();
+    for (const questions of rounds('T2.5', 1)) {
+      for (const { question } of questions) {
+        const q = question as NameQuestion;
+        expect(q.options).toEqual(ALL_7.slice(ALL_7.indexOf(q.options[0]!), ALL_7.indexOf(q.options[0]!) + 4));
+        places.add(q.correctIndex);
+        answers.add(q.options[q.correctIndex]!);
+      }
+      // balanced places of the answer, as in every level
+      const at = questions.map((q) => (q.question as NameQuestion).correctIndex);
+      for (let p = 0; p < 4; p++) expect(at.filter((x) => x === p).length).toBeLessThanOrEqual(3);
+    }
+    expect([...places].sort()).toEqual([0, 1, 2, 3]);
+    expect([...answers].sort()).toEqual([...ALL_7].sort());
+  });
+
   it('O09 never passes the Si–Dó: not in the given names, the answers or a "between"', () => {
     for (const questions of rounds('T2.5', 1)) {
       for (const q of of<NameQuestion>(questions, 'V1')) {
@@ -703,6 +722,169 @@ describe('T2.5 · Antes e depois (O09–O11)', () => {
       for (const q of rounds('T2.5', level)[0]!) {
         expect(q.competencies).toEqual(['C06']);
         expect(q.modality).toBe('visual');
+      }
+    }
+  });
+});
+
+describe('T2.6 · Os nomes se repetem (O12, O13)', () => {
+  const STARTS = ['C3', 'E3', 'F3', 'B3'];
+  const keysNamed = (view: FindQuestion['keyboard'], letter: string) =>
+    whitesOf({ keyboard: view }).filter((k) => letterOf(k) === letter);
+
+  for (const level of [1, 2]) {
+    it(`level ${level}: keeps the recipe and the balance; 15 white keys from Dó3, Mi3, Fá3 or Si3, no names`, () => {
+      expectRounds('T2.6', level);
+      for (const questions of rounds('T2.6', level).slice(0, 100)) {
+        for (const { question } of questions) {
+          const view = (question as FindQuestion | KeyChoiceQuestion).keyboard;
+          expect(STARTS).toContain(`${view.first.note.letter}${view.first.octave}`);
+          expect(view.whiteKeys).toBe(15);
+          expect(view.labels).toBe(false);
+        }
+      }
+    });
+  }
+
+  it('R1: the next key with the name, exactly 7 white keys away, the way asked; only ways that have one', () => {
+    for (const level of [1, 2]) {
+      const seen = new Set<string>();
+      for (const questions of rounds('T2.6', level)) {
+        for (const q of of<FindQuestion>(questions, 'R1')) {
+          const p = q.prompt as { type: string; letter: string; direction: 'up' | 'down'; nearest?: boolean };
+          expect(p).toMatchObject({ type: 'octave', nearest: true });
+          const [ref] = q.keyboard.lit;
+          expect(letterOf(ref!)).toBe(p.letter);
+          const whites = whitesOf(q);
+          const target = q.targets[0]!;
+          expect(q.targets).toHaveLength(1);
+          expect(letterOf(target)).toBe(p.letter);
+          expect(whites.indexOf(target) - whites.indexOf(ref!)).toBe(p.direction === 'up' ? 7 : -7);
+          expect(target - ref!).toBe(p.direction === 'up' ? 12 : -12);
+          // the right one ✓; any other key with the name, farther, ✗
+          expect(gradeAnswer(q, { keys: [target] }).result).toBe('correct');
+          for (const other of keysNamed(q.keyboard, p.letter).filter((k) => k !== target && k !== ref)) {
+            expect(gradeAnswer(q, { keys: [other] }).result).toBe('wrong');
+          }
+          seen.add(`${p.letter}-${p.direction}-${whites.indexOf(ref!)}`);
+        }
+        const r1 = of<FindQuestion>(questions, 'R1').map((q) => (q.prompt as { direction: string }).direction);
+        // both ways in every round
+        expect(new Set(r1).size).toBe(2);
+      }
+      const names = new Set([...seen].map((k) => k.split('-')[0]));
+      expect([...names].sort()).toEqual(level === 1 ? ['C', 'G'] : [...ALL_7].sort());
+      // the lit key at more than a few places of the keyboard
+      expect(new Set([...seen].map((k) => k.split('-')[2])).size).toBeGreaterThanOrEqual(level === 1 ? 4 : 8);
+    }
+  });
+
+  it('R1: half the items have a farther key with the name the way asked, which is ✗', () => {
+    for (const level of [1, 2]) {
+      let farther = 0;
+      let all = 0;
+      let atTheEnd = 0;
+      for (const questions of rounds('T2.6', level)) {
+        for (const q of of<FindQuestion>(questions, 'R1')) {
+          const p = q.prompt as { letter: string; direction: 'up' | 'down' };
+          const ref = q.keyboard.lit[0]!;
+          const same = keysNamed(q.keyboard, p.letter);
+          const way = same.filter((k) => (p.direction === 'up' ? k > ref : k < ref));
+          all++;
+          if (way.length > 1) farther++;
+          // the key with the name at the end of the keyboard, the way asked
+          const end = p.direction === 'up' ? same.at(-1)! : same[0]!;
+          if (gradeAnswer(q, { keys: [end] }).result === 'correct') atTheEnd++;
+        }
+      }
+      expect(farther / all).toBeGreaterThan(0.45);
+      expect(atTheEnd / all).toBeLessThan(0.6);
+    }
+  });
+
+  it('R2 O12: one 2 and one 3 in every round; a 3 only for the Dó on Dó3–Dó5', () => {
+    for (const questions of rounds('T2.6', 1)) {
+      const r2 = of<KeyChoiceQuestion>(questions, 'R2');
+      expect(r2.map((q) => q.options[q.correctIndex]).sort()).toEqual(['2', '3']);
+      for (const q of r2) {
+        expect(q.ask).toBe('countNotes');
+        expect(['C', 'G']).toContain(q.letter);
+        const count = keysNamed(q.keyboard, q.letter!).length;
+        expect(String(count)).toBe(q.options[q.correctIndex]);
+        if (count === 3) expect([q.letter, q.keyboard.first.note.letter]).toEqual(['C', 'C']);
+      }
+    }
+  });
+
+  it('R2 O13: 2–1 alternating by round, the count right, and Dó, Mi, Fá and Si both 2 and 3', () => {
+    const answersOf = new Map<string, Set<string>>();
+    let twoMore = 0;
+    for (const [i, questions] of rounds('T2.6', 2).entries()) {
+      const r2 = of<KeyChoiceQuestion>(questions, 'R2');
+      const answers = r2.map((q) => q.options[q.correctIndex]!);
+      expect(answers.filter((a) => a === '2').length).toBeGreaterThanOrEqual(1);
+      expect(answers.filter((a) => a === '3').length).toBeGreaterThanOrEqual(1);
+      if (answers.filter((a) => a === '2').length === 2 && i < 40) twoMore++;
+      for (const q of r2) {
+        const answer = q.options[q.correctIndex]!;
+        expect(String(keysNamed(q.keyboard, q.letter!).length)).toBe(answer);
+        answersOf.set(q.letter!, (answersOf.get(q.letter!) ?? new Set()).add(answer));
+      }
+    }
+    // the extra one alternates: about half the rounds each way
+    expect(twoMore).toBeGreaterThan(10);
+    expect(twoMore).toBeLessThan(30);
+    for (const name of ['C', 'E', 'F', 'B']) expect([...answersOf.get(name)!].sort()).toEqual(['2', '3']);
+    for (const name of ['D', 'G', 'A']) expect([...answersOf.get(name)!]).toEqual(['2']);
+  });
+
+  it('R2: guessing by the name or by the start of the keyboard alone is not enough in O13', () => {
+    let byName = 0;
+    let all = 0;
+    for (const questions of rounds('T2.6', 2)) {
+      for (const q of of<KeyChoiceQuestion>(questions, 'R2')) {
+        all++;
+        // "Dó, Mi, Fá or Si are 3": wrong whenever one of them is a 2
+        const guess = ['C', 'E', 'F', 'B'].includes(q.letter!) ? '3' : '2';
+        if (guess === q.options[q.correctIndex]) byName++;
+      }
+    }
+    expect(byName / all).toBeLessThan(0.8);
+  });
+
+  it('R3: select all the keys with the name, nothing tells how many; ✓ exact, ~ some with none wrong, ✗ any wrong', () => {
+    for (const level of [1, 2]) {
+      const counts = new Set<number>();
+      for (const questions of rounds('T2.6', level)) {
+        for (const q of of<FindQuestion>(questions, 'R3')) {
+          const letter = (q.prompt as { letter: string }).letter;
+          expect(q).toMatchObject({ multiSelect: true, taps: 1, prompt: { type: 'allNotes' } });
+          expect(q.targets).toEqual(keysNamed(q.keyboard, letter));
+          counts.add(q.targets.length);
+          const other = whitesOf(q).find((k) => letterOf(k) !== letter)!;
+          expect(gradeAnswer(q, { keys: [...q.targets] }).result).toBe('correct');
+          expect(gradeAnswer(q, { keys: [...q.targets].reverse() }).result).toBe('correct');
+          expect(gradeAnswer(q, { keys: [q.targets[0]!] }).result).toBe('partial');
+          expect(gradeAnswer(q, { keys: [...q.targets, other] }).result).toBe('wrong');
+          expect(gradeAnswer(q, { keys: [q.targets[0]!, other] }).result).toBe('wrong');
+          // never empty, never a key twice, only keys of the keyboard
+          expect(answerFits(q, { keys: [] })).toBe(false);
+          expect(answerFits(q, { keys: [q.targets[0]!, q.targets[0]!] })).toBe(false);
+          expect(answerFits(q, { keys: [20] })).toBe(false);
+          expect(answerFits(q, { keys: [q.targets[0]!] })).toBe(true);
+        }
+        expect(of(questions, 'R3').length).toBeLessThanOrEqual(3);
+      }
+      expect([...counts].sort()).toEqual([2, 3]);
+    }
+  });
+
+  it('records C07; C06 too where the name is asked with no key of it marked (R2, R3); by eye', () => {
+    for (const level of [1, 2]) {
+      for (const q of rounds('T2.6', level)[0]!) {
+        expect(q.competencies).toEqual(q.family === 'R1' ? ['C07'] : ['C07', 'C06']);
+        expect(q.modality).toBe('visual');
+        expect(q.objectiveCompetencies).toEqual(['C07']);
       }
     }
   });

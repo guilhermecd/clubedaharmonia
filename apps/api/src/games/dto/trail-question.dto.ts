@@ -136,6 +136,12 @@ export class FindPromptDto {
   })
   direction?: string;
 
+  @ApiPropertyOptional({
+    example: true,
+    description: 'octave (T2 v2.0, R1): "o próximo", the key 7 white keys away; a farther one with the name is wrong',
+  })
+  nearest?: boolean;
+
   @ApiPropertyOptional({ enum: LETTERS, description: 'between: the neighbour below' })
   low?: string;
 
@@ -519,6 +525,13 @@ export class TrailQuestionDto {
       'find (T2 v2.0): each whole group of black keys has a bigger area to tap above the keyboard, never over a white key',
   })
   groupArea?: boolean;
+
+  @ApiPropertyOptional({
+    example: true,
+    description:
+      'find (T2 v2.0, R3): select every key asked for, unselect freely, and send a selection that is not empty; `taps` is 1 and nothing says how many',
+  })
+  multiSelect?: boolean;
 
   @ApiPropertyOptional({
     example: true,

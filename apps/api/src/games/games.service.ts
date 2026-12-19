@@ -583,6 +583,7 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
     const confirm = q.confirm ? { confirm: true } : {};
     const naturalOnly = q.naturalOnly ? { naturalOnly: true } : {};
     const groupArea = q.groupArea ? { groupArea: true } : {};
+    const multiSelect = q.multiSelect ? { multiSelect: true } : {};
     return {
       kind: q.kind,
       index: q.index,
@@ -592,6 +593,7 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...confirm,
       ...naturalOnly,
       ...groupArea,
+      ...multiSelect,
     };
   }
   if (q.kind === 'listen') {
@@ -685,6 +687,14 @@ function componentsOf(question: TrailQuestion, answer: TrailAnswer) {
   if (question.kind === 'sequence' && question.reusableCards && 'names' in answer) {
     const right = question.answer.filter((name, i) => answer.names[i] === name).length;
     return { components: { right, total: question.answer.length } };
+  }
+  // T2 v2.0 (R3): the keys right, the ones missed and the wrong ones, apart (never more score)
+  if (question.kind === 'find' && question.multiSelect && 'keys' in answer) {
+    const targets = new Set(question.targets);
+    const right = answer.keys.filter((k) => targets.has(k)).length;
+    return {
+      components: { right, missed: targets.size - right, wrong: answer.keys.length - right, total: targets.size },
+    };
   }
   if (question.kind !== 'keySequence' || !('keys' in answer)) return {};
   const { exact, named } = keySequenceCounts(question.targets, answer.keys);

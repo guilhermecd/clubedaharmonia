@@ -105,7 +105,7 @@ Por projeto: 5 + 5 + 2 = 12, exatamente o que a execução mostrou.
 | Suíte completa, sem a T2 | ~20 min de relógio; ~40 min cobrados por push no PR (2 eventos) | ~13–18 min de relógio | **10min38s de relógio; 38 min cobrados, 1 evento** |
 | PR só de documentação | ~20 min × 2 | ~1 min | **49s–1min03s de relógio; 3 min cobrados** (2 + `check`), 1 evento |
 | PR com YAML pedagógico | ~20 min × 2 | ~3 min | **1min54s de relógio; 5 min cobrados** (4 + `check`), 1 evento |
-| PR de uma etapa | ~20 min × 2 | ~10–12 min | a medir |
+| PR de uma etapa (T4) | ~20 min × 2 | ~10–12 min | **4min54s de relógio; 21 min cobrados** (20 + `check`), 1 evento |
 
 - O relógio caiu pela metade. Os minutos cobrados por atualização de PR ficaram quase iguais (38 contra ~40): as 3 partes repetem instalação, navegador e build, e isso consome o que se ganhou ao tirar o evento duplicado. A economia em minutos vem das faixas leves.
 - Com a T2 v2 (~200 testes a mais, os de escuta mais lentos), cada parte deve ir a uns 15–17 min. Antes, o job único passava de 40 min e era cancelado.
@@ -117,10 +117,10 @@ Por projeto: 5 + 5 + 2 = 12, exatamente o que a execução mostrou.
 |---|---|---|
 | 1. PR só Markdown | `docs`, ~1 min | `docs` (PR #39, [668ede1](https://github.com/guilhermecd/clubedaharmonia/actions/runs/50543272312) e [c9bbc4b](https://github.com/guilhermecd/clubedaharmonia/actions/runs/50543394223)): 49s e 1min03s, 3 min cobrados; `changes`, `quick` e `check` passaram; `verify`, `yaml` e `e2e` pulados. Validado. |
 | 2. PR com YAML pedagógico | `yaml` | `yaml` (PR #40, `ea0fe1d`, [execução](https://github.com/guilhermecd/clubedaharmonia/actions/runs/50543675139)): uma linha em branco no YAML da T1, dados lidos idênticos. 1min54s, 5 min cobrados; `changes` 7s, `quick` 8s, `yaml` 1min19s (646 testes de `packages/games` em 14 arquivos, incluindo os 16 de estrutura dos YAML), `check` 6s; `verify` e `e2e` pulados. Validado. |
-| 3. Só T2 (gerador ou spec) | `stage`, navegador só `t2-v2.spec.ts` | |
+| 3. Só uma etapa (feito com a T4, que já está na base) | `stage`, navegador só o spec da etapa | `stage` T4 (PR #41, `90ede52`, [execução](https://github.com/guilhermecd/clubedaharmonia/actions/runs/50547854603)): só `e2e/t4.spec.ts`, 58 testes por parte (phone, phone-360, desktop); `verify` passou. 4min54s, 21 min cobrados. Validado. |
 | 4. Componente compartilhado | `full` | |
 | 5. O próprio CI (este PR) | `full` | `full`, 10min38s, 38 min cobrados, `check` verde |
 | 6. Manual completa | `full` | |
 | 7. Diária | `skip` ou `full`, conforme a `main` | |
-| 8. Teste quebrado de propósito | `check` vermelho | |
-| 9. Push novo com execução em andamento | a anterior é cancelada, uma só execução | Inconclusivo no PR #39: dois pushes com 6s de intervalo (`d2abfdd`, `c9bbc4b`); o `d2abfdd` não gerou execução nenhuma (nem cancelada), só o `c9bbc4b`. Nenhuma execução duplicada. A repetir no PR do cenário 3, com a primeira execução comprovadamente em andamento. |
+| 8. Teste quebrado de propósito | `check` vermelho | Mesmo PR e execução: um teste novo que falha de propósito; cada parte com 57 aprovados, 0 pulados e 1 falha; total 171 aprovados e 3 falhas, todas as intencionais; `check` vermelho. Validado. |
+| 9. Push novo com execução em andamento | a anterior é cancelada, uma só execução | Inconclusivo no PR #39: dois pushes com 6s de intervalo (`d2abfdd`, `c9bbc4b`); o `d2abfdd` não gerou execução nenhuma (nem cancelada), só o `c9bbc4b`. Nenhuma execução duplicada. No PR #41, um push 21s depois de a execução do `7ef760d` terminar também não provou nada. Nova tentativa no PR #41: `75866c2` (19:33:05) e `f6d469d` (19:34:08), 63s de intervalo, com a execução de ~5 min ainda rodando. Resultado: a registrar. |

@@ -1,0 +1,14 @@
+{
+  "name": "@clube/ci-tools",
+  "private": true,
+  "description": "Scripts of the CI: which checks each change needs, and how long the run took.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test src/select.test.ts src/links.test.ts src/timing.test.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^5.9.3"
+  }
+}

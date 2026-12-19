@@ -62,7 +62,7 @@ Tudo em `identidade-visual/` (veja `identidade-visual/MANUAL.md`). Logos em SVG 
 - **Tudo em inglês:** código, rotas, DTOs, banco e nomes de arquivos. Só os textos de interface ficam em pt-BR, no `packages/i18n`.
 - **Testes em dois níveis:** unitários (funções e classes isoladas, `*.spec.ts` / `*.test.ts`) e de ponta a ponta (rotas da API com Supertest no banco `clube_test`; telas do front com Playwright, em celular e computador). Toda regra de acesso tem teste de ponta a ponta.
 - **Lint e formatação:** ESLint + Prettier na raiz (`eslint.config.ts`, `.prettierrc.json`). Código novo passa em `pnpm lint` e `pnpm format:check`.
-- **CI no GitHub Actions** (`.github/workflows/ci.yml`): a cada push e Pull Request roda lint, formatação, tipos, build, testes unitários e da API (Postgres temporário) e ponta a ponta no navegador.
+- **CI no GitHub Actions** (`.github/workflows/ci.yml`): uma execução por atualização de Pull Request, a cada push na `main`, toda noite às 3h (se a `main` mudou) e à mão. Escolhe as verificações pelos arquivos mudados (só docs, YAML pedagógico, uma etapa ou tudo; na dúvida, tudo); o navegador roda em 3 partes ao mesmo tempo. O check obrigatório é o `check`. Veja `docs/ci.md`.
 - **Documentação do código** com TSDoc (comentários `/** */` nas funções e classes públicas), gerada pelo TypeDoc (`pnpm docs`). Rotas documentadas no Swagger.
 
 ## Tecnologia

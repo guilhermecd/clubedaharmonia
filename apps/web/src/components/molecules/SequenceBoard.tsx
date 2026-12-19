@@ -57,7 +57,8 @@ export function useSequenceBoard({
     <ol aria-label={t('sequence.places')} className="grid gap-2" style={columns(places + shift)}>
       {fixed !== undefined && (
         <li className="flex flex-col gap-1.5" data-given>
-          <span className={`${PLACE} border-2 border-borda bg-superficie text-texto`}>
+          {/* looks like a place already filled, not like a card to tap */}
+          <span className={`${PLACE} border-2 border-primaria bg-item-ativo text-texto`}>
             <span aria-hidden="true">{fixed}</span>
             <span className="sr-only">{t('sequence.givenPlace', { word: fixed })}</span>
           </span>

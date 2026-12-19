@@ -228,3 +228,53 @@ test('T2.5 V5: nothing before "Pronto"; a montage half right is ~, the given nam
   await expect(answers.getByRole('button', { name: ptBR.sequence.ready })).toHaveCount(0);
   await fits(page, info);
 });
+
+test('360 px with keys of 44 px: lit keys whole, the drag said, and dragging never answers', async ({
+  page,
+  request,
+}, info) => {
+  test.skip(info.project.name !== 'phone-360', 'the narrow phone only');
+  test.slow();
+  for (const [part, level] of [
+    ['T2.3', 2],
+    ['T2.4', 3],
+  ] as const) {
+    const { sessionId } = await tryRound(page, request, info, part, level, 3, '2.0');
+    for (const { question, answer } of await rightAnswers(sessionId)) {
+      const scroller = page
+        .locator('[role=img], [role=group]')
+        .filter({ has: page.locator('[data-midi]') })
+        .first();
+      const box = (await scroller.boundingBox())!;
+      const lit =
+        question.kind === 'keyChoice'
+          ? question.keyboard.lit
+          : question.kind === 'name' && question.stimulus.type === 'key'
+            ? question.stimulus.keyboard.lit
+            : [];
+      // L3/N3 (2 keys), N1/N2 (1 key): each lit key whole on the screen
+      for (const midi of lit) {
+        const key = (await page.locator(`[data-midi="${midi}"]`).first().boundingBox())!;
+        expect(key.x, `${part} ${question.kind}`).toBeGreaterThanOrEqual(box.x - 1);
+        expect(key.x + key.width, `${part} ${question.kind}`).toBeLessThanOrEqual(box.x + box.width + 1);
+      }
+      if (question.kind === 'find') {
+        // the drag is said, and moving the keys answers nothing
+        await expect(page.getByText(ptBR.keyboard.drag)).toBeVisible();
+        await scroller.evaluate((el) => {
+          el.scrollLeft = el.scrollWidth;
+        });
+        await scroller.evaluate((el) => {
+          el.scrollLeft = 0;
+        });
+        await expect(page.getByRole('status')).toHaveCount(0);
+        // the right key can be reached: at least half of it in view
+        const target = (await page.locator(`[data-midi="${question.targets[0]}"]`).first().boundingBox())!;
+        const seen = Math.min(target.x + target.width, box.x + box.width) - Math.max(target.x, box.x);
+        expect(seen).toBeGreaterThanOrEqual(target.width / 2);
+      }
+      await giveAnswer(page, question, answer);
+      await page.getByRole('button', { name: ptBR.round.continue }).click();
+    }
+  }
+});

@@ -130,6 +130,8 @@ export function PianoKeyboard({
   const scroller = useRef<HTMLDivElement>(null);
   const [scrolls, setScrolls] = useState(false);
   const litKey = view.lit[0];
+  // two keys lit (Tecla 1 or 2): the middle between them, so both are whole on a narrow screen
+  const lastLit = view.lit.at(-1);
   const [middleCPlace, setMiddleCPlace] = useState<MiddleCPlace>();
   const findMiddleC = () => {
     const box = scroller.current;
@@ -151,14 +153,18 @@ export function PianoKeyboard({
     const check = () => setScrolls(box.scrollWidth > box.clientWidth + 1);
     check();
     const target = litKey !== undefined ? box.querySelector<HTMLElement>(`[data-midi="${litKey}"]`) : null;
+    const last = lastLit !== undefined ? box.querySelector<HTMLElement>(`[data-midi="${lastLit}"]`) : null;
     if (reveal !== undefined) {
       const key = box.querySelector<HTMLElement>(`[data-midi="${reveal}"]`);
       const inView = !key || key.offsetLeft + key.offsetWidth <= box.clientWidth;
       box.scrollLeft = inView ? 0 : box.scrollWidth;
-    } else box.scrollLeft = target ? target.offsetLeft + target.offsetWidth / 2 - box.clientWidth / 2 : 0;
+    } else if (target) {
+      const right = (last ?? target).offsetLeft + (last ?? target).offsetWidth;
+      box.scrollLeft = (target.offsetLeft + right) / 2 - box.clientWidth / 2;
+    } else box.scrollLeft = 0;
     window.addEventListener('resize', check);
     return () => window.removeEventListener('resize', check);
-  }, [litKey, reveal, view.first, view.whiteKeys, fit]);
+  }, [litKey, lastLit, reveal, view.first, view.whiteKeys, fit]);
   // after the effect above, which moves the keyboard
   useEffect(() => {
     findMiddleC();

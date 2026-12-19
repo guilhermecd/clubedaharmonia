@@ -27,3 +27,13 @@ Ficha: `docs/trilha/T2-notas-no-teclado/revisao-v2.0/FICHA.md`. Registro da impl
 4. **O11, V1 e V2:** sem travessia obrigatória, já que a ficha pede travessia "em parte dos itens" e ela vem das lacunas e montagens (metade delas). Os nomes dados percorrem os 7.
 5. **Teclado do retorno nas questões de antes, depois e entre:** é o da 1.0 (Dó4 a Dó5, ou de Fá quando a resposta é Si ou Dó). Em 360 px ele rola até a resposta.
 6. **Teclado centralizado entre as teclas acesas:** a mudança vale também para a 1.0 (só posição, nenhum conteúdo).
+
+## 4D · T2.6
+
+1. **Competências por família** (o YAML não tem): R1 só C07, porque a tecla acesa já mostra o nome; R2 e R3 com C07 + C06. Proposta minha, para confirmar.
+2. **R1 com outra tecla do mesmo nome no caminho em metade dos itens:** a ficha pede para distinguir "próximo" de "qualquer outro". Sem isso, tocar a tecla do nome na ponta do teclado acertava 93% das vezes. Com isso, menos de 60%.
+3. **R2, "o nome do início tem 3":** esse chute acerta sempre, porque em 15 brancas só o nome do início aparece 3 vezes. Não muda sem mudar os recortes da ficha. Fica para a validação.
+4. **R2 no O13:** a alternância 2–1 sai do equilíbrio do gabarito entre as rodadas (cerca de metade com dois 2, metade com dois 3), não de uma regra explícita por rodada.
+5. **R3, dica:** "Toque para marcar ou desmarcar. Arraste para ver o teclado todo: as marcas ficam." Sem número. No retorno: ~ "confira também as teclas fora da parte visível"; ✗ "alguma tecla marcada tinha outro nome".
+6. **Layout compacto depois da resposta** nas perguntas de 15 brancas, também na 1.0 (só posição).
+7. **O09:** alternativas em linha dentro de Dó…Si (decisão de 19/12), então a resposta fica limitada às que cabem no lugar sorteado.

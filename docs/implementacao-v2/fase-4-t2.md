@@ -220,3 +220,58 @@ Fotos em `docs/telas/t2v2-*-360.png` e `-1280.png`: `g1-area`, `g3-interna-3`, `
 Na 1ª passada, as rodadas da T2.5 não cabiam em 360 px depois da resposta (32 px a mais): o enunciado mais longo e o teclado do retorno. Corrigido com o layout compacto depois da resposta, só nas questões da 2.0.
 
 Fotos em `docs/telas/t2v2-*-360.png` e `-1280.png`: `v1`, `v1-erro`, `v3-grave`, `v4`, `v4-certo`, `v5`, `v5-parcial`, `cartao-T2.5`.
+
+## Decisões de 19/12/2026 (aprovação do 4C)
+
+1. **Alternativas do O09:** 4 nomes seguidos **dentro de Dó…Si**, sem a roda, então "Si, Dó" nunca aparecem lado a lado. A resposta é sorteada entre as que cabem no lugar equilibrado da rodada (V1: Dó a Lá; V2: Ré a Si; V3: Ré a Lá). Refinamento pedagógico, não correção de erro conceitual. O10 e O11 continuam em roda, porque lá a travessia é o assunto.
+2. **Nota a mais da V5:** meio a meio na amostra (seguinte ao fim / anterior ao começo), sem igualdade dentro de cada rodada. Proteção do gabarito na API e testes de correção parcial mantidos.
+
+## Bloco 4D · T2.6 (feito)
+
+| Objetivo | Receita (YAML) | Nomes | Competência do objetivo |
+|---|---|---|---|
+| O12 | R1 6, R2 2, R3 2 | Dó e Sol | C07 |
+| O13 | R1 4, R2 3, R3 3 | os 7 | C07 |
+
+**Teclado:** 15 brancas, nos recortes Dó3–Dó5, Mi3–Mi5, Fá3–Fá5 e Si3–Si5, sem nomes. Em 360 px ele rola (teclas de 44 px), com a dica "Arraste o teclado para os lados.". Rolar não responde. Na R1, o teclado se posiciona na tecla acesa, que é a referência, e nunca no alvo. Na R3, que não tem tecla acesa, começa do início.
+
+**R1, próxima repetição** ("Toque o próximo Sol mais grave que a tecla marcada"):
+- O alvo está exatamente a 7 brancas da tecla acesa, no sentido pedido. Só se pede um sentido em que exista alvo.
+- Toda rodada tem os dois sentidos.
+- **Metade dos itens tem outra tecla com o mesmo nome além do alvo**, no sentido pedido: a referência fica numa ponta do teclado e o nome é o do início do recorte. Assim, "o próximo" se distingue de "qualquer outro", e tocar a tecla do nome na ponta do teclado não acerta sempre.
+- Essa outra tecla vale ✗, com o retorno "Esse também é um Sol, mas não é o próximo. O próximo fica 7 teclas brancas para a esquerda.".
+- Sem semitons. O retorno certo diz "uma oitava para o lado pedido: 8 teclas brancas contando as duas".
+
+**R2, contagem** ("Quantos Dós tem este teclado?", opções 2 e 3):
+- As 15 brancas inteiras na tela, sem toque no teclado (visão geral, como na 1.0). Responde-se pelos botões.
+- **O12:** em toda rodada, um 2 e um 3. O 3 só para o Dó em Dó3–Dó5; o 2 para o Dó nos outros recortes ou para o Sol.
+- **O13:** 2–1 alternando entre as rodadas, pelo equilíbrio do gabarito. O 3 é o nome do início do recorte. Por isso Dó, Mi, Fá e Si aparecem ora com 2, ora com 3, e Ré, Sol e Lá sempre com 2.
+- O nome sozinho não diz a quantidade: o chute "Dó, Mi, Fá e Si têm 3" acerta menos de 80% (medido sobre os geradores reais).
+- **Limite conhecido:** o chute "o nome do início do teclado tem 3" acerta 100%. É da geometria: em 15 brancas, só o nome do início aparece 3 vezes. Não há como evitar sem mudar o recorte da ficha.
+- R2 grava C07 + C06 e fica marcada como complementar (`T2_COMPLEMENTARY_FAMILIES`, só no código e na documentação). Sozinha, nunca basta para C07.
+
+**R3, seleção múltipla** ("Selecione todos os Dós deste teclado"):
+- Toque marca ou desmarca, sem som e sem retorno.
+- A marcação continua depois de rolar, inclusive nas teclas fora da área visível.
+- Nada diz quantas são (o enunciado e a dica não têm número), e não há confirmação automática.
+- "Pronto" fica desligado com zero marcadas, e a API recusa a seleção vazia (400).
+- Correção: ✓ se o conjunto é exato; ~ se é parte dele sem nenhuma errada; ✗ se há qualquer tecla errada, mesmo junto com as certas.
+- Componentes gravados à parte: `{ right, missed, wrong, total }`. Não viram questões separadas nem pontos a mais.
+- Depois do Pronto, as certas não marcadas aparecem como perdidas.
+- A resposta passou a aceitar até 25 teclas, todas as de 15 brancas.
+
+**Competências gravadas** (proposta, para confirmar):
+- R1: **C07**. A tecla acesa já mostra o nome, então achar a próxima é oitava, não nomeação.
+- R2 e R3: **C07 + C06**. O nome é pedido sem nenhuma tecla dele marcada, então reconhecer o nome é efetivamente exigido.
+- A competência do objetivo continua só C07, como no YAML. Modalidade visual, porque o som do retorno não é evidência auditiva.
+
+**Cartão da T2.6 na 2.0:**
+- Teclado de Dó4 a Dó5 com nomes, os dois Dós acesos e as 8 brancas numeradas de 1 a 8.
+- O texto cobre: mesmo nome em alturas diferentes; "8 teclas brancas, contando os dois: 7 passos"; o nome oitava; o próximo mais grave 7 brancas para a esquerda; arrastar para ver as 15 teclas.
+- Sem intervalos formais nem semitons.
+
+**Layout:** depois da resposta, a pergunta com 15 brancas usa o layout compacto (some a linha de contexto). Sem isso, em 360 px o retorno cobria até 57 px da parte de baixo das teclas. Vale também para teclados de 15 brancas da 1.0, só na posição.
+
+**Acerto sem saber (geradores reais, 400 rodadas por nível):**
+- R1, tocar a tecla do nome na ponta do teclado, no sentido pedido: menos de 60%. Antes de criar os itens com uma tecla mais distante, era 93%.
+- R2 pelo nome: menos de 80%. R2 pelo início do teclado: 100% (limite conhecido, acima).

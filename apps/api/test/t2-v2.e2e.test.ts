@@ -251,4 +251,34 @@ describe('stage T2, version 2.0 tried before it is switched on', () => {
       modality: 'auditory',
     });
   });
+  it('T2.7 O15 (review of 20/12): A1 and A3 with 2 or 3 options; an option past the last is refused', async () => {
+    const { token, classroomId, teacherId } = await teacherWithClassroom(app, 't2v2-o15');
+    const user = { id: teacherId, kind: 'teacher' } as never;
+    // a seed whose round has an item of 2 options
+    let found: { sessionId: string; at: number; count: number } | undefined;
+    for (let seed = 1; seed < 40 && !found; seed++) {
+      const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T2.7', 2, seed, '2.0');
+      const session = await prisma.gameSession.findUniqueOrThrow({ where: { id: round.sessionId } });
+      const stored = (session.questions as unknown as { question: { options: unknown[] } }[]).map((q) => q.question);
+      const at = stored.findIndex((q) => q.options.length === 2);
+      // the screen gets the same number of options as the stored question
+      for (const [i, q] of (round.questions as unknown as { answers: unknown[] }[]).entries()) {
+        expect(q.answers).toHaveLength(stored[i]!.options.length);
+      }
+      if (at >= 0) found = { sessionId: round.sessionId, at, count: 2 };
+    }
+    expect(found).toBeDefined();
+    const { sessionId, at } = found!;
+    if (at > 0) await answerRound(app, token, sessionId, at, at);
+    await api(app)
+      .post(`/games/sessions/${sessionId}/answers`)
+      .auth(token, { type: 'bearer' })
+      .send({ position: at, optionIndex: 2 })
+      .expect(400);
+    await api(app)
+      .post(`/games/sessions/${sessionId}/answers`)
+      .auth(token, { type: 'bearer' })
+      .send({ position: at, optionIndex: 1 })
+      .expect(200);
+  });
 });

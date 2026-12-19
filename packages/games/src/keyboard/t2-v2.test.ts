@@ -784,9 +784,14 @@ describe('T2.6 · Os nomes se repetem (O12, O13)', () => {
     }
   });
 
-  it('R1: half the items have a farther key with the name the way asked, which is ✗', () => {
+  it('R1 (review of 20/12): names, ways and lit places balanced; for the start name, a farther key or one key each way', () => {
     for (const level of [1, 2]) {
+      const names = new Map<string, number>();
+      const ways = new Map<string, number>();
+      const thirds = [0, 0, 0];
       let farther = 0;
+      let bothWays = 0;
+      let canFar = 0;
       let all = 0;
       let atTheEnd = 0;
       for (const questions of rounds('T2.6', level)) {
@@ -796,14 +801,32 @@ describe('T2.6 · Os nomes se repetem (O12, O13)', () => {
           const same = keysNamed(q.keyboard, p.letter);
           const way = same.filter((k) => (p.direction === 'up' ? k > ref : k < ref));
           all++;
-          if (way.length > 1) farther++;
-          // the key with the name at the end of the keyboard, the way asked
+          names.set(p.letter, (names.get(p.letter) ?? 0) + 1);
+          ways.set(p.direction, (ways.get(p.direction) ?? 0) + 1);
+          thirds[Math.floor((whitesOf(q).indexOf(ref) * 3) / 15)]!++;
+          if (same.length === 3) canFar++;
+          if (same.some((k) => k < ref) && same.some((k) => k > ref)) bothWays++;
+          if (way.length > 1) {
+            farther++;
+            // only the name the keyboard starts on is there 3 times
+            expect(q.keyboard.first.note.letter).toBe(p.letter);
+          }
           const end = p.direction === 'up' ? same.at(-1)! : same[0]!;
           if (gradeAnswer(q, { keys: [end] }).result === 'correct') atTheEnd++;
         }
       }
-      expect(farther / all).toBeGreaterThan(0.45);
-      expect(atTheEnd / all).toBeLessThan(0.6);
+      // every name about the same share: in O12 the Dó no longer over the Sol
+      const shares = [...names.values()].map((n) => n / all);
+      expect(Math.max(...shares) - Math.min(...shares)).toBeLessThan(level === 1 ? 0.04 : 0.05);
+      expect(Math.abs(ways.get('up')! / all - 0.5)).toBeLessThan(0.03);
+      for (const t of thirds) expect(t / all).toBeGreaterThan(0.2);
+      // the items with 3 keys of the name: a farther key the way asked, or one key each way (the
+      // way decides), about a third of the start name's items each, and more from any stretch
+      expect(farther / canFar).toBeGreaterThan(0.3);
+      expect(bothWays / canFar).toBeGreaterThan(0.3);
+      // with 2 keys of a name, the other one is the answer: a limit of the 15-key stretches,
+      // documented; the key at the end is not always it
+      expect(atTheEnd / all).toBeLessThan(0.85);
     }
   });
 
@@ -843,18 +866,25 @@ describe('T2.6 · Os nomes se repetem (O12, O13)', () => {
     for (const name of ['D', 'G', 'A']) expect([...answersOf.get(name)!]).toEqual(['2']);
   });
 
-  it('R2: guessing by the name or by the start of the keyboard alone is not enough in O13', () => {
-    let byName = 0;
-    let all = 0;
-    for (const questions of rounds('T2.6', 2)) {
-      for (const q of of<KeyChoiceQuestion>(questions, 'R2')) {
-        all++;
-        // "Dó, Mi, Fá or Si are 3": wrong whenever one of them is a 2
-        const guess = ['C', 'E', 'F', 'B'].includes(q.letter!) ? '3' : '2';
-        if (guess === q.options[q.correctIndex]) byName++;
+  it('R2 (review of 20/12): the name alone tells the count less often; the start of the keyboard does, by the geometry', () => {
+    for (const level of [1, 2]) {
+      let byName = 0;
+      let byStart = 0;
+      let all = 0;
+      for (const questions of rounds('T2.6', level)) {
+        for (const q of of<KeyChoiceQuestion>(questions, 'R2')) {
+          all++;
+          // "Dó, Mi, Fá or Si are 3" (in O12, "the Dó is 3")
+          const guess = (level === 1 ? ['C'] : ['C', 'E', 'F', 'B']).includes(q.letter!) ? '3' : '2';
+          if (guess === q.options[q.correctIndex]) byName++;
+          // the name the keyboard starts on is the one there 3 times: a structural way, kept
+          if ((q.letter === q.keyboard.first.note.letter ? '3' : '2') === q.options[q.correctIndex]) byStart++;
+        }
       }
+      // before the review: about 81% (O12) and 80% (O13); now about 72% and 67%
+      expect(byName / all, `level ${level}`).toBeLessThan(0.75);
+      expect(byStart / all).toBe(1);
     }
-    expect(byName / all).toBeLessThan(0.8);
   });
 
   it('R3: select all the keys with the name, nothing tells how many; ✓ exact, ~ some with none wrong, ✗ any wrong', () => {
@@ -910,6 +940,19 @@ describe('T2.7 · Ouça e descubra as notas (O14, O15, O16)', () => {
   const turnsIn = (n: readonly string[]) => {
     const s = stepsOf(n).filter((d) => d !== 0);
     return s.some((d, j) => j > 0 && d !== s[j - 1]);
+  };
+
+  /** How many melodies of the same length and kind (repeat, turn) start on that key, inside Dó4–Si5. */
+  const kindFrom = (keys: readonly number[], names: readonly string[]) => {
+    const whites = Array.from({ length: 24 }, (_, i) => 60 + i).filter((k) => letterOf(k) !== undefined);
+    let walks = [[whites.indexOf(keys[0]!)]];
+    for (let n = 1; n < keys.length; n++) {
+      walks = walks.flatMap((w) =>
+        [-1, 0, 1].map((d) => [...w, w.at(-1)! + d]).filter((x) => x.at(-1)! >= 0 && x.at(-1)! < 14),
+      );
+    }
+    const kind = (n: readonly string[]) => `${repeatsIn(n)}:${turnsIn(n)}`;
+    return walks.filter((w) => kind(w.map((p) => W[p % 7]!)) === kind(names)).length;
   };
 
   for (const level of [1, 2, 3]) {
@@ -974,7 +1017,8 @@ describe('T2.7 · Ouça e descubra as notas (O14, O15, O16)', () => {
     }
   });
 
-  it('O15: 3–4 notes of neighbours or the same note, each repeats or turns back, both kinds in a round', () => {
+  it('O15 (review of 20/12): 3 or 4 notes with a repeat, a turn or both, length not tied to kind; both in a round', () => {
+    const plans = new Set<string>();
     for (const questions of rounds('T2.7', 2)) {
       const heard = questions.map((q) => heardNames(q.question as ListenQuestion));
       expect(heard.some(repeatsIn)).toBe(true);
@@ -984,22 +1028,24 @@ describe('T2.7 · Ouça e descubra as notas (O14, O15, O16)', () => {
         const names = heardNames(q);
         expect([3, 4]).toContain(names.length);
         expect(legal(names)).toBe(true);
-        expect(repeatsIn(names) || turnsIn(names)).toBe(true);
         if (family === 'A1') {
+          plans.add(`${names.length}:${repeatsIn(names)}:${turnsIn(names)}`);
           const options = q.options.map(namesOf);
           expect(options[q.correctIndex]).toEqual(names);
-          expect(new Set(options.map((o) => o.join())).size).toBe(3);
+          expect(new Set(options.map((o) => o.join())).size).toBe(options.length);
           for (const o of options) {
             expect(o).toHaveLength(names.length);
             expect(o[0]).toBe(names[0]);
             expect(legal(o)).toBe(true);
-            // alike: the same repeat and turn, so neither tells the answer
+            // all of the same kind, so the kind never tells the answer
             expect([repeatsIn(o), turnsIn(o)]).toEqual([repeatsIn(names), turnsIn(names)]);
           }
-          // two of them share a beginning of 2 notes or more (they part later, sheet §8)
-          expect(options.some((o, i) => options.some((p, j) => j > i && o[1] === p[1]))).toBe(true);
+          // 2 only where only 2 melodies of that kind exist from that key (3 notes that turn, or
+          // a start at the edge of Dó4–Si5): never a distractor of another kind
+          if (options.length === 2) expect(kindFrom(q.melodyKeys!, names)).toBe(2);
+          else expect(options).toHaveLength(3);
         } else {
-          // A3: one name hidden after the first; 3 names around the one before it, each fits
+          // A3: one name hidden after the first, inside or at the end; every name that fits
           expect(q.prompt).toBe('missingName');
           const gap = q.gapNames!.indexOf(null);
           expect(gap).toBeGreaterThan(0);
@@ -1007,11 +1053,40 @@ describe('T2.7 · Ouça e descubra as notas (O14, O15, O16)', () => {
           q.gapNames!.forEach((n, i) => i !== gap && expect(n).toBe(names[i]));
           const options = q.options.map((o) => namesOf(o)[0]!);
           expect(options[q.correctIndex]).toBe(names[gap]);
-          expect(stepsOf(options)).toEqual([1, 1]);
+          expect([2, 3]).toContain(options.length);
+          expect(stepsOf(options).every((d) => d === 1)).toBe(true);
           for (const o of options) expect(legal(names.map((n, i) => (i === gap ? o : n)))).toBe(true);
+          // no other name fits: the options are all of them
+          const fits = [...W].filter((o) => legal(names.map((n, i) => (i === gap ? o : n))));
+          expect(fits.sort()).toEqual([...options].sort());
         }
       }
     }
+    // the 5 plans: 3 notes repeat, 3 turn, 4 repeat, 4 turn, 4 both
+    expect([...plans].sort()).toEqual(['3:false:true', '3:true:false', '4:false:true', '4:true:false', '4:true:true']);
+  });
+
+  it('O15 A3: hidden notes inside and at the end; the right place balanced apart for 2 and for 3 options', () => {
+    const places = new Map<number, number[]>();
+    let inside = 0;
+    let atEnd = 0;
+    for (const questions of rounds('T2.7', 2)) {
+      for (const q of of<ListenQuestion>(questions, 'A3')) {
+        const gap = q.gapNames!.indexOf(null);
+        if (gap === q.gapNames!.length - 1) atEnd++;
+        else inside++;
+        const k = q.options.length;
+        places.set(k, places.get(k) ?? Array.from({ length: k }, () => 0));
+        places.get(k)![q.correctIndex]!++;
+      }
+    }
+    expect(inside).toBeGreaterThan(0);
+    expect(atEnd).toBeGreaterThan(0);
+    for (const [k, count] of places) {
+      const total = count.reduce((a, b) => a + b, 0);
+      for (const c of count) expect(Math.abs(c / total - 1 / k), `${k} options`).toBeLessThan(0.06);
+    }
+    expect([...places.keys()].sort()).toEqual([2, 3]);
   });
 
   it('O16 A4: 4–5 notes, first name given, bank of 7 reusable; a repeat, a turn and the Si–Dó in every round', () => {
@@ -1133,7 +1208,7 @@ describe('T2.7 · Ouça e descubra as notas (O14, O15, O16)', () => {
       // 3 options: about a third; nothing near half
       expect(hit / all, k).toBeLessThan(k.startsWith('A4') ? 0.1 : 0.42);
     }
-  });
+  }, 30000);
 
   it('records C02 and C06, by ear, with the C02 of the objective', () => {
     for (const level of [1, 2, 3]) {

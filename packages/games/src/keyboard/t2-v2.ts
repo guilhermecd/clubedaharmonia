@@ -693,20 +693,27 @@ const r1 = (letters: readonly Letter[]): Family => ({
   id: 'R1',
   game: 'find',
   draw: ({ state }) => {
-    // half the items have a farther key with the name the way asked (the name the keyboard starts
-    // on, lit at one end): "o próximo" is told from "qualquer outro", and the key at the end of the
-    // keyboard is not always right
-    const farther = evenly(state, 'R1:farther', [true, false]) && letters.some((l) => STARTS_15.includes(l));
-    const letter = farther
-      ? evenly(
-          state,
-          'R1:fartherName',
-          letters.filter((l) => STARTS_15.includes(l)),
-        )
-      : targetOf(state, letters);
-    const view = stretch15(farther ? letter : evenly(state, `R1:start:${letter}`, STARTS_15));
+    // the name first, balanced over the round (review of 20/12: the farther key used to pull the
+    // names to Dó, Mi, Fá and Si, and the Dó over the Sol in O12). Only the name the keyboard starts
+    // on is there 3 times (15 keys); for those names, a third of the items each: lit at one end with
+    // a farther key the way asked ("o próximo", not "qualquer outro"), lit in the middle with one
+    // key each way (the way decides), or any stretch. The other names have 2 keys: their share is
+    // not cut to keep a proportion
+    const letter = targetOf(state, letters);
+    const plan = STARTS_15.includes(letter) ? evenly(state, 'R1:plan', ['farther', 'middle', 'any'] as const) : 'any';
+    const farther = plan === 'farther';
+    const view = stretch15(plan === 'any' ? evenly(state, `R1:start:${letter}`, STARTS_15) : letter);
     const keys = whitesNamed(view, letter);
     const direction = evenly(state, 'R1:direction', ['up', 'down'] as const);
+    if (plan === 'middle') {
+      return find(
+        state,
+        { ...view, lit: [keys[1]!] },
+        { type: 'octave', letter, direction, nearest: true },
+        [direction === 'up' ? keys[2]! : keys[0]!],
+        { naturalOnly: true },
+      );
+    }
     if (farther) {
       // from the end, toward the middle one
       const ref = direction === 'up' ? keys[0]! : keys.at(-1)!;
@@ -736,16 +743,27 @@ const r2 = (letters: readonly Letter[]): Family => ({
   game: 'lightning',
   options: 2,
   draw: ({ state, want }) => {
-    const three = want === 1;
-    const starts = STARTS_15.filter((l) => !three || letters.includes(l));
-    const start = evenly(state, `R2:start:${three}`, starts);
-    const letter = three
-      ? start
-      : evenly(
-          state,
-          `R2:name:${start}`,
-          letters.filter((l) => l !== start),
-        );
+    if (want === 1) {
+      // a 3 is the name the keyboard starts on (O12: the Dó on Dó3–Dó5)
+      const start = evenly(
+        state,
+        'R2:start:3',
+        STARTS_15.filter((l) => letters.includes(l)),
+      );
+      return keyChoice(state, 'countNotes', stretch15(start), ['2', '3'], want, start);
+    }
+    // a 2 asks, in about 2 of 3 items, a name that can also be 3 (Dó, Mi, Fá or Si, on a stretch that
+    // starts on another name; in O12, the Dó), so the name alone tells the count less often
+    // (review of 20/12). Ré, Sol and Lá still come, in the other third
+    const canBeThree = letters.filter((l) => STARTS_15.includes(l));
+    const always2 = letters.filter((l) => !STARTS_15.includes(l));
+    const pool = always2.length === 0 || (canBeThree.length > 0 && state.random() < 2 / 3) ? canBeThree : always2;
+    const letter = evenly(state, `R2:name:${pool.join()}`, pool);
+    const start = evenly(
+      state,
+      `R2:start:2:${letter}`,
+      STARTS_15.filter((l) => l !== letter),
+    );
     return keyChoice(state, 'countNotes', stretch15(start), ['2', '3'], want, letter);
   },
 });
@@ -916,22 +934,25 @@ const A2: Family = {
   },
 };
 
-/** The shapes of O15 in turn, shared by A1 and A3: each round has turns back and repeated notes. */
-const O15_SHAPES: readonly Shape[] = ['repeat', 'turn'];
-
 /**
  * Melodies of the same start and length as `melody`, each a walk of neighbours or the same note,
  * all different: they part from it after the first note or later (a common beginning, sheet §8).
- * In O15 they repeat and turn back as it does, so "the one that turns" or "the one that repeats" is
- * no answer.
+ * With `alike` (O15), they repeat and turn back as it does, so "the one that turns" or "the one that
+ * repeats" is no answer. The parting at the 3rd note or later is tried first for one of them, then
+ * any (3 notes that turn have no other turning melody sharing 2 notes).
  */
-function othersLike(random: Random, melody: readonly number[], count: number, bent: boolean): number[][] | undefined {
+function othersLike(
+  random: Random,
+  melody: readonly number[],
+  count: number,
+  sameKind: boolean,
+): number[][] | undefined {
   const seen = new Set([melody.join()]);
   const others: number[][] = [];
   for (let tries = 0; tries < 5000 && others.length < count; tries++) {
     // the place where it parts: the 2nd note or later, the 3rd or later for one of them
     const from =
-      others.length === 0 && melody.length > 2
+      others.length === 0 && melody.length > 2 && tries < 2500
         ? 2 + randomInt(random, melody.length - 2)
         : 1 + randomInt(random, melody.length - 1);
     const before = melody.slice(0, from);
@@ -942,7 +963,7 @@ function othersLike(random: Random, melody: readonly number[], count: number, be
     );
     const other = [...before, ...walkFrom(random, turn, melody.length - from)];
     const alike = repeats(other) === repeats(melody) && turns(other) === turns(melody);
-    if ((bent && !alike) || seen.has(other.join())) continue;
+    if ((sameKind && !alike) || seen.has(other.join())) continue;
     seen.add(other.join());
     others.push(other);
   }
@@ -950,28 +971,25 @@ function othersLike(random: Random, melody: readonly number[], count: number, be
   return others.length < count ? undefined : others;
 }
 
-/** A1 of O15/O16 · 3 melodies to choose from, the heard one at `want`. */
-const a1Like = (lengths: readonly number[], shapes: readonly Shape[], bent: boolean): Family => ({
+/** A1 of O16 · 3 melodies of 4–5 notes to choose from, the heard one at `want`. */
+const a1Like = (lengths: readonly number[], shapes: readonly Shape[]): Family => ({
   id: 'A1',
   game: 'listen',
   options: 3,
   modality: 'auditory',
   draw: ({ state, want }) => {
     const shape = evenly(state, 'shape', shapes);
-    // O15: 3 notes repeat (5 such melodies from a note), 4 turn back (3 turning melodies of 3 notes
-    // would not exist): the 3 options alike
-    const length = bent ? (shape === 'repeat' ? lengths[0]! : lengths[1]!) : evenly(state, 'A1:length', lengths);
+    const length = evenly(state, 'A1:length', lengths);
     for (let tries = 0; tries < 200; tries++) {
       const base = melodyOf(state, 'A1', length, shape);
-      const found = othersLike(state.random, base, 2, bent);
+      // review of 20/12: the 3 of the same kind (repeat, turn) and all with the round's shape, and
+      // the heard one any of them, so neither the kind nor "the one sharing most with the others"
+      // is the answer
+      const found = othersLike(state.random, base, 2, true);
       if (!found) continue;
-      // the heard one is any of the three that has the shape: the one the others part from is not
-      // always the answer, so "the one sharing most with the others" is no answer either
       const trio = [base, ...found];
-      const melody = pick(
-        state.random,
-        trio.filter((m) => hasShape(m, shape)),
-      );
+      if (!trio.every((m) => hasShape(m, shape))) continue;
+      const melody = pick(state.random, trio);
       const others = shuffle(
         state.random,
         trio.filter((m) => m !== melody),
@@ -984,38 +1002,96 @@ const a1Like = (lengths: readonly number[], shapes: readonly Shape[], bent: bool
 });
 
 /**
- * A3 · "Começa no Mi. Ouça e escolha o nome que falta.": 3–4 notes, one hidden after the first;
- * the 3 options, low to high, are the names that keep it a melody of neighbours or the same note
- * (the hidden one is the last, or between two equal notes), so each one fits the names shown.
+ * The melodies of O15 (review of 20/12/2026): 3 or 4 notes, with a repeated note, a turn back, or
+ * (4 notes) both; length and kind no longer tied. Strict kinds: "repeat" never turns, "turn" never
+ * repeats.
+ */
+type O15Kind = 'repeat' | 'turn' | 'both';
+const O15_PLANS: readonly (readonly [number, O15Kind])[] = [
+  [3, 'repeat'],
+  [3, 'turn'],
+  [4, 'repeat'],
+  [4, 'turn'],
+  [4, 'both'],
+];
+const isKind = (m: readonly number[], kind: O15Kind) =>
+  kind === 'repeat' ? repeats(m) && !turns(m) : kind === 'turn' ? turns(m) && !repeats(m) : repeats(m) && turns(m);
+const places = (k: number) => Array.from({ length: k }, (_, i) => i);
+
+/**
+ * A1 of O15 · "Começa no Ré. Qual sequência você ouviu?": 3 melodies of the same start and length,
+ * all of the same kind as the heard one (repeat, turn, both), so the kind is never the answer; 2
+ * when only 2 such melodies exist (3 notes that turn: up and back, down and back), never a
+ * distractor of another kind made up to fill a place. The place of the answer is balanced here,
+ * apart for 2 and for 3 options.
+ */
+const A1_O15: Family = {
+  id: 'A1',
+  game: 'listen',
+  modality: 'auditory',
+  draw: ({ state }) => {
+    const [length, kind] = evenly(state, 'A1:plan', O15_PLANS);
+    for (let tries = 0; tries < 200; tries++) {
+      const base = melodyOf(state, 'A1', length, 'any', (m) => isKind(m, kind));
+      const found = othersLike(state.random, base, 2, true) ?? othersLike(state.random, base, 1, true);
+      if (!found) continue;
+      const trio = [base, ...found];
+      const k = trio.length;
+      const want = evenly(state, `A1:want:${k}`, places(k));
+      // the heard one is any of them: the one the others part from is not always the answer
+      const melody = pick(state.random, trio);
+      const others = shuffle(
+        state.random,
+        trio.filter((m) => m !== melody),
+      );
+      const options = [...others.slice(0, want), melody, ...others.slice(want)];
+      return hearing(state, melody, { prompt: 'whichNames', options: options.map(namesOption), correctIndex: want });
+    }
+    throw new Error('no melodies for A1 of O15');
+  },
+};
+
+/**
+ * A3 · "Começa no Mi. Ouça e escolha o nome que falta.": 3–4 notes, one hidden after the first,
+ * inside or at the end (review of 20/12/2026). The options, low to high, are every name that keeps
+ * it a melody of neighbours or the same note: 3 at the end or between two equal notes, 2 between
+ * two neighbours (Ré ___ Mi: Ré or Mi), never a hidden note with only one name possible. The place
+ * of the answer is balanced here, apart for 2 and for 3 options.
  */
 const A3: Family = {
   id: 'A3',
   game: 'listen',
-  options: 3,
   modality: 'auditory',
-  draw: ({ state, want }) => {
-    // the middle option hidden is a repeated note: that melody repeats, whatever the turn
-    const planned = evenly(state, 'shape', O15_SHAPES);
-    const shape = want === 1 ? 'repeat' : planned;
-    const length = evenly(state, 'A3:length', [3, 4] as const);
+  draw: ({ state }) => {
+    const [length, kind] = evenly(state, 'A3:plan', O15_PLANS);
     for (let tries = 0; tries < 200; tries++) {
-      const melody = melodyOf(state, 'A3', length, shape);
-      // where the hidden note can be: 3 names fit there
-      const gaps = melody
-        .map((_, g) => g)
-        .filter((g) => g > 0 && (g === melody.length - 1 || melody[g - 1] === melody[g + 1]))
-        // the hidden one is the lowest, middle or highest option (`want`)
-        .filter((g) => melody[g]! - melody[g - 1]! === want - 1)
-        .filter((g) => heardIn(melody[g - 1]! - 1) && heardIn(melody[g - 1]! + 1));
+      const melody = melodyOf(state, 'A3', length, 'any', (m) => isKind(m, kind));
+      const fillsAt = (g: number) => {
+        const before = melody[g - 1]!;
+        const after = melody[g + 1];
+        const fits = [before - 1, before, before + 1].filter((p) => after === undefined || Math.abs(p - after) <= 1);
+        // every name that fits must be playable: at the edge of the range the gap is not used, so
+        // the options are always all the names that fit
+        return fits.every(heardIn) ? fits : [];
+      };
+      const gaps = shuffle(
+        state.random,
+        places(melody.length).filter((g) => g > 0 && fillsAt(g).length >= 2),
+      );
       if (gaps.length === 0) continue;
-      const gap = pick(state.random, gaps);
-      const around = melody[gap - 1]!;
-      const options = [around - 1, around, around + 1].map((p) => namesOption([p]));
-      return hearing(state, melody, {
+      const k = fillsAt(gaps[0]!).length;
+      const want = evenly(state, `A3:want:${k}`, places(k));
+      // a hidden place where the heard note is already the wanted option, or else the wanted name
+      // put there (still a melody of neighbours or the same note)
+      const same = gaps.filter((g) => fillsAt(g).length === k);
+      const gap = same.find((g) => fillsAt(g).indexOf(melody[g]!) === want) ?? same[0]!;
+      const fills = fillsAt(gap);
+      const heard = melody.map((p, i) => (i === gap ? fills[want]! : p));
+      return hearing(state, heard, {
         prompt: 'missingName',
-        options,
+        options: fills.map((p) => namesOption([p])),
         correctIndex: want,
-        gapNames: melody.map((p, i) => (i === gap ? null : nameAt(p))),
+        gapNames: heard.map((p, i) => (i === gap ? null : nameAt(p))),
       });
     }
     throw new Error('no melody for A3');
@@ -1055,8 +1131,9 @@ const A4: Family = {
 /**
  * A5 · "Ouça a melodia. Qual tecla é a última?": 4–5 notes from the lit key (its name said); 3
  * keys numbered on the keyboard, ends the melody could reach, none played before the answer. The
- * right one is the lowest, middle or highest (`want`), and the one nearest the first key in a third
- * of them: "the nearest" is no answer without listening.
+ * right one is the lowest, middle or highest (`want`), and the nearest, middle or farthest from
+ * the lit key, a third each, never tied: neither the place nor the distance is an answer without
+ * listening.
  */
 const A5: Family = {
   id: 'A5',
@@ -1064,7 +1141,11 @@ const A5: Family = {
   options: 3,
   modality: 'auditory',
   draw: ({ state, want }) => {
-    const nearest = evenly(state, 'A5:nearest', [true, false, false] as const);
+    // how near the lit key the right one is, among the 3: nearest, middle or farthest, about a third
+    // each and never tied (review of 20/12: a melody's end tends to stay near its start). The middle
+    // key in pitch can never be the farthest, so the lowest and highest are the farthest in half of
+    // their items, which keeps the thirds over the level
+    const rank = want === 1 ? evenly(state, 'A5:rank:middle', [0, 1]) : evenly(state, 'A5:rank:side', [2, 2, 0, 1]);
     const length = evenly(state, 'A5:length', [4, 5] as const);
     for (let tries = 0; tries < 2000; tries++) {
       const melody = melodyOf(state, 'A5', length, 'any');
@@ -1077,9 +1158,9 @@ const A5: Family = {
       if (two.length < 2) continue;
       const keys = [...two, end].sort((a, b) => a - b);
       if (keys.indexOf(end) !== want) continue;
-      const away = (p: number) => Math.abs(p - first);
-      const isNearest = keys.every((p) => p === end || away(p) > away(end));
-      if (isNearest !== nearest) continue;
+      const away = keys.map((p) => Math.abs(p - first));
+      if (new Set(away).size < 3) continue;
+      if ([...away].sort((a, b) => a - b).indexOf(away[keys.indexOf(end)]!) !== rank) continue;
       // 8 white keys from Dó, Mi, Fá or Si (no group of black keys cut), inside Dó4–Si5
       const from = shuffle(state.random, [0, 2, 3, 6]).find((f) => [first, ...keys].every((p) => p >= f && p < f + 8));
       if (from === undefined) continue;
@@ -1160,7 +1241,7 @@ const O17 = review('T2-O17', [
   { family: recording(beside('V1', 'circle')), id: 'V1', count: 1, origin: 'T2-O10' },
   { family: recording(V4), id: 'V4', count: 1, origin: 'T2-O11' },
   { family: recording(r1(LETTERS)), id: 'R1', count: 1, origin: 'T2-O13' },
-  { family: recording(a1Like([3, 4], O15_SHAPES, true)), id: 'A1', count: 1, origin: 'T2-O15' },
+  { family: recording(A1_O15), id: 'A1', count: 1, origin: 'T2-O15' },
   { family: recording(A2), id: 'A2', count: 1, origin: 'T2-O14' },
 ]);
 
@@ -1173,7 +1254,7 @@ const O18 = review('T2-O18', [
   { family: recording(V5), id: 'V5', count: 1, origin: 'T2-O11' },
   { family: recording(r1(LETTERS)), id: 'R1', count: 1, origin: 'T2-O13' },
   { family: recording(r3(LETTERS)), id: 'R3', count: 1, origin: 'T2-O13' },
-  { family: recording(a1Like([4, 5], ['repeat', 'turn', 'cross'], false)), id: 'A1', count: 1, origin: 'T2-O16' },
+  { family: recording(a1Like([4, 5], ['repeat', 'turn', 'cross'])), id: 'A1', count: 1, origin: 'T2-O16' },
   { family: recording(A4), id: 'A4', count: 1, origin: 'T2-O16' },
   { family: recording(A5), id: 'A5', count: 1, origin: 'T2-O16' },
 ]);
@@ -1318,14 +1399,14 @@ export const T2_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
     level(
       'T2-O15',
       [
-        { family: recording(a1Like([3, 4], O15_SHAPES, true)), id: 'A1', count: 6 },
+        { family: recording(A1_O15), id: 'A1', count: 6 },
         { family: recording(A3), id: 'A3', count: 4 },
       ],
       { check: o15Round },
     ),
     level('T2-O16', [
       { family: recording(A4), id: 'A4', count: 4 },
-      { family: recording(a1Like([4, 5], ['repeat', 'turn', 'cross'], false)), id: 'A1', count: 4 },
+      { family: recording(a1Like([4, 5], ['repeat', 'turn', 'cross'])), id: 'A1', count: 4 },
       { family: recording(A5), id: 'A5', count: 2 },
     ]),
   ],

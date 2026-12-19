@@ -203,6 +203,8 @@ jobs:
     env:
       # inside a container, the database is reached by the name of its service
       E2E_DATABASE_SERVER: postgresql://clube:clube@postgres:5432
+      # prisma.config.ts needs it already for the build of the API (prisma generate)
+      DATABASE_URL: postgresql://clube:clube@postgres:5432/clube
       SPECS: ${{ needs.changes.outputs.specs }}
 
     steps:

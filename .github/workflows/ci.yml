@@ -224,6 +224,10 @@ jobs:
           echo "@playwright/test $installed, image $PLAYWRIGHT_IMAGE_VERSION"
           test "$installed" = "$PLAYWRIGHT_IMAGE_VERSION"
 
+      - name: Build the packages the front uses
+        run: pnpm --filter "@clube/web^..." build
+
+      # after the build: the specs import the packages (@clube/i18n…) from their dist
       - name: The three parts together are the whole suite, each test once
         if: matrix.shard == 1
         working-directory: apps/web
@@ -234,9 +238,6 @@ jobs:
           echo "$(wc -l < "$RUNNER_TEMP/all.txt") tests in the suite chosen"
           test -s "$RUNNER_TEMP/all.txt"
           diff "$RUNNER_TEMP/all.txt" "$RUNNER_TEMP/parts.txt"
-
-      - name: Build the packages the front uses
-        run: pnpm --filter "@clube/web^..." build
 
       - name: End-to-end tests (browser), part ${{ matrix.shard }} of 3
         working-directory: apps/web

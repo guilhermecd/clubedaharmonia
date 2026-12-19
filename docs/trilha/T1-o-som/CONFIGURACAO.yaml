@@ -24,6 +24,7 @@ substages:
     title: O que mudou?
     levels: 2
     finalRoundsToPass: 3
+
 rules:
   questionsPerRound: 10
   passScore: 8

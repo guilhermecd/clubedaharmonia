@@ -96,7 +96,9 @@ describe('T2 v2.0 · checked against the YAML (revisao-v2.0/CONFIGURACAO.yaml)',
   it("each objective keeps the YAML's competency, and only the YAML's exceptions lift the same-name rule", () => {
     for (const levels of Object.values(T2_V2)) {
       for (const spec of levels) {
-        expect(spec.objectiveCompetencies).toEqual([sheetLevel(spec.objective).competence]);
+        // "transversal" (O17, O18): no competency of its own; each question keeps its origin's
+        const competence = sheetLevel(spec.objective).competence;
+        expect(spec.objectiveCompetencies).toEqual(competence === 'transversal' ? [] : [competence]);
         expect(Boolean(spec.fixedTargetName), spec.objective).toBe(
           SHEET_RULES.fixedTargetNameException.includes(spec.objective),
         );
@@ -122,7 +124,7 @@ describe('T2 v2.0 · checked against the decisions of 18/12/2026 (fase-4-t2.md �
         for (const q of questions) {
           expect(q.competencies).toEqual(T2_FAMILY_COMPETENCIES[q.family]);
           // T2.7 is heard; everything else, seen (the sound of a feedback is no evidence)
-          expect(q.modality).toBe(part === 'T2.7' ? 'auditory' : 'visual');
+          expect(q.modality).toBe(q.family.startsWith('A') ? 'auditory' : 'visual');
           // G1–G3 are preparatory evidence of C06, documented: never marked with T3's C08 flag
           expect(q.preparatory).toBe(false);
           expect(q.objectiveCompetencies).toEqual(T2_OBJECTIVE_COMPETENCIES[q.origin ?? q.objective]);
@@ -152,8 +154,8 @@ function expectRounds(part: string, level: number) {
             : undefined;
       if (shown?.keyboard) {
         const view = shown.keyboard;
-        // T2.6: 15 white keys (startNames15); the rest, 8
-        expect(view.whiteKeys).toBe(part === 'T2.6' ? 15 : 8);
+        // T2.6 and its R1/R3 in the review: 15 white keys (startNames15); the rest, 8
+        expect(view.whiteKeys).toBe(part === 'T2.6' || (part === 'T2.8' && q.family.startsWith('R')) ? 15 : 8);
         expect(view.labels).toBe(false);
         const whites = whitesOf({ keyboard: view });
         // inside Dó3–Si5 (keyboardRangeMidi)
@@ -1139,6 +1141,46 @@ describe('T2.7 · Ouça e descubra as notas (O14, O15, O16)', () => {
         expect(q.competencies).toEqual(['C02', 'C06']);
         expect(q.modality).toBe('auditory');
         expect(q.objectiveCompetencies).toEqual(['C02']);
+      }
+    }
+  });
+});
+
+describe('T2.8 · Revisão (O17, O18)', () => {
+  for (const level of [1, 2]) {
+    it(`level ${level}: one question of each family, kept with its origin, its competencies and its modality`, () => {
+      expectRounds('T2.8', level);
+      for (const questions of rounds('T2.8', level)) {
+        expect(new Set(questions.map((q) => q.family)).size).toBe(10);
+        for (const q of questions) {
+          expect(q.origin).toMatch(/^T2-O(0[1-9]|1[0-6])$/);
+          expect(q.objectiveCompetencies).toEqual(T2_OBJECTIVE_COMPETENCIES[q.origin!]);
+          expect(q.competencies).toEqual(T2_FAMILY_COMPETENCIES[q.family]);
+          expect(q.modality).toBe(q.family.startsWith('A') ? 'auditory' : 'visual');
+          // nothing new: the review records only what the origin records
+          expect(q.preparatory).toBe(false);
+        }
+      }
+    });
+  }
+
+  it('covers the seven parts, listening included, in every round', () => {
+    const partOf = (origin: string) => {
+      const n = Number(origin.slice(-2));
+      return n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 3 : n <= 8 ? 4 : n <= 11 ? 5 : n <= 13 ? 6 : 7;
+    };
+    for (const level of [1, 2]) {
+      for (const questions of rounds('T2.8', level)) {
+        expect(new Set(questions.map((q) => partOf(q.origin!))).size).toBe(7);
+      }
+    }
+  });
+
+  it('O18 asks with the hardest version of each: all 7 names, 15 white keys, 4–5 notes heard', () => {
+    for (const questions of rounds('T2.8', 2)) {
+      for (const { family, question } of questions) {
+        if (family === 'R1' || family === 'R3') expect((question as FindQuestion).keyboard.whiteKeys).toBe(15);
+        if (family === 'A1') expect([4, 5]).toContain((question as ListenQuestion).melodyKeys!.length);
       }
     }
   });

@@ -1131,6 +1131,53 @@ function level(objective: string, recipe: LevelSpec['recipe'], extra: Partial<Le
 }
 
 /** The levels of T2 in version 2.0, part by part. */
+/**
+ * T2.8 · Revisão (O17, O18): one question of each family the YAML lists, each kept with its
+ * objective of origin (`familyOriginOverrides`), that objective's competencies and its modality; the
+ * review creates no competency of its own (sheet §6, "transversal"). The families are the same
+ * generators as at the origin, so O17 recalls the stimuli already worked; O18 draws new ones from
+ * the hardest version of each (all 7 names, 15 white keys, 4–5 notes heard), never a copy of an item
+ * seen. G1 and G3 stay preparatory evidence of C06 (documented, like at the origin).
+ */
+function review(objective: string, recipe: LevelSpec['recipe']): LevelSpec {
+  return {
+    objective,
+    objectiveCompetencies: [],
+    originCompetencies: T2_OBJECTIVE_COMPETENCIES,
+    evidencedByAll: [],
+    recipe,
+    check: fewRepeats,
+  };
+}
+
+/** O17: T2.1–T2.7 recalled, listening included. */
+const O17 = review('T2-O17', [
+  { family: recording(G1), id: 'G1', count: 1, origin: 'T2-O01' },
+  { family: recording(G3), id: 'G3', count: 1, origin: 'T2-O01' },
+  { family: recording(D1), id: 'D1', count: 1, origin: 'T2-O02' },
+  { family: recording(l1(LETTERS)), id: 'L1', count: 1, origin: 'T2-O05' },
+  { family: recording(n1(undefined)), id: 'N1', count: 1, origin: 'T2-O08' },
+  { family: recording(beside('V1', 'circle')), id: 'V1', count: 1, origin: 'T2-O10' },
+  { family: recording(V4), id: 'V4', count: 1, origin: 'T2-O11' },
+  { family: recording(r1(LETTERS)), id: 'R1', count: 1, origin: 'T2-O13' },
+  { family: recording(a1Like([3, 4], O15_SHAPES, true)), id: 'A1', count: 1, origin: 'T2-O15' },
+  { family: recording(A2), id: 'A2', count: 1, origin: 'T2-O14' },
+]);
+
+/** O18: the same knowledge in new stretches, registers and melodies; listening as reference. */
+const O18 = review('T2-O18', [
+  { family: recording(G3), id: 'G3', count: 1, origin: 'T2-O01' },
+  { family: recording(D1), id: 'D1', count: 1, origin: 'T2-O02' },
+  { family: recording(l1(LETTERS)), id: 'L1', count: 1, origin: 'T2-O05' },
+  { family: recording(n1(undefined)), id: 'N1', count: 1, origin: 'T2-O08' },
+  { family: recording(V5), id: 'V5', count: 1, origin: 'T2-O11' },
+  { family: recording(r1(LETTERS)), id: 'R1', count: 1, origin: 'T2-O13' },
+  { family: recording(r3(LETTERS)), id: 'R3', count: 1, origin: 'T2-O13' },
+  { family: recording(a1Like([4, 5], ['repeat', 'turn', 'cross'], false)), id: 'A1', count: 1, origin: 'T2-O16' },
+  { family: recording(A4), id: 'A4', count: 1, origin: 'T2-O16' },
+  { family: recording(A5), id: 'A5', count: 1, origin: 'T2-O16' },
+]);
+
 export const T2_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
   'T2.1': [
     level('T2-O01', [
@@ -1282,4 +1329,5 @@ export const T2_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
       { family: recording(A5), id: 'A5', count: 2 },
     ]),
   ],
+  'T2.8': [O17, O18],
 };

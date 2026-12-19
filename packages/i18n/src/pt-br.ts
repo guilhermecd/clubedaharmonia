@@ -576,6 +576,10 @@ export const ptBR = {
     /** Cards of content 2.0 where they differ from 1.0 (the stage plays 1.0 until it is switched on). */
     cardV2: {
       T2: {
+        8: {
+          title: 'Revisão',
+          text: 'Agora você junta tudo o que aprendeu na T2: os grupos de pretas, o Dó, os nomes das teclas brancas, a ordem dos nomes, as oitavas e as melodias de ouvido. Algumas perguntas trazem teclados, começos e melodias que você ainda não viu. Responda com calma: a resposta só aparece depois que você escolher.',
+        },
         7: {
           title: 'Ouça e descubra as notas',
           text: 'A melodia começa numa nota que a pergunta diz o nome. Depois, cada som vai para a tecla branca vizinha, mais grave ou mais aguda, ou repete a mesma tecla: uma nota repetida soa de novo, na mesma altura. Ouça a melodia inteira antes de responder; depois, ouça quantas vezes quiser. Siga os movimentos, um por um, para descobrir os nomes.',

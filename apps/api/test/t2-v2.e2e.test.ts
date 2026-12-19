@@ -43,6 +43,8 @@ describe('stage T2, version 2.0 tried before it is switched on', () => {
     ['T2.7', 1, 'T2-O14'],
     ['T2.7', 2, 'T2-O15'],
     ['T2.7', 3, 'T2-O16'],
+    ['T2.8', 1, 'T2-O17'],
+    ['T2.8', 2, 'T2-O18'],
   ] as const)(
     '%s level %i: each answer keeps %s, its family, competencies and modality',
     async (part, level, objective) => {
@@ -55,7 +57,9 @@ describe('stage T2, version 2.0 tried before it is switched on', () => {
       for (const q of round.questions as unknown as Record<string, unknown>[]) {
         // 8 white keys, no names on them (N1: the keyboard of the lit key); T2.5: names only, no keyboard
         const keys = q.kind === 'name' ? (q.stimulus as Record<string, unknown>) : q;
-        if (part === 'T2.7') {
+        if (part === 'T2.8') {
+          // a mix of T2.1–T2.7: each question checked at its origin's tests
+        } else if (part === 'T2.7') {
           // heard to its end before answering; A5 on 8 white keys, A4 with the bank of the 7 names
           expect(q).toMatchObject({ mustHear: true, sounds: [{ events: expect.any(Array) }] });
           if (q.ask === 'lastKey') expect(q).toMatchObject({ keyboard: { whiteKeys: 8, labels: false } });
@@ -63,7 +67,7 @@ describe('stage T2, version 2.0 tried before it is switched on', () => {
         } else if (part === 'T2.5') expect(keys).not.toHaveProperty('keyboard');
         else expect(keys).toMatchObject({ keyboard: { whiteKeys: part === 'T2.6' ? 15 : 8, labels: false } });
         // a natural note is asked from T2.2 on; T2.1 asks for groups (with their bigger area) and places
-        if (q.kind === 'find') {
+        if (q.kind === 'find' && part !== 'T2.8') {
           if (part === 'T2.1') expect(q).not.toHaveProperty('naturalOnly');
           else expect(q).toMatchObject({ naturalOnly: true });
           if ((q.prompt as { type: string }).type === 'group') expect(q).toMatchObject({ groupArea: true });
@@ -81,11 +85,13 @@ describe('stage T2, version 2.0 tried before it is switched on', () => {
         objective
       ];
       for (const a of answers) {
-        expect(a.originObjectiveId).toBe(a.family === 'N3' ? origin : null);
+        // T2.8: every question with its objective of origin (YAML familyOriginOverrides)
+        if (part === 'T2.8') expect(a.originObjectiveId).toMatch(/^T2-O(0[1-9]|1[0-6])$/);
+        else expect(a.originObjectiveId).toBe(a.family === 'N3' ? origin : null);
         expect(a).toMatchObject({
           objectiveId: objective,
           result: 'correct',
-          modality: part === 'T2.7' ? 'auditory' : 'visual',
+          modality: a.family!.startsWith('A') ? 'auditory' : 'visual',
           // G1–G3 are preparatory evidence of C06, documented; T3's flag (C08 only) is not used
           preparatory: false,
         });
@@ -115,14 +121,18 @@ describe('stage T2, version 2.0 tried before it is switched on', () => {
     expect(body).toMatchObject({ isCorrect: false, result: 'wrong' });
   });
 
-  it('a part not built yet in 2.0 is refused, and 1.0 still plays it', async () => {
+  it('every part of T2 has 2.0 now; 1.0 still plays each one, and is the one students get', async () => {
     const { classroomId, teacherId } = await teacherWithClassroom(app, 't2v2-none');
     const user = { id: teacherId, kind: 'teacher' } as never;
     const games = app.get(GamesService);
-    await expect(games.openTrialRound(user, classroomId, 'T2.8', 1, 7, '2.0')).rejects.toThrow(/not ready/);
-    await expect(games.openTrialRound(user, classroomId, 'T2.8', 1, 7)).resolves.toMatchObject({
-      questions: expect.any(Array),
-    });
+    for (const part of ['T2.1', 'T2.4', 'T2.8']) {
+      const round = await games.openTrialRound(user, classroomId, part, 1, 7);
+      expect(await prisma.gameSession.findUnique({ where: { id: round.sessionId } })).toMatchObject({
+        contentVersion: '1.0',
+      });
+    }
+    // a stage with no 2.0 (T1) is still refused
+    await expect(games.openTrialRound(user, classroomId, 'T1.1', 1, 7, '2.0')).rejects.toThrow(/not ready/);
   });
 
   it('T2.5 V5: the answer never goes to the screen; a montage half right is ~, the given name not counted', async () => {

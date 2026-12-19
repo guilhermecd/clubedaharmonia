@@ -575,6 +575,10 @@ export const ptBR = {
     /** Cards of content 2.0 where they differ from 1.0 (the stage plays 1.0 until it is switched on). */
     cardV2: {
       T2: {
+        7: {
+          title: 'Ouça e descubra as notas',
+          text: 'A melodia começa numa nota que a pergunta diz o nome. Depois, cada som vai para a tecla branca vizinha, mais grave ou mais aguda, ou repete a mesma tecla: uma nota repetida soa de novo, na mesma altura. Ouça a melodia inteira antes de responder; depois, ouça quantas vezes quiser. Siga os movimentos, um por um, para descobrir os nomes.',
+        },
         6: {
           title: 'Os nomes se repetem',
           text: 'Os dois Dós acesos têm o mesmo nome, em alturas diferentes: o da direita é mais agudo. Do primeiro ao segundo são 8 teclas brancas, contando os dois: 7 passos. Essa distância se chama oitava. O próximo Dó mais grave fica 7 teclas brancas para a esquerda. Nas perguntas, o teclado tem 15 teclas brancas: arraste para os lados para ver tudo.',
@@ -1028,7 +1032,18 @@ export const ptBR = {
       secondToWritten: 'O segundo som é mais grave, igual ou mais agudo que a nota escrita?',
       lastNote: 'Qual é a última nota da melodia?',
       nextNote: 'Qual pauta mostra as duas notas que você ouviu?',
+      // T2 v2.0 (T2.7): the first name is said in the question
+      whichNames: 'Começa no {{note}}. Qual sequência você ouviu?',
+      lastName: 'Começa no {{note}}. Qual foi a última nota?',
+      missingName: 'Começa no {{note}}. Ouça e escolha o nome que falta.',
+      lastKey: 'Ouça a melodia. Qual tecla é a última?',
     },
+    // T2 v2.0 (T2.7)
+    lastKeyHint: 'A melodia começa na tecla acesa, o {{note}}. Escolha uma tecla numerada e toque em Pronto.',
+    gapLabel: 'Os nomes da melodia: {{names}}',
+    gapMark: '___',
+    keyOption: 'Tecla {{number}}',
+    heardKeys: 'As teclas da melodia, com os nomes',
     // T3 v2.0 (T3.7): the help line under the question
     sameStartHint: 'As duas pautas começam na mesma nota.',
     lastNoteHint: 'A melodia começa na nota escrita.',
@@ -1119,6 +1134,16 @@ export const ptBR = {
     },
     contourLabel: 'Desenho: {{shape}}',
     feedback: {
+      // T2 v2.0 (T2.7): the melody by name, and what to listen for
+      namesUp: 'Começou no {{first}} e subiu de branca em branca: {{names}}.',
+      namesDown: 'Começou no {{first}} e desceu de branca em branca: {{names}}.',
+      namesHeard: 'A melodia: {{names}}.',
+      namesRepeat: 'Ouça cada movimento: uma nota pode se repetir sem mudar de altura.',
+      namesMoves: 'Ouça de novo, movimento por movimento.',
+      lastNameWas: 'A última foi o {{note}}.',
+      missingWas: 'Faltava o {{note}}.',
+      keyWas: 'Era a tecla {{number}}.',
+      lastKeyIs: 'A última tecla é o {{note}}.',
       singableYes: 'É som musical: dá para cantar.',
       singableNo: 'É barulho: não tem uma nota certa para cantar.',
       wasMusical: 'Era som musical.',
@@ -1389,6 +1414,11 @@ export const ptBR = {
     namesRight: 'As {{count}} notas estão em ordem, indo para o {{way}}.',
     namesPartial: 'Quase! {{count}} de {{total}} casas certas.',
     namesLine: 'Confira cada vizinha, indo para o {{way}}: {{sequence}}.',
+    // T2 v2.0 (A4): a melody heard, rebuilt with the bank of the 7 names
+    heardQuestion: 'Começa no {{note}}. Monte os nomes da melodia que você ouviu.',
+    heardHint: 'O {{note}} já está no lugar. Um nome pode aparecer mais de uma vez.',
+    heardRight: 'A melodia: {{sequence}}.',
+    heardLine: 'Compare com a melodia, movimento por movimento: {{sequence}}.',
   },
   // T4 v2.0: the notes of the staff played in order on the keyboard
   keySequence: {

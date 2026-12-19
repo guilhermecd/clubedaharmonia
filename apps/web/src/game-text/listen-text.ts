@@ -56,6 +56,9 @@ export function optionLabel(t: TFunction, option: ListenOption): string {
       return tr('listen.contourLabel', { shape: tr(`listen.contour.${contourShape(option.value)}`) });
     case 'names':
       return names(option.value);
+    // T2 v2.0 (A5): the number under the key, never its name (`keyOptionLabel`)
+    case 'key':
+      return '';
     // what the drawing shows, never the name of the note
     case 'staff': {
       if (option.value.length === 1) {
@@ -74,9 +77,29 @@ export function optionLabel(t: TFunction, option: ListenOption): string {
 const theInstrument = (t: TFunction, instrument: unknown) =>
   instrument ? (t as unknown as Translate)(`listen.theInstrument.${String(instrument)}`) : '';
 
+/** T2 v2.0 (A5): "Tecla 2", the number under the key on the keyboard. */
+export const keyOptionLabel = (t: TFunction, index: number) =>
+  (t as unknown as Translate)('listen.keyOption', { number: index + 1 });
+
+/** T2 v2.0 (A3): "Mi, Fá, ___, Fá"; the hidden name filled in after the answer. */
+export function gapLine(t: TFunction, gap: readonly (Letter | null)[], filled?: Letter): string {
+  const tr = t as unknown as Translate;
+  return gap.map((l) => (l ? letterName(l) : filled ? letterName(filled) : tr('listen.gapMark'))).join(', ');
+}
+
+/** T2 v2.0 (T2.7): the questions that say the first name ("Começa no Ré."). */
+const T2_HEARD = ['whichNames', 'lastName', 'missingName', 'lastKey'] as const;
+const isT2Heard = (prompt: string): prompt is (typeof T2_HEARD)[number] =>
+  (T2_HEARD as readonly string[]).includes(prompt);
+
 /** The question and its help line. */
 export function listenQuestionText(t: TFunction, q: PublicListen): { title: string; hint?: string } {
   const tr = t as unknown as Translate;
+  if (isT2Heard(q.prompt)) {
+    const note = letterName(q.startLetter ?? 'C');
+    const title = tr(`listen.questions.${q.prompt}`, { note });
+    return q.prompt === 'lastKey' ? { title, hint: tr('listen.lastKeyHint', { note }) } : { title };
+  }
   const title = tr(`listen.questions.${q.prompt}`, { instrument: theInstrument(t, q.instrument) });
   if (q.prompt === 'middleOne') return { title, hint: tr('listen.notTheEnds') };
   if (q.prompt === 'staffNote') return { title, hint: tr('listen.reference') };
@@ -127,6 +150,34 @@ export function listenFeedback(
   const yes = tr('listen.feedback.correct');
   const f = (key: string, values: Record<string, unknown> = {}) => tr(`listen.feedback.${key}`, values);
   const value = right.value as TextAnswer;
+  // T2 v2.0 (T2.7): the melody by name, then what to listen for
+  if (isT2Heard(q.prompt)) {
+    const keys = q.melodyKeys ?? [];
+    const heard = keys.map(keyName);
+    const all = heard.join(', ');
+    const moves = keys.slice(1).map((k, i) => Math.sign(k - keys[i]!));
+    const straight = keys.length === 3 && moves.every((m) => m === moves[0] && m !== 0);
+    const melody = straight
+      ? f(moves[0]! > 0 ? 'namesUp' : 'namesDown', { first: heard[0], names: all })
+      : f('namesHeard', { names: all });
+    const again = moves.includes(0) ? f('namesRepeat') : f('namesMoves');
+    const line = correct || straight ? melody : `${melody} ${again}`;
+    switch (q.prompt) {
+      case 'lastName':
+        return { title: correct ? yes : f('lastNameWas', { note: heard.at(-1) }), line };
+      case 'missingName': {
+        const missing = (right as Extract<ListenOption, { kind: 'names' }>).value[0]!;
+        return { title: correct ? yes : f('missingWas', { note: letterName(missing) }), line };
+      }
+      case 'lastKey':
+        return {
+          title: correct ? yes : f('keyWas', { number: optionNumber(q, right) }),
+          line: `${melody} ${f('lastKeyIs', { note: heard.at(-1) })}`,
+        };
+      default:
+        return { title: correct ? yes : f('optionWas', { number: optionNumber(q, right) }), line };
+    }
+  }
   // T3 v2.0 (T3.7): the notes heard, by name, and the right staff lighting as they sound again
   if (q.replayAfterAnswer || q.prompt === 'lastNote' || q.prompt === 'nextNote') {
     const was = correct ? yes : f('optionWas', { number: optionNumber(q, right) });

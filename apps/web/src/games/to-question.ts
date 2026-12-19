@@ -46,13 +46,15 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
           ? { kind: 'contour', value: o.heights ?? [] }
           : o.kind === 'names'
             ? { kind: 'names', value: (o.letters ?? []) as Letter[] }
-            : o.kind === 'staff'
-              ? {
-                  kind: 'staff',
-                  value: (o.notes ?? []).map(pitchedFrom),
-                  ...(o.clefSign ? { clefSign: o.clefSign as Clef } : {}),
-                }
-              : ({ kind: o.kind, value: o.value } as ListenOption),
+            : o.kind === 'key'
+              ? { kind: 'key', value: o.key ?? 0 }
+              : o.kind === 'staff'
+                ? {
+                    kind: 'staff',
+                    value: (o.notes ?? []).map(pitchedFrom),
+                    ...(o.clefSign ? { clefSign: o.clefSign as Clef } : {}),
+                  }
+                : ({ kind: o.kind, value: o.value } as ListenOption),
       ),
       ...(q.written ? { written: q.written.map(pitchedFrom) } : {}),
       ...(q.written && q.clefSign ? { clefSign: q.clefSign as Clef } : {}),
@@ -62,6 +64,9 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
       ...(q.instrument ? { instrument: q.instrument as Instrument } : {}),
       ...(q.startLetter ? { startLetter: q.startLetter as Letter } : {}),
       ...(q.melodyKeys ? { melodyKeys: q.melodyKeys } : {}),
+      // T2 v2.0 (T2.7)
+      ...(q.gapNames ? { gapNames: q.gapNames.map((l) => (l ? (l as Letter) : null)) } : {}),
+      ...(q.keyboard ? { keyboard: keyboardView(q.keyboard) } : {}),
     };
   }
   const sign = signOf(q.clefSign);
@@ -99,6 +104,20 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
       // all on the given name, and the sounds are made from the right names once graded
       const given = q.given as Letter;
       const notes = Array.from({ length: q.places ?? cards.length }, () => pitchedNote(given, 4));
+      // T2 v2.0 (A4): the melody to hear and the bank of names; no way to say
+      const heard = q.sounds?.[0];
+      if (heard) {
+        return {
+          kind: 'sequence',
+          index: q.index,
+          notes,
+          cards,
+          given,
+          partialFromOne: true,
+          heard: heard as Sound,
+          ...reusable,
+        };
+      }
       const direction = q.direction === 'down' ? ('down' as const) : ('up' as const);
       return { kind: 'sequence', index: q.index, notes, cards, given, direction, partialFromOne: true };
     }

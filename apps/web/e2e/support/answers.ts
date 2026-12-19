@@ -35,7 +35,13 @@ export async function rightAnswers(sessionId: string): Promise<{ question: Trail
 /** Gives an answer on the screen, as a student does. */
 export async function giveAnswer(page: Page, question: TrailQuestion, answer: TrailAnswer): Promise<void> {
   const answers = page.getByRole('region', { name: ptBR.round.answersRegion });
-  if ('optionIndex' in answer) {
+  // T2 v2.0 (A5): a numbered key on the keyboard, chosen in silence, then "Pronto"
+  if ('optionIndex' in answer && question.kind === 'listen' && question.keyboard) {
+    const option = question.options[answer.optionIndex]!;
+    if (option.kind !== 'key') throw new Error('A5 answers with keys');
+    await page.locator(`button[data-midi="${option.value}"]`).click();
+    await answers.getByRole('button', { name: ptBR.sequence.ready }).click();
+  } else if ('optionIndex' in answer) {
     await answers.getByRole('button').nth(answer.optionIndex).click();
   } else if ('keys' in answer) {
     for (const key of answer.keys) await answers.locator(`button[data-midi="${key}"]`).click();

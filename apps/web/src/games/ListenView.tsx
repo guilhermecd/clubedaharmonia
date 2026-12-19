@@ -1,13 +1,15 @@
-import { type PitchedNote, midiOf, otherClef, parsePitchedNote } from '@clube/theory';
+import type { KeyboardView } from '@clube/games';
+import { type PitchedNote, midiOf, otherClef, parsePitchedNote, pitchedNote, whiteKeyNote } from '@clube/theory';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { playSound, preloadSounds, stopSounds } from '../audio/sounds';
-import { Icon } from '../components/atoms';
+import { Button, Icon } from '../components/atoms';
+import type { KeyMark } from '../components/molecules/PianoKeyboard';
 import { AnswerGrid, ContourDrawing, PianoKeyboard, SoundButtons, Staff, WayArrows } from '../components/molecules';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import { clefName } from '../game-text/clef-text';
-import { listenFeedback, listenQuestionText, optionLabel, staffPlacesLabel } from '../game-text/listen-text';
+import { gapLine, listenFeedback, listenQuestionText, optionLabel, staffPlacesLabel } from '../game-text/listen-text';
 import { noteName } from '../game-text/treble-reading-text';
 import { type QuestionViewProps, shortcutsHint } from './question-view';
 import { COUNT_DELAY } from './staff-player';
@@ -20,6 +22,17 @@ const inBothClefs = (note: PitchedNote) => midiOf(note) >= LOW_COMMON && midiOf(
 
 /** Seconds between the sounds that play on their own ("meio segundo entre eles"). */
 const SOUND_GAP = 0.5;
+
+/**
+ * T2 v2.0 (T2.7): the keys of a melody after the answer, with their names: from the Dó of its
+ * lowest octave, at least 8 white keys, up to its highest key.
+ */
+function melodyView(keys: readonly number[]): KeyboardView {
+  const octave = Math.floor(Math.min(...keys) / 12) - 1;
+  const first = pitchedNote('C', octave);
+  const whites = (k: number) => (Math.floor(k / 12) - 1 - octave) * 7 + 'CDEFGAB'.indexOf(whiteKeyNote(k)!.note.letter);
+  return { first, whiteKeys: Math.max(8, whites(Math.max(...keys)) + 1), labels: true, lit: [] };
+}
 
 /** Ouça e responda: 1 to 3 sounds and the answers. */
 export function ListenView({ question, game, paused, errorLine, frame }: QuestionViewProps<'listen'>) {
@@ -35,6 +48,8 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
   // mistake of the student, it only asks to play again
   // (kept with the sounds they belong to, so a new question starts unheard)
   const listenSounds = question.sounds;
+  // T2 v2.0 (A5): the key chosen in silence, sent with "Pronto" (kept with its question)
+  const [chosenKey, setChosenKey] = useState<{ question: number; key: number }>();
   const [heardSounds, setHeardSounds] = useState<typeof listenSounds>();
   const [failedSounds, setFailedSounds] = useState<typeof listenSounds>();
   const heard = heardSounds === listenSounds;
@@ -133,7 +148,31 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
       ? listenFeedback(t, question, right, question.options[chosenAt]!, grade.result.isCorrect)
       : undefined;
   // T2.7: after a mistake, the melody plays again with its keys lighting up
-  const showKeys = Boolean(grade && !grade.result.isCorrect && melodyKeys);
+  // T2 v2.0 (T2.7): after any answer, on a keyboard with the names, as long as the melody needs
+  const heardNames = question.replayAfterAnswer && melodyKeys && !written && !kinds.has('staff');
+  const showKeys = Boolean(grade && melodyKeys && (heardNames || !grade.result.isCorrect));
+  const keysView = heardNames && melodyKeys ? melodyView(melodyKeys) : TEXT_KEYBOARD;
+  // T2 v2.0 (A5): 3 keys numbered on the question's keyboard, chosen in silence, then "Pronto"
+  const keyQuestion = question.prompt === 'lastKey' ? question.keyboard : undefined;
+  const candidates = question.options.flatMap((o) => (o.kind === 'key' ? [o.value] : []));
+  const chosen = chosenKey?.question === current ? chosenKey.key : undefined;
+  const answeredKey = grade && 'optionIndex' in grade.answer ? candidates[grade.answer.optionIndex] : undefined;
+  const rightKey = grade ? candidates[grade.result.correctIndex ?? 0] : undefined;
+  const keyMarks: Record<number, KeyMark> = grade
+    ? { ...(answeredKey !== undefined ? { [answeredKey]: 'wrong' as const } : {}), [rightKey!]: 'correct' as const }
+    : chosen !== undefined
+      ? { [chosen]: 'chosen' as const }
+      : {};
+  const gap = question.gapNames;
+  const gapFilled = grade && right?.kind === 'names' ? right.value[0] : undefined;
+  const gapShown = gap && (
+    <p
+      className="text-center text-2xl leading-8 font-extrabold"
+      aria-label={t('listen.gapLabel', { names: gapLine(t, gap, gapFilled) })}
+    >
+      {gapLine(t, gap, gapFilled)}
+    </p>
+  );
   // T4.8: the staff of the question (PA's melody; AR's written note, the hidden one after the answer)
   const writtenClef = question.clefSign ?? 'treble';
   const writtenStaff = written && (
@@ -166,15 +205,57 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
       question={text.title}
       questionHint={text.hint}
       // T3 v2.0 AM/AX after the answer: the two long staves and the feedback, which plays it again
-      tight={Boolean(grade && wideStaves)}
+      // T2 v2.0 (T2.7): the melody's keyboard and a longer feedback after the answer
+      tight={Boolean(grade && (wideStaves || heardNames))}
       stimulus={
-        grade && wideStaves ? undefined : showKeys && melodyKeys ? (
-          <PianoKeyboard
-            view={{ ...TEXT_KEYBOARD, lit: litEvent !== undefined ? [melodyKeys[litEvent]!] : [] }}
-            marks={{}}
-            label={t('listen.melodyKeys')}
-            noteName={(n) => noteName(n.note)}
-          />
+        keyQuestion ? (
+          <div className="flex flex-col gap-3">
+            {!grade && (
+              <>
+                <SoundButtons count={question.sounds.length} playing={playing} onPlay={(i) => void play([i])} />
+                {soundFailed ? (
+                  <p role="alert" className="text-center text-lg">
+                    {t('listen.soundFailed')}
+                  </p>
+                ) : (
+                  locked && <p className="text-center text-lg">{t('listen.hearToTheEnd')}</p>
+                )}
+              </>
+            )}
+            <PianoKeyboard
+              view={{
+                ...keyQuestion,
+                labels: Boolean(grade),
+                lit: litEvent !== undefined && melodyKeys ? [melodyKeys[litEvent]!] : grade ? [] : keyQuestion.lit,
+              }}
+              marks={keyMarks}
+              numbers={candidates}
+              // only the numbered keys answer, in silence, once the melody has been heard
+              onTap={
+                grade
+                  ? undefined
+                  : (midi) => {
+                      if (!locked && candidates.includes(midi) && game.pending === undefined) {
+                        setChosenKey({ question: current, key: midi });
+                      }
+                    }
+              }
+              disabled={locked || paused}
+              noteName={(n) => noteName(n.note)}
+            />
+          </div>
+        ) : grade && wideStaves ? undefined : showKeys && melodyKeys ? (
+          <div className="flex flex-col gap-3">
+            {gapShown}
+            <PianoKeyboard
+              view={{ ...keysView, lit: litEvent !== undefined ? [melodyKeys[litEvent]!] : [] }}
+              marks={{}}
+              label={t(heardNames ? 'listen.heardKeys' : 'listen.melodyKeys')}
+              noteName={(n) => noteName(n.note)}
+              fit={Boolean(heardNames)}
+              short={Boolean(heardNames)}
+            />
+          </div>
         ) : (
           <div className="flex flex-col gap-3">
             {grade && (written || onOtherClef) ? (
@@ -195,6 +276,7 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
             ) : (
               <>
                 {writtenStaff}
+                {gapShown}
                 <SoundButtons count={question.sounds.length} playing={playing} onPlay={(i) => void play([i])} />
                 {soundFailed ? (
                   <p role="alert" className="text-center text-lg">
@@ -209,79 +291,94 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
         )
       }
       answers={
-        <>
-          <AnswerGrid
-            key={current}
-            options={labels}
-            correctIndex={grade?.result.correctIndex}
-            chosenIndex={chosenAt}
-            pendingIndex={pendingAt}
-            onChoose={(index) => {
-              playToken.current++;
-              void stopSounds();
-              setPlaying(undefined);
-              game.answer({ optionIndex: index });
-            }}
-            keyboard={!paused}
-            locked={locked}
-            columns={
-              // T3 v2.0 AM/AX: the two staves one under the other, long enough to read 5 notes on a phone
-              kinds.has('names') || wideStaves ? 1 : question.options.length === 3 && !kinds.has('instrument') ? 3 : 2
-            }
-            compact={labels.some((l) => l.length > 8) || kinds.has('instrument')}
-            plain={kinds.has('staff')}
-            renderOption={
-              kinds.has('instrument') || kinds.has('contour') || kinds.has('staff') || kinds.has('arrow')
-                ? (i) => {
-                    const o = question.options[i]!;
-                    if (o.kind === 'staff') {
-                      const lit = grade && i === grade.result.correctIndex ? litOnStaff : undefined;
-                      return (
-                        <span className="flex w-full flex-col items-center gap-1" aria-hidden="true">
-                          <Staff
-                            option
-                            wide={wideStaves}
-                            label=""
-                            clef={o.clefSign ?? 'treble'}
-                            {...(o.clefSign
-                              ? { tall: o.clefSign === 'bass' ? ('above' as const) : ('below' as const) }
-                              : {})}
-                            notes={o.value.map((note, n) => ({
-                              note,
-                              tone: lit === undefined || lit === n ? 'plain' : 'faded',
-                            }))}
-                          />
-                          <span className="flex items-center gap-1 text-lg leading-6">
-                            {grade && i === grade.result.correctIndex && <Icon name="check" size={20} />}
-                            {grade && i === chosenAt && !grade.result.isCorrect && <Icon name="cross" size={20} />}
-                            {/* T3 v2.0: the number alone, the same on every staff; the full label is the button's name */}
-                            {question.replayAfterAnswer ? i + 1 : t('listen.staffOption', { number: i + 1 })}
+        keyQuestion ? (
+          <>
+            {!grade && (
+              <Button
+                fullWidth
+                disabled={chosen === undefined || locked || game.pending !== undefined || paused}
+                onClick={() => chosen !== undefined && game.answer({ optionIndex: candidates.indexOf(chosen) })}
+              >
+                {t('sequence.ready')}
+              </Button>
+            )}
+            {errorLine}
+          </>
+        ) : (
+          <>
+            <AnswerGrid
+              key={current}
+              options={labels}
+              correctIndex={grade?.result.correctIndex}
+              chosenIndex={chosenAt}
+              pendingIndex={pendingAt}
+              onChoose={(index) => {
+                playToken.current++;
+                void stopSounds();
+                setPlaying(undefined);
+                game.answer({ optionIndex: index });
+              }}
+              keyboard={!paused}
+              locked={locked}
+              columns={
+                // T3 v2.0 AM/AX: the two staves one under the other, long enough to read 5 notes on a phone
+                kinds.has('names') || wideStaves ? 1 : question.options.length === 3 && !kinds.has('instrument') ? 3 : 2
+              }
+              compact={labels.some((l) => l.length > 8) || kinds.has('instrument')}
+              plain={kinds.has('staff')}
+              renderOption={
+                kinds.has('instrument') || kinds.has('contour') || kinds.has('staff') || kinds.has('arrow')
+                  ? (i) => {
+                      const o = question.options[i]!;
+                      if (o.kind === 'staff') {
+                        const lit = grade && i === grade.result.correctIndex ? litOnStaff : undefined;
+                        return (
+                          <span className="flex w-full flex-col items-center gap-1" aria-hidden="true">
+                            <Staff
+                              option
+                              wide={wideStaves}
+                              label=""
+                              clef={o.clefSign ?? 'treble'}
+                              {...(o.clefSign
+                                ? { tall: o.clefSign === 'bass' ? ('above' as const) : ('below' as const) }
+                                : {})}
+                              notes={o.value.map((note, n) => ({
+                                note,
+                                tone: lit === undefined || lit === n ? 'plain' : 'faded',
+                              }))}
+                            />
+                            <span className="flex items-center gap-1 text-lg leading-6">
+                              {grade && i === grade.result.correctIndex && <Icon name="check" size={20} />}
+                              {grade && i === chosenAt && !grade.result.isCorrect && <Icon name="cross" size={20} />}
+                              {/* T3 v2.0: the number alone, the same on every staff; the full label is the button's name */}
+                              {question.replayAfterAnswer ? i + 1 : t('listen.staffOption', { number: i + 1 })}
+                            </span>
                           </span>
-                        </span>
-                      );
+                        );
+                      }
+                      if (o.kind === 'arrow')
+                        return (
+                          <WayArrows way={o.value} label={labels[i]!} compact={Boolean(grade) && labels.length > 3} />
+                        );
+                      if (o.kind === 'contour') return <ContourDrawing heights={o.value} label={labels[i]!} />;
+                      if (o.kind === 'instrument') {
+                        return (
+                          <span className="flex flex-col items-center gap-1" aria-hidden="true">
+                            <Icon name={o.value} size={36} />
+                            {labels[i]}
+                          </span>
+                        );
+                      }
+                      return undefined;
                     }
-                    if (o.kind === 'arrow')
-                      return (
-                        <WayArrows way={o.value} label={labels[i]!} compact={Boolean(grade) && labels.length > 3} />
-                      );
-                    if (o.kind === 'contour') return <ContourDrawing heights={o.value} label={labels[i]!} />;
-                    if (o.kind === 'instrument') {
-                      return (
-                        <span className="flex flex-col items-center gap-1" aria-hidden="true">
-                          <Icon name={o.value} size={36} />
-                          {labels[i]}
-                        </span>
-                      );
-                    }
-                    return undefined;
-                  }
-                : undefined
-            }
-          />
-          {errorLine}
-        </>
+                  : undefined
+              }
+            />
+            {errorLine}
+          </>
+        )
       }
-      answersHint={shortcutsHint(t, question.options.length)}
+      answersHint={keyQuestion ? undefined : shortcutsHint(t, question.options.length)}
       feedback={
         grade &&
         feedbackText && (

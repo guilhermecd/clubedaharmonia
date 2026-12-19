@@ -7,6 +7,11 @@ import { fits, nextWhite, playRound, tryRound } from './support/trial';
 
 /** A wrong answer: the next option, or a white key that is not the right one. */
 function wrongAnswer(question: TrailQuestion, answer: TrailAnswer): TrailAnswer {
+  if ('names' in answer && question.kind === 'sequence' && question.reusableCards) {
+    // A4: the given first name, then in every place another name (3 names away)
+    const names = 'CDEFGAB';
+    return { names: answer.names.map((n, i) => (i === 0 ? n : (names[(names.indexOf(n) + 3) % 7] as typeof n))) };
+  }
   if ('names' in answer && question.kind === 'sequence') {
     // the given first name, then the others turned by one: no place after it right
     const [given, ...rest] = answer.names;
@@ -38,6 +43,9 @@ const LEVELS = [
   ['T2.5', 3],
   ['T2.6', 1],
   ['T2.6', 2],
+  ['T2.7', 1],
+  ['T2.7', 2],
+  ['T2.7', 3],
 ] as const;
 
 for (const [part, level] of LEVELS) {
@@ -367,3 +375,91 @@ test('T2.6 R1: a farther key with the name is not the next one', async ({ page, 
   await expect(page.getByRole('status')).toContainText('mas não é o próximo');
   await fits(page, info);
 });
+
+test('T2.7: the answers wait for the melody to the end; a sound that does not play is never a mistake', async ({
+  page,
+  request,
+}, info) => {
+  // the piano does not load: the melody cannot play
+  await page.route('**/audio/piano/**', (route) => route.abort());
+  const { sessionId } = await tryRound(page, request, info, 'T2.7', 1, 3, '2.0');
+  const { question, answer } = (await rightAnswers(sessionId))[0]!;
+  if (question.kind !== 'listen' || !('optionIndex' in answer)) throw new Error('a listen question');
+  const answers = page.getByRole('region', { name: ptBR.round.answersRegion });
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(`Começa no ${SOLFEGE[question.startLetter!]}`);
+  await expect(page.getByRole('alert')).toHaveText(ptBR.listen.soundFailed);
+  for (const button of await answers.getByRole('button').all()) await expect(button).toBeDisabled();
+  await expect(page.getByRole('status')).toHaveCount(0);
+  await fits(page, info);
+  await page.unroute('**/audio/piano/**');
+  await page.getByRole('button', { name: /Ouvir/ }).first().click();
+  await expect(answers.getByRole('button').first()).toBeEnabled({ timeout: 15_000 });
+  await answers.getByRole('button').nth(answer.optionIndex).click();
+  await expect(page.getByRole('status')).toHaveAttribute('data-result', 'correct');
+  // after the answer, the melody on a keyboard with the names
+  await expect(page.getByRole('img', { name: ptBR.listen.heardKeys })).toBeVisible();
+  await fits(page, info);
+});
+
+test('T2.7 A5: only the numbered keys answer, in silence, with "Pronto"; the right key after it', async ({
+  page,
+  request,
+}, info) => {
+  const { sessionId } = await tryRound(page, request, info, 'T2.7', 3, 3, '2.0');
+  const found = await upTo(page, sessionId, (q) => q.kind === 'listen' && q.prompt === 'lastKey');
+  const q = found?.question;
+  if (q?.kind !== 'listen' || !q.keyboard || !found || !('optionIndex' in found.answer)) throw new Error('an A5');
+  const right = found.answer.optionIndex;
+  const answers = page.getByRole('region', { name: ptBR.round.answersRegion });
+  const ready = answers.getByRole('button', { name: ptBR.sequence.ready });
+  const keys = q.options.map((o) => (o.kind === 'key' ? o.value : 0));
+  await expect(ready).toBeDisabled();
+  // a key without a number answers nothing
+  const other = whitesIn(q.keyboard).find((k) => !keys.includes(k))!;
+  await page.locator(`button[data-midi="${other}"]`).click();
+  await expect(page.locator(`button[data-midi="${other}"]`)).not.toHaveAttribute('aria-pressed', 'true');
+  await expect(ready).toBeDisabled();
+  // another numbered key, then the right one: the choice can change before "Pronto"
+  const wrong = keys.find((_, i) => i !== right)!;
+  await page.locator(`button[data-midi="${wrong}"]`).click();
+  await page.locator(`button[data-midi="${keys[right]}"]`).click();
+  await expect(page.getByRole('status')).toHaveCount(0);
+  await ready.click();
+  await expect(page.getByRole('status')).toHaveAttribute('data-result', 'correct');
+  await fits(page, info);
+});
+
+test('T2.7 A3: the names with the hidden one, filled in after the answer', async ({ page, request }, info) => {
+  const { sessionId } = await tryRound(page, request, info, 'T2.7', 2, 3, '2.0');
+  const found = await upTo(page, sessionId, (q) => q.kind === 'listen' && q.prompt === 'missingName');
+  const q = found?.question;
+  if (q?.kind !== 'listen' || !q.gapNames || !found || !('optionIndex' in found.answer)) throw new Error('an A3');
+  await expect(page.getByText('___')).toBeVisible();
+  await giveAnswer(page, q, found.answer);
+  await expect(page.getByRole('status')).toHaveAttribute('data-result', 'correct');
+  await expect(page.getByText('___')).toHaveCount(0);
+  await fits(page, info);
+});
+
+test('T2.7 A4: the bank of names reused; ~ with some places right', async ({ page, request }, info) => {
+  const { sessionId } = await tryRound(page, request, info, 'T2.7', 3, 3, '2.0');
+  const found = await upTo(page, sessionId, (q) => q.kind === 'sequence');
+  const q = found?.question;
+  if (q?.kind !== 'sequence' || !found || !('names' in found.answer)) throw new Error('an A4');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(`Começa no ${SOLFEGE[q.given!]}`);
+  // the 2nd place right, then the given name again in the others: a name can repeat
+  const names = found.answer.names;
+  const sent = names.map((n, i) => (i <= 1 ? n : names[0]!));
+  await giveAnswer(page, q, { names: sent });
+  const allRight = sent.every((n, i) => n === names[i]);
+  await expect(page.getByRole('status')).toHaveAttribute('data-result', allRight ? 'correct' : 'partial');
+  await expect(page.getByRole('img', { name: ptBR.listen.heardKeys })).toBeVisible();
+  await fits(page, info);
+});
+
+/** The white keys of a keyboard, left to right. */
+function whitesIn(view: { first: Parameters<typeof keyboard>[0]; whiteKeys: number }): number[] {
+  return keyboard(view.first, view.whiteKeys)
+    .filter((k) => k.color === 'white')
+    .map((k) => k.midi);
+}

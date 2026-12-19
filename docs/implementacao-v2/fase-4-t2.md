@@ -275,3 +275,56 @@ Fotos em `docs/telas/t2v2-*-360.png` e `-1280.png`: `v1`, `v1-erro`, `v3-grave`,
 **Acerto sem saber (geradores reais, 400 rodadas por nível):**
 - R1, tocar a tecla do nome na ponta do teclado, no sentido pedido: menos de 60%. Antes de criar os itens com uma tecla mais distante, era 93%.
 - R2 pelo nome: menos de 80%. R2 pelo início do teclado: 100% (limite conhecido, acima).
+
+## Bloco 4E · T2.7 (feito, sem aprovação do 4D: noite de 19/12)
+
+| Objetivo | Receita (YAML) | O que se ouve | Competência do objetivo |
+|---|---|---|---|
+| O14 | A1 6, A2 4 | 3 notas sempre no mesmo sentido, a 1ª dita; os dois sentidos possíveis a partir dela | C02 |
+| O15 | A1 6, A3 4 | 3–4 notas, vizinhas ou repetidas; cada uma repete ou volta; os dois tipos em toda rodada | C02 |
+| O16 | A4 4, A1 4, A5 2 | 4–5 notas, vizinhas ou repetidas; nas A4 de cada rodada há uma repetição, uma volta e o Si–Dó | C02 |
+
+**Som:**
+- Teclas brancas de Dó4 a Si5 (faixa aprovada provisoriamente). Cada nota dura 0,45 s, com 0,10 s entre elas, então a nota repetida tem ataque próprio. São hipóteses de calibração.
+- Piano. A 1ª nota é a da própria melodia, sem som extra antes.
+
+**Escuta (decisão 4):**
+- As respostas, os cartões e as teclas só abrem depois de a melodia tocar inteira uma vez. Depois disso, o aluno ouve de novo quantas vezes quiser.
+- Se o som falha, aparece "O som não tocou. Toque em Ouvir para tentar de novo." e nada pode ser respondido: a falha nunca vira erro nem questão válida.
+- Depois de qualquer resposta, a melodia toca de novo, acesa tecla a tecla num teclado com os nomes.
+
+**Famílias:**
+- **A1** ("Começa no Ré. Qual sequência você ouviu?"):
+  - O14: duas opções, os dois sentidos.
+  - O15 e O16: três melodias de mesmo começo e tamanho, todas diferentes e válidas.
+  - Duas das opções compartilham pelo menos as 2 primeiras notas, como pede a ficha.
+  - No O15, as três repetem e voltam do mesmo jeito: com 3 notas, todas repetem; com 4, todas voltam. Assim, nem "a que repete" nem "a que volta" indicam a resposta.
+  - A melodia ouvida é sorteada entre as três, então "a que mais se parece com as outras" também não indica.
+- **A2** ("Começa no Fá. Qual foi a última nota?"): os dois finais possíveis. As opções nunca tocam.
+- **A3** ("Começa no Mi. Ouça e escolha o nome que falta."):
+  - Os nomes aparecem com uma lacuna depois do 1º ("Mi, Fá, ___, Mi"), e as 3 opções são os nomes em volta do anterior.
+  - A lacuna fica onde os 3 nomes formam uma melodia válida: a última nota, ou entre duas notas iguais. Assim, toda opção é plausível.
+  - A lacuna é preenchida depois da resposta.
+- **A4** ("Começa no Lá. Monte os nomes da melodia que você ouviu."):
+  - 1ª casa fixa e banco dos 7 nomes, que podem se repetir. Os cartões não tocam nada antes do Pronto.
+  - Correção: ✓ todas, ~ algumas, ✗ nenhuma, sem contar a 1ª. Componentes `{ right, total }`.
+  - A API manda o som e o número de casas, sem as notas.
+- **A5** ("Ouça a melodia. Qual tecla é a última?"):
+  - Teclado de 8 brancas (Dó, Mi, Fá ou Si; dentro de Dó4–Si5), com a 1ª tecla acesa.
+  - 3 teclas numeradas, que são finais possíveis da melodia. A escolha é silenciosa e vai com o Pronto, e só as numeradas respondem.
+  - A resposta é a mais grave, a do meio ou a mais aguda (equilibrado). É a mais próxima da 1ª tecla em só 1 de cada 3.
+
+**Competências:**
+- A1–A5 gravam C02 + C06, com modalidade auditiva. Nenhum C01.
+- A5 continua com C07 só como questão de harmonização, como decidido.
+
+**Cartão da T2.7 na 2.0:** explica o 1º nome dito, a vizinha ou a repetição ("soa de novo, na mesma altura"), e ouvir até o fim antes de responder. O título da parte na 2.0 é "Ouça e descubra as notas" (`trail.substagesV2`).
+
+**Chute sem ouvir (geradores reais, 400 rodadas por nível; acaso = 33% com 3 opções):**
+- A1, maior número de repetições, de voltas, maior e menor extensão, terminar perto do começo, 1ª opção: entre 25% e 40% (o teste exige menos de 42%).
+- Antes do ajuste das opções iguais no O15, "a que volta" acertava 50%, e "a que mais compartilha o começo", 48%.
+- A3, o nome repetido: 33%.
+- A5, a tecla mais próxima da acesa: cerca de 40%. A mais aguda: 33%.
+- A4, montar subindo a partir do nome dado: 4%.
+
+**Layout:** depois da resposta, a pergunta fica compacta e o teclado da melodia mais baixo. Sem isso, em 360 e 390 px o retorno cobria até 103 px das opções.

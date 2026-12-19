@@ -37,3 +37,13 @@ Ficha: `docs/trilha/T2-notas-no-teclado/revisao-v2.0/FICHA.md`. Registro da impl
 5. **R3, dica:** "Toque para marcar ou desmarcar. Arraste para ver o teclado todo: as marcas ficam." Sem número. No retorno: ~ "confira também as teclas fora da parte visível"; ✗ "alguma tecla marcada tinha outro nome".
 6. **Layout compacto depois da resposta** nas perguntas de 15 brancas, também na 1.0 (só posição).
 7. **O09:** alternativas em linha dentro de Dó…Si (decisão de 19/12), então a resposta fica limitada às que cabem no lugar sorteado.
+
+## 4E · T2.7
+
+1. **A1 do O14 com 2 opções** (os dois sentidos). A ficha diz "pelo menos duas alternativas". No O15 e no O16, 3.
+2. **A1 do O15:** 3 notas sempre repetem, e 4 notas sempre voltam (com 3 notas só existem 2 melodias que voltam a partir de uma nota, e precisaríamos de 3 opções iguais em tipo). As 3 opções têm o mesmo tipo.
+3. **A3:** a lacuna fica só na última nota ou entre duas notas iguais, para que as 3 opções sejam válidas, como a ficha pede. Nunca fica entre duas notas diferentes, porque aí só caberiam 1 ou 2 nomes.
+4. **A5:** sempre 3 teclas (a ficha permite de 2 a 4), para o equilíbrio do gabarito. Em 360 px, o teclado de 8 brancas rola, como nas outras partes.
+5. **A5, confirmação:** toque na tecla numerada e Pronto (decisão 5). Tocar uma tecla sem número não faz nada.
+6. **Título da T2.7 na 2.0:** "Ouça e descubra as notas", só na pré-visualização. Os alunos continuam vendo o da 1.0.
+7. **Teclado do retorno:** a partir do Dó da oitava mais grave da melodia, com nomes, com pelo menos 8 brancas.

@@ -1,0 +1,46 @@
+# Registro de decisões
+
+> Documentação pedagógica aprovada para integração; etapa não implementada, não ativa e com validação V1–V5 pendente.
+
+P01–P52: aprovação explícita histórica; P53–P104: elaboração sob autonomia, texto literal não recuperado; P105–P294: aprovações subsequentes, incluindo continuidade por comandos breves. Este índice não substitui registro literal.
+
+P277/P291: revisão B AC26 substitui AC29. P285–294: diversidade semântica, cotas individuais versus pares, cobertura sem bloqueio, escrita isolada intermediária, AC53 por objetivo, exceções auditivas locais, transferência candidata, lacunas históricas e bibliografia pendente. Naquele momento, publicação não autorizada.
+
+Não renumerar IDs nem inventar redações históricas. Ratificação das definições intermediárias ainda necessária.
+
+## Aprovação explícita mais recente
+P295: aceitar v0.1 como candidata; P296: exemplo B em fá; P297: distinguir testes estruturais de testes de geração; P298: aprofundar auditoria; P299: registrar lacunas; P300: não publicar antes do fechamento. Todas aprovadas pelo responsável.
+Correção de justificativa: Si3 está acima de A3, portanto o exemplo original não violava a faixa de sol. A mudança para fá permanece aprovada, mas não era necessária por extensão.
+
+## Aprovações explícitas posteriores
+P301–P306 aprovadas pelo usuário: base v0.2, correção da justificativa Si3, casos textuais, conferência estrutural, prioridades de fechamento e não publicação.
+
+
+## Aprovações P307–P314
+Aprovadas explicitamente: localizadores bibliográficos, síntese comparativa, laboratório, escopo, suficiência semântica, cotas P312, base v0.3 e continuidade sem publicação.
+
+
+## Aprovações P315–P324
+Aprovadas explicitamente pelo responsável: critérios individuais e parciais diagnósticos, diversidade semântica, prioridade de variantes cognitivas e recuperação, independência D11, cotas P312, correções dos exemplos, base v0.4, produção de partituras e não publicação.
+
+
+## Revisão 0.6 — estado histórico
+P325–P334 aprovadas explicitamente: prancha candidata, receitas iniciais sustenidos e bemóis, origem das evidências, proporção experimental, D11/D17, vinte estímulos, base v0.5, partituras contextualizadas e não publicação. Receitas incorporadas nesta versão.
+
+
+## P335–P342
+Aprovadas explicitamente: receitas incorporadas, 19 casos candidatos, distinção de estados musicais, conferência sem equivalência a testes do aplicativo, evidência de origem, base v0.6, fechamento e não publicação.
+
+
+## P343–P354
+Aprovadas explicitamente: alinhamento parcial T8, separação canônica, matriz C21, hipótese 56 itens, dez construções e duas conversões, limitação b, catálogo simbólico, inspeção autoral, base v0.7, adendos transversais, auditoria e não publicação.
+
+
+## P355–P366
+Aprovação explícita, sem ressalvas: P355 metodologia; P356 matriz; P357 contrato; P358 validação; P359 laboratório; P360 registro; P361 planejamento; P362 não converter; P363 parecer condicionado; P364 base v0.8; P365 integração integral; P366 não publicar. P53–P104 continuam sem texto literal recuperado. Não confundir aprovação dos adendos com publicação.
+
+
+Consolidação autorizada pelo responsável após comparação com T8: 12 documentos, sem novas decisões curriculares. Histórico intermediário preservado nos pacotes anteriores; não atribuir aprovação individual a P53–P104.
+
+## Estado atual
+Publicação documental autorizada posteriormente; auditoria independente do PR #36 favorável à integração, condicionada às verificações finais. Restrições anteriores são históricas. Merge, implementação e ativação não autorizados. P53–P104 sem recuperação literal nem aprovação individual presumida.

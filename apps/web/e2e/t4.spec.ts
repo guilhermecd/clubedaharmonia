@@ -399,3 +399,8 @@ test('Revisão: the 3rd good round of level 2 finishes the T4', async ({ page, r
   // the next stage has no parts yet
   await expect(page.getByText('A T5 chega em breve.')).toBeVisible();
 });
+
+// Descartável: falha de propósito para validar o CI (cenários 3 e 8 de docs/ci.md). Nunca vai para a main.
+test('CI scenario 8: fails on purpose', () => {
+  expect(true, 'falha de propósito, só na branch teste/ci-etapa').toBe(false);
+});

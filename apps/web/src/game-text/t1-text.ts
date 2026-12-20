@@ -21,6 +21,9 @@ export function t1Feedback(
   const f = (key: string, values: Record<string, unknown> = {}) =>
     (t as unknown as Translate)(`listen.t1.${key}`, values);
   const yes = f('correct');
+  // "o piano", "do piano"
+  const the = (instrument: unknown) => (t as unknown as Translate)(`listen.theInstrument.${String(instrument)}`);
+  const of = (instrument: unknown) => (t as unknown as Translate)(`listen.ofInstrument.${String(instrument)}`);
   switch (q.prompt) {
     // CL: one sound, with or without a clear pitch
     case 't1HasPitch': {
@@ -157,10 +160,65 @@ export function t1Feedback(
       const line = f(right.value === 'gotLouder' ? 'swellUp' : right.value === 'gotSofter' ? 'swellDown' : 'swellSame');
       return correct ? { title: yes, line } : { title: f('listenAgain'), line: `${f('startToEnd')} ${lower(line)}` };
     }
+    // B2 (O17), B4 (O18, O19 with `transfer`): the source heard
+    case 't1WhichInstrument': {
+      const instrument = the(right.value);
+      if (q.transfer) {
+        return correct
+          ? { title: yes, line: f('otherPassage', { instrument }) }
+          : { title: f('wasSource', { instrument }), line: f('compareFeatures') };
+      }
+      if (q.options.length === 2) {
+        return correct
+          ? { title: yes, line: f('isSource', { instrument }) }
+          : { title: f('listenAgain'), line: f('notByPitch', { of: of(right.value) }) };
+      }
+      return correct
+        ? { title: yes, line: f('recognized', { instrument }) }
+        : { title: f('wasSource', { instrument }), line: f('compareAgain2') };
+    }
+    // BR: the one of the reference's source
+    case 't1SameAsReference': {
+      const number = soundNumber(right);
+      const source = sourceOf(q.sounds[0]);
+      if (q.transfer) {
+        return correct
+          ? { title: yes, line: f('otherPassage', { instrument: the(source) }) }
+          : { title: f('wasSound', { number }), line: f('compareFeatures') };
+      }
+      return correct
+        ? { title: yes, line: f('sameSource', { number, instrument: the(source) }) }
+        : { title: f('wasSound', { number }), line: f('notByPitch', { of: of(source) }) };
+    }
+    // BD: the one of another source
+    case 't1OtherInstrument': {
+      const number = soundNumber(right);
+      const line = f('otherSource', { number, instrument: the(sourceOf(q.sounds[number - 1])) });
+      return correct
+        ? { title: yes, line }
+        : { title: f('wasSound', { number }), line: `${line} ${f('compareAgain2')}` };
+    }
+    // BT: never a source's name
+    case 't1OtherTimbre': {
+      const number = soundNumber(right);
+      const line = f('otherTimbre', { number });
+      return correct ? { title: yes, line } : { title: f('wasSound', { number }), line: `${f('eachSound')} ${line}` };
+    }
+    // BC: the one of the source asked
+    case 't1MadeBy': {
+      const number = soundNumber(right);
+      const by = (t as unknown as Translate)(`listen.byInstrument.${String(q.instrument)}`);
+      return correct
+        ? { title: yes, line: f('recognized', { instrument: the(q.instrument) }) }
+        : { title: f('wasSound', { number }), line: `${f('madeBy', { number, by })} ${f('compareAgain2')}` };
+    }
     default:
       return { title: correct ? yes : f('listenAgain'), line: '' };
   }
 }
+
+/** The instrument of a sound of T1.6 (all its notes are of one). */
+const sourceOf = (sound: { events: readonly { instrument?: string }[] } | undefined) => sound?.events[0]?.instrument;
 
 /** The questions of T1.4 whose lengths are shown after the answer ("veja os comprimentos"). */
 export const LENGTH_PROMPTS: ReadonlySet<string> = new Set([

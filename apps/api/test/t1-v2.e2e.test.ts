@@ -38,6 +38,9 @@ describe('stage T1, version 2.0 tried before it is switched on', () => {
     ['T1.5', 1, 'T1-O14'],
     ['T1.5', 2, 'T1-O15'],
     ['T1.5', 3, 'T1-O16'],
+    ['T1.6', 1, 'T1-O17'],
+    ['T1.6', 2, 'T1-O18'],
+    ['T1.6', 3, 'T1-O19'],
   ] as const)(
     '%s level %i: each answer keeps %s, its family, competency and modality',
     async (part, level, objective) => {
@@ -113,6 +116,22 @@ describe('stage T1, version 2.0 tried before it is switched on', () => {
       .map((q) => q.sounds[0]!.events[0]!)
       .map((e) => (e.endLevelDb ?? e.levelDb) - e.levelDb);
     expect(new Set(ramps)).toEqual(new Set([12, -12, 0]));
+  });
+
+  it('BR and O19: the reference and the transfer reach the screen; BC says the instrument asked', async () => {
+    const { classroomId, teacherId } = await teacherWithClassroom(app, 't1v2-timbre');
+    const user = { id: teacherId, kind: 'teacher' } as never;
+    const games = app.get(GamesService);
+    type Q = { ask: string; reference?: boolean; transfer?: boolean; instrument?: string; sounds: unknown[] };
+    const first = (await games.openTrialRound(user, classroomId, 'T1.6', 1, 7, '2.0')).questions as unknown as Q[];
+    const br = first.filter((q) => q.ask === 't1SameAsReference');
+    expect(br).toHaveLength(4);
+    for (const q of br) expect(q).toMatchObject({ reference: true, sounds: [{}, {}, {}] });
+    expect(first.some((q) => q.transfer)).toBe(false);
+    const second = (await games.openTrialRound(user, classroomId, 'T1.6', 2, 7, '2.0')).questions as unknown as Q[];
+    for (const q of second.filter((q) => q.ask === 't1MadeBy')) expect(q.instrument).toEqual(expect.any(String));
+    const third = (await games.openTrialRound(user, classroomId, 'T1.6', 3, 7, '2.0')).questions as unknown as Q[];
+    expect(third.every((q) => q.transfer)).toBe(true);
   });
 
   it('CC: the sentences go by id; the right one is graded only by the API', async () => {

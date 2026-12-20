@@ -1,4 +1,4 @@
-import { type Sound, type TextAnswer, activeVersionOf } from '@clube/games';
+import { type Instrument, type Sound, type TextAnswer, activeVersionOf } from '@clube/games';
 import { diatonicShift, midiOf, parsePitchedNote } from '@clube/theory';
 import { letterName } from '../../game-text/keyboard-text';
 import { useState } from 'react';
@@ -12,7 +12,8 @@ import { StaffCardExample } from './StaffCardExample';
 
 const note = (pitch: string): Sound => ({ events: [{ at: 0, duration: 1.5, gain: 0.8, pitch, instrument: 'piano' }] });
 
-type CardSound = { answer: TextAnswer; sound: Sound };
+/** A button of a card: what it says (an answer's words or, T1 v2.0, an instrument's name) and its sound. */
+type CardSound = { answer: TextAnswer | Instrument; sound: Sound };
 /** Sounds to hear on a card: T1.2 a low and a high note (Sol3 and Dó6, the ends of the range). */
 const CARD_SOUNDS: Readonly<Record<string, readonly CardSound[]>> = {
   'T1.2': [
@@ -58,7 +59,14 @@ const CARD_SOUNDS_V2: Readonly<Record<string, readonly CardSound[]>> = {
     { answer: 'gotLouder', sound: steady(2, -12, 0) },
     { answer: 'gotSofter', sound: steady(2, 0, -12) },
   ],
+  // T1.6: the same note (Sol4) on the four sources, a length no question uses
+  'T1.6': (['piano', 'flute', 'guitar', 'violin'] as const).map((instrument) => ({
+    answer: instrument,
+    sound: { events: [{ at: 0, duration: 1.2, gain: 1, pitch: 'G4', instrument, levelDb: 0 }] },
+  })),
 };
+
+const INSTRUMENT_NAMES: ReadonlySet<string> = new Set(['piano', 'flute', 'guitar', 'violin']);
 
 /** Buttons that play the sounds of a card. */
 function CardSounds({ substage, version }: { substage: string; version: string }) {
@@ -90,7 +98,9 @@ function CardSounds({ substage, version }: { substage: string; version: string }
           ].join(' ')}
         >
           <Icon name="speaker" size={24} />
-          {t(`listen.answers.${s.answer}`)}
+          {INSTRUMENT_NAMES.has(s.answer)
+            ? t(`listen.instruments.${s.answer as Instrument}`)
+            : t(`listen.answers.${s.answer as TextAnswer}`)}
         </button>
       ))}
     </div>

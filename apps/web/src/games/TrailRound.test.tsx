@@ -126,6 +126,8 @@ function dto(q: TrailQuestion) {
       ...(q.melodyKeys ? { melodyKeys: q.melodyKeys } : {}),
       ...(q.soundRequired ? { soundRequired: true } : {}),
       ...(q.evenTiming ? { evenTiming: true } : {}),
+      ...(q.reference ? { reference: true } : {}),
+      ...(q.transfer ? { transfer: true } : {}),
       ...(q.confirm ? { confirm: true } : {}),
     };
   }
@@ -551,6 +553,35 @@ describe('T1 v2.0', () => {
     expect(within(answers).getByRole('img', { name: 'Barras: curta, longa' })).toBeInTheDocument();
     expect(within(answers).getByRole('img', { name: 'Barras: longa, curta' })).toBeInTheDocument();
     expect(q.options[0]!.kind).toBe('bars');
+  });
+
+  it('BR: the reference first, then Som 1 and Som 2; the answer is about the two after it', async () => {
+    const { questions, sent } = serve('T1.6', 1, (q) => q.kind === 'listen' && q.prompt === 't1SameAsReference', v2);
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'listen' }>;
+    const user = userEvent.setup();
+    renderAt('/student/trail/part/T1.6/play');
+    expect(await screen.findByRole('button', { name: 'Ouvir a referência' })).toHaveTextContent('Referência');
+    expect(screen.getByRole('button', { name: 'Ouvir o Som 1' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ouvir o Som 2' })).toBeInTheDocument();
+    const answers = screen.getByRole('region', { name: 'Respostas' });
+    const options = within(answers).getAllByRole('button', { name: /^Som [12]$/ });
+    await vi.waitFor(() => expect(options[0]).toBeEnabled());
+    await user.click(options[q.correctIndex]!);
+    await user.click(within(answers).getByRole('button', { name: 'Pronto' }));
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveTextContent(`o Som ${q.correctIndex + 1} é`);
+    expect(feedback).toHaveTextContent('como a referência');
+    expect(sent).toEqual([expect.objectContaining({ optionIndex: q.correctIndex })]);
+  });
+
+  it('BC: the question names the instrument ("feito pelo violão")', async () => {
+    const { questions } = serve('T1.6', 2, (q) => q.kind === 'listen' && q.prompt === 't1MadeBy', v2);
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'listen' }>;
+    const by = { piano: 'pelo piano', flute: 'pela flauta', guitar: 'pelo violão', violin: 'pelo violino' }[
+      q.instrument as 'piano'
+    ];
+    renderAt('/student/trail/part/T1.6/play');
+    expect(await screen.findByRole('heading', { name: `Qual dos dois sons foi feito ${by}?` })).toBeInTheDocument();
   });
 
   it('DO: an arrow for each move, reusable; one move right is ~ with x of n', async () => {

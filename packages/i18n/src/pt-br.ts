@@ -597,6 +597,10 @@ export const ptBR = {
           title: 'Forte e fraco',
           text: 'Ouça a mesma nota mais forte e mais fraca, sem mudar o volume do aparelho. Depois experimente um som que cresce ou diminui.',
         },
+        6: {
+          title: 'Timbre e instrumentos',
+          text: 'Ouça a mesma altura em fontes diferentes. O timbre ajuda a reconhecer a fonte, mas uma mesma fonte pode produzir sons diferentes.',
+        },
       },
       T2: {
         8: {
@@ -1095,7 +1099,19 @@ export const ptBR = {
       t1SecondLoudness: 'O segundo som é mais forte ou mais fraco?',
       t1CompareLoudness: 'O segundo som é mais fraco, igual ou mais forte?',
       t1Swell: 'O som ficou mais forte, mais fraco ou continuou igual?',
+      t1WhichInstrument: 'Que instrumento você ouviu?',
+      t1SameAsReference: 'Qual som é do mesmo instrumento que a referência?',
+      t1OtherInstrument: 'Qual som é de um instrumento diferente dos outros dois?',
+      t1OtherTimbre: 'Qual dos três sons tem uma característica de timbre diferente?',
+      t1MadeBy: 'Qual dos dois sons foi feito {{by}}?',
     },
+    // T1 v2.0 (BR): the first sound, heard before the two to compare
+    referenceSound: 'Referência',
+    playReference: 'Ouvir a referência',
+    // T1 v2.0 (BC): "feito pelo piano"
+    byInstrument: { piano: 'pelo piano', flute: 'pela flauta', guitar: 'pelo violão', violin: 'pelo violino' },
+    // T1 v2.0: "o som do piano"
+    ofInstrument: { piano: 'do piano', flute: 'da flauta', guitar: 'do violão', violin: 'do violino' },
     // T1 v2.0 (TD): a drawing of bars, bar by bar; after the answer, the length of each sound
     bars: {
       label: 'Barras: {{bars}}',
@@ -1280,6 +1296,19 @@ export const ptBR = {
       swellDown: 'O som ficou mais fraco.',
       swellSame: 'O som continuou igual.',
       startToEnd: 'Escute do início ao fim:',
+      // T1.6
+      isSource: 'É {{instrument}}.',
+      notByPitch: 'Ouça a característica do som {{of}}, sem se guiar apenas pela altura.',
+      sameSource: 'É a mesma fonte: o Som {{number}} é {{instrument}}, como a referência.',
+      otherTimbre: 'O Som {{number}} tem um timbre diferente.',
+      eachSound: 'Ouça a característica de cada som, sem se guiar pela altura.',
+      recognized: 'Você reconheceu {{instrument}}.',
+      wasSource: 'Era {{instrument}}.',
+      compareAgain2: 'Ouça novamente e compare os sons.',
+      otherSource: 'O Som {{number}} é {{instrument}}, o instrumento diferente.',
+      madeBy: 'O Som {{number}} foi feito {{by}}.',
+      otherPassage: 'Mesmo com outro trecho, é {{instrument}}.',
+      compareFeatures: 'Compare as características dos sons.',
     },
     feedback: {
       // T2 v2.0 (T2.7): the melody by name, and what to listen for

@@ -187,7 +187,12 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
           <div className="flex flex-col gap-3">
             {!grade && (
               <>
-                <SoundButtons count={question.sounds.length} playing={playing} onPlay={(i) => void play([i])} />
+                <SoundButtons
+                  count={question.sounds.length}
+                  playing={playing}
+                  onPlay={(i) => void play([i])}
+                  reference={question.reference}
+                />
                 {soundLine}
                 {grade && LENGTH_PROMPTS.has(question.prompt) && (
                   // T1.4: only after the answer, how long each sound lasted ("veja os comprimentos")
@@ -258,7 +263,12 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
               <>
                 {writtenStaff}
                 {gapShown}
-                <SoundButtons count={question.sounds.length} playing={playing} onPlay={(i) => void play([i])} />
+                <SoundButtons
+                  count={question.sounds.length}
+                  playing={playing}
+                  onPlay={(i) => void play([i])}
+                  reference={question.reference}
+                />
                 {soundLine}
                 {grade && LENGTH_PROMPTS.has(question.prompt) && (
                   // T1.4: only after the answer, how long each sound lasted ("veja os comprimentos")

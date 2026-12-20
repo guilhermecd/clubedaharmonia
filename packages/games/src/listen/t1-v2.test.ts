@@ -15,6 +15,13 @@ import {
 } from '../index';
 import { midiOfPitchName } from './draw';
 import {
+  T1_SOURCES,
+  TEACHING_MOTIFS,
+  TIMBRE_CONTRASTS,
+  TIMBRE_HIGHEST,
+  TIMBRE_LOWEST,
+  TIMBRE_STEP,
+  TRANSFER_MELODIES,
   BASE_LEVELS_DB,
   CLASS_SECONDS,
   LENGTH_PAIRS,
@@ -624,6 +631,118 @@ describe('T1.5 (O14–O16): one sustained sound, pitch and length; only the leve
         counts[q.correctIndex]!++;
       }
       expect(Math.min(...counts)).toBeGreaterThanOrEqual(3);
+    }
+  });
+});
+
+describe('T1.6 (O17–O19): timbre with the pitch, rhythm and level of the sounds compared kept alike', () => {
+  const sourceOf = (sound: { events: readonly { instrument?: string; synth?: string }[] }) => {
+    const sources = new Set(sound.events.map((e) => e.instrument ?? e.synth));
+    expect(sources.size).toBe(1);
+    return [...sources][0]!;
+  };
+  const melodyOf = (sound: { events: readonly { pitch?: string; at: number; levelDb?: number }[] }) => {
+    // one rhythm everywhere, at the reference level, in the common register
+    sound.events.forEach((e, i) => {
+      expect(e.at).toBeCloseTo(i * TIMBRE_STEP);
+      expect(e.levelDb).toBe(0);
+    });
+    const midis = sound.events.map((e) => midiOfPitchName(e.pitch!));
+    for (const m of midis) {
+      expect(m).toBeGreaterThanOrEqual(TIMBRE_LOWEST);
+      expect(m).toBeLessThanOrEqual(TIMBRE_HIGHEST);
+    }
+    return midis.join('-');
+  };
+  const teaching = new Set(TEACHING_MOTIFS.map((m) => m.join('-')));
+  const transfer = new Set(TRANSFER_MELODIES.map((m) => m.join('-')));
+
+  it('D10: the teaching and the transfer banks never cross; 3 notes to teach, 3 to 5 to transfer', () => {
+    for (const m of teaching) expect(transfer.has(m)).toBe(false);
+    expect(TEACHING_MOTIFS.every((m) => m.length === 3)).toBe(true);
+    expect(TRANSFER_MELODIES.every((m) => m.length >= 3 && m.length <= 5)).toBe(true);
+  });
+
+  it('O17: B2 (piano or flute, both always options), BR with a reference, BT with made waves and no name', () => {
+    for (const round of roundsOf('T1.6', 1)) {
+      for (const { family, question } of round) {
+        const q = question as ListenQuestion;
+        expect(q.transfer).toBeUndefined();
+        if (family === 'B2') {
+          expect(q.options).toEqual([
+            { kind: 'instrument', value: 'piano' },
+            { kind: 'instrument', value: 'flute' },
+          ]);
+          expect(sourceOf(q.sounds[0]!)).toBe(q.options[q.correctIndex]!.value);
+          expect(teaching.has(melodyOf(q.sounds[0]!))).toBe(true);
+        }
+        if (family === 'BR') {
+          expect(q.reference).toBe(true);
+          const [ref, ...alts] = q.sounds;
+          expect(alts).toHaveLength(2);
+          const sources = alts.map(sourceOf);
+          expect(sources[q.correctIndex]).toBe(sourceOf(ref!));
+          expect(sources[1 - q.correctIndex]).not.toBe(sourceOf(ref!));
+          expect(new Set([sourceOf(ref!), ...sources]).size).toBe(2);
+          for (const s of [sourceOf(ref!), ...sources]) expect(['piano', 'flute']).toContain(s);
+          // the two compared play the same melody; the reference another one (never the same recording)
+          expect(melodyOf(alts[0]!)).toBe(melodyOf(alts[1]!));
+          expect(melodyOf(ref!)).not.toBe(melodyOf(alts[0]!));
+          for (const s of q.sounds) expect(teaching.has(melodyOf(s))).toBe(true);
+        }
+        if (family === 'BT') {
+          const notes = q.sounds.map((s) => s.events[0]!);
+          expect(new Set(notes.map((e) => `${e.pitch}|${e.duration}|${e.levelDb}`)).size).toBe(1);
+          const waves = notes.map((e) => e.synth!);
+          const odd = waves[q.correctIndex]!;
+          expect(waves.filter((w) => w === odd)).toHaveLength(1);
+          expect(TIMBRE_CONTRASTS.map((p) => [...p].sort().join())).toContain([...new Set(waves)].sort().join());
+          expect(q.instrument).toBeUndefined();
+        }
+      }
+    }
+  });
+
+  it('O18: B4 with the four sources as options, all four as answers in a round; BC and BD', () => {
+    for (const round of roundsOf('T1.6', 2)) {
+      const answers = new Set<string>();
+      for (const { family, question } of round) {
+        const q = question as ListenQuestion;
+        expect(q.transfer).toBeUndefined();
+        for (const s of q.sounds) expect(teaching.has(melodyOf(s))).toBe(true);
+        if (family === 'B4') {
+          expect(q.options.map((o) => o.value)).toEqual(T1_SOURCES);
+          expect(sourceOf(q.sounds[0]!)).toBe(q.options[q.correctIndex]!.value);
+          answers.add(sourceOf(q.sounds[0]!));
+        }
+        if (family === 'BC') {
+          const sources = q.sounds.map(sourceOf);
+          expect(sources[q.correctIndex]).toBe(q.instrument);
+          expect(new Set(sources).size).toBe(2);
+          expect(melodyOf(q.sounds[0]!)).toBe(melodyOf(q.sounds[1]!));
+        }
+        if (family === 'BD') {
+          const sources = q.sounds.map(sourceOf);
+          expect(sources.filter((s) => s === sources[q.correctIndex])).toHaveLength(1);
+          expect(new Set(sources).size).toBe(2);
+          expect(new Set(q.sounds.map(melodyOf)).size).toBe(1);
+        }
+      }
+      expect(answers.size).toBe(4);
+    }
+  });
+
+  it('O19: B4 and BR only with melodies of the transfer bank', () => {
+    for (const round of roundsOf('T1.6', 3)) {
+      for (const { family, question } of round) {
+        const q = question as ListenQuestion;
+        expect(q.transfer).toBe(true);
+        for (const s of q.sounds) expect(transfer.has(melodyOf(s))).toBe(true);
+        if (family === 'BR') {
+          expect(melodyOf(q.sounds[0]!)).not.toBe(melodyOf(q.sounds[1]!));
+          expect(sourceOf(q.sounds[1 + q.correctIndex]!)).toBe(sourceOf(q.sounds[0]!));
+        }
+      }
     }
   });
 });

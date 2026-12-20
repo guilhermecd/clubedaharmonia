@@ -74,6 +74,8 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
       // T1 v2.0
       ...(q.soundRequired ? { soundRequired: true } : {}),
       ...(q.evenTiming ? { evenTiming: true } : {}),
+      ...(q.reference ? { reference: true } : {}),
+      ...(q.transfer ? { transfer: true } : {}),
       ...(q.confirm ? { confirm: true } : {}),
     };
   }

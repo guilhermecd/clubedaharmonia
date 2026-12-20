@@ -11,8 +11,11 @@ export function SoundButtons({
   count,
   playing,
   onPlay,
+  reference = false,
 }: {
   count: number;
+  /** T1 v2.0 (BR): the first sound is "Referência"; the others count from 1 after it. */
+  reference?: boolean | undefined;
   /** The sound playing now, if any. */
   playing?: number | undefined;
   onPlay: (index: number) => void;
@@ -38,28 +41,32 @@ export function SoundButtons({
       </div>
     );
   }
+  const button = (i: number) => (
+    <button
+      key={i}
+      type="button"
+      onClick={() => listen(() => onPlay(i))}
+      aria-label={
+        reference && i === 0 ? t('listen.playReference') : t('listen.playSound', { number: reference ? i : i + 1 })
+      }
+      aria-pressed={playing === i}
+      className={[
+        'flex h-16 max-w-40 flex-1 items-center justify-center gap-2 rounded-2xl text-lg font-extrabold transition-[transform,background-color] active:scale-95',
+        playing === i
+          ? 'bg-primaria text-texto-sobre-primaria ring-4 ring-destaque ring-offset-2 ring-offset-fundo'
+          : 'border-2 border-primaria bg-fundo text-primaria',
+      ].join(' ')}
+    >
+      <Icon name="speaker" size={26} />
+      {reference && i === 0 ? t('listen.referenceSound') : t('listen.sound', { number: reference ? i : i + 1 })}
+    </button>
+  );
+  const all = Array.from({ length: count }, (_, i) => i);
   return (
     <div className="flex flex-col items-center gap-2">
-      <div className="flex w-full justify-center gap-3">
-        {Array.from({ length: count }, (_, i) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() => listen(() => onPlay(i))}
-            aria-label={t('listen.playSound', { number: i + 1 })}
-            aria-pressed={playing === i}
-            className={[
-              'flex h-16 max-w-40 flex-1 items-center justify-center gap-2 rounded-2xl text-lg font-extrabold transition-[transform,background-color] active:scale-95',
-              playing === i
-                ? 'bg-primaria text-texto-sobre-primaria ring-4 ring-destaque ring-offset-2 ring-offset-fundo'
-                : 'border-2 border-primaria bg-fundo text-primaria',
-            ].join(' ')}
-          >
-            <Icon name="speaker" size={26} />
-            {t('listen.sound', { number: i + 1 })}
-          </button>
-        ))}
-      </div>
+      {/* T1 v2.0 (BR): the reference on its own line, above the two to compare */}
+      {reference && <div className="flex w-full justify-center">{button(0)}</div>}
+      <div className="flex w-full justify-center gap-3">{(reference ? all.slice(1) : all).map(button)}</div>
       <span className="text-base font-semibold text-texto-secundario">{t('listen.hint.many')}</span>
     </div>
   );

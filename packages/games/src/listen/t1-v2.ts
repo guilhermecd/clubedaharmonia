@@ -936,6 +936,175 @@ const IE: Family = {
   },
 };
 
+// ---- T1.6 · timbre (B2, B4, BR, BD, BT, BC)
+
+/** The four sources of T1.6, in the order of the options (the sheet's: piano, flauta, violão, violino). */
+export const T1_SOURCES: readonly Instrument[] = ['piano', 'flute', 'guitar', 'violin'];
+/** The two of O17. */
+const FIRST_SOURCES: readonly Instrument[] = ['piano', 'flute'];
+
+/** Dó4 to Dó5: where the four samples all play (sheet: "registro comum"). */
+export const TIMBRE_LOWEST = 60;
+export const TIMBRE_HIGHEST = 72;
+
+/** Seconds of each note of a timbre melody, and between their starts: the same rhythm everywhere. */
+export const TIMBRE_NOTE_SECONDS = 0.5;
+export const TIMBRE_STEP = 0.6;
+
+/**
+ * The melodies of T1.6, original, in two banks that never cross (D10):
+ * - teaching: the card, O17 and O18 (3 notes);
+ * - transfer: only O19 (3 to 5 notes), "banco reservado para transferência".
+ */
+export const TEACHING_MOTIFS: readonly (readonly number[])[] = [
+  [60, 64, 67],
+  [67, 65, 64],
+  [62, 64, 62],
+  [64, 67, 65],
+  [65, 62, 60],
+];
+export const TRANSFER_MELODIES: readonly (readonly number[])[] = [
+  [65, 67, 69, 67],
+  [69, 67, 64, 65, 67],
+  [62, 65, 64],
+  [67, 69, 72, 69, 67],
+  [71, 69, 67, 69],
+  [60, 62, 65, 64, 62],
+];
+
+/** A melody of the bank on a source, in the common rhythm, at the reference level. */
+export const motifOn = (midis: readonly number[], source: Instrument): Sound => ({
+  events: midis.map((m, i) => tone(m, source, TIMBRE_NOTE_SECONDS, i * TIMBRE_STEP)),
+});
+
+const bankOf = (transfer: boolean) => (transfer ? TRANSFER_MELODIES : TEACHING_MOTIFS);
+/** A melody of the bank not yet heard with these sources in the round (`tag`). */
+const motifFrom = (state: DrawState, transfer: boolean, tag: string) =>
+  pickNew(state, bankOf(transfer), (m) => `motif:${tag}:${m.join('-')}`);
+const transferFlag = (transfer: boolean): Partial<ListenQuestion> => (transfer ? { transfer: true } : {});
+const figure = (value: Instrument): ListenOption => ({ kind: 'instrument', value });
+
+/**
+ * B2 and B4 · "Que instrumento você ouviu?": the options are the sources in a fixed order, so the
+ * source heard is the answer (`want`); a melody of the level's bank.
+ */
+const whichSource = (id: 'B2' | 'B4', transfer = false): Family => {
+  const sources = id === 'B2' ? FIRST_SOURCES : T1_SOURCES;
+  return {
+    id,
+    game: 'listen',
+    options: sources.length,
+    modality: 'auditory',
+    draw: ({ state, want }) =>
+      listening(
+        state,
+        't1WhichInstrument',
+        [motifOn(motifFrom(state, transfer, sources[want]!), sources[want]!)],
+        sources.map(figure),
+        want,
+        transferFlag(transfer),
+      ),
+  };
+};
+
+/**
+ * BR · "Qual som é do mesmo instrumento que a referência?": the reference, then two sounds with
+ * the same melody (one of the reference's source, one of another). The reference plays another
+ * melody, so the same recording is never the clue; nor pitch or rhythm between the two.
+ */
+const sameAsReference = (sources: readonly Instrument[], transfer: boolean): Family => ({
+  id: 'BR',
+  game: 'listen',
+  options: 2,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    const source = evenly(state, `br:${transfer}`, sources);
+    const other = pick(
+      state.random,
+      sources.filter((s) => s !== source),
+    );
+    const second = motifFrom(state, transfer, `br:${source}-${other}`);
+    const first = pick(
+      state.random,
+      bankOf(transfer).filter((m) => m !== second),
+    );
+    const options = placeAt([motifOn(second, other)], motifOn(second, source), want);
+    return listening(state, 't1SameAsReference', [motifOn(first, source), ...options], soundOptions(2), want, {
+      reference: true,
+      ...transferFlag(transfer),
+    });
+  },
+});
+
+/** BD · "Qual som é de um instrumento diferente dos outros dois?": one melody, the same notes on all three. */
+const BD: Family = {
+  id: 'BD',
+  game: 'listen',
+  options: 3,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    const [same, other] = shuffle(state.random, T1_SOURCES) as [Instrument, Instrument];
+    const midis = motifFrom(state, false, `bd:${same}-${other}`);
+    const sounds = placeAt([motifOn(midis, same), motifOn(midis, same)], motifOn(midis, other), want);
+    return listening(state, 't1OtherInstrument', sounds, soundOptions(3), want);
+  },
+};
+
+/**
+ * Pairs of made waves for BT: a smooth one and a bright one, never named. Their levels are evened
+ * by `SYNTH_TRIM_DB` on the screen (perceived loudness, still to validate by ear).
+ */
+export const TIMBRE_CONTRASTS: readonly (readonly [SynthWave, SynthWave])[] = [
+  ['sine', 'sawtooth'],
+  ['triangle', 'square'],
+  ['sine', 'square'],
+  ['triangle', 'sawtooth'],
+];
+export const BT_SECONDS = 1;
+
+/**
+ * BT · "Qual dos três sons tem uma característica de timbre diferente?": one pitch and length,
+ * two of one wave and one of another; which wave is the odd one varies.
+ */
+const BT: Family = {
+  id: 'BT',
+  game: 'listen',
+  options: 3,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    const [a, b] = evenly(state, 'bt:pair', TIMBRE_CONTRASTS);
+    const [twice, once] = evenly(state, 'bt:odd', [
+      [a, b],
+      [b, a],
+    ]);
+    const midi = pickNew(
+      state,
+      Array.from({ length: TIMBRE_HIGHEST - TIMBRE_LOWEST + 1 }, (_, i) => TIMBRE_LOWEST + i),
+      (m) => `bt:${m}`,
+    );
+    const at = (wave: SynthWave): Sound => ({ events: [tone(midi, wave, BT_SECONDS)] });
+    return listening(state, 't1OtherTimbre', placeAt([at(twice!), at(twice!)], at(once!), want), soundOptions(3), want);
+  },
+};
+
+/** BC · "Qual dos dois sons foi feito pelo [instrumento]?": two sources, the one asked among them. */
+const BC: Family = {
+  id: 'BC',
+  game: 'listen',
+  options: 2,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    const asked = evenly(state, 'bc', T1_SOURCES);
+    const other = pick(
+      state.random,
+      T1_SOURCES.filter((s) => s !== asked),
+    );
+    const midis = motifFrom(state, false, `bc:${asked}-${other}`);
+    const sounds = placeAt([motifOn(midis, other)], motifOn(midis, asked), want);
+    return listening(state, 't1MadeBy', sounds, soundOptions(2), want, { instrument: asked });
+  },
+};
+
 // ---- levels
 
 /** A level: its objective, the YAML's competency for it, and its recipe. */
@@ -1025,5 +1194,21 @@ export const T1_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
     ]),
     // the sheet's exception: one family for the whole level (YAML varietyException)
     level('T1-O16', [{ family: recording(IE), id: 'IE', count: 10 }], { allowLongRuns: true }),
+  ],
+  'T1.6': [
+    level('T1-O17', [
+      { family: recording(whichSource('B2')), id: 'B2', count: 4 },
+      { family: recording(sameAsReference(FIRST_SOURCES, false)), id: 'BR', count: 4 },
+      { family: recording(BT), id: 'BT', count: 2 },
+    ]),
+    level('T1-O18', [
+      { family: recording(whichSource('B4')), id: 'B4', count: 6 },
+      { family: recording(BC), id: 'BC', count: 2 },
+      { family: recording(BD), id: 'BD', count: 2 },
+    ]),
+    level('T1-O19', [
+      { family: recording(whichSource('B4', true)), id: 'B4', count: 6 },
+      { family: recording(sameAsReference(T1_SOURCES, true)), id: 'BR', count: 4 },
+    ]),
   ],
 };

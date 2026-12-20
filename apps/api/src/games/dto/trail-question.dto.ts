@@ -79,6 +79,11 @@ const ASKS = [
   't1SecondLoudness',
   't1CompareLoudness',
   't1Swell',
+  't1WhichInstrument',
+  't1SameAsReference',
+  't1OtherInstrument',
+  't1OtherTimbre',
+  't1MadeBy',
   // staffText (and lower, higher)
   'lineOrSpace',
   'whichLine',
@@ -697,6 +702,16 @@ export class TrailQuestionDto {
       'listen, T1 v2.0: every sound takes the time of the longest one on the screen, so no light or wait tells a length',
   })
   evenTiming?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'listen, T1 v2.0 (BR): the first sound is the reference; the answers are the sounds after it',
+  })
+  reference?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'listen, T1 v2.0 (O19): a melody kept for transfer, never heard before in the part',
+  })
+  transfer?: boolean;
 
   @ApiPropertyOptional({
     type: [String],

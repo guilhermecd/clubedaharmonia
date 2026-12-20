@@ -640,6 +640,8 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...(q.soundRequired ? { soundRequired: true } : {}),
       ...(q.evenTiming ? { evenTiming: true } : {}),
       ...(q.confirm ? { confirm: true } : {}),
+      ...(q.reference ? { reference: true } : {}),
+      ...(q.transfer ? { transfer: true } : {}),
     };
   }
   // T1 v2.0 (CC): two sentences, by id

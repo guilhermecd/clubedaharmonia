@@ -103,7 +103,11 @@ export function listenQuestionText(t: TFunction, q: PublicListen): { title: stri
     const title = tr(`listen.questions.${q.prompt}`, { note });
     return q.prompt === 'lastKey' ? { title, hint: tr('listen.lastKeyHint', { note }) } : { title };
   }
-  const title = tr(`listen.questions.${q.prompt}`, { instrument: theInstrument(t, q.instrument) });
+  const title = tr(`listen.questions.${q.prompt}`, {
+    instrument: theInstrument(t, q.instrument),
+    // T1 v2.0 (BC): "feito pelo piano"
+    by: q.instrument ? tr(`listen.byInstrument.${q.instrument}`) : '',
+  });
   if (q.prompt === 'middleOne') return { title, hint: tr('listen.notTheEnds') };
   // T1 v2.0: choose, then "Pronto"
   if (q.confirm) return { title, hint: tr('listen.confirmHint') };

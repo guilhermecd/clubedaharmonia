@@ -136,7 +136,12 @@ export type ListenPrompt =
   | 't1Softer' // [IW] "Qual som é mais fraco?"
   | 't1SecondLoudness' // [IR] "O segundo som é mais forte ou mais fraco?"
   | 't1CompareLoudness' // [II] "O segundo som é mais fraco, igual ou mais forte?"
-  | 't1Swell'; // [IE] "O som ficou mais forte, mais fraco ou continuou igual?"
+  | 't1Swell' // [IE] "O som ficou mais forte, mais fraco ou continuou igual?"
+  | 't1WhichInstrument' // [B2, B4] "Que instrumento você ouviu?"
+  | 't1SameAsReference' // [BR] "Qual som é do mesmo instrumento que a referência?"
+  | 't1OtherInstrument' // [BD] "Qual som é de um instrumento diferente dos outros dois?"
+  | 't1OtherTimbre' // [BT] "Qual dos três sons tem uma característica de timbre diferente?"
+  | 't1MadeBy'; // [BC] "Qual dos dois sons foi feito pelo [instrumento]?"
 
 /** Text answers, each with its own words on the screen. */
 export const TEXT_ANSWERS = [
@@ -209,8 +214,18 @@ export interface ListenQuestion {
   readonly sounds: readonly Sound[];
   readonly options: readonly ListenOption[];
   readonly correctIndex: number;
-  /** T1.6 `whichInstrument`: the instrument asked for. */
+  /** T1.6 `whichInstrument` (and T1 v2.0 BC): the instrument asked for. */
   readonly instrument?: Instrument;
+  /**
+   * T1 v2.0 (BR): the first sound is the reference, heard before the two to compare; the options
+   * ("Som 1", "Som 2") are the sounds after it.
+   */
+  readonly reference?: boolean;
+  /**
+   * T1 v2.0 (O19): a melody of the bank kept for transfer, never heard on the card nor in O17 and
+   * O18 ("mesmo com outro trecho").
+   */
+  readonly transfer?: boolean;
   /** T2.7 level 3: the first note, given by name ("Começa no Dó"). */
   readonly startLetter?: Letter;
   /**

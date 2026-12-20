@@ -3394,6 +3394,11 @@
               "t1SecondLoudness",
               "t1CompareLoudness",
               "t1Swell",
+              "t1WhichInstrument",
+              "t1SameAsReference",
+              "t1OtherInstrument",
+              "t1OtherTimbre",
+              "t1MadeBy",
               "lineOrSpace",
               "whichLine",
               "whichSpace",
@@ -3524,6 +3529,14 @@
           "evenTiming": {
             "type": "boolean",
             "description": "listen, T1 v2.0: every sound takes the time of the longest one on the screen, so no light or wait tells a length"
+          },
+          "reference": {
+            "type": "boolean",
+            "description": "listen, T1 v2.0 (BR): the first sound is the reference; the answers are the sounds after it"
+          },
+          "transfer": {
+            "type": "boolean",
+            "description": "listen, T1 v2.0 (O19): a melody kept for transfer, never heard before in the part"
           },
           "statements": {
             "example": [
@@ -4699,6 +4712,11 @@
               "t1SecondLoudness",
               "t1CompareLoudness",
               "t1Swell",
+              "t1WhichInstrument",
+              "t1SameAsReference",
+              "t1OtherInstrument",
+              "t1OtherTimbre",
+              "t1MadeBy",
               "lineOrSpace",
               "whichLine",
               "whichSpace",
@@ -4829,6 +4847,14 @@
           "evenTiming": {
             "type": "boolean",
             "description": "listen, T1 v2.0: every sound takes the time of the longest one on the screen, so no light or wait tells a length"
+          },
+          "reference": {
+            "type": "boolean",
+            "description": "listen, T1 v2.0 (BR): the first sound is the reference; the answers are the sounds after it"
+          },
+          "transfer": {
+            "type": "boolean",
+            "description": "listen, T1 v2.0 (O19): a melody kept for transfer, never heard before in the part"
           },
           "statements": {
             "example": [

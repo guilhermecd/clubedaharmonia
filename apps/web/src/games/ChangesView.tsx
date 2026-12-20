@@ -54,7 +54,8 @@ export function ChangesView({ question, game, paused, errorLine, frame }: Questi
       }
       answers={
         <>
-          <div role="group" aria-label={t('listen.t1.chooseTwo')} className="grid grid-cols-3 gap-3">
+          <div role="group" aria-label={t('listen.t1.chooseTwo')} className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            {/* one under the other on phones: "Intensidade" does not fit a third of 360 px */}
             {question.options.map((option, i) => (
               <AnswerKey
                 key={i}

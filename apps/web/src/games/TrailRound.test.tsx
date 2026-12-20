@@ -3,7 +3,7 @@ import {
   type TrailAnswer,
   type TrailQuestion,
   drawTrailRound,
-  drawTrailRoundV2,
+  drawEvidencedRound,
   gradeAnswer,
   hasOptions,
 } from '@clube/games';
@@ -68,10 +68,6 @@ function dto(q: TrailQuestion) {
   if (q.kind === 'spot') {
     const { kind, index, clefSign } = q;
     return { kind, index, clefSign, cards: q.options.map((c) => ({ note: pitched(c.note), letter: c.letter })) };
-  }
-  if (q.kind === 'stemSpot') {
-    const { kind, index } = q;
-    return { kind, index, stemCards: q.options.map((c) => ({ note: pitched(c.note), stem: c.stem })) };
   }
   if (q.kind === 'sameNote') {
     return { kind: q.kind, index: q.index, note: pitched(q.note), staves: q.options.map(pitched) };
@@ -470,7 +466,7 @@ const sentenceOf = (id: string) => {
 
 describe('T1 v2.0', () => {
   const v2 = (substage: string, level: number, seed: number) =>
-    drawTrailRoundV2(substage, level, seed).map((d) => d.question);
+    drawEvidencedRound(substage, level, seed).map((d) => d.question);
   beforeEach(() => {
     session.set({ accessToken: 'token', user: student as never });
     localStorage.setItem('clube.volumeChecked', '1');
@@ -944,36 +940,6 @@ describe('T4: writing and linking notes', () => {
     expect(screen.getByRole('img', { name: /^Nota 2: .* na clave de/ })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Igual/ }));
     expect(await screen.findByRole('status')).toHaveTextContent(/As duas são o .+: a mesma tecla\./);
-  });
-
-  it('T4.8 Ache o erro: says the mistake of the stem, its way or its side', async () => {
-    for (const way of [true, false]) {
-      const wrong = (q: TrailQuestion) => {
-        if (q.kind !== 'stemSpot') return false;
-        const { note, stem } = q.options[q.correctIndex]!;
-        return (stemOf(note, 'treble').direction !== stem.direction) === way;
-      };
-      const { q, user } = await open('T4.8', 1, wrong);
-      if (q.kind !== 'stemSpot') throw new Error('stemSpot');
-      await user.click(screen.getByRole('button', { name: new RegExp(`Cartão ${q.correctIndex + 1}:`) }));
-      const feedback = await screen.findByRole('status');
-      expect(feedback).toHaveTextContent('Isso!');
-      expect(feedback).toHaveTextContent(
-        way ? /A nota está (abaixo|acima) da 3ª linha: a haste vai/ : /Haste para (cima|baixo) fica do lado/,
-      );
-      cleanup();
-    }
-  });
-
-  it('T4.8: the missing stem is said only after the answer', async () => {
-    const asks = (q: TrailQuestion) => q.kind === 'staffText' && q.ask === 'stemDirection';
-    const { q, user } = await open('T4.8', 1, asks);
-    if (q.kind !== 'staffText') throw new Error('staffText');
-    expect(screen.getByRole('img', { name: 'Uma nota na pauta, sem haste' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: q.correctIndex === 0 ? /Para baixo/ : /Para cima/ }));
-    const feedback = await screen.findByRole('status');
-    expect(feedback).toHaveTextContent(q.correctIndex === 0 ? 'Vai para cima.' : 'Vai para baixo.');
-    expect(screen.getByRole('img', { name: 'Uma nota na pauta, com a haste certa' })).toBeInTheDocument();
   });
 
   const isSequence = (q: TrailQuestion) => q.kind === 'sequence';

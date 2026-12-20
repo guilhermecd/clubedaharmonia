@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { Alert, Button } from '../components/atoms';
 import { TeacherTemplate } from '../components/templates';
-import { cardText, gameName, levelText, substageTitle } from '../game-text/trail-text';
+import { gameName, levelText, substageTitle } from '../game-text/trail-text';
 import { stageOf } from './trail-paths';
 import { levelFrom, trialLevels, trialExitPath, tryCardPath, tryPlayPath } from './trial-paths';
 
@@ -15,8 +15,7 @@ export function TryLevelPage() {
   const { classroomId, substage = '' } = useParams();
   const [search] = useSearchParams();
   const part = findSubstage(substage)?.substage;
-  const version = search.get('version') ?? undefined;
-  const levels = trialLevels(substage, version);
+  const levels = trialLevels(substage);
   const [level, setLevel] = useState(() => levelFrom(search, levels));
   const back = {
     to: trialExitPath(classroomId, stageOf(substage)),
@@ -33,9 +32,7 @@ export function TryLevelPage() {
     );
   }
   // the card shows on entering the part, not when only changing the level after a round
-  // a part with a card in 2.0 only (T1 v2.0) shows it there too
-  const toCard =
-    (part.hasCard || (version === '2.0' && Boolean(cardText(t, part.id, version)))) && !search.has('again');
+  const toCard = part.hasCard && !search.has('again');
   return (
     <TeacherTemplate title={`${part.id} · ${substageTitle(t, part.id)}`} back={back}>
       <p className="-mt-3 text-base leading-6 text-texto-secundario">{gameName(t, part.game)}</p>
@@ -43,8 +40,7 @@ export function TryLevelPage() {
         className="flex w-full max-w-prose flex-col gap-5"
         onSubmit={(event) => {
           event.preventDefault();
-          // ?version=2.0 goes on to the card and the round
-          void navigate((toCard ? tryCardPath : tryPlayPath)(classroomId, part.id, level, version));
+          void navigate((toCard ? tryCardPath : tryPlayPath)(classroomId, part.id, level));
         }}
       >
         <fieldset className="flex flex-col gap-2">
@@ -65,7 +61,7 @@ export function TryLevelPage() {
                 className="row-span-2 size-5 accent-primaria"
               />
               <span className="text-base leading-6 font-bold">{t('trial.level', { level: n })}</span>
-              <span className="text-base leading-6 text-texto-secundario">{levelText(t, part.id, n, version)}</span>
+              <span className="text-base leading-6 text-texto-secundario">{levelText(t, part.id, n)}</span>
             </label>
           ))}
         </fieldset>

@@ -35,7 +35,6 @@ export async function tryRound(
   part: string,
   level = 1,
   seed?: number,
-  version?: '2.0',
 ): Promise<{ sessionId: string; questions: Question[] }> {
   const post = async (path: string, data: object, token?: string) => {
     const headers = token ? { Authorization: `Bearer ${token}` } : {};
@@ -61,9 +60,7 @@ export async function tryRound(
     );
   }
   const opened = page.waitForResponse((r) => r.url().includes('trial-rounds') && r.request().method() === 'POST');
-  await page.goto(
-    `/teacher/classrooms/${classroom.id}/try/${part}/play?level=${level}${version ? `&version=${version}` : ''}`,
-  );
+  await page.goto(`/teacher/classrooms/${classroom.id}/try/${part}/play?level=${level}`);
   return (await (await opened).json()) as { sessionId: string; questions: Question[] };
 }
 

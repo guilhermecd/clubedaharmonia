@@ -19,20 +19,15 @@ export function TryRoundPage() {
   const inClass = useStartTrialRound();
   const withoutClass = useStartTrialRoundWithoutClass();
   const stage = stageOf(substage);
-  const level = levelFrom(search, trialLevels(substage, search.get('version')));
-  // ?version=2.0 tries a content version before it is switched on (the API takes it only where
-  // parts can be previewed)
-  const version = search.get('version');
-  const title = substageTitle(t, substage, version ?? undefined);
+  const level = levelFrom(search, trialLevels(substage));
+  const title = substageTitle(t, substage);
   const back = trialExitPath(classroomId, stage);
 
   return (
-    <SoundGate needsSound={needsListening(substage, version ?? undefined)} exitTo={back}>
+    <SoundGate needsSound={needsListening(substage)} exitTo={back}>
       <TrailRound
         open={() => {
-          const contentVersion =
-            version === '2.0' ? ('2.0' as const) : version === '1.0' ? ('1.0' as const) : undefined;
-          const data = { substage, level, ...(contentVersion ? { contentVersion } : {}) };
+          const data = { substage, level };
           return classroomId ? inClass.mutateAsync({ classroomId, data }) : withoutClass.mutateAsync({ data });
         }}
         note={t('trial.mode')}

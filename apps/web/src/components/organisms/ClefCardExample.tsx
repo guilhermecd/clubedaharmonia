@@ -1,4 +1,4 @@
-import { midiOf, parsePitchedNote, samePitchedNote, stemOf } from '@clube/theory';
+import { midiOf, parsePitchedNote, samePitchedNote } from '@clube/theory';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { clefName } from '../../game-text/clef-text';
@@ -20,7 +20,6 @@ const PLAYED: Readonly<Record<string, ReturnType<typeof notes>>> = {
   'T4.5': notes('B4 D3'),
   'T4.6': notes('G4'),
   'T4.7': notes('D3'),
-  'T4.8': notes('F4 E5'),
 };
 /** The way of the note on the card of T4.6, one place at a time. */
 const CLIMB = notes('E4 F4 G4');
@@ -66,7 +65,7 @@ function WritingExample() {
 /**
  * The pictures of the example cards of T4: the treble clef, already known, and the bass clef
  * drawing itself on the Fá line; the notes counted from the Fá; the ledger lines appearing;
- * the Dó central on the two clefs; the same line on both, with its two names; a note being written; the note and its key, left of the Dó central; the stems growing. The notes light up as they sound.
+ * the Dó central on the two clefs; the same line on both, with its two names; a note being written; the note and its key, left of the Dó central. The notes light up as they sound.
  */
 export function ClefCardExample({ substage }: { substage: string }) {
   const { t } = useTranslation();
@@ -143,16 +142,6 @@ export function ClefCardExample({ substage }: { substage: string }) {
           label={t('staff.card.leftOfMiddleC')}
           noteName={(n) => letterName(n.note.letter)}
         />
-        {button}
-      </>
-    );
-  }
-  if (substage === 'T4.8') {
-    return (
-      <>
-        <div className="stems-grow">
-          <Staff notes={shown.map((n) => ({ ...n, stem: stemOf(n.note, 'treble') }))} label={t('staff.card.stems')} />
-        </div>
         {button}
       </>
     );

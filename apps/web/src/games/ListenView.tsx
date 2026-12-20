@@ -126,7 +126,7 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
   // T1.7 reviews: after a mistake, the part to take up again
   const feedbackShown =
     feedbackText && grade
-      ? withReview(t, feedbackText, question.reviewOf, grade.result.isCorrect, (p) => substageTitle(t, p, '2.0'))
+      ? withReview(t, feedbackText, question.reviewOf, grade.result.isCorrect, (p) => substageTitle(t, p))
       : undefined;
   // T2.7: after a mistake, the melody plays again with its keys lighting up
   // T2 v2.0 (T2.7): after any answer, on a keyboard with the names, as long as the melody needs

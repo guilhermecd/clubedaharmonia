@@ -15,7 +15,7 @@ import type {
   StaffAnswer,
   StaffTextAsk,
 } from '@clube/games';
-import { type Clef, type Letter, type Stem, pitchedNote } from '@clube/theory';
+import { type Clef, type Letter, pitchedNote } from '@clube/theory';
 import type { PairCardDto, TrailQuestionDto } from '../api/generated';
 import { pitchedFrom } from '../game-text/staff-game-text';
 
@@ -102,10 +102,6 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
     const options = (q.cards ?? []).map((card) => ({ note: pitchedFrom(card.note), letter: card.letter as Letter }));
     return { kind: 'spot', index: q.index, ...sign, options };
   }
-  if (q.kind === 'stemSpot') {
-    const options = (q.stemCards ?? []).map((card) => ({ note: pitchedFrom(card.note), stem: card.stem as Stem }));
-    return { kind: 'stemSpot', index: q.index, options };
-  }
   if (q.kind === 'sameNote') {
     return {
       kind: 'sameNote',
@@ -143,6 +139,7 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
           given,
           partialFromOne: true,
           heard: heard as Sound,
+          ...(q.soundRequired ? { soundRequired: true } : {}),
           ...reusable,
         };
       }
@@ -177,8 +174,6 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
       notes: (q.notes ?? []).map(pitchedFrom),
       ...(q.place ? { place: q.place as StaffAnswer } : {}),
       ...(q.letter ? { letter: q.letter as Letter } : {}),
-      ...(q.stems ? { stems: q.stems as Stem[] } : {}),
-      ...(q.direction ? { direction: q.direction as Stem['direction'] } : {}),
       ...(q.silent ? { silent: true } : {}),
       ...(q.register ? { register: q.register as 'lower' | 'higher' } : {}),
       ...(q.keyboard ? { keyboard: keyboardView(q.keyboard) } : {}),

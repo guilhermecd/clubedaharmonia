@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { giveAnswer, rightAnswers } from './support/answers';
 import { fits, playRound, tryRound } from './support/trial';
 
-/** T1 version 2.0, tried by a teacher before it is switched on (built part by part). */
+/** T1 version 2.0, the official version since phase 6, tried by a teacher. */
 const LEVELS = [
   ['T1.1', 1],
   ['T1.2', 1],
@@ -32,7 +32,7 @@ const LEVELS = [
 for (const [part, level] of LEVELS) {
   test(`v2.0 ${part} level ${level}: the whole round fits, to the result`, async ({ page, request }, info) => {
     test.slow();
-    const { sessionId } = await tryRound(page, request, info, part, level, 3, '2.0');
+    const { sessionId } = await tryRound(page, request, info, part, level, 3);
     await playRound(page, info, sessionId);
     await expect(page.getByRole('status')).toContainText('10 de 10');
   });
@@ -43,7 +43,7 @@ test('v2.0 T1.1, every answer wrong: the feedback covers nothing and says the sh
   request,
 }, info) => {
   test.slow();
-  const { sessionId } = await tryRound(page, request, info, 'T1.1', 1, 5, '2.0');
+  const { sessionId } = await tryRound(page, request, info, 'T1.1', 1, 5);
   for (const [i, { question, answer }] of (await rightAnswers(sessionId)).entries()) {
     await expect(page.getByRole('progressbar', { name: `Pergunta ${i + 1} de 10` })).toBeVisible();
     if (!('optionIndex' in answer) || !('options' in question)) throw new Error('T1.1 answers with options');
@@ -58,7 +58,7 @@ test('v2.0 T1.1, every answer wrong: the feedback covers nothing and says the sh
 });
 
 test('v2.0 T1.2: "Pronto" waits for a choice, and a choice can change before it', async ({ page, request }, info) => {
-  const { sessionId } = await tryRound(page, request, info, 'T1.2', 1, 3, '2.0');
+  const { sessionId } = await tryRound(page, request, info, 'T1.2', 1, 3);
   const { question, answer } = (await rightAnswers(sessionId))[0]!;
   if (question.kind !== 'listen' || !('optionIndex' in answer)) throw new Error('T1.2 asks by sound');
   const answers = page.getByRole('region', { name: ptBR.round.answersRegion });
@@ -80,7 +80,7 @@ test('v2.0: with the sound off the round waits for it; turning it on plays the s
   page,
   request,
 }, info) => {
-  await tryRound(page, request, info, 'T1.2', 1, 3, '2.0');
+  await tryRound(page, request, info, 'T1.2', 1, 3);
   // the sound turned off on this device
   await page.evaluate(() => {
     const { user } = JSON.parse(localStorage.getItem('clube.session')!) as { user: { id: string } };

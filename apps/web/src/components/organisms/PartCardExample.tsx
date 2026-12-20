@@ -1,4 +1,4 @@
-import { type Instrument, type Sound, type TextAnswer, activeVersionOf } from '@clube/games';
+import { type Instrument, type Sound, type TextAnswer } from '@clube/games';
 import { diatonicShift, midiOf, parsePitchedNote } from '@clube/theory';
 import { letterName } from '../../game-text/keyboard-text';
 import { useState } from 'react';
@@ -92,11 +92,11 @@ const CARD_SOUNDS_V2: Readonly<Record<string, readonly CardSound[]>> = {
 const INSTRUMENT_NAMES: ReadonlySet<string> = new Set(['piano', 'flute', 'guitar', 'violin']);
 
 /** Buttons that play the sounds of a card. */
-function CardSounds({ substage, version }: { substage: string; version: string }) {
+function CardSounds({ substage }: { substage: string }) {
   const { t } = useTranslation();
   const [playing, setPlaying] = useState<number | undefined>();
   const listen = useListen();
-  const own = version === '2.0' ? CARD_SOUNDS_V2[substage] : undefined;
+  const own = CARD_SOUNDS_V2[substage];
   const sounds = own ?? CARD_SOUNDS[substage];
   if (!sounds) return null;
   return (
@@ -161,21 +161,10 @@ function KeyboardNamesExample({
 }
 
 /** What there is to see or hear on the example card of a part: the same for the student and the teacher. */
-export function PartCardExample({
-  substage,
-  version = activeVersionOf(substage.split('.')[0] ?? substage),
-}: {
-  substage: string;
-  /** The content version (the one the stage plays now, unless said). */
-  version?: string | undefined;
-}) {
-  if (version === '2.0' && substage === 'T2.3') return <KeyboardNamesExample from="F3" label="keyboardNames" />;
-  if (version === '2.0' && substage === 'T2.5') return <KeyboardNamesExample from="E3" label="keyboardOrder" />;
-  if (version === '2.0' && substage === 'T2.6') return <KeyboardNamesExample from="C4" label="keyboardOctave" octave />;
+export function PartCardExample({ substage }: { substage: string }) {
+  if (substage === 'T2.3') return <KeyboardNamesExample from="F3" label="keyboardNames" />;
+  if (substage === 'T2.5') return <KeyboardNamesExample from="E3" label="keyboardOrder" />;
+  if (substage === 'T2.6') return <KeyboardNamesExample from="C4" label="keyboardOctave" octave />;
   if (substage.startsWith('T4.')) return <ClefCardExample substage={substage} />;
-  return substage.startsWith('T3.') ? (
-    <StaffCardExample substage={substage} />
-  ) : (
-    <CardSounds substage={substage} version={version} />
-  );
+  return substage.startsWith('T3.') ? <StaffCardExample substage={substage} /> : <CardSounds substage={substage} />;
 }

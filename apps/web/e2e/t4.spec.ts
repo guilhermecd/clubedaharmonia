@@ -123,24 +123,6 @@ test('Pares, level 2: links the same note on the two clefs, and answers the othe
   expect([...seen].sort()).toEqual(['pairs', 'sameNote', 'staffText']);
 });
 
-test('Hastes: every question fits, and the wrong stem shows next to the right one', async ({ page, request }, info) => {
-  const questions = await tryPart(page, request, info, 'T4.8');
-  for (const { kind, ask } of questions) {
-    await expect(page.locator('main .vf-stavenote').first()).toBeVisible();
-    // the stem asked about is not drawn before the answer; VexFlow's own stems never are
-    const stems = kind === 'stemSpot' ? 4 : ask === 'whichStem' ? 2 : 0;
-    await expect(page.locator('main line.stem')).toHaveCount(stems);
-    await expect(page.locator('main .vf-stem')).toHaveCount(0);
-    await fits(page, info);
-    await page.locator('button[data-state=idle]').first().click();
-    await expect(page.getByRole('status')).toBeVisible();
-    await expect(page.locator('main line.stem-old')).toHaveCount(kind === 'stemSpot' ? 1 : 0);
-    await expect(page.locator('main line.stem')).toHaveCount(stems || 1);
-    await fits(page, info);
-    await page.getByRole('button', { name: ptBR.round.continue }).click();
-  }
-});
-
 for (const level of [1, 2]) {
   test(`Leia e toque, level ${level}: the sequence and the keyboard fit, before and after the answer`, async ({
     page,
@@ -214,7 +196,7 @@ test('Leia e toque, level 2: Si5 answered wrong leaves the whole keyboard above 
   await fits(page, info);
 });
 
-// version 2.0, tried before it is switched on: the new questions (VIZ, REL, SUP, SEQ-N) fit too
+// version 2.0: the new questions (VIZ, REL, SUP, SEQ-N) fit too
 for (const [part, level] of [
   ['T4.1', 1],
   ['T4.2', 1],
@@ -237,7 +219,7 @@ for (const [part, level] of [
       request,
     }, info) => {
       test.slow();
-      const { sessionId } = await tryRound(page, request, info, part, level, seed, '2.0');
+      const { sessionId } = await tryRound(page, request, info, part, level, seed);
       await playRound(page, info, sessionId);
       await expect(page.getByRole('status')).toContainText('10 de 10');
     });
@@ -265,7 +247,7 @@ for (const [part, level] of [
     request,
   }, info) => {
     test.slow();
-    const { sessionId } = await tryRound(page, request, info, part, level, 5, '2.0');
+    const { sessionId } = await tryRound(page, request, info, part, level, 5);
     for (const [i, { question, answer }] of (await rightAnswers(sessionId)).entries()) {
       await expect(page.getByRole('progressbar', { name: `Pergunta ${i + 1} de 10` })).toBeVisible();
       const wrong =

@@ -37,7 +37,7 @@ export function ChangesView({ question, game, paused, errorLine, frame }: Questi
   const feedback =
     right && sent
       ? withReview(t, twoChangedFeedback(t, question, right, sent), question.reviewOf, grade.result.isCorrect, (p) =>
-          substageTitle(t, p, '2.0'),
+          substageTitle(t, p),
         )
       : undefined;
   return (

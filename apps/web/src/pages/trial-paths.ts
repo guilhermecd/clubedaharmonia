@@ -1,4 +1,4 @@
-import { activeVersionOf, findSubstage, levelsInVersion } from '@clube/games';
+import { findSubstage } from '@clube/games';
 import { TRAILS_PATH } from './teacher-paths';
 
 /**
@@ -20,25 +20,16 @@ const tryPath = (classroomId: string | undefined, substage: string) =>
 export const tryLevelPath = (classroomId: string | undefined, substage: string, again?: { level: number }) =>
   `${tryPath(classroomId, substage)}${again ? `?level=${again.level}&again=1` : ''}`;
 
-/** `version`: a content version tried before it is switched on (`?version=2.0`). */
-const versionQuery = (version?: string) => (version ? `&version=${version}` : '');
+export const tryCardPath = (classroomId: string | undefined, substage: string, level: number) =>
+  `${tryPath(classroomId, substage)}/card?level=${level}`;
 
-export const tryCardPath = (classroomId: string | undefined, substage: string, level: number, version?: string) =>
-  `${tryPath(classroomId, substage)}/card?level=${level}${versionQuery(version)}`;
+export const tryPlayPath = (classroomId: string | undefined, substage: string, level: number) =>
+  `${tryPath(classroomId, substage)}/play?level=${level}`;
 
-export const tryPlayPath = (classroomId: string | undefined, substage: string, level: number, version?: string) =>
-  `${tryPath(classroomId, substage)}/play?level=${level}${versionQuery(version)}`;
+/** Levels of a part (1 for an unknown one). */
+export const trialLevels = (substage: string): number => findSubstage(substage)?.substage.levels ?? 1;
 
 /** The level in the address, kept inside the levels of the part. */
-/**
- * Levels of a part in the version tried (`?version=2.0`) or the one the stage plays: T1 v2.0 has
- * another number of levels in some parts.
- */
-export function trialLevels(substage: string, version: string | null | undefined): number {
-  const part = findSubstage(substage)?.substage;
-  if (!part) return 1;
-  return levelsInVersion(substage, version ?? activeVersionOf(substage.split('.')[0]!), part.levels);
-}
 
 export function levelFrom(search: URLSearchParams, levels: number): number {
   const level = Number(search.get('level'));

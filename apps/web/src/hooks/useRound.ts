@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ApiError } from '../api/http';
 import type { QuestionResult } from '../components/molecules';
 
 /** What the API says about one answer. */
@@ -29,6 +30,8 @@ export interface RoundSource<Q, A, R extends GradeResult> {
 export function useRound<Q, A, R extends GradeResult>(source: RoundSource<Q, A, R>) {
   const [round, setRound] = useState<{ sessionId: string; questions: Q[] } | null>(null);
   const [loadError, setLoadError] = useState(false);
+  // a part played in content 1.0 waits for the move of its progress to 2.0 (409 from the API)
+  const [loadConflict, setLoadConflict] = useState(false);
   const [current, setCurrent] = useState(0);
   const [graded, setGraded] = useState<Graded<A, R>[]>([]);
   const [pending, setPending] = useState<A | undefined>(undefined);
@@ -49,7 +52,12 @@ export function useRound<Q, A, R extends GradeResult>(source: RoundSource<Q, A, 
         shownAt.current = performance.now();
         setRound(opened);
       },
-      () => setLoadError(true),
+      (error: unknown) => {
+        setLoadConflict(
+          error instanceof ApiError && error.status === 409 && /waiting for the move/.test(error.message),
+        );
+        setLoadError(true);
+      },
     );
   }, []);
 
@@ -120,6 +128,8 @@ export function useRound<Q, A, R extends GradeResult>(source: RoundSource<Q, A, 
   return {
     round,
     loadError,
+    /** The load failed because the part waits for the move to content 2.0, not because of the network. */
+    loadConflict,
     current,
     question,
     /** Grade of the question on screen, once answered. */

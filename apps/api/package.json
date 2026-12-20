@@ -20,7 +20,7 @@
     "seed:demo": "nest build --path tsconfig.build.json && node --env-file=.env dist/scripts/seed-demo-report.js",
     "seed:pilot": "nest build --path tsconfig.build.json && node --env-file=.env dist/scripts/seed-pilot-class.js",
     "pilot:open": "nest build --path tsconfig.build.json && node --env-file=.env dist/scripts/pilot-open-stages.js",
-    "migration:simulate": "nest build --path tsconfig.build.json && node --env-file=.env dist/scripts/simulate-migration.js"
+    "migration:v2": "nest build --path tsconfig.build.json && node --env-file=.env dist/scripts/migrate-v2.js"
   },
   "dependencies": {
     "@clube/games": "workspace:*",

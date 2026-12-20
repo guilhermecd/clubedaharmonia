@@ -56,13 +56,14 @@ describe('games', () => {
 
     for (let position = 0; position < 10; position++) {
       // right on even questions, wrong on odd ones
-      const right = answerTo(questions[position]!, true) as { optionIndex: number };
+      const right = answerTo(questions[position]!, true) as { optionIndex?: number };
       const given = answerTo(questions[position]!, position % 2 === 0);
       const { body } = await answer(student.token, round.sessionId, { position, ...given, timeMs: 1500 }).expect(200);
       expect(body).toMatchObject({
         isCorrect: position % 2 === 0,
         result: position % 2 === 0 ? 'correct' : 'wrong',
-        correctIndex: right.optionIndex,
+        // questions answered on the staff or the keyboard have no option to tell
+        ...(right.optionIndex !== undefined ? { correctIndex: right.optionIndex } : {}),
         finished: position === 9,
         correctCount: Math.floor(position / 2) + 1,
       });

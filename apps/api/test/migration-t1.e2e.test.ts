@@ -3,7 +3,14 @@ import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { simulateMigration } from '../src/trail/version-migration.js';
-import { api, createTestApp, joinAsStudent, resetDatabase, teacherWithClassroom } from './support/test-app.js';
+import {
+  api,
+  createTestApp,
+  openRoundOfV1,
+  joinAsStudent,
+  resetDatabase,
+  teacherWithClassroom,
+} from './support/test-app.js';
 
 /**
  * The move of T1 to content 2.0, only simulated (block 5E). Unlike T2 to T4, T1 changes its
@@ -37,10 +44,13 @@ describe('migration of T1 to 2.0, simulated', () => {
         level: T1.substages.find((s) => s.id === substage)!.levels,
         goodRounds: 2,
         completedAt: new Date('2026-12-10'),
+        contentVersion: '1.0',
       })),
     });
   const playing = (studentId: string, classroomsId: string, substage: string, level: number, goodRounds: number) =>
-    prisma.stageProgress.create({ data: { studentId, classroomsId, stage: 'T1', substage, level, goodRounds } });
+    prisma.stageProgress.create({
+      data: { studentId, classroomsId, stage: 'T1', substage, level, goodRounds, contentVersion: '1.0' },
+    });
 
   /** A student on each level whose number changes, and one who finished the stage. */
   async function classOnEveryChange() {
@@ -53,11 +63,7 @@ describe('migration of T1 to 2.0, simulated', () => {
     // T1.2 level 6 (withdrawn in 2.0) with a good round, and a round of 1.0 still open
     await done(bia!.studentId, classroomId, 'T1.1');
     await playing(bia!.studentId, classroomId, 'T1.2', 6, 1);
-    const open = await api(app)
-      .post('/trail/rounds')
-      .auth(bia!.token, { type: 'bearer' })
-      .send({ substage: 'T1.2' })
-      .expect(200);
+    const open = { body: await openRoundOfV1(app, bia!.studentId, classroomId, 'T1.2') };
     await done(caio!.studentId, classroomId, 'T1.3');
     await playing(caio!.studentId, classroomId, 'T1.4', 2, 1);
     await done(dani!.studentId, classroomId, 'T1.5');

@@ -1,4 +1,4 @@
-import { CONTENT_VERSIONS, type ContentVersion, STAGE_IDS } from '@clube/games';
+import { STAGE_IDS } from '@clube/games';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
@@ -197,15 +197,6 @@ export class StartTrialRoundDto {
   @Min(1)
   @Max(2147483647)
   seed?: number;
-
-  @ApiPropertyOptional({
-    enum: CONTENT_VERSIONS,
-    description:
-      'Content version to try, before it is switched on for students. Only where parts can be previewed (PREVIEW_PARTS); the active one when missing',
-  })
-  @IsOptional()
-  @IsIn(CONTENT_VERSIONS)
-  contentVersion?: ContentVersion;
 }
 
 /**

@@ -3,7 +3,14 @@ import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { simulateMigration } from '../src/trail/version-migration.js';
-import { api, createTestApp, joinAsStudent, resetDatabase, teacherWithClassroom } from './support/test-app.js';
+import {
+  api,
+  createTestApp,
+  openRoundOfV1,
+  joinAsStudent,
+  resetDatabase,
+  teacherWithClassroom,
+} from './support/test-app.js';
 
 /**
  * The move of T3 to content 2.0, only simulated: T3 keeps its eight parts and their levels, so
@@ -36,10 +43,13 @@ describe('migration of T3 to 2.0, simulated', () => {
         level: 2,
         goodRounds: 2,
         completedAt: new Date('2026-12-10'),
+        contentVersion: '1.0',
       })),
     });
   const playing = (studentId: string, classroomsId: string, substage: string, level: number, goodRounds: number) =>
-    prisma.stageProgress.create({ data: { studentId, classroomsId, stage: 'T3', substage, level, goodRounds } });
+    prisma.stageProgress.create({
+      data: { studentId, classroomsId, stage: 'T3', substage, level, goodRounds, contentVersion: '1.0' },
+    });
 
   async function classWithFourStudents() {
     const { token, classroomId, inviteCode } = await teacherWithClassroom(app, 'mig3');
@@ -52,11 +62,7 @@ describe('migration of T3 to 2.0, simulated', () => {
     // Bia is in T3.6, level 2, with one good round and a round of 1.0 still open
     await done(bia.studentId, classroomId, 'T3.5');
     await playing(bia.studentId, classroomId, 'T3.6', 2, 1);
-    const open = await api(app)
-      .post('/trail/rounds')
-      .auth(bia.token, { type: 'bearer' })
-      .send({ substage: 'T3.6' })
-      .expect(200);
+    const open = { body: await openRoundOfV1(app, bia.studentId, classroomId, 'T3.6') };
     // Caio is at the start of T3.4
     await done(caio.studentId, classroomId, 'T3.3');
     await playing(caio.studentId, classroomId, 'T3.4', 1, 0);

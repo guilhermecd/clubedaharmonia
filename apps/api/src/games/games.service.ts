@@ -5,25 +5,21 @@ import {
   type Substage,
   type TrailAnswer,
   type TrailQuestion,
-  type ContentVersion,
-  activeVersionOf,
+  type QuestionEvidence,
+  CONTENT_VERSION,
   answerFits,
-  drawTrailRoundV2,
-  isPlayableV2,
-  levelsInVersion,
+  isPlayableLevel,
   partOfObjective,
-  drawTrailRound,
+  plannedTrailRound,
   findSubstage,
   gradeAnswer,
   isPlayableSubstage,
-  levelsOf,
   missedCard,
   missedNote,
   newSeed,
   publicQuestion,
   reviewTarget,
   type PairCard,
-  type Modality,
   keySequenceCounts,
   soundSequenceRight,
   optionSetRight,
@@ -52,17 +48,8 @@ import type { KeyboardViewDto, TrailQuestionDto } from './dto/trail-question.dto
 /** A question stored with its round: its part and, in the Revisão, its item. */
 export interface StoredQuestion extends PlannedQuestion {
   readonly reviewItemId?: string;
-  /** Content 2.0: what the question is evidence of, recorded with each answer. */
-  readonly evidence?: {
-    readonly objective: string;
-    readonly family: string;
-    readonly origin?: string;
-    readonly competencies: readonly string[];
-    /** By eye or by ear (absent in rounds stored before it was kept: by eye). */
-    readonly modality?: Modality;
-    /** Preparatory evidence (T3-O01 to O04); absent: not preparatory. */
-    readonly preparatory?: boolean;
-  };
+  /** What the question is evidence of, recorded with each answer. */
+  readonly evidence?: QuestionEvidence;
 }
 
 /** What a round drawn from several parts or from the review needs to start. */
@@ -105,22 +92,20 @@ export class GamesService {
     seed: number = newSeed(),
   ): Promise<TrailRoundDto> {
     const plan = await this.trail.planRound(user, substageId, cardSeen);
-    const round =
-      plan.contentVersion === '2.0'
-        ? await this.prisma.gameSession.count({
-            where: {
-              studentId: user.id,
-              classroomsId: plan.classroomsId,
-              substage: plan.substage.id,
-              level: plan.level,
-              contentVersion: '2.0',
-              mode: 'trail',
-              finishedAt: { not: null },
-              deletedAt: null,
-            },
-          })
-        : 0;
-    const questions = trailQuestions(plan.substage.id, plan.level, seed, plan.contentVersion, round);
+    // the right answers alternate their extra places by the rounds already played at this level
+    const round = await this.prisma.gameSession.count({
+      where: {
+        studentId: user.id,
+        classroomsId: plan.classroomsId,
+        substage: plan.substage.id,
+        level: plan.level,
+        contentVersion: CONTENT_VERSION,
+        mode: 'trail',
+        finishedAt: { not: null },
+        deletedAt: null,
+      },
+    });
+    const questions = plannedTrailRound(plan.substage.id, plan.level, seed, round);
     const session = await this.prisma.gameSession.create({
       data: {
         studentId: user.id,
@@ -131,7 +116,7 @@ export class GamesService {
         substage: plan.substage.id,
         level: plan.level,
         mode: 'trail',
-        contentVersion: plan.contentVersion,
+        contentVersion: CONTENT_VERSION,
         progressionModel: plan.progressionModel,
         questions: stored(questions),
       },
@@ -151,8 +136,6 @@ export class GamesService {
     substageId: string,
     level: number,
     seed: number = newSeed(),
-    /** The content version to try; the active one of the stage when absent. */
-    version?: ContentVersion,
   ): Promise<TrailRoundDto> {
     const preview = this.config.get('PREVIEW_PARTS', { infer: true });
     // from Trilhas there is no class; from a class, it must be theirs
@@ -162,13 +145,9 @@ export class GamesService {
     const { stage, substage } = found;
     const ready = substage.assetsReady || preview;
     if (!ready || !isPlayableSubstage(substage.id)) throw new ConflictException('this part is not ready yet');
-    const contentVersion = version ?? activeVersionOf(stage.id);
-    // T1 v2.0: a part may have another number of levels in each version
-    const levels = levelsInVersion(substage.id, contentVersion, substage.levels);
-    if (level > levels) throw new BadRequestException(`${substage.id} has ${levels} level(s)`);
-    const built = contentVersion === '2.0' ? isPlayableV2(substage.id, level) : level <= levelsOf(substage.id);
-    if (!built) throw new ConflictException('this level is not ready yet');
-    const questions = trailQuestions(substage.id, level, seed, contentVersion);
+    if (level > substage.levels) throw new BadRequestException(`${substage.id} has ${substage.levels} level(s)`);
+    if (!isPlayableLevel(substage.id, level)) throw new ConflictException('this level is not ready yet');
+    const questions = plannedTrailRound(substage.id, level, seed);
     const session = await this.prisma.gameSession.create({
       data: {
         studentId: user.id,
@@ -180,11 +159,11 @@ export class GamesService {
         substage: substage.id,
         level,
         mode: 'trail',
-        contentVersion,
+        contentVersion: CONTENT_VERSION,
         questions: stored(questions),
       },
     });
-    return trailRoundDto(session.id, substage, level, questions, levels);
+    return trailRoundDto(session.id, substage, level, questions);
   }
 
   /**
@@ -201,6 +180,7 @@ export class GamesService {
         stage: round.stage ?? null,
         substage: round.substage ?? null,
         mode: round.mode,
+        contentVersion: CONTENT_VERSION,
         dailyChallengeDate: round.dailyChallengeDate ?? null,
         questions: stored(round.questions),
       },
@@ -226,6 +206,9 @@ export class GamesService {
     if (!session) throw new NotFoundException('game session not found');
     if (session.studentId !== user.id) throw new ForbiddenException();
     if (session.finishedAt || session.seed === null) throw new ConflictException('this round is closed');
+    // a round drawn in content 1.0 is history: left open when 2.0 became the official version, it
+    // counts as abandoned (an abandoned round never counts), and its answers stay as they were
+    if (session.contentVersion !== CONTENT_VERSION) throw new ConflictException('this round is closed');
     if (dto.position !== session._count.answers) {
       throw new ConflictException(`expected the answer to question ${session._count.answers}`);
     }
@@ -407,44 +390,12 @@ function answerHelp(question: TrailQuestion): string {
 /** The questions of a round, as JSON for the database. */
 const stored = (questions: readonly StoredQuestion[]) => JSON.parse(JSON.stringify(questions)) as object;
 
-/** Draws a round of one part at a level. */
-/**
- * The questions of a trail round, in the content version of the stage: version 2.0 keeps what
- * each question is evidence of, and alternates the places of the right answers by `round`.
- */
-function trailQuestions(
-  substage: string,
-  level: number,
-  seed: number,
-  version: string = '1.0',
-  round = 0,
-): StoredQuestion[] {
-  if (version !== '2.0')
-    return drawTrailRound(substage, level, seed).map((question) => ({ substage, level, question }));
-  return drawTrailRoundV2(substage, level, seed, round).map(
-    ({ question, objective, family, origin, competencies, modality, preparatory }) => ({
-      substage,
-      level,
-      question,
-      evidence: {
-        objective,
-        family,
-        ...(origin ? { origin } : {}),
-        competencies,
-        modality,
-        ...(preparatory ? { preparatory } : {}),
-      },
-    }),
-  );
-}
-
 /** A round of one part as the API sends it: the questions, without their answers. */
 function trailRoundDto(
   sessionId: string,
   substage: Substage,
   level: number,
   questions: readonly StoredQuestion[],
-  levels = substage.levels,
 ): TrailRoundDto {
   return {
     sessionId,
@@ -452,9 +403,9 @@ function trailRoundDto(
     substage: substage.id,
     game: substage.game,
     level,
-    levels,
+    levels: substage.levels,
     questions: questions.map((q) => {
-      // T1 v2.0 (O21, O22): a review item says the part it takes up again ("retome a habilidade")
+      // T1 (O21, O22): a review item says the part it takes up again ("retome a habilidade")
       const origin = substage.id.startsWith('T1.') ? q.evidence?.origin : undefined;
       const reviewOf = origin ? partOfObjective(origin) : undefined;
       return { ...questionDto(publicQuestion(q.question)), ...(reviewOf ? { reviewOf } : {}) };
@@ -496,10 +447,6 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...(q.clefSign ? { clefSign: q.clefSign } : {}),
       cards: q.options.map((card) => ({ note: pitched(card.note), letter: card.letter })),
     };
-  }
-  if (q.kind === 'stemSpot') {
-    const stemCards = q.options.map((card) => ({ note: pitched(card.note), stem: { ...card.stem } }));
-    return { kind: q.kind, index: q.index, stemCards };
   }
   if (q.kind === 'sameNote') {
     return {
@@ -555,6 +502,7 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       places: q.notes.length,
       // T2 v2.0 (A4): the melody to hear, and the bank of the 7 names
       ...(q.heard ? { sounds: [{ events: q.heard.events.map((e) => ({ ...e })) }], mustHear: true } : {}),
+      ...(q.soundRequired ? { soundRequired: true } : {}),
       ...(q.reusableCards ? { reusable: true } : {}),
     };
   }
@@ -588,8 +536,6 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       notes: q.notes.map(pitched),
       ...(q.place ? { place: q.place } : {}),
       ...(q.letter ? { letter: q.letter } : {}),
-      ...(q.stems ? { stems: q.stems.map((stem) => ({ ...stem })) } : {}),
-      ...(q.direction ? { direction: q.direction } : {}),
       ...(q.silent ? { silent: true } : {}),
       ...(q.register ? { register: q.register } : {}),
       ...(q.keyboard ? { keyboard: keyboardDto(q.keyboard) } : {}),
@@ -660,7 +606,7 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...(q.melodyKeys ? { melodyKeys: [...q.melodyKeys] } : {}),
       ...(q.gapNames ? { gapNames: q.gapNames.map((l) => l ?? '') } : {}),
       ...(q.keyboard ? { keyboard: keyboardDto(q.keyboard) } : {}),
-      // T1 v2.0
+      // counts only with the sound on (every question answered by ear)
       ...(q.soundRequired ? { soundRequired: true } : {}),
       ...(q.evenTiming ? { evenTiming: true } : {}),
       ...(q.confirm ? { confirm: true } : {}),

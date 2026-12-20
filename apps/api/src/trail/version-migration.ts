@@ -82,6 +82,67 @@ async function historyMark(tx: Tx) {
   return { answers, rounds };
 }
 
+/** Moves a stage inside a transaction, writing the history copy, and measures what it kept. */
+async function moveStage(tx: Tx, stage: string, to: ContentVersion, runId: string): Promise<MigrationReport> {
+  const before = await openAndDone(tx, stage);
+  const marked = await historyMark(tx);
+  const plan = planMigration(before.rows.map(versioned), to);
+  let historyRows = 0;
+  for (const [i, step] of plan.entries()) {
+    if (step.change !== 'moved') continue;
+    const row = before.rows[i]!;
+    await tx.stageProgressHistory.create({
+      data: {
+        stageProgressId: row.id,
+        studentId: row.studentId,
+        classroomsId: row.classroomsId,
+        stage: row.stage,
+        substage: row.substage,
+        contentVersion: row.contentVersion,
+        level: row.level,
+        goodRounds: row.goodRounds,
+        completedAt: row.completedAt,
+        unlockedBy: row.unlockedBy,
+        movedTo: to,
+        runId,
+      },
+    });
+    await tx.stageProgress.update({
+      where: { id: row.id },
+      data: { contentVersion: step.after.contentVersion, level: step.after.level, goodRounds: step.after.goodRounds },
+    });
+    historyRows++;
+  }
+  const after = await openAndDone(tx, stage);
+  const remarked = await historyMark(tx);
+  const changes: Record<MigrationChange, number> = { unchanged: 0, keptCompleted: 0, moved: 0 };
+  for (const step of plan) changes[step.change]++;
+  const changed = (a: { _count: number; _max: { updatedAt: Date | null } }, b: typeof a) =>
+    Math.abs(a._count - b._count) + (a._max.updatedAt?.getTime() === b._max.updatedAt?.getTime() ? 0 : 1);
+  return {
+    runId,
+    stage,
+    to,
+    parts: plan.length,
+    changes,
+    newContentOffered: plan.filter((s) => s.newContentOffered).length,
+    historyRows,
+    lostOpenParts: [...before.open].filter((k) => !after.open.has(k)),
+    lostCompletions: [...before.done].filter((k) => !after.done.has(k)),
+    answersChanged: changed(marked.answers, remarked.answers),
+    roundsChanged: changed(marked.rounds, remarked.rounds),
+    movedOnSecondRun: planMigration(after.rows.map(versioned), to).filter((s) => s.change === 'moved').length,
+  };
+}
+
+/** True when the move kept everything it must keep. */
+export const isSafe = (r: MigrationReport): boolean =>
+  r.lostOpenParts.length === 0 &&
+  r.lostCompletions.length === 0 &&
+  r.answersChanged === 0 &&
+  r.roundsChanged === 0 &&
+  r.movedOnSecondRun === 0;
+
 /**
  * Simulates moving a stage to another content version (`planMigration`) on the real rows, inside
  * one transaction that is always undone: nothing stays in the database. Writes what the real run
@@ -97,60 +158,7 @@ export async function simulateMigration(
   try {
     await prisma.$transaction(
       async (tx) => {
-        const runId = randomUUID();
-        const before = await openAndDone(tx, stage);
-        const marked = await historyMark(tx);
-        const plan = planMigration(before.rows.map(versioned), to);
-        let historyRows = 0;
-        for (const [i, step] of plan.entries()) {
-          if (step.change !== 'moved') continue;
-          const row = before.rows[i]!;
-          await tx.stageProgressHistory.create({
-            data: {
-              stageProgressId: row.id,
-              studentId: row.studentId,
-              classroomsId: row.classroomsId,
-              stage: row.stage,
-              substage: row.substage,
-              contentVersion: row.contentVersion,
-              level: row.level,
-              goodRounds: row.goodRounds,
-              completedAt: row.completedAt,
-              unlockedBy: row.unlockedBy,
-              movedTo: to,
-              runId,
-            },
-          });
-          await tx.stageProgress.update({
-            where: { id: row.id },
-            data: {
-              contentVersion: step.after.contentVersion,
-              level: step.after.level,
-              goodRounds: step.after.goodRounds,
-            },
-          });
-          historyRows++;
-        }
-        const after = await openAndDone(tx, stage);
-        const remarked = await historyMark(tx);
-        const changes: Record<MigrationChange, number> = { unchanged: 0, keptCompleted: 0, moved: 0 };
-        for (const step of plan) changes[step.change]++;
-        const changed = (a: { _count: number; _max: { updatedAt: Date | null } }, b: typeof a) =>
-          Math.abs(a._count - b._count) + (a._max.updatedAt?.getTime() === b._max.updatedAt?.getTime() ? 0 : 1);
-        throw new SimulationRollback({
-          runId,
-          stage,
-          to,
-          parts: plan.length,
-          changes,
-          newContentOffered: plan.filter((s) => s.newContentOffered).length,
-          historyRows,
-          lostOpenParts: [...before.open].filter((k) => !after.open.has(k)),
-          lostCompletions: [...before.done].filter((k) => !after.done.has(k)),
-          answersChanged: changed(marked.answers, remarked.answers),
-          roundsChanged: changed(marked.rounds, remarked.rounds),
-          movedOnSecondRun: planMigration(after.rows.map(versioned), to).filter((s) => s.change === 'moved').length,
-        });
+        throw new SimulationRollback(await moveStage(tx, stage, to, randomUUID()));
       },
       { timeout: 120_000 },
     );
@@ -159,4 +167,85 @@ export async function simulateMigration(
     throw error;
   }
   throw new Error('the simulation did not roll back');
+}
+
+/** Thrown inside the transaction when a real run would lose something: nothing is written. */
+export class UnsafeMigration extends Error {
+  constructor(readonly report: MigrationReport) {
+    super(`moving ${report.stage} to ${report.to} would lose something: nothing was written`);
+  }
+}
+
+/**
+ * THE REAL RUN (only with the owner's authorization): moves the stages to `to` in one
+ * transaction, all of them or none. Each part moved keeps a copy of how it was in
+ * `stage_progress_history`, under one run id for all the stages, which `revertMigration` uses to
+ * undo the run. If any stage would lose an open part, a finished part, an answer or a round, the
+ * transaction is undone and `UnsafeMigration` is thrown. Running it again moves nothing
+ * (idempotent): what is already on `to` stays as it is.
+ */
+export async function applyMigration(
+  prisma: PrismaClient,
+  stages: readonly string[],
+  to: ContentVersion,
+): Promise<MigrationReport[]> {
+  const runId = randomUUID();
+  return prisma.$transaction(
+    async (tx) => {
+      const reports: MigrationReport[] = [];
+      for (const stage of stages) {
+        const report = await moveStage(tx, stage, to, runId);
+        if (!isSafe(report)) throw new UnsafeMigration(report);
+        reports.push(report);
+      }
+      return reports;
+    },
+    { timeout: 300_000 },
+  );
+}
+
+/** What undoing a run did. */
+export interface RevertReport {
+  readonly runId: string;
+  /** Parts put back as the copy kept them (version, level, good rounds). */
+  readonly restored: number;
+  /**
+   * Parts finished after the run, on the new version: they stay finished (a completion is never
+   * taken away) and keep their version.
+   */
+  readonly keptFinished: number;
+  /** Parts whose progress row was deleted since (LGPD): nothing to put back. */
+  readonly gone: number;
+}
+
+/**
+ * Undoes a run of `applyMigration`: each part it moved goes back to the copy kept in
+ * `stage_progress_history`, unless it was finished on the new version since (it stays finished).
+ * The history rows of the run are marked as undone (`deleted_at`), so running it again does
+ * nothing. Rounds and answers played on the new version stay as they were, with their version.
+ */
+export async function revertMigration(prisma: PrismaClient, runId: string): Promise<RevertReport> {
+  return prisma.$transaction(
+    async (tx) => {
+      const copies = await tx.stageProgressHistory.findMany({ where: { runId, deletedAt: null } });
+      let restored = 0;
+      let keptFinished = 0;
+      let gone = 0;
+      for (const copy of copies) {
+        const row = await tx.stageProgress.findUnique({ where: { id: copy.stageProgressId } });
+        if (!row) gone++;
+        else if (row.completedAt && !copy.completedAt) keptFinished++;
+        else {
+          await tx.stageProgress.update({
+            where: { id: row.id },
+            data: { contentVersion: copy.contentVersion, level: copy.level, goodRounds: copy.goodRounds },
+          });
+          restored++;
+        }
+      }
+      await tx.stageProgressHistory.updateMany({ where: { runId, deletedAt: null }, data: { deletedAt: new Date() } });
+      return { runId, restored, keptFinished, gone };
+    },
+    { timeout: 300_000 },
+  );
 }

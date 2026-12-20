@@ -9,10 +9,11 @@ import {
   drawMixedRound,
   drawReviewRound,
   partSubject,
-  drawTrailRound,
   findStage,
   findSubstage,
+  isCurrentQuestion,
   newSeed,
+  plannedTrailRound,
   partsWithGame,
   publicQuestion,
   rightAnswerOf,
@@ -177,7 +178,7 @@ export class ModesService {
         substage,
         seed,
         dailyChallengeDate: asDate(date),
-        questions: drawTrailRound(substage, 1, seed).map((question) => ({ substage, level: 1, question })),
+        questions: plannedTrailRound(substage, 1, seed),
       });
     } catch (error) {
       // two taps at once: the database keeps one try a day
@@ -261,11 +262,16 @@ export class ModesService {
     return this.games.openPlannedRound(user, { classroomsId, mode: 'review', game: 'mixed', seed, questions });
   }
 
-  private openItems(studentId: string, classroomsId: string) {
-    return this.prisma.reviewItem.findMany({
+  /**
+   * The errors still on the list. An error kept from content 1.0 whose question left the app (the
+   * stems of T4.8) stays in the history as it was, but is never offered again.
+   */
+  private async openItems(studentId: string, classroomsId: string) {
+    const items = await this.prisma.reviewItem.findMany({
       where: { studentId, classroomsId, resolvedAt: null, deletedAt: null },
       orderBy: [{ misses: 'desc' }, { updatedAt: 'desc' }],
     });
+    return items.filter((item) => isCurrentQuestion(item.question));
   }
 
   // ---- Início
@@ -274,13 +280,14 @@ export class ModesService {
   async summary(user: AuthUser, now = new Date()): Promise<StudentSummaryDto> {
     const classroomsId = await studentClassroom(this.prisma, user);
     const since = new Date(now.getTime() - STREAK_WINDOW_DAYS * 86_400_000);
-    const [finished, reviewCount] = await Promise.all([
+    const [finished, items] = await Promise.all([
       this.prisma.gameSession.findMany({
         where: { studentId: user.id, finishedAt: { gte: since }, isTeacherTrial: false, deletedAt: null },
         select: { finishedAt: true },
       }),
-      this.prisma.reviewItem.count({ where: { studentId: user.id, classroomsId, resolvedAt: null, deletedAt: null } }),
+      this.openItems(user.id, classroomsId),
     ]);
+    const reviewCount = items.length;
     const dates = finished.map((s) => saoPauloDate(s.finishedAt!));
     return { streakDays: streakDays(dates, saoPauloDate(now)), reviewCount };
   }

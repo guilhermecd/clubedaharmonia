@@ -113,3 +113,31 @@ export async function answerRound(app: INestApplication, token: string, sessionI
   }
   return last.body as { trail?: Record<string, unknown>; correctCount?: number; finished?: boolean };
 }
+
+/**
+ * A trail round of content 1.0 left open before the move to 2.0, as it stays in the database
+ * (the app no longer opens one): `{ sessionId }`.
+ */
+export async function openRoundOfV1(
+  app: INestApplication,
+  studentId: string,
+  classroomsId: string,
+  substage: string,
+  level = 1,
+) {
+  const round = await app.get(PrismaService).gameSession.create({
+    data: {
+      studentId,
+      classroomsId,
+      game: 'lightning',
+      stage: substage.split('.')[0]!,
+      substage,
+      level,
+      mode: 'trail',
+      seed: 7,
+      questions: [],
+      contentVersion: '1.0',
+    },
+  });
+  return { sessionId: round.id };
+}

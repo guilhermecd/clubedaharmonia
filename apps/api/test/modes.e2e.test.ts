@@ -50,12 +50,13 @@ describe('Treino livre, Desafio do dia and Revisão', () => {
     expect(t1.open).toBe(true);
     expect(t1.games).toEqual([
       { game: 'find', available: false, blocked: 'notInStage' },
-      { game: 'lightning', available: false, blocked: 'notInStage' },
+      // T1.1 (2.0) has Relâmpago too; Monte a sequência starts in T1.2, not open yet
+      { game: 'lightning', available: true, blocked: null },
       { game: 'listen', available: true, blocked: null },
       { game: 'spot', available: false, blocked: 'notInStage' },
       { game: 'pairs', available: false, blocked: 'notInStage' },
       { game: 'place', available: false, blocked: 'notInStage' },
-      { game: 'sequence', available: false, blocked: 'notInStage' },
+      { game: 'sequence', available: false, blocked: 'notOpenYet' },
     ]);
     expect(t2.open).toBe(false);
 

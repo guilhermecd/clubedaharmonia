@@ -1,0 +1,2831 @@
+stage: T12
+title: Tríades e cifras
+version: '1.0'
+base_main_commit: a5efb05bd03ee4a119e6f0b91533c57b89ea64c7
+base_main_tree: c4dc4ab761ca073d1fe123d885a012018adbfd23
+status: pedagogical_specification_proposed_not_active
+parts: 11
+levels: 24
+objectives: 24
+minimumRounds: 36
+minimumRoundsPilot: 25
+minimumQuestions: 360
+minimumQuestionsPilot: 250
+games:
+- find
+- lightning
+- listen
+- pairs
+- place
+- sequence
+- spot
+competencia_proposta:
+  id: C24
+  dimensoes:
+    a: Acorde, tríade e componentes
+    b: Letras e primeiras cifras
+    c: Tríades maiores
+    d: Tríades menores
+    e: Tríades diminutas
+    f: Tríades aumentadas
+    g: As quatro qualidades em diferentes representações
+    h: Fundamental, baixo e inversões
+    i: Escuta e reconstrução
+    j: Tríades, escalas e música
+progression:
+  items: 10
+  pass: 8
+  partial_credit: false
+  good_rounds_accumulate: true
+  review_D11:
+  - A
+  - B
+  - C
+  review_pilot:
+  - A
+  - B
+  pilot_active: false
+  manual_unlock_not_evidence: true
+  max_consecutive_family: 3
+  selection_balance: floor/ceil por aridade; excedentes alternados
+  invalid_replacement: equivalente inédito ou rodada inconclusiva
+catalog:
+  C:
+    root: Dó
+    quality: maior
+    notes: &id001
+    - Dó
+    - Mi
+    - Sol
+    semitones:
+    - 0
+    - 4
+    - 7
+    stacked:
+    - 4
+    - 3
+    inversions:
+    - *id001
+    - - Mi
+      - Sol
+      - Dó
+    - - Sol
+      - Dó
+      - Mi
+    closed_anchor_octaves:
+      sol:
+      - - 4
+        - 5
+      - - 4
+        - 5
+      - - 4
+      fá:
+      - - 2
+        - 3
+      - - 2
+        - 3
+      - - 2
+        - 3
+  Cm:
+    root: Dó
+    quality: menor
+    notes: &id002
+    - Dó
+    - Mi♭
+    - Sol
+    semitones:
+    - 0
+    - 3
+    - 7
+    stacked:
+    - 3
+    - 4
+    inversions:
+    - *id002
+    - - Mi♭
+      - Sol
+      - Dó
+    - - Sol
+      - Dó
+      - Mi♭
+    closed_anchor_octaves:
+      sol:
+      - - 4
+        - 5
+      - - 4
+        - 5
+      - - 4
+      fá:
+      - - 2
+        - 3
+      - - 2
+        - 3
+      - - 2
+        - 3
+  Cm(♭5):
+    root: Dó
+    quality: diminuta
+    notes: &id003
+    - Dó
+    - Mi♭
+    - Sol♭
+    semitones:
+    - 0
+    - 3
+    - 6
+    stacked:
+    - 3
+    - 3
+    inversions:
+    - *id003
+    - - Mi♭
+      - Sol♭
+      - Dó
+    - - Sol♭
+      - Dó
+      - Mi♭
+    closed_anchor_octaves:
+      sol:
+      - - 4
+        - 5
+      - - 4
+        - 5
+      - - 4
+      fá:
+      - - 2
+        - 3
+      - - 2
+        - 3
+      - - 2
+        - 3
+  C(♯5):
+    root: Dó
+    quality: aumentada
+    notes: &id004
+    - Dó
+    - Mi
+    - Sol♯
+    semitones:
+    - 0
+    - 4
+    - 8
+    stacked:
+    - 4
+    - 4
+    inversions:
+    - *id004
+    - - Mi
+      - Sol♯
+      - Dó
+    - - Sol♯
+      - Dó
+      - Mi
+    closed_anchor_octaves:
+      sol:
+      - - 4
+        - 5
+      - - 4
+        - 5
+      - - 4
+      fá:
+      - - 2
+        - 3
+      - - 2
+        - 3
+      - - 2
+        - 3
+  D:
+    root: Ré
+    quality: maior
+    notes: &id005
+    - Ré
+    - Fá♯
+    - Lá
+    semitones:
+    - 0
+    - 4
+    - 7
+    stacked:
+    - 4
+    - 3
+    inversions:
+    - *id005
+    - - Fá♯
+      - Lá
+      - Ré
+    - - Lá
+      - Ré
+      - Fá♯
+    closed_anchor_octaves:
+      sol:
+      - - 4
+        - 5
+      - - 4
+      - - 3
+        - 4
+      fá:
+      - - 2
+        - 3
+      - - 2
+        - 3
+      - - 2
+  Dm:
+    root: Ré
+    quality: menor
+    notes: &id006
+    - Ré
+    - Fá
+    - Lá
+    semitones:
+    - 0
+    - 3
+    - 7
+    stacked:
+    - 3
+    - 4
+    inversions:
+    - *id006
+    - - Fá
+      - Lá
+      - Ré
+    - - Lá
+      - Ré
+      - Fá
+    closed_anchor_octaves:
+      sol:
+      - - 4
+        - 5
+      - - 4
+      - - 3
+        - 4
+      fá:
+      - - 2
+        - 3
+      - - 2
+        - 3
+      - - 2
+  Dm(♭5):
+    root: Ré
+    quality: diminuta
+    notes: &id007
+    - Ré
+    - Fá
+    - Lá♭
+    semitones:
+    - 0
+    - 3
+    - 6
+    stacked:
+    - 3
+    - 3
+    inversions:
+    - *id007
+    - - Fá
+      - Lá♭
+      - Ré
+    - - Lá♭
+      - Ré
+      - Fá
+    closed_anchor_octaves:
+      sol:
+      - - 4
+        - 5
+      - - 4
+      - - 3
+        - 4
+      fá:
+      - - 2
+        - 3
+      - - 2
+        - 3
+      - - 2
+  D(♯5):
+    root: Ré
+    quality: aumentada
+    notes: &id008
+    - Ré
+    - Fá♯
+    - Lá♯
+    semitones:
+    - 0
+    - 4
+    - 8
+    stacked:
+    - 4
+    - 4
+    inversions:
+    - *id008
+    - - Fá♯
+      - Lá♯
+      - Ré
+    - - Lá♯
+      - Ré
+      - Fá♯
+    closed_anchor_octaves:
+      sol:
+      - - 4
+        - 5
+      - - 4
+      - - 3
+        - 4
+      fá:
+      - - 2
+        - 3
+      - - 2
+        - 3
+      - - 2
+  E:
+    root: Mi
+    quality: maior
+    notes: &id009
+    - Mi
+    - Sol♯
+    - Si
+    semitones:
+    - 0
+    - 4
+    - 7
+    stacked:
+    - 4
+    - 3
+    inversions:
+    - *id009
+    - - Sol♯
+      - Si
+      - Mi
+    - - Si
+      - Mi
+      - Sol♯
+    closed_anchor_octaves:
+      sol:
+      - - 4
+        - 5
+      - - 4
+      - - 3
+        - 4
+      fá:
+      - - 2
+        - 3
+      - - 2
+        - 3
+      - - 2
+  Em:
+    root: Mi
+    quality: menor
+    notes: &id010
+    - Mi
+    - Sol
+    - Si
+    semitones:
+    - 0
+    - 3
+    - 7
+    stacked:
+    - 3
+    - 4
+    inversions:
+    - *id010
+    - - Sol
+      - Si
+      - Mi
+    - - Si
+      - Mi
+      - Sol
+    closed_anchor_octaves:
+      sol:
+      - - 4
+        - 5
+      - - 4
+      - - 3
+        - 4
+      fá:
+      - - 2
+        - 3
+      - - 2
+        - 3
+      - - 2
+  Em(♭5):
+    root: Mi
+    quality: diminuta
+    notes: &id011
+    - Mi
+    - Sol
+    - Si♭
+    semitones:
+    - 0
+    - 3
+    - 6
+    stacked:
+    - 3
+    - 3
+    inversions:
+    - *id011
+    - - Sol
+      - Si♭
+      - Mi
+    - - Si♭
+      - Mi
+      - Sol
+    closed_anchor_octaves:
+      sol:
+      - - 4
+        - 5
+      - - 4
+      - - 3
+        - 4
+      fá:
+      - - 2
+        - 3
+      - - 2
+        - 3
+      - - 2
+  E(♯5):
+    root: Mi
+    quality: aumentada
+    notes: &id012
+    - Mi
+    - Sol♯
+    - Si♯
+    semitones:
+    - 0
+    - 4
+    - 8
+    stacked:
+    - 4
+    - 4
+    inversions:
+    - *id012
+    - - Sol♯
+      - Si♯
+      - Mi
+    - - Si♯
+      - Mi
+      - Sol♯
+    closed_anchor_octaves:
+      sol:
+      - - 4
+        - 5
+      - - 4
+      - - 3
+        - 4
+      fá:
+      - - 2
+        - 3
+      - - 2
+        - 3
+      - - 2
+  F:
+    root: Fá
+    quality: maior
+    notes: &id013
+    - Fá
+    - Lá
+    - Dó
+    semitones:
+    - 0
+    - 4
+    - 7
+    stacked:
+    - 4
+    - 3
+    inversions:
+    - *id013
+    - - Lá
+      - Dó
+      - Fá
+    - - Dó
+      - Fá
+      - Lá
+    closed_anchor_octaves:
+      sol:
+      - - 4
+        - 5
+      - - 3
+        - 4
+      - - 4
+        - 5
+      fá:
+      - - 2
+        - 3
+      - - 2
+      - - 2
+        - 3
+  Fm:
+    root: Fá
+    quality: menor
+    notes: &id014
+    - Fá
+    - Lá♭
+    - Dó
+    semitones:
+    - 0
+    - 3
+    - 7
+    stacked:
+    - 3
+    - 4
+    inversions:
+    - *id014
+    - - Lá♭
+      - Dó
+      - Fá
+    - - Dó
+      - Fá
+      - Lá♭
+    closed_anchor_octaves:
+      sol:
+      - - 4
+        - 5
+      - - 3
+        - 4
+      - - 4
+        - 5
+      fá:
+      - - 2
+        - 3
+      - - 2
+      - - 2
+        - 3
+  Fm(♭5):
+    root: Fá
+    quality: diminuta
+    notes: &id015
+    - Fá
+    - Lá♭
+    - Dó♭
+    semitones:
+    - 0
+    - 3
+    - 6
+    stacked:
+    - 3
+    - 3
+    inversions:
+    - *id015
+    - - Lá♭
+      - Dó♭
+      - Fá
+    - - Dó♭
+      - Fá
+      - Lá♭
+    closed_anchor_octaves:
+      sol:
+      - - 4
+        - 5
+      - - 3
+        - 4
+      - - 4
+        - 5
+      fá:
+      - - 2
+        - 3
+      - - 2
+      - - 3
+  F(♯5):
+    root: Fá
+    quality: aumentada
+    notes: &id016
+    - Fá
+    - Lá
+    - Dó♯
+    semitones:
+    - 0
+    - 4
+    - 8
+    stacked:
+    - 4
+    - 4
+    inversions:
+    - *id016
+    - - Lá
+      - Dó♯
+      - Fá
+    - - Dó♯
+      - Fá
+      - Lá
+    closed_anchor_octaves:
+      sol:
+      - - 4
+      - - 3
+        - 4
+      - - 4
+        - 5
+      fá:
+      - - 2
+        - 3
+      - - 2
+      - - 2
+        - 3
+  G:
+    root: Sol
+    quality: maior
+    notes: &id017
+    - Sol
+    - Si
+    - Ré
+    semitones:
+    - 0
+    - 4
+    - 7
+    stacked:
+    - 4
+    - 3
+    inversions:
+    - *id017
+    - - Si
+      - Ré
+      - Sol
+    - - Ré
+      - Sol
+      - Si
+    closed_anchor_octaves:
+      sol:
+      - - 4
+      - - 3
+        - 4
+      - - 4
+        - 5
+      fá:
+      - - 2
+        - 3
+      - - 2
+      - - 2
+        - 3
+  Gm:
+    root: Sol
+    quality: menor
+    notes: &id018
+    - Sol
+    - Si♭
+    - Ré
+    semitones:
+    - 0
+    - 3
+    - 7
+    stacked:
+    - 3
+    - 4
+    inversions:
+    - *id018
+    - - Si♭
+      - Ré
+      - Sol
+    - - Ré
+      - Sol
+      - Si♭
+    closed_anchor_octaves:
+      sol:
+      - - 4
+      - - 3
+        - 4
+      - - 4
+        - 5
+      fá:
+      - - 2
+        - 3
+      - - 2
+      - - 2
+        - 3
+  Gm(♭5):
+    root: Sol
+    quality: diminuta
+    notes: &id019
+    - Sol
+    - Si♭
+    - Ré♭
+    semitones:
+    - 0
+    - 3
+    - 6
+    stacked:
+    - 3
+    - 3
+    inversions:
+    - *id019
+    - - Si♭
+      - Ré♭
+      - Sol
+    - - Ré♭
+      - Sol
+      - Si♭
+    closed_anchor_octaves:
+      sol:
+      - - 4
+      - - 3
+        - 4
+      - - 4
+        - 5
+      fá:
+      - - 2
+        - 3
+      - - 2
+      - - 2
+        - 3
+  G(♯5):
+    root: Sol
+    quality: aumentada
+    notes: &id020
+    - Sol
+    - Si
+    - Ré♯
+    semitones:
+    - 0
+    - 4
+    - 8
+    stacked:
+    - 4
+    - 4
+    inversions:
+    - *id020
+    - - Si
+      - Ré♯
+      - Sol
+    - - Ré♯
+      - Sol
+      - Si
+    closed_anchor_octaves:
+      sol:
+      - - 4
+      - - 3
+        - 4
+      - - 4
+        - 5
+      fá:
+      - - 2
+        - 3
+      - - 2
+      - - 2
+        - 3
+  A:
+    root: Lá
+    quality: maior
+    notes: &id021
+    - Lá
+    - Dó♯
+    - Mi
+    semitones:
+    - 0
+    - 4
+    - 7
+    stacked:
+    - 4
+    - 3
+    inversions:
+    - *id021
+    - - Dó♯
+      - Mi
+      - Lá
+    - - Mi
+      - Lá
+      - Dó♯
+    closed_anchor_octaves:
+      sol:
+      - - 3
+        - 4
+      - - 4
+        - 5
+      - - 4
+      fá:
+      - - 2
+        - 3
+      - - 2
+        - 3
+      - - 2
+        - 3
+  Am:
+    root: Lá
+    quality: menor
+    notes: &id022
+    - Lá
+    - Dó
+    - Mi
+    semitones:
+    - 0
+    - 3
+    - 7
+    stacked:
+    - 3
+    - 4
+    inversions:
+    - *id022
+    - - Dó
+      - Mi
+      - Lá
+    - - Mi
+      - Lá
+      - Dó
+    closed_anchor_octaves:
+      sol:
+      - - 3
+        - 4
+      - - 4
+        - 5
+      - - 4
+        - 5
+      fá:
+      - - 2
+        - 3
+      - - 2
+        - 3
+      - - 2
+        - 3
+  Am(♭5):
+    root: Lá
+    quality: diminuta
+    notes: &id023
+    - Lá
+    - Dó
+    - Mi♭
+    semitones:
+    - 0
+    - 3
+    - 6
+    stacked:
+    - 3
+    - 3
+    inversions:
+    - *id023
+    - - Dó
+      - Mi♭
+      - Lá
+    - - Mi♭
+      - Lá
+      - Dó
+    closed_anchor_octaves:
+      sol:
+      - - 3
+        - 4
+      - - 4
+        - 5
+      - - 4
+        - 5
+      fá:
+      - - 2
+        - 3
+      - - 2
+        - 3
+      - - 2
+        - 3
+  A(♯5):
+    root: Lá
+    quality: aumentada
+    notes: &id024
+    - Lá
+    - Dó♯
+    - Mi♯
+    semitones:
+    - 0
+    - 4
+    - 8
+    stacked:
+    - 4
+    - 4
+    inversions:
+    - *id024
+    - - Dó♯
+      - Mi♯
+      - Lá
+    - - Mi♯
+      - Lá
+      - Dó♯
+    closed_anchor_octaves:
+      sol:
+      - - 3
+        - 4
+      - - 4
+        - 5
+      - - 4
+      fá:
+      - - 2
+        - 3
+      - - 2
+        - 3
+      - - 2
+        - 3
+  B:
+    root: Si
+    quality: maior
+    notes: &id025
+    - Si
+    - Ré♯
+    - Fá♯
+    semitones:
+    - 0
+    - 4
+    - 7
+    stacked:
+    - 4
+    - 3
+    inversions:
+    - *id025
+    - - Ré♯
+      - Fá♯
+      - Si
+    - - Fá♯
+      - Si
+      - Ré♯
+    closed_anchor_octaves:
+      sol:
+      - - 3
+        - 4
+      - - 4
+        - 5
+      - - 4
+      fá:
+      - - 2
+      - - 2
+        - 3
+      - - 2
+        - 3
+  Bm:
+    root: Si
+    quality: menor
+    notes: &id026
+    - Si
+    - Ré
+    - Fá♯
+    semitones:
+    - 0
+    - 3
+    - 7
+    stacked:
+    - 3
+    - 4
+    inversions:
+    - *id026
+    - - Ré
+      - Fá♯
+      - Si
+    - - Fá♯
+      - Si
+      - Ré
+    closed_anchor_octaves:
+      sol:
+      - - 3
+        - 4
+      - - 4
+        - 5
+      - - 4
+      fá:
+      - - 2
+      - - 2
+        - 3
+      - - 2
+        - 3
+  Bm(♭5):
+    root: Si
+    quality: diminuta
+    notes: &id027
+    - Si
+    - Ré
+    - Fá
+    semitones:
+    - 0
+    - 3
+    - 6
+    stacked:
+    - 3
+    - 3
+    inversions:
+    - *id027
+    - - Ré
+      - Fá
+      - Si
+    - - Fá
+      - Si
+      - Ré
+    closed_anchor_octaves:
+      sol:
+      - - 3
+        - 4
+      - - 4
+        - 5
+      - - 4
+      fá:
+      - - 2
+      - - 2
+        - 3
+      - - 2
+        - 3
+  B♭:
+    root: Si♭
+    quality: maior
+    notes: &id028
+    - Si♭
+    - Ré
+    - Fá
+    semitones:
+    - 0
+    - 4
+    - 7
+    stacked:
+    - 4
+    - 3
+    inversions:
+    - *id028
+    - - Ré
+      - Fá
+      - Si♭
+    - - Fá
+      - Si♭
+      - Ré
+    closed_anchor_octaves:
+      sol:
+      - - 3
+        - 4
+      - - 4
+        - 5
+      - - 4
+      fá:
+      - - 2
+      - - 2
+        - 3
+      - - 2
+        - 3
+  B♭m:
+    root: Si♭
+    quality: menor
+    notes: &id029
+    - Si♭
+    - Ré♭
+    - Fá
+    semitones:
+    - 0
+    - 3
+    - 7
+    stacked:
+    - 3
+    - 4
+    inversions:
+    - *id029
+    - - Ré♭
+      - Fá
+      - Si♭
+    - - Fá
+      - Si♭
+      - Ré♭
+    closed_anchor_octaves:
+      sol:
+      - - 3
+        - 4
+      - - 4
+        - 5
+      - - 4
+      fá:
+      - - 2
+      - - 2
+        - 3
+      - - 2
+        - 3
+  B♭m(♭5):
+    root: Si♭
+    quality: diminuta
+    notes: &id030
+    - Si♭
+    - Ré♭
+    - Fá♭
+    semitones:
+    - 0
+    - 3
+    - 6
+    stacked:
+    - 3
+    - 3
+    inversions:
+    - *id030
+    - - Ré♭
+      - Fá♭
+      - Si♭
+    - - Fá♭
+      - Si♭
+      - Ré♭
+    closed_anchor_octaves:
+      sol:
+      - - 3
+        - 4
+      - - 4
+        - 5
+      - - 4
+      fá:
+      - - 2
+      - - 2
+        - 3
+      - - 2
+        - 3
+  B♭(♯5):
+    root: Si♭
+    quality: aumentada
+    notes: &id031
+    - Si♭
+    - Ré
+    - Fá♯
+    semitones:
+    - 0
+    - 4
+    - 8
+    stacked:
+    - 4
+    - 4
+    inversions:
+    - *id031
+    - - Ré
+      - Fá♯
+      - Si♭
+    - - Fá♯
+      - Si♭
+      - Ré
+    closed_anchor_octaves:
+      sol:
+      - - 3
+        - 4
+      - - 4
+        - 5
+      - - 4
+      fá:
+      - - 2
+      - - 2
+        - 3
+      - - 2
+        - 3
+  E♭:
+    root: Mi♭
+    quality: maior
+    notes: &id032
+    - Mi♭
+    - Sol
+    - Si♭
+    semitones:
+    - 0
+    - 4
+    - 7
+    stacked:
+    - 4
+    - 3
+    inversions:
+    - *id032
+    - - Sol
+      - Si♭
+      - Mi♭
+    - - Si♭
+      - Mi♭
+      - Sol
+    closed_anchor_octaves:
+      sol:
+      - - 4
+        - 5
+      - - 4
+      - - 3
+        - 4
+      fá:
+      - - 2
+        - 3
+      - - 2
+        - 3
+      - - 2
+  E♭m:
+    root: Mi♭
+    quality: menor
+    notes: &id033
+    - Mi♭
+    - Sol♭
+    - Si♭
+    semitones:
+    - 0
+    - 3
+    - 7
+    stacked:
+    - 3
+    - 4
+    inversions:
+    - *id033
+    - - Sol♭
+      - Si♭
+      - Mi♭
+    - - Si♭
+      - Mi♭
+      - Sol♭
+    closed_anchor_octaves:
+      sol:
+      - - 4
+        - 5
+      - - 4
+      - - 3
+        - 4
+      fá:
+      - - 2
+        - 3
+      - - 2
+        - 3
+      - - 2
+  E♭(♯5):
+    root: Mi♭
+    quality: aumentada
+    notes: &id034
+    - Mi♭
+    - Sol
+    - Si
+    semitones:
+    - 0
+    - 4
+    - 8
+    stacked:
+    - 4
+    - 4
+    inversions:
+    - *id034
+    - - Sol
+      - Si
+      - Mi♭
+    - - Si
+      - Mi♭
+      - Sol
+    closed_anchor_octaves:
+      sol:
+      - - 4
+        - 5
+      - - 4
+      - - 3
+        - 4
+      fá:
+      - - 2
+        - 3
+      - - 2
+        - 3
+      - - 2
+excluded_double_accidentals:
+- Si aumentada
+- Mi♭ diminuta
+families:
+  TR01:
+    id: TR01
+    game: listen
+    modality: auditiva
+    arity: 3
+    level: T12.1.N1
+    objective: O01
+    dimension: a
+    prompt: Ouça e selecione o diagrama (dois sons juntos, três juntos, três sucessivos)
+    generation: Gerar duas alturas simultâneas, três simultâneas ou três sucessivas em arpejo ascendente; opções de diagramas sem notas, mesmo
+      tempo total; incluir exemplos não tertianos apenas no contraste visual.
+    answer: Diagrama correspondente a número de alturas e ataques
+    reference: Dó4 Mi4 Sol4 sucessivos; três juntos / dois juntos / três sucessivos → três sucessivos
+    feedback: O acorde pode soar nota por nota; aqui são três ataques.
+  TR02:
+    id: TR02
+    game: lightning
+    modality: visual
+    arity: 3
+    level: T12.1.N1
+    objective: O01
+    dimension: a
+    prompt: Qual conjunto pode ser ordenado em fundamental, terça e quinta?
+    generation: Gerar trio tertiano natural e dois trios com segunda ou quarta; sem exigir qualidade. Apresentar
+      grafia em ordem ascendente.
+    answer: Único trio com nomes-base alternados de terça em terça
+    reference: Dó–Mi–Sol / Dó–Ré–Sol / Dó–Fá–Sol → Dó–Mi–Sol
+    feedback: Os nomes Dó, Mi e Sol estão separados por terças.
+  TR03:
+    id: TR03
+    game: lightning
+    modality: visual
+    arity: 3
+    level: T12.1.N1
+    objective: O01
+    dimension: a
+    prompt: Qual descrição corresponde ao diagrama de ataques?
+    generation: Mostrar dois ou três pontos com posições de altura e tempo; variar bloco e sequência, não usar pauta
+      sem ensinar a legenda.
+    answer: Descrição exata de número de alturas e modo de apresentação
+    reference: 'Dois pontos no mesmo instante → duas alturas simultâneas; opções: dois simultâneos / dois sucessivos
+      / três simultâneos'
+    feedback: As duas alturas começam juntas.
+  TR04:
+    id: TR04
+    game: lightning
+    modality: visual
+    arity: 3
+    level: T12.1.N2
+    objective: O02
+    dimension: a
+    prompt: Qual é o componente destacado?
+    generation: Trio natural maior/menor em ordem 1–3–5, nota destacada sem número; variar posição e raiz.
+    answer: Fundamental/terça/quinta conforme posição tertiana
+    reference: Ré–Fá–Lá, destacar Fá → terça
+    feedback: Fá é a terça de Ré.
+  TR05:
+    id: TR05
+    game: sequence
+    modality: producao
+    arity: 0
+    level: T12.1.N2
+    objective: O02
+    dimension: a
+    prompt: Complete os nomes-base da tríade com fundamental dada
+    generation: Duas casas móveis terça e quinta, seletor sete nomes naturais; não pedir qualidade; fundamental
+      fixa, sem acidentes neste objetivo.
+    answer: Dois nomes-base exatos; um correto ~
+    reference: Sol, __, __ → Si, Ré
+    feedback: Conte de Sol até Si e até Ré.
+  TR06:
+    id: TR06
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.1.N2
+    objective: O02
+    dimension: a
+    prompt: Qual nota é a quinta ou terça do acorde mostrado?
+    generation: Trio fechado com nomes ou pauta legível sem alterações; variar componente alvo.
+    answer: Nome correto, não nota vizinha
+    reference: 'Fá–Lá–Dó: quinta? Sol / Lá / Si / Dó → Dó'
+    feedback: Dó é a quinta de Fá.
+  TR07:
+    id: TR07
+    game: pairs
+    modality: visual
+    arity: 0
+    level: T12.2.N1
+    objective: O03
+    dimension: b
+    prompt: Associe três nomes a três letras
+    generation: Escolher três nomes distintos e embaralhar independentemente colunas; bijeção.
+    answer: 3 pares ✓, 1 ~, 0 ✗
+    reference: Dó, Lá, Fá ↔ A, F, C → C,A,F
+    feedback: A é Lá, C é Dó e F é Fá.
+  TR08:
+    id: TR08
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.2.N1
+    objective: O03
+    dimension: b
+    prompt: Qual letra representa a nota indicada?
+    generation: Sete alvos equiprováveis em janela de duas rodadas; quatro letras distintas.
+    answer: Letra exata
+    reference: Sol → A / C / G / F → G
+    feedback: Sol corresponde a G.
+  TR09:
+    id: TR09
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.2.N1
+    objective: O03
+    dimension: b
+    prompt: Qual nome corresponde à letra?
+    generation: Sete alvos, opções em português; não mostrar legenda em A0.
+    answer: Nome exato
+    reference: B → Ré / Si / Mi / Lá → Si
+    feedback: B representa Si.
+  TR10:
+    id: TR10
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.2.N2
+    objective: O04
+    dimension: b
+    prompt: Qual é a nota representada pela letra e seu acidente?
+    generation: Usar raiz natural ou com ♯/♭; alternativas mesmo nome natural e acidente oposto ou equivalente enarmônico.
+    answer: Grafia nominal exata
+    reference: B♭ → Si / Si♭ / Lá♯ / Si♯ → Si♭
+    feedback: B♭ é Si bemol, não Lá sustenido.
+  TR11:
+    id: TR11
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.2.N2
+    objective: O04
+    dimension: b
+    prompt: Escolha a letra e o acidente da nota escrita na pauta
+    generation: Sem armadura, uma nota isolada; validar alcance e sinal.
+    answer: Símbolo de raiz exato
+    reference: Mi♭4 em sol → E♭ / D♯ / E / E♯ → E♭
+    feedback: A letra de Mi é E; o bemol permanece.
+  TR12:
+    id: TR12
+    game: pairs
+    modality: visual
+    arity: 0
+    level: T12.2.N2
+    objective: O04
+    dimension: b
+    prompt: Associe três raízes alteradas às suas grafias
+    generation: Três raízes de grafia e letras distintas, sem equivalência repetida no tabuleiro.
+    answer: 3 ✓, 1 ~, 0 ✗
+    reference: Fá♯, Si♭, Dó♯ ↔ C♯, F♯, B♭ → F♯,B♭,C♯
+    feedback: A letra mantém o nome-base.
+  TR13:
+    id: TR13
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.3.N1
+    objective: O05
+    dimension: c
+    prompt: Qual par de intervalos desde a fundamental forma a maior?
+    generation: Raiz dada, opções 3M/5J, 3m/5J, 3m/5d, 3M/5A; ensinar neste nível só alvo maior, demais como pares
+      sem rótulo.
+    answer: 3M/5J
+    reference: 'Dó: 3M/5J / 3m/5J / 3M/5A / 3m/5d → 3M/5J'
+    feedback: A terça maior e a quinta justa formam a tríade maior.
+  TR14:
+    id: TR14
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.3.N1
+    objective: O05
+    dimension: c
+    prompt: Qual conjunto escrito é uma tríade maior sobre a raiz dada?
+    generation: Usar catálogo natural, um conjunto correto e três mutações de terça/quinta/grafia; não usar enarmonia
+      como opção sonora.
+    answer: Grafia e estrutura exatas
+    reference: Ré–Fá♯–Lá / Ré–Fá–Lá / Ré–Fá♯–Lá♯ / Ré–Sol♭–Lá → Ré–Fá♯–Lá
+    feedback: A terça de Ré é Fá♯, quatro ST acima.
+  TR15:
+    id: TR15
+    game: listen
+    modality: auditiva
+    arity: 2
+    level: T12.3.N1
+    objective: O05
+    dimension: c
+    prompt: Ouça a referência maior e escolha qual dos dois acordes repete sua qualidade
+    generation: Mesma raiz nos dois testes, raiz de referência diferente; blocos fechados; distractor altera somente
+      terça (não rotular menor ainda).
+    answer: Áudio maior
+    reference: Ref Fá4 Lá4 Dó5; testes Ré4 Fá4 Lá4 e Ré4 Fá♯4 Lá4 → Som 2
+    feedback: O segundo tem a mesma estrutura da referência maior.
+  TR16:
+    id: TR16
+    game: find
+    modality: producao
+    arity: 0
+    level: T12.3.N2
+    objective: O06
+    dimension: c
+    prompt: Monte a maior no teclado a partir da fundamental marcada
+    generation: Raiz MIDI fixa, selecionar duas teclas distintas acima na primeira oitava; 4 e 7 ST; alvo nunca
+      pré-aceso.
+    answer: Conjunto exato de duas alturas; uma correta sem extra ~
+    reference: Sol3 fixo, G → Si3, Ré4
+    feedback: Quatro e sete ST a partir de Sol.
+  TR17:
+    id: TR17
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.3.N2
+    objective: O06
+    dimension: c
+    prompt: Qual cifra identifica o acorde maior escrito?
+    generation: Raízes do catálogo, lista ou pauta; opção correta letra sem sufixo, outras raízes; não exigir sufixos
+      novos.
+    answer: Cifra canônica maior
+    reference: Fá–Lá–Dó → C / D / F / G → F
+    feedback: F é Fá maior.
+  TR18:
+    id: TR18
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.3.N2
+    objective: O06
+    dimension: c
+    prompt: Qual lista de notas corresponde à cifra maior?
+    generation: Raízes naturais e Si♭/Mi♭, apenas uma lista escrita correta; variantes de grafia ou altura como
+      distratores.
+    answer: Lista 1–3–5 exata
+    reference: B♭ → Si♭–Ré–Fá / Si–Ré–Fá / Si♭–Ré♭–Fá / Si♭–Ré–Fá♯ → primeira
+    feedback: A fundamental é Si♭; Ré é a terça maior.
+  TR19:
+    id: TR19
+    game: listen
+    modality: auditiva
+    arity: 2
+    level: T12.4.N1
+    objective: O07
+    dimension: d
+    prompt: Qual dos dois acordes é menor?
+    generation: Mesma fundamental, registro, bloco ou arpejo, duração/timbre; ordem alternada.
+    answer: Som menor
+    reference: Lá3 Dó♯4 Mi4 e Lá3 Dó4 Mi4 → Som 2
+    feedback: A terça do segundo é menor.
+  TR20:
+    id: TR20
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.4.N1
+    objective: O07
+    dimension: d
+    prompt: Que nota deve mudar para converter maior em menor?
+    generation: Raiz e quinta fixas, selecionar nova terça com grafia correta.
+    answer: Terça um ST abaixo, mesmo nome-base
+    reference: Fá–Lá–Dó → Lá♭ / Sol♯ / Lá♯ / Dó♭ → Lá♭
+    feedback: Abaixe Lá um semitom, mantendo o nome-base.
+  TR21:
+    id: TR21
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.4.N1
+    objective: O07
+    dimension: d
+    prompt: Qual par de intervalos desde a raiz define a menor?
+    generation: Raiz sorteada e notas da menor escritas; opções de terça e quinta, sem confundir terças empilhadas.
+    answer: 3m/5J
+    reference: 'Ré–Fá–Lá: 3m/5J, 3M/5J, 3m/5d, 3M/5A → 3m/5J'
+    feedback: Terça menor e quinta justa.
+  TR22:
+    id: TR22
+    game: sequence
+    modality: producao
+    arity: 0
+    level: T12.4.N2
+    objective: O08
+    dimension: d
+    prompt: Complete a tríade menor escrita a partir da cifra
+    generation: Raiz fixa; duas casas, seletor de nome e alteração sem predefinir nomes; catálogo.
+    answer: Duas grafias certas ✓; uma ~; nenhuma ✗
+    reference: Em → Mi, Sol, Si
+    feedback: E é Mi; m indica terça menor.
+  TR23:
+    id: TR23
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.4.N2
+    objective: O08
+    dimension: d
+    prompt: Escolha a cifra da tríade mostrada
+    generation: Pauta ou nomes; opções raiz certa maior/menor e raízes erradas; não usar notação nova.
+    answer: Cifra menor canônica
+    reference: Si–Ré–Fá♯ → B / Bm / Dm / F♯m → Bm
+    feedback: Si é B; a terça Ré é menor.
+  TR24:
+    id: TR24
+    game: find
+    modality: producao
+    arity: 0
+    level: T12.4.N2
+    objective: O08
+    dimension: d
+    prompt: Selecione a terça e a quinta de uma menor
+    generation: Raiz fixa no teclado, sem dizer nomes-alvo; 3/7 ST; dois destinos na oitava.
+    answer: Duas alturas ✓; uma correta sem extra ~
+    reference: Dm, Ré4 fixo → Fá4 e Lá4
+    feedback: Fá está três ST acima de Ré.
+  TR25:
+    id: TR25
+    game: listen
+    modality: auditiva
+    arity: 2
+    level: T12.5.N1
+    objective: O09
+    dimension: e
+    prompt: Qual acorde tem quinta reduzida em relação à menor de referência?
+    generation: Dois testes mesma raiz, um menor e outro diminuto; referência de mesma raiz em bloco ou arpejo;
+      sem informação visual da quinta.
+    answer: Som diminuto
+    reference: Ref Ré4 Fá4 Lá4; testes Ré4 Fá4 Lá♭4 e Ré4 Fá4 Lá4 → Som 1
+    feedback: A quinta do primeiro é um ST menor.
+  TR26:
+    id: TR26
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.5.N1
+    objective: O09
+    dimension: e
+    prompt: Qual estrutura define a tríade diminuta?
+    generation: Raiz sorteada e notas da diminuta escritas; escolher entre quatro pares desde raiz; 3m/5d, 3m/5J,
+      3M/5J, 3M/5A.
+    answer: 3m/5d
+    reference: 'Si–Ré–Fá: 3m/5d / 3m/5J / 3M/5J / 3M/5A → primeira'
+    feedback: Duas terças menores totalizam seis ST.
+  TR27:
+    id: TR27
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.5.N1
+    objective: O09
+    dimension: e
+    prompt: Qual lista tem a grafia correta da quinta diminuta?
+    generation: Gerar catálogo; distrator enarmônico da quinta, quinta justa e terça maior.
+    answer: Grafia tertiana e 3/6 ST
+    reference: Dó–Mi♭–Sol♭ / Dó–Mi♭–Fá♯ / Dó–Mi♭–Sol / Dó–Mi–Sol♭ → primeira
+    feedback: Quinta de Dó precisa do nome Sol, aqui bemol.
+  TR28:
+    id: TR28
+    game: sequence
+    modality: producao
+    arity: 0
+    level: T12.5.N2
+    objective: O10
+    dimension: e
+    prompt: Complete as duas notas móveis da tríade diminuta cifrada
+    generation: Raiz fixa; nome e alteração livres simples; selecionar catálogo sem acidentes duplos.
+    answer: Grafias de terça e quinta ✓; uma ~
+    reference: Am(♭5) → Lá, Dó, Mi♭
+    feedback: A quinta de Lá é Mi♭, seis ST acima.
+  TR29:
+    id: TR29
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.5.N2
+    objective: O10
+    dimension: e
+    prompt: Qual cifra de três sons corresponde à escrita?
+    generation: Usar m(♭5), m, maior e raiz errada; nunca usar °7 como sinônimo.
+    answer: Cifra canônica
+    reference: Ré–Fá–Lá♭ → Dm / Dm(♭5) / D / Fm(♭5) → Dm(♭5)
+    feedback: Ré menor com quinta abaixada.
+  TR30:
+    id: TR30
+    game: find
+    modality: producao
+    arity: 0
+    level: T12.5.N2
+    objective: O10
+    dimension: e
+    prompt: Monte a diminuta no teclado
+    generation: Raiz marcada; 3/6 ST; sem grafia cobrada; escolher duas teclas.
+    answer: Conjunto exato ✓; uma correta ~
+    reference: Bm(♭5), Si3 → Ré4, Fá4
+    feedback: A partir de Si, três e seis ST.
+  TR31:
+    id: TR31
+    game: listen
+    modality: auditiva
+    arity: 2
+    level: T12.6.N1
+    objective: O11
+    dimension: f
+    prompt: Qual som elevou a quinta da maior?
+    generation: Ref maior da mesma raiz, dois testes maior/aumentada, mesma terça e registro, ordem sorteada.
+    answer: Som aumentado
+    reference: Ref Fá4 Lá4 Dó5; testes Fá4 Lá4 Dó♯5 e Fá4 Lá4 Dó5 → Som 1
+    feedback: A quinta subiu um ST.
+  TR32:
+    id: TR32
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.6.N1
+    objective: O11
+    dimension: f
+    prompt: Qual estrutura define a tríade aumentada?
+    generation: Raiz sorteada e notas da aumentada escritas; quatro pares desde raiz, distinguir 3M/5A de 3M/5J.
+    answer: 3M/5A
+    reference: 'Dó–Mi–Sol♯: 3M/5J / 3M/5A / 3m/5J / 3m/5d → segunda'
+    feedback: Duas terças maiores somam oito ST.
+  TR33:
+    id: TR33
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.6.N1
+    objective: O11
+    dimension: f
+    prompt: Qual lista tem a quinta aumentada escrita corretamente?
+    generation: Catálogo sem dobrados; mutar a quinta para sexta menor equivalente ou justa e terça para menor.
+    answer: Lista 1,3,5 correta
+    reference: Fá–Lá–Dó♯ / Fá–Lá–Ré♭ / Fá–Lá–Dó / Fá–Lá♭–Dó♯ → primeira
+    feedback: A quinta de Fá se escreve Dó♯, não Ré♭.
+  TR34:
+    id: TR34
+    game: sequence
+    modality: producao
+    arity: 0
+    level: T12.6.N2
+    objective: O12
+    dimension: f
+    prompt: Complete a aumentada a partir da cifra
+    generation: Raiz fixa, duas casas livres de grafia; catálogo sem dobrados.
+    answer: 2 exatas ✓; 1 ~
+    reference: G(♯5) → Sol, Si, Ré♯
+    feedback: Ré♯ é a quinta aumentada de Sol.
+  TR35:
+    id: TR35
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.6.N2
+    objective: O12
+    dimension: f
+    prompt: Qual cifra descreve estas três notas?
+    generation: Raiz determinada pela grafia tertiana; opções maior, menor, aumentada, raiz diferente.
+    answer: Cifra canônica aumentada
+    reference: Mi–Sol♯–Si♯ → E / Em / E(♯5) / G(♯5) → E(♯5)
+    feedback: A quinta é Si♯, oito ST acima.
+  TR36:
+    id: TR36
+    game: find
+    modality: producao
+    arity: 0
+    level: T12.6.N2
+    objective: O12
+    dimension: f
+    prompt: Monte a aumentada no teclado
+    generation: Raiz marcada; duas alturas +4/+8 ST, não inferir grafia.
+    answer: Duas alturas ✓; uma correta ~
+    reference: C(♯5), Dó4 → Mi4, Sol♯4
+    feedback: A quinta aumentada tem oito ST.
+  TR37:
+    id: TR37
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.7.N1
+    objective: O13
+    dimension: g
+    prompt: Qual é a qualidade desta tríade em lista ou pauta?
+    generation: Sortear as quatro qualidades equilibradas; raiz não precisa ser indicada se grafia fechada inequívoca.
+    answer: Qualidade segundo vetores
+    reference: Ré–Fá–Lá♭ → maior/menor/diminuta/aumentada → diminuta
+    feedback: Terça menor e quinta diminuta.
+  TR38:
+    id: TR38
+    game: spot
+    modality: visual
+    arity: 4
+    level: T12.7.N1
+    objective: O13
+    dimension: g
+    prompt: Qual cartão apresenta estrutura e rótulo incompatíveis?
+    generation: Quatro cartões distintos, exatamente um com qualidade errada; variar raiz e posição do erro.
+    answer: Único cartão errado
+    reference: C=Dó–Mi–Sol; Dm=Ré–Fá–Lá; G=Sol–Si♭–Ré; F(♯5)=Fá–Lá–Dó♯ → G
+    feedback: Sol–Si♭–Ré é menor, não maior.
+  TR39:
+    id: TR39
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.7.N1
+    objective: O13
+    dimension: g
+    prompt: Qual sequência de terças empilhadas corresponde ao símbolo?
+    generation: Cifra de catálogo; quatro vetores 4+3,3+4,3+3,4+4.
+    answer: Vetor de terças consecutivas correto
+    reference: Am → 4+3 / 3+4 / 3+3 / 4+4 → 3+4
+    feedback: A menor tem terça menor seguida de maior.
+  TR40:
+    id: TR40
+    game: sequence
+    modality: producao
+    arity: 0
+    level: T12.7.N2
+    objective: O14
+    dimension: g
+    prompt: Troque a(s) nota(s) necessária(s) para chegar à qualidade pedida
+    generation: Raiz fixa; duas casas preenchidas editáveis, aluno pode manter nota; gerar par de qualidades elegíveis,
+      não revelar qual casa mudar.
+    answer: Duas grafias finais ✓; uma correta ~
+    reference: Dó–Mi–Sol para diminuta → Dó–Mi♭–Sol♭
+    feedback: Abaixe terça e quinta um ST.
+  TR41:
+    id: TR41
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.7.N2
+    objective: O14
+    dimension: g
+    prompt: Qual alteração produz a qualidade solicitada?
+    generation: 'Quatro operações: abaixar/elevar terça/quinta; restringir pares a distância de uma operação.'
+    answer: Operação única
+    reference: 'Am para Am(♭5): abaixar terça / elevar terça / abaixar quinta / elevar quinta → abaixar quinta'
+    feedback: A terça continua menor.
+  TR42:
+    id: TR42
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.7.N2
+    objective: O14
+    dimension: g
+    prompt: Qual grafia corresponde à estrutura, mesmo som no teclado?
+    generation: Pares enarmônicos da nota alterada e outros distractores; a raiz e a qualidade determinam o nome-base.
+    answer: Grafia exata
+    reference: 'Dó aumentado: Sol♯ / Lá♭ / Sol / Lá → Sol♯'
+    feedback: Lá♭ tem o mesmo som, mas não é a quinta escrita.
+  TR43:
+    id: TR43
+    game: place
+    modality: producao
+    arity: 0
+    level: T12.7.N3
+    objective: O15
+    dimension: g
+    prompt: Escreva a terça e a quinta acima da fundamental na pauta
+    generation: Raiz fixa na pauta, duas notas móveis independentes, seletor natural/♯/♭; filtrar alcance completo;
+      símbolos não revelados; sem barras.
+    answer: Duas posições e alterações ✓; uma nota exata ou ambas alturas com grafia errada ~; restantes ✗
+    reference: Clave de fá Ré3, D(♯5) → Fá♯3 e Lá♯3
+    feedback: A terça é Fá♯ e a quinta é Lá♯.
+  TR44:
+    id: TR44
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.7.N3
+    objective: O15
+    dimension: g
+    prompt: Qual pauta representa a cifra?
+    generation: Quatro acordes grafados na mesma clave e região; só um corresponde integralmente; variar qualidade
+      e raiz.
+    answer: Pauta exata
+    reference: 'Cm em sol: Dó4–Mi♭4–Sol4 entre três variações de terça/quinta → correta'
+    feedback: A terça deve ser Mi♭.
+  TR45:
+    id: TR45
+    game: spot
+    modality: visual
+    arity: 4
+    level: T12.7.N3
+    objective: O15
+    dimension: g
+    prompt: Qual cartão tem grafia incorreta em relação à cifra?
+    generation: Quatro pautas legíveis, todas uma nota alterada quando necessário, único erro nominal ou sonoro.
+    answer: Único erro
+    reference: C correto, Dm correto, F(♯5) com Ré♭ no lugar de Dó♯, G correto → F(♯5)
+    feedback: Ré♭ não ocupa a quinta escrita de Fá.
+  TR46:
+    id: TR46
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.8.N1
+    objective: O16
+    dimension: h
+    prompt: Qual é a fundamental da tríade escrita?
+    generation: Usar três grafias distintas, quatro qualidades; inversões fechadas e abertas em exemplos escritos
+      com ordem grave→agudo; grafia tertiana determina raiz inclusive aumentada.
+    answer: Raiz nominal
+    reference: Mi4–Sol4–Dó5 → Mi / Sol / Dó / Lá → Dó
+    feedback: Reorganizando por terças, Dó–Mi–Sol.
+  TR47:
+    id: TR47
+    game: lightning
+    modality: visual
+    arity: 3
+    level: T12.8.N1
+    objective: O16
+    dimension: h
+    prompt: Qual nota ocupa o baixo?
+    generation: Pauta ou lista com alturas ordenadas; três opções componentes.
+    answer: Nota mais grave real
+    reference: Sol3–Dó4–Mi4 → Dó / Mi / Sol → Sol
+    feedback: Sol é a nota mais grave; não é a fundamental.
+  TR48:
+    id: TR48
+    game: lightning
+    modality: visual
+    arity: 3
+    level: T12.8.N1
+    objective: O16
+    dimension: h
+    prompt: Qual disposição mantém a mesma fundamental e o mesmo baixo?
+    generation: Mostrar referência e três ordens; uma altera só a ordem/oitava das superiores, as outras mudam baixo
+      ou classe.
+    answer: Ordem com mesmo conjunto e baixo
+    reference: Dó4 Mi4 Sol4 → Dó4 Sol4 Mi5 / Mi4 Sol4 Dó5 / Dó4 Mi♭4 Sol4 → primeira
+    feedback: Dó continua no baixo e a qualidade não muda.
+  TR49:
+    id: TR49
+    game: lightning
+    modality: visual
+    arity: 3
+    level: T12.8.N2
+    objective: O17
+    dimension: h
+    prompt: Em que estado está a tríade?
+    generation: Lista/pauta, três grafias, todas quatro qualidades, raiz inferível por escrita.
+    answer: Fundamental / primeira / segunda conforme função do baixo
+    reference: Fá4 Lá♭4 Ré5 → estado fundamental / 1ª / 2ª → 1ª (Ré diminuta)
+    feedback: Fá é a terça de Ré.
+  TR50:
+    id: TR50
+    game: sequence
+    modality: producao
+    arity: 0
+    level: T12.8.N2
+    objective: O17
+    dimension: h
+    prompt: Ordene as três notas na inversão fechada pedida
+    generation: Três tokens completos, cada um uma vez; altura implícita sobe no menor registro possível; raiz/qualidade
+      dada, sem oitava pedida.
+    answer: Ordem cíclica exata ✓; um posição exata ~; nenhuma ✗
+    reference: C, segunda inversão → Sol, Dó, Mi
+    feedback: A quinta fica no baixo.
+  TR51:
+    id: TR51
+    game: lightning
+    modality: visual
+    arity: 3
+    level: T12.8.N2
+    objective: O17
+    dimension: h
+    prompt: Qual baixo produz a inversão indicada?
+    generation: Cifra simples e três notas componentes; escolher baixo.
+    answer: Componente correspondente
+    reference: Am, primeira inversão → Lá / Dó / Mi → Dó
+    feedback: A terça é o baixo da primeira inversão.
+  TR52:
+    id: TR52
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.8.N3
+    objective: O18
+    dimension: h
+    prompt: Qual cifra com barra descreve as notas e o baixo?
+    generation: Grafia e baixo dados; alternativas raiz confundida com baixo, outra inversão e outra qualidade;
+      somente baixos membros.
+    answer: Cifra canônica com barra quando não raiz
+    reference: Mi4 Sol4 Dó5 → C/E / Em/C / C/G / Cm/E → C/E
+    feedback: C é Dó maior e E é o baixo Mi.
+  TR53:
+    id: TR53
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.8.N3
+    objective: O18
+    dimension: h
+    prompt: Qual realização corresponde à cifra com barra?
+    generation: Quatro ordens, variar posições superiores; apenas uma tem conjunto e baixo pedidos; não restringir
+      arbitrariamente disposição.
+    answer: Conjunto e baixo corretos
+    reference: Am/C → Dó4 Mi4 Lá4 / Lá3 Dó4 Mi4 / Mi4 Lá4 Dó5 / Dó4 Mi4 Lá♭4 → primeira
+    feedback: Dó é o baixo e Lá continua fundamental.
+  TR54:
+    id: TR54
+    game: find
+    modality: producao
+    arity: 0
+    level: T12.8.N3
+    objective: O18
+    dimension: h
+    prompt: Monte a tríade com baixo indicado
+    generation: Janela de até 15 brancas, escolher três alturas distintas, baixo exato marcado como referência não
+      selecionada; duas notas superiores podem estar em qualquer oitava visível; pedido declara liberdade.
+    answer: Conjunto de classes e baixo, sem extras ✓; uma superior correta sem extra ~
+    reference: C/E, Mi4 fixo → Sol4 e Dó5 ou Dó5 e Sol5 se disponíveis
+    feedback: Mi é o baixo; Dó e Sol completam a tríade.
+  TR55:
+    id: TR55
+    game: listen
+    modality: auditiva
+    arity: 4
+    level: T12.9.N1
+    objective: O19
+    dimension: i
+    prompt: Qual é a qualidade do acorde ouvido?
+    generation: Três alturas em posição fundamental fechada, bloco ou arpejo ascendente; raízes MIDI e timbres cruzados
+      com qualidade; quatro rótulos.
+    answer: Qualidade por vetor de terças
+    reference: Fá3 Lá♭3 Dó♭4 → maior/menor/diminuta/aumentada → diminuta
+    feedback: As terças têm três ST cada.
+  TR56:
+    id: TR56
+    game: listen
+    modality: auditiva
+    arity: 3
+    level: T12.9.N1
+    objective: O19
+    dimension: i
+    prompt: Qual dos três sons tem a qualidade da referência?
+    generation: Referência em raiz diferente; três testes mesma raiz e apresentação, classes distintas; ordem aleatória.
+    answer: Único som de mesma qualidade
+    reference: Ref Dó4 Mi♭4 Sol4; testes Ré4 Fá♯4 Lá4 / Ré4 Fá4 Lá4 / Ré4 Fá4 Lá♭4 → Som 2
+    feedback: O segundo repete a estrutura menor em outra raiz.
+  TR57:
+    id: TR57
+    game: listen
+    modality: auditiva
+    arity: 4
+    level: T12.9.N1
+    objective: O19
+    dimension: i
+    prompt: Qual diagrama de distâncias corresponde ao arpejo ouvido?
+    generation: Arpejo ascendente fundamental fechado, quatro vetores visuais de ST sem nomes; não revelar alturas.
+    answer: Vetor exato
+    reference: Lá3 Dó♯4 Mi♯4 → 3+4 / 4+3 / 3+3 / 4+4 → 4+4
+    feedback: Ouvimos duas terças maiores.
+  TR58:
+    id: TR58
+    game: find
+    modality: auditiva
+    arity: 0
+    level: T12.9.N2
+    objective: O20
+    dimension: i
+    prompt: Ouça e reconstrua acima da referência
+    generation: Raiz sonora e tecla inicial dada; arpejo ascendente ou bloco, alvos 3/4 e 6/7/8 conforme catálogo;
+      teclado silencioso durante avaliação até confirmar, replay livre.
+    answer: Duas alturas ✓; uma correta ~; sem inferência de grafia
+    reference: Raiz Ré4, áudio Ré4 Fá4 Lá4 → Fá4, Lá4
+    feedback: A terça está a três ST e a quinta a sete.
+  TR59:
+    id: TR59
+    game: listen
+    modality: auditiva
+    arity: 4
+    level: T12.9.N2
+    objective: O20
+    dimension: i
+    prompt: Qual teclado sem rótulos de nota corresponde ao som relativo?
+    generation: Raiz indicada igualmente nas quatro imagens; posições de terça/quinta variam; áudio antes de responder;
+      sem teclas piscando.
+    answer: Diagrama com distâncias exatas
+    reference: Raiz Sol3, arpejo Sol3 Si3 Ré♯4 → diagrama +4,+8 entre quatro
+    feedback: A segunda terça também é maior.
+  TR60:
+    id: TR60
+    game: listen
+    modality: auditiva
+    arity: 4
+    level: T12.9.N2
+    objective: O20
+    dimension: i
+    prompt: Qual nota relativa foi modificada entre dois acordes?
+    generation: Mesma raiz, posição fechada; primeiro maior ou menor, segundo uma única alteração de um ST na terça
+      ou quinta; quatro operações.
+    answer: Terça/quinta e sentido exatos
+    reference: Dó4 Mi4 Sol4 → Dó4 Mi♭4 Sol4; abaixou terça / elevou terça / abaixou quinta / elevou quinta → primeira
+    feedback: Só a terça desceu um ST.
+  TR61:
+    id: TR61
+    game: listen
+    modality: auditiva
+    arity: 3
+    level: T12.9.N3
+    objective: O21
+    dimension: i
+    prompt: Com a fundamental de referência, qual componente está no baixo?
+    generation: Dar som e nome da raiz, qualidade já fornecida, tocar acorde invertido, incluir quatro qualidades
+      apenas se raiz explicitamente fornecida; variar baixo e registro.
+    answer: Fundamental/terça/quinta por classe grave relativa
+    reference: Referência Dó4 e C; áudio Mi4 Sol4 Dó5 → terça
+    feedback: Mi está no baixo e é a terça de Dó.
+  TR62:
+    id: TR62
+    game: listen
+    modality: auditiva
+    arity: 3
+    level: T12.9.N3
+    objective: O21
+    dimension: i
+    prompt: Qual dos três sons tem a inversão pedida?
+    generation: Referência raiz e qualidade, três posições fechadas, igual duração; balancear MIDI do baixo entre
+      itens; três áudios sem nomes de nota.
+    answer: Som correspondente
+    reference: Referência Ré4, Dm, segunda inversão; sons Fá4 Lá4 Ré5 / Lá3 Ré4 Fá4 / Ré4 Fá4 Lá4 → Som 2
+    feedback: Lá é a quinta de Ré e está no baixo.
+  TR63:
+    id: TR63
+    game: listen
+    modality: auditiva
+    arity: 3
+    level: T12.9.N3
+    objective: O21
+    dimension: i
+    prompt: Qual estado do acorde ouvido com referência?
+    generation: Raiz/qualidade fornecida sem baixo visual, tocar disposição aberta ou fechada; usar registro de
+      referência independente da oitava do baixo; sem aumentada sem referência.
+    answer: 0/1/2 por classe grave
+    reference: Ref Sol4, G; áudio Ré3 Sol3 Si4 → segunda
+    feedback: Ré é a quinta, mesmo com notas superiores afastadas.
+  TR64:
+    id: TR64
+    game: sequence
+    modality: producao
+    arity: 0
+    level: T12.10.N1
+    objective: O22
+    dimension: j
+    prompt: Extraia a tríade começando no grau indicado da escala dada
+    generation: Escala de T8/T11 fornecida com nomes, forma/sentido explícitos; usar extensão por repetição; três
+      casas, primeira fixa se indicada; limitar ao catálogo; não pedir campo inteiro.
+    answer: Três nomes (ou dois móveis) exatos ✓; metade móveis ~
+    reference: Dó maior, começando em Ré → Ré,Fá,Lá
+    feedback: Salte um grau entre as notas.
+  TR65:
+    id: TR65
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.10.N1
+    objective: O22
+    dimension: j
+    prompt: Qual qualidade resulta da seleção de graus mostrada?
+    generation: Escalas fornecidas; indicar 1,3,5 desde raiz local, não grau da tônica; quatro qualidades.
+    answer: Qualidade derivada
+    reference: 'Lá harmônica, graus 3,5,7: Dó–Mi–Sol♯ → aumentada'
+    feedback: Dó é a raiz dessa tríade, não a tônica Lá.
+  TR66:
+    id: TR66
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.10.N1
+    objective: O22
+    dimension: j
+    prompt: Qual cifra corresponde à tríade extraída?
+    generation: Escala e raiz dadas; usar quatro cifras canônicas já ensinadas; não inferir função.
+    answer: Cifra exata
+    reference: Dó maior, começar em Si → B / Bm / Bm(♭5) / Dm(♭5) → Bm(♭5)
+    feedback: Si–Ré–Fá forma a diminuta.
+  TR67:
+    id: TR67
+    game: listen
+    modality: auditiva
+    arity: 3
+    level: T12.10.N2
+    objective: O23
+    dimension: j
+    prompt: Qual cifra do compasso-alvo corresponde ao áudio e à fundamental informada?
+    generation: Trecho original 2 compassos 4/4, cada compasso uma tríade em duas mínimas reatacadas; destacar compasso-alvo
+      sem mostrar notas; raiz explícita só do alvo; opções três qualidades de mesma raiz, mesmo ritmo.
+    answer: Cifra da qualidade ouvida no alvo
+    reference: Compasso 1 C (Dó4 Mi4 Sol4); compasso 2 Am (Lá3 Dó4 Mi4), raiz Lá; A/Am/Am(♭5) → Am
+    feedback: No segundo compasso, a terça de Lá é menor.
+  TR68:
+    id: TR68
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.10.N2
+    objective: O23
+    dimension: j
+    prompt: Qual realização escrita corresponde à cifra e à duração indicadas?
+    generation: Pauta em 4/4, uma tríade simultânea por ataque, quatro cartões, variar qualidade/baixo ou duração;
+      enunciado explicita ambas condições.
+    answer: Notas, baixo quando indicado e duração exatos
+    reference: C/E por 4 tempos em 4/4 → Mi4 Sol4 Dó5 em semibreves entre opções com Dó no baixo, Cm/E♭ e mínimas
+      + pausa → primeira
+    feedback: Mi está no baixo e a semibreve ocupa quatro tempos.
+  TR69:
+    id: TR69
+    game: lightning
+    modality: visual
+    arity: 4
+    level: T12.10.N2
+    objective: O23
+    dimension: j
+    prompt: Qual afirmação sobre o acorde e a tonalidade é sustentada?
+    generation: Fornecer tonalidade e pequeno trecho cifrado; opções distinguem raiz, tônica, pertencimento e função
+      não inferida.
+    answer: Única afirmação factual
+    reference: 'Em Dó maior aparece Am: raiz Lá / tônica Lá / Am torna música menor / Am é tríade maior → raiz Lá'
+    feedback: Um acorde pode ter raiz diferente da tônica.
+reviewOrigins:
+  A:
+    TR01: T12.1.N1
+    TR08: T12.2.N1
+    TR13: T12.3.N1
+    TR20: T12.4.N1
+    TR28: T12.5.N2
+    TR32: T12.6.N1
+    TR37: T12.7.N1
+    TR46: T12.8.N1
+    TR55: T12.9.N1
+    TR65: T12.10.N1
+  B:
+    TR01: T12.1.N1
+    TR09: T12.2.N1
+    TR14: T12.3.N1
+    TR24: T12.4.N2
+    TR27: T12.5.N1
+    TR33: T12.6.N1
+    TR39: T12.7.N1
+    TR54: T12.8.N3
+    TR58: T12.9.N2
+    TR66: T12.10.N1
+  C:
+    TR01: T12.1.N1
+    TR10: T12.2.N2
+    TR16: T12.3.N2
+    TR23: T12.4.N2
+    TR29: T12.5.N2
+    TR35: T12.6.N2
+    TR40: T12.7.N2
+    TR48: T12.8.N1
+    TR61: T12.9.N3
+    TR68: T12.10.N2
+audio:
+  midi_range:
+  - 48
+  - 79
+  staff_midi_range:
+  - 36
+  - 84
+  block_ms: 900
+  arpeggio_note_ms: 400
+  onset_interval_ms: 500
+  arpeggio_total_ms: 1400
+  interstimulus_ms: 700
+  piano_initial: true
+  timbres_transfer:
+  - piano
+  - violão (se validado)
+  - xilofone (se validado)
+  soundRequired: true
+  full_listen_before_confirm: true
+  replay: livre
+  parameters_calibrated: false
+  root_reference_for_inversion: true
+  no_ear_spelling: true
+  no_absolute_pitch: true
+CP_experimental:
+  active_gate: false
+  moments:
+    M1:
+      a:
+      - TR01
+      - TR02
+      - TR03
+      - TR04
+      b:
+      - TR07
+      - TR08
+      - TR09
+      - TR10
+      c:
+      - TR13
+      - TR14
+      - TR15
+      - TR16
+      d:
+      - TR19
+      - TR20
+      - TR21
+      - TR22
+      e:
+      - TR25
+      - TR26
+      - TR27
+      - TR28
+      f:
+      - TR31
+      - TR32
+      - TR33
+      - TR34
+      g:
+      - TR37
+      - TR38
+      - TR39
+      - TR40
+      h:
+      - TR46
+      - TR47
+      - TR48
+      - TR49
+      - TR50
+      - TR51
+      i:
+      - TR55
+      - TR56
+      - TR57
+      - TR58
+      - TR59
+      - TR60
+      j:
+      - TR64
+      - TR65
+      - TR66
+      - TR67
+    M2:
+      a:
+      - TR05
+      - TR06
+      - TR01
+      - TR02
+      b:
+      - TR11
+      - TR12
+      - TR07
+      - TR08
+      c:
+      - TR17
+      - TR18
+      - TR13
+      - TR14
+      d:
+      - TR23
+      - TR24
+      - TR19
+      - TR20
+      e:
+      - TR29
+      - TR30
+      - TR25
+      - TR26
+      f:
+      - TR35
+      - TR36
+      - TR31
+      - TR32
+      g:
+      - TR41
+      - TR42
+      - TR43
+      - TR44
+      h:
+      - TR50
+      - TR51
+      - TR52
+      - TR53
+      - TR54
+      - TR46
+      i:
+      - TR59
+      - TR60
+      - TR61
+      - TR62
+      - TR63
+      - TR55
+      j:
+      - TR68
+      - TR69
+      - TR64
+      - TR65
+  minimum_per_moment: 36
+  audit_i_minimum: 5
+  essential_coverage_required: true
+revision_optional_days:
+- 0
+- 1
+- 3
+- 7
+- 14
+substages:
+- id: T12.1
+  title: Acorde, tríade e componentes
+  dimension: a
+  prerequisite: T10.1–3, T8 graus
+  card: Ouça Dó+Sol, depois Dó+Mi+Sol e as mesmas três notas em arpejo. Duas alturas formam um intervalo; aqui estudamos
+    acordes de três classes de altura organizáveis em terças. Fundamental é a nota que dá identidade ao acorde;
+    terça e quinta são contadas a partir dela.
+  levels:
+  - id: T12.1.N1
+    objective: O01
+    description: Distinguir intervalo, tríade e apresentação
+    condition: Contrastar dois e três sons e distinguir apresentação, com exemplos não rotulados antes da resposta.
+    families:
+    - TR01
+    - TR02
+    - TR03
+    recipe:
+      TR01: 4
+      TR02: 3
+      TR03: 3
+    good_rounds_D11: 1
+    good_rounds_pilot: 1
+  - id: T12.1.N2
+    objective: O02
+    description: Identificar fundamental, terça e quinta em estado fundamental fechado
+    condition: Determinar funções em nomes ou pauta; distinguir grau da escala e componente do acorde.
+    families:
+    - TR04
+    - TR05
+    - TR06
+    recipe:
+      TR04: 4
+      TR05: 3
+      TR06: 3
+    good_rounds_D11: 2
+    good_rounds_pilot: 1
+- id: T12.2
+  title: Letras e primeiras cifras
+  dimension: b
+  prerequisite: T2, T7, D01
+  card: Dó (C), Ré (D), Mi (E), Fá (F), Sol (G), Lá (A), Si (B). A letra maiúscula indica fundamental; o sinal ao
+    lado altera essa nota. Nesta parte não se pede ainda qualidade de acorde.
+  levels:
+  - id: T12.2.N1
+    objective: O03
+    description: Associar sete nomes naturais às letras
+    condition: Converter nos dois sentidos e recuperar sem legenda.
+    families:
+    - TR07
+    - TR08
+    - TR09
+    recipe:
+      TR07: 4
+      TR08: 3
+      TR09: 3
+    good_rounds_D11: 1
+    good_rounds_pilot: 1
+  - id: T12.2.N2
+    objective: O04
+    description: Interpretar e escrever a fundamental alterada em símbolo
+    condition: Distinguir acidente da fundamental de modificador de qualidade, ainda sem classificar qualidade.
+    families:
+    - TR10
+    - TR11
+    - TR12
+    recipe:
+      TR10: 4
+      TR11: 3
+      TR12: 3
+    good_rounds_D11: 2
+    good_rounds_pilot: 1
+- id: T12.3
+  title: Tríades maiores
+  dimension: c
+  prerequisite: T10.5/7, T8, T12.1–2
+  card: 'Dó–Mi–Sol: 3M e 3m empilhadas, 3M e 5J desde Dó. Na cifra, C já significa Dó maior. Ouça e compare a terça.'
+  levels:
+  - id: T12.3.N1
+    objective: O05
+    description: Reconhecer a estrutura da tríade maior
+    condition: Identificar 4/7 ST e grafia, com contraste controlado.
+    families:
+    - TR13
+    - TR14
+    - TR15
+    recipe:
+      TR13: 4
+      TR14: 3
+      TR15: 3
+    good_rounds_D11: 1
+    good_rounds_pilot: 1
+  - id: T12.3.N2
+    objective: O06
+    description: Construir e ler cifras maiores
+    condition: Construir alturas ou nomes com raiz/cifra dada em exemplos inéditos.
+    families:
+    - TR16
+    - TR17
+    - TR18
+    recipe:
+      TR16: 4
+      TR17: 3
+      TR18: 3
+    good_rounds_D11: 2
+    good_rounds_pilot: 1
+- id: T12.4
+  title: Tríades menores
+  dimension: d
+  prerequisite: T11, T10.5, T12.3
+  card: 'Dó–Mi♭–Sol: 3m+3M, desde a fundamental 3m/5J. Cm é Dó menor. Comparar com C: só a terça muda.'
+  levels:
+  - id: T12.4.N1
+    objective: O07
+    description: Classificar e discriminar maior e menor de mesma fundamental
+    condition: Usar diferença na terça com quinta justa e controle auditivo.
+    families:
+    - TR19
+    - TR20
+    - TR21
+    recipe:
+      TR19: 4
+      TR20: 3
+      TR21: 3
+    good_rounds_D11: 1
+    good_rounds_pilot: 1
+  - id: T12.4.N2
+    objective: O08
+    description: Construir e traduzir cifras menores
+    condition: Converter cifra, grafia e teclas sem confundir m com maiúscula da raiz.
+    families:
+    - TR22
+    - TR23
+    - TR24
+    recipe:
+      TR22: 4
+      TR23: 3
+      TR24: 3
+    good_rounds_D11: 2
+    good_rounds_pilot: 1
+- id: T12.5
+  title: Tríades diminutas
+  dimension: e
+  prerequisite: T10.6–7, T12.4
+  card: 'Si–Ré–Fá: duas terças menores, quinta diminuta. Bm(♭5) representa só estas três notas. Não confundir com
+    acorde de sétima diminuta, que será estudado depois.'
+  levels:
+  - id: T12.5.N1
+    objective: O09
+    description: Identificar e ouvir a diferença entre menor e diminuta
+    condition: Reconhecer a quinta reduzida mantendo terça menor, com raiz conhecida.
+    families:
+    - TR25
+    - TR26
+    - TR27
+    recipe:
+      TR25: 4
+      TR26: 3
+      TR27: 3
+    good_rounds_D11: 1
+    good_rounds_pilot: 1
+  - id: T12.5.N2
+    objective: O10
+    description: Construir e ler cifras diminutas de três sons
+    condition: Produzir a estrutura sem antecipar tétrade.
+    families:
+    - TR28
+    - TR29
+    - TR30
+    recipe:
+      TR28: 4
+      TR29: 3
+      TR30: 3
+    good_rounds_D11: 2
+    good_rounds_pilot: 1
+- id: T12.6
+  title: Tríades aumentadas
+  dimension: f
+  prerequisite: T10.6–7, T12.3
+  card: 'Dó–Mi–Sol♯: duas terças maiores e quinta aumentada. C(♯5) indica maior com quinta elevada. No som, três
+    terças maiores completam a oitava; sem grafia ou referência não determine a fundamental.'
+  levels:
+  - id: T12.6.N1
+    objective: O11
+    description: Reconhecer a aumentada e o contraste com maior
+    condition: Identificar quinta elevada preservando terça maior, ouvir contraste controlado.
+    families:
+    - TR31
+    - TR32
+    - TR33
+    recipe:
+      TR31: 4
+      TR32: 3
+      TR33: 3
+    good_rounds_D11: 1
+    good_rounds_pilot: 1
+  - id: T12.6.N2
+    objective: O12
+    description: Construir e cifrar tríades aumentadas
+    condition: Traduzir símbolo e grafia; reconhecer limite enarmônico.
+    families:
+    - TR34
+    - TR35
+    - TR36
+    recipe:
+      TR34: 4
+      TR35: 3
+      TR36: 3
+    good_rounds_D11: 2
+    good_rounds_pilot: 1
+- id: T12.7
+  title: As quatro qualidades em diferentes representações
+  dimension: g
+  prerequisite: T12.3–6, T3/4, T7/T10
+  card: Tabela 1–3–5, terças consecutivas e distâncias. Uma tecla pode representar duas grafias; a pauta e o nome
+    distinguem. Transformar muda altura, não necessariamente o nome-base.
+  levels:
+  - id: T12.7.N1
+    objective: O13
+    description: Classificar quatro qualidades sem depender da raiz
+    condition: Alternar raízes, grafias e formatos; reparar erro de qualidade.
+    families:
+    - TR37
+    - TR38
+    - TR39
+    recipe:
+      TR37: 4
+      TR38: 3
+      TR39: 3
+    good_rounds_D11: 1
+    good_rounds_pilot: 1
+  - id: T12.7.N2
+    objective: O14
+    description: Transformar uma tríade mantendo a fundamental
+    condition: Corrigir terça e/ou quinta; diferenciar mudança de qualidade de grafia enarmônica.
+    families:
+    - TR40
+    - TR41
+    - TR42
+    recipe:
+      TR40: 4
+      TR41: 3
+      TR42: 3
+    good_rounds_D11: 1
+    good_rounds_pilot: 1
+  - id: T12.7.N3
+    objective: O15
+    description: Produzir tríades em pauta nas duas claves
+    condition: Escrever notas simultâneas com acidente correto em estado fundamental fechado, sem armadura.
+    families:
+    - TR43
+    - TR44
+    - TR45
+    recipe:
+      TR43: 4
+      TR44: 3
+      TR45: 3
+    good_rounds_D11: 2
+    good_rounds_pilot: 1
+- id: T12.8
+  title: Fundamental, baixo e inversões
+  dimension: h
+  prerequisite: T12.7, T10.8 apenas como contraste
+  card: 'Dó–Mi–Sol, Mi–Sol–Dó, Sol–Dó–Mi: mesmas notas, baixos diferentes. Estado fundamental: baixo é a fundamental;
+    primeira inversão: terça; segunda: quinta. Reordenar notas superiores sem mudar o baixo não muda a inversão.'
+  levels:
+  - id: T12.8.N1
+    objective: O16
+    description: Identificar baixo e fundamental de tríades em diferentes disposições
+    condition: Reconstruir ordem tertiana a partir de grafia; não pressupor nota mais grave como raiz.
+    families:
+    - TR46
+    - TR47
+    - TR48
+    recipe:
+      TR46: 4
+      TR47: 3
+      TR48: 3
+    good_rounds_D11: 1
+    good_rounds_pilot: 1
+  - id: T12.8.N2
+    objective: O17
+    description: Classificar e construir inversões em estado fechado
+    condition: Distinguir 0/1/2; especificar baixo e ordem quando solicitada.
+    families:
+    - TR49
+    - TR50
+    - TR51
+    recipe:
+      TR49: 4
+      TR50: 3
+      TR51: 3
+    good_rounds_D11: 1
+    good_rounds_pilot: 1
+  - id: T12.8.N3
+    objective: O18
+    description: Interpretar cifras com baixo indicado e distinguir disposição
+    condition: Ler e escrever barra para baixo que integra tríade; reconhecer limite de cifra sem oitava.
+    families:
+    - TR52
+    - TR53
+    - TR54
+    recipe:
+      TR52: 4
+      TR53: 3
+      TR54: 3
+    good_rounds_D11: 2
+    good_rounds_pilot: 1
+- id: T12.9
+  title: Escuta e reconstrução
+  dimension: i
+  prerequisite: T12.3–8, T10.9
+  card: Ouça o acorde inteiro, compare sonoridades, depois reconstrua com referência dada. Não use tristeza/felicidade
+    nem altura absoluta. Na aumentada, a simetria impede recuperar raiz única só pelo som.
+  levels:
+  - id: T12.9.N1
+    objective: O19
+    description: Classificar as quatro qualidades em estado fundamental fechado
+    condition: Generalizar entre raízes, registros e bloco/arpejo; primeiro escuta comparada, depois isolada.
+    families:
+    - TR55
+    - TR56
+    - TR57
+    recipe:
+      TR55: 4
+      TR56: 3
+      TR57: 3
+    good_rounds_D11: 1
+    good_rounds_pilot: 1
+  - id: T12.9.N2
+    objective: O20
+    description: Reconstruir as alturas de uma tríade ouvida com referência
+    condition: Sem ouvido absoluto; produzir duas alturas relativas a raiz marcada; separar grafia.
+    families:
+    - TR58
+    - TR59
+    - TR60
+    recipe:
+      TR58: 4
+      TR59: 3
+      TR60: 3
+    good_rounds_D11: 1
+    good_rounds_pilot: 1
+  - id: T12.9.N3
+    objective: O21
+    description: Reconhecer inversões auditivamente com fundamental de referência
+    condition: Identificar função da nota grave em relação à raiz fornecida; sem exigir raiz absoluta nem inversão
+      da aumentada isolada.
+    families:
+    - TR61
+    - TR62
+    - TR63
+    recipe:
+      TR61: 4
+      TR62: 3
+      TR63: 3
+    good_rounds_D11: 2
+    good_rounds_pilot: 1
+- id: T12.10
+  title: Tríades, escalas e música
+  dimension: j
+  prerequisite: T5/6, T8–11, T12.8/9
+  card: Os graus 1,3,5 de uma escala formam a tríade da tônica. Outros graus também podem servir de fundamental.
+    Um acorde maior não determina sozinho a tonalidade. Não memorizar funções nem graus romanos nesta etapa.
+  levels:
+  - id: T12.10.N1
+    objective: O22
+    description: Extrair e classificar tríades de escalas fornecidas
+    condition: Empilhar graus alternados, inclusive cruzar oitava; distinguir fundamental e tônica.
+    families:
+    - TR64
+    - TR65
+    - TR66
+    recipe:
+      TR64: 4
+      TR65: 3
+      TR66: 3
+    good_rounds_D11: 1
+    good_rounds_pilot: 1
+  - id: T12.10.N2
+    objective: O23
+    description: Aplicar cifra, leitura, ritmo e escuta em fragmento original
+    condition: Relacionar um evento harmônico contextualizado a uma representação e manter escuta indispensável.
+    families:
+    - TR67
+    - TR68
+    - TR69
+    recipe:
+      TR67: 4
+      TR68: 3
+      TR69: 3
+    good_rounds_D11: 2
+    good_rounds_pilot: 1
+- id: T12.11
+  title: Revisão integrada
+  dimension: origem
+  prerequisite: T12.1–10
+  card: A mesma tríade pode aparecer no teclado, na pauta, em cifra ou como som. Resolva sem legenda; depois veja
+    a explicação.
+  levels:
+  - id: T12.11.N1
+    objective: O24
+    description: Integrar conhecimentos da etapa em estímulos inéditos e recuperar lacunas
+    condition: 10 origens, duas escutas indispensáveis e pelo menos uma produção por receita; sem novo conteúdo.
+    recipes:
+      A:
+        TR01: 1
+        TR08: 1
+        TR13: 1
+        TR20: 1
+        TR28: 1
+        TR32: 1
+        TR37: 1
+        TR46: 1
+        TR55: 1
+        TR65: 1
+      B:
+        TR01: 1
+        TR09: 1
+        TR14: 1
+        TR24: 1
+        TR27: 1
+        TR33: 1
+        TR39: 1
+        TR54: 1
+        TR58: 1
+        TR66: 1
+      C:
+        TR01: 1
+        TR10: 1
+        TR16: 1
+        TR23: 1
+        TR29: 1
+        TR35: 1
+        TR40: 1
+        TR48: 1
+        TR61: 1
+        TR68: 1
+    good_rounds_D11: 3
+    good_rounds_pilot: 2
+staffRules:
+  clef_positions:
+    sol: Lá3–Dó6
+    fá: Dó2–Mi4
+  no_key_signature_isolated: true
+  context_accidentals: T9/T11
+  max_ledger_lines: 2
+constraints:
+  sim_nao_max: 0
+  regular_family_counts:
+  - 4
+  - 3
+  - 3
+  max_long_per_game: 4
+  review_exact_origins: 10
+  review_exact_auditory: 2
+  no_double_accidentals: true
+  no_activation: true
+lab:
+  optional: true
+  scored: false
+  proposed: true

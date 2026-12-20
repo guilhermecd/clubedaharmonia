@@ -1,0 +1,38 @@
+# Matriz de competências T1–T12 — extensão v0.13 candidata
+
+20/12/2026. Documento incremental: a [matriz T1–T11 v0.12](MATRIZ-COMPETENCIAS-T1-T11-v0.12.md) permanece normativa e integralmente preservada para C01–C23. Esta extensão não altera os seus estados, evidências, requisitos, objetivos, CP ou registros históricos. C24 é candidata até integração pelo proprietário; não implementada/ativa; V1–V5 pendentes. Base main a5efb05bd03ee4a119e6f0b91533c57b89ea64c7.
+
+## C24 — Estruturar, representar, reconhecer e aplicar tríades e cifras
+
+Ao final, o aluno identifica componentes e qualidades de tríades tertianas, forma e representa acordes com grafia e altura adequadas, lê cifras e baixos indicados, reconhece sonoridades e aplica tríades em contexto tonal explicitamente fornecido. Escopo: catálogo da T12, sem acidentes duplos, sem tétrades ou função harmônica formal.
+
+| Dimensão | Evidência independente | Origem |
+|---|---|---|
+| a | Distinguir intervalo, acorde, arpejo e componentes | T12.1 |
+| b | Relacionar nomes, letras e primeiras cifras | T12.2 |
+| c | Formar/classificar tríades maiores | T12.3 |
+| d | Formar/classificar tríades menores | T12.4 |
+| e | Formar/classificar tríades diminutas | T12.5 |
+| f | Formar/classificar tríades aumentadas | T12.6 |
+| g | Traduzir cifras, teclado, grafia e pauta | T12.7 |
+| h | Identificar fundamental, baixo e inversões, construir realizações | T12.8 |
+| i | Discriminar, classificar e reconstruir por escuta com referência quando necessária | T12.9 |
+| j | Extrair tríades de escala fornecida, aplicar em trecho musical delimitado | T12.10 |
+
+[T12.11](../trilha/T12-triades-e-cifras/FICHA.md) integra as dez dimensões, sem criar nova competência. Atribuição complementar C01–C23 somente por operação indispensável; consultar [evidências por família](../trilha/T12-triades-e-cifras/EVIDENCIAS-POR-FAMILIA.md), fonte normativa de correspondência local. Não inferir grafia por MIDI, escuta por feedback, inversão de acordes pela inversão intervalar, nem função pela qualidade. Nenhum domínio retroativo. Aumentada simétrica não permite raiz ou inversão por escuta isolada.
+
+CP local experimental: dois momentos de 44 itens válidos, pelo menos 36 integrais por momento, dimensão i seis itens com ao menos cinco integrais em cada momento; cobertura e lacunas conforme [plano V1–V5](../trilha/T12-triades-e-cifras/VALIDACAO-PEDAGOGICA.md). Não constitui gate. Retenção e transferência separadas de passagem, ajuda reveladora ou liberação manual. Nenhuma migração.
+
+## Totais documentais após integração proposta
+
+| Indicador | T1–T11 | T12 | Projeção T1–T12 |
+|---|---:|---:|---:|
+| Partes | 100 | 11 | 111 |
+| Níveis | 224 | 24 | 248 |
+| Objetivos | 227 | 24 | 251 |
+| Receitas | 236 | 26 | 262 |
+| Competências | 23 | 1 | 24 |
+| Rodadas D11 | 335 | 36 | 371 |
+| Rodadas híbrido inativo | 235 | 25 | 260 |
+
+[Encerramento e transição da Trilha 1](../trilha/T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md). Não são medidas de eficácia, tempo real ou implementação.

@@ -14,7 +14,7 @@
 - [T10 — Intervalos](T10-intervalos/README.md) — Especificação pedagógica aprovada pelo proprietário (20/12/2026); não implementada, não ativa; V1–V5 pendentes. [Registro de aprovação](T10-intervalos/APROVACAO-E-INTEGRACAO.md).
 - [T11 — Escalas menores](T11-escalas-menores/README.md) — Especificação pedagógica aprovada pelo proprietário (20/12/2026); não implementada, não ativa; V1–V5 pendentes. [Registro de aprovação](T11-escalas-menores/APROVACAO-E-INTEGRACAO.md).
 
-T12: prevista no [plano](../planejamento/2b-plano-T6-a-T12.md); a pasta será criada quando houver conteúdo. A compatibilidade definitiva da T11 com ela fica pendente ([transição T11–T12](T11-escalas-menores/TRANSICAO-T12.md)).
+- [T12 — Tríades e cifras](T12-triades-e-cifras/README.md) — Especificação pedagógica candidata, não implementada/ativa; V1–V5 pendentes. [Encerramento da Trilha 1](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md).
 
 As versões pedagógicas aprovadas T1–T6 estão em `revisao-v2.0/` de cada etapa; as especificações no diretório pai são preservadas, não substituídas automaticamente.
 
@@ -37,3 +37,7 @@ Totais atuais projetados: 90 partes, 201 níveis, 204 objetivos, 211 receitas, 2
 ## Estado documental T1–T11
 
 Totais atuais projetados: 100 partes, 224 níveis, 227 objetivos, 236 receitas, 23 competências, 335 rodadas D11 e 235 no híbrido experimental inativo. Histórico T1–T10: 90 partes, 201 níveis, 204 objetivos, 211 receitas, 22 competências, 301/211 rodadas. [Matriz v0.12](../metodologia/MATRIZ-COMPETENCIAS-T1-T11-v0.12.md). Próxima autoria: T12, com a [transição T11–T12](T11-escalas-menores/TRANSICAO-T12.md). Não implica implementação ou ativação.
+
+## Estado documental T1–T12 (proposta de integração)
+
+Totais projetados: 111 partes, 248 níveis, 251 objetivos, 262 receitas, 24 competências (C24 candidata), 371 rodadas D11 e 260 no híbrido experimental inativo. [Matriz v0.13, extensão da v0.12](../metodologia/MATRIZ-COMPETENCIAS-T1-T12-v0.13.md). [Decisões locais](T12-triades-e-cifras/REGISTRO-DE-DECISOES.md) e [encerramento](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md). V1–V5 pendentes; não implica implementação, ativação, certificação ou alteração de etapas anteriores.

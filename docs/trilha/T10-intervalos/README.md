@@ -1,5 +1,7 @@
 # T10 — Intervalos
 
+> **Estado atual (20/12/2026):** especificação pedagógica **aprovada pelo proprietário**; validação V1–V5 não iniciada, não implementada e não ativa. Ver [registro de aprovação e integração](APROVACAO-E-INTEGRACAO.md). O texto abaixo é o aprovado, com o estado histórico de 19/12/2026.
+
 19/12/2026 · especificação candidata para revisão do proprietário. Não aprovada, implementada, ativada ou validada. Base oficial `main` em `443c2310998d7cdc359195def3d736318d27c6dd`. Metodologia v3.4, contrato v1.3, matriz v0.10, T7 v2.0, T8 e T9. Nova diretriz do proprietário: idade não restringe currículo; não modifica retroativamente etapas.
 
 | Parte | Níveis | D11 | Híbrido inativo |

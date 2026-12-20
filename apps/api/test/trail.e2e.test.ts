@@ -1,15 +1,13 @@
 import { readFileSync } from 'node:fs';
-import { type TrailQuestion, findStage, findSubstage } from '@clube/games';
+import { findStage, findSubstage } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import {
   answerRound,
-  answerTo,
   api,
   createTestApp,
   joinAsStudent,
-  questionsOf,
   resetDatabase,
   teacherWithClassroom,
 } from './support/test-app.js';

@@ -1,5 +1,4 @@
 ﻿import {
-  type FindQuestion,
   type PairsQuestion,
   type PlaceQuestion,
   type SequenceQuestion,

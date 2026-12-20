@@ -8,7 +8,7 @@ import {
   hasOptions,
 } from '@clube/games';
 import { ptBR } from '@clube/i18n';
-import { stemOf, whiteKeyNote } from '@clube/theory';
+import { whiteKeyNote } from '@clube/theory';
 import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

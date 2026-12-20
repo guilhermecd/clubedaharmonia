@@ -14,12 +14,10 @@ import {
   findSubstage,
   minimumRounds,
   readySubstages,
-  type Stage,
   type Substage,
   type SubstageProgress,
 } from './index';
 
-const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 const substageTitle = (id: string) => {
   const [stage, n] = id.split('.') as [string, string];
   return (ptBR.trail.substages as Record<string, Record<string, string>>)[stage]![n];

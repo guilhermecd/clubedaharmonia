@@ -9,7 +9,7 @@
 - [Trilha 1 — fichas por etapa](trilha/README.md)
 - [Referencial metodológico](metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.4.md)
 - [Registro de decisões e pendências](validacao/REGISTRO-DE-DECISOES-v3.4.md)
-- [Matriz de competências v0.11](metodologia/MATRIZ-COMPETENCIAS-T1-T10-v0.11.md)
+- [Matriz de competências v0.12](metodologia/MATRIZ-COMPETENCIAS-T1-T11-v0.12.md)
 - [Contrato dos jogos v1.3](metodologia/CONTRATO-PEDAGOGICO-DOS-JOGOS-v1.3.md)
 - [Plano integrado de validação v1.4](validacao/PLANO-VALIDACAO-T1-T9-v1.4.md)
 - [Pesquisa D18 (23 referências)](referencias/D18-PESQUISA-PEDAGOGICA-EXTERNA-v1.0.md)

@@ -12,8 +12,9 @@
 - [T8 — Escala maior](T8-escala-maior/README.md) — Especificação pedagógica aprovada; não implementada.
 - [T9 — Armaduras de clave](T9-armaduras-de-clave/README.md) — Especificação pedagógica aprovada, inativa; V1–V5 pendentes.
 - [T10 — Intervalos](T10-intervalos/README.md) — Especificação pedagógica aprovada pelo proprietário (20/12/2026); não implementada, não ativa; V1–V5 pendentes. [Registro de aprovação](T10-intervalos/APROVACAO-E-INTEGRACAO.md).
+- [T11 — Escalas menores](T11-escalas-menores/README.md) — Especificação pedagógica aprovada pelo proprietário (20/12/2026); não implementada, não ativa; V1–V5 pendentes. [Registro de aprovação](T11-escalas-menores/APROVACAO-E-INTEGRACAO.md).
 
-T11–T12: previstas no [plano](../planejamento/2b-plano-T6-a-T12.md); pastas serão criadas quando houver conteúdo. A compatibilidade definitiva da T10 com elas fica pendente ([transição T10–T11](T10-intervalos/TRANSICAO-T11.md)).
+T12: prevista no [plano](../planejamento/2b-plano-T6-a-T12.md); a pasta será criada quando houver conteúdo. A compatibilidade definitiva da T11 com ela fica pendente ([transição T11–T12](T11-escalas-menores/TRANSICAO-T12.md)).
 
 As versões pedagógicas aprovadas T1–T6 estão em `revisao-v2.0/` de cada etapa; as especificações no diretório pai são preservadas, não substituídas automaticamente.
 
@@ -29,6 +30,10 @@ Histórico de fechamento T7: próxima etapa então prevista T8 — Escala maior.
 
 Totais atuais projetados: 79 partes, 173 níveis, 176 objetivos, 181 receitas, 21 competências, 261 rodadas D11 e 182 no híbrido experimental inativo. Histórico T1–T8: 70 partes, 151 níveis/objetivos, 157 receitas, 20 competências, 229/159 rodadas. Próxima autoria: T10, após revisão de governança; [transição T9–T10](T9-armaduras-de-clave/TRANSICAO-T10.md). [Metodologia v3.4](../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.4.md), [matriz v0.10](../metodologia/MATRIZ-COMPETENCIAS-T1-T9-v0.10.md). Não implica implementação ou ativação.
 
-## Estado documental T1–T10
+## Estado documental T1–T10 (histórico, substituído pelo T1–T11 abaixo)
 
 Totais atuais projetados: 90 partes, 201 níveis, 204 objetivos, 211 receitas, 22 competências, 301 rodadas D11 e 211 no híbrido experimental inativo. Histórico T1–T9: 79 partes, 173 níveis, 176 objetivos, 181 receitas, 21 competências, 261/182 rodadas. [Matriz v0.11](../metodologia/MATRIZ-COMPETENCIAS-T1-T10-v0.11.md). Próxima autoria: T11, com a [transição T10–T11](T10-intervalos/TRANSICAO-T11.md). Não implica implementação ou ativação.
+
+## Estado documental T1–T11
+
+Totais atuais projetados: 100 partes, 224 níveis, 227 objetivos, 236 receitas, 23 competências, 335 rodadas D11 e 235 no híbrido experimental inativo. Histórico T1–T10: 90 partes, 201 níveis, 204 objetivos, 211 receitas, 22 competências, 301/211 rodadas. [Matriz v0.12](../metodologia/MATRIZ-COMPETENCIAS-T1-T11-v0.12.md). Próxima autoria: T12, com a [transição T11–T12](T11-escalas-menores/TRANSICAO-T12.md). Não implica implementação ou ativação.

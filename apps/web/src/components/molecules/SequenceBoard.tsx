@@ -21,6 +21,8 @@ export function useSequenceBoard({
   fixed,
   answer,
   onReady,
+  renderWord = (word) => word,
+  cardsLabel,
 }: {
   /** The words on the cards, shuffled. */
   cards: readonly string[];
@@ -38,6 +40,10 @@ export function useSequenceBoard({
   answer?: readonly string[] | undefined;
   /** The position of the card in each place, in order. */
   onReady: (order: number[]) => void;
+  /** T1 v2.0 (DO): how a word shows, wherever it is (an arrow beside it); the word alone without it. */
+  renderWord?: ((word: string) => ReactNode) | undefined;
+  /** What the cards are, for screen readers ("Nomes para escolher" without it). */
+  cardsLabel?: string | undefined;
 }): { places: ReactNode; cards: ReactNode } {
   const { t } = useTranslation();
   // the card in each place
@@ -76,7 +82,7 @@ export function useSequenceBoard({
               <span
                 className={`${PLACE} ${right ? 'bg-acerto text-texto-sobre-acerto' : 'bg-fora text-texto-sobre-fora'}`}
               >
-                {word}
+                {renderWord(word ?? '')}
                 <Icon name={right ? 'check' : 'cross'} size={18} />
                 <span className="sr-only">{t(right ? 'sequence.right' : 'sequence.wrong')}</span>
               </span>
@@ -87,7 +93,7 @@ export function useSequenceBoard({
                   aria-hidden={right}
                 >
                   <span className="sr-only">{t('sequence.was')}</span>
-                  {answer[i]}
+                  {renderWord(answer[i]!)}
                 </span>
               )}
             </li>
@@ -109,7 +115,7 @@ export function useSequenceBoard({
                 onClick={() => set(i, undefined)}
                 className={`${PLACE} border-2 border-primaria bg-item-ativo text-texto transition-transform enabled:active:scale-[0.97]`}
               >
-                {word}
+                {renderWord(word)}
               </button>
             )}
           </li>
@@ -122,7 +128,7 @@ export function useSequenceBoard({
     <div className="flex flex-col gap-3">
       <div
         role="group"
-        aria-label={t('sequence.cards')}
+        aria-label={cardsLabel ?? t('sequence.cards')}
         className="grid gap-2"
         style={columns(reusable ? 4 : cards.length)}
       >
@@ -142,7 +148,7 @@ export function useSequenceBoard({
                   : 'border-borda bg-superficie text-texto enabled:hover:border-primaria',
               ].join(' ')}
             >
-              {word}
+              {renderWord(word)}
             </button>
           );
         })}

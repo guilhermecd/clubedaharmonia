@@ -1,4 +1,4 @@
-import type { ListenOption, ListenQuestion } from '@clube/games';
+import type { ListenOption, ListenQuestion, Move } from '@clube/games';
 import type { TFunction } from 'i18next';
 
 type PublicListen = Omit<ListenQuestion, 'correctIndex'>;
@@ -56,9 +56,89 @@ export function t1Feedback(
         ? { title: yes, line }
         : { title: f(lowerSecond ? 'secondWasLower' : 'secondWasHigher'), line: `${f('hearBoth')} ${lower(line)}` };
     }
+    // ATG, ATA, ATM: the one asked among three
+    case 't1Lowest':
+    case 't1Highest':
+    case 't1Middle': {
+      const number = soundNumber(right);
+      const key = q.prompt === 't1Lowest' ? 'lowestIs' : q.prompt === 't1Highest' ? 'highestIs' : 'middleIs';
+      const line = f(key, { number });
+      return correct ? { title: yes, line } : { title: f('wasSound', { number }), line: `${line} ${f('hearThree')}` };
+    }
+    // DV and DG: two notes far apart
+    case 't1Direction':
+    case 't1PathTwo': {
+      const up = right.kind === 'contour' ? movesOf(right.value)[0] === 'up' : right.value === 'up';
+      return correct
+        ? { title: yes, line: f(up ? 'wentUp' : 'wentDown') }
+        : { title: f('listenAgain'), line: f(up ? 'secondUpPath' : 'secondDownPath') };
+    }
+    // DM: three notes one way
+    case 't1PathThree': {
+      const up = movesOf(right.value as number[])[0] === 'up';
+      return correct
+        ? { title: yes, line: f(up ? 'pathUp' : 'pathDown') }
+        : { title: f('listenAgain'), line: f(up ? 'wholeUp' : 'wholeDown') };
+    }
+    // DI: the second higher, the same or lower
+    case 't1Compare': {
+      const answer = f(
+        right.value === 'secondHigher' ? 'wentUp' : right.value === 'secondLower' ? 'wentDown' : 'stayed',
+      );
+      return correct
+        ? { title: yes, line: answer }
+        : { title: f('listenAgain'), line: f('compareAgain', { answer: lower(answer) }) };
+    }
     default:
       return { title: correct ? yes : f('listenAgain'), line: '' };
   }
+}
+
+/** The moves of a drawing (`[0, 1, 1, 0]` → sobe, repete, desce). */
+export const movesOf = (heights: readonly number[]): Move[] =>
+  heights.slice(1).map((h, i) => (h > heights[i]! ? 'up' : h < heights[i]! ? 'down' : 'same'));
+
+/** "sobe, repete, desce". */
+export const movesText = (t: TFunction, moves: readonly Move[]): string =>
+  moves.map((m) => (t as unknown as Translate)(`listen.moves.${m}`)).join(', ');
+
+/** The label of a drawing of T1 v2.0, move by move: "Desenho: sobe, repete, desce". */
+export const contourMovesLabel = (t: TFunction, heights: readonly number[]): string =>
+  (t as unknown as Translate)('listen.contourLabel', { shape: movesText(t, movesOf(heights)) });
+
+/**
+ * DC · "Qual desenho mostra todos os movimentos?" (a choice) and DO (built): ✓ every move right, ~
+ * x of n, ✗ none; the right path said move by move.
+ */
+export function pathFeedback(
+  t: TFunction,
+  right: readonly Move[],
+  given: readonly Move[],
+): { result: 'correct' | 'partial' | 'wrong'; title: string; line: string } {
+  const f = (key: string, values: Record<string, unknown> = {}) =>
+    (t as unknown as Translate)(`listen.t1.${key}`, values);
+  const hits = right.filter((m, i) => given[i] === m).length;
+  if (hits === right.length) return { result: 'correct', title: f('correct'), line: f('allMoves') };
+  const line = `${f('someMoves', { right: hits, total: right.length })} ${f('thePath', { moves: movesText(t, right) })}`;
+  return { result: hits > 0 ? 'partial' : 'wrong', title: f(hits > 0 ? 'partial' : 'listenAgain'), line };
+}
+
+/** ATO, TO: the order of the cards. */
+export function orderFeedback(
+  t: TFunction,
+  right: readonly number[],
+  given: readonly number[],
+): { result: 'correct' | 'partial' | 'wrong'; title: string; line: string } {
+  const f = (key: string, values: Record<string, unknown> = {}) =>
+    (t as unknown as Translate)(`listen.t1.${key}`, values);
+  const hits = right.filter((card, i) => given[i] === card).length;
+  if (hits === right.length) return { result: 'correct', title: f('correct'), line: f('orderFound') };
+  const order = right.map((card) => (t as unknown as Translate)('soundSequence.card', { number: card + 1 })).join(', ');
+  return {
+    result: hits > 0 ? 'partial' : 'wrong',
+    title: f(hits > 0 ? 'partial' : 'listenAgain'),
+    line: f('rightOrder', { order }),
+  };
 }
 
 /** "O Som 2..." inside a sentence after a colon: "o Som 2...". */

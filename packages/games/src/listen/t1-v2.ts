@@ -23,9 +23,9 @@
  * Competencies: one per family, as the YAML gives it (`families.<id>.competency`); CC is
  * conceptual (decision of 19/12/2026): it records C15 but never as listening.
  */
-import { shuffle } from '../random';
+import { pick, shuffle } from '../random';
 import { type DrawState, evenly, pickNew } from '../drawing';
-import type { StatementQuestion } from '../keyboard/questions';
+import type { Move, SoundSequenceQuestion, StatementQuestion } from '../keyboard/questions';
 import { type Family, type LevelSpec, withEvidence } from '../v2/rounds';
 import { pitchName } from './draw';
 import {
@@ -408,6 +408,261 @@ const secondPitch = (gaps: readonly [number, number]): Family => ({
   },
 });
 
+// ---- T1.2 N5 · three pitches (ATG, ATA, ATM, ATO)
+
+/** Gaps between neighbouring pitches of three (sheet: "≥3 semitons, inicialmente 3–7"). */
+export const TRIPLE_GAPS: readonly [number, number] = [3, 7];
+
+/** Three distinct piano notes, lowest first, with gaps of 3 to 7 semitones; never the same three in a round. */
+export function pitchTriple(state: DrawState): [number, number, number] {
+  const [min, max] = TRIPLE_GAPS;
+  const triples: [number, number, number][] = [];
+  for (let low = T1_LOWEST; low <= T1_HIGHEST; low++) {
+    for (let a = min; a <= max; a++) {
+      for (let b = min; b <= max; b++) if (low + a + b <= T1_HIGHEST) triples.push([low, low + a, low + a + b]);
+    }
+  }
+  return pickNew(state, triples, (t) => `triple:${t.join('-')}`);
+}
+
+/**
+ * ATG, ATA, ATM · three sounds, the one asked at `want`; the other two in any order, so the time
+ * order varies. ATM asks for the middle pitch, which is the second sound heard only when `want`
+ * is 1 (a third of the time): never told by the order.
+ */
+const ofThree = (id: 'ATG' | 'ATA' | 'ATM'): Family => ({
+  id,
+  game: 'listen',
+  options: 3,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    const [low, middle, high] = pitchTriple(state);
+    const asked = id === 'ATG' ? low : id === 'ATA' ? high : middle;
+    const others = shuffle(
+      state.random,
+      [low, middle, high].filter((p) => p !== asked),
+    );
+    const prompt = id === 'ATG' ? 't1Lowest' : id === 'ATA' ? 't1Highest' : 't1Middle';
+    return listening(state, prompt, placeAt(others.map(pianoNote), pianoNote(asked), want), soundOptions(3), want);
+  },
+});
+
+/** The orders of three cards that are not already from the lowest: heard in order, nothing is told. */
+const UNSORTED: readonly (readonly [number, number, number])[] = [
+  [0, 2, 1],
+  [1, 0, 2],
+  [1, 2, 0],
+  [2, 0, 1],
+  [2, 1, 0],
+];
+
+/** The flags of a question of T1 v2.0 built by sounds (as `listening`). */
+const HEARD = { mustHear: true, soundRequired: true, evenTiming: true } as const;
+
+/**
+ * ATO · "Organize os três sons do mais grave ao mais agudo.": 3 cards that look the same; card `i`
+ * plays the `i`-th sound. The cards never come already in order, and their orders are spread over
+ * the round.
+ */
+const ATO: Family = {
+  id: 'ATO',
+  game: 'sequence',
+  modality: 'auditory',
+  draw: ({ state }): SoundSequenceQuestion => {
+    const sorted = pitchTriple(state);
+    // the pitch of each card: card i has the sorted pitch shown[i]
+    const shown = evenly(state, 'ATO:order', UNSORTED);
+    const sounds = shown.map((rank) => pianoNote(sorted[rank]!));
+    // the card of each place, from the lowest
+    const answer = [0, 1, 2].map((rank) => shown.indexOf(rank));
+    return { kind: 'soundSequence', index: state.index, ask: 'pitchOrder', sounds, places: 3, answer, ...HEARD };
+  },
+};
+
+// ---- T1.3 · the way of the sound (DV, DG, DM, DI, DC, DO)
+
+/** Seconds from one note of a melody to the next: the note (0.65 s) and a short silence. */
+export const MELODY_STEP = 0.75;
+
+/** A melody of piano notes, each one as long and as loud as the others; a repeated note is struck again. */
+export const melody = (midis: readonly number[]): Sound => ({
+  events: midis.map((m, i) => tone(m, 'piano', PITCH_NOTE_SECONDS, i * MELODY_STEP)),
+});
+
+/** The sign of each move: 1 up, 0 the same, -1 down. */
+export const signsOf = (midis: readonly number[]) => midis.slice(1).map((m, i) => Math.sign(m - midis[i]!));
+
+/**
+ * Pitches for some moves (1, 0, -1), from a start that keeps them in the range; each move up or
+ * down of 3 or 4 semitones (`steps`), or of `gap` when given. Never the same melody twice.
+ */
+export function pitchesFor(state: DrawState, signs: readonly number[], steps: readonly [number, number]): number[] {
+  for (let tries = 0; tries < 200; tries++) {
+    const sizes = signs.map(() => steps[0] + Math.floor(state.random() * (steps[1] - steps[0] + 1)));
+    const offsets = signs.reduce<number[]>((acc, sign, i) => [...acc, acc[i]! + sign * sizes[i]!], [0]);
+    const low = T1_LOWEST - Math.min(...offsets);
+    const high = T1_HIGHEST - Math.max(...offsets);
+    if (low > high) continue;
+    const start = low + Math.floor(state.random() * (high - low + 1));
+    const midis = offsets.map((o) => start + o);
+    const key = `melody:${midis.join('-')}`;
+    if (state.used.has(key)) continue;
+    state.used.add(key);
+    return midis;
+  }
+  throw new Error(`no melody for ${signs.join(',')}`);
+}
+
+/** The drawing of some moves: one dot per note, from the same start (0), up 1, the same, or down 1. */
+export const contourOf = (signs: readonly number[]): number[] =>
+  signs.reduce<number[]>((acc, sign, i) => [...acc, acc[i]! + sign], [0]);
+
+/**
+ * Drawings of several sets of moves on one scale: every one starts at the same height (so the start
+ * tells nothing), and all lie at 0 or above.
+ */
+const contours = (sets: readonly (readonly number[])[]): ListenOption[] => {
+  const drawn = sets.map(contourOf);
+  const lowest = Math.min(...drawn.flat());
+  return drawn.map((heights) => ({ kind: 'contour', value: heights.map((h) => h - lowest) }));
+};
+
+/** DV · "O som subiu ou desceu?": two notes 12–19 semitones apart; options Subiu, Desceu; `want` 0 = up. */
+const DV: Family = {
+  id: 'DV',
+  game: 'listen',
+  options: 2,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    const [low, high] = pitchPair(state, PITCH_GAPS['T1-O02']!);
+    const notes = want === 0 ? [low, high] : [high, low];
+    return listening(state, 't1Direction', [melody(notes)], [text('up'), text('down')], want);
+  },
+};
+
+/** DG · "Qual desenho representa o caminho?": two notes, two opposite drawings; the right one at `want`. */
+const DG = (gaps: readonly [number, number]): Family => ({
+  id: 'DG',
+  game: 'listen',
+  options: 2,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    const [low, high] = pitchPair(state, gaps);
+    const up = evenly(state, 'DG:way', [true, false]);
+    const sign = up ? 1 : -1;
+    const options = contours(placeAt([[-sign]], [sign], want));
+    return listening(state, 't1PathTwo', [melody(up ? [low, high] : [high, low])], options, want);
+  },
+});
+
+/** DM · "Qual desenho mostra a sequência?": three notes going one way (3–4 semitones each); up or down drawn. */
+const DM: Family = {
+  id: 'DM',
+  game: 'listen',
+  options: 2,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    const sign = evenly(state, 'DM:way', [1, -1]);
+    const notes = pitchesFor(state, [sign, sign], [3, 4]);
+    const options = contours(placeAt([[-sign, -sign]], [sign, sign], want));
+    return listening(state, 't1PathThree', [melody(notes)], options, want);
+  },
+};
+
+/**
+ * DI · "O segundo som ficou mais grave, igual ou mais agudo?": two notes, the same or 3–4 semitones
+ * apart. Options in that order (low before high, the rule of the project); `want` is the class.
+ */
+const DI: Family = {
+  id: 'DI',
+  game: 'listen',
+  options: 3,
+  modality: 'auditory',
+  // the class is the answer (options in a fixed order): about a third of each
+  draw: ({ state, want }) => {
+    const sign = want - 1;
+    const notes = pitchesFor(state, [sign], [3, 4]);
+    const options = [text('secondLower'), text('equal'), text('secondHigher')];
+    return listening(state, 't1Compare', [melody(notes)], options, want);
+  },
+};
+
+/** The kinds of paths of O10 (sheet: monotonic, a turn each way, and a repeated note). */
+type PathKind = 'monotonic' | 'upDown' | 'downUp' | 'repeat';
+const PATH_KINDS: readonly PathKind[] = ['monotonic', 'upDown', 'downUp', 'repeat'];
+
+/** Every set of `moves` moves, each up, the same or down. */
+const allSigns = (moves: number): number[][] =>
+  moves === 0 ? [[]] : allSigns(moves - 1).flatMap((rest) => [1, 0, -1].map((s) => [s, ...rest]));
+
+/** The kind of a set of moves. */
+export function pathKind(signs: readonly number[]): PathKind | undefined {
+  if (signs.every((s) => s === 0)) return undefined;
+  if (signs.includes(0)) return 'repeat';
+  if (signs.every((s) => s === signs[0])) return 'monotonic';
+  return signs[0] === 1 ? 'upDown' : 'downUp';
+}
+
+/** A set of moves of a kind, drawn among all of them. */
+const signsOfKind = (state: DrawState, kind: PathKind, moves: number): number[] =>
+  pickNew(
+    state,
+    allSigns(moves).filter((s) => pathKind(s) === kind),
+    (s) => `path:${s.join(',')}`,
+  );
+
+/**
+ * DC · "Qual desenho mostra todos os movimentos?": 3 or 4 notes (2 and 4 questions in a round),
+ * three different drawings with the same start and the same number of moves; one is right, and at
+ * least one wrong one goes the same way in the first move.
+ */
+const DC: Family = {
+  id: 'DC',
+  game: 'listen',
+  options: 3,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    const notes = evenly(state, 'DC:notes', [3, 4, 4]);
+    const signs = signsOfKind(state, evenly(state, 'DC:kind', PATH_KINDS), notes - 1);
+    const others = allSigns(notes - 1).filter((s) => s.join() !== signs.join());
+    const sameStart = pick(
+      state.random,
+      others.filter((s) => s[0] === signs[0]),
+    );
+    const third = pick(
+      state.random,
+      others.filter((s) => s.join() !== sameStart.join()),
+    );
+    const options = contours(placeAt(shuffle(state.random, [sameStart, third]), signs, want));
+    return listening(state, 't1PathAll', [melody(pitchesFor(state, signs, [3, 4]))], options, want);
+  },
+};
+
+/** The arrows of DO, in the sheet's order (↗, →, ↘). */
+export const MOVES: readonly Move[] = ['up', 'same', 'down'];
+
+/** DO · "Monte o caminho de cada som até o próximo.": an arrow for each move, from a bank of 3 (2 with 3 notes, 2 with 4). */
+const DO: Family = {
+  id: 'DO',
+  game: 'sequence',
+  modality: 'auditory',
+  draw: ({ state }): SoundSequenceQuestion => {
+    const notes = evenly(state, 'DO:notes', [3, 4]);
+    const signs = signsOfKind(state, evenly(state, 'DO:kind', PATH_KINDS), notes - 1);
+    const answer = signs.map((s) => MOVES.indexOf(s === 1 ? 'up' : s === 0 ? 'same' : 'down'));
+    return {
+      kind: 'soundSequence',
+      index: state.index,
+      ask: 'path',
+      sounds: [melody(pitchesFor(state, signs, [3, 4]))],
+      arrows: MOVES,
+      places: notes - 1,
+      answer,
+      ...HEARD,
+    };
+  },
+};
+
 // ---- levels
 
 /** A level: its objective, the YAML's competency for it, and its recipe. */
@@ -442,5 +697,29 @@ export const T1_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
       { family: recording(CC), id: 'CC', count: 2 },
     ]),
   ],
-  'T1.2': ['T1-O02', 'T1-O03', 'T1-O04', 'T1-O05'].map(pitchLevel),
+  'T1.2': [
+    ...['T1-O02', 'T1-O03', 'T1-O04', 'T1-O05'].map(pitchLevel),
+    level('T1-O06', [
+      { family: recording(ofThree('ATG')), id: 'ATG', count: 3 },
+      { family: recording(ofThree('ATA')), id: 'ATA', count: 2 },
+      { family: recording(ofThree('ATM')), id: 'ATM', count: 2 },
+      { family: recording(ATO), id: 'ATO', count: 3 },
+    ]),
+  ],
+  'T1.3': [
+    level('T1-O07', [
+      { family: recording(DV), id: 'DV', count: 4 },
+      { family: recording(DG(PITCH_GAPS['T1-O02']!)), id: 'DG', count: 6 },
+    ]),
+    level('T1-O08', [
+      { family: recording(DG(PITCH_GAPS['T1-O04']!)), id: 'DG', count: 4 },
+      { family: recording(DM), id: 'DM', count: 6 },
+    ]),
+    // the sheet's exception: one family for the whole level (YAML varietyException)
+    level('T1-O09', [{ family: recording(DI), id: 'DI', count: 10 }], { allowLongRuns: true }),
+    level('T1-O10', [
+      { family: recording(DC), id: 'DC', count: 6 },
+      { family: recording(DO), id: 'DO', count: 4 },
+    ]),
+  ],
 };

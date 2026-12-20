@@ -6,10 +6,12 @@ import type {
   KeyboardView,
   ListenOption,
   ListenPrompt,
+  Move,
   NameStimulus,
   PlacePrompt,
   PublicQuestion,
   Sound,
+  SoundSequenceQuestion,
   StaffAnswer,
   StaffTextAsk,
 } from '@clube/games';
@@ -75,6 +77,20 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
   }
   // T1 v2.0 (CC): two sentences by id
   if (q.kind === 'statement') return { kind: 'statement', index: q.index, options: q.statements ?? [] };
+  // T1 v2.0 (ATO, TO, DO): sound cards or a melody and arrows
+  if (q.kind === 'soundSequence') {
+    return {
+      kind: 'soundSequence',
+      index: q.index,
+      ask: q.ask as SoundSequenceQuestion['ask'],
+      sounds: (q.sounds ?? []) as Sound[],
+      places: q.places ?? 0,
+      ...(q.arrows ? { arrows: q.arrows as Move[] } : {}),
+      ...(q.mustHear ? { mustHear: true } : {}),
+      ...(q.soundRequired ? { soundRequired: true } : {}),
+      ...(q.evenTiming ? { evenTiming: true } : {}),
+    };
+  }
   const sign = signOf(q.clefSign);
   if (q.kind === 'spot') {
     const options = (q.cards ?? []).map((card) => ({ note: pitchedFrom(card.note), letter: card.letter as Letter }));

@@ -84,6 +84,11 @@ export function answerTo(q: TrailQuestion, right: boolean): TrailAnswer {
   if (q.kind === 'sequence') return { names: right ? q.answer : [...q.answer.slice(1), q.answer[0]!] };
   // a semitone below each key: never the key, never its name
   if (q.kind === 'keySequence') return { keys: right ? [...q.targets] : q.targets.map((key) => key - 1) };
+  // T1 v2.0: every place wrong (a path: each arrow turned; an order: each card moved one place)
+  if (q.kind === 'soundSequence') {
+    if (right) return { order: [...q.answer] };
+    return { order: q.answer.map((a, i) => (q.ask === 'path' ? (a + 1) % 3 : q.answer[(i + 1) % q.places]!)) };
+  }
   // T2 v2.0 (R3): every key asked for
   if (right) return { keys: q.multiSelect ? [...q.targets] : q.targets.slice(0, q.taps) };
   // a key that is not an answer: one semitone below the lowest target is never one

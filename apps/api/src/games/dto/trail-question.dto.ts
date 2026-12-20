@@ -58,6 +58,14 @@ const ASKS = [
   't1Lower',
   't1Higher',
   't1SecondPitch',
+  't1Lowest',
+  't1Highest',
+  't1Middle',
+  't1Direction',
+  't1PathTwo',
+  't1PathThree',
+  't1Compare',
+  't1PathAll',
   // staffText (and lower, higher)
   'lineOrSpace',
   'whichLine',
@@ -374,7 +382,9 @@ export class PairCardDto {
  * pairs (3 notes to link to 3 names, or to 3 notes on the other clef: the answer is `pairs`),
  * sequence (3 or 4 notes on a staff and cards with names, 1 more than the notes: the answer is `names`, in order),
  * keySequence (3 or 4 notes on a staff and a keyboard: the answer is `keys`, the key of each note in order; a key may repeat),
- * statement (T1 v2.0, CC: two sentences, by id in `statements`; the answer is the optionIndex of the right one).
+ * statement (T1 v2.0, CC: two sentences, by id in `statements`; the answer is the optionIndex of the right one),
+ * soundSequence (T1 v2.0, Monte a sequência with sounds: `ask` pitchOrder or lengthOrder puts the cards of `sounds`
+ * in order, path puts one of `arrows` on each move of the melody; the answer is `order`, one item for each of the `places`).
  */
 export class TrailQuestionDto {
   @ApiProperty({
@@ -393,6 +403,7 @@ export class TrailQuestionDto {
       'sequence',
       'keySequence',
       'statement',
+      'soundSequence',
     ],
   })
   kind: string;
@@ -448,7 +459,11 @@ export class TrailQuestionDto {
   })
   given?: string;
 
-  @ApiPropertyOptional({ example: 4, description: 'sequence (T2 v2.0, V5): how many places, the given one included' })
+  @ApiPropertyOptional({
+    example: 4,
+    description:
+      'sequence (T2 v2.0, V5): how many places, the given one included; soundSequence (T1 v2.0): how many places there are to fill (2 or 3)',
+  })
   places?: number;
 
   @ApiPropertyOptional({
@@ -584,11 +599,26 @@ export class TrailQuestionDto {
   })
   silentTaps?: boolean;
 
-  @ApiPropertyOptional({ enum: ASKS, description: 'listen, staffText, keyChoice: what the question asks' })
+  @ApiPropertyOptional({
+    enum: [...ASKS, 'pitchOrder', 'lengthOrder', 'path'],
+    description: 'listen, staffText, keyChoice: what the question asks; soundSequence: pitchOrder, lengthOrder or path',
+  })
   ask?: string;
 
-  @ApiPropertyOptional({ type: [SoundDto], description: 'listen: one to three sounds (Som 1, Som 2, Som 3)' })
+  @ApiPropertyOptional({
+    type: [SoundDto],
+    description:
+      'listen: one to three sounds (Som 1, Som 2, Som 3); soundSequence: the sound of each card (pitchOrder, lengthOrder) or the melody (path)',
+  })
   sounds?: SoundDto[];
+
+  @ApiPropertyOptional({
+    enum: ['up', 'same', 'down'],
+    isArray: true,
+    description:
+      'soundSequence (path): the arrows of the bank, in their order on the screen; each one may go to many places',
+  })
+  arrows?: string[];
 
   @ApiPropertyOptional({ type: [ListenOptionDto], description: 'listen: the answers to choose from' })
   answers?: ListenOptionDto[];

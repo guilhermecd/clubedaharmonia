@@ -56,6 +56,7 @@ function rightAnswer(q: TrailQuestion) {
   if (q.kind === 'pairs') return { pairs: [...q.matches] };
   if (q.kind === 'place') return { step: q.targets[0]! };
   if (q.kind === 'find' || q.kind === 'keySequence') return { keys: [...q.targets] };
+  if (q.kind === 'soundSequence') return { order: [...q.answer] };
   return { optionIndex: q.correctIndex };
 }
 

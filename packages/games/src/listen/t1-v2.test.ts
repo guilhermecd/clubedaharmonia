@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import {
   type ListenQuestion,
+  type SoundSequenceQuestion,
   type StatementQuestion,
   type TrailQuestion,
   type V2Question,
@@ -10,11 +11,13 @@ import {
   drawTrailRoundV2,
   gradeAnswer,
   longestFamilyRun,
+  rightAnswerOf,
 } from '../index';
 import { midiOfPitchName } from './draw';
 import {
   CLASS_SECONDS,
   PITCH_GAPS,
+  MOVES,
   PITCH_NOTE_SECONDS,
   STATEMENT_PAIRS,
   T1_FAMILY_COMPETENCIES,
@@ -22,7 +25,9 @@ import {
   T1_LOWEST,
   T1_V2,
   hasClearPitch,
+  pathKind,
   rightStatement,
+  signsOf,
 } from './t1-v2';
 
 const SEEDS = 400;
@@ -52,7 +57,19 @@ export const roundsOf = (part: string, level: number, seeds = SEEDS): V2Question
 export const of = <Q extends TrailQuestion>(questions: readonly V2Question[], family: string) =>
   questions.filter((q) => q.family === family).map((q) => q.question as Q);
 
-const right = (q: TrailQuestion) => ('correctIndex' in q ? { optionIndex: q.correctIndex } : undefined);
+/** An answer with every place or the option wrong. */
+const allWrong = (q: TrailQuestion) => {
+  if (q.kind === 'soundSequence') {
+    // a path: each arrow turned; an order: each card moved one place (all different, so none stays)
+    const order = q.answer.map((a, i) => (q.ask === 'path' ? (a + 1) % MOVES.length : q.answer[(i + 1) % q.places]!));
+    return { order };
+  }
+  const options = (q as ListenQuestion | StatementQuestion).options.length;
+  return { optionIndex: ((q as ListenQuestion).correctIndex + 1) % options };
+};
+
+/** The sounds of a question of T1 v2.0, whatever its kind. */
+const soundsOf = (q: TrailQuestion) => (q.kind === 'listen' || q.kind === 'soundSequence' ? q.sounds : []);
 
 /** MIDI of every pitched event of a sound. */
 const pitches = (q: ListenQuestion, sound: number) =>
@@ -106,6 +123,7 @@ describe('T1 v2.0 · checked against the YAML (revisao-v2.0/CONFIGURACAO.yaml)',
       for (const round of roundsOf(part, level, 40)) {
         expect(round).toHaveLength(10);
         expect(round.filter((q) => q.modality === 'auditory')).toHaveLength(yaml.audioItems);
+        expect(round.filter((q) => q.question.kind === 'soundSequence')).toHaveLength(yaml.constructionItems);
       }
     }
   });
@@ -116,11 +134,11 @@ describe('T1 v2.0 · rules of every round', () => {
     for (const { part, level } of levelsBuilt()) {
       for (const round of roundsOf(part, level)) {
         for (const { question } of round) {
-          const answer = right(question)!;
+          const answer = rightAnswerOf(question);
           expect(answerFits(question, answer)).toBe(true);
           expect(gradeAnswer(question, answer).result).toBe('correct');
-          const options = (question as ListenQuestion | StatementQuestion).options.length;
-          const wrong = { optionIndex: (answer.optionIndex + 1) % options };
+          const wrong = allWrong(question);
+          expect(answerFits(question, wrong)).toBe(true);
           expect(gradeAnswer(question, wrong).result).toBe('wrong');
         }
       }
@@ -128,10 +146,15 @@ describe('T1 v2.0 · rules of every round', () => {
   });
 
   it('at most 3 of a family in a row, no Sim/Não, and every listening question waits for the sound', () => {
-    for (const { part, level } of levelsBuilt()) {
+    for (const { part, level, spec } of levelsBuilt()) {
+      // T1-O09: one family for the whole level (the sheet's exception)
+      expect(Boolean(spec.allowLongRuns)).toBe(spec.objective === 'T1-O09');
       for (const round of roundsOf(part, level)) {
-        expect(longestFamilyRun(round.map((q) => ({ id: q.family })))).toBeLessThanOrEqual(3);
+        if (!spec.allowLongRuns) expect(longestFamilyRun(round.map((q) => ({ id: q.family })))).toBeLessThanOrEqual(3);
         for (const { question } of round) {
+          if (question.kind === 'soundSequence') {
+            expect(question.mustHear && question.soundRequired && question.evenTiming).toBe(true);
+          }
           if (question.kind !== 'listen') continue;
           expect(question.mustHear && question.soundRequired && question.evenTiming && question.confirm).toBe(true);
           for (const option of question.options) expect(['yes', 'no', 'isSame', 'isOther']).not.toContain(option.value);
@@ -146,6 +169,7 @@ describe('T1 v2.0 · rules of every round', () => {
       for (const round of roundsOf(part, level)) {
         const byOptions = new Map<number, number[]>();
         for (const { question } of round) {
+          if (question.kind === 'soundSequence') continue;
           const q = question as ListenQuestion | StatementQuestion;
           byOptions.set(q.options.length, [...(byOptions.get(q.options.length) ?? []), q.correctIndex]);
         }
@@ -166,8 +190,7 @@ describe('T1 v2.0 · rules of every round', () => {
     for (const { part, level } of levelsBuilt()) {
       for (const round of roundsOf(part, level, 100)) {
         for (const { question } of round) {
-          if (question.kind !== 'listen') continue;
-          for (const sound of question.sounds) {
+          for (const sound of soundsOf(question)) {
             for (const e of sound.events) {
               if (e.pitch) expect(midiOfPitchName(e.pitch)).toBeGreaterThanOrEqual(T1_LOWEST);
               if (e.pitch) expect(midiOfPitchName(e.pitch)).toBeLessThanOrEqual(T1_HIGHEST);
@@ -297,5 +320,149 @@ describe('T1 v2.0 · T1.2 levels 1–4 (O02–O05)', () => {
       // the register varies: lows from Sol3 up to the top that fits the gap
       expect(lows.size).toBeGreaterThan(10);
     });
+  });
+});
+
+/** The pitch of each note of a melody (one sound) or of each sound (one note each). */
+const notesOf = (q: ListenQuestion | SoundSequenceQuestion) =>
+  q.sounds.length === 1
+    ? q.sounds[0]!.events.map((e) => midiOfPitchName(e.pitch!))
+    : q.sounds.map((s) => midiOfPitchName(s.events[0]!.pitch!));
+
+describe('T1 v2.0 · T1.2 level 5 (O06)', () => {
+  const rounds = roundsOf('T1.2', 5);
+
+  it('three distinct piano notes 3–7 semitones apart; the lowest, the highest or the middle one', () => {
+    const middleAt = new Set<number>();
+    for (const round of rounds) {
+      for (const { question, family } of round) {
+        const q = question as ListenQuestion | SoundSequenceQuestion;
+        const notes = notesOf(q);
+        const sorted = [...notes].sort((a, b) => a - b);
+        expect(new Set(notes).size).toBe(3);
+        for (const gap of [sorted[1]! - sorted[0]!, sorted[2]! - sorted[1]!]) {
+          expect(gap).toBeGreaterThanOrEqual(3);
+          expect(gap).toBeLessThanOrEqual(7);
+        }
+        if (q.kind === 'soundSequence') continue;
+        const want = { ATG: sorted[0], ATA: sorted[2], ATM: sorted[1] }[family as 'ATG' | 'ATA' | 'ATM'];
+        expect(notes[q.correctIndex]).toBe(want);
+        if (family === 'ATM') middleAt.add(q.correctIndex);
+      }
+    }
+    // the middle pitch is not always the second sound
+    expect([...middleAt].sort()).toEqual([0, 1, 2]);
+  });
+
+  it('ATO: 3 cards that never come in order; the answer puts them from the lowest; one card right is ~', () => {
+    const orders = new Set<string>();
+    for (const round of rounds) {
+      const ato = of<SoundSequenceQuestion>(round, 'ATO');
+      expect(ato).toHaveLength(3);
+      for (const q of ato) {
+        const notes = notesOf(q);
+        expect(q.answer.map((card) => notes[card])).toEqual([...notes].sort((a, b) => a - b));
+        expect(q.answer).not.toEqual([0, 1, 2]);
+        orders.add(q.answer.join());
+        // two cards swapped: one place right
+        const [a, b, c] = q.answer;
+        expect(gradeAnswer(q, { order: [a!, c!, b!] }).result).toBe('partial');
+        expect(answerFits(q, { order: [a!, a!, b!] })).toBe(false);
+      }
+    }
+    expect(orders.size).toBe(5);
+  });
+});
+
+describe('T1 v2.0 · T1.3 (O07–O10)', () => {
+  it('DV and DG (O07): two notes 12–19 apart; the drawings are opposite and the right one follows the sound', () => {
+    for (const round of roundsOf('T1.3', 1)) {
+      for (const { question, family } of round) {
+        const q = question as ListenQuestion;
+        const notes = notesOf(q);
+        const gap = Math.abs(notes[1]! - notes[0]!);
+        expect(gap).toBeGreaterThanOrEqual(12);
+        expect(gap).toBeLessThanOrEqual(19);
+        const up = notes[1]! > notes[0]!;
+        if (family === 'DV') expect(q.options[q.correctIndex]!.value).toBe(up ? 'up' : 'down');
+        else {
+          const drawings = q.options.map((o) => o.value as number[]);
+          expect(drawings[0]![1]! - drawings[0]![0]!).toBe(-(drawings[1]![1]! - drawings[1]![0]!));
+          const right = drawings[q.correctIndex]!;
+          expect(right[1]! > right[0]!).toBe(up);
+        }
+      }
+    }
+  });
+
+  it('DG and DM (O08): notes 3–4 apart; DM three notes one way, up and down drawn', () => {
+    for (const round of roundsOf('T1.3', 2)) {
+      for (const { question, family } of round) {
+        const q = question as ListenQuestion;
+        const signs = signsOf(notesOf(q));
+        for (const [i, n] of notesOf(q).slice(1).entries()) {
+          expect(Math.abs(n - notesOf(q)[i]!)).toBeGreaterThanOrEqual(3);
+          expect(Math.abs(n - notesOf(q)[i]!)).toBeLessThanOrEqual(4);
+        }
+        expect(signs).toHaveLength(family === 'DM' ? 2 : 1);
+        expect(new Set(signs).size).toBe(1);
+        expect(signsOf(q.options[q.correctIndex]!.value as number[])).toEqual(signs);
+      }
+    }
+  });
+
+  it('DI (O09): the same note or 3–4 apart, the three classes about a third each; a repeated note is struck again', () => {
+    for (const round of roundsOf('T1.3', 3)) {
+      const counts = [0, 0, 0];
+      for (const { question } of round) {
+        const q = question as ListenQuestion;
+        const [a, b] = notesOf(q);
+        expect([0, 3, 4]).toContain(Math.abs(b! - a!));
+        expect(q.sounds[0]!.events).toHaveLength(2);
+        expect(q.options.map((o) => o.value)).toEqual(['secondLower', 'equal', 'secondHigher']);
+        expect(q.correctIndex).toBe(Math.sign(b! - a!) + 1);
+        counts[q.correctIndex]!++;
+      }
+      expect(Math.min(...counts)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('DC (O10): 2 questions of 3 notes and 4 of 4; three different drawings from one start, one right, one with the same first move', () => {
+    for (const round of roundsOf('T1.3', 4)) {
+      const dc = of<ListenQuestion>(round, 'DC');
+      expect(dc.map((q) => notesOf(q).length).sort()).toEqual([3, 3, 4, 4, 4, 4]);
+      const kinds = new Set<string | undefined>();
+      for (const q of dc) {
+        const signs = signsOf(notesOf(q));
+        kinds.add(pathKind(signs));
+        const drawings = q.options.map((o) => signsOf(o.value as number[]));
+        expect(new Set(drawings.map((d) => d.join())).size).toBe(3);
+        expect(new Set(q.options.map((o) => (o.value as number[])[0])).size).toBe(1);
+        expect(drawings.filter((d) => d.join() === signs.join())).toHaveLength(1);
+        expect(drawings[q.correctIndex]).toEqual(signs);
+        expect(drawings.filter((d, i) => i !== q.correctIndex && d[0] === signs[0]).length).toBeGreaterThanOrEqual(1);
+        for (const [i, n] of notesOf(q).slice(1).entries()) expect([0, 3, 4]).toContain(Math.abs(n - notesOf(q)[i]!));
+      }
+      expect([...kinds].sort()).toEqual(['downUp', 'monotonic', 'repeat', 'upDown']);
+    }
+  });
+
+  it('DO (O10): 2 with 2 arrows and 2 with 3, from a bank of 3 reusable arrows; graded move by move', () => {
+    for (const round of roundsOf('T1.3', 4)) {
+      const dos = of<SoundSequenceQuestion>(round, 'DO');
+      expect(dos.map((q) => q.places).sort()).toEqual([2, 2, 3, 3]);
+      for (const q of dos) {
+        expect(q.arrows).toEqual(['up', 'same', 'down']);
+        const signs = signsOf(notesOf(q));
+        expect(q.answer.map((a) => q.arrows![a])).toEqual(
+          signs.map((s) => (s === 1 ? 'up' : s === 0 ? 'same' : 'down')),
+        );
+        // one arrow right, the others turned: ~
+        const one = q.answer.map((a, i) => (i === 0 ? a : (a + 1) % 3));
+        expect(gradeAnswer(q, { order: one }).result).toBe('partial');
+        // the same arrow in every place is allowed
+        expect(answerFits(q, { order: q.answer.map(() => 0) })).toBe(true);
+      }
+    }
   });
 });

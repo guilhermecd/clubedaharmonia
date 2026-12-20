@@ -115,7 +115,15 @@ export type ListenPrompt =
   | 't1OnlyWithoutPitch' // [CT] "...o único sem nota bem definida?"
   | 't1Lower' // [AG] "Qual som é mais grave?"
   | 't1Higher' // [AA] "Qual som é mais agudo?"
-  | 't1SecondPitch'; // [AR] "O segundo som é mais grave ou mais agudo?"
+  | 't1SecondPitch' // [AR] "O segundo som é mais grave ou mais agudo?"
+  | 't1Lowest' // [ATG] "Qual é o mais grave dos três?"
+  | 't1Highest' // [ATA] "Qual é o mais agudo dos três?"
+  | 't1Middle' // [ATM] "Qual tem altura entre a dos outros dois?"
+  | 't1Direction' // [DV] "O som subiu ou desceu?"
+  | 't1PathTwo' // [DG] "Qual desenho representa o caminho?"
+  | 't1PathThree' // [DM] "Qual desenho mostra a sequência?"
+  | 't1Compare' // [DI] "O segundo som ficou mais grave, igual ou mais agudo?"
+  | 't1PathAll'; // [DC] "Qual desenho mostra todos os movimentos?"
 
 /** Text answers, each with its own words on the screen. */
 export const TEXT_ANSWERS = [

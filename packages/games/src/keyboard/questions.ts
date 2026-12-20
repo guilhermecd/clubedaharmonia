@@ -456,6 +456,35 @@ export interface StatementQuestion {
 }
 
 /** Any question of a trail round. */
+/** T1 v2.0: the ways a sound goes from one note to the next, on the arrows of DO. */
+export type Move = 'up' | 'same' | 'down';
+
+/**
+ * T1 v2.0, Monte a sequência with sounds:
+ * - `pitchOrder` (ATO) and `lengthOrder` (TO): cards that look the same, each one a sound (the
+ *   card `i` plays `sounds[i]`), put from the lowest (shortest) to the highest (longest); every card
+ *   goes to one place, there is no extra one;
+ * - `path` (DO): the melody (`sounds[0]`) and a bank of arrows, each usable many times: an arrow
+ *   for each move from one note to the next. The first note is not named; distances are not graded.
+ * ✓ every place right, ~ at least one (not all), ✗ none; the API records x/n.
+ */
+export interface SoundSequenceQuestion {
+  readonly kind: 'soundSequence';
+  readonly index: number;
+  readonly ask: 'pitchOrder' | 'lengthOrder' | 'path';
+  readonly sounds: readonly Sound[];
+  /** `path`: the arrows of the bank, in this order on the screen. */
+  readonly arrows?: readonly Move[];
+  /** How many places there are to fill. */
+  readonly places: number;
+  /** Secret until the answer: the card (order) or the arrow (path) of each place, by position. */
+  readonly answer: readonly number[];
+  /** Heard to its end before answering, only with the sound on (as the listen questions of T1 v2.0). */
+  readonly mustHear?: boolean;
+  readonly soundRequired?: boolean;
+  readonly evenTiming?: boolean;
+}
+
 export type TrailQuestion =
   | FindQuestion
   | KeyChoiceQuestion
@@ -470,14 +499,23 @@ export type TrailQuestion =
   | PairsQuestion
   | SequenceQuestion
   | KeySequenceQuestion
-  | StatementQuestion;
+  | StatementQuestion
+  | SoundSequenceQuestion;
 
 /** The questions answered by choosing one of the options. */
-export type OptionQuestion = Exclude<TrailQuestion, { kind: 'find' | 'place' | 'pairs' | 'sequence' | 'keySequence' }>;
+export type OptionQuestion = Exclude<
+  TrailQuestion,
+  { kind: 'find' | 'place' | 'pairs' | 'sequence' | 'keySequence' | 'soundSequence' }
+>;
 
 /** True for a question answered by choosing one of its options. */
 export const hasOptions = (q: TrailQuestion): q is OptionQuestion =>
-  q.kind !== 'find' && q.kind !== 'place' && q.kind !== 'pairs' && q.kind !== 'sequence' && q.kind !== 'keySequence';
+  q.kind !== 'find' &&
+  q.kind !== 'place' &&
+  q.kind !== 'pairs' &&
+  q.kind !== 'sequence' &&
+  q.kind !== 'keySequence' &&
+  q.kind !== 'soundSequence';
 
 /**
  * An answer: the option chosen, the keys tapped in order, the place on the staff, the
@@ -488,7 +526,9 @@ export type TrailAnswer =
   | { readonly keys: readonly number[] }
   | { readonly step: number }
   | { readonly pairs: readonly number[] }
-  | { readonly names: readonly Letter[] };
+  | { readonly names: readonly Letter[] }
+  /** T1 v2.0 (soundSequence): the card or the arrow put in each place, by position. */
+  | { readonly order: readonly number[] };
 
 /** ✓ right, ~ part of it (some of the keys, the name in another octave, some pairs), ✗ wrong. */
 export type GradeResult = 'correct' | 'partial' | 'wrong';
@@ -506,6 +546,8 @@ export interface TrailGrade {
   readonly correctPairs?: readonly number[];
   /** Monte a sequência: the names in order. */
   readonly correctNames?: readonly Letter[];
+  /** T1 v2.0 (soundSequence): the card or the arrow of each place. */
+  readonly correctOrder?: readonly number[];
 }
 
 /** True when the answer has the shape the question expects. */
@@ -522,6 +564,15 @@ export function answerFits(question: TrailQuestion, answer: TrailAnswer): boolea
     );
   }
   if (question.kind === 'keySequence') return 'keys' in answer && answer.keys.length === question.notes.length;
+  if (question.kind === 'soundSequence') {
+    if (!('order' in answer) || answer.order.length !== question.places) return false;
+    if (question.ask === 'path') {
+      const arrows = question.arrows?.length ?? 0;
+      return answer.order.every((a) => Number.isInteger(a) && a >= 0 && a < arrows);
+    }
+    // each card once: the order is a permutation of the cards
+    return [...answer.order].sort((a, b) => a - b).join() === question.sounds.map((_, i) => i).join();
+  }
   if (question.kind === 'place') {
     return 'step' in answer && answer.step >= question.minStep && answer.step <= question.maxStep;
   }
@@ -568,6 +619,12 @@ export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): Trail
     const result = right === length ? 'correct' : partial ? 'partial' : 'wrong';
     return { result, correctNames: question.answer };
   }
+  if (question.kind === 'soundSequence') {
+    const order = 'order' in answer ? answer.order : [];
+    const right = soundSequenceRight(question, order);
+    const result = right === question.places ? 'correct' : right > 0 ? 'partial' : 'wrong';
+    return { result, correctOrder: question.answer };
+  }
   if (question.kind === 'keySequence') {
     const keys = 'keys' in answer ? answer.keys : [];
     const { exact, named } = keySequenceCounts(question.targets, keys);
@@ -611,6 +668,10 @@ export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): Trail
   return { result, correctKeys: question.targets };
 }
 
+/** T1 v2.0 (soundSequence): the places with the right card or arrow. */
+export const soundSequenceRight = (question: SoundSequenceQuestion, order: readonly number[]): number =>
+  question.answer.filter((item, i) => order[i] === item).length;
+
 /** True when two keys are white keys with the same name (in any octave). */
 const sameWhiteName = (a: number | undefined, b: number): boolean => {
   const name = a === undefined ? undefined : whiteKeyNote(a)?.note.letter;
@@ -637,6 +698,7 @@ export function rightAnswerOf(question: TrailQuestion): TrailAnswer {
   if (question.kind === 'place') return { step: question.targets[0]! };
   if (question.kind === 'pairs') return { pairs: question.matches };
   if (question.kind === 'sequence') return { names: question.answer };
+  if (question.kind === 'soundSequence') return { order: question.answer };
   return { optionIndex: question.correctIndex };
 }
 
@@ -698,7 +760,8 @@ export type PublicQuestion =
   | Omit<PairsQuestion, 'matches'>
   | Omit<SequenceQuestion, 'answer'>
   | Omit<KeySequenceQuestion, 'targets'>
-  | Omit<StatementQuestion, 'correctIndex'>;
+  | Omit<StatementQuestion, 'correctIndex'>
+  | Omit<SoundSequenceQuestion, 'answer'>;
 
 /** Removes the right answer from a question. */
 export function publicQuestion(question: TrailQuestion): PublicQuestion {
@@ -710,7 +773,7 @@ export function publicQuestion(question: TrailQuestion): PublicQuestion {
     const { matches: _matches, ...rest } = question;
     return rest;
   }
-  if (question.kind === 'sequence') {
+  if (question.kind === 'sequence' || question.kind === 'soundSequence') {
     const { answer: _answer, ...rest } = question;
     return rest;
   }

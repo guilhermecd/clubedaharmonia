@@ -585,6 +585,10 @@ export const ptBR = {
           title: 'Grave e agudo',
           text: 'Compare dois sons da mesma fonte. Grave e agudo indicam altura, não força. Um som pode ser mais grave que um e mais agudo que outro.',
         },
+        3: {
+          title: 'O caminho do som',
+          text: 'Ouça cada som na ordem. Uma seta aponta para a próxima altura, e a seta horizontal significa que a altura se repetiu.',
+        },
       },
       T2: {
         8: {
@@ -1062,7 +1066,17 @@ export const ptBR = {
       t1Lower: 'Qual som é mais grave?',
       t1Higher: 'Qual som é mais agudo?',
       t1SecondPitch: 'O segundo som é mais grave ou mais agudo?',
+      t1Lowest: 'Qual é o mais grave dos três?',
+      t1Highest: 'Qual é o mais agudo dos três?',
+      t1Middle: 'Qual tem a altura entre a dos outros dois?',
+      t1Direction: 'O som subiu ou desceu?',
+      t1PathTwo: 'Qual desenho representa o caminho?',
+      t1PathThree: 'Qual desenho mostra a sequência?',
+      t1Compare: 'O segundo som ficou mais grave, igual ou mais agudo?',
+      t1PathAll: 'Qual desenho mostra todos os movimentos?',
     },
+    // T1 v2.0: each move of a drawing, in words
+    moves: { up: 'sobe', same: 'repete', down: 'desce' },
     // T1 v2.0: the sound must sound to answer (no penalty)
     soundOffNeeded: 'O som está desligado. Ligue o som para ouvir e responder.',
     confirmHint: 'Escolha uma resposta e toque em Pronto.',
@@ -1181,6 +1195,26 @@ export const ptBR = {
       secondHigher: 'O segundo som é mais agudo.',
       secondWasLower: 'Mais grave.',
       secondWasHigher: 'Mais agudo.',
+      partial: 'Quase!',
+      hearThree: 'Ouça os três de novo.',
+      lowestIs: 'O Som {{number}} é o mais grave.',
+      highestIs: 'O Som {{number}} é o mais agudo.',
+      middleIs: 'O Som {{number}} tem a altura do meio.',
+      wentUp: 'A altura subiu.',
+      wentDown: 'A altura desceu.',
+      stayed: 'A altura ficou igual.',
+      secondUpPath: 'O segundo som ficou mais agudo: o caminho subiu.',
+      secondDownPath: 'O segundo som ficou mais grave: o caminho desceu.',
+      pathUp: 'O caminho subiu.',
+      pathDown: 'O caminho desceu.',
+      wholeUp: 'Ouça a sequência inteira: ela subiu.',
+      wholeDown: 'Ouça a sequência inteira: ela desceu.',
+      compareAgain: 'Compare a altura, não o novo ataque: {{answer}}',
+      allMoves: 'Todos os movimentos combinam com os sons.',
+      someMoves: 'Você acertou {{right}} de {{total}} movimentos. Ouça e veja cada passagem.',
+      thePath: 'O caminho: {{moves}}.',
+      orderFound: 'Você encontrou a ordem das alturas.',
+      rightOrder: 'A ordem certa é {{order}}. Ouça novamente.',
     },
     feedback: {
       // T2 v2.0 (T2.7): the melody by name, and what to listen for
@@ -1314,6 +1348,27 @@ export const ptBR = {
     },
     melodyKeys: 'As teclas da melodia, acendendo uma de cada vez',
     exampleButton: 'Ouvir exemplo',
+  },
+  // T1 v2.0 (ATO, TO, DO): Monte a sequência with sounds
+  soundSequence: {
+    question: {
+      pitchOrder: 'Organize os três sons do mais grave ao mais agudo.',
+      lengthOrder: 'Organize os três sons do mais curto ao mais longo.',
+      path: 'Monte o caminho de cada som até o próximo.',
+    },
+    hint: {
+      pitchOrder: 'Toque em Ouvir para escutar cada som. Depois, toque nos cartões, na ordem.',
+      lengthOrder: 'Toque em Ouvir para escutar cada som. Depois, toque nos cartões, na ordem.',
+      path: 'Escolha uma seta para cada passagem. A mesma seta pode ser usada mais de uma vez.',
+    },
+    card: 'Som {{number}}',
+    cards: { pitchOrder: 'Sons para organizar', lengthOrder: 'Sons para organizar', path: 'Setas para escolher' },
+    ends: {
+      pitchOrder: { first: 'Mais grave', last: 'Mais agudo' },
+      lengthOrder: { first: 'Mais curto', last: 'Mais longo' },
+    },
+    arrows: { up: 'Sobe', same: 'Repete', down: 'Desce' },
+    subject: { pitchOrder: 'Ordem das alturas', lengthOrder: 'Ordem das durações', path: 'Caminho do som' },
   },
   // T1 v2.0 (CC, Relâmpago): pairs of sentences, one right and one wrong; which one is right is
   // in packages/games (STATEMENT_PAIRS), never in the id. Original texts of the Clube.

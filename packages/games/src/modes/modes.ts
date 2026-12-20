@@ -80,6 +80,9 @@ export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
     // T1 v2.0 (CC): the right sentence is the subject
     case 'statement':
       return `statement:${q.options[q.correctIndex]}`;
+    // T1 v2.0: what was built (the order or the arrows), never a note
+    case 'soundSequence':
+      return `soundSequence:${q.ask}:${q.answer.join('-')}`;
     case 'staffText':
       return `${staffOf(q)}:${noteAsked(q) ?? q.notes.map(toScientificPitch).join('-')}`;
     case 'name': {

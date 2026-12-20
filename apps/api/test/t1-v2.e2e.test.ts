@@ -27,6 +27,11 @@ describe('stage T1, version 2.0 tried before it is switched on', () => {
     ['T1.2', 2, 'T1-O03'],
     ['T1.2', 3, 'T1-O04'],
     ['T1.2', 4, 'T1-O05'],
+    ['T1.2', 5, 'T1-O06'],
+    ['T1.3', 1, 'T1-O07'],
+    ['T1.3', 2, 'T1-O08'],
+    ['T1.3', 3, 'T1-O09'],
+    ['T1.3', 4, 'T1-O10'],
   ] as const)(
     '%s level %i: each answer keeps %s, its family, competency and modality',
     async (part, level, objective) => {
@@ -43,13 +48,24 @@ describe('stage T1, version 2.0 tried before it is switched on', () => {
           expect(q).not.toHaveProperty('sounds');
           continue;
         }
-        expect(q).toMatchObject({
-          kind: 'listen',
-          mustHear: true,
-          soundRequired: true,
-          evenTiming: true,
-          confirm: true,
-        });
+        if (q.kind === 'soundSequence') {
+          // ATO and DO: the cards or the melody, never the order
+          expect(q).toMatchObject({
+            mustHear: true,
+            soundRequired: true,
+            evenTiming: true,
+            places: expect.any(Number),
+          });
+          expect(q).not.toHaveProperty('answer');
+        } else {
+          expect(q).toMatchObject({
+            kind: 'listen',
+            mustHear: true,
+            soundRequired: true,
+            evenTiming: true,
+            confirm: true,
+          });
+        }
         for (const sound of q.sounds as { events: Record<string, unknown>[] }[]) {
           for (const e of sound.events) expect(e.levelDb).toBeLessThanOrEqual(0);
         }
@@ -90,6 +106,27 @@ describe('stage T1, version 2.0 tried before it is switched on', () => {
       .send({ position, optionIndex: 2 })
       .expect(400);
     expect(JSON.stringify(body)).toMatch(/optionIndex/);
+  });
+
+  it('ATO and DO: one place right is ~, with the places right out of all recorded', async () => {
+    const { token, classroomId, teacherId } = await teacherWithClassroom(app, 't1v2-build');
+    const user = { id: teacherId, kind: 'teacher' } as never;
+    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T1.3', 4, 7, '2.0');
+    const questions = round.questions as unknown as { kind: string; places?: number }[];
+    const position = questions.findIndex((q) => q.kind === 'soundSequence');
+    if (position > 0) await answerRound(app, token, round.sessionId, position, position);
+    const session = await prisma.gameSession.findUnique({ where: { id: round.sessionId } });
+    const stored = (session!.questions as { question: { answer: number[] } }[])[position]!.question;
+    // the first arrow right, the others turned
+    const order = stored.answer.map((a, i) => (i === 0 ? a : (a + 1) % 3));
+    const { body } = await api(app)
+      .post(`/games/sessions/${round.sessionId}/answers`)
+      .auth(token, { type: 'bearer' })
+      .send({ position, order })
+      .expect(200);
+    expect(body).toMatchObject({ isCorrect: false, result: 'partial', correctOrder: stored.answer });
+    const answer = await prisma.answer.findFirst({ where: { gameSessionsId: round.sessionId, position } });
+    expect(answer).toMatchObject({ family: 'DO', components: { right: 1, total: stored.answer.length } });
   });
 
   it('parts not built in 2.0 are refused; 1.0 still plays them', async () => {

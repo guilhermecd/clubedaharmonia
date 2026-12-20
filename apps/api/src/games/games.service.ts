@@ -23,6 +23,7 @@ import {
   type PairCard,
   type Modality,
   keySequenceCounts,
+  soundSequenceRight,
 } from '@clube/games';
 import { type PitchedNote, noteAtStep, type Letter } from '@clube/theory';
 import {
@@ -292,6 +293,7 @@ export class GamesService {
       ...(grade.correctSteps ? { correctSteps: [...grade.correctSteps] } : {}),
       ...(grade.correctPairs ? { correctPairs: [...grade.correctPairs] } : {}),
       ...(grade.correctNames ? { correctNames: [...grade.correctNames] } : {}),
+      ...(grade.correctOrder ? { correctOrder: [...grade.correctOrder] } : {}),
       finished,
       correctCount,
     };
@@ -360,7 +362,8 @@ export class GamesService {
 }
 
 /** The answer in a request; undefined without one. */
-function trailAnswer({ keys, optionIndex, step, pairs, names }: SubmitAnswerDto): TrailAnswer | undefined {
+function trailAnswer({ keys, optionIndex, step, pairs, names, order }: SubmitAnswerDto): TrailAnswer | undefined {
+  if (order !== undefined) return { order };
   if (keys !== undefined) return { keys };
   if (optionIndex !== undefined) return { optionIndex };
   if (step !== undefined) return { step };
@@ -375,6 +378,11 @@ function answerHelp(question: TrailQuestion): string {
   if (question.kind === 'pairs') return 'send pairs: the position of a different name for each card';
   if (question.kind === 'sequence') return `send names: ${question.notes.length} of the cards, each one once`;
   if (question.kind === 'keySequence') return `send keys: ${question.notes.length} key(s), in order`;
+  if (question.kind === 'soundSequence') {
+    return question.ask === 'path'
+      ? `send order: ${question.places} arrow(s), each one of the arrows by its position`
+      : `send order: the ${question.places} cards, each one once`;
+  }
   return 'send optionIndex: one of the options';
 }
 
@@ -634,6 +642,20 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
   }
   // T1 v2.0 (CC): two sentences, by id
   if (q.kind === 'statement') return { kind: q.kind, index: q.index, statements: [...q.options] };
+  // T1 v2.0 (ATO, TO, DO): the cards or the melody, never the order
+  if (q.kind === 'soundSequence') {
+    return {
+      kind: q.kind,
+      index: q.index,
+      ask: q.ask,
+      sounds: q.sounds.map((s) => ({ events: s.events.map((e) => ({ ...e })) })),
+      ...(q.arrows ? { arrows: [...q.arrows] } : {}),
+      places: q.places,
+      ...(q.mustHear ? { mustHear: true } : {}),
+      ...(q.soundRequired ? { soundRequired: true } : {}),
+      ...(q.evenTiming ? { evenTiming: true } : {}),
+    };
+  }
   const st = q.stimulus;
   return {
     kind: q.kind,
@@ -691,6 +713,10 @@ function questionJson(q: TrailQuestion, answer: TrailAnswer) {
  * the keys of the right name at their place, apart (a ✓ in every competency is never assumed).
  */
 function componentsOf(question: TrailQuestion, answer: TrailAnswer) {
+  // T1 v2.0 (ATO, TO, DO): the places right, out of all (DO: the moves, x/n)
+  if (question.kind === 'soundSequence' && 'order' in answer) {
+    return { components: { right: soundSequenceRight(question, answer.order), total: question.places } };
+  }
   // T3 v2.0 (SN): the names right in their place, out of all (a name has no octave to count apart)
   // T2 v2.0 (V5): the places after the given name, right in their place, out of those
   if (question.kind === 'sequence' && question.given !== undefined && 'names' in answer) {

@@ -92,6 +92,21 @@ export class SubmitAnswerDto {
   @IsIn(LETTERS, { each: true })
   names?: string[];
 
+  @ApiPropertyOptional({
+    type: [Number],
+    example: [2, 0, 1],
+    description:
+      'T1 v2.0, soundSequence: the card (pitchOrder, lengthOrder: each card once) or the arrow (path: by its position in `arrows`, any number of times) put in each place, in order',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(2)
+  @ArrayMaxSize(3)
+  @IsInt({ each: true })
+  @Min(0, { each: true })
+  @Max(2, { each: true })
+  order?: number[];
+
   @ApiProperty({ required: false, minimum: 0, example: 2400, description: 'Time to answer, in milliseconds' })
   @IsOptional()
   @IsInt()
@@ -107,7 +122,7 @@ export class AnswerResultDto {
   @ApiProperty({
     enum: ['correct', 'partial', 'wrong'],
     description:
-      '✓, ~ (some of the keys or pairs, half of the names in order or more, the right name in another octave) or ✗',
+      '✓, ~ (some of the keys or pairs, half of the names in order or more, the right name in another octave; T1 v2.0, soundSequence: at least one place right) or ✗',
   })
   result: string;
 
@@ -128,6 +143,12 @@ export class AnswerResultDto {
 
   @ApiPropertyOptional({ enum: LETTERS, isArray: true, description: 'Monte a sequência: the names in order' })
   correctNames?: string[];
+
+  @ApiPropertyOptional({
+    type: [Number],
+    description: 'T1 v2.0, soundSequence: the card or the arrow of each place',
+  })
+  correctOrder?: number[];
 
   @ApiProperty({ description: 'True after the last answer: the round is closed' })
   finished: boolean;

@@ -136,6 +136,10 @@ function dto(q: TrailQuestion) {
     return { kind, index, clefSign, notes: notes.map(pitched), keyboard: keyboard(q.keyboard) };
   }
   if (q.kind === 'statement') return { kind: q.kind, index: q.index, statements: q.options };
+  if (q.kind === 'soundSequence') {
+    const { answer: _answer, ...rest } = q;
+    return rest;
+  }
   const st = q.stimulus;
   return {
     kind: q.kind,
@@ -510,6 +514,27 @@ describe('T1 v2.0', () => {
     await user.click(within(alert).getByRole('button', { name: 'Ligar o som' }));
     await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(4));
     await vi.waitFor(() => expect(within(answers).getAllByRole('button', { name: /^Som [12]$/ })[0]).toBeEnabled());
+  });
+
+  it('DO: an arrow for each move, reusable; one move right is ~ with x of n', async () => {
+    const { questions, sent } = serve('T1.3', 4, (q) => q.kind === 'soundSequence', v2);
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'soundSequence' }>;
+    const user = userEvent.setup();
+    renderAt('/student/trail/part/T1.3/play');
+    expect(
+      await screen.findByRole('heading', { name: 'Monte o caminho de cada som até o próximo.' }),
+    ).toBeInTheDocument();
+    const arrows = screen.getByRole('group', { name: 'Setas para escolher' });
+    const ready = screen.getByRole('button', { name: 'Pronto' });
+    // the places open once the melody has played
+    await vi.waitFor(() => expect(within(arrows).getAllByRole('button')[0]).toBeEnabled());
+    const order = q.answer.map((a, i) => (i === 0 ? a : (a + 1) % 3));
+    for (const item of order) await user.click(within(arrows).getAllByRole('button')[item]!);
+    await user.click(ready);
+    const feedback = await screen.findByRole('status');
+    expect(within(feedback).getByRole('heading', { name: 'Quase!' })).toBeInTheDocument();
+    expect(feedback).toHaveTextContent(`Você acertou 1 de ${q.places} movimentos.`);
+    expect(sent).toEqual([expect.objectContaining({ order })]);
   });
 
   it('CC: two sentences, no sound; the feedback says the right one again', async () => {

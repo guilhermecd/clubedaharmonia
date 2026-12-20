@@ -10,7 +10,8 @@ import { noteOfStaffText, touchNames } from './staff-game-text';
 import { levelText, substageTitle } from './trail-text';
 
 /** An error that can only be asked again with the sound on (Ouça e responda). */
-export const needsSound = (item: ReviewItemDto): boolean => item.question.kind === 'listen';
+export const needsSound = (item: ReviewItemDto): boolean =>
+  item.question.kind === 'listen' || item.question.kind === 'soundSequence';
 
 /** One error of the Revisão in words: the part, the subject and the last answer. */
 export interface ReviewItemText {
@@ -140,6 +141,9 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
     const lastAnswer = told ? tr(`${said}.youChose`, { answer: letterName(given) }) + times : missed;
     return { label, origin, subject: onStaff(t, note, clef), lastAnswer };
   }
+  // T1 v2.0: what was built, never the sounds in words
+  if (q.kind === 'soundSequence')
+    return { label, origin, subject: t(`soundSequence.subject.${q.ask}`), lastAnswer: missed };
   const right = optionText(t, q, item.rightAnswer.optionIndex ?? -1);
   const chosen = optionText(t, q, item.lastAnswer.optionIndex ?? -1);
   const lastAnswer = tr(`${said}.youChose`, { answer: chosen }) + times;

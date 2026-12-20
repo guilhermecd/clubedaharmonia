@@ -1,0 +1,2120 @@
+version: 1.0-candidata
+stage: T10
+title: Intervalos
+status: pedagogical_specification_not_active_pending_owner_review
+baseCommit: 443c2310998d7cdc359195def3d736318d27c6dd
+parts:
+- id: T10.1
+  name: O que é um intervalo
+  levels: 2
+- id: T10.2
+  name: Número do intervalo
+  levels: 2
+- id: T10.3
+  name: Distância sonora
+  levels: 2
+- id: T10.4
+  name: Intervalos justos
+  levels: 2
+- id: T10.5
+  name: Maiores e menores
+  levels: 3
+- id: T10.6
+  name: Aumentados, diminutos e enarmonia
+  levels: 3
+- id: T10.7
+  name: Construa intervalos
+  levels: 3
+- id: T10.8
+  name: Inversão de intervalos
+  levels: 2
+- id: T10.9
+  name: Percepção intervalar
+  levels: 5
+- id: T10.10
+  name: Intervalos em contexto
+  levels: 2
+- id: T10.11
+  name: Revisão e transferência
+  levels: 2
+levels:
+- id: T10.1.N1
+  objectiveId: T10-O01
+  dimension: C22.a
+  objective: Distinguir apresentação melódica e harmônica, sem inferir a qualidade.
+  scope: Naturais, duas alturas distintas, 1–12 ST; sucessão ou simultaneidade explicitamente indicada. Uníssono
+    melódico em N2. Uníssono harmônico somente informação conceitual.
+  card: 'Ouça Dó–Mi em sequência e Dó+Mi juntos: a altura relativa é a mesma, a apresentação muda.'
+  recipe:
+    IN01: 4
+    IN02: 3
+    IN03: 3
+  rodadas_boas_d11: 1
+  rodadas_boas_hibrido: 1
+- id: T10.1.N2
+  objectiveId: T10-O02
+  dimension: C22.a
+  objective: Identificar sentido de intervalo melódico e ausência de movimento; não atribuir direção temporal ao
+    harmônico.
+  scope: Melódicos ascendentes, descendentes, repetição (uníssono sonoro); harmônicos apenas na família de contraste
+    visual.
+  card: Sol–Mi desce; Mi–Sol sobe; Mi–Mi mantém a altura. A simultaneidade não sobe nem desce.
+  recipe:
+    IN04: 4
+    IN05: 3
+    IN06: 3
+  rodadas_boas_d11: 2
+  rodadas_boas_hibrido: 1
+- id: T10.2.N1
+  objectiveId: T10-O03
+  dimension: C22.b
+  objective: Contar inclusivamente posições diatônicas e identificar uníssono, 2ª, 3ª e 4ª.
+  scope: Naturais; 1–4; asc/desc; mostrar nomes ou pauta, sem distância em ST.
+  card: 'Mi–Sol conta Mi, Fá, Sol: três posições. Mi–Mi conta uma, não zero.'
+  recipe:
+    IN07: 4
+    IN08: 3
+    IN09: 3
+  rodadas_boas_d11: 1
+  rodadas_boas_hibrido: 1
+- id: T10.2.N2
+  objectiveId: T10-O04
+  dimension: C22.b
+  objective: Classificar números 1–8 em ambas as claves, incluindo oitava e descida.
+  scope: Naturais e acidentes simples já ensinados; 1–8; mesma clave, registro explícito; sem qualidade formal.
+  card: Dó4–Dó5 é 8ª, Dó4–Dó4 é 1ª. Lá–Fá descendo é 3ª; o número não depende do sinal.
+  recipe:
+    IN10: 4
+    IN11: 3
+    IN12: 3
+  rodadas_boas_d11: 2
+  rodadas_boas_hibrido: 1
+- id: T10.3.N1
+  objectiveId: T10-O05
+  dimension: C22.c
+  objective: Medir a extensão de intervalos em semitons sem confundir passos e teclas.
+  scope: 0–12 ST, teclado, ambos sentidos; distância absoluta; naturais e alterações simples.
+  card: Dó–Mi tem quatro passos de tecla e três posições nominais. Dó–Dó tem zero passos.
+  recipe:
+    IN13: 4
+    IN14: 3
+    IN15: 3
+  rodadas_boas_d11: 1
+  rodadas_boas_hibrido: 1
+- id: T10.3.N2
+  objectiveId: T10-O06
+  dimension: C22.c
+  objective: Relacionar número e extensão como medidas independentes.
+  scope: Número 1–8 e 0–12 ST; acidentes simples; pares com mesmo número ou mesma altura, sem nome qualitativo ainda.
+  card: Dó–Mi e Dó–Mi♭ são duas terças; medem 4 e 3 ST. Dó–Dó♯ e Dó–Ré♭ medem 1 ST, números distintos.
+  recipe:
+    IN16: 4
+    IN17: 3
+    IN18: 3
+  rodadas_boas_d11: 2
+  rodadas_boas_hibrido: 1
+- id: T10.4.N1
+  objectiveId: T10-O07
+  dimension: C22.d
+  objective: Identificar uníssono, quarta, quinta e oitava justos pelo número e pela distância.
+  scope: 1J=0, 4J=5, 5J=7, 8J=12 ST; incluir naturais e simples alterações que resultem justos.
+  card: 'A família justa tem referência própria: 0, 5, 7, 12. Dó–Fá=4J, Dó–Sol=5J.'
+  recipe:
+    IN19: 4
+    IN20: 3
+    IN21: 3
+  rodadas_boas_d11: 1
+  rodadas_boas_hibrido: 1
+- id: T10.4.N2
+  objectiveId: T10-O08
+  dimension: C22.d
+  objective: Construir intervalos justos em altura e reconhecer casos que não são justos.
+  scope: 1J,4J,5J,8J; contraste Fá–Si e Si–Fá sem nomear ainda; duas claves.
+  card: Fá–Si tem quatro posições e 6 ST; não é 4J. Si–Mi é 4J.
+  recipe:
+    IN22: 4
+    IN23: 3
+    IN24: 3
+  rodadas_boas_d11: 2
+  rodadas_boas_hibrido: 1
+- id: T10.5.N1
+  objectiveId: T10-O09
+  dimension: C22.d
+  objective: Distinguir segunda e terça maior/menor pela qualidade e pelo número.
+  scope: 2m=1,2M=2,3m=3,3M=4 ST; nomes e pauta; sem duplos.
+  card: Dó–Mi=3M; Dó–Mi♭=3m. A chegada continua Mi; diferença de um ST.
+  recipe:
+    IN25: 4
+    IN26: 3
+    IN27: 3
+  rodadas_boas_d11: 1
+  rodadas_boas_hibrido: 1
+- id: T10.5.N2
+  objectiveId: T10-O10
+  dimension: C22.d
+  objective: Distinguir sexta e sétima maiores/menores, relacionando a referência às escalas maiores.
+  scope: 6m=8,6M=9,7m=10,7M=11; escalas fornecidas Dó/Sol/Ré/Fá/Si♭; asc/desc.
+  card: Na escala de Dó, da tônica ao 6º grau há 6M; ao 7º grau 7M. Dó–Si♭=7m.
+  recipe:
+    IN28: 4
+    IN29: 3
+    IN30: 3
+  rodadas_boas_d11: 1
+  rodadas_boas_hibrido: 1
+- id: T10.5.N3
+  objectiveId: T10-O11
+  dimension: C22.d
+  objective: Classificar justos, maiores e menores em pares inéditos sem tabela reveladora.
+  scope: Todos 1J–8J e M/m; duas claves, naturais/alterados; sem aumentados/diminutos como alvo.
+  card: Primeiro número, depois compare a extensão com a referência desse número. Uma terça não pode ser justa.
+  recipe:
+    IN31: 4
+    IN32: 3
+    IN33: 3
+  rodadas_boas_d11: 2
+  rodadas_boas_hibrido: 1
+- id: T10.6.N1
+  objectiveId: T10-O12
+  dimension: C22.e
+  objective: Transformar e classificar intervalos aumentados e diminutos mantendo o número.
+  scope: 2–7 A/d com acidentes simples, 1A, 8d; 8A apenas informativo (13 ST); 2d=0 permitido; não cruzar direção
+    escrita/sonora.
+  card: Justo +1 ST = aumentado; justo −1 = diminuto. Maior +1 = aumentado; menor −1 = diminuto. Dó–Ré♯=2A.
+  recipe:
+    IN34: 4
+    IN35: 3
+    IN36: 3
+  rodadas_boas_d11: 1
+  rodadas_boas_hibrido: 1
+- id: T10.6.N2
+  objectiveId: T10-O13
+  dimension: C22.e
+  objective: Distinguir enarmonia intervalar, trítono e uníssono aumentado por grafia e som.
+  scope: 1A/2m; 4A/5d; 2d/1J; 2A/3m; 7d/6M, todos exemplos viáveis com sinais simples.
+  card: 'Dó–Fá♯ e Dó–Sol♭ têm seis ST: trítono; 4A e 5d. Áudio isolado não distingue a grafia.'
+  recipe:
+    IN37: 4
+    IN38: 3
+    IN39: 3
+  rodadas_boas_d11: 1
+  rodadas_boas_hibrido: 1
+- id: T10.6.N3
+  objectiveId: T10-O14
+  dimension: C22.e
+  objective: Generalizar qualidade alterada em pares novos, incluindo a segunda aumentada e segunda diminuta.
+  scope: 2A,2d,3A/3d,4A/4d,5A/5d,6A/6d,7A/7d e 1A/8d realizáveis; 0–12 ST; 8A não sorteada.
+  card: 'Lá♭–Si tem três ST e número 2: 2A; Dó♯–Ré♭ tem 0 ST e número 2: 2d.'
+  recipe:
+    IN40: 4
+    IN41: 3
+    IN42: 3
+  rodadas_boas_d11: 2
+  rodadas_boas_hibrido: 1
+- id: T10.7.N1
+  objectiveId: T10-O15
+  dimension: C22.f
+  objective: Construir a altura solicitada a partir de uma partida dada em ambos os sentidos.
+  scope: Classes ensinadas, 0–12 ST, alvos de altura; janelas abrangem partida e alvo; sem inferir grafia pelo teclado.
+  card: De Ré4, 3m abaixo soa Si3. A tecla responde à altura, não garante o nome escrito.
+  recipe:
+    IN43: 4
+    IN44: 3
+    IN45: 3
+  rodadas_boas_d11: 1
+  rodadas_boas_hibrido: 1
+- id: T10.7.N2
+  objectiveId: T10-O16
+  dimension: C22.f
+  objective: Construir a grafia correta de intervalos ascendentes e descendentes.
+  scope: Posição + sinal efetivo; classes no escopo; sol e fá; alvo único dentro da janela; notas isoladas.
+  card: De Dó, a 3m exige Mi♭. Ré♯ soa igual, mas escreve segunda aumentada.
+  recipe:
+    IN46: 4
+    IN47: 3
+    IN48: 3
+  rodadas_boas_d11: 1
+  rodadas_boas_hibrido: 1
+- id: T10.7.N3
+  objectiveId: T10-O17
+  dimension: C22.f
+  objective: Corrigir ou transformar um intervalo respeitando a condição explícita (altura, grafia ou ambos).
+  scope: Pares isolados; pedidos de manter partida e número ou de manter som; uma única nota móvel; sem acidentes
+    duplos.
+  card: 'Dó–Sol♭→Dó–Sol: mantém o número, muda qualidade. Dó–Sol♭→Dó–Fá♯: mantém som, muda número.'
+  recipe:
+    IN49: 4
+    IN50: 3
+    IN51: 3
+  rodadas_boas_d11: 2
+  rodadas_boas_hibrido: 1
+- id: T10.8.N1
+  objectiveId: T10-O18
+  dimension: C22.g
+  objective: Compreender e executar inversão de intervalos simples, diferenciando-a de reversão melódica.
+  scope: Pares 1J–8J; deslocar nota grave uma oitava acima (ou aguda abaixo); avaliar somente 1J–8J e classes sem
+    cruzamento.
+  card: 'Dó4–Mi4 torna-se Mi4–Dó5: 3M→6m. Mi4–Dó4 apenas reverte a ordem melódica.'
+  recipe:
+    IN52: 4
+    IN53: 3
+    IN54: 3
+  rodadas_boas_d11: 1
+  rodadas_boas_hibrido: 1
+- id: T10.8.N2
+  objectiveId: T10-O19
+  dimension: C22.g
+  objective: Classificar inversão numérica e qualitativa, incluindo trítono.
+  scope: 2–7 M/m/J/A/d cuja inversão seja realizável; 1J↔8J; 1A↔8d e 2d↔7A como comparação escrita, quando válidos;
+    sem cruzamento.
+  card: Maior↔menor, justo↔justo, aumentado↔diminuto. 4A↔5d; extensões sonoras complementares somam 12 ST.
+  recipe:
+    IN55: 4
+    IN56: 3
+    IN57: 3
+  rodadas_boas_d11: 2
+  rodadas_boas_hibrido: 1
+- id: T10.9.N1
+  objectiveId: T10-O20
+  dimension: C22.h
+  objective: Discriminar extensões contrastantes com referência sonora e partidas variadas.
+  scope: Melódicos asc., conjuntos 0/3/4/7/12; comparação com partida compartilhada ou correspondência com referência;
+    nenhuma grafia como alvo.
+  card: Ouça a diferença entre um som repetido, um salto curto e uma oitava. Cante mentalmente se quiser, sem avaliação
+    vocal.
+  recipe:
+    IN58: 4
+    IN59: 3
+    IN60: 3
+  rodadas_boas_d11: 1
+  rodadas_boas_hibrido: 1
+- id: T10.9.N2
+  objectiveId: T10-O21
+  dimension: C22.h
+  objective: Classificar de modo independente distâncias de uníssono, quarta, quinta e oitava com nomes sonoros
+    convencionais.
+  scope: 0/5/7/12; pares melódicos asc/desc e registros variados; rótulos «0 ST/uníssono sonoro» etc.; alternativas
+    acusticamente únicas.
+  card: Quarta e quinta têm 5 e 7 ST; oitava 12; uníssono sonoro 0. A escuta mede som, não grafia.
+  recipe:
+    IN61: 4
+    IN62: 3
+    IN63: 3
+  rodadas_boas_d11: 1
+  rodadas_boas_hibrido: 1
+- id: T10.9.N3
+  objectiveId: T10-O22
+  dimension: C22.h
+  objective: Discriminar e classificar 1/2 e 3/4 ST sem pistas de registro, direção ou grafia.
+  scope: Segundas e terças sonoras convencionais; blocos 1/2 ou 3/4, depois mistura 1–4; asc/desc; nenhum par enarmônico
+    em alternativas.
+  card: Terça maior e menor diferem por um ST. Compare com a referência e depois retire-a.
+  recipe:
+    IN64: 4
+    IN65: 3
+    IN66: 3
+  rodadas_boas_d11: 1
+  rodadas_boas_hibrido: 1
+- id: T10.9.N4
+  objectiveId: T10-O23
+  dimension: C22.h
+  objective: Discriminar sextas, sétimas e trítono e generalizar sem exigir todas as classes de uma vez.
+  scope: Blocos 8/9, 10/11, 5/6/7; referência inicial opcional guiada, avaliação sem referência reveladora; asc/desc.
+  card: O trítono tem seis ST; não é possível saber pelo som se está escrito 4A ou 5d.
+  recipe:
+    IN67: 4
+    IN68: 3
+    IN69: 3
+  rodadas_boas_d11: 1
+  rodadas_boas_hibrido: 1
+- id: T10.9.N5
+  objectiveId: T10-O24
+  dimension: C22.h
+  objective: Transferir a percepção para intervalos harmônicos e reconstruir alturas ouvidas com referência explícita.
+  scope: Simultâneos 3/4/5/6/7/8/9/10/11/12; excluir 0 como identificação de duas vozes; blocos pequenos; melódico
+    ou simultâneo na reconstrução.
+  card: Ouça Dó+Mi e Dó+Mi♭. Depois ouça uma partida explicitada e reconstrua a chegada sem prévia sonora da tecla.
+  recipe:
+    IN70: 4
+    IN71: 3
+    IN72: 3
+  rodadas_boas_d11: 2
+  rodadas_boas_hibrido: 1
+- id: T10.10.N1
+  objectiveId: T10-O25
+  dimension: C22.i
+  objective: Aplicar classificação à escala maior explicitada e comparar graus com intervalos.
+  scope: Cinco escalas obrigatórias T8/T9; tônica ou nota interna como partida, ambos sentidos, escalas fornecidas.
+  card: Em Dó maior, Dó–Mi é 3M, Ré–Fá é 3m. O 3º grau de Dó não é sinônimo de terça a partir de Ré.
+  recipe:
+    IN73: 4
+    IN74: 3
+    IN75: 3
+  rodadas_boas_d11: 1
+  rodadas_boas_hibrido: 1
+- id: T10.10.N2
+  objectiveId: T10-O26
+  dimension: C22.i
+  objective: 'Interpretar intervalos em contexto musical: altura efetiva em escrita com armadura/acidentes, e extensão
+    sonora em motivos ouvidos.'
+  scope: 2/4 ou 4/4 completos, notas de T5/T6, monofônico, sol/fá; destacar par de ataques; até dois acidentes fixos.
+    Motivos auditivos de quatro ataques, sem pauta antes da resposta, duas questões por rodada; distinguir evidência
+    auditiva de interpretação de armadura.
+  card: Em Sol maior, Fá♯–Sol é 2m; após ♮ em Fá, Fá–Sol vira 2M. Não confunda sinal visível com altura efetiva.
+  recipe:
+    IN76: 3
+    IN77: 3
+    IN78: 2
+    IN79: 2
+  rodadas_boas_d11: 2
+  rodadas_boas_hibrido: 1
+- id: T10.11.N1
+  objectiveId: T10-O27
+  dimension: integracao_sem_credito_automatico
+  objective: Recuperar as relações intervalares em diferentes representações, mantendo origem de cada item.
+  scope: Todas as origens regulares; duas escutas por forma; sem conteúdo novo.
+  card: 'Escolha o caminho: número → distância → qualidade; para escuta, classifique apenas a distância.'
+  recipe: &id001
+    IN01: 1
+    IN10: 1
+    IN13: 1
+    IN22: 1
+    IN28: 1
+    IN40: 1
+    IN43: 1
+    IN55: 1
+    IN67: 1
+    IN76: 1
+  reviewForms:
+  - N1
+  rodadas_boas_d11: 1
+  rodadas_boas_hibrido: 1
+- id: T10.11.N2
+  objectiveId: T10-O28
+  dimension: integracao_sem_credito_automatico
+  objective: Transferir habilidades de origem em três formas independentes inéditas, sem ajuda reveladora.
+  scope: Todas as origens regulares; duas escutas por forma; sem conteúdo novo.
+  card: 'Escolha o caminho: número → distância → qualidade; para escuta, classifique apenas a distância.'
+  recipe: &id002
+    IN04: 1
+    IN08: 1
+    IN17: 1
+    IN20: 1
+    IN32: 1
+    IN35: 1
+    IN47: 1
+    IN53: 1
+    IN70: 1
+    IN74: 1
+  reviewForms:
+  - A
+  - B
+  - C
+  rodadas_boas_d11: 3
+  rodadas_boas_hibrido: 2
+families:
+  IN01:
+    game: listen
+    operation: Identificar apresentação pela escuta
+    originLevel: T10.1.N1
+    originObjective: T10-O01
+    dimension: C22.a
+    modality: auditiva
+    format: selecao
+    scope: Pares naturais distintos, 1–12 ST; sucessão ou simultaneidade. Não usar uníssono harmônico para inferir
+      duas vozes pelo áudio.
+    example: Ouça Dó4–Sol4 em dois ataques. Melódico ou harmônico?
+    answer: Melódico
+    feedback: As notas soaram uma depois da outra.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: true
+  IN02:
+    game: lightning
+    operation: Identificar apresentação na pauta
+    originLevel: T10.1.N1
+    originObjective: T10-O01
+    dimension: C22.a
+    modality: visual
+    format: selecao
+    scope: Pares naturais, 0–12 ST; sequência temporal ou simultaneidade explicitamente indicada; áudio de dois
+      eventos ou um evento com duas vozes.
+    example: Duas notas simultâneas Dó4+Mi4 em uma voz gráfica. Melódico ou harmônico?
+    answer: Harmônico
+    feedback: As duas alturas pertencem ao mesmo instante.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN03:
+    game: listen
+    operation: Corresponder a uma representação temporal
+    originLevel: T10.1.N1
+    originObjective: T10-O01
+    dimension: C22.a
+    modality: auditiva
+    format: selecao
+    scope: Pares naturais distintos, 1–12 ST; comparar dois diagramas temporais sem nomes de notas.
+    example: 'Ouça Fá4+Lá4. Qual diagrama: dois eventos em sequência ou dois simultâneos?'
+    answer: Simultâneo
+    feedback: Escute se as duas alturas começam juntas.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: true
+  IN04:
+    game: listen
+    operation: Classificar contorno
+    originLevel: T10.1.N2
+    originObjective: T10-O02
+    dimension: C22.a
+    modality: auditiva
+    format: selecao
+    scope: Melódicos asc/desc ou repetição sonora; não usar simultâneos neste tipo.
+    example: Ouça Sol4–Mi4. Subiu, desceu ou ficou na mesma altura?
+    answer: Desceu
+    feedback: O segundo som é mais grave.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: true
+  IN05:
+    game: lightning
+    operation: Ler sentido no par escrito
+    originLevel: T10.1.N2
+    originObjective: T10-O02
+    dimension: C22.a
+    modality: visual
+    format: selecao
+    scope: Pares escritos em sucessão; repetir altura, ascender ou descer; duas claves quando possível.
+    example: 'Mi4–Mi4, duas notas consecutivas: qual movimento?'
+    answer: Mesma altura
+    feedback: Repetir a altura não cria subida.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN06:
+    game: lightning
+    operation: Distinguir direção temporal de disposição simultânea
+    originLevel: T10.1.N2
+    originObjective: T10-O02
+    dimension: C22.a
+    modality: visual
+    format: selecao
+    scope: Pares escritos simultâneos distintos, ou sucessivos; não confundir nota grave/aguda com direção temporal.
+    example: 'Dó4+Sol4 juntos: ascendente, descendente, simultâneo sem direção temporal?'
+    answer: Simultâneo sem direção temporal
+    feedback: Grave e agudo coexistem; não há ordem de ataques.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN07:
+    game: lightning
+    operation: Nomear número escrito
+    originLevel: T10.2.N1
+    originObjective: T10-O03
+    dimension: C22.b
+    modality: visual
+    format: selecao
+    scope: Naturais; 1–4; asc/desc; mostrar nomes ou pauta, sem distância em ST.
+    example: 'Dó4–Mi4: 2ª, 3ª, 4ª, 1ª?'
+    answer: 3ª
+    feedback: Conte Dó, Ré, Mi, incluindo os extremos.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN08:
+    game: sequence
+    operation: Completar contagem inclusiva
+    originLevel: T10.2.N1
+    originObjective: T10-O03
+    dimension: C22.b
+    modality: visual
+    format: ordenacao
+    scope: Naturais, somente 3ª e 4ª; ordem ascendente/descendente dada; 2–3 posições móveis e um distrator.
+    example: 'Mi4–Sol4: Mi dado, complete duas casas com Fá, Sol, Lá.'
+    answer: Fá, Sol
+    feedback: Cada posição nominal entra uma vez, inclusive a chegada.
+    correction: posicoes_moveis
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: conjunto de respostas válidas conforme condição
+    audioRequired: false
+  IN09:
+    game: lightning
+    operation: Selecionar par pelo número
+    originLevel: T10.2.N1
+    originObjective: T10-O03
+    dimension: C22.b
+    modality: visual
+    format: selecao
+    scope: Naturais; 1–4; asc/desc; mostrar nomes ou pauta, sem distância em ST.
+    example: 'Qual é 4ª: Sol–Si, Ré–Sol, Mi–Fá, Dó–Dó (mesma oitava)?'
+    answer: Ré–Sol
+    feedback: Ré, Mi, Fá, Sol são quatro posições.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN10:
+    game: lightning
+    operation: Ler número na pauta
+    originLevel: T10.2.N2
+    originObjective: T10-O04
+    dimension: C22.b
+    modality: visual
+    format: selecao
+    scope: Naturais e acidentes simples já ensinados; 1–8; mesma clave, registro explícito; sem qualidade formal.
+    example: 'Clave de fá, Sol2–Ré3: 4ª/5ª/6ª/7ª?'
+    answer: 5ª
+    feedback: 'Sol, Lá, Si, Dó, Ré: cinco posições.'
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN11:
+    game: spot
+    operation: Localizar contagem errada
+    originLevel: T10.2.N2
+    originObjective: T10-O04
+    dimension: C22.b
+    modality: visual
+    format: selecao
+    scope: Naturais e acidentes simples já ensinados; 1–8; mesma clave, registro explícito; sem qualidade formal.
+    example: Cartões Dó–Sol=5ª; Mi–Dó descendente=3ª; Fá–Ré ascendente=5ª; Si–Si oitava acima=8ª.
+    answer: Fá–Ré ascendente=5ª (é 6ª)
+    feedback: 'Fá, Sol, Lá, Si, Dó, Ré: seis.'
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 4
+    audioRequired: false
+  IN12:
+    game: place
+    operation: Produzir posição nominal de chegada
+    originLevel: T10.2.N2
+    originObjective: T10-O04
+    dimension: C22.b
+    modality: visual
+    format: producao_grafica
+    scope: Naturais e acidentes simples já ensinados; 1–8; mesma clave, registro explícito; sem qualidade formal.
+    example: A partir de Mi4, escreva a 6ª ascendente natural na clave de sol.
+    answer: Dó5 natural
+    feedback: Mi, Fá, Sol, Lá, Si, Dó; escolha posição e natural.
+    correction: grafia_exata_parcial_componentes
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: conjunto de respostas válidas conforme condição
+    audioRequired: false
+  IN13:
+    game: lightning
+    operation: Contar passagens no teclado
+    originLevel: T10.3.N1
+    originObjective: T10-O05
+    dimension: C22.c
+    modality: visual
+    format: selecao
+    scope: 0–12 ST, teclado, ambos sentidos; distância absoluta; naturais e alterações simples.
+    example: Dó4–Fá4, quantos ST? 4/5/6/7.
+    answer: '5'
+    feedback: Conte deslocamentos, não teclas incluídas.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN14:
+    game: find
+    operation: Construir distância em altura
+    originLevel: T10.3.N1
+    originObjective: T10-O05
+    dimension: C22.c
+    modality: visual
+    format: producao_altura
+    scope: 0–12 ST, teclado, ambos sentidos; distância absoluta; naturais e alterações simples.
+    example: A partir de Lá4, toque 3 ST abaixo.
+    answer: Fá♯4/Sol♭4 (MIDI 66)
+    feedback: Desloque três teclas vizinhas; a grafia não foi pedida.
+    correction: altura_exata_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: conjunto de respostas válidas conforme condição
+    audioRequired: false
+  IN15:
+    game: lightning
+    operation: Converter tom e semitom
+    originLevel: T10.3.N1
+    originObjective: T10-O05
+    dimension: C22.c
+    modality: visual
+    format: selecao
+    scope: 0–12 ST, teclado, ambos sentidos; distância absoluta; naturais e alterações simples.
+    example: '7 ST: 3 tons, 3 tons e 1 ST, 4 tons, 2 tons e 1 ST?'
+    answer: 3 tons e 1 ST
+    feedback: Cada tom tem dois semitons.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN16:
+    game: lightning
+    operation: Comparar números de pares
+    originLevel: T10.3.N2
+    originObjective: T10-O06
+    dimension: C22.c
+    modality: visual
+    format: selecao
+    scope: Número 1–8 e 0–12 ST; acidentes simples; pares com mesmo número ou mesma altura, sem nome qualitativo
+      ainda.
+    example: 'Dó–Mi vs Dó–Mi♭: mesmo número ou números distintos?'
+    answer: Mesmo número
+    feedback: O nome-base Mi não mudou.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN17:
+    game: lightning
+    operation: Comparar extensão de grafias
+    originLevel: T10.3.N2
+    originObjective: T10-O06
+    dimension: C22.c
+    modality: visual
+    format: selecao
+    scope: Número 1–8 e 0–12 ST; acidentes simples; pares com mesmo número ou mesma altura, sem nome qualitativo
+      ainda.
+    example: 'Dó–Dó♯ vs Dó–Ré♭: mesma distância ou diferente?'
+    answer: Mesma distância
+    feedback: As duas chegadas têm a mesma altura no teclado temperado.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN18:
+    game: lightning
+    operation: Escolher par número–distância
+    originLevel: T10.3.N2
+    originObjective: T10-O06
+    dimension: C22.c
+    modality: visual
+    format: selecao
+    scope: Número 1–8 e 0–12 ST; acidentes simples; pares com mesmo número ou mesma altura, sem nome qualitativo
+      ainda.
+    example: 'Ré4–Fá4: 2ª/3 ST, 3ª/3 ST, 3ª/4 ST, 4ª/3 ST?'
+    answer: 3ª/3 ST
+    feedback: Conte Ré, Mi, Fá; três passos de tecla.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN19:
+    game: lightning
+    operation: Classificar justo por par escrito
+    originLevel: T10.4.N1
+    originObjective: T10-O07
+    dimension: C22.d
+    modality: visual
+    format: selecao
+    scope: 1J=0, 4J=5, 5J=7, 8J=12 ST; incluir naturais e simples alterações que resultem justos.
+    example: 'Ré4–Lá4: 4J/5J/8J/1J?'
+    answer: 5ª justa
+    feedback: Cinco nomes e sete semitons.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN20:
+    game: lightning
+    operation: Selecionar par justo
+    originLevel: T10.4.N1
+    originObjective: T10-O07
+    dimension: C22.d
+    modality: visual
+    format: selecao
+    scope: 1J=0, 4J=5, 5J=7, 8J=12 ST; incluir naturais e simples alterações que resultem justos.
+    example: 'Qual é 4J: Ré–Sol, Ré–Lá, Mi–Mi (oitava), Fá–Fá?'
+    answer: Ré–Sol
+    feedback: Quatro posições, cinco semitons.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN21:
+    game: pairs
+    operation: Associar número justo e distância
+    originLevel: T10.4.N1
+    originObjective: T10-O07
+    dimension: C22.d
+    modality: visual
+    format: associacao
+    scope: 1J=0, 4J=5, 5J=7, 8J=12 ST; incluir naturais e simples alterações que resultem justos.
+    example: Associe 1J, 4J, 5J a 7, 0, 5 ST.
+    answer: 1J=0; 4J=5; 5J=7
+    feedback: Número e distância definem a qualidade justa.
+    correction: bijeção_3_1_0
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 3 pares bijetivos
+    audioRequired: false
+  IN22:
+    game: find
+    operation: Localizar altura de intervalo justo
+    originLevel: T10.4.N2
+    originObjective: T10-O08
+    dimension: C22.d
+    modality: visual
+    format: producao_altura
+    scope: 1J,4J,5J,8J; contraste Fá–Si e Si–Fá sem nomear ainda; duas claves.
+    example: 'Dó4 marcado: toque a altura de 5J ascendente.'
+    answer: Sol4 (MIDI 67)
+    feedback: Sete semitons acima da partida.
+    correction: altura_exata_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: conjunto de respostas válidas conforme condição
+    audioRequired: false
+  IN23:
+    game: lightning
+    operation: Verificar número e distância de justo
+    originLevel: T10.4.N2
+    originObjective: T10-O08
+    dimension: C22.d
+    modality: visual
+    format: selecao
+    scope: Justos e não justos de números 1/4/5/8; avaliar apenas se pertence à classe justa, sem pedir A/d antes
+      de T10.6.
+    example: 'Fá4–Si4: 4J, 5J, não justo de número 4, 8J?'
+    answer: Não justo de número 4
+    feedback: Quarta justa mede 5 ST, este par mede 6.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN24:
+    game: place
+    operation: Escrever intervalo justo
+    originLevel: T10.4.N2
+    originObjective: T10-O08
+    dimension: C22.d
+    modality: visual
+    format: producao_grafica
+    scope: 1J,4J,5J,8J; contraste Fá–Si e Si–Fá sem nomear ainda; duas claves.
+    example: Na clave de fá, de Sol2, escreva 8J ascendente.
+    answer: Sol3 natural
+    feedback: Mesmo nome-base uma oitava acima.
+    correction: grafia_exata_parcial_componentes
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: conjunto de respostas válidas conforme condição
+    audioRequired: false
+  IN25:
+    game: lightning
+    operation: Classificar par escrito
+    originLevel: T10.5.N1
+    originObjective: T10-O09
+    dimension: C22.d
+    modality: visual
+    format: selecao
+    scope: 2m=1,2M=2,3m=3,3M=4 ST; nomes e pauta; sem duplos.
+    example: 'Lá3–Dó4: 2m/2M/3m/3M?'
+    answer: 3ª menor
+    feedback: Três nomes e três ST.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN26:
+    game: lightning
+    operation: Selecionar par de qualidade pedida
+    originLevel: T10.5.N1
+    originObjective: T10-O09
+    dimension: C22.d
+    modality: visual
+    format: selecao
+    scope: 2m=1,2M=2,3m=3,3M=4 ST; nomes e pauta; sem duplos.
+    example: 'Qual é 2M: Mi–Fá, Dó–Ré, Ré–Fá, Mi–Sol?'
+    answer: Dó–Ré
+    feedback: Segunda maior mede dois ST.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN27:
+    game: spot
+    operation: Detectar erro de qualidade
+    originLevel: T10.5.N1
+    originObjective: T10-O09
+    dimension: C22.d
+    modality: visual
+    format: selecao
+    scope: 2m=1,2M=2,3m=3,3M=4 ST; nomes e pauta; sem duplos.
+    example: Dó–Ré=2M; Mi–Fá=2m; Ré–Fá=3M; Dó–Mi=3M.
+    answer: Ré–Fá (é 3m)
+    feedback: A terça menor mede três ST.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 4
+    audioRequired: false
+  IN28:
+    game: lightning
+    operation: Classificar sexta/sétima
+    originLevel: T10.5.N2
+    originObjective: T10-O10
+    dimension: C22.d
+    modality: visual
+    format: selecao
+    scope: 6m=8,6M=9,7m=10,7M=11; escalas fornecidas Dó/Sol/Ré/Fá/Si♭; asc/desc.
+    example: 'Dó4–Lá♭4: 6m/6M/7m/7M?'
+    answer: 6ª menor
+    feedback: Seis nomes, oito ST.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN29:
+    game: lightning
+    operation: Relacionar grau a intervalo da tônica
+    originLevel: T10.5.N2
+    originObjective: T10-O10
+    dimension: C22.d
+    modality: visual
+    format: selecao
+    scope: 6m=8,6M=9,7m=10,7M=11; escalas fornecidas Dó/Sol/Ré/Fá/Si♭; asc/desc.
+    example: 'Sol maior fornecida: da tônica Sol ao Fá♯, 6M/6m/7M/7m?'
+    answer: 7ª maior
+    feedback: Sete posições e onze ST.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN30:
+    game: pairs
+    operation: Associar três classes e distâncias
+    originLevel: T10.5.N2
+    originObjective: T10-O10
+    dimension: C22.d
+    modality: visual
+    format: associacao
+    scope: 6m=8,6M=9,7m=10,7M=11; escalas fornecidas Dó/Sol/Ré/Fá/Si♭; asc/desc.
+    example: Associe 6m, 6M, 7m a 8, 9, 10 ST.
+    answer: 6m=8; 6M=9; 7m=10
+    feedback: A ordem das qualidades acompanha a extensão dentro da família.
+    correction: bijeção_3_1_0
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 3 pares bijetivos
+    audioRequired: false
+  IN31:
+    game: lightning
+    operation: Classificar número e qualidade
+    originLevel: T10.5.N3
+    originObjective: T10-O11
+    dimension: C22.d
+    modality: visual
+    format: selecao
+    scope: Todos 1J–8J e M/m; duas claves, naturais/alterados; sem aumentados/diminutos como alvo.
+    example: 'Si♭3–Ré4: 3M/3m/4J/2M?'
+    answer: 3ª maior
+    feedback: Três posições e quatro ST.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN32:
+    game: spot
+    operation: Detectar família qualitativa inválida
+    originLevel: T10.5.N3
+    originObjective: T10-O11
+    dimension: C22.d
+    modality: visual
+    format: selecao
+    scope: Todos 1J–8J e M/m; duas claves, naturais/alterados; sem aumentados/diminutos como alvo.
+    example: Dó–Fá=4J; Lá–Dó=3m; Dó–Ré=2J; Dó–Si=7M.
+    answer: Dó–Ré=2J (é 2M)
+    feedback: Segundas pertencem à família maior/menor.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 4
+    audioRequired: false
+  IN33:
+    game: place
+    operation: Construir por classe
+    originLevel: T10.5.N3
+    originObjective: T10-O11
+    dimension: C22.d
+    modality: visual
+    format: producao_grafica
+    scope: Todos 1J–8J e M/m; duas claves, naturais/alterados; sem aumentados/diminutos como alvo.
+    example: De Fá3, escreva 3m ascendente na clave de fá.
+    answer: Lá♭3
+    feedback: A terça pede Lá; abaixe um ST em relação à maior.
+    correction: grafia_exata_parcial_componentes
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: conjunto de respostas válidas conforme condição
+    audioRequired: false
+  IN34:
+    game: lightning
+    operation: Classificar qualidade alterada
+    originLevel: T10.6.N1
+    originObjective: T10-O12
+    dimension: C22.e
+    modality: visual
+    format: selecao
+    scope: 2–7 A/d com acidentes simples, 1A, 8d; 8A apenas informativo (13 ST); 2d=0 permitido; não cruzar direção
+      escrita/sonora.
+    example: 'Fá4–Si4: 4J/4A/5d/4d?'
+    answer: 4ª aumentada
+    feedback: 'Quatro nomes, seis ST: um a mais que 4J.'
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN35:
+    game: place
+    operation: Alterar chegada mantendo número
+    originLevel: T10.6.N1
+    originObjective: T10-O12
+    dimension: C22.e
+    modality: visual
+    format: producao_grafica
+    scope: 2–7 A/d com acidentes simples, 1A, 8d; 8A apenas informativo (13 ST); 2d=0 permitido; não cruzar direção
+      escrita/sonora.
+    example: 'Dó4–Sol4: transforme em 5d, escrevendo a chegada.'
+    answer: Sol♭4
+    feedback: Mantenha Sol e reduza um ST.
+    correction: grafia_exata_parcial_componentes
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: conjunto de respostas válidas conforme condição
+    audioRequired: false
+  IN36:
+    game: lightning
+    operation: Inferir transformação qualitativa
+    originLevel: T10.6.N1
+    originObjective: T10-O12
+    dimension: C22.e
+    modality: visual
+    format: selecao
+    scope: 2–7 A/d com acidentes simples, 1A, 8d; 8A apenas informativo (13 ST); 2d=0 permitido; não cruzar direção
+      escrita/sonora.
+    example: 'Ré–Fá (3m): reduzindo a chegada em 1 ST sem mudar nome, qual classe?'
+    answer: 3ª diminuta
+    feedback: A menor passa a diminuta ao reduzir um ST.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN37:
+    game: lightning
+    operation: Classificar grafia com extensão comum
+    originLevel: T10.6.N2
+    originObjective: T10-O13
+    dimension: C22.e
+    modality: visual
+    format: selecao
+    scope: 1A/2m; 4A/5d; 2d/1J; 2A/3m; 7d/6M, todos exemplos viáveis com sinais simples.
+    example: 'Dó4–Dó♯4: 1A/2m/2M/1J?'
+    answer: Uníssono aumentado
+    feedback: Um nome-base, um ST.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN38:
+    game: lightning
+    operation: Comparar equivalência sonora
+    originLevel: T10.6.N2
+    originObjective: T10-O13
+    dimension: C22.e
+    modality: visual
+    format: selecao
+    scope: 1A/2m; 4A/5d; 2d/1J; 2A/3m; 7d/6M, todos exemplos viáveis com sinais simples.
+    example: 'Dó–Fá♯ vs Dó–Sol♭: mesmo som no teclado ou diferente?'
+    answer: Mesmo som
+    feedback: As duas chegadas coincidem; a classificação escrita não.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN39:
+    game: spot
+    operation: Detectar inferência inválida
+    originLevel: T10.6.N2
+    originObjective: T10-O13
+    dimension: C22.e
+    modality: visual
+    format: selecao
+    scope: 1A/2m; 4A/5d; 2d/1J; 2A/3m; 7d/6M, todos exemplos viáveis com sinais simples.
+    example: 'Cartões: Dó–Ré♭=2m; Dó–Dó♯=1A; Dó–Sol♭=5d; 6 ST ouvido prova 4A.'
+    answer: 6 ST ouvido prova 4A
+    feedback: Trítono isolado não identifica a grafia.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 4
+    audioRequired: false
+  IN40:
+    game: lightning
+    operation: Classificar intervalo alterado novo
+    originLevel: T10.6.N3
+    originObjective: T10-O14
+    dimension: C22.e
+    modality: visual
+    format: selecao
+    scope: 2A,2d,3A/3d,4A/4d,5A/5d,6A/6d,7A/7d e 1A/8d realizáveis; 0–12 ST; 8A não sorteada.
+    example: 'Lá♭4–Si4: 2A/3m/2M/3M?'
+    answer: 2ª aumentada
+    feedback: Duas posições nominais, três ST.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN41:
+    game: place
+    operation: Produzir intervalo alterado descendente
+    originLevel: T10.6.N3
+    originObjective: T10-O14
+    dimension: C22.e
+    modality: visual
+    format: producao_grafica
+    scope: 2A,2d,3A/3d,4A/4d,5A/5d,6A/6d,7A/7d e 1A/8d realizáveis; 0–12 ST; 8A não sorteada.
+    example: De Ré4, escreva 3d descendente em sol.
+    answer: Si♯3
+    feedback: Ré–Dó–Si; dois ST abaixo de Ré; Si♯ soa Dó4.
+    correction: grafia_exata_parcial_componentes
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: conjunto de respostas válidas conforme condição
+    audioRequired: false
+  IN42:
+    game: spot
+    operation: Corrigir classificação enarmônica
+    originLevel: T10.6.N3
+    originObjective: T10-O14
+    dimension: C22.e
+    modality: visual
+    format: selecao
+    scope: 2A,2d,3A/3d,4A/4d,5A/5d,6A/6d,7A/7d e 1A/8d realizáveis; 0–12 ST; 8A não sorteada.
+    example: Dó♯–Ré♭=1J; Dó–Sol♭=5d; Dó–Ré♯=2A; Dó–Lá♭=6m.
+    answer: Dó♯–Ré♭=1J (é 2d)
+    feedback: Duas posições escritas, mesmo som.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 4
+    audioRequired: false
+  IN43:
+    game: find
+    operation: Construir destino ascendente
+    originLevel: T10.7.N1
+    originObjective: T10-O15
+    dimension: C22.f
+    modality: visual
+    format: producao_altura
+    scope: Classes ensinadas, 0–12 ST, alvos de altura; janelas abrangem partida e alvo; sem inferir grafia pelo
+      teclado.
+    example: Mi4, toque a altura de 6m acima.
+    answer: Dó5 (MIDI 72)
+    feedback: Oito ST acima de Mi.
+    correction: altura_exata_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: conjunto de respostas válidas conforme condição
+    audioRequired: false
+  IN44:
+    game: find
+    operation: Construir destino descendente
+    originLevel: T10.7.N1
+    originObjective: T10-O15
+    dimension: C22.f
+    modality: visual
+    format: producao_altura
+    scope: Classes ensinadas, 0–12 ST, alvos de altura; janelas abrangem partida e alvo; sem inferir grafia pelo
+      teclado.
+    example: Ré4, toque a altura de 3m abaixo.
+    answer: Si3 (MIDI 59)
+    feedback: Três ST abaixo de Ré.
+    correction: altura_exata_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: conjunto de respostas válidas conforme condição
+    audioRequired: false
+  IN45:
+    game: lightning
+    operation: Escolher distância para executar
+    originLevel: T10.7.N1
+    originObjective: T10-O15
+    dimension: C22.f
+    modality: visual
+    format: selecao
+    scope: Classes ensinadas, 0–12 ST, alvos de altura; janelas abrangem partida e alvo; sem inferir grafia pelo
+      teclado.
+    example: 'Sol4, 5d abaixo: quantos ST e sentido? 6 abaixo/7 abaixo/6 acima/5 abaixo.'
+    answer: 6 abaixo
+    feedback: Quinta diminuta mede seis ST; desça.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN46:
+    game: place
+    operation: Escrever ascendente
+    originLevel: T10.7.N2
+    originObjective: T10-O16
+    dimension: C22.f
+    modality: visual
+    format: producao_grafica
+    scope: Posição + sinal efetivo; classes no escopo; sol e fá; alvo único dentro da janela; notas isoladas.
+    example: Dó4, escreva 3m ascendente na clave de sol.
+    answer: Mi♭4
+    feedback: A terceira posição é Mi, com bemol.
+    correction: grafia_exata_parcial_componentes
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: conjunto de respostas válidas conforme condição
+    audioRequired: false
+  IN47:
+    game: place
+    operation: Escrever descendente
+    originLevel: T10.7.N2
+    originObjective: T10-O16
+    dimension: C22.f
+    modality: visual
+    format: producao_grafica
+    scope: Posição + sinal efetivo; classes no escopo; sol e fá; alvo único dentro da janela; notas isoladas.
+    example: Sol3, escreva 3M descendente na clave de fá.
+    answer: Mi♭3
+    feedback: Sol–Fá–Mi; quatro ST abaixo de Sol.
+    correction: grafia_exata_parcial_componentes
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: conjunto de respostas válidas conforme condição
+    audioRequired: false
+  IN48:
+    game: spot
+    operation: Localizar construção com grafia errada
+    originLevel: T10.7.N2
+    originObjective: T10-O16
+    dimension: C22.f
+    modality: visual
+    format: selecao
+    scope: Posição + sinal efetivo; classes no escopo; sol e fá; alvo único dentro da janela; notas isoladas.
+    example: 'Pedidos: Dó–Mi♭ 3m, Ré–Fá♯ 3M, Mi–Sol♯ 3M, Dó–Ré♯ 3m.'
+    answer: Dó–Ré♯ 3m
+    feedback: A altura serve, mas Ré produz uma segunda.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 4
+    audioRequired: false
+  IN49:
+    game: place
+    operation: Mudar qualidade preservando número
+    originLevel: T10.7.N3
+    originObjective: T10-O17
+    dimension: C22.f
+    modality: visual
+    format: producao_grafica
+    scope: Pares isolados; pedidos de manter partida e número ou de manter som; uma única nota móvel; sem acidentes
+      duplos.
+    example: 'Dó4–Lá4: transforme em 6m sem mudar a partida.'
+    answer: Lá♭4
+    feedback: A sexta menor tem um ST a menos.
+    correction: grafia_exata_parcial_componentes
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: conjunto de respostas válidas conforme condição
+    audioRequired: false
+  IN50:
+    game: lightning
+    operation: Escolher reescrita enarmônica
+    originLevel: T10.7.N3
+    originObjective: T10-O17
+    dimension: C22.f
+    modality: visual
+    format: selecao
+    scope: Pares isolados; pedidos de manter partida e número ou de manter som; uma única nota móvel; sem acidentes
+      duplos.
+    example: 'Dó–Sol♭: preserve altura da chegada e escreva 4A. Fá♯/Sol/Fá/Sol♯?'
+    answer: Fá♯
+    feedback: Quarta pede Fá; a mesma tecla exige sustenido.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN51:
+    game: spot
+    operation: Identificar correção inadequada
+    originLevel: T10.7.N3
+    originObjective: T10-O17
+    dimension: C22.f
+    modality: visual
+    format: selecao
+    scope: Pares isolados; pedidos de manter partida e número ou de manter som; uma única nota móvel; sem acidentes
+      duplos.
+    example: Dó–Mi pedido 3m, chegada Ré♯; Ré–Fá 3m; Dó–Sol 5J; Fá–Si 4A.
+    answer: Dó–Ré♯ como 3m
+    feedback: Preservar apenas altura não satisfaz a grafia.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 4
+    audioRequired: false
+  IN52:
+    game: lightning
+    operation: Identificar inversão real
+    originLevel: T10.8.N1
+    originObjective: T10-O18
+    dimension: C22.g
+    modality: visual
+    format: selecao
+    scope: Pares 1J–8J; deslocar nota grave uma oitava acima (ou aguda abaixo); avaliar somente 1J–8J e classes
+      sem cruzamento.
+    example: 'Dó4–Sol4: Sol4–Dó5 / Sol4–Dó4 / Dó4–Sol4 / Dó5–Sol5?'
+    answer: Sol4–Dó5
+    feedback: Mova a nota grave uma oitava, não só a ordem.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN53:
+    game: lightning
+    operation: Determinar número invertido
+    originLevel: T10.8.N1
+    originObjective: T10-O18
+    dimension: C22.g
+    modality: visual
+    format: selecao
+    scope: Pares 1J–8J; deslocar nota grave uma oitava acima (ou aguda abaixo); avaliar somente 1J–8J e classes
+      sem cruzamento.
+    example: 'Inverta uma 6ª: 2ª/3ª/4ª/5ª?'
+    answer: 3ª
+    feedback: Os números dos complementares simples somam nove.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN54:
+    game: place
+    operation: Construir a nota deslocada
+    originLevel: T10.8.N1
+    originObjective: T10-O18
+    dimension: C22.g
+    modality: visual
+    format: producao_grafica
+    scope: Pares 1J–8J; deslocar nota grave uma oitava acima (ou aguda abaixo); avaliar somente 1J–8J e classes
+      sem cruzamento.
+    example: 'Dó4–Fá4: mantenha Fá4 e escreva Dó4 uma oitava acima.'
+    answer: Dó5 natural
+    feedback: A quarta vira quinta; a nota mudou de registro.
+    correction: grafia_exata_parcial_componentes
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: conjunto de respostas válidas conforme condição
+    audioRequired: false
+  IN55:
+    game: lightning
+    operation: Classificar inversão
+    originLevel: T10.8.N2
+    originObjective: T10-O19
+    dimension: C22.g
+    modality: visual
+    format: selecao
+    scope: Inversão de pares simples no banco avaliado; 1J/8J, 1A/8d, 2d/7A, 2–7 classes J/M/m/A/d, excluindo inversão
+      fora do banco ou sentido cruzado.
+    example: Qual é a inversão de 7m? 2M/2m/3M/7M.
+    answer: 2ª maior
+    feedback: 7+2=9; menor vira maior.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN56:
+    game: pairs
+    operation: Associar três inversões distintas
+    originLevel: T10.8.N2
+    originObjective: T10-O19
+    dimension: C22.g
+    modality: visual
+    format: associacao
+    scope: 2–7 M/m/J/A/d cuja inversão seja realizável; 1J↔8J; 1A↔8d e 2d↔7A como comparação escrita, quando válidos;
+      sem cruzamento.
+    example: 3M, 4A, 5J ↔ 6m, 5d, 4J.
+    answer: 3M→6m; 4A→5d; 5J→4J
+    feedback: A família muda segundo a regra da inversão.
+    correction: bijeção_3_1_0
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 3 pares bijetivos
+    audioRequired: false
+  IN57:
+    game: spot
+    operation: Detectar inversão incorreta
+    originLevel: T10.8.N2
+    originObjective: T10-O19
+    dimension: C22.g
+    modality: visual
+    format: selecao
+    scope: 2–7 M/m/J/A/d cuja inversão seja realizável; 1J↔8J; 1A↔8d e 2d↔7A como comparação escrita, quando válidos;
+      sem cruzamento.
+    example: 2m→7M; 5J→4J; 4A→5A; 3m→6M.
+    answer: 4A→5A (é 5d)
+    feedback: Aumentado se torna diminuto.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 4
+    audioRequired: false
+  IN58:
+    game: listen
+    operation: Comparar distâncias
+    originLevel: T10.9.N1
+    originObjective: T10-O20
+    dimension: C22.h
+    modality: auditiva
+    format: selecao
+    scope: Melódicos asc., conjuntos 0/3/4/7/12; comparação com partida compartilhada ou correspondência com referência;
+      nenhuma grafia como alvo.
+    example: Piano Dó4–Mi♭4 vs Dó4–Sol4; qual maior?
+    answer: Som 2
+    feedback: Sete ST superam três.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: true
+  IN59:
+    game: listen
+    operation: Corresponder extensão a modelo
+    originLevel: T10.9.N1
+    originObjective: T10-O20
+    dimension: C22.h
+    modality: auditiva
+    format: selecao
+    scope: Melódicos asc., conjuntos 0/3/4/7/12; comparação com partida compartilhada ou correspondência com referência;
+      nenhuma grafia como alvo.
+    example: Ref Ré4–Lá4; Som 1 Mi4–Sol4; Som 2 Mi4–Si4. Qual tem a mesma distância?
+    answer: Som 2
+    feedback: Ambos os saltos medem sete ST.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: true
+  IN60:
+    game: listen
+    operation: Comparar três pares e selecionar a maior extensão
+    originLevel: T10.9.N1
+    originObjective: T10-O20
+    dimension: C22.h
+    modality: auditiva
+    format: selecao
+    scope: Melódicos asc., conjuntos 0/3/4/7/12; comparação com partida compartilhada ou correspondência com referência;
+      nenhuma grafia como alvo.
+    example: Qual dos três pares tem o salto mais amplo? Dó4–Dó5; Mi4–Sol4; Ré4–Lá4.
+    answer: Som 1
+    feedback: Doze ST superam três e sete.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: true
+  IN61:
+    game: listen
+    operation: Classificar par isolado ascendente
+    originLevel: T10.9.N2
+    originObjective: T10-O21
+    dimension: C22.h
+    modality: auditiva
+    format: selecao
+    scope: 0/5/7/12; pares melódicos asc/desc e registros variados; rótulos «0 ST/uníssono sonoro» etc.; alternativas
+      acusticamente únicas.
+    example: Ré4–Sol4, escolha 0, 5, 7, 12 ST.
+    answer: 5 ST
+    feedback: O salto tem extensão de quarta justa.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: true
+  IN62:
+    game: listen
+    operation: Classificar par isolado descendente
+    originLevel: T10.9.N2
+    originObjective: T10-O21
+    dimension: C22.h
+    modality: auditiva
+    format: selecao
+    scope: 0/5/7/12; pares melódicos asc/desc e registros variados; rótulos «0 ST/uníssono sonoro» etc.; alternativas
+      acusticamente únicas.
+    example: Lá4–Ré4, escolha 0, 5, 7, 12 ST.
+    answer: 7 ST
+    feedback: Descer não muda a magnitude.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: true
+  IN63:
+    game: listen
+    operation: Corresponder distâncias entre direções
+    originLevel: T10.9.N2
+    originObjective: T10-O21
+    dimension: C22.h
+    modality: auditiva
+    format: selecao
+    scope: 0/5/7/12; pares melódicos asc/desc e registros variados; rótulos «0 ST/uníssono sonoro» etc.; alternativas
+      acusticamente únicas.
+    example: Ref Dó4–Fá4; Som 1 Sol4–Ré4; Som 2 Lá4–Ré4. Qual a mesma distância?
+    answer: Som 1
+    feedback: Cinco ST em ambas as direções.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: true
+  IN64:
+    game: listen
+    operation: Contrastar 3 vs 4 ST
+    originLevel: T10.9.N3
+    originObjective: T10-O22
+    dimension: C22.h
+    modality: auditiva
+    format: selecao
+    scope: Segundas e terças sonoras convencionais; blocos 1/2 ou 3/4, depois mistura 1–4; asc/desc; nenhum par
+      enarmônico em alternativas.
+    example: Ré4–Fá4 vs Ré4–Fá♯4; qual é menor em distância?
+    answer: Som 1
+    feedback: Três ST em vez de quatro.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: true
+  IN65:
+    game: listen
+    operation: Classificar isoladamente
+    originLevel: T10.9.N3
+    originObjective: T10-O22
+    dimension: C22.h
+    modality: auditiva
+    format: selecao
+    scope: Segundas e terças sonoras convencionais; blocos 1/2 ou 3/4, depois mistura 1–4; asc/desc; nenhum par
+      enarmônico em alternativas.
+    example: Mi4–Sol♯4, escolha 1/2/3/4 ST.
+    answer: 4 ST
+    feedback: Extensão sonora típica de terça maior.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: true
+  IN66:
+    game: listen
+    operation: Corresponder 1 vs 2 ST
+    originLevel: T10.9.N3
+    originObjective: T10-O22
+    dimension: C22.h
+    modality: auditiva
+    format: selecao
+    scope: Segundas e terças sonoras convencionais; blocos 1/2 ou 3/4, depois mistura 1–4; asc/desc; nenhum par
+      enarmônico em alternativas.
+    example: Ref Fá4–Mi4; Som 1 Ré4–Dó4; Som 2 Lá4–Sol♯4.
+    answer: Som 2
+    feedback: Ambos têm um ST.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: true
+  IN67:
+    game: listen
+    operation: Classificar bloco de sextas/sétimas
+    originLevel: T10.9.N4
+    originObjective: T10-O23
+    dimension: C22.h
+    modality: auditiva
+    format: selecao
+    scope: Blocos 8/9, 10/11, 5/6/7; referência inicial opcional guiada, avaliação sem referência reveladora; asc/desc.
+    example: Dó4–Si♭4; escolha 8/9/10/11 ST.
+    answer: 10 ST
+    feedback: Extensão sonora usual da sétima menor.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: true
+  IN68:
+    game: listen
+    operation: Comparar saltos vizinhos
+    originLevel: T10.9.N4
+    originObjective: T10-O23
+    dimension: C22.h
+    modality: auditiva
+    format: selecao
+    scope: Blocos 8/9, 10/11, 5/6/7; referência inicial opcional guiada, avaliação sem referência reveladora; asc/desc.
+    example: Ré4–Si♭4 e Ré4–Si4, qual maior?
+    answer: Som 2
+    feedback: Nove ST, contra oito.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: true
+  IN69:
+    game: listen
+    operation: Classificar trítono em contraste
+    originLevel: T10.9.N4
+    originObjective: T10-O23
+    dimension: C22.h
+    modality: auditiva
+    format: selecao
+    scope: Blocos 8/9, 10/11, 5/6/7; referência inicial opcional guiada, avaliação sem referência reveladora; asc/desc.
+    example: Fá4–Si4; escolha 5/6/7 ST.
+    answer: 6 ST (trítono)
+    feedback: Seis ST não especificam a grafia.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: true
+  IN70:
+    game: listen
+    operation: Discriminar harmônicos
+    originLevel: T10.9.N5
+    originObjective: T10-O24
+    dimension: C22.h
+    modality: auditiva
+    format: selecao
+    scope: Simultâneos 3/4/5/6/7/8/9/10/11/12; excluir 0 como identificação de duas vozes; blocos pequenos; melódico
+      ou simultâneo na reconstrução.
+    example: Dó4+Mi4 vs Dó4+Mi♭4; qual tem 3 ST?
+    answer: Som 2
+    feedback: A extensão menor está no segundo par.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: true
+  IN71:
+    game: listen
+    operation: Classificar harmônico isolado
+    originLevel: T10.9.N5
+    originObjective: T10-O24
+    dimension: C22.h
+    modality: auditiva
+    format: selecao
+    scope: Simultâneos 3/4/5/6/7/8/9/10/11/12; excluir 0 como identificação de duas vozes; blocos pequenos; melódico
+      ou simultâneo na reconstrução.
+    example: Ré4+Lá4; escolha 3/4/6/7 ST.
+    answer: 7 ST
+    feedback: As alturas simultâneas distam sete ST.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: true
+  IN72:
+    game: find
+    operation: Reconstruir chegada por áudio
+    originLevel: T10.9.N5
+    originObjective: T10-O24
+    dimension: C22.h
+    modality: auditiva
+    format: producao_altura
+    scope: 'Reconstrução melódica: 1–12 ST; partida nomeada e destacada, dois ataques no estímulo; direção sorteada;
+      alvo em MIDI 48–79. Simultâneo apenas em modalidade guiada inicialmente; não se sabe qual voz deve ser reconstruída
+      sem explicitar grave/aguda.'
+    example: Partida Ré4 destacada e tocada; ouça Ré4–Sol4, sem nomes do destino. Toque a altura ouvida.
+    answer: Sol4 (MIDI 67)
+    feedback: A chegada está cinco ST acima; só ouvir após confirmar.
+    correction: altura_exata_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: conjunto de respostas válidas conforme condição
+    audioRequired: true
+  IN73:
+    game: lightning
+    operation: Classificar relação entre graus
+    originLevel: T10.10.N1
+    originObjective: T10-O25
+    dimension: C22.i
+    modality: visual
+    format: selecao
+    scope: Cinco escalas obrigatórias T8/T9; tônica ou nota interna como partida, ambos sentidos, escalas fornecidas.
+    example: 'Dó maior fornecida: Ré4–Fá4, 3M/3m/4J/2m?'
+    answer: 3ª menor
+    feedback: Da nota Ré, conte três posições e três ST.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN74:
+    game: lightning
+    operation: Relacionar tônica e grau
+    originLevel: T10.10.N1
+    originObjective: T10-O25
+    dimension: C22.i
+    modality: visual
+    format: selecao
+    scope: Cinco escalas obrigatórias T8/T9; tônica ou nota interna como partida, ambos sentidos, escalas fornecidas.
+    example: 'Fá maior fornecida: da tônica Fá ao 4º grau Si♭, qual intervalo?'
+    answer: 4ª justa
+    feedback: A armadura altera Si; cinco ST.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN75:
+    game: place
+    operation: Completar nota da escala sob condição
+    originLevel: T10.10.N1
+    originObjective: T10-O25
+    dimension: C22.i
+    modality: visual
+    format: producao_grafica
+    scope: Cinco escalas obrigatórias T8/T9; tônica ou nota interna como partida, ambos sentidos, escalas fornecidas.
+    example: Sol maior fornecida, escreva uma 3M ascendente a partir de Sol4.
+    answer: Si4 natural
+    feedback: A condição usa distância da partida e grafia da escala.
+    correction: grafia_exata_parcial_componentes
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: conjunto de respostas válidas conforme condição
+    audioRequired: false
+  IN76:
+    game: lightning
+    operation: Classificar par sob armadura
+    originLevel: T10.10.N2
+    originObjective: T10-O26
+    dimension: C22.i
+    modality: visual
+    format: selecao
+    scope: 2/4 ou 4/4 completos, notas de T5/T6, monofônico, sol/fá; destacar par de ataques; até dois acidentes
+      fixos.
+    example: Sol maior em 2/4, duas semínimas Fá4 sem sinal e Sol4. 2m/2M/1A/3m?
+    answer: 2ª menor
+    feedback: A armadura torna Fá em Fá♯.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN77:
+    game: lightning
+    operation: Classificar após acidente local
+    originLevel: T10.10.N2
+    originObjective: T10-O26
+    dimension: C22.i
+    modality: visual
+    format: selecao
+    scope: 2/4 ou 4/4 completos, notas de T5/T6, monofônico, sol/fá; destacar par de ataques; até dois acidentes
+      fixos.
+    example: Sol maior em 2/4, Fá♮4–Sol4, duas semínimas. 2m/2M/1A/3m?
+    answer: 2ª maior
+    feedback: O bequadro cancela a alteração fixa nessa nota.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: false
+  IN78:
+    game: spot
+    operation: Corrigir análise de motivo escrito
+    originLevel: T10.10.N2
+    originObjective: T10-O26
+    dimension: C22.i
+    modality: visual
+    format: selecao
+    scope: 2/4 ou 4/4 completos, notas de T5/T6, monofônico, sol/fá; destacar par de ataques; até dois acidentes
+      fixos.
+    example: 'Cartões 2/4: Dó maior Dó4–Mi4=3M; Sol maior Fá♯4–Sol4=2m; Fá maior Lá4–Si♭4=2M; Ré maior Ré4–Fá♯4=3M.'
+    answer: Fá maior Lá–Si♭=2M (é 2m)
+    feedback: 'A armadura torna Si bemol: um ST.'
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 4
+    audioRequired: false
+  IN79:
+    game: listen
+    operation: Identificar a extensão de um par de ataques em motivo ouvido
+    originLevel: T10.10.N2
+    originObjective: T10-O26
+    dimension: C22.i
+    modality: auditiva
+    format: selecao
+    scope: Motivo original de quatro semínimas em 4/4, piano, indicar ordinal do par adjacente (1–2, 2–3 ou 3–4)
+      por números e marcas neutras; 1/2/3/4 ou 5/6/7 ou 8/9/10/11 ST conforme bloco; sem pauta antes de resposta;
+      variar partida e contorno, sem pistas de timbre ou duração.
+    example: Ouça Dó4–Ré4–Fá4–Mi4. Qual a distância entre o segundo e o terceiro ataques? 1/2/3/4 ST.
+    answer: 3 ST
+    feedback: Entre Ré e Fá há três semitons; você ouviu apenas a distância, não a grafia.
+    correction: unica_sem_parcial
+    validity: filter_scope_then_validate_unique_or_equivalent_answer_set
+    feedbackPolicy: após confirmação, explicar relação, tocar exemplo correto; sem exposição antecipada do gabarito
+    distractors: desvios semânticos dentro da habilidade, não equivalentes ao gabarito; spot 3 válidos/1 inválido
+    answerCount: 2–4, conforme operação; manter aridade do exemplo quando declarada
+    audioRequired: true
+reviewForms:
+- id: N1
+  recipe: *id001
+  origins:
+    IN01: T10.1.N1
+    IN10: T10.2.N2
+    IN13: T10.3.N1
+    IN22: T10.4.N2
+    IN28: T10.5.N2
+    IN40: T10.6.N3
+    IN43: T10.7.N1
+    IN55: T10.8.N2
+    IN67: T10.9.N4
+    IN76: T10.10.N2
+- id: A
+  recipe: *id002
+  origins:
+    IN04: T10.1.N2
+    IN08: T10.2.N1
+    IN17: T10.3.N2
+    IN20: T10.4.N1
+    IN32: T10.5.N3
+    IN35: T10.6.N1
+    IN47: T10.7.N2
+    IN53: T10.8.N1
+    IN70: T10.9.N5
+    IN74: T10.10.N1
+- id: B
+  recipe:
+    IN01: 1
+    IN10: 1
+    IN15: 1
+    IN24: 1
+    IN25: 1
+    IN39: 1
+    IN51: 1
+    IN57: 1
+    IN58: 1
+    IN78: 1
+  origins:
+    IN01: T10.1.N1
+    IN15: T10.3.N1
+    IN24: T10.4.N2
+    IN39: T10.6.N2
+    IN51: T10.7.N3
+    IN57: T10.8.N2
+    IN58: T10.9.N1
+    IN78: T10.10.N2
+    IN10: T10.2.N2
+    IN25: T10.5.N1
+- id: C
+  recipe:
+    IN04: 1
+    IN07: 1
+    IN16: 1
+    IN19: 1
+    IN28: 1
+    IN40: 1
+    IN46: 1
+    IN56: 1
+    IN61: 1
+    IN73: 1
+  origins:
+    IN04: T10.1.N2
+    IN07: T10.2.N1
+    IN16: T10.3.N2
+    IN19: T10.4.N1
+    IN28: T10.5.N2
+    IN40: T10.6.N3
+    IN61: T10.9.N2
+    IN73: T10.10.N1
+    IN46: T10.7.N2
+    IN56: T10.8.N2
+totals:
+  parts: 11
+  levels: 28
+  objectives: 28
+  families: 79
+  recipes: 30
+  minimumRounds: 40
+  minimumQuestions: 400
+  minimumRoundsPilot: 29
+  minimumQuestionsPilot: 290
+progression:
+  items: 10
+  correct: 8
+  partialCounts: false
+  goodRoundsAccumulate: true
+  hybridActive: false
+  cpBlocks: false
+  invalidReplacement: true
+  teacherReleaseWithoutMastery: true
+music:
+  temperament: 12-TET
+  midiRange:
+  - 36
+  - 84
+  trebleWritten:
+  - Lá3
+  - Dó6
+  bassWritten:
+  - Dó2
+  - Mi4
+  accidentals:
+  - -1
+  - 0
+  - 1
+  simpleNumbers:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  referenceSemitones:
+  - 0
+  - 2
+  - 4
+  - 5
+  - 7
+  - 9
+  - 11
+  - 12
+  perfectNumbers:
+  - 1
+  - 4
+  - 5
+  - 8
+  qualityOffsetsPerfect:
+    d: -1
+    J: 0
+    A: 1
+  qualityOffsetsMajor:
+    d: -2
+    m: -1
+    M: 0
+    A: 1
+  excludedClasses:
+  - 1d
+  - 8A
+  excludedCrossedDirection: true
+  excludeDoubleAccidentals: true
+  compounds: informative_only
+  tonalities:
+  - Dó
+  - Sol
+  - Ré
+  - Fá
+  - Si♭
+  armadura: até 2 sinais; contexto explícito; alteração absoluta
+  zeroDiminishedSecond: nome-base distinto, mesma altura; direção escrita informada, sem direção sonora
+audio:
+  piano: true
+  durationMs: 500
+  interOnsetMs: 650
+  betweenStimuliMs: 700
+  harmonicOnset: simultaneous
+  replayUnlimited: true
+  rangeMidi:
+  - 48
+  - 79
+  noUnheardSubmission: true
+  reconstructionPreview: false
+  unknownAudioInvalid: true
+  allowOtherTimbres: guided_transfer_only_after_validation
+  answerLabels: distância em ST; nome usual opcional, não grafia
+  normalizeGain: true
+  motif: quatro ataques com IOI 650ms; alvo por ordinais, sem visual revelador
+generation:
+  maxConsecutiveFamily: 3
+  regularRecipe: 4/3/3; T10.10.N2 3/3/2/2
+  positionBalance: floor_ceil_by_arity_rotate_excess
+  maxYesNo: 2
+  longGameLimit: 3
+  principalLongLimit: 4
+  reviewException: 10 distinct families, 1 per previous part, 2 audio minimum
+  noDuplicateSemanticStimulus: true
+  invalidRound: inconclusive
+  localExceptions:
+    T10.7.N2: sete place (produção gráfica); medir esforço; alternar as duas famílias, nenhuma >3 seguidas
+    revisao: 10 famílias, um item por origem de parte, duas escutas
+cp:
+  experimental: true
+  moments: 2
+  dimensions:
+  - a
+  - b
+  - c
+  - d
+  - e
+  - f
+  - g
+  - h
+  - i
+  quotaPerMoment:
+  - 3
+  - 4
+  - 4
+  - 6
+  - 6
+  - 5
+  - 4
+  - 10
+  - 4
+  coverage: required_correct_union_across_prespecified_moments
+  auditorySeparate: true
+  threshold: 0.8
+  block: false
+  itemsPerMoment: 46
+  minimumCorrectPerMoment: 37
+  auditHQuotaPerMoment: 10
+  auditHMinimumCorrectPerMoment: 8
+  contextAudioPerMoment: 1
+  claimAllCrossCombinations: false
+recovery:
+  days:
+  - 0
+  - 1
+  - 3
+  - 7
+  - 14
+  items:
+  - 1
+  - 3
+  optional: true
+  day30: not_authorized_for_C22
+laboratory:
+  name: Explorar intervalos
+  sharedWith: Laboratório de Escalas
+  graded: false
+  saveExplicit: true
+  modes:
+  - free
+  - guided
+  - practice
+  unlocks:
+    pair: T10.1
+    measure: T10.3
+    quality: T10.5
+    alter: T10.6
+    build: T10.7
+    invert: T10.8
+    context: T10.10

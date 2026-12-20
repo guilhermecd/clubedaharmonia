@@ -1,0 +1,2140 @@
+stage: T11
+title: Escalas menores
+version: '1.1'
+status: pedagogical_specification_proposed_not_active
+base_main_tree: d58b865c02e76dba39307de32638a082deff347a
+parts: 10
+levels: 23
+minimumRounds: 34
+minimumRoundsPilot: 24
+minimumQuestions: 340
+minimumQuestionsPilot: 240
+games:
+- find
+- lightning
+- listen
+- pairs
+- place
+- sequence
+- spot
+competencia_proposta:
+  id: C23
+  condicao: C22 oficial da T10; C23 proposta. Nenhuma alteração da matriz oficial.
+  dimensoes:
+    a: contraste homônimo e terça
+    b: estrutura e construção natural
+    c: relativas e homônimas
+    d: armadura
+    e: harmônica e sensível
+    f: melódica clássica
+    g: representação e escrita
+    h: percepção
+    i: aplicação musical
+progression:
+  items: 10
+  pass: 8
+  partial_credit: false
+  good_rounds_accumulate: true
+  review_D11:
+  - A
+  - B
+  - C
+  review_pilot:
+  - A
+  - B
+  pilot_active: false
+  manual_unlock_not_evidence: true
+  max_consecutive_family: 3
+  selection_balance: floor/ceil por aridade; excedentes alternados
+  invalid_replacement: equivalente inédito ou rodada inconclusiva
+catalog:
+  Lá:
+    relativa_maior: Dó
+    armadura: []
+    obrigatoria: true
+    escalas:
+      natural:
+        asc:
+        - Lá
+        - Si
+        - Dó
+        - Ré
+        - Mi
+        - Fá
+        - Sol
+        - Lá
+        desc:
+        - Lá
+        - Sol
+        - Fá
+        - Mi
+        - Ré
+        - Dó
+        - Si
+        - Lá
+      harmônica:
+        asc:
+        - Lá
+        - Si
+        - Dó
+        - Ré
+        - Mi
+        - Fá
+        - Sol♯
+        - Lá
+        desc:
+        - Lá
+        - Sol♯
+        - Fá
+        - Mi
+        - Ré
+        - Dó
+        - Si
+        - Lá
+      melódica:
+        asc:
+        - Lá
+        - Si
+        - Dó
+        - Ré
+        - Mi
+        - Fá♯
+        - Sol♯
+        - Lá
+        desc:
+        - Lá
+        - Sol
+        - Fá
+        - Mi
+        - Ré
+        - Dó
+        - Si
+        - Lá
+    oitava_tonica_inferior_por_clave:
+      sol: 3
+      fá: 2
+  Mi:
+    relativa_maior: Sol
+    armadura:
+    - Fá♯
+    obrigatoria: true
+    escalas:
+      natural:
+        asc:
+        - Mi
+        - Fá♯
+        - Sol
+        - Lá
+        - Si
+        - Dó
+        - Ré
+        - Mi
+        desc:
+        - Mi
+        - Ré
+        - Dó
+        - Si
+        - Lá
+        - Sol
+        - Fá♯
+        - Mi
+      harmônica:
+        asc:
+        - Mi
+        - Fá♯
+        - Sol
+        - Lá
+        - Si
+        - Dó
+        - Ré♯
+        - Mi
+        desc:
+        - Mi
+        - Ré♯
+        - Dó
+        - Si
+        - Lá
+        - Sol
+        - Fá♯
+        - Mi
+      melódica:
+        asc:
+        - Mi
+        - Fá♯
+        - Sol
+        - Lá
+        - Si
+        - Dó♯
+        - Ré♯
+        - Mi
+        desc:
+        - Mi
+        - Ré
+        - Dó
+        - Si
+        - Lá
+        - Sol
+        - Fá♯
+        - Mi
+    oitava_tonica_inferior_por_clave:
+      sol: 4
+      fá: 3
+  Si:
+    relativa_maior: Ré
+    armadura:
+    - Fá♯
+    - Dó♯
+    obrigatoria: true
+    escalas:
+      natural:
+        asc:
+        - Si
+        - Dó♯
+        - Ré
+        - Mi
+        - Fá♯
+        - Sol
+        - Lá
+        - Si
+        desc:
+        - Si
+        - Lá
+        - Sol
+        - Fá♯
+        - Mi
+        - Ré
+        - Dó♯
+        - Si
+      harmônica:
+        asc:
+        - Si
+        - Dó♯
+        - Ré
+        - Mi
+        - Fá♯
+        - Sol
+        - Lá♯
+        - Si
+        desc:
+        - Si
+        - Lá♯
+        - Sol
+        - Fá♯
+        - Mi
+        - Ré
+        - Dó♯
+        - Si
+      melódica:
+        asc:
+        - Si
+        - Dó♯
+        - Ré
+        - Mi
+        - Fá♯
+        - Sol♯
+        - Lá♯
+        - Si
+        desc:
+        - Si
+        - Lá
+        - Sol
+        - Fá♯
+        - Mi
+        - Ré
+        - Dó♯
+        - Si
+    oitava_tonica_inferior_por_clave:
+      sol: 3
+      fá: 2
+  Ré:
+    relativa_maior: Fá
+    armadura:
+    - Si♭
+    obrigatoria: true
+    escalas:
+      natural:
+        asc:
+        - Ré
+        - Mi
+        - Fá
+        - Sol
+        - Lá
+        - Si♭
+        - Dó
+        - Ré
+        desc:
+        - Ré
+        - Dó
+        - Si♭
+        - Lá
+        - Sol
+        - Fá
+        - Mi
+        - Ré
+      harmônica:
+        asc:
+        - Ré
+        - Mi
+        - Fá
+        - Sol
+        - Lá
+        - Si♭
+        - Dó♯
+        - Ré
+        desc:
+        - Ré
+        - Dó♯
+        - Si♭
+        - Lá
+        - Sol
+        - Fá
+        - Mi
+        - Ré
+      melódica:
+        asc:
+        - Ré
+        - Mi
+        - Fá
+        - Sol
+        - Lá
+        - Si
+        - Dó♯
+        - Ré
+        desc:
+        - Ré
+        - Dó
+        - Si♭
+        - Lá
+        - Sol
+        - Fá
+        - Mi
+        - Ré
+    oitava_tonica_inferior_por_clave:
+      sol: 4
+      fá: 3
+  Sol:
+    relativa_maior: Si♭
+    armadura:
+    - Si♭
+    - Mi♭
+    obrigatoria: true
+    escalas:
+      natural:
+        asc:
+        - Sol
+        - Lá
+        - Si♭
+        - Dó
+        - Ré
+        - Mi♭
+        - Fá
+        - Sol
+        desc:
+        - Sol
+        - Fá
+        - Mi♭
+        - Ré
+        - Dó
+        - Si♭
+        - Lá
+        - Sol
+      harmônica:
+        asc:
+        - Sol
+        - Lá
+        - Si♭
+        - Dó
+        - Ré
+        - Mi♭
+        - Fá♯
+        - Sol
+        desc:
+        - Sol
+        - Fá♯
+        - Mi♭
+        - Ré
+        - Dó
+        - Si♭
+        - Lá
+        - Sol
+      melódica:
+        asc:
+        - Sol
+        - Lá
+        - Si♭
+        - Dó
+        - Ré
+        - Mi
+        - Fá♯
+        - Sol
+        desc:
+        - Sol
+        - Fá
+        - Mi♭
+        - Ré
+        - Dó
+        - Si♭
+        - Lá
+        - Sol
+    oitava_tonica_inferior_por_clave:
+      sol: 4
+      fá: 2
+  Fá♯:
+    relativa_maior: Lá
+    armadura:
+    - Fá♯
+    - Dó♯
+    - Sol♯
+    obrigatoria: false
+    escalas:
+      natural:
+        asc:
+        - Fá♯
+        - Sol♯
+        - Lá
+        - Si
+        - Dó♯
+        - Ré
+        - Mi
+        - Fá♯
+        desc:
+        - Fá♯
+        - Mi
+        - Ré
+        - Dó♯
+        - Si
+        - Lá
+        - Sol♯
+        - Fá♯
+      harmônica:
+        asc:
+        - Fá♯
+        - Sol♯
+        - Lá
+        - Si
+        - Dó♯
+        - Ré
+        - Mi♯
+        - Fá♯
+        desc:
+        - Fá♯
+        - Mi♯
+        - Ré
+        - Dó♯
+        - Si
+        - Lá
+        - Sol♯
+        - Fá♯
+      melódica:
+        asc:
+        - Fá♯
+        - Sol♯
+        - Lá
+        - Si
+        - Dó♯
+        - Ré♯
+        - Mi♯
+        - Fá♯
+        desc:
+        - Fá♯
+        - Mi
+        - Ré
+        - Dó♯
+        - Si
+        - Lá
+        - Sol♯
+        - Fá♯
+    oitava_tonica_inferior_por_clave:
+      sol: 4
+      fá: 2
+  Dó:
+    relativa_maior: Mi♭
+    armadura:
+    - Si♭
+    - Mi♭
+    - Lá♭
+    obrigatoria: false
+    escalas:
+      natural:
+        asc:
+        - Dó
+        - Ré
+        - Mi♭
+        - Fá
+        - Sol
+        - Lá♭
+        - Si♭
+        - Dó
+        desc:
+        - Dó
+        - Si♭
+        - Lá♭
+        - Sol
+        - Fá
+        - Mi♭
+        - Ré
+        - Dó
+      harmônica:
+        asc:
+        - Dó
+        - Ré
+        - Mi♭
+        - Fá
+        - Sol
+        - Lá♭
+        - Si
+        - Dó
+        desc:
+        - Dó
+        - Si
+        - Lá♭
+        - Sol
+        - Fá
+        - Mi♭
+        - Ré
+        - Dó
+      melódica:
+        asc:
+        - Dó
+        - Ré
+        - Mi♭
+        - Fá
+        - Sol
+        - Lá
+        - Si
+        - Dó
+        desc:
+        - Dó
+        - Si♭
+        - Lá♭
+        - Sol
+        - Fá
+        - Mi♭
+        - Ré
+        - Dó
+    oitava_tonica_inferior_por_clave:
+      sol: 4
+      fá: 3
+intervalos_semitons:
+  maior:
+  - 0
+  - 2
+  - 4
+  - 5
+  - 7
+  - 9
+  - 11
+  - 12
+  natural:
+  - 0
+  - 2
+  - 3
+  - 5
+  - 7
+  - 8
+  - 10
+  - 12
+  harmônica:
+  - 0
+  - 2
+  - 3
+  - 5
+  - 7
+  - 8
+  - 11
+  - 12
+  melódica:
+  - 0
+  - 2
+  - 3
+  - 5
+  - 7
+  - 9
+  - 11
+  - 12
+families:
+  EMN01:
+    game: listen
+    modalidade: auditiva
+    dimensao: a
+    operacao: 'Comparar duas escalas de mesma tônica: qual tem a terça menor?'
+    geracao: Dois áudios, maior e natural menor; mesma partida, direção ascendente, ritmo, timbre, registro. Ordem
+      balanceada.
+    correcao: Som 1/2 correspondente à menor; sem parcial.
+    feedback: 'Ouça os três primeiros graus: a terça menor está a três semitons da tônica.'
+    exemplo: Lá–Si–Dó… versus Lá–Si–Dó♯…; primeira.
+  EMN02:
+    game: lightning
+    modalidade: visual
+    dimensao: a
+    operacao: Escolher a terça de uma escala menor com tônica dada
+    geracao: 'Exibir tônica e grau 3; quatro notas: terça maior, terça menor, segunda e quarta; nenhuma concorrente
+      enarmônica. Para Lá, Ré e Sol todas grafias simples.'
+    correcao: Terça menor grafada; sem parcial.
+    feedback: A terça menor está três semitons acima da tônica.
+    exemplo: 'Ré: Fá, Fá♯, Mi, Sol → Fá.'
+  EMN03:
+    game: find
+    modalidade: visual
+    dimensao: a
+    operacao: Localizar a terça menor no teclado a partir da tônica marcada
+    geracao: Tecla inicial marcada e registro exigido; destacar somente a partida.
+    correcao: Altura exata +3 ST; sem parcial.
+    feedback: Três passos de semitom chegam à terça menor.
+    exemplo: Sol3 → Si♭3.
+  EMN04:
+    game: lightning
+    modalidade: visual
+    dimensao: a
+    operacao: Comparar graus 3, 6 ou 7 de maior e menor natural homônimas fornecidas
+    geracao: Mostrar duas listas completas com mesma tônica; pedir qual grau indicado mudou e de quanto ou qual
+      nota pertence à menor nesse grau. 4 alternativas únicas; não pedir 6/7 antes do cartão.
+    correcao: Grau/nota e distância pedidos exatos.
+    feedback: Na menor natural, 3, 6 e 7 estão um semitom abaixo da maior de mesma tônica.
+    exemplo: Ré maior Fá♯; Ré menor Fá; 3 desce 1 ST.
+  EMN05:
+    game: lightning
+    modalidade: visual
+    dimensao: b
+    operacao: Classificar passo adjacente na menor natural
+    geracao: Dois graus consecutivos e seus nomes, teclado neutro opcional somente se medir for alvo; escolher T
+      ou ST. Alternar ambos.
+    correcao: Diferença absoluta 1 ST ou 2 ST.
+    feedback: Na natural, os semitons ficam entre 2–3 e 5–6.
+    exemplo: 'Lá menor: Si–Dó = ST.'
+  EMN06:
+    game: sequence
+    modalidade: visual
+    dimensao: b
+    operacao: Completar padrão de passos
+    geracao: Sete posições; 3 móveis no nível inicial, 7 no avançado quando indicado; tokens T/ST reutilizáveis,
+      sem contagem reveladora; descida pede ordem de percurso.
+    correcao: Cada posição conforme vetor; parcial por metade dos móveis.
+    feedback: Leia a distância de cada par na direção indicada.
+    exemplo: T–ST–T–T–ST–T–T ascendente.
+  EMN07:
+    game: sequence
+    modalidade: visual
+    dimensao: b
+    operacao: Montar a escala natural por nomes
+    geracao: Partida fixa, 7 destinos, seletor de nome e acidente por posição, sem restringir ao nome correto; uma
+      oitava.
+    correcao: Grafia exata de cada destino; parcial por metade; não aceitar enarmonia integral.
+    feedback: Uma nota de cada nome-base antes de repetir a tônica; confira 2–3 e 5–6.
+    exemplo: Mi–Fá♯–Sol–Lá–Si–Dó–Ré–Mi.
+  EMN08:
+    game: find
+    modalidade: visual
+    dimensao: b
+    operacao: Construir caminho de alturas da menor natural
+    geracao: Partida fixa, 3 passos contíguos ou 7 destinos conforme nível; teclado sem rótulo revelador; fórmula
+      fornecida só em aplicação.
+    correcao: Caminho relativo correto e destino global; parcial ≥ceil(m/2) passos relativos corretos.
+    feedback: Confira os passos, começando pelo primeiro desvio.
+    exemplo: Ré4–Mi4–Fá4–Sol4, T ST T.
+  EMN09:
+    game: spot
+    modalidade: visual
+    dimensao: b
+    operacao: Encontrar a escala natural com erro
+    geracao: 4 cartões de trecho 3–4 notas da mesma tônica/direção, início/graus explícitos e variados, pelo menos
+      três posições iniciais distintas; 3 válidos, um com alteração de ±1 ST ou grafia enarmônica errada. Declarar
+      regra alvo.
+    correcao: Selecionar único incorreto; sem parcial.
+    feedback: O grau indicado não conserva o padrão ou a grafia.
+    exemplo: 'Si menor: Fá natural no grau 5, deveria Fá♯.'
+  EMN10:
+    game: lightning
+    modalidade: visual
+    dimensao: c
+    operacao: Encontrar a relativa menor a partir da maior
+    geracao: Escala maior nomeada, lista visível no início e ausente no nível seguinte; quatro tônicas de K; grau
+      6 ou terça menor abaixo.
+    correcao: Nome da tônica relativa exato.
+    feedback: A menor relativa começa no grau 6 da maior, com a mesma armadura.
+    exemplo: Si♭ maior → Sol menor.
+  EMN11:
+    game: lightning
+    modalidade: visual
+    dimensao: c
+    operacao: Encontrar a relativa maior a partir da menor
+    geracao: Menor natural indicada; 4 maiores do catálogo; nível inicial lista, depois só nome e armadura se alvo
+      permitir.
+    correcao: Nome da tônica relativa exato.
+    feedback: A maior relativa começa no grau 3 da menor natural.
+    exemplo: Si menor → Ré maior.
+  EMN12:
+    game: pairs
+    modalidade: visual
+    dimensao: c
+    operacao: Associar três pares de relativas
+    geracao: Amostra sem reposição de três pares; colunas permutadas; não mostrar armadura como pista redundante.
+    correcao: 3 associações ✓, 1 ~, 0 ✗; bijeção impede exatamente 2.
+    feedback: Mesmas alterações fixas, tônicas diferentes.
+    exemplo: Dó–Lá; Sol–Mi; Fá–Ré.
+  EMN13:
+    game: lightning
+    modalidade: visual
+    dimensao: c
+    operacao: Distinguir relativa, homônima e outra relação
+    geracao: Tônica e modo de dois nomes explícitos; três relações; sortear classes igualmente em formas sucessivas;
+      homônima pode ser par fornecido fora do catálogo sem exigir construção.
+    correcao: Relativa se par do catálogo, homônima se mesma tônica modos diferentes, outra caso restante.
+    feedback: Relativa compartilha armadura; homônima compartilha tônica.
+    exemplo: 'Sol maior/Sol menor: homônimas.'
+  EMN14:
+    game: lightning
+    modalidade: visual
+    dimensao: d
+    operacao: Determinar armadura da menor natural nomeada
+    geracao: 4 listas convencionais distintas dentre as cinco de K; sem mostrar a relativa ou a escala.
+    correcao: Conjunto ordenado exato de sinais, vazio se Lá.
+    feedback: Use a mesma armadura da relativa maior.
+    exemplo: Ré menor → Si♭.
+  EMN15:
+    game: lightning
+    modalidade: visual
+    dimensao: d
+    operacao: Determinar menor relativa a partir da armadura e modo indicado
+    geracao: Armadura em clave sol/fá ou lista de sinais; enunciado diz menor, quatro opções distintas.
+    correcao: Tônica menor exata; sem parcial.
+    feedback: A armadura indica o conjunto de alterações, não o modo por si só.
+    exemplo: Fá♯, Dó♯; menor → Si menor.
+  EMN16:
+    game: place
+    modalidade: visual
+    dimensao: d
+    operacao: Escrever a armadura de uma menor
+    geracao: Variante T9 place armadura; escolher ♯/♭, posição, ordem; zero explicitamente confirmado; 0–2 sinais.
+    correcao: 'Regra T9: conjunto/ordem/posição; parcial conforme contrato local; extras erro.'
+    feedback: A armadura permanece a da relativa maior; confira ordem e posição na clave.
+    exemplo: 'Sol menor: Si♭ e Mi♭, nessa ordem.'
+  EMN17:
+    game: spot
+    modalidade: visual
+    dimensao: d
+    operacao: Reconhecer armadura ou associação incorreta
+    geracao: 4 cartões de escala/armadura, três válidos, um sinal faltando, sobrando ou incorreto. Não exigir mais
+      de dois sinais.
+    correcao: Único cartão errado.
+    feedback: Confira a armadura da relativa maior.
+    exemplo: 'Mi menor com Dó♯ além de Fá♯: incorreto.'
+  EMN18:
+    game: lightning
+    modalidade: visual
+    dimensao: e
+    operacao: Identificar grau 7 elevado da harmônica
+    geracao: Natural dada e tônica, escolher grafia elevada dentre quatro notas; incluir bequadro de bemol quando
+      válido.
+    correcao: Mesmo nome-base, +1 ST em relação à natural.
+    feedback: Eleve o grau 7 um semitom; não altere a armadura.
+    exemplo: 'Sol menor: Fá → Fá♯.'
+  EMN19:
+    game: sequence
+    modalidade: visual
+    dimensao: e
+    operacao: Completar trecho 5–6–7–8 da harmônica
+    geracao: Grau 5 fixo, 3 móveis; ascendente e descendente (na descida 8 fixo, 7–6–5).
+    correcao: Grafia e ordem exatas, parcial ≥2 móveis.
+    feedback: Entre 6 e 7 há três semitons; entre 7 e 8 há um.
+    exemplo: 'Ré: Lá–Si♭–Dó♯–Ré.'
+  EMN20:
+    game: lightning
+    modalidade: visual
+    dimensao: e
+    operacao: Classificar número, qualidade e distância de 6–7 e 7–8 na harmônica
+    geracao: Mostrar par grafado com oitavas e sentido explícitos; quatro alternativas únicas (2A/3 ST, 3m/3 ST, 2m/1 ST, 2M/2 ST). Selecionar classificação e distância juntas; alternar 6–7 e 7–8, inclusive descida.
+    correcao: 6–7=2A/3 ST; 7–8=2m/1 ST, em ambos os sentidos; somente resposta integral.
+    feedback: A distância de três semitons entre nomes consecutivos é uma segunda aumentada, não uma terça menor.
+    exemplo: 'Mi: Dó–Ré♯ = 2A/3 ST.'
+  EMN21:
+    game: sequence
+    modalidade: visual
+    dimensao: e
+    operacao: Montar harmônica integral
+    geracao: Tônica fixa; 7 móveis; direção explícita, sem fórmula quando recordar.
+    correcao: 7 grafias exatas; parcial ≥4.
+    feedback: Mantenha os graus da natural, elevando apenas o 7.
+    exemplo: Mi–Fá♯–Sol–Lá–Si–Dó–Ré♯–Mi.
+  EMN22:
+    game: spot
+    modalidade: visual
+    dimensao: e
+    operacao: Distinguir natural e harmônica por erro no trecho
+    geracao: 4 trechos 5–8 ou 8–5 de tônicas elegíveis distintas (cada cartão rotulado), três da harmônica pedida,
+      um natural ou com grau 6 indevidamente elevado. Se necessário, variar registro ou trecho sem duplicar assinatura.
+    correcao: Único incorreto.
+    feedback: A harmônica mantém o 6 natural da escala e eleva o 7.
+    exemplo: 'Sol: Ré–Mi♮–Fá♯–Sol está errado: Mi♭.'
+  EMN23:
+    game: listen
+    modalidade: auditiva
+    dimensao: e
+    operacao: Comparar natural e harmônica, identificando resolução 7–8
+    geracao: Dois trechos 5–8 com mesma tônica, mesma direção ascendente; peça qual possui 7 a um ST da tônica;
+      áudio sem graus destacados.
+    correcao: Som cuja última distância é 1 ST.
+    feedback: A sensível está um semitom abaixo da tônica.
+    exemplo: 'Lá: Mi–Fá–Sol–Lá vs Mi–Fá–Sol♯–Lá → segundo.'
+  EMN24:
+    game: lightning
+    modalidade: visual
+    dimensao: f
+    operacao: Determinar alterações da melódica clássica ascendente
+    geracao: Natural dada; escolher par de grafias de 6/7 elevadas; quatro combinações natural/harmônica/melódica/6
+      elevado só.
+    correcao: Elevar ambos em 1 ST sem mudar nome-base.
+    feedback: Na subida clássica, elevam-se 6 e 7.
+    exemplo: 'Ré: Si♭ → Si♮; Dó → Dó♯.'
+  EMN25:
+    game: sequence
+    modalidade: visual
+    dimensao: f
+    operacao: Completar trecho superior ascendente melódico
+    geracao: Grau 5 fixo, 3 destinos 6,7,8, mesmos seletores de grafia.
+    correcao: 3 exatos ✓, ≥2 ~.
+    feedback: Ao elevar 6, o intervalo 6–7 passa de 3 para 2 ST.
+    exemplo: 'Sol: Ré–Mi♮–Fá♯–Sol.'
+  EMN26:
+    game: lightning
+    modalidade: visual
+    dimensao: f
+    operacao: Comparar três formas pelo par 6/7
+    geracao: Mostrar tônica, dois graus grafados, direção; na descida natural/melódica clássica podem ser equivalentes
+      e resposta deve indicar equivalência, não uma forma única.
+    correcao: 'Na subida: natural, harmônica ou melódica ascendente (3 opções). Na descida: harmônica ou natural/melódica
+      clássica descendente (2 opções; sem equivalentes concorrentes).'
+    feedback: A descida clássica usa a natural; não é identificável separadamente só por essas notas.
+    exemplo: 'Lá descendo: Sol–Fá → natural ou melódica clássica.'
+  EMN27:
+    game: sequence
+    modalidade: visual
+    dimensao: f
+    operacao: Montar melódica clássica integral em uma direção
+    geracao: Partida fixa, 7 destinos; ascendente usa 6/7 elevados; descendente usa natural. Nível define direção.
+    correcao: 7 exatos ✓, ≥4 ~.
+    feedback: Subida eleva 6 e 7; descida retorna à natural.
+    exemplo: 'Ré descendente: Ré–Dó–Si♭–Lá–Sol–Fá–Mi–Ré.'
+  EMN28:
+    game: spot
+    modalidade: visual
+    dimensao: f
+    operacao: Encontrar trecho melódico com erro de direção
+    geracao: 4 trechos 5–8 ou 8–5, cada cartão com tônica e direção declaradas, três corretos e um com 6/7 indevidos;
+      usar tônicas ou registros distintos. Não classificar variante real como erro universal.
+    correcao: Único cartão que viola a forma clássica pedida.
+    feedback: A regra vale para o exercício da forma clássica, não para toda melodia menor.
+    exemplo: 'Mi descendente: Mi–Ré♯–Dó–Si: erro no Ré♯.'
+  EMN29:
+    game: sequence
+    modalidade: visual
+    dimensao: f
+    operacao: Completar volta melódica por graus
+    geracao: Trecho 5–6–7–8–7–6–5; 5 fixo, 6 destinos, seletor reutilizável por ocorrência, auge único; indicar
+      forma clássica.
+    correcao: 6 exatos ✓, ≥3 ~.
+    feedback: O grau 7 e o 6 mudam ao retornar; compare suas duas ocorrências.
+    exemplo: 'Ré: Lá–Si–Dó♯–Ré–Dó–Si♭–Lá.'
+  EMN30:
+    game: lightning
+    modalidade: visual
+    dimensao: f
+    operacao: Relacionar alturas dos graus 6 e 7 ao sentido da melódica clássica
+    geracao: 'Mostrar tônica e uma ocorrência (grau 6 ou 7, ida ou volta). Quatro opções de nota + distância até
+      vizinha explicitada (anterior ou seguinte no percurso). Distratores: nota da outra direção, distância incorreta
+      e combinação de ambos; eliminar duplicatas. Variar grau, direção e vizinha.'
+    correcao: Grafia da ocorrência e distância absoluta à vizinha, ambas corretas. O vetor 2,2,1 ocorre tanto na
+      ida 5–8 quanto na volta 8–5, mas as alturas internas diferem. Nunca avaliar só o vetor para distinguir as
+      formas.
+    feedback: Na volta clássica, 6 e 7 retomam as notas da natural; confira a distância na direção pedida.
+    exemplo: 'Lá menor, grau 7 na descida até o 6: Sol, 2 ST até Fá.'
+  EMN31:
+    game: lightning
+    modalidade: visual
+    dimensao: g
+    operacao: Ler altura efetiva em pauta com armadura e acidente local
+    geracao: Trecho monofônico 4/4 completo ou nota isolada explicitamente independente; 4 grafias plausíveis.
+    correcao: Nome e alteração efetiva do alvo.
+    feedback: O sinal local determina a altura efetiva; a armadura permanece.
+    exemplo: Ré menor, Si♮ local → Si natural.
+  EMN32:
+    game: place
+    modalidade: visual
+    dimensao: g
+    operacao: Escrever grau indicado com posição e sinal necessário
+    geracao: Clave, armadura, tônica e forma/direção; nota alvo independente ou compasso prefixo válido; seletor
+      de posição e ♯/♭/♮/sem sinal.
+    correcao: ✓ posição e sinal conforme contexto; ~ grafia/altura parcialmente correta conforme contrato; ✗ demais.
+    feedback: Mostre a nota e explique por que o sinal é necessário ou dispensável.
+    exemplo: 'Sol menor melódica ascendente, grau 6 Mi4: ♮.'
+  EMN33:
+    game: spot
+    modalidade: visual
+    dimensao: g
+    operacao: Encontrar erro de escrita em uma forma menor
+    geracao: 4 pautas curtas com mesma armadura e direção declarada, três corretas, um erro de acidente efetivo,
+      grafia ou posição; sem mudança métrica.
+    correcao: Um cartão incorreto; sem parcial.
+    feedback: Compare o grau efetivo com a forma solicitada e a armadura.
+    exemplo: 'Ré menor melódica ascendente com Si♭ no grau 6: incorreto.'
+  EMN34:
+    game: lightning
+    modalidade: visual
+    dimensao: g
+    operacao: Interpretar retorno do acidente em trecho dentro/entre compassos
+    geracao: Um trecho original com graus 6/7 repetidos e retorno; perguntar altura efetiva ou sinal necessário
+      para forma indicada; duas condições de barra e sem barra.
+    correcao: Nome/sinal efetivo exato; sem parcial.
+    feedback: Na mesma posição e compasso, o acidente persiste; após barra vale armadura, salvo ligadura.
+    exemplo: 'Ré menor: Si♮ e depois Si♭ na mesma posição e compasso → ♭.'
+  EMN35:
+    game: find
+    modalidade: visual
+    dimensao: g
+    operacao: Tocar altura lida em pauta
+    geracao: Nota marcada, armadura e contexto anteriores visíveis; janela contém todas as opções de altura.
+    correcao: MIDI exato; sem parcial; não atribuir grafia produtiva.
+    feedback: Mostre nota efetiva e toque som correto.
+    exemplo: 'Si menor: Dó com armadura Fá♯/Dó♯ → Dó♯.'
+  EMN36:
+    game: listen
+    modalidade: auditiva
+    dimensao: h
+    operacao: Contrastar maior e menor com referência
+    geracao: Duas escalas completas de mesma tônica, direção e parâmetros; uma maior, uma menor de forma já ensinada;
+      pedir maior ou menor.
+    correcao: Áudio alvo correto.
+    feedback: Compare a terça acima da tônica; ela difere por um semitom.
+    exemplo: Sol maior versus Sol menor natural, escolha menor.
+  EMN37:
+    game: listen
+    modalidade: auditiva
+    dimensao: h
+    operacao: Corresponder áudio a escala escrita
+    geracao: Um áudio integral, 3 listas de mesma tônica/direção e extensão, de formas acusticamente distintas;
+      nomes de forma ocultos se correspondência.
+    correcao: Lista cujo vetor de alturas corresponde; sem parcial.
+    feedback: Ouça e acompanhe os graus que diferem.
+    exemplo: 'Lá natural ascendente vs harmônica vs maior: áudio natural.'
+  EMN38:
+    game: listen
+    modalidade: auditiva
+    dimensao: h
+    operacao: Classificar maior ou menor sem segundo exemplo
+    geracao: Um áudio completo em registro variado; maior ou menor; balancear classes, forma menor variada; nenhum
+      teclado ou pauta antes de confirmar.
+    correcao: Modo do padrão escalar tocado; sem parcial.
+    feedback: A terça é maior (4 ST) ou menor (3 ST).
+    exemplo: Ré menor harmônica ascendente → menor.
+  EMN39:
+    game: listen
+    modalidade: auditiva
+    dimensao: h
+    operacao: Discriminar harmônica e natural
+    geracao: Dois áudios 5–8 ou escala completa; mesma tônica/direção; pedir qual tem sensível ou qual é harmônica.
+    correcao: Áudio alvo; sem parcial.
+    feedback: Ouça a distância 7–8 e a distância 6–7.
+    exemplo: Si menor natural vs harmônica.
+  EMN40:
+    game: listen
+    modalidade: auditiva
+    dimensao: h
+    operacao: Discriminar três formas ascendentes
+    geracao: Um áudio completo; três rótulos natural/harmônica/melódica clássica ascendente, tônica indicada; variar
+      alvo.
+    correcao: Forma de vetor único; sem parcial.
+    feedback: Compare os graus 6 e 7 com o modelo natural.
+    exemplo: Ré com Si♮ e Dó♯ → melódica ascendente.
+  EMN41:
+    game: listen
+    modalidade: auditiva
+    dimensao: h
+    operacao: Corresponder retorno melódico a trajetórias
+    geracao: 'Um áudio de 15 ataques; 3 trajetórias: natural ida/volta, harmônica ida/volta, clássica ida/volta;
+      mesmo registro e ritmo.'
+    correcao: Trajetória sonora única.
+    feedback: Na forma clássica, a ida e volta têm alturas diferentes nos graus 6/7.
+    exemplo: Lá clássica com Fá♯ e Sol♯ na ida e Sol/Fá na volta.
+  EMN42:
+    game: listen
+    modalidade: auditiva
+    dimensao: h
+    operacao: Identificar resolução relativa no mesmo contexto
+    geracao: Ouvir motivo com tônica explicitada por referência sonora e texto de grau 1; duas versões 7–1 com distância
+      1 ou 2 ST; escolher a mais próxima da tônica em altura, não sentimento.
+    correcao: Áudio com 1 ST se pergunta mais próxima, 2 ST se mais distante.
+    feedback: Sensível a um ST; subtônica a dois ST da tônica superior.
+    exemplo: 'Ré: Dó♯–Ré vs Dó–Ré.'
+  EMN43:
+    game: lightning
+    modalidade: visual
+    dimensao: i
+    operacao: Identificar pertencimento a uma forma declarada
+    geracao: Tônica, forma e direção quando pertinente; quatro grafias, uma que pertence ou uma que não pertence
+      conforme comando.
+    correcao: Única alternativa conforme conjunto grafado.
+    feedback: Pertencimento é relativo ao modelo pedido, não proibição musical.
+    exemplo: 'Ré menor natural: Si♮ não pertence ao modelo.'
+  EMN44:
+    game: sequence
+    modalidade: visual
+    dimensao: i
+    operacao: Completar motivo por condições de graus
+    geracao: Até 4 móveis, prefixo fixo, tônica e forma, graus pedidos ou condição explícita; todas as soluções
+      válidas. Usar Q01–Q06 do catálogo de aplicação.
+    correcao: Locais pertencimento e graus; global extensão e chegada; ≥metade locais sem integral ~.
+    feedback: Mostre uma solução válida e a condição não cumprida, sem negar outras.
+    exemplo: 'Lá harmônica, Mi dado, 2 móveis: Sol♯–Lá.'
+  EMN45:
+    game: lightning
+    modalidade: visual
+    dimensao: i
+    operacao: Reconhecer uso variável de 6/7 em motivo menor
+    geracao: Tônica explicitada, trecho original misto; perguntar quais notas são elevadas em relação à natural
+      ou qual condição ocorre; não inferir forma exclusiva.
+    correcao: Única alternativa de graus observados.
+    feedback: Uma tonalidade menor pode usar as variantes de 6 e 7 no mesmo trecho.
+    exemplo: 'Ré: Si♭–Dó♯–Ré–Dó–Si♮: 6 e 7 aparecem variáveis.'
+  EMN46:
+    game: find
+    modalidade: visual
+    dimensao: i
+    operacao: Selecionar altura de grau 1, 3 ou 5 em menor
+    geracao: Tônica marcada, grau pedido, teclado com uma oitava; tocar uma nota por pergunta.
+    correcao: MIDI relativo 0,3,7; grau 1 pode ser tônica superior se indicada.
+    feedback: Os graus 1, 3 e 5 permanecem nas três formas menores.
+    exemplo: Mi menor, grau 3 → Sol.
+  EMN47:
+    game: lightning
+    modalidade: visual
+    dimensao: i
+    operacao: Selecionar graus 1, 3, 5 em escala dada
+    geracao: Quatro grupos de três notas ordenadas por grau; sem simultaneidade, sem cifra; variar formas.
+    correcao: Grupo exato; sem parcial.
+    feedback: Esses três graus serão retomados na T12.
+    exemplo: 'Si menor: Si–Ré–Fá♯.'
+  EMN48:
+    game: lightning
+    modalidade: visual
+    dimensao: b
+    operacao: Identificar a ordem descendente e graus da natural
+    geracao: 4 segmentos ou vetores em descida; tônica superior = repetição de 1, não novo grau estrutural.
+    correcao: Ordem 8–7–6–5–4–3–2–1; distâncias inversas.
+    feedback: A descida percorre as mesmas notas em ordem inversa.
+    exemplo: 'Lá: Lá–Sol–Fá–Mi.'
+reviewOrigins:
+  A:
+  - family: EMN02
+    origin: T11.1.N1
+    tonica: Ré
+  - family: EMN07
+    origin: T11.2.N2
+    tonica: Mi
+  - family: EMN10
+    origin: T11.3.N2
+    tonica: Sol
+  - family: EMN16
+    origin: T11.4.N2
+    tonica: Ré
+  - family: EMN21
+    origin: T11.5.N3
+    tonica: Lá
+  - family: EMN29
+    origin: T11.6.N3
+    tonica: Sol
+  - family: EMN31
+    origin: T11.7.N1
+    tonica: Si
+  - family: EMN36
+    origin: T11.8.N1
+    tonica: Mi
+  - family: EMN47
+    origin: T11.9.N2
+    tonica: Si
+  - family: EMN40
+    origin: T11.8.N2
+    tonica: Ré
+  B:
+  - family: EMN04
+    origin: T11.1.N2
+    tonica: Sol
+  - family: EMN48
+    origin: T11.2.N3
+    tonica: Ré
+  - family: EMN11
+    origin: T11.3.N2
+    tonica: Si
+  - family: EMN15
+    origin: T11.4.N1
+    tonica: Sol
+  - family: EMN20
+    origin: T11.5.N2
+    tonica: Mi
+  - family: EMN27
+    origin: T11.6.N2
+    tonica: Ré
+  - family: EMN32
+    origin: T11.7.N2
+    tonica: Sol
+  - family: EMN38
+    origin: T11.8.N1
+    tonica: Lá
+  - family: EMN44
+    origin: T11.9.N1
+    tonica: Mi
+  - family: EMN41
+    origin: T11.8.N3
+    tonica: Si
+  C:
+  - family: EMN03
+    origin: T11.1.N1
+    tonica: Lá
+  - family: EMN09
+    origin: T11.2.N3
+    tonica: Sol
+  - family: EMN13
+    origin: T11.3.N2
+    tonica: Mi
+  - family: EMN14
+    origin: T11.4.N1
+    tonica: Si
+  - family: EMN22
+    origin: T11.5.N3
+    tonica: Ré
+  - family: EMN25
+    origin: T11.6.N1
+    tonica: Ré
+  - family: EMN34
+    origin: T11.7.N2
+    tonica: Ré
+  - family: EMN39
+    origin: T11.8.N2
+    tonica: Sol
+  - family: EMN45
+    origin: T11.9.N1
+    tonica: Mi
+  - family: EMN42
+    origin: T11.8.N3
+    tonica: Lá
+audio:
+  timbre: piano
+  note_ms: 400
+  ioi_ms: 500
+  gap_between_ms: 600
+  replay: livre
+  before_answer: ouvir integralmente cada estímulo
+  range_midi:
+  - 36
+  - 84
+  failure: invalidar/substituir
+  feedback: completo
+CP_experimental:
+  active: false
+  moments: 2
+  per_moment:
+    a: 3
+    b: 5
+    c: 5
+    d: 5
+    e: 5
+    f: 5
+    g: 6
+    h: 5
+    i: 3
+  minimum_ratio_each: 0.8
+  audit_sample_per_moment: 5
+  min_audit_correct_each: 4
+  coverage: FICHA.md e VALIDACAO-PEDAGOGICA.md; sem gate
+  min_correct_each: 34
+revision_optional_days:
+- 1
+- 3
+- 7
+- 14
+substages:
+- id: T11.1
+  title: A terça que muda
+  levels: 2
+  minimumRounds: 3
+  objectives:
+  - id: T11.1.N1
+    skill: contrastar_terca
+    objetivo: Distinguir terça maior e menor em exemplos homônimos, com referência sonora ou tônica dada.
+    tonicas:
+    - Lá
+    - Ré
+    - Sol
+    formas:
+    - natural
+    recipe:
+      EMN01: 4
+      EMN02: 3
+      EMN03: 3
+    novidade: Relacionar estrutura conhecida da maior à menor; não usar humor.
+    rodadas_boas_d11: 1
+    rodadas_boas_piloto: 1
+    competencia: C23_proposta
+    dimensoes:
+    - a
+    cotas: Todas as famílias conforme recipe; priorizar todas as tônicas do nível ao longo da rodada (uma ocorrência
+      cada quando houver >= número de tônicas em itens elegíveis), com pelo menos duas tônicas alteradas quando
+      o conjunto permitir. Alternar direções quando ensinadas; restrições locais na novidade. Sem repetir assinatura
+      musical e operação.
+  - id: T11.1.N2
+    skill: comparar_homonimas
+    objetivo: Comparar graus da maior e menor natural de mesma tônica e reconhecer a terça estrutural.
+    tonicas:
+    - Lá
+    - Ré
+    - Sol
+    formas:
+    - natural
+    recipe:
+      EMN04: 4
+      EMN02: 3
+      EMN01: 3
+    novidade: Introduz 3, 6, 7 como diferenças, não armadura da homônima.
+    rodadas_boas_d11: 2
+    rodadas_boas_piloto: 1
+    competencia: C23_proposta
+    dimensoes:
+    - a
+    cotas: Todas as famílias conforme recipe; priorizar todas as tônicas do nível ao longo da rodada (uma ocorrência
+      cada quando houver >= número de tônicas em itens elegíveis), com pelo menos duas tônicas alteradas quando
+      o conjunto permitir. Alternar direções quando ensinadas; restrições locais na novidade. Sem repetir assinatura
+      musical e operação.
+- id: T11.2
+  title: A menor natural
+  levels: 3
+  minimumRounds: 4
+  objectives:
+  - id: T11.2.N1
+    skill: reconhecer_natural
+    objetivo: Reconhecer e completar passos da natural de Lá.
+    tonicas:
+    - Lá
+    formas:
+    - natural
+    recipe:
+      EMN05: 4
+      EMN06: 3
+      EMN08: 3
+    novidade: Partir de brancas; EMN06 três posições móveis e EMN08 três passos com fórmula dada.
+    rodadas_boas_d11: 1
+    rodadas_boas_piloto: 1
+    competencia: C23_proposta
+    dimensoes:
+    - b
+    cotas: Todas as famílias conforme recipe; priorizar todas as tônicas do nível ao longo da rodada (uma ocorrência
+      cada quando houver >= número de tônicas em itens elegíveis), com pelo menos duas tônicas alteradas quando
+      o conjunto permitir. Alternar direções quando ensinadas; restrições locais na novidade. Sem repetir assinatura
+      musical e operação.
+  - id: T11.2.N2
+    skill: construir_naturais_sustenidos
+    objetivo: Construir menores naturais ascendentes Lá, Mi, Si com grafia e alturas.
+    tonicas:
+    - Lá
+    - Mi
+    - Si
+    formas:
+    - natural
+    recipe:
+      EMN07: 3
+      EMN08: 3
+      EMN09: 4
+    novidade: EMN08 dois itens de três passos e um caminho integral de sete destinos; EMN07 integral, transferir
+      para sustenidos.
+    rodadas_boas_d11: 1
+    rodadas_boas_piloto: 1
+    competencia: C23_proposta
+    dimensoes:
+    - b
+    cotas: Todas as famílias conforme recipe; priorizar todas as tônicas do nível ao longo da rodada (uma ocorrência
+      cada quando houver >= número de tônicas em itens elegíveis), com pelo menos duas tônicas alteradas quando
+      o conjunto permitir. Alternar direções quando ensinadas; restrições locais na novidade. Sem repetir assinatura
+      musical e operação.
+  - id: T11.2.N3
+    skill: construir_naturais_bemois_desc
+    objetivo: Construir naturais Ré e Sol e recuperar a descida em todas as cinco.
+    tonicas:
+    - Lá
+    - Mi
+    - Si
+    - Ré
+    - Sol
+    formas:
+    - natural
+    recipe:
+      EMN07: 3
+      EMN48: 4
+      EMN09: 3
+    novidade: EMN07 pelo menos uma Ré asc, Sol asc e uma desc; demais incluir descida.
+    rodadas_boas_d11: 2
+    rodadas_boas_piloto: 1
+    competencia: C23_proposta
+    dimensoes:
+    - b
+    cotas: Todas as famílias conforme recipe; priorizar todas as tônicas do nível ao longo da rodada (uma ocorrência
+      cada quando houver >= número de tônicas em itens elegíveis), com pelo menos duas tônicas alteradas quando
+      o conjunto permitir. Alternar direções quando ensinadas; restrições locais na novidade. Sem repetir assinatura
+      musical e operação.
+- id: T11.3
+  title: Relativas e homônimas
+  levels: 2
+  minimumRounds: 3
+  objectives:
+  - id: T11.3.N1
+    skill: encontrar_relativas
+    objetivo: Relacionar menor natural e maior relativa nos dois sentidos com escala de referência.
+    tonicas:
+    - Lá
+    - Mi
+    - Si
+    - Ré
+    - Sol
+    formas:
+    - natural
+    recipe:
+      EMN10: 4
+      EMN11: 3
+      EMN12: 3
+    novidade: Centro diferente e mesmo conjunto; não confundir modo pela armadura.
+    rodadas_boas_d11: 1
+    rodadas_boas_piloto: 1
+    competencia: C23_proposta
+    dimensoes:
+    - c
+    cotas: Todas as famílias conforme recipe; priorizar todas as tônicas do nível ao longo da rodada (uma ocorrência
+      cada quando houver >= número de tônicas em itens elegíveis), com pelo menos duas tônicas alteradas quando
+      o conjunto permitir. Alternar direções quando ensinadas; restrições locais na novidade. Sem repetir assinatura
+      musical e operação.
+  - id: T11.3.N2
+    skill: distinguir_relacao
+    objetivo: Determinar relativas sem lista e distinguir homônimas e outros pares.
+    tonicas:
+    - Lá
+    - Mi
+    - Si
+    - Ré
+    - Sol
+    formas:
+    - natural
+    recipe:
+      EMN10: 3
+      EMN11: 3
+      EMN13: 4
+    novidade: Retirar lista, introduzir comparação de relações.
+    rodadas_boas_d11: 2
+    rodadas_boas_piloto: 1
+    competencia: C23_proposta
+    dimensoes:
+    - c
+    cotas: Todas as famílias conforme recipe; priorizar todas as tônicas do nível ao longo da rodada (uma ocorrência
+      cada quando houver >= número de tônicas em itens elegíveis), com pelo menos duas tônicas alteradas quando
+      o conjunto permitir. Alternar direções quando ensinadas; restrições locais na novidade. Sem repetir assinatura
+      musical e operação.
+- id: T11.4
+  title: Armaduras das menores
+  levels: 2
+  minimumRounds: 3
+  objectives:
+  - id: T11.4.N1
+    skill: associar_armadura
+    objetivo: Relacionar as cinco armaduras às menores e às respectivas tônicas.
+    tonicas:
+    - Lá
+    - Mi
+    - Si
+    - Ré
+    - Sol
+    formas:
+    - natural
+    recipe:
+      EMN14: 4
+      EMN15: 3
+      EMN17: 3
+    novidade: Aplicar T9 ao modo menor; modo explicitado.
+    rodadas_boas_d11: 1
+    rodadas_boas_piloto: 1
+    competencia: C23_proposta
+    dimensoes:
+    - d
+    cotas: Todas as famílias conforme recipe; priorizar todas as tônicas do nível ao longo da rodada (uma ocorrência
+      cada quando houver >= número de tônicas em itens elegíveis), com pelo menos duas tônicas alteradas quando
+      o conjunto permitir. Alternar direções quando ensinadas; restrições locais na novidade. Sem repetir assinatura
+      musical e operação.
+  - id: T11.4.N2
+    skill: escrever_armadura
+    objetivo: Construir armaduras menores nas duas claves e conferir associações.
+    tonicas:
+    - Lá
+    - Mi
+    - Si
+    - Ré
+    - Sol
+    formas:
+    - natural
+    recipe:
+      EMN16: 3
+      EMN15: 4
+      EMN17: 3
+    novidade: Produção sem indicar quantidade; ao longo das duas boas, cobrir cinco escalas e ambas claves.
+    rodadas_boas_d11: 2
+    rodadas_boas_piloto: 1
+    competencia: C23_proposta
+    dimensoes:
+    - d
+    cotas: Todas as famílias conforme recipe; priorizar todas as tônicas do nível ao longo da rodada (uma ocorrência
+      cada quando houver >= número de tônicas em itens elegíveis), com pelo menos duas tônicas alteradas quando
+      o conjunto permitir. Alternar direções quando ensinadas; restrições locais na novidade. Sem repetir assinatura
+      musical e operação.
+- id: T11.5
+  title: A menor harmônica
+  levels: 3
+  minimumRounds: 4
+  objectives:
+  - id: T11.5.N1
+    skill: elevar_setimo
+    objetivo: Elevar grau 7 mantendo a armadura e reconhecer a sensível.
+    tonicas:
+    - Lá
+    formas:
+    - harmônica
+    recipe:
+      EMN18: 4
+      EMN19: 3
+      EMN23: 3
+    novidade: Ouvir aproximação; partir de Lá menor.
+    rodadas_boas_d11: 1
+    rodadas_boas_piloto: 1
+    competencia: C23_proposta
+    dimensoes:
+    - e
+    cotas: Todas as famílias conforme recipe; priorizar todas as tônicas do nível ao longo da rodada (uma ocorrência
+      cada quando houver >= número de tônicas em itens elegíveis), com pelo menos duas tônicas alteradas quando
+      o conjunto permitir. Alternar direções quando ensinadas; restrições locais na novidade. Sem repetir assinatura
+      musical e operação.
+  - id: T11.5.N2
+    skill: medir_harmonica
+    objetivo: Construir trecho superior e classificar número, qualidade e distância de 6–7 e 7–8 em Mi, Si, Ré e Sol.
+    tonicas:
+    - Mi
+    - Si
+    - Ré
+    - Sol
+    formas:
+    - harmônica
+    recipe:
+      EMN19: 3
+      EMN20: 4
+      EMN22: 3
+    novidade: Classificar 2A/3 ST e 2m/1 ST; direção variada.
+    rodadas_boas_d11: 1
+    rodadas_boas_piloto: 1
+    competencia: C23_proposta
+    dimensoes:
+    - e
+    cotas: Todas as famílias conforme recipe; priorizar todas as tônicas do nível ao longo da rodada (uma ocorrência
+      cada quando houver >= número de tônicas em itens elegíveis), com pelo menos duas tônicas alteradas quando
+      o conjunto permitir. Alternar direções quando ensinadas; restrições locais na novidade. Sem repetir assinatura
+      musical e operação.
+  - id: T11.5.N3
+    skill: construir_harmonicas
+    objetivo: Montar harmônicas integrais nas duas direções em cinco tônicas.
+    tonicas:
+    - Lá
+    - Mi
+    - Si
+    - Ré
+    - Sol
+    formas:
+    - harmônica
+    recipe:
+      EMN21: 3
+      EMN22: 3
+      EMN18: 4
+    novidade: Produção integral; asc/desc em cada rodada.
+    rodadas_boas_d11: 2
+    rodadas_boas_piloto: 1
+    competencia: C23_proposta
+    dimensoes:
+    - e
+    cotas: Todas as famílias conforme recipe; priorizar todas as tônicas do nível ao longo da rodada (uma ocorrência
+      cada quando houver >= número de tônicas em itens elegíveis), com pelo menos duas tônicas alteradas quando
+      o conjunto permitir. Alternar direções quando ensinadas; restrições locais na novidade. Sem repetir assinatura
+      musical e operação.
+- id: T11.6
+  title: A menor melódica clássica
+  levels: 3
+  minimumRounds: 4
+  objectives:
+  - id: T11.6.N1
+    skill: elevar_sexto_setimo
+    objetivo: Elevar 6 e 7 na subida e comparar natural, harmônica e melódica.
+    tonicas:
+    - Lá
+    - Mi
+    - Si
+    - Ré
+    - Sol
+    formas:
+    - melódica
+    recipe:
+      EMN24: 4
+      EMN25: 3
+      EMN26: 3
+    novidade: EMN26 somente ascendente; bequadro em Ré/Sol.
+    rodadas_boas_d11: 1
+    rodadas_boas_piloto: 1
+    competencia: C23_proposta
+    dimensoes:
+    - f
+    cotas: Todas as famílias conforme recipe; priorizar todas as tônicas do nível ao longo da rodada (uma ocorrência
+      cada quando houver >= número de tônicas em itens elegíveis), com pelo menos duas tônicas alteradas quando
+      o conjunto permitir. Alternar direções quando ensinadas; restrições locais na novidade. Sem repetir assinatura
+      musical e operação.
+  - id: T11.6.N2
+    skill: construir_melodica_desc
+    objetivo: Construir melódica clássica em subida e descida separadas.
+    tonicas:
+    - Lá
+    - Mi
+    - Si
+    - Ré
+    - Sol
+    formas:
+    - melódica
+    recipe:
+      EMN27: 3
+      EMN26: 4
+      EMN28: 3
+    novidade: EMN27 ambas direções; equivalência natural descendente.
+    rodadas_boas_d11: 1
+    rodadas_boas_piloto: 1
+    competencia: C23_proposta
+    dimensoes:
+    - f
+    cotas: Todas as famílias conforme recipe; priorizar todas as tônicas do nível ao longo da rodada (uma ocorrência
+      cada quando houver >= número de tônicas em itens elegíveis), com pelo menos duas tônicas alteradas quando
+      o conjunto permitir. Alternar direções quando ensinadas; restrições locais na novidade. Sem repetir assinatura
+      musical e operação.
+  - id: T11.6.N3
+    skill: reconstruir_retorno
+    objetivo: Reconstruir mudança dos graus 6 e 7 na ida e volta clássicas.
+    tonicas:
+    - Lá
+    - Mi
+    - Si
+    - Ré
+    - Sol
+    formas:
+    - melódica
+    recipe:
+      EMN29: 3
+      EMN30: 4
+      EMN28: 3
+    novidade: Reversão explícita; nenhuma regra geral de direção para melodias reais.
+    rodadas_boas_d11: 2
+    rodadas_boas_piloto: 1
+    competencia: C23_proposta
+    dimensoes:
+    - f
+    cotas: Todas as famílias conforme recipe; priorizar todas as tônicas do nível ao longo da rodada (uma ocorrência
+      cada quando houver >= número de tônicas em itens elegíveis), com pelo menos duas tônicas alteradas quando
+      o conjunto permitir. Alternar direções quando ensinadas; restrições locais na novidade. Sem repetir assinatura
+      musical e operação.
+- id: T11.7
+  title: Leia e escreva as formas menores
+  levels: 2
+  minimumRounds: 3
+  objectives:
+  - id: T11.7.N1
+    skill: ler_formas
+    objetivo: Ler alturas efetivas em armaduras menores e acidentes locais nas duas claves.
+    tonicas:
+    - Lá
+    - Mi
+    - Si
+    - Ré
+    - Sol
+    formas:
+    - natural
+    - harmônica
+    - melódica
+    recipe:
+      EMN31: 4
+      EMN35: 3
+      EMN33: 3
+    novidade: Transferência pauta/teclado sem dupla grafia.
+    rodadas_boas_d11: 1
+    rodadas_boas_piloto: 1
+    competencia: C23_proposta
+    dimensoes:
+    - g
+    cotas: Todas as famílias conforme recipe; priorizar todas as tônicas do nível ao longo da rodada (uma ocorrência
+      cada quando houver >= número de tônicas em itens elegíveis), com pelo menos duas tônicas alteradas quando
+      o conjunto permitir. Alternar direções quando ensinadas; restrições locais na novidade. Sem repetir assinatura
+      musical e operação.
+  - id: T11.7.N2
+    skill: escrever_formas
+    objetivo: Escrever graus 6/7 e interpretar cancelamentos e barras em trechos menores.
+    tonicas:
+    - Lá
+    - Mi
+    - Si
+    - Ré
+    - Sol
+    formas:
+    - natural
+    - harmônica
+    - melódica
+    recipe:
+      EMN32: 4
+      EMN34: 3
+      EMN33: 3
+    novidade: Exceção quatro place; incluir bequadro e retorno de bemol, sustenido e barra.
+    rodadas_boas_d11: 2
+    rodadas_boas_piloto: 1
+    competencia: C23_proposta
+    dimensoes:
+    - g
+    cotas: Todas as famílias conforme recipe; priorizar todas as tônicas do nível ao longo da rodada (uma ocorrência
+      cada quando houver >= número de tônicas em itens elegíveis), com pelo menos duas tônicas alteradas quando
+      o conjunto permitir. Alternar direções quando ensinadas; restrições locais na novidade. Sem repetir assinatura
+      musical e operação.
+- id: T11.8
+  title: Escute as escalas menores
+  levels: 3
+  minimumRounds: 4
+  objectives:
+  - id: T11.8.N1
+    skill: discriminar_modo
+    objetivo: Contrastar e classificar maior/menor em padrões controlados.
+    tonicas:
+    - Lá
+    - Mi
+    - Si
+    - Ré
+    - Sol
+    formas:
+    - natural
+    - harmônica
+    - melódica
+    recipe:
+      EMN36: 4
+      EMN37: 3
+      EMN38: 3
+    novidade: Contraste, correspondência, classificação separadas; EMN37 usar maior e menores distintas.
+    rodadas_boas_d11: 1
+    rodadas_boas_piloto: 1
+    competencia: C23_proposta
+    dimensoes:
+    - h
+    cotas: Todas as famílias conforme recipe; priorizar todas as tônicas do nível ao longo da rodada (uma ocorrência
+      cada quando houver >= número de tônicas em itens elegíveis), com pelo menos duas tônicas alteradas quando
+      o conjunto permitir. Alternar direções quando ensinadas; restrições locais na novidade. Sem repetir assinatura
+      musical e operação.
+  - id: T11.8.N2
+    skill: discriminar_formas
+    objetivo: Distinguir natural, harmônica e melódica ascendente por escuta.
+    tonicas:
+    - Lá
+    - Mi
+    - Si
+    - Ré
+    - Sol
+    formas:
+    - natural
+    - harmônica
+    - melódica
+    recipe:
+      EMN39: 3
+      EMN40: 4
+      EMN37: 3
+    novidade: Sem depender de humor ou tônica fixa; EMN37 três formas menores ascendentes.
+    rodadas_boas_d11: 1
+    rodadas_boas_piloto: 1
+    competencia: C23_proposta
+    dimensoes:
+    - h
+    cotas: Todas as famílias conforme recipe; priorizar todas as tônicas do nível ao longo da rodada (uma ocorrência
+      cada quando houver >= número de tônicas em itens elegíveis), com pelo menos duas tônicas alteradas quando
+      o conjunto permitir. Alternar direções quando ensinadas; restrições locais na novidade. Sem repetir assinatura
+      musical e operação.
+  - id: T11.8.N3
+    skill: ouvir_retorno_e_sensivel
+    objetivo: Corresponder trajetórias de ida/volta e discriminar aproximação à tônica.
+    tonicas:
+    - Lá
+    - Mi
+    - Si
+    - Ré
+    - Sol
+    formas:
+    - natural
+    - harmônica
+    - melódica
+    recipe:
+      EMN41: 3
+      EMN42: 4
+      EMN40: 3
+    novidade: Generalização com direções e referência sonora; não inferir tonalidade real.
+    rodadas_boas_d11: 2
+    rodadas_boas_piloto: 1
+    competencia: C23_proposta
+    dimensoes:
+    - h
+    cotas: Todas as famílias conforme recipe; priorizar todas as tônicas do nível ao longo da rodada (uma ocorrência
+      cada quando houver >= número de tônicas em itens elegíveis), com pelo menos duas tônicas alteradas quando
+      o conjunto permitir. Alternar direções quando ensinadas; restrições locais na novidade. Sem repetir assinatura
+      musical e operação.
+- id: T11.9
+  title: A menor na música
+  levels: 2
+  minimumRounds: 3
+  objectives:
+  - id: T11.9.N1
+    skill: aplicar_graus
+    objetivo: Aplicar pertencimento e graus em motivos originais com tônica e forma declaradas.
+    tonicas:
+    - Lá
+    - Mi
+    - Si
+    - Ré
+    - Sol
+    formas:
+    - natural
+    - harmônica
+    - melódica
+    recipe:
+      EMN43: 4
+      EMN44: 3
+      EMN45: 3
+    novidade: Aceitar graus variáveis no modo menor, mas obedecer à condição do exercício.
+    rodadas_boas_d11: 1
+    rodadas_boas_piloto: 1
+    competencia: C23_proposta
+    dimensoes:
+    - i
+    cotas: Todas as famílias conforme recipe; priorizar todas as tônicas do nível ao longo da rodada (uma ocorrência
+      cada quando houver >= número de tônicas em itens elegíveis), com pelo menos duas tônicas alteradas quando
+      o conjunto permitir. Alternar direções quando ensinadas; restrições locais na novidade. Sem repetir assinatura
+      musical e operação.
+  - id: T11.9.N2
+    skill: preparar_graus_triades
+    objetivo: Selecionar graus 1, 3 e 5 e reconhecer sua invariância nas formas menores.
+    tonicas:
+    - Lá
+    - Mi
+    - Si
+    - Ré
+    - Sol
+    formas:
+    - natural
+    - harmônica
+    - melódica
+    recipe:
+      EMN46: 3
+      EMN47: 4
+      EMN44: 3
+    novidade: Preparar T12 sem acorde, cifra ou som simultâneo; EMN44 usar graus 1/3/5 em ao menos uma tarefa.
+    rodadas_boas_d11: 2
+    rodadas_boas_piloto: 1
+    competencia: C23_proposta
+    dimensoes:
+    - i
+    cotas: Todas as famílias conforme recipe; priorizar todas as tônicas do nível ao longo da rodada (uma ocorrência
+      cada quando houver >= número de tônicas em itens elegíveis), com pelo menos duas tônicas alteradas quando
+      o conjunto permitir. Alternar direções quando ensinadas; restrições locais na novidade. Sem repetir assinatura
+      musical e operação.
+- id: T11.10
+  title: Revisão integrada
+  levels: 1
+  minimumRounds: 3
+  objectives:
+  - id: T11.10.N1
+    skill: integrar_formas_menores
+    objetivo: Resolver tarefas inéditas de todas as nove partes com origem explícita.
+    rodadas_boas_d11: 3
+    rodadas_boas_piloto: 2
+    recipes:
+      A:
+        EMN02: 1
+        EMN07: 1
+        EMN10: 1
+        EMN16: 1
+        EMN21: 1
+        EMN29: 1
+        EMN31: 1
+        EMN36: 1
+        EMN47: 1
+        EMN40: 1
+      B:
+        EMN04: 1
+        EMN48: 1
+        EMN11: 1
+        EMN15: 1
+        EMN20: 1
+        EMN27: 1
+        EMN32: 1
+        EMN38: 1
+        EMN44: 1
+        EMN41: 1
+      C:
+        EMN03: 1
+        EMN09: 1
+        EMN13: 1
+        EMN14: 1
+        EMN22: 1
+        EMN25: 1
+        EMN34: 1
+        EMN39: 1
+        EMN45: 1
+        EMN42: 1
+base_main_commit: 472e788ba39fea88eab6e9f5e05ec1dcc8c66123
+questionTemplates:
+  Q01:
+    forms:
+    - harmônica
+    prefix:
+    - 5
+    slots:
+    - - 7
+    - - 8
+    constraint: subida estrita
+  Q02:
+    forms:
+    - natural
+    - harmônica
+    - melódica
+    prefix:
+    - 1
+    slots:
+    - - 2
+      - 3
+    - - 3
+      - 4
+    - - 5
+    constraint: subida estrita
+  Q03:
+    forms:
+    - natural
+    - harmônica
+    - melódica
+    prefix:
+    - 8
+    slots:
+    - - 7
+      - 6
+    - - 6
+      - 5
+    - - 5
+    constraint: descida estrita
+  Q04:
+    forms:
+    - natural
+    - harmônica
+    - melódica
+    prefix:
+    - 1
+    slots:
+    - - 3
+    - - 5
+    - - 3
+      - 1
+    constraint: subida e retorno; 1/3/5 invariantes
+  Q05:
+    forms:
+    - harmônica
+    prefix:
+    - 5
+    slots:
+    - - 6
+      - 7
+    - - 7
+    - - 8
+    constraint: subida estrita
+  Q06:
+    forms:
+    - natural
+    - harmônica
+    - melódica
+    prefix:
+    - 1
+    slots:
+    - - 3
+      - 5
+    - - 3
+      - 5
+    - - 1
+    constraint: móveis vizinhos diferentes; terminar tônica inferior
+contextCases:
+  S1:
+    tonica: Ré
+    bars:
+    - - Lá
+      - Si♮
+      - Dó♯
+      - Si♭
+    durations:
+    - 1
+    - 1
+    - 1
+    - 1
+    writtenTarget: Si♭
+    target: Si♭
+    operation: effective
+  S2:
+    tonica: Sol
+    bars:
+    - - Ré
+      - Mi♮
+      - Fá♯
+      - Mi♭
+    - - Mi♭
+    durations:
+    - 1
+    - 1
+    - 1
+    - 1
+    - 4
+    writtenTarget: Mi sem sinal
+    target: Mi♭
+    operation: effective
+  S3:
+    tonica: Lá
+    bars:
+    - - Mi
+      - Fá♯
+      - Sol♯
+      - Fá♯
+    durations:
+    - 1
+    - 1
+    - 1
+    - 1
+    writtenTarget: Fá sem sinal
+    target: Fá♯
+    operation: effective
+  S4:
+    tonica: Si
+    bars:
+    - - Fá♯
+      - Sol♯
+      - Lá♯
+      - Sol
+    durations:
+    - 1
+    - 1
+    - 1
+    - 1
+    writtenTarget: Sol sinal a escolher
+    target: ♮
+    operation: minimumSign
+  S5:
+    tonica: Mi
+    bars:
+    - - Si
+      - Dó♯
+      - Ré♯
+      - Mi
+    - - Ré
+    durations:
+    - 1
+    - 1
+    - 1
+    - 1
+    - 4
+    writtenTarget: Ré sem sinal
+    target: Ré
+    operation: effective
+staffRules:
+  solNaturalRange:
+  - Lá3
+  - Dó6
+  faNaturalRange:
+  - Dó2
+  - Mi4
+  signaturePositions:
+    sol:
+      Fá♯: 5ª linha (Fá5)
+      Dó♯: 3º espaço (Dó5)
+      Si♭: 3ª linha (Si4)
+      Mi♭: 4º espaço (Mi5)
+    fá:
+      Fá♯: 4ª linha (Fá3)
+      Dó♯: 2º espaço (Dó3)
+      Si♭: 2ª linha (Si2)
+      Mi♭: 3º espaço (Mi3)
+constraints:
+  longPerGameDefault: 3
+  exceptions:
+    T11.7.N2:
+      place: 4
+    T11.2.N2:
+      spot: 4
+    T11.8.N1:
+      binaryTotal: 7
+  noYesNo: true
+  reviewDistinctFamilies: 10
+  reviewMinAudio: 2
+  clefs:
+    T11.4.N2: pelo menos uma construção por clave; cobrir cinco armaduras ao longo das duas rodadas boas quando
+      viável
+    T11.7.N1: 5/5 por clave quando viável, pelo menos 4 de cada
+    T11.7.N2: 2 place em cada clave; ao menos um bequadro, sustenido, restauração de bemol e barra
+  fallback: novo conjunto ou rodada inconclusiva; não relaxar cotas
+familyParameters:
+  EMN01:
+    directions:
+    - asc
+    forms:
+    - maior
+    - natural
+  EMN06:
+    movableSteps: 3
+  EMN07:
+    directionsByLevel:
+      T11.2.N2:
+      - asc
+      T11.2.N3:
+      - asc
+      - desc
+  EMN08:
+    stepCountByLevel:
+      T11.2.N1:
+      - 3
+      - 3
+      - 3
+      T11.2.N2:
+      - 3
+      - 3
+      - 7
+  EMN10:
+    showListByLevel:
+      T11.3.N1: true
+      T11.3.N2: false
+  EMN11:
+    showListByLevel:
+      T11.3.N1: true
+      T11.3.N2: false
+  EMN16:
+    clefs:
+    - sol
+    - fá
+    showCount: false
+  EMN19:
+    directionsByLevel:
+      T11.5.N1:
+      - asc
+      T11.5.N2:
+      - asc
+      - desc
+  EMN21:
+    directions:
+    - asc
+    - desc
+  EMN26:
+    directionsByLevel:
+      T11.6.N1:
+      - asc
+      T11.6.N2:
+      - asc
+      - desc
+  EMN27:
+    directions:
+    - asc
+    - desc
+  EMN29:
+    degreePath:
+    - 5
+    - 6
+    - 7
+    - 8
+    - 7
+    - 6
+    - 5
+  EMN30:
+    degrees:
+    - 6
+    - 7
+    directions:
+    - asc
+    - desc
+    neighbor:
+    - previous
+    - next
+  EMN34:
+    caseIds:
+    - S1
+    - S2
+    - S3
+    - S4
+    - S5
+  EMN37:
+    directionsByLevel:
+      T11.8.N1:
+      - asc
+      - desc
+      T11.8.N2:
+      - asc
+    formsByLevel:
+      T11.8.N1:
+      - maior
+      - natural
+      - harmônica
+      T11.8.N2:
+      - natural
+      - harmônica
+      - melódica
+  EMN40:
+    directions:
+    - asc
+    forms:
+    - natural
+    - harmônica
+    - melódica
+  EMN41:
+    directions:
+    - roundtrip
+    forms:
+    - natural
+    - harmônica
+    - melódica
+    attacks: 15
+  EMN44:
+    templates:
+    - Q01
+    - Q02
+    - Q03
+    - Q04
+    - Q05
+    - Q06
+    templatesN2:
+    - Q02
+    - Q04
+    - Q06
+
+transferencia_T10:
+  competencia: C22
+  matriz: v0.11
+  recuperacao_opcional: ["3M/3m Dó–Mi/Mi♭", "2A/3m Fá–Sol♯/Lá♭", "Fá em Sol maior antes/depois de bequadro"]
+  bloqueio: false
+  EMN04:
+    variante_qualidade_por_rodada_regular: 2
+    graus: [3, 6, 7]
+    gabaritos: [3m, 6m, 7m]
+    alternativas_3_6: [3M, 3m, 6M, 6m]
+    alternativas_7: [6M, 6m, 7M, 7m]
+    evidencia: C22.d
+  EMN20:
+    pares: ["6–7", "7–8"]
+    ocorrencias_por_par_regular: 2
+    alternativas: ["2A/3 ST", "3m/3 ST", "2m/1 ST", "2M/2 ST"]
+    evidencia_2A: C22.e
+    evidencia_2m: C22.d
+    evidencia_distancia: C22.c
+  laboratorio:
+    reutilizar_aba_intervalos: true
+    pontuacao: false
+    referencia: tonica_inferior

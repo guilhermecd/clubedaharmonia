@@ -36,3 +36,22 @@ Ficha: `docs/trilha/T1-o-som/revisao-v2.0/FICHA.md`. Registro da implementação
 7. **IE estável:** o som que "continua igual" fica no nível da base (o ponto mais forte das rampas), nunca acima dela.
 8. **T1-O16 (IE×10):** uma família só no nível, pela exceção da ficha, como na T1-O09.
 9. **Cartões da T1.4 e da T1.5:** o texto é o da ficha. Os botões tocam o som sustentado: na T1.4, um curto e um longo (0,45 e 2,2 s, durações que nenhuma pergunta usa); na T1.5, mais forte, mais fraco (12 dB), um que cresce e um que diminui. O Laboratório continua pendente.
+
+## 5D · T1.6 (timbre)
+
+1. **Região comum:** de Dó4 a Dó5. É onde as quatro amostras (piano, flauta, violão e violino) tocam sem esticar muito a nota gravada. Todas as melodias usam o mesmo ritmo (notas de 0,5 s, uma a cada 0,6 s) e o nível de referência. A sustentação depois da nota (o piano soa mais tempo que a flauta) é parte do timbre de cada amostra, como a ficha admite ("diferenças de ataque podem integrar timbre").
+2. **Bancos de melodias (D10):**
+   - ensino: 5 melodias de 3 notas, usadas no O17 e no O18;
+   - transferência: 6 melodias de 3 a 5 notas, só no O19.
+
+   Um teste garante que os dois bancos não se cruzam. O cartão toca uma nota só (Sol4) nos quatro instrumentos, sem usar nenhum dos dois bancos.
+3. **BR:** a referência toca uma melodia, e os dois sons comparados tocam outra, a mesma nos dois. A resposta nunca é "a mesma gravação" (erro a observar da ficha), e entre os dois não há pista de altura nem de ritmo. No O17, só piano e flauta; no O19, as quatro fontes e o banco de transferência. Na tela, a Referência fica numa linha própria, acima de "Ouvir 1" e "Ouvir 2"; as respostas são "Som 1" e "Som 2".
+4. **BD:** os três sons tocam a mesma melodia nas mesmas notas. Os dois da mesma fonte são, por isso, a mesma amostra. Assim só o timbre muda; a ficha fala em "duas amostras da mesma fonte", e uma segunda gravação de cada instrumento não existe no app.
+5. **BT:** ondas geradas no app, nunca nomeadas. Os pares são liso contra brilhante (senoidal ou triangular contra quadrada ou dente de serra), com a mesma altura, duração e nível. O ajuste de intensidade percebida (`SYNTH_TRIM_DB`) continua pendente de validação de escuta.
+6. **B4:** as quatro opções ficam sempre na ordem da ficha (piano, flauta, violão, violino). Cada rodada do O18 tem as quatro fontes como resposta pelo menos uma vez; os outros três instrumentos aparecem como distratores.
+7. **Retornos:** os da ficha, com adaptações:
+   - B4 e BD do O18: "Ouça novamente e compare os sons." A ficha diz "compare com a referência", mas essas perguntas não têm referência.
+   - BT: nunca diz o nome de uma fonte.
+   - O19: "Mesmo com outro trecho, é o violão."
+8. **BC:** "Qual dos dois sons foi feito pelo violão?" (com "pelo" ou "pela", conforme o instrumento).
+9. **Sem voz** na avaliação (D9 da fase); a voz da T1.6 1.0 não muda.

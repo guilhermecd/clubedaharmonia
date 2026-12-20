@@ -1,5 +1,7 @@
 # T11 — Escalas menores
 
+> **Estado atual (20/12/2026):** especificação pedagógica **aprovada pelo proprietário**; C23 integrada à [matriz v0.12](../../metodologia/MATRIZ-COMPETENCIAS-T1-T11-v0.12.md); validação V1–V5 não iniciada, não implementada e não ativa. Ver [registro de aprovação e integração](APROVACAO-E-INTEGRACAO.md). O texto abaixo é o entregue, com o estado histórico da proposta v1.1.
+
 > Proposta documental v1.1, 20/12/2026; aguardando aprovação do proprietário. Não implementada, não ativa; V1–V5 pendentes. Base main confirmada `472e788ba39fea88eab6e9f5e05ec1dcc8c66123` (árvore `d58b865c02e76dba39307de32638a082deff347a`). T10 aprovada e integrada; C22 oficial. Compatibilização curricular realizada nesta revisão.
 
 **Entrega de autoria:** 10 partes, 23 níveis e objetivos, 48 famílias, 25 receitas, sete mecânicas existentes/adaptadas, 34 rodadas D11 e 24 no híbrido experimental inativo. C23 proposta (C22 oficial da T10). Natural, harmônica e melódica clássica; cinco tonalidades obrigatórias, duas complementares no laboratório. Não restringir currículo por faixa etária.

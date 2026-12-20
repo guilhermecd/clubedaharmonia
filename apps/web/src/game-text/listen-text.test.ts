@@ -1,4 +1,4 @@
-import { type ListenOption, type ListenQuestion, STATEMENT_PAIRS, rightStatement } from '@clube/games';
+import { type ListenOption, type ListenQuestion } from '@clube/games';
 import { parsePitchedNote as p } from '@clube/theory';
 import { describe, expect, it } from 'vitest';
 import i18n from '../i18n';
@@ -161,15 +161,6 @@ describe('T2 v2.0 Ouça e descubra as notas (T2.7): texts', () => {
 });
 
 describe('T1 v2.0: texts', () => {
-  it('CC: every pair has its two sentences, and the right one is a or b, never in the id', () => {
-    for (const pair of Object.keys(STATEMENT_PAIRS)) {
-      for (const side of ['a', 'b']) expect(t(`statements.${pair}.${side}` as never)).not.toMatch(/^statements\./);
-      expect(rightStatement(pair)).toMatch(/\.(a|b)$/);
-    }
-    // half of the pairs have the right sentence first
-    expect(Object.values(STATEMENT_PAIRS).filter((side) => side === 'a')).toHaveLength(5);
-  });
-
   it('CL, CP and AR: the lines of the sheet, with no metaphor and no note name', () => {
     const cl: Listen = {
       kind: 'listen',

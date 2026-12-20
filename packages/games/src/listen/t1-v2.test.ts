@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { ptBR } from '@clube/i18n';
 import { describe, expect, it, vi } from 'vitest';
 import { parse } from 'yaml';
 import {
@@ -319,6 +320,16 @@ describe('T1 v2.0 · T1.1 (O01)', () => {
     expect([...pairs].sort()).toEqual(Object.keys(STATEMENT_PAIRS).sort());
     // the right one is "a" in some pairs and "b" in others: the id never tells it
     expect(new Set(Object.values(STATEMENT_PAIRS)).size).toBe(2);
+  });
+
+  it('CC: every pair has its two sentences in pt-BR, and half of them have the right one first', () => {
+    const statements = ptBR.statements as Record<string, Record<string, string>>;
+    expect(Object.keys(statements).sort()).toEqual(Object.keys(STATEMENT_PAIRS).sort());
+    for (const pair of Object.keys(STATEMENT_PAIRS)) {
+      for (const side of ['a', 'b']) expect(statements[pair]![side]).toMatch(/\S/);
+      expect(rightStatement(pair)).toMatch(/\.(a|b)$/);
+    }
+    expect(Object.values(STATEMENT_PAIRS).filter((side) => side === 'a')).toHaveLength(5);
   });
 });
 

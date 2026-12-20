@@ -140,11 +140,13 @@ describe('stage T3, version 2.0 tried before it is switched on', () => {
     }
   });
 
-  it('a part not built yet in 2.0 is refused, and 1.0 still plays it', async () => {
+  it('a part of another stage (T1.1, built in 2.0 by phase 5) plays both versions', async () => {
     const { classroomId, teacherId } = await teacherWithClassroom(app, 't3v2-none');
     const user = { id: teacherId, kind: 'teacher' } as never;
     const games = app.get(GamesService);
-    await expect(games.openTrialRound(user, classroomId, 'T1.1', 1, 7, '2.0')).rejects.toThrow(/not ready/);
+    await expect(games.openTrialRound(user, classroomId, 'T1.1', 1, 7, '2.0')).resolves.toMatchObject({
+      questions: expect.any(Array),
+    });
     await expect(games.openTrialRound(user, classroomId, 'T1.1', 1, 7)).resolves.toMatchObject({
       questions: expect.any(Array),
     });

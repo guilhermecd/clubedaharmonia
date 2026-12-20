@@ -1,45 +1,9 @@
 import { type Clef, noteAtStep, toScientificPitch, whiteKeyNote } from '@clube/theory';
-import { MAX_LONG, MAX_TYPE_RUN, type QuestionType, newDrawState, planTypes } from '../drawing';
-import { LISTEN_TYPES } from '../listen/draw';
 import { optionKey } from '../listen/questions';
-import { seededRandom } from '../random';
-import { T3_TYPES } from '../staff/t3';
-import { T4_TYPES, noteInClef } from '../staff/t4';
-import { findSubstage } from '../trail/stages';
-import { TRAIL_RULES, type TrailGame } from '../trail/types';
+import { noteInClef } from '../staff/staff-notes';
+import type { TrailGame } from '../trail/types';
+import type { QuestionEvidence } from '../v2/rounds';
 import { type OptionQuestion, type TrailQuestion, hasOptions } from './questions';
-import { T2_TYPES } from './t2';
-
-/** The question types of each part that is not a review, level by level. */
-const TYPES: Readonly<Record<string, readonly (readonly QuestionType[])[]>> = {
-  ...T2_TYPES,
-  ...LISTEN_TYPES,
-  ...T3_TYPES,
-  ...T4_TYPES,
-};
-
-/** The parts a review mixes. */
-interface Review {
-  /** Level 1 asks the first levels of these parts; level 2, the last ones. */
-  readonly parts: readonly string[];
-  /** Level 2, when its parts are others. */
-  readonly lastParts?: readonly string[];
-  /** How many of the first levels enter level 1 (T2 sheet: "níveis 1 e 2"; T3 and T4: "os primeiros"). */
-  readonly firstLevels: number;
-  /** Fewest different games in a round. */
-  readonly games?: number;
-}
-
-const REVIEWS: Readonly<Record<string, Review>> = {
-  'T2.8': { parts: ['T2.2', 'T2.3', 'T2.4', 'T2.5', 'T2.7'], firstLevels: 2 },
-  'T3.8': { parts: ['T3.3', 'T3.4', 'T3.5', 'T3.6', 'T3.7'], firstLevels: 1 },
-  'T4.9': {
-    parts: ['T4.1', 'T4.2', 'T4.3', 'T4.4', 'T4.5'],
-    lastParts: ['T4.2', 'T4.3', 'T4.4', 'T4.5', 'T4.6', 'T4.7', 'T4.8'],
-    firstLevels: 1,
-    games: 3,
-  },
-};
 
 /** A part at a level. */
 export interface PartLevel {
@@ -50,64 +14,8 @@ export interface PartLevel {
 /** A question and the part and level it came from. */
 export interface PlannedQuestion extends PartLevel {
   readonly question: TrailQuestion;
-}
-
-/** True when the app has the game of this part (the others show "em breve"). */
-export function isPlayableSubstage(substage: string): boolean {
-  return substage in TYPES || substage in REVIEWS;
-}
-
-/**
- * The question types of a part at a level, in groups that get the same share of the round: one
- * per type, or one per part in a review.
- */
-function groupsOf({ substage, level }: PartLevel): readonly (readonly QuestionType[])[] {
-  const review = REVIEWS[substage];
-  if (review && (level === 1 || level === 2)) {
-    const parts = level === 1 ? review.parts : (review.lastParts ?? review.parts);
-    return parts.map((id) => {
-      const levels = TYPES[id]!;
-      const types = level === 1 ? levels.slice(0, review.firstLevels).flat() : levels.at(-1)!;
-      // the main game of a part may come once more there, not in a review
-      return types.map((type) =>
-        type.limit ? { ...type, limit: { ...type.limit, max: Math.min(type.limit.max, MAX_LONG) } } : type,
-      );
-    });
-  }
-  const types = TYPES[substage]?.[level - 1];
-  if (!types) throw new Error(`No questions for ${substage} level ${level}`);
-  return types.map((type) => [type]);
-}
-
-type PartType = QuestionType & { readonly part: PartLevel };
-
-/**
- * Draws a round: the order of the types, then each question, again until the round also keeps
- * the same type at most 3 times in a row, the same note at most 2 times in a row and the same right answer at most 3.
- */
-function drawRound(groups: readonly (readonly PartType[])[], seed: number, games = 1): PlannedQuestion[] {
-  const random = seededRandom(seed);
-  const oneNote = groups.flat().every((type) => type.part.substage === 'T2.2');
-  let round: PlannedQuestion[] = [];
-  for (let tries = 0; tries < 500; tries++) {
-    const state = newDrawState(random);
-    round = planTypes(random, groups, TRAIL_RULES.questionsPerRound).map((type, index) => {
-      state.index = index;
-      return { ...type.part, question: type.draw(state) };
-    });
-    const questions = round.map((r) => r.question);
-    const types = questions.map(questionType);
-    if (
-      new Set(questions.map(gameOf)).size >= games &&
-      // Treino livre of a game with one type; otherwise, two parts of a review may ask the same thing ("Ache o Dó" and "Toque o Ré")
-      (new Set(types).size === 1 || longestRun(types) <= MAX_TYPE_RUN) &&
-      longestRun(questions.map(rightAnswerKey)) <= 3 &&
-      (oneNote || longestRun(questions.map(noteAsked)) <= 2)
-    ) {
-      break;
-    }
-  }
-  return round;
+  /** What the question is evidence of: its objective, family and competencies. */
+  readonly evidence?: QuestionEvidence;
 }
 
 /** The longest run of the same value; `undefined` breaks a run. */
@@ -121,41 +29,6 @@ export function longestRun(values: readonly (string | undefined)[]): number {
   return longest;
 }
 
-/**
- * Draws the 10 questions of a trail round: a part, a level (from 1) and a seed. The same three
- * always give the same round.
- */
-export function drawTrailRound(substage: string, level: number, seed: number): TrailQuestion[] {
-  const part = { substage, level };
-  const groups = groupsOf(part).map((types) => types.map((type) => ({ ...type, part })));
-  return drawRound(groups, seed, REVIEWS[substage]?.games).map((r) => r.question);
-}
-
-/**
- * 10 questions drawn from several parts (Treino livre): each part gets the same share, and its
- * types are mixed as in a trail round. With a `game`, only its questions come, and a long game
- * has no limit. The same parts and seed always give the same round.
- */
-export function drawMixedRound(parts: readonly PartLevel[], seed: number, game?: TrailGame): PlannedQuestion[] {
-  const groups = parts
-    .map((part) => {
-      const types = groupsOf(part).flatMap((group) => group.map((type): PartType => ({ ...type, part })));
-      return game ? types.filter((type) => isOfGame(type, game)).map((type) => withoutLimitOf(type, game)) : types;
-    })
-    .filter((types) => types.length > 0);
-  if (groups.length === 0) throw new Error('A mixed round needs at least one part');
-  // one part alone: one group per type, as on the trail
-  return drawRound(groups.length === 1 ? groups[0]!.map((type) => [type]) : groups, seed);
-}
-
-/** A type without a game of its own belongs to the main game of its part. */
-const isOfGame = (type: PartType, game: TrailGame) =>
-  (type.game ?? findSubstage(type.part.substage)?.substage.game) === game;
-
-function withoutLimitOf({ limit, ...type }: PartType, game: TrailGame): PartType {
-  return limit && limit.key !== game ? { ...type, limit } : type;
-}
-
 /** The game of a question: the one the student sees at the top of the round. */
 export function gameOf({ kind }: Pick<TrailQuestion, 'kind'>): TrailGame {
   switch (kind) {
@@ -165,8 +38,6 @@ export function gameOf({ kind }: Pick<TrailQuestion, 'kind'>): TrailGame {
     case 'staffText':
     case 'sameNote':
       return 'lightning';
-    case 'stemSpot':
-      return 'spot';
     // Monte a sequência on the keyboard (T4 v2.0)
     case 'keySequence':
       return 'sequence';
@@ -181,12 +52,9 @@ export function gameOf({ kind }: Pick<TrailQuestion, 'kind'>): TrailGame {
   }
 }
 
-/** Levels the questions of a part have. */
-export const levelsOf = (substage: string): number => (substage in REVIEWS ? 2 : (TYPES[substage]?.length ?? 0));
-
 /** True when the options are notes to look at, not words. */
-const drawnOptions = (q: OptionQuestion): q is Extract<OptionQuestion, { kind: 'spot' | 'stemSpot' | 'sameNote' }> =>
-  q.kind === 'spot' || q.kind === 'stemSpot' || q.kind === 'sameNote';
+const drawnOptions = (q: OptionQuestion): q is Extract<OptionQuestion, { kind: 'spot' | 'sameNote' }> =>
+  q.kind === 'spot' || q.kind === 'sameNote';
 
 /** True for a question answered with yes or no ("Dá" and "Não dá" too). */
 export function isYesNo(q: TrailQuestion): boolean {
@@ -220,7 +88,6 @@ export function questionType(q: TrailQuestion): string {
       return `${q.kind}:${q.ask}`;
     case 'staff':
     case 'spot':
-    case 'stemSpot':
     case 'sameNote':
     case 'pairs':
     case 'sequence':
@@ -283,7 +150,6 @@ export function noteAsked(q: TrailQuestion): string | undefined {
     case 'sameNote':
       return toScientificPitch(q.note);
     case 'spot':
-    case 'stemSpot':
       return toScientificPitch(q.options[q.correctIndex]!.note);
     case 'staffText': {
       if (q.ask === 'lower' || q.ask === 'higher') return undefined;

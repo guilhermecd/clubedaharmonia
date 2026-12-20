@@ -1,8 +1,8 @@
 /**
  * T4 · Clave de fá e linhas suplementares, version 2.0 (sheet
- * `docs/trilha/T4-clave-de-fa-e-linhas-suplementares/revisao-v2.0/FICHA.md`, §4 to §6): the
- * families of questions and the recipe of each level. Built part by part; the active version
- * of T4 stays 1.0 (`staff/t4.ts`) until the owner switches it on.
+ * `docs/trilha/T4-clave-de-fa-e-linhas-suplementares/FICHA.md`, §4 to §6): the
+ * families of questions and the recipe of each level. Built part by part; the official version
+ * since phase 6.
  *
  * Rules of the sheet kept here:
  * - names: 4 different plausible names, never the same name in two octaves; the name, not the
@@ -67,8 +67,17 @@ import type { ListenOption, ListenQuestion, Sound } from '../listen/questions';
 import { type Random, pick, randomInt, shuffle } from '../random';
 import { balancedPositions } from '../recipe';
 import { type Family, type LevelSpec, withEvidence } from '../v2/rounds';
-import { drawNote, notesBetween, staffText } from './t3';
-import { CLEF_STEPS, ON_BOTH_CLEFS, sameNotes, signOf, spotName, staffName } from './t4';
+import {
+  CLEF_STEPS,
+  ON_BOTH_CLEFS,
+  drawNote,
+  notesBetween,
+  sameNotes,
+  signOf,
+  spotName,
+  staffName,
+  staffText,
+} from './staff-notes';
 
 type Side = 'above' | 'below';
 

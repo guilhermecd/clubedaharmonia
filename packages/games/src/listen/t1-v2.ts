@@ -1,8 +1,7 @@
 /**
- * T1 · O som, version 2.0 (sheet `docs/trilha/T1-o-som/revisao-v2.0/FICHA.md` and its
+ * T1 · O som, version 2.0 (sheet `docs/trilha/T1-o-som/FICHA.md` and its
  * `CONFIGURACAO.yaml`): the families of questions and the recipe of each level. Built part by part
- * (plan in `docs/implementacao-v2/fase-5-t1.md`); the active version of T1 stays 1.0
- * (`listen/draw.ts`) until the owner switches it on.
+ * (plan in `docs/implementacao-v2/fase-5-t1.md`); the official version since phase 6.
  *
  * Rules of the sheet kept here:
  * - every question that needs listening plays once to its end before the answers open
@@ -27,7 +26,7 @@ import { pick, shuffle } from '../random';
 import { type DrawState, evenly, pickNew } from '../drawing';
 import type { Move, SoundSequenceQuestion, StatementQuestion } from '../keyboard/questions';
 import { type Family, type LevelSpec, withEvidence } from '../v2/rounds';
-import { pitchName } from './draw';
+import { pitchName } from './pitch';
 import {
   type Instrument,
   type ListenOption,

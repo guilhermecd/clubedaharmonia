@@ -24,12 +24,12 @@ import {
   type V2Question,
   MOVEMENTS,
   answerFits,
-  drawTrailRoundV2,
+  drawEvidencedRound,
   gradeAnswer,
   longestFamilyRun,
   midiOfPitchName,
 } from '../index';
-import { notesBetween } from './t3';
+import { notesBetween } from './staff-notes';
 import { OUTSIDE, OUTSIDE_STEP, T4_OBJECTIVE_COMPETENCIES } from './t4-v2';
 
 const SEEDS = 400;
@@ -42,7 +42,7 @@ function rounds(substage: string, level: number): { round: number; seed: number;
   const out = [];
   for (let seed = 1; seed <= SEEDS; seed++) {
     const round = seed % 4;
-    out.push({ round, seed, questions: drawTrailRoundV2(substage, level, seed, round) });
+    out.push({ round, seed, questions: drawEvidencedRound(substage, level, seed, round) });
   }
   return out;
 }
@@ -205,7 +205,7 @@ describe('T4 v2.0 · T4.2 As notas na clave de fá', () => {
   });
 
   it('a sequence with one name right in its place is ~ (version 2.0); none is ✗', () => {
-    const q = drawTrailRoundV2('T4.2', 2, 1).find((x) => x.family === 'SEQ-N')!.question as SequenceQuestion;
+    const q = drawEvidencedRound('T4.2', 2, 1).find((x) => x.family === 'SEQ-N')!.question as SequenceQuestion;
     const wrongAt = (keep: number) =>
       q.answer.map((name, i) => (i < keep ? name : q.cards.find((c) => c !== name && !q.answer.includes(c))!));
     expect(gradeAnswer(q, { names: wrongAt(1) }).result).toBe('partial');
@@ -240,7 +240,7 @@ describe.each([
   it('SUP: the 4 places of its side; the place matches the note; 2 lines and 1 space, then 1 line and 2 spaces', () => {
     let last: string | undefined;
     for (let round = 0; round < 8; round++) {
-      const sup = drawTrailRoundV2(substage, 1, 7, round).filter((q) => q.family === 'SUP');
+      const sup = drawEvidencedRound(substage, 1, 7, round).filter((q) => q.family === 'SUP');
       const places = sup.map(({ question }) => {
         const q = question as StaffTextQuestion;
         const side = sideOf(q.notes[0]!);
@@ -278,7 +278,7 @@ describe('T4 v2.0 · the right answers alternate their extra places between roun
     for (let seed = 1; seed <= 50; seed++) {
       const used = [0, 0, 0, 0];
       for (const round of [2 * seed, 2 * seed + 1]) {
-        for (const { question: q } of drawTrailRoundV2('T4.2', 1, seed, round)) {
+        for (const { question: q } of drawEvidencedRound('T4.2', 1, seed, round)) {
           if ('correctIndex' in q) used[q.correctIndex]! += 1;
         }
       }
@@ -368,7 +368,7 @@ describe('T4 v2.0 · T4.5 As duas claves', () => {
     for (let seed = 1; seed <= 100; seed++) {
       const fromBass = [2 * seed, 2 * seed + 1].map(
         (round) =>
-          drawTrailRoundV2('T4.5', 2, seed, round).filter(
+          drawEvidencedRound('T4.5', 2, seed, round).filter(
             (q) => q.family === 'EQ' && clefOf(q.question as SameNoteQuestion) === 'bass',
           ).length,
       );
@@ -388,7 +388,7 @@ describe('T4 v2.0 · T4.5 As duas claves', () => {
   });
 
   it('Pares: 3 right ✓, 1 right ~, none ✗', () => {
-    const q = drawTrailRoundV2('T4.5', 2, 3).find((x) => x.family === 'PAR-H')!.question as PairsQuestion;
+    const q = drawEvidencedRound('T4.5', 2, 3).find((x) => x.family === 'PAR-H')!.question as PairsQuestion;
     const m = q.matches;
     expect(gradeAnswer(q, { pairs: [m[0]!, m[2]!, m[1]!] }).result).toBe('partial');
     expect(gradeAnswer(q, { pairs: [m[1]!, m[2]!, m[0]!] }).result).toBe('wrong');
@@ -486,7 +486,7 @@ describe('T4 v2.0 · T4.6 Escreva a nota', () => {
   });
 
   it('exact place ✓; same name in another octave ~ when the place is exact; other name ✗', () => {
-    const q = drawTrailRoundV2('T4.6', 2, 5).find((x) => x.family === 'TRA')!.question as PlaceQuestion;
+    const q = drawEvidencedRound('T4.6', 2, 5).find((x) => x.family === 'TRA')!.question as PlaceQuestion;
     const t = q.targets[0]!;
     const octave = t + 7 <= 12 ? t + 7 : t - 7;
     expect(gradeAnswer(q, { step: octave }).result).toBe('partial');
@@ -510,7 +510,7 @@ describe('T4 v2.0 · competencies of the objective and of each question (table a
     ['T4.7', 2, ['C08', 'C07', 'C06', 'C02'], { LOC: ['C08', 'C07'], 'CMP-I': ['C08', 'C07'] }],
   ] as const)('%s level %i: the objective keeps %j; each family evidences its own', (part, level, objective, byId) => {
     for (const seed of [9, 10, 11]) {
-      for (const q of drawTrailRoundV2(part, level, seed)) {
+      for (const q of drawEvidencedRound(part, level, seed)) {
         expect(q.objectiveCompetencies).toEqual(objective);
         expect(q.modality).toBe('visual');
         if (q.family === 'SEQ') {
@@ -598,7 +598,7 @@ describe('T4 v2.0 · T4.7 Leia e toque', () => {
     const gaps = new Set<number>();
     for (let seed = 1; seed <= 200; seed++) {
       for (const level of [1, 2]) {
-        for (const q of byFamily(drawTrailRoundV2('T4.7', level, seed), 'CMP-I') as FindQuestion[]) {
+        for (const q of byFamily(drawEvidencedRound('T4.7', level, seed), 'CMP-I') as FindQuestion[]) {
           if (q.prompt.type !== 'staffPair') throw new Error('CMP-I without a pair');
           const [a, b] = q.prompt.notes.map(diatonicIndex);
           expect(a).not.toBe(b);
@@ -612,7 +612,7 @@ describe('T4 v2.0 · T4.7 Leia e toque', () => {
 
   it('LOC and CMP-I: the exact key ✓, the same name in another octave ~, another name ✗', () => {
     for (const level of [1, 2]) {
-      const q = drawTrailRoundV2('T4.7', level, 4).find((x) => x.family === 'LOC')!.question as FindQuestion;
+      const q = drawEvidencedRound('T4.7', level, 4).find((x) => x.family === 'LOC')!.question as FindQuestion;
       const target = q.targets[0]!;
       const keys = keysOn(q.keyboard);
       const octave = keys.find((k) => k !== target && (k - target) % 12 === 0);
@@ -625,7 +625,7 @@ describe('T4 v2.0 · T4.7 Leia e toque', () => {
   it('keyboard sequence: all exact ✓; one right name (any octave) ~; none ✗; a key may repeat', () => {
     let repeated = false;
     for (let seed = 1; seed <= 60; seed++) {
-      const q = drawTrailRoundV2('T4.7', 1, seed).find((x) => x.question.kind === 'keySequence')!
+      const q = drawEvidencedRound('T4.7', 1, seed).find((x) => x.question.kind === 'keySequence')!
         .question as KeySequenceQuestion;
       if (new Set(q.targets).size < q.targets.length) repeated = true;
       const keys = keysOn(q.keyboard);
@@ -647,7 +647,10 @@ describe('T4 v2.0 · T4.8 Ouça nas duas claves', () => {
   const melodyOf = (q: Listen, sound = 0) => q.sounds[sound]!.events.map((e) => e.pitch!);
   const staffNotes = (q: Listen) =>
     q.options.map((o) => (o.kind === 'staff' ? { clef: o.clefSign!, notes: o.value } : undefined)!);
-  const rounds = Array.from({ length: 300 }, (_, seed) => [seed, drawTrailRoundV2('T4.8', 1, seed, seed % 2)] as const);
+  const rounds = Array.from(
+    { length: 300 },
+    (_, seed) => [seed, drawEvidencedRound('T4.8', 1, seed, seed % 2)] as const,
+  );
   /** The same steps by neighbours or repetitions, 3–4 notes, never one note only. */
   const walks = (notes: readonly PitchedNote[]) => {
     expect([3, 4]).toContain(notes.length);
@@ -759,7 +762,7 @@ describe('T4 v2.0 · T4.8 Ouça nas duas claves', () => {
   });
 
   it('the answers: right ✓, the other ✗', () => {
-    for (const q of drawTrailRoundV2('T4.8', 1, 4).map((v) => v.question as Listen)) {
+    for (const q of drawEvidencedRound('T4.8', 1, 4).map((v) => v.question as Listen)) {
       expect(gradeAnswer(q, { optionIndex: q.correctIndex }).result).toBe('correct');
       expect(gradeAnswer(q, { optionIndex: (q.correctIndex + 1) % q.options.length }).result).toBe('wrong');
     }
@@ -768,7 +771,7 @@ describe('T4 v2.0 · T4.8 Ouça nas duas claves', () => {
 
 describe('T4 v2.0 · T4.8: no clue and enough variety (decision 5 of 18/12)', () => {
   type Listen = Extract<TrailQuestion, { kind: 'listen' }>;
-  const all = Array.from({ length: 400 }, (_, seed) => drawTrailRoundV2('T4.8', 1, seed, seed % 4)).flat();
+  const all = Array.from({ length: 400 }, (_, seed) => drawEvidencedRound('T4.8', 1, seed, seed % 4)).flat();
   const of = (id: string) => all.filter((q) => q.family === id).map((q) => q.question as Listen);
   const heightsOf = (o: Listen['options'][number]) => (o.kind === 'staff' ? o.value.map(midiOf) : []);
   const shape = (m: readonly number[]) =>
@@ -902,7 +905,7 @@ describe('T4 v2.0 · T4.9 Revisão', () => {
       ['T4.8', 1],
     ] as const) {
       for (let level = 1; level <= levels; level++) {
-        const q = drawTrailRoundV2(part, level, 1)[0]!;
+        const q = drawEvidencedRound(part, level, 1)[0]!;
         expect(T4_OBJECTIVE_COMPETENCIES[q.objective]).toEqual(q.objectiveCompetencies);
       }
     }
@@ -914,7 +917,7 @@ describe('T4 v2.0 · T4.9 Revisão', () => {
       const objective = level === 1 ? 'T4-O13' : 'T4-O14';
       const coverage = { 1: [1, 2, 1, 1, 1, 1, 1, 2], 2: [1, 1, 1, 1, 2, 1, 1, 2] }[level];
       for (let seed = 0; seed < 300; seed++) {
-        const round = drawTrailRoundV2('T4.9', level, seed, seed % 3);
+        const round = drawEvidencedRound('T4.9', level, seed, seed % 3);
         expect(round).toHaveLength(10);
         const byOrigin: Record<string, number> = {};
         for (const q of round) byOrigin[q.origin!] = (byOrigin[q.origin!] ?? 0) + 1;
@@ -929,7 +932,7 @@ describe('T4 v2.0 · T4.9 Revisão', () => {
           expect(q.competencies).toEqual(EVIDENCE[q.family]);
           expect(q.modality).toBe(['AP', 'PA', 'AR'].includes(q.family) ? 'auditory' : 'visual');
           // no stems in T4 2.0
-          expect(q.question.kind).not.toBe('stemSpot');
+          expect(q.question.kind).not.toBe('stemSpot' as string);
           // O13 names the sequence; O14 plays it on the keys
           if (q.family === 'SEQ-N') expect(q.question.kind).toBe('sequence');
           if (q.family === 'SEQ') expect(q.question.kind).toBe('keySequence');
@@ -945,7 +948,7 @@ describe('T4 v2.0 · T4.9 Revisão', () => {
     const sides = new Set<string>();
     for (let seed = 0; seed < 60; seed++) {
       for (const level of [1, 2]) {
-        for (const q of drawTrailRoundV2('T4.9', level, seed).filter((v) => v.family === 'SUP')) {
+        for (const q of drawEvidencedRound('T4.9', level, seed).filter((v) => v.family === 'SUP')) {
           const note = (q.question as StaffTextQuestion).notes[0]!;
           sides.add(staffPosition(note, (q.question as StaffTextQuestion).clefSign ?? 'treble').region);
         }

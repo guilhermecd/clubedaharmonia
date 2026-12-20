@@ -9,12 +9,12 @@ import {
   type TrailQuestion,
   type V2Question,
   answerFits,
-  drawTrailRoundV2,
+  drawEvidencedRound,
   gradeAnswer,
   longestFamilyRun,
   rightAnswerOf,
 } from '../index';
-import { midiOfPitchName } from './draw';
+import { midiOfPitchName } from './pitch';
 import {
   PROPERTIES,
   X1_RATIOS,
@@ -55,7 +55,7 @@ vi.setConfig({ testTimeout: 30_000 });
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the sheet's YAML */
 const YAML = parse(
-  readFileSync(new URL('../../../../docs/trilha/T1-o-som/revisao-v2.0/CONFIGURACAO.yaml', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../../../docs/trilha/T1-o-som/CONFIGURACAO.yaml', import.meta.url), 'utf8'),
 ) as any;
 interface SheetObjective {
   id: string;
@@ -73,7 +73,7 @@ const SHEET_FAMILIES = YAML.families as Record<string, { game: string; options: 
 
 /** Every round of a level for many seeds and the first 4 rounds of a student. */
 export const roundsOf = (part: string, level: number, seeds = SEEDS): V2Question[][] =>
-  Array.from({ length: seeds }, (_, i) => drawTrailRoundV2(part, level, i + 1, (i + 1) % 4));
+  Array.from({ length: seeds }, (_, i) => drawEvidencedRound(part, level, i + 1, (i + 1) % 4));
 
 export const of = <Q extends TrailQuestion>(questions: readonly V2Question[], family: string) =>
   questions.filter((q) => q.family === family).map((q) => q.question as Q);
@@ -101,7 +101,7 @@ const lengthOf = (q: ListenQuestion, sound: number) =>
 const BUILT = Object.keys(T1_V2);
 const levelsBuilt = () => BUILT.flatMap((part) => T1_V2[part]!.map((spec, i) => ({ part, level: i + 1, spec })));
 
-describe('T1 v2.0 · checked against the YAML (revisao-v2.0/CONFIGURACAO.yaml)', () => {
+describe('T1 v2.0 · checked against the YAML (CONFIGURACAO.yaml)', () => {
   it('every level built has the objective, recipe, games and families of the YAML', () => {
     for (const part of BUILT) {
       const sheet = SHEET_PARTS.find((p) => p.id === part)!;
@@ -880,7 +880,7 @@ describe('T1 v2.0 · strategies without listening (2,000 rounds of each level)',
   const all = levelsBuilt().map(({ part, level }) => ({
     part,
     level,
-    rounds: Array.from({ length: ROUNDS }, (_, i) => drawTrailRoundV2(part, level, i + 1, i)),
+    rounds: Array.from({ length: ROUNDS }, (_, i) => drawEvidencedRound(part, level, i + 1, i)),
   }));
   /** A way of choosing without listening is right about as often as chance: never much more. */
   const nearChance = (hits: number, total: number, chance: number, label: string) => {

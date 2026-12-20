@@ -470,20 +470,24 @@ export const ptBR = {
     // what each level asks, from the stage sheets: the teacher picks by it, the Revisão names sound errors
     levels: {
       T1: {
-        1: { 1: 'som musical ou barulho' },
+        1: { 1: 'sons com e sem nota definida' },
         2: {
           1: 'sons bem distantes',
           2: 'sons distantes',
           3: 'sons próximos',
           4: 'sons bem próximos',
           5: 'três sons',
-          6: 'grave, médio ou agudo',
         },
-        3: { 1: 'sons distantes', 2: 'sons próximos', 3: 'ou ficou igual', 4: 'o caminho de 3 ou 4 sons' },
-        4: { 1: 'bem diferentes', 2: 'diferentes', 3: 'parecidos', 4: 'três sons' },
-        5: { 1: 'muito forte e muito fraco', 2: 'forte e fraco', 3: 'ficou mais forte ou mais fraco' },
-        6: { 1: 'piano ou flauta', 2: 'entra o violão', 3: 'entra o violino', 4: 'entra a voz' },
-        7: { 1: 'diferenças grandes', 2: 'diferenças menores' },
+        3: {
+          1: 'subiu ou desceu',
+          2: 'caminhos de 2 e de 3 sons',
+          3: 'subiu, desceu ou ficou igual',
+          4: 'o caminho de 3 ou 4 sons',
+        },
+        4: { 1: 'durações bem diferentes', 2: 'durações iguais ou diferentes', 3: 'três durações' },
+        5: { 1: 'forte e fraco', 2: 'diferenças menores ou igual', 3: 'ficou mais forte, mais fraco ou igual' },
+        6: { 1: 'piano ou flauta', 2: 'piano, flauta, violão e violino', 3: 'outros trechos' },
+        7: { 1: 'o que mudou', 2: 'revisão da etapa', 3: 'duas mudanças e revisão' },
       },
       T2: {
         1: { 1: 'grupos de 2 e de 3 pretas' },
@@ -521,20 +525,20 @@ export const ptBR = {
         5: { 1: 'a nota e o nome, nas duas claves', 2: 'a mesma nota nas duas claves' },
         6: { 1: 'dentro da pauta', 2: 'com linhas suplementares' },
         7: { 1: 'clave de fá, 8 teclas', 2: 'as duas claves, 15 teclas' },
-        8: { 1: 'para onde vai e de que lado fica a haste' },
+        8: { 1: 'melodias ouvidas nas duas claves' },
         9: { 1: 'mistura os primeiros níveis', 2: 'mistura os últimos níveis' },
       },
     },
     // nested so the part code works as a key path: t('trail.substages.T2.3')
     substages: {
       T1: {
-        1: 'Som ou barulho',
+        1: 'Descobrindo os sons',
         2: 'Grave e agudo',
-        3: 'Subiu ou desceu',
+        3: 'O caminho do som',
         4: 'Curto e longo',
         5: 'Forte e fraco',
-        6: 'Que instrumento é?',
-        7: 'O que mudou?',
+        6: 'Timbre e instrumentos',
+        7: 'Desafio dos sons',
       },
       T2: {
         1: 'Teclas brancas e pretas',
@@ -543,7 +547,7 @@ export const ptBR = {
         4: 'Que nota é esta?',
         5: 'Antes e depois',
         6: 'Os nomes se repetem',
-        7: 'A melodia subiu ou desceu?',
+        7: 'Ouça e descubra as notas',
         8: 'Revisão',
       },
       T3: {
@@ -564,81 +568,8 @@ export const ptBR = {
         5: 'As duas claves',
         6: 'Escreva a nota',
         7: 'Leia e toque',
-        8: 'Hastes',
+        8: 'Ouça nas duas claves',
         9: 'Revisão',
-      },
-    },
-    // titles that change in content 2.0 (T4.8 leaves the stems for listening)
-    // what each level of content 2.0 asks, where it differs from 1.0 (T1 v2.0, from the sheet)
-    levelsV2: {
-      T1: {
-        1: { 1: 'sons com e sem nota definida' },
-        2: { 5: 'três sons' },
-        3: { 1: 'subiu ou desceu', 2: 'caminhos de 2 e de 3 sons', 3: 'subiu, desceu ou ficou igual' },
-        4: { 1: 'durações bem diferentes', 2: 'durações iguais ou diferentes', 3: 'três durações' },
-        5: { 1: 'forte e fraco', 2: 'diferenças menores ou igual', 3: 'ficou mais forte, mais fraco ou igual' },
-        6: { 1: 'piano ou flauta', 2: 'piano, flauta, violão e violino', 3: 'outros trechos' },
-        7: { 1: 'o que mudou', 2: 'revisão da etapa', 3: 'duas mudanças e revisão' },
-      },
-    },
-    substagesV2: {
-      T1: { 1: 'Descobrindo os sons', 3: 'O caminho do som', 6: 'Timbre e instrumentos', 7: 'Desafio dos sons' },
-      T2: { 7: 'Ouça e descubra as notas' },
-      T4: { 8: 'Ouça nas duas claves' },
-    },
-    /** Cards of content 2.0 where they differ from 1.0 (the stage plays 1.0 until it is switched on). */
-    cardV2: {
-      T1: {
-        1: {
-          title: 'Descobrindo os sons',
-          text: 'Escute sons de origens diferentes. Alguns têm uma nota que se percebe claramente; outros, não. Os dois podem fazer música.',
-        },
-        2: {
-          title: 'Grave e agudo',
-          text: 'Compare dois sons da mesma fonte. Grave e agudo indicam altura, não força. Um som pode ser mais grave que um e mais agudo que outro.',
-        },
-        3: {
-          title: 'O caminho do som',
-          text: 'Ouça cada som na ordem. Uma seta aponta para a próxima altura, e a seta horizontal significa que a altura se repetiu.',
-        },
-        4: {
-          title: 'Curto e longo',
-          text: 'Ouça quando o som começa e termina. O comprimento do desenho representa quanto ele dura, não quantas vezes é tocado.',
-        },
-        5: {
-          title: 'Forte e fraco',
-          text: 'Ouça a mesma nota mais forte e mais fraca, sem mudar o volume do aparelho. Depois experimente um som que cresce ou diminui.',
-        },
-        6: {
-          title: 'Timbre e instrumentos',
-          text: 'Ouça a mesma altura em fontes diferentes. O timbre ajuda a reconhecer a fonte, mas uma mesma fonte pode produzir sons diferentes.',
-        },
-        7: {
-          title: 'Desafio dos sons',
-          text: 'Retome as quatro propriedades. Primeiro compare uma mudança, depois recupere habilidades anteriores; no desafio final, descubra duas mudanças.',
-        },
-      },
-      T2: {
-        8: {
-          title: 'Revisão',
-          text: 'Agora você junta tudo o que aprendeu na T2: os grupos de pretas, o Dó, os nomes das teclas brancas, a ordem dos nomes, as oitavas e as melodias de ouvido. Algumas perguntas trazem teclados, começos e melodias que você ainda não viu. Responda com calma: a resposta só aparece depois que você escolher.',
-        },
-        7: {
-          title: 'Ouça e descubra as notas',
-          text: 'A melodia começa numa nota que a pergunta diz o nome. Depois, cada som vai para a tecla branca vizinha, mais grave ou mais aguda, ou repete a mesma tecla: uma nota repetida soa de novo, na mesma altura. Ouça a melodia inteira antes de responder; depois, ouça quantas vezes quiser. Siga os movimentos, um por um, para descobrir os nomes.',
-        },
-        6: {
-          title: 'Os nomes se repetem',
-          text: 'Os dois Dós acesos têm o mesmo nome, em alturas diferentes: o da esquerda é mais grave, o da direita é mais agudo. Do primeiro ao segundo são 8 teclas brancas, contando os dois: 7 passos. Essa distância se chama oitava. O próximo Dó mais grave fica 7 teclas brancas para a esquerda; o próximo mais agudo, 7 para a direita. Nas perguntas, o teclado tem 15 teclas brancas: arraste para os lados para ver tudo.',
-        },
-        5: {
-          title: 'Os nomes têm uma ordem',
-          text: 'Os nomes vêm nesta ordem: Dó, Ré, Mi, Fá, Sol, Lá, Si. Indo para o grave, a ordem se inverte, e antes do Dó vem o Si, mais grave. Indo para o agudo, depois do Si vem outro Dó, mais agudo. O nome se repete; a altura, não.',
-        },
-        3: {
-          title: 'Cada tecla branca tem um nome',
-          text: 'Dó, Ré e Mi ficam em volta das 2 pretas. Fá, Sol, Lá e Si, em volta das 3 pretas. O nome vem dos grupos de pretas, não do lugar na tela. Nas perguntas, os nomes saem das teclas.',
-        },
       },
     },
     cardExample: {
@@ -691,9 +622,33 @@ export const ptBR = {
       start: 'Começar',
       listenExample: 'Ouvir o exemplo',
       T1: {
+        1: {
+          title: 'Descobrindo os sons',
+          text: 'Escute sons de origens diferentes. Alguns têm uma nota que se percebe claramente; outros, não. Os dois podem fazer música.',
+        },
         2: {
           title: 'Grave e agudo',
-          text: 'Grave é grosso, como um trovão. Agudo é fino, como um passarinho.',
+          text: 'Compare dois sons da mesma fonte. Grave e agudo indicam altura, não força. Um som pode ser mais grave que um e mais agudo que outro.',
+        },
+        3: {
+          title: 'O caminho do som',
+          text: 'Ouça cada som na ordem. Uma seta aponta para a próxima altura, e a seta horizontal significa que a altura se repetiu.',
+        },
+        4: {
+          title: 'Curto e longo',
+          text: 'Ouça quando o som começa e termina. O comprimento do desenho representa quanto ele dura, não quantas vezes é tocado.',
+        },
+        5: {
+          title: 'Forte e fraco',
+          text: 'Ouça a mesma nota mais forte e mais fraca, sem mudar o volume do aparelho. Depois experimente um som que cresce ou diminui.',
+        },
+        6: {
+          title: 'Timbre e instrumentos',
+          text: 'Ouça a mesma altura em fontes diferentes. O timbre ajuda a reconhecer a fonte, mas uma mesma fonte pode produzir sons diferentes.',
+        },
+        7: {
+          title: 'Desafio dos sons',
+          text: 'Retome as quatro propriedades. Primeiro compare uma mudança, depois recupere habilidades anteriores; no desafio final, descubra duas mudanças.',
         },
       },
       T2: {
@@ -703,11 +658,23 @@ export const ptBR = {
         },
         3: {
           title: 'Cada tecla branca tem um nome',
-          text: 'Dó, Ré e Mi moram em volta das 2 pretas. Fá, Sol, Lá e Si, em volta das 3 pretas.',
+          text: 'Dó, Ré e Mi ficam em volta das 2 pretas. Fá, Sol, Lá e Si, em volta das 3 pretas. O nome vem dos grupos de pretas, não do lugar na tela. Nas perguntas, os nomes saem das teclas.',
+        },
+        5: {
+          title: 'Os nomes têm uma ordem',
+          text: 'Os nomes vêm nesta ordem: Dó, Ré, Mi, Fá, Sol, Lá, Si. Indo para o grave, a ordem se inverte, e antes do Dó vem o Si, mais grave. Indo para o agudo, depois do Si vem outro Dó, mais agudo. O nome se repete; a altura, não.',
         },
         6: {
           title: 'Os nomes se repetem',
-          text: 'Mesmo nome, um mais grave e outro mais agudo.',
+          text: 'Os dois Dós acesos têm o mesmo nome, em alturas diferentes: o da esquerda é mais grave, o da direita é mais agudo. Do primeiro ao segundo são 8 teclas brancas, contando os dois: 7 passos. Essa distância se chama oitava. O próximo Dó mais grave fica 7 teclas brancas para a esquerda; o próximo mais agudo, 7 para a direita. Nas perguntas, o teclado tem 15 teclas brancas: arraste para os lados para ver tudo.',
+        },
+        7: {
+          title: 'Ouça e descubra as notas',
+          text: 'A melodia começa numa nota que a pergunta diz o nome. Depois, cada som vai para a tecla branca vizinha, mais grave ou mais aguda, ou repete a mesma tecla: uma nota repetida soa de novo, na mesma altura. Ouça a melodia inteira antes de responder; depois, ouça quantas vezes quiser. Siga os movimentos, um por um, para descobrir os nomes.',
+        },
+        8: {
+          title: 'Revisão',
+          text: 'Agora você junta tudo o que aprendeu na T2: os grupos de pretas, o Dó, os nomes das teclas brancas, a ordem dos nomes, as oitavas e as melodias de ouvido. Algumas perguntas trazem teclados, começos e melodias que você ainda não viu. Responda com calma: a resposta só aparece depois que você escolher.',
         },
       },
       T3: {
@@ -756,10 +723,6 @@ export const ptBR = {
         7: {
           title: 'Leia e toque',
           text: 'As notas da clave de fá ficam, quase todas, à esquerda do Dó central.',
-        },
-        8: {
-          title: 'Hastes',
-          text: 'A haste é o risquinho da nota. Nota embaixo: haste para cima, do lado direito. Nota em cima: haste para baixo, do lado esquerdo.',
         },
       },
     },
@@ -819,6 +782,9 @@ export const ptBR = {
     continue: 'Continuar',
     loading: 'Preparando a rodada…',
     loadError: 'Não foi possível começar a rodada.',
+    // a part played in the old version of the trail, until the school's data moves to the new one
+    waitingUpdate:
+      'Esta parte está sendo atualizada para a nova versão da trilha. Volte daqui a pouco ou fale com o professor.',
     tryAgain: 'Tentar de novo',
     gradeError: 'Não deu para conferir. Tente de novo.',
     resultTitle: 'Rodada completa!',
@@ -1753,12 +1719,6 @@ export const ptBR = {
         lower: 'Qual delas é o {{note}} mais grave?',
         higher: 'Qual delas é o {{note}} mais agudo?',
       },
-      stemDirection: 'Para onde vai a haste?',
-      stemSide: {
-        up: 'A haste vai para cima. De que lado ela fica?',
-        down: 'A haste vai para baixo. De que lado ela fica?',
-      },
-      whichStem: 'Qual está com a haste certa?',
     },
     answers: {
       line: 'Linha',
@@ -1797,10 +1757,6 @@ export const ptBR = {
       treble: 'Clave de sol',
       bass: 'Clave de fá',
       same: 'Igual',
-      up: 'Para cima',
-      down: 'Para baixo',
-      left: 'Esquerda',
-      right: 'Direita',
       yes: 'Sim',
       no: 'Não',
     },
@@ -1960,28 +1916,6 @@ export const ptBR = {
       higher: 'A Nota 1 é o {{first}}. A Nota 2 é o {{second}}, mais aguda.',
       lower: 'A Nota 1 é o {{first}}. A Nota 2 é o {{second}}, mais grave.',
     },
-    // stems (T4.8)
-    stems: {
-      question: 'Qual haste está errada?',
-      card: 'Cartão {{number}}: nota {{place}}, haste {{way}}, {{side}}',
-      way: { up: 'para cima', down: 'para baixo' },
-      side: { left: 'do lado esquerdo', right: 'do lado direito' },
-      // why a stem goes up or down
-      up: '{{note}} está abaixo da 3ª linha: haste para cima.',
-      down: '{{note}} está acima da 3ª linha: haste para baixo.',
-      upWrong: '{{note}} está abaixo da 3ª linha: a haste vai para cima, do lado direito.',
-      downWrong: '{{note}} está acima da 3ª linha: a haste vai para baixo, do lado esquerdo.',
-      theNote: 'A nota',
-      noteNumber: 'A Nota {{number}}',
-      upSide: 'Haste para cima fica do lado direito.',
-      downSide: 'Haste para baixo fica do lado esquerdo.',
-      goes: { up: 'Vai para cima.', down: 'Vai para baixo.' },
-      stays: { left: 'É do lado esquerdo.', right: 'É do lado direito.' },
-      noStemLabel: 'Uma nota na pauta, sem haste',
-      withStemLabel: 'Uma nota na pauta, com a haste certa',
-      pairLabel: 'Duas notas na pauta, com haste. Nota 1: {{first}}. Nota 2: {{second}}.',
-      stemText: 'haste {{way}}, {{side}}',
-    },
     // Ponha na pauta
     write: {
       note: 'Ponha o {{note}}',
@@ -2082,8 +2016,6 @@ export const ptBR = {
       bothClefs: 'A nota da 3ª linha na {{clef}}: {{note}}',
       readAndTouch: 'Pauta com a clave de fá e uma nota na 3ª linha, o Ré',
       leftOfMiddleC: 'Teclado com a tecla da nota acesa, à esquerda do Dó central',
-      stems:
-        'Uma nota embaixo, com a haste para cima, do lado direito, e uma em cima, com a haste para baixo, do lado esquerdo',
       writing: 'Uma nota subindo na pauta até o Sol, na 2ª linha',
       ledgers: 'As notas subindo da 5ª linha até o Dó, na 2ª linha suplementar',
       middleCAbove: 'O Dó central na clave de fá, na 1ª linha suplementar em cima da pauta',

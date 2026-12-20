@@ -13,7 +13,7 @@ import {
   type TrailQuestion,
   type V2Question,
   answerFits,
-  drawTrailRoundV2,
+  drawEvidencedRound,
   gradeAnswer,
   longestFamilyRun,
   stepsOfMovement,
@@ -38,10 +38,7 @@ const inPool = (n: PitchedNote, pool: readonly PitchedNote[]) => pool.map(sci).i
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the sheet's YAML */
 const YAML = parse(
-  readFileSync(
-    new URL('../../../../docs/trilha/T3-pauta-e-clave-de-sol/revisao-v2.0/CONFIGURACAO.yaml', import.meta.url),
-    'utf8',
-  ),
+  readFileSync(new URL('../../../../docs/trilha/T3-pauta-e-clave-de-sol/CONFIGURACAO.yaml', import.meta.url), 'utf8'),
 ) as any;
 const SHEET_RECIPES: Record<string, Record<string, number>> = Object.fromEntries(
   (YAML.objectives as any[]).map((o) => [o.id, o.recipe]),
@@ -51,7 +48,7 @@ const SHEET_FAMILIES: Record<string, { competencies: string[]; game: string }> =
 
 /** Every round of a level for many seeds and the first 4 rounds of a student. */
 function rounds(substage: string, level: number): V2Question[][] {
-  return Array.from({ length: SEEDS }, (_, i) => drawTrailRoundV2(substage, level, i + 1, (i + 1) % 4));
+  return Array.from({ length: SEEDS }, (_, i) => drawEvidencedRound(substage, level, i + 1, (i + 1) % 4));
 }
 const of = (questions: readonly V2Question[], family: string) =>
   questions.filter((q) => q.family === family).map((q) => q.question as StaffTextQuestion);
@@ -363,7 +360,7 @@ describe('T3 v2.0 · SG asks both ways, the extra one alternating by round', () 
   it('3 SG a round: 2 of one way and 1 of the other, the way with 2 changing with the round', () => {
     for (let seed = 1; seed <= SEEDS; seed++) {
       for (const round of [0, 1]) {
-        const ways = drawTrailRoundV2('T3.3', 1, seed, round)
+        const ways = drawEvidencedRound('T3.3', 1, seed, round)
           .filter((q) => q.family === 'SG')
           .map((q) => (q.question as StaffTextQuestion).ask);
         const lines = ways.filter((w) => w === 'clefLine').length;
@@ -895,7 +892,7 @@ describe('T3 v2.0 · T3.7 Ouça na pauta (O13, O14)', () => {
       void r;
     }
     const extraOf = (seed: number, round: number) => {
-      const qs = drawTrailRoundV2('T3.7', 2, seed, round).filter((q) => q.family === 'AR');
+      const qs = drawEvidencedRound('T3.7', 2, seed, round).filter((q) => q.family === 'AR');
       const counts = [0, 0, 0];
       for (const q of qs) counts[(q.question as ListenQuestion).correctIndex]!++;
       return counts.indexOf(2);
@@ -946,7 +943,7 @@ describe('T3 v2.0 · T3.8 Revisão (O15, O16)', () => {
     for (const [part, levels] of Object.entries(T3_V2)) {
       if (part === 'T3.8') continue;
       levels.forEach((spec, i) => {
-        for (const q of drawTrailRoundV2(part, i + 1, 3, 0)) inPart[`${spec.objective}:${q.family}`] = q.competencies;
+        for (const q of drawEvidencedRound(part, i + 1, 3, 0)) inPart[`${spec.objective}:${q.family}`] = q.competencies;
       });
     }
     for (const level of [1, 2] as const) {

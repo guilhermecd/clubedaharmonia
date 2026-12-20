@@ -2,17 +2,19 @@ import { type Clef, toScientificPitch } from '@clube/theory';
 import { MAX_TYPE_RUN, MAX_YES_NO } from '../drawing';
 import { pick, seededRandom, shuffle } from '../random';
 import {
+  type PartLevel,
   type PlannedQuestion,
-  drawTrailRound,
-  isPlayableSubstage,
   isYesNo,
-  levelsOf,
+  longestRun,
   noteAsked,
   questionType,
+  rightAnswerKey,
 } from '../keyboard/rounds';
 import { type TrailAnswer, type TrailQuestion, missedCard, missedNote } from '../keyboard/questions';
 import { findStage } from '../trail/stages';
-import type { Stage, TrailGame } from '../trail/types';
+import { TRAIL_RULES, type Stage, type TrailGame } from '../trail/types';
+import { drawEvidencedRound, drawTrailRound, isPlayableSubstage, levelsOf } from '../v2';
+import { evidenceOf } from '../v2/rounds';
 
 /**
  * The other ways to play, besides the trail: Treino livre, Desafio do dia and Revisão dos
@@ -45,6 +47,64 @@ export function practiceGamesOf(stageId: string): PracticeGame[] {
   return PRACTICE_GAMES.filter((g) => partsWithGame(stage, g).length > 0);
 }
 
+/** Trail rounds drawn per part, at most, to fill its share of a Treino livre round. */
+const MIXED_DRAWS = 4;
+/** Orders tried until a Treino livre round keeps the rules of every round. */
+const MIXED_TRIES = 200;
+
+/**
+ * 10 questions drawn from several parts (Treino livre): each part gets the same share (the first
+ * ones one more when 10 does not divide), drawn from the recipes of its level, so the questions
+ * are the trail's own. With a `game`, only questions of that game come. The round keeps the same
+ * type at most 3 times in a row (unless every question has one type), the same right answer at
+ * most 3, the same note at most 2 and Sim/Não at most 2, as far as the parts allow. The same
+ * parts, game and seed always give the same round.
+ */
+export function drawMixedRound(parts: readonly PartLevel[], seed: number, game?: TrailGame): PlannedQuestion[] {
+  const random = seededRandom(seed);
+  const pools = parts
+    .map((part, p) => {
+      const pool: PlannedQuestion[] = [];
+      for (let r = 0; r < MIXED_DRAWS && pool.length < TRAIL_RULES.questionsPerRound; r++) {
+        const drawn = drawEvidencedRound(part.substage, part.level, seedFromText(`${seed}:${p}:${r}`), r);
+        for (const q of drawn) {
+          if (game && q.game !== game) continue;
+          pool.push({ ...part, question: q.question, evidence: evidenceOf(q) });
+        }
+      }
+      return pool;
+    })
+    .filter((pool) => pool.length > 0);
+  if (pools.length === 0) throw new Error('A mixed round needs at least one part with questions of this game');
+  const shares = pools.map(
+    (_, i) =>
+      Math.floor(TRAIL_RULES.questionsPerRound / pools.length) +
+      (i < TRAIL_RULES.questionsPerRound % pools.length ? 1 : 0),
+  );
+  let round: PlannedQuestion[] = [];
+  for (let tries = 0; tries < MIXED_TRIES; tries++) {
+    const chosen = pools.flatMap((pool, i) => {
+      const mixed = shuffle(random, pool);
+      // a part with fewer questions than its share repeats them in another order
+      return Array.from({ length: shares[i]! }, (_, k) => mixed[k % mixed.length]!);
+    });
+    round = shuffle(random, chosen).map((q, index) => ({ ...q, question: { ...q.question, index } }));
+    if (keepsRoundRules(round.map((q) => q.question))) break;
+  }
+  return round;
+}
+
+/** The rules every round keeps (see `drawMixedRound`). */
+function keepsRoundRules(questions: readonly TrailQuestion[]): boolean {
+  const types = questions.map(questionType);
+  return (
+    (new Set(types).size === 1 || longestRun(types) <= MAX_TYPE_RUN) &&
+    longestRun(questions.map(rightAnswerKey)) <= 3 &&
+    longestRun(questions.map(noteAsked)) <= 2 &&
+    questions.filter(isYesNo).length <= MAX_YES_NO
+  );
+}
+
 /**
  * What a question is about, to group errors in the Revisão: one item per part and subject,
  * whatever the type of the question. Touching the Mi, telling which lit key is the Mi and
@@ -75,8 +135,6 @@ export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
     // the note of a sameNote is on the treble clef, or on `clefSign` (T4 v2.0)
     case 'sameNote':
       return `${staffOf(q)}:${noteAsked(q)}`;
-    case 'stemSpot':
-      return `staff:${noteAsked(q)}`;
     // T1 v2.0 (CC): the right sentence is the subject
     case 'statement':
       return `statement:${q.options[q.correctIndex]}`;
@@ -118,9 +176,8 @@ const staffOf = (q: { readonly clefSign?: Clef }) => (q.clefSign === 'bass' ? 's
 /** Staff questions answered with words that are about a note; the others are about the part. */
 const ABOUT_A_NOTE: readonly string[] = ['isG', 'isNote', 'whichNote', 'whichLedger'];
 
-/** A staff question whose subject is its part and level: places, clefs, comparisons and stems. */
-const isAboutPart = (q: TrailQuestion) =>
-  q.kind === 'stemSpot' || (q.kind === 'staffText' && !ABOUT_A_NOTE.includes(q.ask));
+/** A staff question whose subject is its part and level: places, clefs and comparisons. */
+const isAboutPart = (q: TrailQuestion) => q.kind === 'staffText' && !ABOUT_A_NOTE.includes(q.ask);
 
 /**
  * The subject of an error in the Revisão. For a note (keyboard, staff, before and after) it is
@@ -218,7 +275,8 @@ function isAbout(q: TrailQuestion, target: string, subject: PartSubject): boolea
   if (!pair) return true;
   // the two instruments mixed up: one is heard and the other is there too
   const heard = q.sounds.map((s) => String(s.events[0]?.instrument));
-  if (q.prompt !== 'instrument') return pair.every((i) => heard.includes(i));
+  // "Que instrumento é?": the instruments are the options
+  if (!q.options.every((o) => o.kind === 'instrument')) return pair.every((i) => heard.includes(i));
   const options = q.options.map((o) => String(o.value));
   return pair.includes(heard[0]!) && pair.every((i) => options.includes(i));
 }

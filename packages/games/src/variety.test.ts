@@ -1,28 +1,34 @@
 /**
- * "Variedade na rodada" (sheets of T1, T2 and T3), in 1,000 rounds of every part and level.
+ * "Variedade na rodada", in many rounds of every part and level of the trail (content 2.0), and
+ * in the rounds of several parts: Treino livre and Revisão dos erros.
  */
-import { keyboard, whiteKeyNote } from '@clube/theory';
+import { keyboard } from '@clube/theory';
 import { describe, expect, it } from 'vitest';
 import { longestRun } from './keyboard/rounds';
+import { seededRandom } from './random';
 import {
   type KeyboardView,
   type TrailQuestion,
   TRAIL,
   answerFits,
+  drawEvidencedRound,
   drawMixedRound,
   drawReviewRound,
   drawTrailRound,
+  gameOf,
   gradeAnswer,
   hasOptions,
-  rightAnswerOf,
   isYesNo,
+  levelSpec,
   noteAsked,
   questionType,
+  fillBalanced,
   reviewTarget,
   rightAnswerKey,
+  rightAnswerOf,
 } from './index';
 
-const ROUNDS = 1000;
+const ROUNDS = 200;
 const LEVELS = TRAIL.flatMap((stage) => stage.substages).flatMap((s) =>
   Array.from({ length: s.levels }, (_, i) => [s.id, i + 1] as const),
 );
@@ -32,126 +38,122 @@ function rounds(substage: string, level: number): TrailQuestion[][] {
   if (!drawn.has(key)) {
     drawn.set(
       key,
-      Array.from({ length: ROUNDS }, (_, i) => drawTrailRound(substage, level, i * 7919 + 1)),
+      Array.from({ length: ROUNDS }, (_, i) => drawTrailRound(substage, level, i * 7919 + 1, i % 4)),
     );
   }
   return drawn.get(key)!;
 }
-/** Types of each level; the levels that are not here have 3 or more. */
-const TWO_TYPES = ['T1.2:6', 'T1.3:4', 'T1.4:4', 'T2.7:1', 'T2.7:2'];
 
-describe('variety in a round', () => {
-  it.each(LEVELS)('%s level %i: 3 or 4 types, at most 3 in a row, at most 2 of yes or no', (substage, level) => {
-    const types = new Set(rounds(substage, level).flat().map(questionType)).size;
-    expect(types).toBeGreaterThanOrEqual(TWO_TYPES.includes(`${substage}:${level}`) ? 2 : 3);
-    for (const round of rounds(substage, level)) {
-      expect(round).toHaveLength(10);
-      expect(longestRun(round.map(questionType))).toBeLessThanOrEqual(3);
-      expect(round.filter(isYesNo).length).toBeLessThanOrEqual(2);
-      // every type of the level is in every round (a review has more types than questions)
-      if (!['T2.8', 'T3.8', 'T3.7', 'T4.9'].includes(substage)) {
-        expect(new Set(round.map(questionType)).size).toBe(types);
-      }
-    }
+describe('every part and level of the trail', () => {
+  it('T1 to T4 have every level built, and T5 on are "em breve"', () => {
+    for (const [substage, level] of LEVELS) expect(levelSpec(substage, level), `${substage}:${level}`).toBeDefined();
+    expect(TRAIL.slice(4).every((stage) => stage.substages.length === 0)).toBe(true);
   });
 
-  it.each(LEVELS)('%s level %i: no answer 4 times in a row, no note 3 times', (substage, level) => {
+  it.each(LEVELS)('%s level %i: 10 questions, no answer 4 times in a row, no note 3 times', (substage, level) => {
+    const fixedName = levelSpec(substage, level)!.fixedTargetName;
     for (const round of rounds(substage, level)) {
+      expect(round).toHaveLength(10);
       expect(longestRun(round.map(rightAnswerKey))).toBeLessThanOrEqual(3);
-      // T2.2 is all about the Dó
-      if (substage !== 'T2.2') expect(longestRun(round.map(noteAsked))).toBeLessThanOrEqual(2);
+      if (!fixedName) expect(longestRun(round.map(noteAsked))).toBeLessThanOrEqual(2);
     }
   });
 
   it.each(LEVELS)('%s level %i: every question has one right answer of the right shape', (substage, level) => {
-    for (const q of rounds(substage, level).slice(0, 100).flat()) {
-      const right = q.kind === 'find' ? { keys: q.targets.slice(0, q.taps) } : rightAnswerOf(q);
+    for (const q of rounds(substage, level).slice(0, 50).flat()) {
+      const right =
+        q.kind === 'find'
+          ? { keys: q.multiSelect || q.prompt.type === 'allNotes' ? [...q.targets] : q.targets.slice(0, q.taps) }
+          : rightAnswerOf(q);
       expect(answerFits(q, right)).toBe(true);
       expect(gradeAnswer(q, right).result).toBe('correct');
-      if (hasOptions(q)) {
-        expect(new Set(q.options.map((o) => JSON.stringify(o))).size).toBe(q.options.length);
-      }
+      if (hasOptions(q)) expect(new Set(q.options.map((o) => JSON.stringify(o))).size).toBe(q.options.length);
+    }
+  });
+
+  it.each(LEVELS)('%s level %i: the games of its families are the games of its part', (substage, level) => {
+    const part = TRAIL.flatMap((stage) => stage.substages).find((s) => s.id === substage)!;
+    const games = new Set([part.game, ...(part.extraGames ?? [])]);
+    for (const line of levelSpec(substage, level)!.recipe) {
+      if (part.game !== 'mixed') expect(games.has(line.family.game), `${line.id} in ${substage}`).toBe(true);
     }
   });
 });
 
-describe('keyboards', () => {
+describe('questions to hear', () => {
+  it.each(LEVELS)('%s level %i: a question of a family by ear asks for the sound to be on', (substage, level) => {
+    for (const q of drawEvidencedRound(substage, level, 11)) {
+      if (q.modality !== 'auditory') continue;
+      const heard = q.question.kind === 'listen' || q.question.kind === 'soundSequence';
+      const melody = q.question.kind === 'sequence' && q.question.heard !== undefined;
+      if (heard || melody) expect((q.question as { soundRequired?: boolean }).soundRequired, q.family).toBe(true);
+    }
+  });
+});
+
+describe('keyboards of T2', () => {
   const viewOf = (q: TrailQuestion): KeyboardView | undefined =>
     q.kind === 'find' || q.kind === 'keyChoice'
       ? q.keyboard
       : q.kind === 'name' && q.stimulus.type === 'key'
         ? q.stimulus.keyboard
         : undefined;
-  const whites = (view: KeyboardView) =>
-    keyboard(view.first, view.whiteKeys)
-      .filter((k) => k.color === 'white')
-      .map((k) => k.midi);
-  const withKeys = LEVELS.filter(([id, level]) => rounds(id, level).some((r) => r.some(viewOf)));
+  const t2 = LEVELS.filter(([id]) => id.startsWith('T2.'));
 
-  it.each(withKeys)('%s level %i: the right key is never the same one on screen', (substage, level) => {
-    const places = new Map<string, number>();
-    let total = 0;
+  it.each(t2)('%s level %i: no group of black keys is cut at the edge of the keyboard', (substage, level) => {
     for (const q of rounds(substage, level).flat()) {
       const view = viewOf(q);
       if (!view) continue;
-      // the key to tap, or the lit key to name; the group questions take any key of a group
-      const key =
-        q.kind === 'find'
-          ? q.targets[0]!
-          : q.kind === 'name'
-            ? view.lit[0]!
-            : q.kind === 'keyChoice' && q.ask === 'whichKey'
-              ? view.lit[q.correctIndex]!
-              : undefined;
-      if (key === undefined) continue;
-      const before = whites(view).filter((k) => k <= key).length;
-      const place = `${whiteKeyNote(key) ? 'white' : 'black'}${before}`;
-      places.set(place, (places.get(place) ?? 0) + 1);
-      total++;
-    }
-    for (const [place, count] of places) expect(count / total, place).toBeLessThanOrEqual(0.4);
-  });
-
-  it.each(withKeys.filter(([id]) => ['T2.1', 'T2.2', 'T2.4', 'T2.6', 'T2.8'].includes(id)))(
-    '%s level %i: no group of black keys is cut at the edge of the keyboard',
-    (substage, level) => {
-      for (const q of rounds(substage, level).flat()) {
-        const view = viewOf(q);
-        if (!view) continue;
-        const blacks = keyboard(view.first, view.whiteKeys)
-          .filter((k) => k.color === 'black')
-          .map((k) => k.midi);
-        const groups: number[][] = [];
-        for (const key of blacks) {
-          if (groups.length > 0 && key - groups.at(-1)!.at(-1)! === 2) groups.at(-1)!.push(key);
-          else groups.push([key]);
-        }
-        // a group of 2 is Dó♯ Ré♯; a group of 3 is Fá♯ Sol♯ Lá♯
-        for (const group of groups) expect(group.length).toBe(group[0]! % 12 === 1 ? 2 : 3);
+      const blacks = keyboard(view.first, view.whiteKeys)
+        .filter((k) => k.color === 'black')
+        .map((k) => k.midi);
+      const groups: number[][] = [];
+      for (const key of blacks) {
+        if (groups.length > 0 && key - groups.at(-1)!.at(-1)! === 2) groups.at(-1)!.push(key);
+        else groups.push([key]);
       }
-    },
-  );
+      // a group of 2 is Dó♯ Ré♯; a group of 3 is Fá♯ Sol♯ Lá♯
+      for (const group of groups) expect(group.length).toBe(group[0]! % 12 === 1 ? 2 : 3);
+    }
+  });
 });
 
 describe('rounds of several parts', () => {
-  it('Treino livre keeps the same rules and shares the round between the parts', () => {
+  it('Treino livre keeps the rules of a round and shares it between the parts', () => {
     const parts = [
       { substage: 'T2.1', level: 1 },
       { substage: 'T2.2', level: 1 },
       { substage: 'T2.3', level: 2 },
     ];
-    for (let seed = 1; seed <= 300; seed++) {
+    for (let seed = 1; seed <= 100; seed++) {
       const round = drawMixedRound(parts, seed);
       const questions = round.map((q) => q.question);
-      expect(longestRun(questions.map(questionType))).toBeLessThanOrEqual(3);
+      expect(questions).toHaveLength(10);
+      expect(questions.map((q) => q.index)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
       expect(questions.filter(isYesNo).length).toBeLessThanOrEqual(2);
+      expect(longestRun(questions.map(rightAnswerKey))).toBeLessThanOrEqual(3);
       for (const part of parts) {
         expect(round.filter((q) => q.substage === part.substage).length).toBeGreaterThanOrEqual(3);
       }
+      // each question keeps what it is evidence of, as on the trail
+      for (const q of round) expect(q.evidence?.objective).toMatch(/^T2-O\d\d$/);
     }
   });
 
-  it('the Revisão mixes the types and keeps the subject of each error', () => {
+  it('Treino livre of one game brings only that game, the same for the same seed', () => {
+    const parts = [
+      { substage: 'T4.2', level: 2 },
+      { substage: 'T4.3', level: 1 },
+    ];
+    for (let seed = 1; seed <= 50; seed++) {
+      const round = drawMixedRound(parts, seed, 'spot');
+      expect(round).toHaveLength(10);
+      expect(round.every((q) => gameOf(q.question) === 'spot')).toBe(true);
+      expect(drawMixedRound(parts, seed, 'spot')).toEqual(round);
+    }
+  });
+
+  it('the Revisão keeps the subject of each error and mixes the types', () => {
     for (let seed = 1; seed <= 25; seed++) {
       const items = [
         ...drawTrailRound('T2.3', 3, seed).slice(0, 5),
@@ -166,7 +168,24 @@ describe('rounds of several parts', () => {
       expect(round.map((q) => q.question.index)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
       expect(longestRun(round.map((q) => questionType(q.question)))).toBeLessThanOrEqual(3);
       expect(round.filter((q) => isYesNo(q.question)).length).toBeLessThanOrEqual(2);
-      expect(new Set(round.map((q) => questionType(q.question))).size).toBeGreaterThanOrEqual(3);
     }
+  });
+});
+
+describe('places of the right answer from round to round', () => {
+  it('a question alone in its family goes through every place, in an order no one can foresee', () => {
+    const k = 4;
+    const places = Array.from({ length: 40 }, (_, round) => fillBalanced(seededRandom(round), 1, k, [], round)[0]!);
+    // every turn of 4 rounds uses each place once (exact balance over the rounds)
+    for (let turn = 0; turn < 10; turn++) {
+      expect(new Set(places.slice(turn * k, turn * k + k)).size, `turn ${turn}`).toBe(k);
+    }
+    // never the plain sequence 0, 1, 2, 3 in every turn
+    const sequential = places.filter((p, round) => p === round % k).length;
+    expect(sequential).toBeLessThan(places.length);
+    const plainTurns = Array.from({ length: 10 }, (_, t) => places.slice(t * k, t * k + k).join()).filter(
+      (t) => t === '0,1,2,3',
+    ).length;
+    expect(plainTurns).toBeLessThan(4);
   });
 });

@@ -4,7 +4,7 @@
  * the right answer, and grades each answer here.
  */
 
-import { type Clef, type Letter, type PitchedNote, type Stem, keyboard, noteAtStep, whiteKeyNote } from '@clube/theory';
+import { type Clef, type Letter, type PitchedNote, keyboard, noteAtStep, whiteKeyNote } from '@clube/theory';
 import type { ListenQuestion, Sound } from '../listen/questions';
 
 /** A keyboard on screen: where it starts, how many white keys, and what shows on it. */
@@ -214,9 +214,6 @@ export type StaffTextAsk =
   | 'clefLine' // T3 v2.0 (SG): a staff with the clef and no note, "Em que linha a clave de sol marca o Sol?"
   | 'whichRegister' // T3 v2.0 (RG): two notes with the same name (`letter`), "Qual delas é o Mi mais agudo?" (`register`)
   | 'compareClefs' // Nota 1 on `clefSign`, Nota 2 on the other clef: "A Nota 2 é igual, mais grave ou mais aguda…?"
-  | 'stemDirection' // a note without its stem: "Para onde vai a haste?"
-  | 'stemSide' // the same, with the way it goes (`direction`): "De que lado ela fica?"
-  | 'whichStem' // two notes with stems (`stems`): "Qual está com a haste certa?"
   | 'isNote' // "Esta nota é o Mi?" (`letter`)
   | 'isG'; // `isNote` of the Sol, as rounds before 2026-12-14 stored it
 
@@ -242,8 +239,6 @@ export type StaffAnswer =
   | 'same'
   | 'lower'
   | 'higher'
-  | Stem['direction']
-  | Stem['side']
   | 'yes'
   | 'no';
 
@@ -286,10 +281,6 @@ export interface StaffTextQuestion {
   readonly place?: StaffAnswer;
   /** whichNote, isNote: the note asked for; whichClef: the name written under the note. */
   readonly letter?: Letter;
-  /** whichStem: the stem of each note, right or wrong. */
-  readonly stems?: readonly Stem[];
-  /** stemSide: the way the stem goes. */
-  readonly direction?: Stem['direction'];
   /**
    * T3 v2.0: nothing sounds, not even after the answer. A staff without a clef shows places, not
    * pitches (sheet T3 v2.0, §3: "não reproduzir uma altura arbitrária").
@@ -316,20 +307,6 @@ export interface SpotQuestion {
   /** Clef of the 4 staves; without it, treble. */
   readonly clefSign?: Clef;
   readonly options: readonly SpotCard[];
-  readonly correctIndex: number;
-}
-
-/** A card of Ache o erro about stems: a note and its stem, right or wrong. */
-export interface StemCard {
-  readonly note: PitchedNote;
-  readonly stem: Stem;
-}
-
-/** Ache o erro: 4 notes on the treble clef, 1 of them with a wrong stem, which is the answer. */
-export interface StemSpotQuestion {
-  readonly kind: 'stemSpot';
-  readonly index: number;
-  readonly options: readonly StemCard[];
   readonly correctIndex: number;
 }
 
@@ -441,6 +418,8 @@ export interface SequenceQuestion {
    * end once (a sound that failed is never a mistake).
    */
   readonly heard?: Sound;
+  /** The melody counts only with the app's sound on (see `ListenQuestion.soundRequired`). */
+  readonly soundRequired?: boolean;
 }
 
 /**
@@ -495,7 +474,6 @@ export type TrailQuestion =
   | StaffTextQuestion
   | ListenQuestion
   | SpotQuestion
-  | StemSpotQuestion
   | SameNoteQuestion
   | PlaceQuestion
   | PairsQuestion
@@ -503,6 +481,42 @@ export type TrailQuestion =
   | KeySequenceQuestion
   | StatementQuestion
   | SoundSequenceQuestion;
+
+/** The kinds of question the app draws and shows (content 2.0). */
+export const QUESTION_KINDS = [
+  'find',
+  'keyChoice',
+  'name',
+  'staff',
+  'staffText',
+  'listen',
+  'spot',
+  'sameNote',
+  'place',
+  'pairs',
+  'sequence',
+  'keySequence',
+  'statement',
+  'soundSequence',
+] as const satisfies readonly TrailQuestion['kind'][];
+
+// every kind of TrailQuestion is in the list
+const allKinds: Exclude<TrailQuestion['kind'], (typeof QUESTION_KINDS)[number]> extends never ? true : false = true;
+void allKinds;
+
+/** Asks of staff questions only version 1.0 had (stems, T4.8): stored in its history, never shown again. */
+const ASKS_OF_V1: readonly string[] = ['stemDirection', 'stemSide', 'whichStem'];
+
+/**
+ * True for a stored question the app can still show and grade. Questions kept from version 1.0
+ * whose kind left the app (the stems of T4.8: `stemSpot`, and the stem questions with words) stay
+ * in the history as they were, but are never offered again (Revisão, the teacher's lists).
+ */
+export function isCurrentQuestion(q: unknown): q is TrailQuestion {
+  const { kind, ask } = (q ?? {}) as { kind?: unknown; ask?: unknown };
+  if (!(QUESTION_KINDS as readonly unknown[]).includes(kind)) return false;
+  return !(kind === 'staffText' && ASKS_OF_V1.includes(String(ask)));
+}
 
 /** The questions answered by choosing one of the options. */
 export type OptionQuestion = Exclude<
@@ -781,7 +795,6 @@ export type PublicQuestion =
   | Omit<StaffTextQuestion, 'correctIndex'>
   | Omit<ListenQuestion, 'correctIndex' | 'correctSet'>
   | Omit<SpotQuestion, 'correctIndex'>
-  | Omit<StemSpotQuestion, 'correctIndex'>
   | Omit<SameNoteQuestion, 'correctIndex'>
   | Omit<PlaceQuestion, 'targets'>
   | Omit<PairsQuestion, 'matches'>

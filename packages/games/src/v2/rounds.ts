@@ -115,6 +115,8 @@ export interface V2Question {
   readonly question: TrailQuestion;
   readonly objective: string;
   readonly family: string;
+  /** The game of its family (Treino livre picks questions by it). */
+  readonly game: TrailGame;
   readonly origin?: string;
   /** Competencies of the objective, as the sheet lists them. */
   readonly objectiveCompetencies: readonly string[];
@@ -125,6 +127,35 @@ export interface V2Question {
   /** Preparatory evidence (`LevelSpec.preparatory`): kept apart from the reading of pitches. */
   readonly preparatory: boolean;
 }
+
+/** What a question is evidence of, kept with it in the round and recorded with its answer. */
+export interface QuestionEvidence {
+  readonly objective: string;
+  readonly family: string;
+  readonly origin?: string;
+  readonly competencies: readonly string[];
+  /** By eye, by ear or by a concept (absent in rounds stored before it was kept: by eye). */
+  readonly modality?: Modality;
+  /** Preparatory evidence (T3-O01 to O04); absent: not preparatory. */
+  readonly preparatory?: boolean;
+}
+
+/** The evidence of a drawn question, as it is stored with the round. */
+export const evidenceOf = ({
+  objective,
+  family,
+  origin,
+  competencies,
+  modality,
+  preparatory,
+}: V2Question): QuestionEvidence => ({
+  objective,
+  family,
+  ...(origin ? { origin } : {}),
+  competencies,
+  modality,
+  ...(preparatory ? { preparatory } : {}),
+});
 
 const MAX_SAME_ANSWER_RUN = 3;
 const MAX_SAME_NOTE_RUN = 2;
@@ -143,7 +174,8 @@ export function drawLevel(spec: LevelSpec, seed: number, round = 0): V2Question[
     const state = newDrawState(random);
     const questions = slots.map((slot, index): V2Question => {
       state.index = index;
-      const question = slot.family.draw({ state, want: wants[index] ?? 0, round, extra: extras[index] });
+      const drawn = slot.family.draw({ state, want: wants[index] ?? 0, round, extra: extras[index] });
+      const question = slot.family.modality === 'auditory' ? needsSound(drawn) : drawn;
       const competencies = [...new Set([...spec.evidencedByAll, ...(slot.family.evidence?.(question) ?? [])])];
       const possible = slot.family.possibleCompetencies;
       if (possible && competencies.some((c) => !possible.includes(c))) {
@@ -153,6 +185,7 @@ export function drawLevel(spec: LevelSpec, seed: number, round = 0): V2Question[
         question,
         objective: spec.objective,
         family: slot.id,
+        game: slot.family.game,
         ...(slot.origin ? { origin: slot.origin } : {}),
         objectiveCompetencies: (slot.origin && spec.originCompetencies?.[slot.origin]) || spec.objectiveCompetencies,
         competencies,
@@ -200,6 +233,18 @@ function placesOfAnswers(random: Random, slots: readonly PlannedSlot<Family>[], 
   return wants;
 }
 
+/**
+ * A question answered by ear counts only with the app's sound on (`soundRequired`): with the
+ * sound off, or turned off while it plays, nothing is heard and the answers stay closed. It is
+ * never a mistake of the student, and nothing is recorded as heard (decision 8 of the T1 plan,
+ * extended to every stage in phase 6).
+ */
+function needsSound(question: TrailQuestion): TrailQuestion {
+  if (question.kind === 'listen' || question.kind === 'soundSequence') return { ...question, soundRequired: true };
+  if (question.kind === 'sequence' && question.heard) return { ...question, soundRequired: true };
+  return question;
+}
+
 /** Places for `n` more questions so that, with the ones already placed, each place has floor or ceil. */
 export function fillBalanced(random: Random, n: number, k: number, placed: readonly number[], round: number): number[] {
   const total = n + placed.length;
@@ -207,12 +252,32 @@ export function fillBalanced(random: Random, n: number, k: number, placed: reado
   const used = Array.from({ length: k }, (_, p) => placed.filter((x) => x === p).length);
   // places already over the base keep their extra; the other extras alternate by round
   const extras = new Set(used.flatMap((count, p) => (count > base ? [p] : [])));
-  const order = Array.from({ length: k }, (_, i) => (round * Math.max(1, total % k) + i) % k);
-  for (const p of order) if (extras.size < total % k) extras.add(p);
+  for (const p of extraOrder(k, total % k, round)) if (extras.size < total % k) extras.add(p);
   const places = used.flatMap((count, p) =>
     Array.from({ length: Math.max(0, base + (extras.has(p) ? 1 : 0) - count) }, () => p),
   );
   return shuffle(random, places).slice(0, n);
+}
+
+/**
+ * The places that get the extra questions of a round, in order of preference. Round after round
+ * the extras go through every place once before any place gets a second one (exact balance over
+ * the rounds), but in an order shuffled at each turn, never 0, 1, 2…: a family with one question
+ * in the round (the reviews of T1) would otherwise put it in a place the student could foresee.
+ * The order depends only on the number of places, the extras and the round, so the same round
+ * always gives the same places.
+ */
+function extraOrder(k: number, extras: number, round: number): number[] {
+  const per = Math.max(1, extras);
+  const turnOf = (index: number) => {
+    const turn = Math.floor(index / k);
+    return shuffle(
+      seededRandom(1 + k * 7919 + per * 104729 + turn * 15485863),
+      Array.from({ length: k }, (_, p) => p),
+    );
+  };
+  const first = round * per;
+  return Array.from({ length: 2 * k }, (_, i) => turnOf(first + i)[(first + i) % k]!);
 }
 
 /** Where the right answer of a question is, for the tests of balance (undefined without options). */

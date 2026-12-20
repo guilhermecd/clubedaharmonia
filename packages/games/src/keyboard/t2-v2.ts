@@ -1,9 +1,8 @@
 /**
  * T2 · Notas no teclado, version 2.0 (sheet
- * `docs/trilha/T2-notas-no-teclado/revisao-v2.0/FICHA.md`, §3 to §8, and its
+ * `docs/trilha/T2-notas-no-teclado/FICHA.md`, §3 to §8, and its
  * `CONFIGURACAO.yaml`): the families of questions and the recipe of each level. Built part by
- * part (plan in `docs/implementacao-v2/fase-4-t2.md`); the active version of T2 stays 1.0
- * (`keyboard/t2.ts`) until the owner switches it on.
+ * part (plan in `docs/implementacao-v2/fase-4-t2.md`); the official version since phase 6.
  *
  * Rules of the sheet kept here:
  * - keyboards of 8 white keys inside Dó3–Si5, starting on Dó, Mi, Fá or Si (never cutting a group

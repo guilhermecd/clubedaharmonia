@@ -5,7 +5,7 @@ import {
   T2,
   T3,
   T4,
-  STRUCTURE_V2,
+  LEVELS_V1,
   type VersionedProgress,
   levelV1toV2,
   levelV2toV1,
@@ -37,10 +37,9 @@ describe('level maps from 1.0 to 2.0', () => {
   it('every level of 1.0 of T1 to T4 has a level in 2.0, within its levels, never going back', () => {
     for (const stage of [T1, T2, T3, T4])
       for (const s of stage.substages) {
-        const v2 = STRUCTURE_V2[stage.id as 'T1']!.find((p) => p.id === s.id)!;
-        const mapped = Array.from({ length: s.levels }, (_, i) => levelV1toV2(s.id, i + 1));
+        const mapped = Array.from({ length: LEVELS_V1[s.id]! }, (_, i) => levelV1toV2(s.id, i + 1));
         for (const level of mapped) expect(level, s.id).toBeGreaterThanOrEqual(1);
-        for (const level of mapped) expect(level, s.id).toBeLessThanOrEqual(v2.levels);
+        for (const level of mapped) expect(level, s.id).toBeLessThanOrEqual(s.levels);
         // a higher level in 1.0 is never a lower one in 2.0
         expect(
           [...mapped].sort((a, b) => a - b),
@@ -51,16 +50,12 @@ describe('level maps from 1.0 to 2.0', () => {
 
   it('only T1 has maps: T2, T3 and T4 kept their structure', () => {
     expect(Object.keys(LEVEL_MAP_V1_TO_V2).every((id) => id.startsWith('T1.'))).toBe(true);
-    for (const stage of [T2, T3, T4])
-      for (const s of stage.substages) {
-        const v2 = STRUCTURE_V2[stage.id as 'T2']!.find((p) => p.id === s.id)!;
-        expect(v2.levels, s.id).toBe(s.levels);
-      }
+    for (const stage of [T2, T3, T4]) for (const s of stage.substages) expect(LEVELS_V1[s.id], s.id).toBe(s.levels);
   });
 
   it('going back without a saved copy lands on a 1.0 level that maps to the same place or before it', () => {
     for (const stage of [T1, T2, T3, T4])
-      for (const v2 of STRUCTURE_V2[stage.id as 'T1']!) {
+      for (const v2 of stage.substages) {
         for (let level = 1; level <= v2.levels; level++) {
           const back = levelV2toV1(v2.id, level);
           expect(levelV1toV2(v2.id, back), `${v2.id} N${level}`).toBeLessThanOrEqual(level);

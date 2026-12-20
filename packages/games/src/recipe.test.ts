@@ -114,9 +114,7 @@ const FOLDERS = {
 } as const;
 
 function revised(stage: keyof typeof FOLDERS): any {
-  const path = fileURLToPath(
-    new URL(`../../../docs/trilha/${FOLDERS[stage]}/revisao-v2.0/CONFIGURACAO.yaml`, import.meta.url),
-  );
+  const path = fileURLToPath(new URL(`../../../docs/trilha/${FOLDERS[stage]}/CONFIGURACAO.yaml`, import.meta.url));
   return parse(readFileSync(path, 'utf8'));
 }
 
@@ -175,7 +173,7 @@ function recipesOf(stage: keyof typeof FOLDERS) {
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-describe('the recipes of revision 2.0 (revisao-v2.0/CONFIGURACAO.yaml)', () => {
+describe('the recipes of revision 2.0 (CONFIGURACAO.yaml)', () => {
   it.each([
     ['T1', 22],
     ['T2', 18],

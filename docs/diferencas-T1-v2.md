@@ -55,3 +55,25 @@ Ficha: `docs/trilha/T1-o-som/revisao-v2.0/FICHA.md`. Registro da implementação
    - O19: "Mesmo com outro trecho, é o violão."
 8. **BC:** "Qual dos dois sons foi feito pelo violão?" (com "pelo" ou "pela", conforme o instrumento).
 9. **Sem voz** na avaliação (D9 da fase); a voz da T1.6 1.0 não muda.
+
+## 5E · T1.7 (o que mudou, duas mudanças, revisões)
+
+1. **X1 "O que mudou de um som para o outro?":** 4 opções (Altura, Duração, Intensidade, Timbre), uma só mudança por pergunta. Os dois sons são iguais no resto: a mesma nota, duração, nível e fonte, exceto o que muda. No timbre, o par de contraste toca em qualquer ordem.
+2. **X2 "Quais duas características mudaram?":** 3 opções (Altura, Duração, Intensidade), escolher **exatamente duas** e tocar em Pronto.
+   - O timbre fica fora do X2, como pede a ficha.
+   - Um terceiro toque troca a primeira escolhida, e tocar de novo desmarca. O Pronto só se ativa com duas.
+   - Correção: ✓ as duas, ~ uma ("Você acertou 1 de 2."), ✗ nenhuma. Os componentes são gravados como 1 de 2.
+   - Tela própria (`ChangesView`), porque a grade de respostas trabalha com uma escolha só.
+   - **No celular, as opções ficam uma embaixo da outra:** em 360 px, "Intensidade" não cabia num terço da tela; a foto revelou isso. No computador, as três ficam lado a lado.
+3. **Revisões O21 e O22:** cada item vem com a parte de origem (`reviewOf`, tirado da origem do YAML). No erro, o retorno ganha "Retome a parte [nome da parte]." É a "habilidade indicada" da ficha, dita pelo nome que o aluno viu na trilha. Nos acertos e no X2, que é do próprio nível, nada muda.
+4. **Duas pistas encontradas pelo teste de estratégias sem escuta (2.000 rodadas por nível) e corrigidas:**
+   - **CL nas revisões:** a regra de posição reparte 2 e 2 nas 4 perguntas da O01; com um CL só na rodada, dava sempre "com nota definida". Agora alterna por rodada.
+   - **DC:** só um distrator começava com o mesmo movimento do certo. "Escolher um dos dois que começam igual" acertava 1 em 2, e não 1 em 3. Agora os dois distratores mantêm o primeiro movimento. A ficha pede "pelo menos um", e a CONFERÊNCIA garante que todo alvo tem dois, então isso continua dentro da ficha. O efeito é que o DC passa a ser decidido pelos movimentos seguintes.
+5. **Cartão da T1.7:** a frase da ficha, com quatro botões (Altura, Duração, Intensidade, Timbre). Cada um toca o mesmo Dó5 de 1 s e, em seguida, o mesmo som com só aquela característica mudada. Nenhum desses pares é usado como pergunta.
+6. **Níveis por versão na pré-visualização:** a T1 2.0 tem 5 níveis na T1.2 (6 na 1.0), 3 na T1.4 (4), 3 na T1.6 (4) e 3 na T1.7 (2). A tela de experimentar e a API passaram a contar os níveis da versão pedida (`levelsInVersion`, a partir de `STRUCTURE_V2`).
+7. **Migração simulada da T1** (só simulada): um teste com alunos em cada nível que muda (T1.2 N6 → N5, T1.4 N2 → N1, T1.6 N4 → N3, T1.7 N2 → N2, T1.3 N4 → N4) e uma rodada 1.0 aberta.
+   - Nada foi perdido e nenhuma rodada ou resposta foi alterada.
+   - A segunda execução não move nada.
+   - A volta com a cópia guardada devolve o nível e as rodadas boas da 1.0.
+   - No banco de desenvolvimento (`pnpm migration:simulate T1`): 16 linhas, 7 movidas, nenhuma parte aberta ou concluída perdida.
+

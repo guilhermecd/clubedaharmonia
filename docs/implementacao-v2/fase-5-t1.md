@@ -11,7 +11,7 @@ Branch `feat/t1-v2`, criada da `main` em `443c231`, depois da integração do PR
 | CI do #37 | Conferido pelo Guilherme no GitHub: execução 50552004006, todos os checks aprovados, inclusive os três shards completos |
 | Mudanças recentes na `main` | #36: T9 (metodologia v3.4, matriz v0.10, contrato v1.3, plano de validação v1.4, registro v3.4); #37: T2 v2.0 |
 | Branches remotas descartáveis | `teste/ci-docs`, `teste/ci-yaml`, `teste/ci-etapa` continuam existindo; PR #41 fechado sem merge (conferido pelo Guilherme) |
-| Validação do CI (`docs/ci.md`) | Cenários 4, 6 e 7 continuam em branco. A execução `full` do #37 serve para o cenário 4: faltam o tempo, os minutos cobrados e o resultado por parte, que só aparecem na aba Actions |
+| Validação do CI (`docs/ci.md`) | Cenário 4 registrado com a execução 50552004006 do #37 (todos os checks aprovados, três shards; conferido pelo Guilherme), sem tempos nem minutos cobrados, que não foram medidos. Cenários 6 e 7 continuam em branco |
 | `ACTIVE_CONTENT_VERSION` | `1.0` para T1, T2, T3 e T4 |
 | Arquivos locais fora do Git | `docs/prompt_*.md` (ignorados pelo `.gitignore`) e `docs/trilha/T5-figuras-e-pausas.md`, preservados |
 
@@ -193,6 +193,8 @@ Commits locais por bloco (código, depois docs e fotos), relatório e aprovaçã
 - Laboratório completo (teclado e sons) e recuperação guiada.
 - Ativação e migração real com backup e reversão.
 - **Nova:** som desligado libera respostas auditivas na T2 e na T3 2.0.
+- **Nova (5E):** posição do gabarito previsível por rodada nas famílias com um item só. O motor (`fillBalanced`, comum à T2, T3 e T4) dá a posição que sobra a cada rodada em ordem fixa. Numa família com um item só na rodada (revisões O21 e O22), a posição desse item segue a ordem 0, 1, 2… de uma rodada para a seguinte. Ao longo das rodadas o equilíbrio é exato. O teste de estratégias com rodadas seguidas passou; o efeito existe, mas só aparece de uma rodada para a outra, e o aluno teria de perceber a sequência de uma família entre dez perguntas embaralhadas. Não mexi no motor comum, que as etapas já aprovadas usam.
+- **Nova (5E):** contagem de níveis por versão na API do aluno (`applyRound`, `trail.service`). A pré-visualização já conta os níveis da 2.0 (`levelsInVersion`); a rodada do aluno ainda usa os da 1.0, o que está certo enquanto a T1 joga a 1.0, mas precisa mudar junto com a ativação.
 
 ## Aprovação do plano (19/12/2026)
 
@@ -224,3 +226,54 @@ Plano, blocos 5A–5E e decisões D1–D9 aprovados por Guilherme, com estas ori
 
 - Frases do CC, conferência conceitual e didática: `relatorios-fase-5/5A.md`. Os ids enviados à tela são neutros (`par.a`/`par.b`); a certa fica só no pacote de jogos.
 - Diferenças em relação à ficha: `docs/diferencas-T1-v2.md`.
+
+## Registro do 5E
+
+- T1.7: X1, X2 e as revisões O21 e O22; migração simulada; estratégias sem escuta. Relatório em `relatorios-fase-5/5E.md`; diferenças em `docs/diferencas-T1-v2.md`.
+
+## Conferência final (20/12/2026)
+
+Na `feat/t1-v2`, depois do 5E, no computador local (Windows, Node 24, Postgres no Docker). O navegador rodou no Chromium local, não no Chromium Linux do CI.
+
+| Verificação | Resultado |
+|---|---|
+| `pnpm build` | sem erros |
+| `pnpm typecheck` | sem erros |
+| `pnpm lint` | sem erros |
+| `pnpm format:check` | sem erros |
+| `pnpm test`: `packages/games` | 755 de 755 (16 arquivos) |
+| `pnpm test`: `packages/theory` | 51 de 51 |
+| `pnpm test`: `packages/i18n` | 3 de 3 |
+| `pnpm test`: `tools/ci` | 29 de 29 |
+| `pnpm test`: API (unidade e rotas) | 232 de 232 |
+| `pnpm test`: front (unidade) | 232 de 232 |
+| `pnpm test:e2e`: rotas da API (`clube_test`) | 204 de 204 (20 arquivos) |
+| `pnpm test:e2e`: navegador (phone 390, phone-360, desktop) | 652 aprovados, 14 pulados (os testes de tamanho de tela de sempre), 0 falhas, 21 min |
+| Migração simulada (`pnpm migration:simulate T1`, banco de desenvolvimento) | 16 linhas, 7 movidas, nada perdido, 0 na segunda execução |
+
+A primeira execução do `pnpm test` teve três falhas, todas corrigidas antes desta tabela (commit `10e8ff6`):
+- a regra do CI sobre o uso de `STATEMENT_PAIRS` fora da T1;
+- dois testes da T2 e da T3 que esperavam a T1 sem 2.0.
+
+## Pendências reais ao fim da fase
+
+1. **Validação de escuta em aparelhos** (nada medido):
+   - níveis das amostras e das ondas (`SYNTH_TRIM_DB`);
+   - contraste dos pares do BT;
+   - 12 dB do X2 e 6 dB da intensidade;
+   - durações mínimas.
+
+   Os níveis são relativos ao som de referência, em dB de ganho, nunca em dB SPL.
+2. **Validação pedagógica com o César, o Renan e alunos**, incluindo as frases originais do CC (5A).
+3. **Ativação (fora desta fase):**
+   - contagem de níveis da 2.0 em `applyRound` e no `trail.service`;
+   - Trilha da turma com a 2.0;
+   - migração real com backup e reversão.
+
+   Hoje, só a pré-visualização conta os níveis da 2.0.
+4. **Posição previsível por rodada** nas famílias com um item só (motor comum, `fillBalanced`). Registrada acima e não corrigida, para não mudar as etapas aprovadas.
+5. **Som desligado na T2 e na T3 2.0** (pendência transversal; corrigido só na T1 2.0).
+6. **Para depois:** laboratório dos sons, recuperação guiada e substituição de questões (D8 e D9).
+7. **Enter para enviar** a escolha no computador (hoje, toque ou clique em Pronto).
+8. **CI:** cenários 6 e 7 de `docs/ci.md` em branco. O cenário 4 foi registrado sem tempos.
+

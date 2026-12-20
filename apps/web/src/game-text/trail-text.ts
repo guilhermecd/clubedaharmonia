@@ -43,7 +43,13 @@ export function blockName(t: TFunction, block: string): string {
 }
 
 /** What a level of a part asks: "Fá, Sol, Lá e Si" for level 2 of "T2.4"; undefined without a text. */
-export function levelText(t: TFunction, substage: string, level: number): string | undefined {
+export function levelText(t: TFunction, substage: string, level: number, version?: string): string | undefined {
+  // content 2.0: its own levels where they differ (T1)
+  if (version === '2.0') {
+    const v2 = t('trail.levelsV2', { returnObjects: true }) as Table;
+    const own = lookup(v2, [...substage.split('.'), String(level)]) as string | undefined;
+    if (own) return own;
+  }
   const table = t('trail.levels', { returnObjects: true }) as Table;
   return lookup(table, [...substage.split('.'), String(level)]) as string | undefined;
 }

@@ -118,7 +118,7 @@ Por projeto: 5 + 5 + 2 = 12, exatamente o que a execução mostrou.
 | 1. PR só Markdown | `docs`, ~1 min | `docs` (PR #39, [668ede1](https://github.com/guilhermecd/clubedaharmonia/actions/runs/50543272312) e [c9bbc4b](https://github.com/guilhermecd/clubedaharmonia/actions/runs/50543394223)): 49s e 1min03s, 3 min cobrados; `changes`, `quick` e `check` passaram; `verify`, `yaml` e `e2e` pulados. Validado. |
 | 2. PR com YAML pedagógico | `yaml` | `yaml` (PR #40, `ea0fe1d`, [execução](https://github.com/guilhermecd/clubedaharmonia/actions/runs/50543675139)): uma linha em branco no YAML da T1, dados lidos idênticos. 1min54s, 5 min cobrados; `changes` 7s, `quick` 8s, `yaml` 1min19s (646 testes de `packages/games` em 14 arquivos, incluindo os 16 de estrutura dos YAML), `check` 6s; `verify` e `e2e` pulados. Validado. |
 | 3. Só uma etapa (feito com a T4, que já está na base) | `stage`, navegador só o spec da etapa | `stage` T4 (PR #41, `90ede52`, [execução](https://github.com/guilhermecd/clubedaharmonia/actions/runs/50547854603)): só `e2e/t4.spec.ts`, 58 testes por parte (phone, phone-360, desktop); `verify` passou. 4min54s, 21 min cobrados. Validado. |
-| 4. Componente compartilhado | `full` | |
+| 4. Componente compartilhado | `full` | `full` no PR #37 (T2 v2.0, código compartilhado), [execução 50552004006](https://github.com/guilhermecd/clubedaharmonia/actions/runs/50552004006): todos os checks aprovados, inclusive os três shards completos (conferido pelo Guilherme em 19/12/2026). Tempo e minutos cobrados não registrados |
 | 5. O próprio CI (este PR) | `full` | `full`, 10min38s, 38 min cobrados, `check` verde |
 | 6. Manual completa | `full` | |
 | 7. Diária | `skip` ou `full`, conforme a `main` | |

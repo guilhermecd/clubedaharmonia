@@ -75,6 +75,11 @@ export async function questionsOf(app: INestApplication, sessionId: string): Pro
 
 /** The body of a right (or wrong) answer to a question. */
 export function answerTo(q: TrailQuestion, right: boolean): TrailAnswer {
+  // T1 v2.0 (X2): the two, or the one left out with one of them (~, never ✓)
+  if (q.kind === 'listen' && q.correctSet) {
+    const out = [0, 1, 2].find((i) => !q.correctSet!.includes(i))!;
+    return { optionIndexes: right ? [...q.correctSet] : [out, q.correctSet[0]!] };
+  }
   if (hasOptions(q)) return { optionIndex: right ? q.correctIndex : (q.correctIndex + 1) % q.options.length };
   if (q.kind === 'place') {
     const [step] = q.targets as [number];
@@ -84,6 +89,11 @@ export function answerTo(q: TrailQuestion, right: boolean): TrailAnswer {
   if (q.kind === 'sequence') return { names: right ? q.answer : [...q.answer.slice(1), q.answer[0]!] };
   // a semitone below each key: never the key, never its name
   if (q.kind === 'keySequence') return { keys: right ? [...q.targets] : q.targets.map((key) => key - 1) };
+  // T1 v2.0: every place wrong (a path: each arrow turned; an order: each card moved one place)
+  if (q.kind === 'soundSequence') {
+    if (right) return { order: [...q.answer] };
+    return { order: q.answer.map((a, i) => (q.ask === 'path' ? (a + 1) % 3 : q.answer[(i + 1) % q.places]!)) };
+  }
   // T2 v2.0 (R3): every key asked for
   if (right) return { keys: q.multiSelect ? [...q.targets] : q.targets.slice(0, q.taps) };
   // a key that is not an answer: one semitone below the lowest target is never one

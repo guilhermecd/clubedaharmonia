@@ -170,6 +170,12 @@ export function gameOf({ kind }: Pick<TrailQuestion, 'kind'>): TrailGame {
     // Monte a sequência on the keyboard (T4 v2.0)
     case 'keySequence':
       return 'sequence';
+    // T1 v2.0 (CC): two sentences, one right
+    case 'statement':
+      return 'lightning';
+    // T1 v2.0 (ATO, TO, DO): Monte a sequência with sounds
+    case 'soundSequence':
+      return 'sequence';
     default:
       return kind;
   }
@@ -219,7 +225,10 @@ export function questionType(q: TrailQuestion): string {
     case 'pairs':
     case 'sequence':
     case 'keySequence':
+    case 'statement':
       return q.kind;
+    case 'soundSequence':
+      return `soundSequence:${q.ask}`;
     case 'place':
       return `place:${q.prompt.type}`;
     case 'listen': {
@@ -244,7 +253,10 @@ export function rightAnswerKey(q: TrailQuestion): string | undefined {
   if (q.kind === 'pairs') return q.matches.join('-');
   if (q.kind === 'sequence') return q.answer.join('-');
   if (q.kind === 'keySequence') return q.targets.join('-');
+  if (q.kind === 'soundSequence') return q.answer.join('-');
   if (!hasOptions(q)) return undefined;
+  // T1 v2.0 (X2): the two together
+  if (q.kind === 'listen' && q.correctSet) return q.correctSet.join('-');
   if (drawnOptions(q)) return `option${q.correctIndex}`;
   const option = q.options[q.correctIndex]!;
   if (typeof option === 'string') return option;
@@ -288,6 +300,7 @@ export function noteAsked(q: TrailQuestion): string | undefined {
     case 'sequence':
     case 'keySequence':
     case 'listen':
+    case 'statement':
       return undefined;
   }
 }

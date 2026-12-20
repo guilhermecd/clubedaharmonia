@@ -1,4 +1,3 @@
-import { findSubstage } from '@clube/games';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useStartTrialRound, useStartTrialRoundWithoutClass } from '../api/generated';
@@ -6,7 +5,7 @@ import { SoundGate, TrialRoundResult } from '../components/organisms';
 import { substageTitle } from '../game-text/trail-text';
 import { TrailRound } from '../games/TrailRound';
 import { needsListening, stageOf } from './trail-paths';
-import { levelFrom, trialExitPath, tryLevelPath } from './trial-paths';
+import { levelFrom, trialLevels, trialExitPath, tryLevelPath } from './trial-paths';
 
 /**
  * A round of any part, for the teacher to know what they will give the class: the same round
@@ -20,7 +19,7 @@ export function TryRoundPage() {
   const inClass = useStartTrialRound();
   const withoutClass = useStartTrialRoundWithoutClass();
   const stage = stageOf(substage);
-  const level = levelFrom(search, findSubstage(substage)?.substage.levels ?? 1);
+  const level = levelFrom(search, trialLevels(substage, search.get('version')));
   // ?version=2.0 tries a content version before it is switched on (the API takes it only where
   // parts can be previewed)
   const version = search.get('version');

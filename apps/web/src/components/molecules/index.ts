@@ -23,6 +23,7 @@ export * from './TwoStaves';
 export * from './KeyboardMinimap';
 export * from './PianoKeyboard';
 export * from './SoundButtons';
+export * from './BarsDrawing';
 export * from './ContourDrawing';
 export * from './SoundCredits';
 export * from './PathCard';

@@ -1,16 +1,28 @@
 import type { KeyboardView } from '@clube/games';
 import { type PitchedNote, midiOf, otherClef, parsePitchedNote, pitchedNote, whiteKeyNote } from '@clube/theory';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { playSound, preloadSounds, stopSounds } from '../audio/sounds';
 import { Button, Icon } from '../components/atoms';
 import type { KeyMark } from '../components/molecules/PianoKeyboard';
-import { AnswerGrid, ContourDrawing, PianoKeyboard, SoundButtons, Staff, WayArrows } from '../components/molecules';
+import {
+  AnswerGrid,
+  BarsDrawing,
+  ContourDrawing,
+  HeardLengths,
+  PianoKeyboard,
+  SoundButtons,
+  Staff,
+  WayArrows,
+} from '../components/molecules';
+import { soundLength } from '../audio/sounds';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import { clefName } from '../game-text/clef-text';
 import { gapLine, listenFeedback, listenQuestionText, optionLabel, staffPlacesLabel } from '../game-text/listen-text';
 import { noteName } from '../game-text/treble-reading-text';
+import { substageTitle } from '../game-text/trail-text';
+import { LENGTH_PROMPTS, barsLabel, contourMovesLabel, movesOf, pathFeedback, withReview } from '../game-text/t1-text';
+import { useHeardSounds } from './heard-sounds';
 import { type QuestionViewProps, shortcutsHint } from './question-view';
 import { COUNT_DELAY } from './staff-player';
 import { TEXT_KEYBOARD } from './text-keyboard';
@@ -19,9 +31,6 @@ const LOW_COMMON = midiOf(parsePitchedNote('A3'));
 const HIGH_COMMON = midiOf(parsePitchedNote('E4'));
 /** Lá3–Mi4: the notes the two clefs both show near their staff. */
 const inBothClefs = (note: PitchedNote) => midiOf(note) >= LOW_COMMON && midiOf(note) <= HIGH_COMMON;
-
-/** Seconds between the sounds that play on their own ("meio segundo entre eles"). */
-const SOUND_GAP = 0.5;
 
 /**
  * T2 v2.0 (T2.7): the keys of a melody after the answer, with their names: from the Dó of its
@@ -40,61 +49,12 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
   const { grade, current } = game;
 
   // Ouça e responda: the sounds play on their own once, half a second apart; any can play again
-  const [playing, setPlaying] = useState<number | undefined>();
-  // after the answer, the note sounding now: it lights on the keyboard (T2.7) or on the staff (T3)
-  const [litEvent, setLitEvent] = useState<number | undefined>();
-  const playToken = useRef(0);
-  // T3 v2.0: the answers open once the sound has played to its end; a sound that failed is never a
-  // mistake of the student, it only asks to play again
-  // (kept with the sounds they belong to, so a new question starts unheard)
-  const listenSounds = question.sounds;
+  // (after the answer, `litEvent` is the note sounding now: it lights on the keyboard or on the staff)
+  const { playing, litEvent, play, stop, waiting, soundLine } = useHeardSounds(question.sounds, question);
   // T2 v2.0 (A5): the key chosen in silence, sent with "Pronto" (kept with its question)
   const [chosenKey, setChosenKey] = useState<{ question: number; key: number }>();
-  const [heardSounds, setHeardSounds] = useState<typeof listenSounds>();
-  const [failedSounds, setFailedSounds] = useState<typeof listenSounds>();
-  const heard = heardSounds === listenSounds;
-  const soundFailed = failedSounds === listenSounds;
-  const play = async (indexes: readonly number[], light = false) => {
-    const token = ++playToken.current;
-    setFailedSounds(undefined);
-    await stopSounds().catch(() => undefined);
-    let failed = false;
-    for (const [n, i] of indexes.entries()) {
-      if (n > 0) await new Promise((r) => window.setTimeout(r, SOUND_GAP * 1000));
-      // answered, moved on or left meanwhile: nothing else plays
-      if (token !== playToken.current) return;
-      setPlaying(i);
-      await playSound(listenSounds[i]!, light ? (e) => token === playToken.current && setLitEvent(e) : undefined).catch(
-        () => {
-          failed = true;
-        },
-      );
-    }
-    if (token === playToken.current) {
-      setPlaying(undefined);
-      setLitEvent(undefined);
-      setFailedSounds(failed ? listenSounds : undefined);
-      if (!failed && indexes.length === listenSounds.length) setHeardSounds(listenSounds);
-    }
-  };
-  useEffect(() => {
-    let alive = true;
-    void preloadSounds(listenSounds)
-      .catch(() => undefined)
-      .then(() => {
-        if (alive) void play(listenSounds.map((_, i) => i));
-      });
-    const token = playToken;
-    return () => {
-      alive = false;
-      token.current++;
-      setPlaying(undefined);
-      setLitEvent(undefined);
-      void stopSounds().catch(() => undefined);
-    };
-    // play once per question
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [listenSounds]);
+  // T1 v2.0: the option chosen before "Pronto" (kept with its question)
+  const [chosenOption, setChosenOption] = useState<{ question: number; index: number }>();
 
   // T3.7 and T4.8: after a mistake, the melody plays again with its notes lighting one by one
   const written = question.written;
@@ -107,22 +67,25 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
   useEffect(() => {
     if (!replayOnMistake) return;
     const timer = window.setTimeout(() => void play([replayed], true), COUNT_DELAY * 1000);
-    const token = playToken;
     return () => {
       window.clearTimeout(timer);
-      token.current++;
-      setLitEvent(undefined);
-      void stopSounds().catch(() => undefined);
+      stop();
     };
     // once per mistake
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [replayOnMistake, current]);
 
   const text = listenQuestionText(t, question);
+  // T1 v2.0: a drawing said move by move ("sobe, repete, desce")
+  const t1 = question.prompt.startsWith('t1');
   const labels = question.options.map((o, i) =>
-    o.kind === 'staff'
-      ? `${t('listen.staffOption', { number: i + 1 })}: ${question.replayAfterAnswer ? staffPlacesLabel(t, o.value) : optionLabel(t, o)}`
-      : optionLabel(t, o),
+    t1 && o.kind === 'contour'
+      ? contourMovesLabel(t, o.value)
+      : o.kind === 'bars'
+        ? barsLabel(t, o.value)
+        : o.kind === 'staff'
+          ? `${t('listen.staffOption', { number: i + 1 })}: ${question.replayAfterAnswer ? staffPlacesLabel(t, o.value) : optionLabel(t, o)}`
+          : optionLabel(t, o),
   );
   const chosenAt = grade && 'optionIndex' in grade.answer ? grade.answer.optionIndex : undefined;
   const pendingAt = game.pending && 'optionIndex' in game.pending ? game.pending.optionIndex : undefined;
@@ -140,12 +103,30 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
         : question.prompt === 'lastNote'
           ? undefined
           : litEvent;
-  const locked = Boolean(question.mustHear && !heard && !grade);
+  const locked = !grade && waiting;
+  const chosen = chosenOption?.question === current ? chosenOption.index : undefined;
+  const send = (index: number) => {
+    stop();
+    game.answer({ optionIndex: index });
+  };
   const wideStaves = Boolean(question.replayAfterAnswer && question.prompt === 'staffMelody');
   const replayAll = () => void play(question.sounds.map((_, i) => i));
+  const chosenOptionNow = chosenAt === undefined ? undefined : question.options[chosenAt];
   const feedbackText =
-    grade && right && chosenAt !== undefined
-      ? listenFeedback(t, question, right, question.options[chosenAt]!, grade.result.isCorrect)
+    grade && right && chosenOptionNow
+      ? // T1 v2.0 (DC): the moves of the drawing chosen, counted against the right ones
+        question.prompt === 't1PathAll' && right.kind === 'contour' && chosenOptionNow.kind === 'contour'
+        ? // a choice is ✓ or ✗: the moves right are told, never as ~
+          {
+            ...pathFeedback(t, movesOf(right.value), movesOf(chosenOptionNow.value)),
+            ...(grade.result.isCorrect ? {} : { title: t('listen.t1.listenAgain') }),
+          }
+        : listenFeedback(t, question, right, chosenOptionNow, grade.result.isCorrect)
+      : undefined;
+  // T1.7 reviews: after a mistake, the part to take up again
+  const feedbackShown =
+    feedbackText && grade
+      ? withReview(t, feedbackText, question.reviewOf, grade.result.isCorrect, (p) => substageTitle(t, p, '2.0'))
       : undefined;
   // T2.7: after a mistake, the melody plays again with its keys lighting up
   // T2 v2.0 (T2.7): after any answer, on a keyboard with the names, as long as the melody needs
@@ -155,13 +136,13 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
   // T2 v2.0 (A5): 3 keys numbered on the question's keyboard, chosen in silence, then "Pronto"
   const keyQuestion = question.prompt === 'lastKey' ? question.keyboard : undefined;
   const candidates = question.options.flatMap((o) => (o.kind === 'key' ? [o.value] : []));
-  const chosen = chosenKey?.question === current ? chosenKey.key : undefined;
+  const chosenKeyNow = chosenKey?.question === current ? chosenKey.key : undefined;
   const answeredKey = grade && 'optionIndex' in grade.answer ? candidates[grade.answer.optionIndex] : undefined;
   const rightKey = grade ? candidates[grade.result.correctIndex ?? 0] : undefined;
   const keyMarks: Record<number, KeyMark> = grade
     ? { ...(answeredKey !== undefined ? { [answeredKey]: 'wrong' as const } : {}), [rightKey!]: 'correct' as const }
-    : chosen !== undefined
-      ? { [chosen]: 'chosen' as const }
+    : chosenKeyNow !== undefined
+      ? { [chosenKeyNow]: 'chosen' as const }
       : {};
   const gap = question.gapNames;
   const gapFilled = grade && right?.kind === 'names' ? right.value[0] : undefined;
@@ -212,13 +193,20 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
           <div className="flex flex-col gap-3">
             {!grade && (
               <>
-                <SoundButtons count={question.sounds.length} playing={playing} onPlay={(i) => void play([i])} />
-                {soundFailed ? (
-                  <p role="alert" className="text-center text-lg">
-                    {t('listen.soundFailed')}
-                  </p>
-                ) : (
-                  locked && <p className="text-center text-lg">{t('listen.hearToTheEnd')}</p>
+                <SoundButtons
+                  count={question.sounds.length}
+                  playing={playing}
+                  onPlay={(i) => void play([i])}
+                  reference={question.reference}
+                />
+                {soundLine}
+                {grade && LENGTH_PROMPTS.has(question.prompt) && (
+                  // T1.4: only after the answer, how long each sound lasted ("veja os comprimentos")
+                  <HeardLengths
+                    lengths={question.sounds.map(soundLength)}
+                    names={question.sounds.map((_, i) => t('soundSequence.card', { number: i + 1 }))}
+                    label={t('listen.bars.heard')}
+                  />
                 )}
               </>
             )}
@@ -281,13 +269,20 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
               <>
                 {writtenStaff}
                 {gapShown}
-                <SoundButtons count={question.sounds.length} playing={playing} onPlay={(i) => void play([i])} />
-                {soundFailed ? (
-                  <p role="alert" className="text-center text-lg">
-                    {t('listen.soundFailed')}
-                  </p>
-                ) : (
-                  locked && <p className="text-center text-lg">{t('listen.hearToTheEnd')}</p>
+                <SoundButtons
+                  count={question.sounds.length}
+                  playing={playing}
+                  onPlay={(i) => void play([i])}
+                  reference={question.reference}
+                />
+                {soundLine}
+                {grade && LENGTH_PROMPTS.has(question.prompt) && (
+                  // T1.4: only after the answer, how long each sound lasted ("veja os comprimentos")
+                  <HeardLengths
+                    lengths={question.sounds.map(soundLength)}
+                    names={question.sounds.map((_, i) => t('soundSequence.card', { number: i + 1 }))}
+                    label={t('listen.bars.heard')}
+                  />
                 )}
               </>
             )}
@@ -300,8 +295,10 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
             {!grade && (
               <Button
                 fullWidth
-                disabled={chosen === undefined || locked || game.pending !== undefined || paused}
-                onClick={() => chosen !== undefined && game.answer({ optionIndex: candidates.indexOf(chosen) })}
+                disabled={chosenKeyNow === undefined || locked || game.pending !== undefined || paused}
+                onClick={() =>
+                  chosenKeyNow !== undefined && game.answer({ optionIndex: candidates.indexOf(chosenKeyNow) })
+                }
               >
                 {t('sequence.ready')}
               </Button>
@@ -316,11 +313,12 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
               correctIndex={grade?.result.correctIndex}
               chosenIndex={chosenAt}
               pendingIndex={pendingAt}
+              // T1 v2.0: a tap chooses (and can change), "Pronto" sends; choosing plays nothing
+              selectedIndex={question.confirm ? chosen : undefined}
               onChoose={(index) => {
-                playToken.current++;
-                void stopSounds();
-                setPlaying(undefined);
-                game.answer({ optionIndex: index });
+                if (question.confirm) {
+                  if (game.pending === undefined) setChosenOption({ question: current, index });
+                } else send(index);
               }}
               keyboard={!paused}
               locked={locked}
@@ -331,7 +329,11 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
               compact={labels.some((l) => l.length > 8) || kinds.has('instrument')}
               plain={kinds.has('staff')}
               renderOption={
-                kinds.has('instrument') || kinds.has('contour') || kinds.has('staff') || kinds.has('arrow')
+                kinds.has('instrument') ||
+                kinds.has('contour') ||
+                kinds.has('bars') ||
+                kinds.has('staff') ||
+                kinds.has('arrow')
                   ? (i) => {
                       const o = question.options[i]!;
                       if (o.kind === 'staff') {
@@ -364,7 +366,18 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
                         return (
                           <WayArrows way={o.value} label={labels[i]!} compact={Boolean(grade) && labels.length > 3} />
                         );
-                      if (o.kind === 'contour') return <ContourDrawing heights={o.value} label={labels[i]!} />;
+                      if (o.kind === 'bars') {
+                        // T1 v2.0 (TD): one scale for both drawings
+                        const longest = Math.max(
+                          ...question.options.flatMap((c) => (c.kind === 'bars' ? c.value : [])),
+                        );
+                        return <BarsDrawing lengths={o.value} label={labels[i]!} longest={longest} />;
+                      }
+                      if (o.kind === 'contour') {
+                        // one scale for all the drawings: they start at the same height (T1 v2.0)
+                        const top = Math.max(...question.options.flatMap((c) => (c.kind === 'contour' ? c.value : [])));
+                        return <ContourDrawing heights={o.value} label={labels[i]!} top={top} />;
+                      }
                       if (o.kind === 'instrument') {
                         return (
                           <span className="flex flex-col items-center gap-1" aria-hidden="true">
@@ -378,6 +391,15 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
                   : undefined
               }
             />
+            {question.confirm && !grade && (
+              <Button
+                fullWidth
+                disabled={chosen === undefined || locked || game.pending !== undefined || paused}
+                onClick={() => chosen !== undefined && send(chosen)}
+              >
+                {t('sequence.ready')}
+              </Button>
+            )}
             {errorLine}
           </>
         )
@@ -385,13 +407,13 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
       answersHint={keyQuestion ? undefined : shortcutsHint(t, question.options.length)}
       feedback={
         grade &&
-        feedbackText && (
+        feedbackShown && (
           // JSX, not feedbackPanel(): the listen button reaches a ref, so it is only passed, never run here
           <Feedback
             key={current}
             result={grade.result.isCorrect ? 'correct' : 'wrong'}
-            title={feedbackText.title}
-            line={feedbackText.line}
+            title={feedbackShown.title}
+            line={feedbackShown.line}
             onListen={showKeys || kinds.has('staff') ? replayLit : replayAll}
             onContinue={game.next}
           />

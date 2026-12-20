@@ -1,4 +1,4 @@
-import { type Sound, activeVersionOf } from '@clube/games';
+import { type Instrument, type Sound, type TextAnswer, activeVersionOf } from '@clube/games';
 import { diatonicShift, midiOf, parsePitchedNote } from '@clube/theory';
 import { letterName } from '../../game-text/keyboard-text';
 import { useState } from 'react';
@@ -12,23 +12,96 @@ import { StaffCardExample } from './StaffCardExample';
 
 const note = (pitch: string): Sound => ({ events: [{ at: 0, duration: 1.5, gain: 0.8, pitch, instrument: 'piano' }] });
 
+/** A button of a card: what it says (an answer's words or, T1 v2.0, an instrument's name) and its sound. */
+type CardSound = { answer: TextAnswer | Instrument; sound: Sound };
 /** Sounds to hear on a card: T1.2 a low and a high note (Sol3 and Dó6, the ends of the range). */
-const CARD_SOUNDS: Readonly<Record<string, readonly { answer: 'low' | 'high'; sound: Sound }[]>> = {
+const CARD_SOUNDS: Readonly<Record<string, readonly CardSound[]>> = {
   'T1.2': [
     { answer: 'low', sound: note('G3') },
     { answer: 'high', sound: note('C6') },
   ],
 };
+/** The sustained sound of T1 v2.0 at Dó5, with its level in dB (and where it goes, for a ramp). */
+const steady = (duration: number, levelDb = 0, endLevelDb?: number): Sound => ({
+  events: [
+    {
+      at: 0,
+      duration,
+      gain: 10 ** (levelDb / 20),
+      pitch: 'C5',
+      synth: 'triangle',
+      levelDb,
+      ...(endLevelDb === undefined ? {} : { endLevelDb }),
+    },
+  ],
+});
+/** T1.7 card: the sustained Dó5 of 1 s, then the same with one thing changed. */
+function changed(change: { pitch?: string; duration?: number; levelDb?: number; instrument?: Instrument }): Sound {
+  const first = steady(1).events[0]!;
+  const levelDb = change.levelDb ?? 0;
+  const { synth, ...plain } = first;
+  const second = {
+    ...(change.instrument ? { ...plain, instrument: change.instrument } : { ...plain, synth: synth! }),
+    at: 1.4,
+    gain: 10 ** (levelDb / 20),
+    levelDb,
+    ...(change.pitch ? { pitch: change.pitch } : {}),
+    ...(change.duration ? { duration: change.duration } : {}),
+  };
+  return { events: [first, second] };
+}
+
+/**
+ * T1 v2.0: T1.1, a sound with a clear pitch (a flute) and one without (a noise the app makes), the
+ * same length and level. Never one of the sounds of the questions' bank as it is asked there.
+ */
+const CARD_SOUNDS_V2: Readonly<Record<string, readonly CardSound[]>> = {
+  'T1.1': [
+    { answer: 'withPitch', sound: { events: [{ at: 0, duration: 1.5, gain: 1, pitch: 'A4', instrument: 'flute' }] } },
+    {
+      answer: 'withoutPitch',
+      sound: { events: [{ at: 0, duration: 1.5, gain: 1, synth: 'pinkNoise', levelDb: 0 }] },
+    },
+  ],
+  // T1.4: the sustained sound of the questions, short and long (lengths no question uses)
+  'T1.4': [
+    { answer: 'lastsLess', sound: steady(0.45) },
+    { answer: 'lastsMore', sound: steady(2.2) },
+  ],
+  // T1.5: louder and softer (12 dB apart), then a sound that grows and one that fades
+  'T1.5': [
+    { answer: 'louder', sound: steady(1.2) },
+    { answer: 'softer', sound: steady(1.2, -12) },
+    { answer: 'gotLouder', sound: steady(2, -12, 0) },
+    { answer: 'gotSofter', sound: steady(2, 0, -12) },
+  ],
+  // T1.6: the same note (Sol4) on the four sources, a length no question uses
+  'T1.6': (['piano', 'flute', 'guitar', 'violin'] as const).map((instrument) => ({
+    answer: instrument,
+    sound: { events: [{ at: 0, duration: 1.2, gain: 1, pitch: 'G4', instrument, levelDb: 0 }] },
+  })),
+  // T1.7: one change at a time, from the same first sound (the sustained Dó5 of 1 s)
+  'T1.7': [
+    { answer: 'propPitch', sound: changed({ pitch: 'G5' }) },
+    { answer: 'propDuration', sound: changed({ duration: 2.2 }) },
+    { answer: 'propIntensity', sound: changed({ levelDb: -12 }) },
+    { answer: 'propTimbre', sound: changed({ instrument: 'flute' }) },
+  ],
+};
+
+const INSTRUMENT_NAMES: ReadonlySet<string> = new Set(['piano', 'flute', 'guitar', 'violin']);
 
 /** Buttons that play the sounds of a card. */
-function CardSounds({ substage }: { substage: string }) {
+function CardSounds({ substage, version }: { substage: string; version: string }) {
   const { t } = useTranslation();
   const [playing, setPlaying] = useState<number | undefined>();
   const listen = useListen();
-  const sounds = CARD_SOUNDS[substage];
+  const own = version === '2.0' ? CARD_SOUNDS_V2[substage] : undefined;
+  const sounds = own ?? CARD_SOUNDS[substage];
   if (!sounds) return null;
   return (
-    <div className="flex gap-3">
+    // the long answers of 2.0 one under the other, each on one line
+    <div className={own ? 'flex flex-col gap-3' : 'flex gap-3'}>
       {sounds.map((s, i) => (
         <button
           key={s.answer}
@@ -43,12 +116,14 @@ function CardSounds({ substage }: { substage: string }) {
             })
           }
           className={[
-            'flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl text-lg font-extrabold',
+            'flex min-h-14 flex-1 items-center justify-center gap-2 rounded-2xl px-2 py-2 text-lg leading-6 font-extrabold',
             playing === i ? 'bg-primaria text-texto-sobre-primaria' : 'border-2 border-primaria bg-fundo text-primaria',
           ].join(' ')}
         >
           <Icon name="speaker" size={24} />
-          {t(`listen.answers.${s.answer}`)}
+          {INSTRUMENT_NAMES.has(s.answer)
+            ? t(`listen.instruments.${s.answer as Instrument}`)
+            : t(`listen.answers.${s.answer as TextAnswer}`)}
         </button>
       ))}
     </div>
@@ -98,5 +173,9 @@ export function PartCardExample({
   if (version === '2.0' && substage === 'T2.5') return <KeyboardNamesExample from="E3" label="keyboardOrder" />;
   if (version === '2.0' && substage === 'T2.6') return <KeyboardNamesExample from="C4" label="keyboardOctave" octave />;
   if (substage.startsWith('T4.')) return <ClefCardExample substage={substage} />;
-  return substage.startsWith('T3.') ? <StaffCardExample substage={substage} /> : <CardSounds substage={substage} />;
+  return substage.startsWith('T3.') ? (
+    <StaffCardExample substage={substage} />
+  ) : (
+    <CardSounds substage={substage} version={version} />
+  );
 }

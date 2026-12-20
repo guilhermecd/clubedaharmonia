@@ -49,6 +49,43 @@ const ASKS = [
   'lastName',
   'missingName',
   'lastKey',
+  // T1 v2.0
+  't1HasPitch',
+  't1WhichWithPitch',
+  't1WhichWithoutPitch',
+  't1OnlyWithPitch',
+  't1OnlyWithoutPitch',
+  't1Lower',
+  't1Higher',
+  't1SecondPitch',
+  't1Lowest',
+  't1Highest',
+  't1Middle',
+  't1Direction',
+  't1PathTwo',
+  't1PathThree',
+  't1Compare',
+  't1PathAll',
+  't1Shorter',
+  't1Longer',
+  't1SecondLength',
+  't1CompareLength',
+  't1LengthBars',
+  't1Shortest',
+  't1Longest',
+  't1MiddleLength',
+  't1Louder',
+  't1Softer',
+  't1SecondLoudness',
+  't1CompareLoudness',
+  't1Swell',
+  't1WhichInstrument',
+  't1SameAsReference',
+  't1OtherInstrument',
+  't1OtherTimbre',
+  't1MadeBy',
+  't1WhatChanged',
+  't1TwoChanged',
   // staffText (and lower, higher)
   'lineOrSpace',
   'whichLine',
@@ -79,6 +116,7 @@ const ASKS = [
   'isKey',
 ];
 const NOISES = ['claps', 'guiro', 'shaker', 'ocean', 'ratchet', 'snare', 'bassdrum'];
+const SYNTH_WAVES = ['sine', 'triangle', 'square', 'sawtooth', 'noise', 'pinkNoise', 'brownNoise'];
 
 /** A keyboard on screen. Keys are MIDI numbers (C4 = 60): places on the instrument. */
 export class KeyboardViewDto {
@@ -223,6 +261,27 @@ export class SoundEventDto {
 
   @ApiPropertyOptional({ enum: NOISES, description: 'A noise without a note' })
   noise?: string;
+
+  @ApiPropertyOptional({
+    enum: SYNTH_WAVES,
+    description:
+      'T1 v2.0: a sound the app makes itself: a tone of this wave at `pitch`, or a noise (noise, pinkNoise, brownNoise)',
+  })
+  synth?: string;
+
+  @ApiPropertyOptional({
+    example: -12,
+    description:
+      'T1 v2.0: level relative to the comfortable reference, in dB (0 or less; `gain` is the same as a factor). ' +
+      'A relative gain, never a sound pressure (dB SPL)',
+  })
+  levelDb?: number;
+
+  @ApiPropertyOptional({
+    example: 0,
+    description: 'T1 v2.0: the relative level (dB) the sound ends on, in a straight line in dB: it grows or fades',
+  })
+  endLevelDb?: number;
 }
 
 /** What one "Som" button plays. */
@@ -233,7 +292,7 @@ export class SoundDto {
 
 /** An answer of Ouça e responda: words, arrows, an instrument, a line drawing, note names or a small staff. */
 export class ListenOptionDto {
-  @ApiProperty({ enum: ['text', 'arrow', 'instrument', 'contour', 'names', 'staff', 'key'] })
+  @ApiProperty({ enum: ['text', 'arrow', 'instrument', 'contour', 'bars', 'names', 'staff', 'key'] })
   kind: string;
 
   @ApiPropertyOptional({
@@ -247,6 +306,13 @@ export class ListenOptionDto {
 
   @ApiPropertyOptional({ type: [Number], example: [0, 2, 1], description: 'contour: note heights from 0' })
   heights?: number[];
+
+  @ApiPropertyOptional({
+    type: [Number],
+    example: [0.5, 1],
+    description: 'bars (T1 v2.0, TD): bars from the same start, as long as the sounds, in the order heard (seconds)',
+  })
+  lengths?: number[];
 
   @ApiPropertyOptional({ enum: LETTERS, isArray: true, description: 'names: the melody by note names' })
   letters?: string[];
@@ -342,7 +408,10 @@ export class PairCardDto {
  * place (a note to move on the staff: the answer is its step),
  * pairs (3 notes to link to 3 names, or to 3 notes on the other clef: the answer is `pairs`),
  * sequence (3 or 4 notes on a staff and cards with names, 1 more than the notes: the answer is `names`, in order),
- * keySequence (3 or 4 notes on a staff and a keyboard: the answer is `keys`, the key of each note in order; a key may repeat).
+ * keySequence (3 or 4 notes on a staff and a keyboard: the answer is `keys`, the key of each note in order; a key may repeat),
+ * statement (T1 v2.0, CC: two sentences, by id in `statements`; the answer is the optionIndex of the right one),
+ * soundSequence (T1 v2.0, Monte a sequência with sounds: `ask` pitchOrder or lengthOrder puts the cards of `sounds`
+ * in order, path puts one of `arrows` on each move of the melody; the answer is `order`, one item for each of the `places`).
  */
 export class TrailQuestionDto {
   @ApiProperty({
@@ -360,6 +429,8 @@ export class TrailQuestionDto {
       'pairs',
       'sequence',
       'keySequence',
+      'statement',
+      'soundSequence',
     ],
   })
   kind: string;
@@ -415,7 +486,11 @@ export class TrailQuestionDto {
   })
   given?: string;
 
-  @ApiPropertyOptional({ example: 4, description: 'sequence (T2 v2.0, V5): how many places, the given one included' })
+  @ApiPropertyOptional({
+    example: 4,
+    description:
+      'sequence (T2 v2.0, V5): how many places, the given one included; soundSequence (T1 v2.0): how many places there are to fill (2 or 3)',
+  })
   places?: number;
 
   @ApiPropertyOptional({
@@ -519,7 +594,8 @@ export class TrailQuestionDto {
   @ApiPropertyOptional({
     example: true,
     description:
-      'find (T3 v2.0): a tap chooses a key without a sound, another tap changes it, and "Pronto" sends the answer',
+      'find (T3 v2.0): a tap chooses a key without a sound, another tap changes it, and "Pronto" sends the answer; ' +
+      'listen (T1 v2.0): an option is chosen first, then sent with "Pronto"',
   })
   confirm?: boolean;
 
@@ -550,11 +626,26 @@ export class TrailQuestionDto {
   })
   silentTaps?: boolean;
 
-  @ApiPropertyOptional({ enum: ASKS, description: 'listen, staffText, keyChoice: what the question asks' })
+  @ApiPropertyOptional({
+    enum: [...ASKS, 'pitchOrder', 'lengthOrder', 'path'],
+    description: 'listen, staffText, keyChoice: what the question asks; soundSequence: pitchOrder, lengthOrder or path',
+  })
   ask?: string;
 
-  @ApiPropertyOptional({ type: [SoundDto], description: 'listen: one to three sounds (Som 1, Som 2, Som 3)' })
+  @ApiPropertyOptional({
+    type: [SoundDto],
+    description:
+      'listen: one to three sounds (Som 1, Som 2, Som 3); soundSequence: the sound of each card (pitchOrder, lengthOrder) or the melody (path)',
+  })
   sounds?: SoundDto[];
+
+  @ApiPropertyOptional({
+    enum: ['up', 'same', 'down'],
+    isArray: true,
+    description:
+      'soundSequence (path): the arrows of the bank, in their order on the screen; each one may go to many places',
+  })
+  arrows?: string[];
 
   @ApiPropertyOptional({ type: [ListenOptionDto], description: 'listen: the answers to choose from' })
   answers?: ListenOptionDto[];
@@ -601,4 +692,47 @@ export class TrailQuestionDto {
     description: 'listen, missingName (T2 v2.0, A3): the names of the melody, the hidden one empty',
   })
   gapNames?: string[];
+
+  @ApiPropertyOptional({
+    description:
+      'listen, T1 v2.0: the sound must really sound; with the app sound off the answers stay closed (no evidence of listening without sound)',
+  })
+  soundRequired?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'listen, T1 v2.0: every sound takes the time of the longest one on the screen, so no light or wait tells a length',
+  })
+  evenTiming?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'listen, T1 v2.0 (BR): the first sound is the reference; the answers are the sounds after it',
+  })
+  reference?: boolean;
+
+  @ApiPropertyOptional({
+    minimum: 2,
+    maximum: 2,
+    description: 'listen, T1 v2.0 (X2): choose exactly this many options and send them as `optionIndexes`',
+  })
+  choose?: number;
+
+  @ApiPropertyOptional({
+    example: 'T1.2',
+    description: 'T1 v2.0 (T1.7 levels 2 and 3): the part whose skill this review item takes up again',
+  })
+  reviewOf?: string;
+
+  @ApiPropertyOptional({
+    description: 'listen, T1 v2.0 (O19): a melody kept for transfer, never heard before in the part',
+  })
+  transfer?: boolean;
+
+  @ApiPropertyOptional({
+    type: [String],
+    example: ['flute.a', 'flute.b'],
+    description:
+      'statement (T1 v2.0, CC): the ids of the two sentences of a pair, in their order on the screen (the id never tells the right one)',
+  })
+  statements?: string[];
 }

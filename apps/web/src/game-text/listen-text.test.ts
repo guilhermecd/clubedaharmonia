@@ -159,3 +159,46 @@ describe('T2 v2.0 Ouça e descubra as notas (T2.7): texts', () => {
     });
   });
 });
+
+describe('T1 v2.0: texts', () => {
+  it('CL, CP and AR: the lines of the sheet, with no metaphor and no note name', () => {
+    const cl: Listen = {
+      kind: 'listen',
+      index: 0,
+      prompt: 't1HasPitch',
+      sounds: [],
+      options: [
+        { kind: 'text', value: 'withPitch' },
+        { kind: 'text', value: 'withoutPitch' },
+      ],
+    };
+    expect(listenFeedback(t, cl, cl.options[1]!, cl.options[0]!, false)).toEqual({
+      title: 'Ouça de novo.',
+      line: 'Neste som, não há uma nota bem definida. Os dois tipos de som podem fazer música.',
+    });
+    const cp: Listen = {
+      ...cl,
+      prompt: 't1WhichWithoutPitch',
+      options: [
+        { kind: 'text', value: 'sound1' },
+        { kind: 'text', value: 'sound2' },
+      ],
+    };
+    expect(listenFeedback(t, cp, cp.options[1]!, cp.options[1]!, true)).toEqual({
+      title: 'Isso!',
+      line: 'No Som 2, não há uma nota bem definida.',
+    });
+    const ar: Listen = {
+      ...cl,
+      prompt: 't1SecondPitch',
+      options: [
+        { kind: 'text', value: 'secondLower' },
+        { kind: 'text', value: 'secondHigher' },
+      ],
+    };
+    expect(listenFeedback(t, ar, ar.options[0]!, ar.options[1]!, false)).toEqual({
+      title: 'Mais grave.',
+      line: 'Ouça os dois de novo: o segundo som é mais grave.',
+    });
+  });
+});

@@ -2156,6 +2156,29 @@
               ]
             }
           },
+          "order": {
+            "example": [
+              2,
+              0,
+              1
+            ],
+            "description": "T1 v2.0, soundSequence: the card (pitchOrder, lengthOrder: each card once) or the arrow (path: by its position in `arrows`, any number of times) put in each place, in order",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "optionIndexes": {
+            "example": [
+              0,
+              2
+            ],
+            "description": "T1 v2.0, X2: the options chosen together (as many as `choose`, each once), in any order",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
           "timeMs": {
             "type": "number",
             "minimum": 0,
@@ -2258,7 +2281,7 @@
               "partial",
               "wrong"
             ],
-            "description": "✓, ~ (some of the keys or pairs, half of the names in order or more, the right name in another octave) or ✗"
+            "description": "✓, ~ (some of the keys or pairs, half of the names in order or more, the right name in another octave; T1 v2.0, soundSequence: at least one place right; X2: one of the two) or ✗"
           },
           "correctIndex": {
             "type": "number",
@@ -2301,6 +2324,20 @@
                 "A",
                 "B"
               ]
+            }
+          },
+          "correctOrder": {
+            "description": "T1 v2.0, soundSequence: the card or the arrow of each place",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "correctIndexes": {
+            "description": "T1 v2.0, X2: the right options, together",
+            "type": "array",
+            "items": {
+              "type": "number"
             }
           },
           "finished": {
@@ -2890,6 +2927,29 @@
               "bassdrum"
             ],
             "description": "A noise without a note"
+          },
+          "synth": {
+            "type": "string",
+            "enum": [
+              "sine",
+              "triangle",
+              "square",
+              "sawtooth",
+              "noise",
+              "pinkNoise",
+              "brownNoise"
+            ],
+            "description": "T1 v2.0: a sound the app makes itself: a tone of this wave at `pitch`, or a noise (noise, pinkNoise, brownNoise)"
+          },
+          "levelDb": {
+            "type": "number",
+            "example": -12,
+            "description": "T1 v2.0: level relative to the comfortable reference, in dB (0 or less; `gain` is the same as a factor). A relative gain, never a sound pressure (dB SPL)"
+          },
+          "endLevelDb": {
+            "type": "number",
+            "example": 0,
+            "description": "T1 v2.0: the relative level (dB) the sound ends on, in a straight line in dB: it grows or fades"
           }
         },
         "required": [
@@ -2922,6 +2982,7 @@
               "arrow",
               "instrument",
               "contour",
+              "bars",
               "names",
               "staff",
               "key"
@@ -2944,6 +3005,17 @@
               1
             ],
             "description": "contour: note heights from 0",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "lengths": {
+            "example": [
+              0.5,
+              1
+            ],
+            "description": "bars (T1 v2.0, TD): bars from the same start, as long as the sounds, in the order heard (seconds)",
             "type": "array",
             "items": {
               "type": "number"
@@ -3003,7 +3075,9 @@
               "place",
               "pairs",
               "sequence",
-              "keySequence"
+              "keySequence",
+              "statement",
+              "soundSequence"
             ]
           },
           "index": {
@@ -3089,7 +3163,7 @@
           "places": {
             "type": "number",
             "example": 4,
-            "description": "sequence (T2 v2.0, V5): how many places, the given one included"
+            "description": "sequence (T2 v2.0, V5): how many places, the given one included; soundSequence (T1 v2.0): how many places there are to fill (2 or 3)"
           },
           "clefSign": {
             "type": "string",
@@ -3241,7 +3315,7 @@
           "confirm": {
             "type": "boolean",
             "example": true,
-            "description": "find (T3 v2.0): a tap chooses a key without a sound, another tap changes it, and \"Pronto\" sends the answer"
+            "description": "find (T3 v2.0): a tap chooses a key without a sound, another tap changes it, and \"Pronto\" sends the answer; listen (T1 v2.0): an option is chosen first, then sent with \"Pronto\""
           },
           "naturalOnly": {
             "type": "boolean",
@@ -3309,6 +3383,42 @@
               "lastName",
               "missingName",
               "lastKey",
+              "t1HasPitch",
+              "t1WhichWithPitch",
+              "t1WhichWithoutPitch",
+              "t1OnlyWithPitch",
+              "t1OnlyWithoutPitch",
+              "t1Lower",
+              "t1Higher",
+              "t1SecondPitch",
+              "t1Lowest",
+              "t1Highest",
+              "t1Middle",
+              "t1Direction",
+              "t1PathTwo",
+              "t1PathThree",
+              "t1Compare",
+              "t1PathAll",
+              "t1Shorter",
+              "t1Longer",
+              "t1SecondLength",
+              "t1CompareLength",
+              "t1LengthBars",
+              "t1Shortest",
+              "t1Longest",
+              "t1MiddleLength",
+              "t1Louder",
+              "t1Softer",
+              "t1SecondLoudness",
+              "t1CompareLoudness",
+              "t1Swell",
+              "t1WhichInstrument",
+              "t1SameAsReference",
+              "t1OtherInstrument",
+              "t1OtherTimbre",
+              "t1MadeBy",
+              "t1WhatChanged",
+              "t1TwoChanged",
               "lineOrSpace",
               "whichLine",
               "whichSpace",
@@ -3334,15 +3444,30 @@
               "countBlacks",
               "countNotes",
               "whichKey",
-              "isKey"
+              "isKey",
+              "pitchOrder",
+              "lengthOrder",
+              "path"
             ],
-            "description": "listen, staffText, keyChoice: what the question asks"
+            "description": "listen, staffText, keyChoice: what the question asks; soundSequence: pitchOrder, lengthOrder or path"
           },
           "sounds": {
-            "description": "listen: one to three sounds (Som 1, Som 2, Som 3)",
+            "description": "listen: one to three sounds (Som 1, Som 2, Som 3); soundSequence: the sound of each card (pitchOrder, lengthOrder) or the melody (path)",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SoundDto"
+            }
+          },
+          "arrows": {
+            "type": "array",
+            "description": "soundSequence (path): the arrows of the bank, in their order on the screen; each one may go to many places",
+            "items": {
+              "type": "string",
+              "enum": [
+                "up",
+                "same",
+                "down"
+              ]
             }
           },
           "answers": {
@@ -3412,6 +3537,44 @@
               "F"
             ],
             "description": "listen, missingName (T2 v2.0, A3): the names of the melody, the hidden one empty",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "soundRequired": {
+            "type": "boolean",
+            "description": "listen, T1 v2.0: the sound must really sound; with the app sound off the answers stay closed (no evidence of listening without sound)"
+          },
+          "evenTiming": {
+            "type": "boolean",
+            "description": "listen, T1 v2.0: every sound takes the time of the longest one on the screen, so no light or wait tells a length"
+          },
+          "reference": {
+            "type": "boolean",
+            "description": "listen, T1 v2.0 (BR): the first sound is the reference; the answers are the sounds after it"
+          },
+          "choose": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 2,
+            "description": "listen, T1 v2.0 (X2): choose exactly this many options and send them as `optionIndexes`"
+          },
+          "reviewOf": {
+            "type": "string",
+            "example": "T1.2",
+            "description": "T1 v2.0 (T1.7 levels 2 and 3): the part whose skill this review item takes up again"
+          },
+          "transfer": {
+            "type": "boolean",
+            "description": "listen, T1 v2.0 (O19): a melody kept for transfer, never heard before in the part"
+          },
+          "statements": {
+            "example": [
+              "flute.a",
+              "flute.b"
+            ],
+            "description": "statement (T1 v2.0, CC): the ids of the two sentences of a pair, in their order on the screen (the id never tells the right one)",
             "type": "array",
             "items": {
               "type": "string"
@@ -4243,7 +4406,9 @@
               "place",
               "pairs",
               "sequence",
-              "keySequence"
+              "keySequence",
+              "statement",
+              "soundSequence"
             ]
           },
           "index": {
@@ -4329,7 +4494,7 @@
           "places": {
             "type": "number",
             "example": 4,
-            "description": "sequence (T2 v2.0, V5): how many places, the given one included"
+            "description": "sequence (T2 v2.0, V5): how many places, the given one included; soundSequence (T1 v2.0): how many places there are to fill (2 or 3)"
           },
           "clefSign": {
             "type": "string",
@@ -4481,7 +4646,7 @@
           "confirm": {
             "type": "boolean",
             "example": true,
-            "description": "find (T3 v2.0): a tap chooses a key without a sound, another tap changes it, and \"Pronto\" sends the answer"
+            "description": "find (T3 v2.0): a tap chooses a key without a sound, another tap changes it, and \"Pronto\" sends the answer; listen (T1 v2.0): an option is chosen first, then sent with \"Pronto\""
           },
           "naturalOnly": {
             "type": "boolean",
@@ -4549,6 +4714,42 @@
               "lastName",
               "missingName",
               "lastKey",
+              "t1HasPitch",
+              "t1WhichWithPitch",
+              "t1WhichWithoutPitch",
+              "t1OnlyWithPitch",
+              "t1OnlyWithoutPitch",
+              "t1Lower",
+              "t1Higher",
+              "t1SecondPitch",
+              "t1Lowest",
+              "t1Highest",
+              "t1Middle",
+              "t1Direction",
+              "t1PathTwo",
+              "t1PathThree",
+              "t1Compare",
+              "t1PathAll",
+              "t1Shorter",
+              "t1Longer",
+              "t1SecondLength",
+              "t1CompareLength",
+              "t1LengthBars",
+              "t1Shortest",
+              "t1Longest",
+              "t1MiddleLength",
+              "t1Louder",
+              "t1Softer",
+              "t1SecondLoudness",
+              "t1CompareLoudness",
+              "t1Swell",
+              "t1WhichInstrument",
+              "t1SameAsReference",
+              "t1OtherInstrument",
+              "t1OtherTimbre",
+              "t1MadeBy",
+              "t1WhatChanged",
+              "t1TwoChanged",
               "lineOrSpace",
               "whichLine",
               "whichSpace",
@@ -4574,15 +4775,30 @@
               "countBlacks",
               "countNotes",
               "whichKey",
-              "isKey"
+              "isKey",
+              "pitchOrder",
+              "lengthOrder",
+              "path"
             ],
-            "description": "listen, staffText, keyChoice: what the question asks"
+            "description": "listen, staffText, keyChoice: what the question asks; soundSequence: pitchOrder, lengthOrder or path"
           },
           "sounds": {
-            "description": "listen: one to three sounds (Som 1, Som 2, Som 3)",
+            "description": "listen: one to three sounds (Som 1, Som 2, Som 3); soundSequence: the sound of each card (pitchOrder, lengthOrder) or the melody (path)",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SoundDto"
+            }
+          },
+          "arrows": {
+            "type": "array",
+            "description": "soundSequence (path): the arrows of the bank, in their order on the screen; each one may go to many places",
+            "items": {
+              "type": "string",
+              "enum": [
+                "up",
+                "same",
+                "down"
+              ]
             }
           },
           "answers": {
@@ -4652,6 +4868,44 @@
               "F"
             ],
             "description": "listen, missingName (T2 v2.0, A3): the names of the melody, the hidden one empty",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "soundRequired": {
+            "type": "boolean",
+            "description": "listen, T1 v2.0: the sound must really sound; with the app sound off the answers stay closed (no evidence of listening without sound)"
+          },
+          "evenTiming": {
+            "type": "boolean",
+            "description": "listen, T1 v2.0: every sound takes the time of the longest one on the screen, so no light or wait tells a length"
+          },
+          "reference": {
+            "type": "boolean",
+            "description": "listen, T1 v2.0 (BR): the first sound is the reference; the answers are the sounds after it"
+          },
+          "choose": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 2,
+            "description": "listen, T1 v2.0 (X2): choose exactly this many options and send them as `optionIndexes`"
+          },
+          "reviewOf": {
+            "type": "string",
+            "example": "T1.2",
+            "description": "T1 v2.0 (T1.7 levels 2 and 3): the part whose skill this review item takes up again"
+          },
+          "transfer": {
+            "type": "boolean",
+            "description": "listen, T1 v2.0 (O19): a melody kept for transfer, never heard before in the part"
+          },
+          "statements": {
+            "example": [
+              "flute.a",
+              "flute.b"
+            ],
+            "description": "statement (T1 v2.0, CC): the ids of the two sentences of a pair, in their order on the screen (the id never tells the right one)",
             "type": "array",
             "items": {
               "type": "string"

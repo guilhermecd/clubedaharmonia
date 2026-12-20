@@ -10,7 +10,8 @@ import { noteOfStaffText, touchNames } from './staff-game-text';
 import { levelText, substageTitle } from './trail-text';
 
 /** An error that can only be asked again with the sound on (Ouça e responda). */
-export const needsSound = (item: ReviewItemDto): boolean => item.question.kind === 'listen';
+export const needsSound = (item: ReviewItemDto): boolean =>
+  item.question.kind === 'listen' || item.question.kind === 'soundSequence';
 
 /** One error of the Revisão in words: the part, the subject and the last answer. */
 export interface ReviewItemText {
@@ -27,6 +28,8 @@ export interface ReviewItemText {
 }
 
 function optionText(t: TFunction, q: PublicQuestion, index: number): string {
+  // T1 v2.0 (CC): the sentence
+  if (q.kind === 'statement') return q.options[index] ? t(`statements.${q.options[index]}` as never) : '';
   if (q.kind === 'listen') return q.options[index] ? optionLabel(t, q.options[index]) : '';
   if (q.kind !== 'staff' && q.kind !== 'name') return '';
   const letter = q.options[index];
@@ -138,10 +141,14 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
     const lastAnswer = told ? tr(`${said}.youChose`, { answer: letterName(given) }) + times : missed;
     return { label, origin, subject: onStaff(t, note, clef), lastAnswer };
   }
+  // T1 v2.0: what was built, never the sounds in words
+  if (q.kind === 'soundSequence')
+    return { label, origin, subject: t(`soundSequence.subject.${q.ask}`), lastAnswer: missed };
   const right = optionText(t, q, item.rightAnswer.optionIndex ?? -1);
   const chosen = optionText(t, q, item.lastAnswer.optionIndex ?? -1);
   const lastAnswer = tr(`${said}.youChose`, { answer: chosen }) + times;
   if (q.kind === 'staff') return { label, origin, subject: onStaff(t, q.note, q.clefSign), lastAnswer };
   if (q.kind === 'name') return { label, origin, subject: right, context: nameQuestionText(t, q.stimulus), lastAnswer };
+  if (q.kind === 'statement') return { label, origin, subject: right, context: t('statement.question'), lastAnswer };
   return { label, origin, subject: right, context: listenQuestionText(t, q).title, lastAnswer };
 }

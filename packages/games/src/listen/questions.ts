@@ -14,6 +14,14 @@ export type Instrument = (typeof INSTRUMENTS)[number];
 export const NOISES = ['claps', 'guiro', 'shaker', 'ocean', 'ratchet', 'snare', 'bassdrum'] as const;
 export type Noise = (typeof NOISES)[number];
 
+/**
+ * T1 v2.0: sounds the app makes itself (no sample): a tone of one of these waves, or a noise
+ * without a note (white, pink or brown: three colours of noise). Frequency (`pitch`), duration, level and envelope are set apart, each by its own
+ * field, so a question changes only the one it asks about.
+ */
+export const SYNTH_WAVES = ['sine', 'triangle', 'square', 'sawtooth', 'noise', 'pinkNoise', 'brownNoise'] as const;
+export type SynthWave = (typeof SYNTH_WAVES)[number];
+
 /** One note or noise inside a sound. */
 export interface SoundEvent {
   /** Seconds from the start of the sound. */
@@ -27,7 +35,27 @@ export interface SoundEvent {
   readonly instrument?: Instrument;
   /** ...or a noise. */
   readonly noise?: Noise;
+  /** T1 v2.0: ...or a sound the app makes (a tone at `pitch`, or a noise without a note). */
+  readonly synth?: SynthWave;
+  /**
+   * T1 v2.0: the level relative to the app's comfortable reference, in dB (0 or less; `gain` is the
+   * same level as a factor). A relative gain only, never a sound pressure (dB SPL), which depends on
+   * the device and is not calibrated.
+   */
+  readonly levelDb?: number;
+  /**
+   * T1 v2.0: the level it ends on (dB, relative), reached in a straight line in dB over its
+   * duration: a sound that grows or fades. Without it, the level stays.
+   */
+  readonly endLevelDb?: number;
 }
+
+/** True for the generated noises (no note). */
+export const isNoiseWave = (wave: SynthWave | undefined): boolean =>
+  wave === 'noise' || wave === 'pinkNoise' || wave === 'brownNoise';
+
+/** A relative level in dB as a factor of the reference (0 dB = 1). */
+export const gainOfDb = (db: number): number => 10 ** (db / 20);
 
 /** What one "Som" button plays. */
 export interface Sound {
@@ -78,13 +106,53 @@ export type ListenPrompt =
   | 'whichNames' // T2 v2.0 A1: "Começa no Ré. Qual sequência você ouviu?"
   | 'lastName' // T2 v2.0 A2: "Começa no Fá. Qual foi a última nota?"
   | 'missingName' // T2 v2.0 A3: "Começa no Mi. Ouça e escolha o nome que falta."
-  | 'lastKey'; // T2 v2.0 A5: "Ouça a melodia. Qual tecla é a última?"
+  | 'lastKey' // T2 v2.0 A5: "Ouça a melodia. Qual tecla é a última?"
+  // T1 v2.0 (sheet revisao-v2.0, families in brackets)
+  | 't1HasPitch' // [CL] "Você percebe uma nota bem definida neste som?"
+  | 't1WhichWithPitch' // [CP] "Qual dos dois sons tem uma nota definida?"
+  | 't1WhichWithoutPitch' // [CP] "...nenhuma nota claramente definida?"
+  | 't1OnlyWithPitch' // [CT] "Qual dos três sons é o único com nota bem definida?"
+  | 't1OnlyWithoutPitch' // [CT] "...o único sem nota bem definida?"
+  | 't1Lower' // [AG] "Qual som é mais grave?"
+  | 't1Higher' // [AA] "Qual som é mais agudo?"
+  | 't1SecondPitch' // [AR] "O segundo som é mais grave ou mais agudo?"
+  | 't1Lowest' // [ATG] "Qual é o mais grave dos três?"
+  | 't1Highest' // [ATA] "Qual é o mais agudo dos três?"
+  | 't1Middle' // [ATM] "Qual tem altura entre a dos outros dois?"
+  | 't1Direction' // [DV] "O som subiu ou desceu?"
+  | 't1PathTwo' // [DG] "Qual desenho representa o caminho?"
+  | 't1PathThree' // [DM] "Qual desenho mostra a sequência?"
+  | 't1Compare' // [DI] "O segundo som ficou mais grave, igual ou mais agudo?"
+  | 't1PathAll' // [DC] "Qual desenho mostra todos os movimentos?"
+  | 't1Shorter' // [TC] "Qual som dura menos?"
+  | 't1Longer' // [TL] "Qual som dura mais?"
+  | 't1SecondLength' // [TR] "O segundo som durou menos ou mais?"
+  | 't1CompareLength' // [TI] "O segundo som durou menos, igual ou mais?"
+  | 't1LengthBars' // [TD] "Qual desenho combina com a duração dos sons?"
+  | 't1Shortest' // [TTM] "Qual dos três sons dura menos?"
+  | 't1Longest' // [TTX] "Qual dos três sons dura mais?"
+  | 't1MiddleLength' // [TTI] "Qual dura mais que um e menos que o outro?"
+  | 't1Louder' // [IF] "Qual som é mais forte?"
+  | 't1Softer' // [IW] "Qual som é mais fraco?"
+  | 't1SecondLoudness' // [IR] "O segundo som é mais forte ou mais fraco?"
+  | 't1CompareLoudness' // [II] "O segundo som é mais fraco, igual ou mais forte?"
+  | 't1Swell' // [IE] "O som ficou mais forte, mais fraco ou continuou igual?"
+  | 't1WhichInstrument' // [B2, B4] "Que instrumento você ouviu?"
+  | 't1SameAsReference' // [BR] "Qual som é do mesmo instrumento que a referência?"
+  | 't1OtherInstrument' // [BD] "Qual som é de um instrumento diferente dos outros dois?"
+  | 't1OtherTimbre' // [BT] "Qual dos três sons tem uma característica de timbre diferente?"
+  | 't1MadeBy' // [BC] "Qual dos dois sons foi feito pelo [instrumento]?"
+  | 't1WhatChanged' // [X1] "O que mudou de um som para o outro?"
+  | 't1TwoChanged'; // [X2] "Quais duas características mudaram?"
 
 /** Text answers, each with its own words on the screen. */
 export const TEXT_ANSWERS = [
   // "Dá" and "Não dá" (T1.1)
   'yes',
   'no',
+  // T1 v2.0 (CL): "Tem uma nota definida" and "Sem nota definida"
+  'withPitch',
+  'withoutPitch',
   // "Sim" and "Não" (T1.6)
   'isSame',
   'isOther',
@@ -107,6 +175,18 @@ export const TEXT_ANSWERS = [
   'lastsMore',
   'louder',
   'softer',
+  // T1 v2.0: "Durou menos" and "Durou mais" (TR, TI)
+  'lastedLess',
+  'lastedMore',
+  // T1 v2.0 (IE): "Ficou mais forte", "Ficou mais fraco", "Continuou igual"
+  'gotLouder',
+  'gotSofter',
+  'stayedSame',
+  // T1 v2.0 (X1, X2): the properties by their names ("Altura", "Duração", "Intensidade", "Timbre")
+  'propPitch',
+  'propDuration',
+  'propIntensity',
+  'propTimbre',
   'pitch',
   'duration',
   'dynamics',
@@ -124,6 +204,8 @@ export type ListenOption =
   | { readonly kind: 'instrument'; readonly value: Instrument }
   /** Heights of the notes, from 0 (lowest): [0, 2, 1] goes up and comes down. */
   | { readonly kind: 'contour'; readonly value: readonly number[] }
+  /** T1 v2.0 (TD): bars from the same start, as long as the sounds, in the order heard (seconds). */
+  | { readonly kind: 'bars'; readonly value: readonly number[] }
   | { readonly kind: 'names'; readonly value: readonly Letter[] }
   /** A small staff with 1 to 4 notes, on the treble clef unless `clefSign` says (T4.8). */
   | { readonly kind: 'staff'; readonly value: readonly PitchedNote[]; readonly clefSign?: Clef }
@@ -139,8 +221,18 @@ export interface ListenQuestion {
   readonly sounds: readonly Sound[];
   readonly options: readonly ListenOption[];
   readonly correctIndex: number;
-  /** T1.6 `whichInstrument`: the instrument asked for. */
+  /** T1.6 `whichInstrument` (and T1 v2.0 BC): the instrument asked for. */
   readonly instrument?: Instrument;
+  /**
+   * T1 v2.0 (BR): the first sound is the reference, heard before the two to compare; the options
+   * ("Som 1", "Som 2") are the sounds after it.
+   */
+  readonly reference?: boolean;
+  /**
+   * T1 v2.0 (O19): a melody of the bank kept for transfer, never heard on the card nor in O17 and
+   * O18 ("mesmo com outro trecho").
+   */
+  readonly transfer?: boolean;
   /** T2.7 level 3: the first note, given by name ("Começa no Dó"). */
   readonly startLetter?: Letter;
   /**
@@ -175,6 +267,31 @@ export interface ListenQuestion {
    * (`melodyKeys`) light on it.
    */
   readonly keyboard?: KeyboardView;
+  /**
+   * T1 v2.0: the sound must really sound. With the app's sound off nothing counts as heard: the
+   * answers stay closed and the student is asked to turn it on (no evidence of listening without
+   * sound, and no penalty).
+   */
+  readonly soundRequired?: boolean;
+  /**
+   * T1 v2.0: every sound takes the same time on the screen (the longest one's), lit all that time,
+   * and the answers open after all of them: neither the light nor the wait tells a length.
+   */
+  readonly evenTiming?: boolean;
+  /**
+   * T1 v2.0: an option is chosen first (it can be changed) and sent with "Pronto" ("selecionar uma
+   * opção e confirmar"); choosing never plays anything.
+   */
+  readonly confirm?: boolean;
+  /**
+   * T1 v2.0 (X2): how many options to choose (exactly that many, sent with "Pronto"); the answer is
+   * `{ optionIndexes }`. Without it, one option.
+   */
+  readonly choose?: number;
+  /** T1 v2.0 (O21, O22): the part whose skill this review item takes up again (set by the API). */
+  readonly reviewOf?: string;
+  /** T1 v2.0 (X2): the right options, in any order (never sent to the screen); `correctIndex` is the first. */
+  readonly correctSet?: readonly number[];
 }
 
 /** Key of an option, to compare options and keep answers from repeating. */

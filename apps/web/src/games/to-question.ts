@@ -6,10 +6,12 @@ import type {
   KeyboardView,
   ListenOption,
   ListenPrompt,
+  Move,
   NameStimulus,
   PlacePrompt,
   PublicQuestion,
   Sound,
+  SoundSequenceQuestion,
   StaffAnswer,
   StaffTextAsk,
 } from '@clube/games';
@@ -44,17 +46,19 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
       options: (q.answers ?? []).map((o): ListenOption =>
         o.kind === 'contour'
           ? { kind: 'contour', value: o.heights ?? [] }
-          : o.kind === 'names'
-            ? { kind: 'names', value: (o.letters ?? []) as Letter[] }
-            : o.kind === 'key'
-              ? { kind: 'key', value: o.key ?? 0 }
-              : o.kind === 'staff'
-                ? {
-                    kind: 'staff',
-                    value: (o.notes ?? []).map(pitchedFrom),
-                    ...(o.clefSign ? { clefSign: o.clefSign as Clef } : {}),
-                  }
-                : ({ kind: o.kind, value: o.value } as ListenOption),
+          : o.kind === 'bars'
+            ? { kind: 'bars', value: o.lengths ?? [] }
+            : o.kind === 'names'
+              ? { kind: 'names', value: (o.letters ?? []) as Letter[] }
+              : o.kind === 'key'
+                ? { kind: 'key', value: o.key ?? 0 }
+                : o.kind === 'staff'
+                  ? {
+                      kind: 'staff',
+                      value: (o.notes ?? []).map(pitchedFrom),
+                      ...(o.clefSign ? { clefSign: o.clefSign as Clef } : {}),
+                    }
+                  : ({ kind: o.kind, value: o.value } as ListenOption),
       ),
       ...(q.written ? { written: q.written.map(pitchedFrom) } : {}),
       ...(q.written && q.clefSign ? { clefSign: q.clefSign as Clef } : {}),
@@ -67,6 +71,30 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
       // T2 v2.0 (T2.7)
       ...(q.gapNames ? { gapNames: q.gapNames.map((l) => (l ? (l as Letter) : null)) } : {}),
       ...(q.keyboard ? { keyboard: keyboardView(q.keyboard) } : {}),
+      // T1 v2.0
+      ...(q.soundRequired ? { soundRequired: true } : {}),
+      ...(q.evenTiming ? { evenTiming: true } : {}),
+      ...(q.reference ? { reference: true } : {}),
+      ...(q.transfer ? { transfer: true } : {}),
+      ...(q.choose ? { choose: q.choose } : {}),
+      ...(q.reviewOf ? { reviewOf: q.reviewOf } : {}),
+      ...(q.confirm ? { confirm: true } : {}),
+    };
+  }
+  // T1 v2.0 (CC): two sentences by id
+  if (q.kind === 'statement') return { kind: 'statement', index: q.index, options: q.statements ?? [] };
+  // T1 v2.0 (ATO, TO, DO): sound cards or a melody and arrows
+  if (q.kind === 'soundSequence') {
+    return {
+      kind: 'soundSequence',
+      index: q.index,
+      ask: q.ask as SoundSequenceQuestion['ask'],
+      sounds: (q.sounds ?? []) as Sound[],
+      places: q.places ?? 0,
+      ...(q.arrows ? { arrows: q.arrows as Move[] } : {}),
+      ...(q.mustHear ? { mustHear: true } : {}),
+      ...(q.soundRequired ? { soundRequired: true } : {}),
+      ...(q.evenTiming ? { evenTiming: true } : {}),
     };
   }
   const sign = signOf(q.clefSign);

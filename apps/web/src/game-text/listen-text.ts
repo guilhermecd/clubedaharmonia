@@ -5,6 +5,7 @@ import type { TFunction } from 'i18next';
 import { keyName, letterName } from './keyboard-text';
 import { staffNoteWithPlace } from './staff-game-text';
 import { positionText } from './staff-text';
+import { barsLabel, t1Feedback } from './t1-text';
 
 type Shape = 'up' | 'down' | 'upDown' | 'downUp';
 type PublicListen = Omit<ListenQuestion, 'correctIndex'>;
@@ -54,6 +55,8 @@ export function optionLabel(t: TFunction, option: ListenOption): string {
       return tr(`listen.instruments.${option.value}`);
     case 'contour':
       return tr('listen.contourLabel', { shape: tr(`listen.contour.${contourShape(option.value)}`) });
+    case 'bars':
+      return barsLabel(t, option.value);
     case 'names':
       return names(option.value);
     // T2 v2.0 (A5): the number under the key, never its name (`keyOptionLabel`)
@@ -100,8 +103,14 @@ export function listenQuestionText(t: TFunction, q: PublicListen): { title: stri
     const title = tr(`listen.questions.${q.prompt}`, { note });
     return q.prompt === 'lastKey' ? { title, hint: tr('listen.lastKeyHint', { note }) } : { title };
   }
-  const title = tr(`listen.questions.${q.prompt}`, { instrument: theInstrument(t, q.instrument) });
+  const title = tr(`listen.questions.${q.prompt}`, {
+    instrument: theInstrument(t, q.instrument),
+    // T1 v2.0 (BC): "feito pelo piano"
+    by: q.instrument ? tr(`listen.byInstrument.${q.instrument}`) : '',
+  });
   if (q.prompt === 'middleOne') return { title, hint: tr('listen.notTheEnds') };
+  // T1 v2.0: choose, then "Pronto"
+  if (q.confirm) return { title, hint: tr('listen.confirmHint') };
   if (q.prompt === 'staffNote') return { title, hint: tr('listen.reference') };
   // T3 v2.0: what the staves have in common, never what tells them apart
   if (q.prompt === 'lastNote' || q.prompt === 'nextNote') return { title, hint: tr(`listen.${q.prompt}Hint`) };
@@ -135,6 +144,10 @@ const ABOUT_SOUND = {
 
 const soundNumber = (option: ListenOption) => Number(String(option.value).replace('sound', ''));
 
+type T1Prompt = Extract<PublicListen['prompt'], `t1${string}`>;
+/** True for a question of T1 v2.0 (its prompts start with `t1`). */
+const isT1Prompt = (prompt: PublicListen['prompt']): prompt is T1Prompt => prompt.startsWith('t1');
+
 /**
  * Title and line of the feedback, from the sheets: "Isso! O Som 2 é mais agudo: mais fino." /
  * "Era o Som 1." "Ouça de novo: ele é mais fino."
@@ -150,6 +163,8 @@ export function listenFeedback(
   const yes = tr('listen.feedback.correct');
   const f = (key: string, values: Record<string, unknown> = {}) => tr(`listen.feedback.${key}`, values);
   const value = right.value as TextAnswer;
+  // T1 v2.0: the sheet's lines of each family
+  if (isT1Prompt(q.prompt)) return t1Feedback(t, q, right, correct);
   // T2 v2.0 (T2.7): the melody by name, then what to listen for
   if (isT2Heard(q.prompt)) {
     const keys = q.melodyKeys ?? [];

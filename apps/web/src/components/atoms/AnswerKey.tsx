@@ -3,14 +3,17 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from './Icon';
 
 /**
- * idle: can be chosen. pending: chosen, waiting for the API to grade it (stays pressed);
+ * idle: can be chosen. selected (T1 v2.0): chosen, not yet sent ("Pronto" sends it), and can be changed.
+ * pending: chosen, waiting for the API to grade it (stays pressed);
  * waiting: the others meanwhile. After the answer: correct (the right one), wrong (the chosen
  * wrong one), dimmed (the others).
  */
-export type AnswerKeyState = 'idle' | 'pending' | 'waiting' | 'correct' | 'wrong' | 'dimmed';
+export type AnswerKeyState = 'idle' | 'selected' | 'pending' | 'waiting' | 'correct' | 'wrong' | 'dimmed';
 
 const STATES: Record<AnswerKeyState, string> = {
   idle: 'border-borda bg-superficie text-texto hover:border-primaria',
+  // the blue of a chosen place (as in Monte a sequência and the keys chosen in silence)
+  selected: 'border-primaria bg-item-ativo text-texto ring-4 ring-primaria ring-inset',
   pending: 'scale-[0.98] border-primaria bg-superficie text-texto',
   waiting: 'border-borda bg-superficie text-texto',
   correct: 'border-acerto bg-acerto text-texto-sobre-acerto',
@@ -48,7 +51,7 @@ export function AnswerKey({
   onChoose: () => void;
 }) {
   const { t } = useTranslation();
-  const answered = state !== 'idle';
+  const answered = state !== 'idle' && state !== 'selected';
   const mark = !plain && (state === 'correct' ? 'check' : state === 'wrong' ? 'cross' : undefined);
   return (
     <button
@@ -56,6 +59,7 @@ export function AnswerKey({
       onClick={onChoose}
       disabled={answered}
       data-state={state}
+      aria-pressed={state === 'selected' ? true : undefined}
       aria-busy={state === 'pending' || undefined}
       aria-keyshortcuts={shortcut}
       className={[

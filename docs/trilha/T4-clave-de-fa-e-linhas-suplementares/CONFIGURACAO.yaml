@@ -1,67 +1,866 @@
 stage: T4
 title: Clave de fá e linhas suplementares
-games: [lightning, find, spot, pairs, place, sequence]
-# spot = Ache o erro ; pairs = Pares ; place = Ponha na pauta ; sequence = Monte a sequência
+version: '2.0'
+status: especificacao-pedagogica-aprovada-validacao-pendente
+experimental: true
+implementationCompatible: false
+games:
+- lightning
+- spot
+- pairs
+- place
+- find
+- sequence
+- listen
+gameIdsNote: IDs documentais; não alteram contrato ativo. Listen acrescentado; stems permanece no histórico v1.
 substages:
-  - id: T4.1
-    title: A clave de fá
-    game: lightning
-    clefs: [bass]
-    levels: 1          # Ré3–Sol3
-  - id: T4.2
-    title: As notas na clave de fá
-    game: lightning
-    extraGames: [spot]
-    clefs: [bass]
-    levels: 2          # Dó3–Lá3 ; Sol2–Lá3
-  - id: T4.3
-    title: Linhas suplementares na clave de sol
-    game: lightning
-    extraGames: [spot]
-    clefs: [treble]
-    levels: 1          # Lá3–Ré4 e Sol5–Dó6
-  - id: T4.4
-    title: Linhas suplementares na clave de fá
-    game: lightning
-    extraGames: [spot]
-    clefs: [bass]
-    levels: 1          # Dó2–Fá2 e Si3–Mi4
-  - id: T4.5
-    title: As duas claves
-    game: pairs
-    extraGames: [lightning]
-    clefs: [treble, bass]
-    levels: 2          # nota e nome ; mesma nota nas duas claves (Lá3–Mi4)
-  - id: T4.6
-    title: Escreva a nota
-    game: place
-    clefs: [treble, bass]
-    levels: 2          # dentro da pauta ; com suplementares
-  - id: T4.7
-    title: Leia e toque
-    game: find
-    extraGames: [sequence]
-    clefs: [treble, bass]
-    levels: 2          # clave de fá, 8 teclas ; duas claves, 15 teclas
-  - id: T4.8
-    title: Hastes
-    game: spot
-    extraGames: [lightning]
-    clefs: [treble]
-    stems: true
-    levels: 1          # Dó4–Lá5, sem a 3ª linha
-  - id: T4.9
-    title: Revisão
-    game: mixed
-    levels: 2
-    finalRoundsToPass: 3
+- id: T4.1
+  title: A clave de fá
+  levels: 1
+  objectives:
+  - T4-O01
+  roundsD11: 2
+  roundsPilot: 1
+- id: T4.2
+  title: As notas na clave de fá
+  levels: 2
+  objectives:
+  - T4-O02
+  - T4-O03
+  roundsD11: 3
+  roundsPilot: 2
+- id: T4.3
+  title: Linhas suplementares na clave de sol
+  levels: 1
+  objectives:
+  - T4-O04
+  roundsD11: 2
+  roundsPilot: 1
+- id: T4.4
+  title: Linhas suplementares na clave de fá
+  levels: 1
+  objectives:
+  - T4-O05
+  roundsD11: 2
+  roundsPilot: 1
+- id: T4.5
+  title: As duas claves
+  levels: 2
+  objectives:
+  - T4-O06
+  - T4-O07
+  roundsD11: 3
+  roundsPilot: 2
+- id: T4.6
+  title: Escreva a nota
+  levels: 2
+  objectives:
+  - T4-O08
+  - T4-O09
+  roundsD11: 3
+  roundsPilot: 2
+- id: T4.7
+  title: Leia e toque
+  levels: 2
+  objectives:
+  - T4-O10
+  - T4-O11
+  roundsD11: 3
+  roundsPilot: 2
+- id: T4.8
+  title: Ouça nas duas claves
+  levels: 1
+  objectives:
+  - T4-O12
+  roundsD11: 2
+  roundsPilot: 1
+- id: T4.9
+  title: Revisão
+  levels: 2
+  objectives:
+  - T4-O13
+  - T4-O14
+  roundsD11: 4
+  roundsPilot: 3
 rules:
   questionsPerRound: 10
   passScore: 8
-  roundsOnLastLevel: 2
-  noteRange: { treble: [A3, C6], bass: [C2, E4] }
-  stems: false         # só a T4.8 usa
+  partialCounts: false
+  stems: false
   maxLedgerLines: 2
-  maxYesNoPerRound: 2
-  maxClefQuestionPerRound: 3
-  maxLongQuestionPerRound: 3   # 4 para o jogo principal da T4.5 e da T4.8
+  maxConsecutiveFamily: 3
+  maxYesNo: 2
+  maxClefQuestions: 3
+  maxLongPerGame: 3
+  exceptions:
+    O06/O07:
+      pairs: 4
+    O08/O09:
+      place: 10
+      families: 3
+    O13/O14:
+      families: mais de 4 por cobertura
+      minGames: 3
+  D11:
+    lastRegular: 2
+    lastReview: 3
+    rounds: 24
+    consecutive: D17 geral pendente
+  pilot:
+    lastRegular: 1
+    lastReview: 2
+    accumulated: true
+    rounds: 15
+  independence:
+    replay: true
+    revealingHelp: registra prática guiada e substitui por item equivalente independente
+    invalidItem: substituir sem penalizar
+    teacherRelease: separada de evidência
+  balance: equilibrar entre possibilidades válidas; alternar excedentes; não embaralhar teclas
+staff:
+  treble:
+  - pitch: A3
+    midi: 57
+    position: -4
+    ledgerLines: 2
+  - pitch: B3
+    midi: 59
+    position: -3
+    ledgerLines: 1
+  - pitch: C4
+    midi: 60
+    position: -2
+    ledgerLines: 1
+  - pitch: D4
+    midi: 62
+    position: -1
+    ledgerLines: 0
+  - pitch: E4
+    midi: 64
+    position: 0
+    ledgerLines: 0
+  - pitch: F4
+    midi: 65
+    position: 1
+    ledgerLines: 0
+  - pitch: G4
+    midi: 67
+    position: 2
+    ledgerLines: 0
+  - pitch: A4
+    midi: 69
+    position: 3
+    ledgerLines: 0
+  - pitch: B4
+    midi: 71
+    position: 4
+    ledgerLines: 0
+  - pitch: C5
+    midi: 72
+    position: 5
+    ledgerLines: 0
+  - pitch: D5
+    midi: 74
+    position: 6
+    ledgerLines: 0
+  - pitch: E5
+    midi: 76
+    position: 7
+    ledgerLines: 0
+  - pitch: F5
+    midi: 77
+    position: 8
+    ledgerLines: 0
+  - pitch: G5
+    midi: 79
+    position: 9
+    ledgerLines: 0
+  - pitch: A5
+    midi: 81
+    position: 10
+    ledgerLines: 1
+  - pitch: B5
+    midi: 83
+    position: 11
+    ledgerLines: 1
+  - pitch: C6
+    midi: 84
+    position: 12
+    ledgerLines: 2
+  bass:
+  - pitch: C2
+    midi: 36
+    position: -4
+    ledgerLines: 2
+  - pitch: D2
+    midi: 38
+    position: -3
+    ledgerLines: 1
+  - pitch: E2
+    midi: 40
+    position: -2
+    ledgerLines: 1
+  - pitch: F2
+    midi: 41
+    position: -1
+    ledgerLines: 0
+  - pitch: G2
+    midi: 43
+    position: 0
+    ledgerLines: 0
+  - pitch: A2
+    midi: 45
+    position: 1
+    ledgerLines: 0
+  - pitch: B2
+    midi: 47
+    position: 2
+    ledgerLines: 0
+  - pitch: C3
+    midi: 48
+    position: 3
+    ledgerLines: 0
+  - pitch: D3
+    midi: 50
+    position: 4
+    ledgerLines: 0
+  - pitch: E3
+    midi: 52
+    position: 5
+    ledgerLines: 0
+  - pitch: F3
+    midi: 53
+    position: 6
+    ledgerLines: 0
+  - pitch: G3
+    midi: 55
+    position: 7
+    ledgerLines: 0
+  - pitch: A3
+    midi: 57
+    position: 8
+    ledgerLines: 0
+  - pitch: B3
+    midi: 59
+    position: 9
+    ledgerLines: 0
+  - pitch: C4
+    midi: 60
+    position: 10
+    ledgerLines: 1
+  - pitch: D4
+    midi: 62
+    position: 11
+    ledgerLines: 1
+  - pitch: E4
+    midi: 64
+    position: 12
+    ledgerLines: 2
+equivalences: &id001
+- A3
+- B3
+- C4
+- D4
+- E4
+keyboard:
+  O10:
+    range:
+    - F2
+    - F3
+    targets:
+    - G2
+    - F3
+    anchor: F2 com minimapa relativo a C4
+  O11:
+    bass:
+    - - C2
+      - C4
+    - - C3
+      - C5
+    treble:
+    - - C3
+      - C5
+    - - C4
+      - C6
+  O08/O09:
+    bass:
+    - - C2
+      - C3
+    - - C3
+      - C4
+    - - C4
+      - C5
+    treble:
+    - - C3
+      - C4
+    - - C4
+      - C5
+    - - C5
+      - C6
+  windowBeforeTarget: true
+  eligibleWindowsOnly: true
+  neutralScroll: true
+  allTargetsInWindow: true
+  anchor: referência conhecida não reveladora; minimizar associação com alvo; minimapa com C4 quando fora do recorte
+placement:
+  O08: 9
+  O09: 17
+  excludeAllValidInitial: true
+  nearestValidDistance:
+  - 2
+  - 5
+  audioAfterConfirmation: true
+  transcriptionDirections:
+    trebleToBass: 2
+    bassToTreble: 2
+  fallback: reamostrar; relaxar distância apenas se explicitado e necessário, nunca iniciar em gabarito
+pairs:
+  size: 3
+  uniqueMatch: true
+  noRepeatTrio: true
+  score:
+    3: ✓
+    1: '~'
+    0: ✗
+  componentsNotIndependent: true
+spot:
+  cards: 4
+  distinctTrueNames: true
+  distinctLabels: true
+  uniqueError: true
+  correctNameOfErrorAbsent: true
+sequences:
+  length:
+  - 3
+  - 4
+  allowRepeat: true
+  O03/O10Steps:
+  - 0
+  - -1
+  - 1
+  O11Steps:
+  - 0
+  - -1
+  - 1
+  - -2
+  - 2
+  O10/O11:
+    nominal: 1
+    instrumental: 2
+  providedReferenceExcluded: true
+  audioAfterConfirmation: true
+  exactPitchRequiredInstrumental: true
+  partial: ao menos um componente correto de nome ou altura mas não todos os componentes exatos; preservar contadores
+    separados
+audio:
+  O12:
+    AP:
+      trebleOnly: 1
+      bassOnly: 1
+      mixedClefs: 2
+      mixedCorrectOneEach: true
+      prefixTwoMin: 2
+      prefixAndFinalMin: 1
+    PA:
+      count: 3
+      balanceClefs: 2–1 alternado
+    AR:
+      lower: 1
+      equal: 1
+      higher: 1
+  length:
+  - 3
+  - 4
+  steps:
+  - -1
+  - 0
+  - 1
+  mixedRange: *id001
+  sameStartAndLength: true
+  distinctPitchSequences: true
+  instrument: piano
+  replay: true
+  audibilityValidationPending: true
+  noSoundWrittenOptionsBeforeConfirm: true
+  PAOptionsAudible: true
+  futureExtension: saltos e cinco notas somente após validação e aprovação
+supplementary:
+  O04/O05:
+    upperPrimary: 5
+    lowerPrimary: 5
+    positionLineSpace: 2–1 alternado
+    spotPrimary: cartão incorreto
+migration:
+  preservePartId: T4.8
+  old: Hastes/v1
+  new: T4-O12/v2.0
+  noRetroactiveLock: true
+  preserveHistory: true
+  oldNotNewEvidence: true
+  pendingAttempt: guardar versão e não misturar itens
+  stemsT5: D03 resolvida; localização interna pendente; sem aprovação automática
+objectives:
+- id: T4-O01
+  part: T4.1
+  level: 1
+  goal: Identificar a referência da clave de fá e deduzir as notas vizinhas
+  competencies: C08; C06
+  prerequisites: T3-O05, C06
+  scope: bass D3–G3; determinações de clave em posições 4–7, com nomes de ambas as claves
+  diagnosticError: Aplicar a clave de sol ou trocar a direção da sequência
+  guided: Explicar por que os dois pontos indicam Fá e descobrir Ré/Mi/Sol ao redor.
+  recipe:
+  - id: NOM
+    count: 4
+    game: lightning
+    evidence: Nome da nota
+    example: Terceira linha em fá → Ré.
+  - id: REF
+    count: 2
+    game: lightning
+    evidence: Escolha da nota de referência
+    example: Entre Mi3 e Fá3, qual é Fá? → Fá3.
+  - id: CLV
+    count: 2
+    game: lightning
+    evidence: Determinação de clave
+    example: Pauta sem clave, 3ª linha, Si → sol; Ré → fá.
+  - id: VIZ
+    count: 2
+    game: lightning
+    evidence: Relação nominal
+    example: Qual nome fica logo acima de Fá3? → Sol.
+  passCriterion: 10 itens independentes; >=8 corretos integrais; parcial sem ponto
+- id: T4-O02
+  part: T4.2
+  level: 1
+  goal: Nomear e relacionar Dó3–Lá3 na clave de fá
+  competencies: C08; C06
+  prerequisites: O01
+  scope: bass C3–A3
+  diagnosticError: Transferir nomes da clave de sol
+  guided: Explorar a partir do Fá3 e das posições Dó3 e Lá3.
+  recipe:
+  - id: NOM
+    count: 4
+    game: lightning
+    evidence: Nomeação
+    example: 2º espaço → Dó.
+  - id: VIZ
+    count: 3
+    game: lightning
+    evidence: Vizinhança
+    example: Nota imediatamente abaixo de Fá3 → Mi3.
+  - id: ERR
+    count: 3
+    game: spot
+    evidence: Identificar rótulo incorreto
+    example: C3/Dó, D3/Ré, F3/Fá, A3/Sol → quarto cartão, Lá.
+  passCriterion: 10 itens independentes; >=8 corretos integrais; parcial sem ponto
+- id: T4-O03
+  part: T4.2
+  level: 2
+  goal: Ler as nove posições internas e sequências curtas em fá
+  competencies: C08; C02/C06 conforme item
+  prerequisites: O02
+  scope: bass G2–A3; sequências 3–4 notas vizinhas ou repetidas
+  diagnosticError: Perder direção ou usar a clave errada
+  guided: Usar Sol2, Fá3 e Lá3 como referências; ler uma sequência em ambas as direções.
+  recipe:
+  - id: NOM
+    count: 4
+    game: lightning
+    evidence: Nomeação
+    example: 1ª linha → Sol.
+  - id: REL
+    count: 2
+    game: lightning
+    evidence: Leitura relacional
+    example: Sol2–Lá2–Si2 → subiu duas vezes.
+  - id: SEQ-N
+    count: 2
+    game: sequence
+    evidence: Montagem nominal
+    example: D3 E3 E3 F3 → Ré Mi Mi Fá.
+  - id: ERR
+    count: 2
+    game: spot
+    evidence: Erro único
+    example: G2/Sol, A2/Lá, C3/Dó, D3/Mi → quarto, Ré.
+  passCriterion: 10 itens independentes; >=8 corretos integrais; parcial sem ponto
+- id: T4-O04
+  part: T4.3
+  level: 1
+  goal: Nomear e localizar linhas e espaços externos em sol
+  competencies: C08; C06
+  prerequisites: T3-O09
+  scope: treble A3–D4 e G5–C6
+  diagnosticError: Contar na direção errada; confundir linha e espaço
+  guided: Estender Dó central e Sol5 para as posições externas, primeiro abaixo, depois acima.
+  recipe:
+  - id: NOM
+    count: 4
+    game: lightning
+    evidence: Nomeação
+    example: 2ª linha suplementar inferior → Lá3.
+  - id: SUP
+    count: 3
+    game: lightning
+    evidence: Identificação de posição
+    example: Si3 → 2º espaço suplementar inferior.
+  - id: ERR
+    count: 3
+    game: spot
+    evidence: Erro único
+    example: A3/Lá, B3/Si, D4/Ré, C6/Mi → quarto, Dó.
+  passCriterion: 10 itens independentes; >=8 corretos integrais; parcial sem ponto
+- id: T4-O05
+  part: T4.4
+  level: 1
+  goal: Transferir a lógica das suplementares para fá
+  competencies: C08; C06
+  prerequisites: O01–O04
+  scope: bass C2–F2 e B3–E4
+  diagnosticError: Aplicar nomes de sol ou inverter região
+  guided: Comparar Dó4 nas duas claves e estender as posições externas de fá.
+  recipe:
+  - id: NOM
+    count: 4
+    game: lightning
+    evidence: Nomeação
+    example: 2ª linha suplementar superior → Mi4.
+  - id: SUP
+    count: 3
+    game: lightning
+    evidence: Identificação de posição
+    example: Fá2 → 1º espaço suplementar inferior, sem linha extra.
+  - id: ERR
+    count: 3
+    game: spot
+    evidence: Erro único
+    example: C2/Dó, D2/Ré, E2/Mi, B3/Sol → quarto, Si.
+  passCriterion: 10 itens independentes; >=8 corretos integrais; parcial sem ponto
+- id: T4-O06
+  part: T4.5
+  level: 1
+  goal: Alternar corretamente as referências de sol e fá
+  competencies: C08; C06
+  prerequisites: O03–O05
+  scope: duas claves; 17 alturas por clave
+  diagnosticError: Usar a referência da outra clave
+  guided: Comparar a mesma posição com nomes diferentes e alternar clave entre cartões.
+  recipe:
+  - id: PAR-N
+    count: 4
+    game: pairs
+    evidence: Pares nominais
+    example: sol E4, fá D3, fá F3 → Mi, Ré, Fá.
+  - id: NOM
+    count: 4
+    game: lightning
+    evidence: Nomeação
+    example: 3ª linha em sol → Si; em fá → Ré.
+  - id: CLV
+    count: 2
+    game: lightning
+    evidence: Determinação de clave
+    example: 4ª linha e Ré → sol; Fá → fá.
+  passCriterion: 10 itens independentes; >=8 corretos integrais; parcial sem ponto
+- id: T4-O07
+  part: T4.5
+  level: 2
+  goal: Reconhecer alturas equivalentes e comparar registros
+  competencies: C07; C08
+  prerequisites: O06, C07
+  scope: Lá3–Mi4 para equivalência; comparações no alcance de cada clave
+  diagnosticError: Confundir mesmo nome com mesma altura
+  guided: Demonstrar as cinco equivalências; tocar o mesmo som sem mudar sua altura.
+  recipe:
+  - id: PAR-H
+    count: 4
+    game: pairs
+    evidence: Pares por altura
+    example: A3 C4 E4 em sol ↔ mesmas alturas em fá.
+  - id: EQ
+    count: 3
+    game: lightning
+    evidence: Selecionar representação equivalente
+    example: Dó4 em sol → Dó4 em fá, não Dó3.
+  - id: CMP-H
+    count: 3
+    game: lightning
+    evidence: Comparação de alturas
+    example: Nota 1 C4 em sol; Nota 2 B3 em fá → mais grave.
+  passCriterion: 10 itens independentes; >=8 corretos integrais; parcial sem ponto
+- id: T4-O08
+  part: T4.6
+  level: 1
+  goal: Escrever alturas nas nove posições internas de cada clave
+  competencies: C09; C08/C07 conforme item
+  prerequisites: T3-O06–O11, O03/O06
+  scope: sol E4–F5; fá G2–A3
+  diagnosticError: Posição da outra clave ou registro incorreto
+  guided: Posicionar uma nota por nome, tecla e relação; corrigir antes de confirmar.
+  recipe:
+  - id: PN
+    count: 4
+    game: place
+    evidence: Nome → pauta
+    example: 'Ponha um Mi em sol: E4 ou E5.'
+  - id: KP
+    count: 3
+    game: place
+    evidence: Teclado → pauta
+    example: Tecla D3 → 3ª linha em fá.
+  - id: PV
+    count: 3
+    game: place
+    evidence: Escrita por vizinhança
+    example: Logo acima de F3 em fá → G3.
+  passCriterion: 10 itens independentes; >=8 corretos integrais; parcial sem ponto
+- id: T4-O09
+  part: T4.6
+  level: 2
+  goal: Escrever alturas externas e transcrever entre claves
+  competencies: C09; C08/C07 conforme item
+  prerequisites: O04–O08
+  scope: 17 posições por clave; transcrição somente A3–E4
+  diagnosticError: Preservar a posição em vez da altura
+  guided: Comparar cinco equivalências; transcrever uma nota e depois 2–3 guiadas.
+  recipe:
+  - id: PNR
+    count: 3
+    game: place
+    evidence: Nome e região/registro
+    example: Lá acima da pauta em sol → A5.
+  - id: KP
+    count: 3
+    game: place
+    evidence: Teclado → pauta
+    example: Tecla C2 → 2ª linha suplementar inferior em fá.
+  - id: TRA
+    count: 4
+    game: place
+    evidence: Transcrição exata
+    example: C4 em sol → 1ª linha suplementar superior em fá.
+  passCriterion: 10 itens independentes; >=8 corretos integrais; parcial sem ponto
+- id: T4-O10
+  part: T4.7
+  level: 1
+  goal: Relacionar alturas da região Sol2–Fá3 à tecla exata e ler sequências
+  competencies: C08; C07/C06/C02 conforme item
+  prerequisites: O03, T3-O10–O12
+  scope: fá G2–F3; recorte F2–F3; sequências 3–4 vizinhas/repetidas
+  diagnosticError: Mesmo nome em outra oitava
+  guided: Mapa do teclado mostra Fá2 em relação ao Dó central; comparar os dois Fás.
+  recipe:
+  - id: LOC
+    count: 5
+    game: find
+    evidence: Localização exata
+    example: F3 escrito → Fá3, não Fá2.
+  - id: CMP-I
+    count: 2
+    game: find
+    evidence: Localizar extremo
+    example: 'G2 e D3: toque o mais grave → G2.'
+  - id: SEQ
+    count: 3
+    game: sequence
+    evidence: Sequência nominal ou instrumental
+    example: G2 A2 A2 B2 → Sol Lá Lá Si ou teclas G2 A2 A2 B2.
+  passCriterion: 10 itens independentes; >=8 corretos integrais; parcial sem ponto
+- id: T4-O11
+  part: T4.7
+  level: 2
+  goal: Ler e tocar nas duas claves, incluindo suplementares e pequenos saltos
+  competencies: C08; C07/C06/C02 conforme item
+  prerequisites: O10, O04–O07
+  scope: 17 posições por clave; 3–4 notas; movimentos 0, ±1, ±2 posições naturais
+  diagnosticError: Perder transição, registro ou clave
+  guided: Alternar pautas e recortes; demonstrar salto de duas posições sem nome intervalar.
+  recipe:
+  - id: LOC
+    count: 4
+    game: find
+    evidence: Localização exata
+    example: C6 em sol → C6.
+  - id: CMP-I
+    count: 3
+    game: find
+    evidence: Localizar extremo
+    example: 'C2 e E2 em fá: toque a mais aguda → E2.'
+  - id: SEQ
+    count: 3
+    game: sequence
+    evidence: Sequência nominal ou instrumental
+    example: C4 E4 D4 D4 em sol → teclas C4 E4 D4 D4.
+  passCriterion: 10 itens independentes; >=8 corretos integrais; parcial sem ponto
+- id: T4-O12
+  part: T4.8
+  level: 1
+  goal: Relacionar alturas e melodias ouvidas às duas claves com referência inicial
+  competencies: C01/C02/C08/C07 conforme item
+  prerequisites: T3-O13/O14, O05/O07
+  scope: 3–4 sons, vizinhas/repetições; duas claves juntas apenas A3–E4
+  diagnosticError: Ignorar movimento intermediário ou confundir registro
+  guided: Ouvir a referência; comparar a escrita do Dó central e melodias em cada clave.
+  recipe:
+  - id: AP
+    count: 4
+    game: listen
+    evidence: Áudio → pauta
+    example: C4 D4 E4 D4 vs C4 D4 C4 D4 → alternativa que coincide com áudio.
+  - id: PA
+    count: 3
+    game: listen
+    evidence: Pauta → áudio
+    example: Pauta em fá D3 E3 F3 E3 → gravação dessas alturas.
+  - id: AR
+    count: 3
+    game: listen
+    evidence: Comparação auditiva relativa
+    example: Referência C4, depois B3 → mais grave.
+  passCriterion: 10 itens independentes; >=8 corretos integrais; parcial sem ponto
+- id: T4-O13
+  part: T4.9
+  level: 1
+  goal: Recuperar as oito partes anteriores com evidência independente
+  competencies: revisão dos objetivos de origem
+  prerequisites: O01–O12
+  scope: Cobertura R13 1–2–1–1–1–1–1–2
+  diagnosticError: Lacuna localizada por objetivo
+  guided: Retomar somente os erros; não dar resposta antes da avaliação.
+  recipe:
+  - id: CLV
+    count: 1
+    game: lightning
+    evidence: Determinação de clave
+    example: Pauta sem clave, 3ª linha, Si → sol; Ré → fá.
+    origin: T4-O01
+  - id: NOM
+    count: 1
+    game: lightning
+    evidence: Nomeação
+    example: 2º espaço → Dó.
+    origin: T4-O02
+  - id: SEQ-N
+    count: 1
+    game: sequence
+    evidence: Montagem nominal
+    example: D3 E3 E3 F3 → Ré Mi Mi Fá.
+    origin: T4-O03
+  - id: SUP
+    count: 1
+    game: lightning
+    evidence: Identificação de posição
+    example: Si3 → 2º espaço suplementar inferior.
+    origin: T4-O04
+  - id: NOM
+    count: 1
+    game: lightning
+    evidence: Nomeação
+    example: 2ª linha suplementar superior → Mi4.
+    origin: T4-O05
+  - id: EQ
+    count: 1
+    game: lightning
+    evidence: Selecionar representação equivalente
+    example: Dó4 em sol → Dó4 em fá, não Dó3.
+    origin: T4-O07
+  - id: KP
+    count: 1
+    game: place
+    evidence: Teclado → pauta
+    example: Tecla D3 → 3ª linha em fá.
+    origin: T4-O08
+  - id: LOC
+    count: 1
+    game: find
+    evidence: Localização exata
+    example: F3 escrito → Fá3, não Fá2.
+    origin: T4-O10
+  - id: AP
+    count: 1
+    game: listen
+    evidence: Áudio → pauta
+    example: C4 D4 E4 D4 vs C4 D4 C4 D4 → alternativa que coincide com áudio.
+    origin: T4-O12
+  - id: PA
+    count: 1
+    game: listen
+    evidence: Pauta → áudio
+    example: Pauta em fá D3 E3 F3 E3 → gravação dessas alturas.
+    origin: T4-O12
+  passCriterion: 10 itens independentes; >=8 corretos integrais; parcial sem ponto
+- id: T4-O14
+  part: T4.9
+  level: 2
+  goal: Integrar conhecimentos em novos registros, recortes e sequências
+  competencies: revisão dos objetivos de origem
+  prerequisites: O01–O13
+  scope: Cobertura R14 1–1–1–1–2–1–1–2
+  diagnosticError: Falha de transferência ou de registro
+  guided: Exemplos guiados diferentes dos itens avaliativos.
+  recipe:
+  - id: REF
+    count: 1
+    game: lightning
+    evidence: Escolha da nota de referência
+    example: Entre Mi3 e Fá3, qual é Fá? → Fá3.
+    origin: T4-O01
+  - id: ERR
+    count: 1
+    game: spot
+    evidence: Erro único
+    example: G2/Sol, A2/Lá, C3/Dó, D3/Mi → quarto, Ré.
+    origin: T4-O03
+  - id: NOM
+    count: 1
+    game: lightning
+    evidence: Nomeação
+    example: 2ª linha suplementar inferior → Lá3.
+    origin: T4-O04
+  - id: SUP
+    count: 1
+    game: lightning
+    evidence: Identificação de posição
+    example: Fá2 → 1º espaço suplementar inferior, sem linha extra.
+    origin: T4-O05
+  - id: PAR-N
+    count: 1
+    game: pairs
+    evidence: Pares nominais
+    example: sol E4, fá D3, fá F3 → Mi, Ré, Fá.
+    origin: T4-O06
+  - id: EQ
+    count: 1
+    game: lightning
+    evidence: Selecionar representação equivalente
+    example: Dó4 em sol → Dó4 em fá, não Dó3.
+    origin: T4-O07
+  - id: TRA
+    count: 1
+    game: place
+    evidence: Transcrição exata
+    example: C4 em sol → 1ª linha suplementar superior em fá.
+    origin: T4-O09
+  - id: SEQ
+    count: 1
+    game: sequence
+    evidence: Sequência nominal ou instrumental
+    example: C4 E4 D4 D4 em sol → teclas C4 E4 D4 D4.
+    origin: T4-O11
+  - id: AP
+    count: 1
+    game: listen
+    evidence: Áudio → pauta
+    example: C4 D4 E4 D4 vs C4 D4 C4 D4 → alternativa que coincide com áudio.
+    origin: T4-O12
+  - id: AR
+    count: 1
+    game: listen
+    evidence: Comparação auditiva relativa
+    example: Referência C4, depois B3 → mais grave.
+    origin: T4-O12
+  passCriterion: 10 itens independentes; >=8 corretos integrais; parcial sem ponto

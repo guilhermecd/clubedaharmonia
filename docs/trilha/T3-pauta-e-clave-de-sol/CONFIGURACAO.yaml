@@ -1,52 +1,682 @@
 stage: T3
 title: Pauta e clave de sol
-games: [lightning, find, listen]   # Relâmpago, Ache no instrumento, Ouça e responda
+version: '2.0'
+status: especificacao-pedagogica-aprovada-validacao-pendente
+experimental: true
+implementationCompatible: false
+games:
+- lightning
+- find
+- listen
+- staff-placement
+- sequence
+gameIdsNote: IDs de staff-placement e sequence são rótulos documentais, não contrato de código.
 substages:
-  - id: T3.1
-    title: Linhas e espaços
-    game: lightning
-    stimulus: staff-no-clef
-    answers: text
-    levels: 2          # linha/espaço + qual linha ; tudo misturado
-  - id: T3.2
-    title: Mais agudo na pauta
-    game: lightning
-    stimulus: staff-two-notes
-    levels: 2          # distantes; vizinhas
-  - id: T3.3
-    title: A clave de sol
-    game: lightning
-    stimulus: staff
-    levels: 1          # Fá Sol Lá Si, tipos misturados
-  - id: T3.4
-    title: As notas da pauta
-    game: lightning
-    stimulus: staff
-    levels: 2          # Mi4–Ré5 ; Mi4–Fá5
-  - id: T3.5
-    title: Dó central
-    game: lightning
-    stimulus: staff
-    levels: 2          # Dó4–Sol4 ; Dó4–Sol5 (Relâmpago T3 atual)
-  - id: T3.6
-    title: Leia e toque
-    game: find
-    stimulus: staff
-    levels: 3          # Mi4–Dó5 ; Mi4–Fá5 ; Dó4–Sol5
-  - id: T3.7
-    title: Ouça na pauta
-    game: listen
-    answers: staff
-    levels: 2          # melodia sobe/desce ; nota com Dó de referência (5ª ou mais)
-  - id: T3.8
-    title: Revisão
-    game: mixed
-    levels: 2
-    finalRoundsToPass: 3
+- id: T3.1
+  title: Linhas e espaços
+  levels: 2
+  objectives:
+  - T3-O01
+  - T3-O02
+  roundsD11: 3
+  roundsPilot: 2
+- id: T3.2
+  title: Mais agudo na pauta
+  levels: 2
+  objectives:
+  - T3-O03
+  - T3-O04
+  roundsD11: 3
+  roundsPilot: 2
+- id: T3.3
+  title: A clave de sol
+  levels: 1
+  objectives:
+  - T3-O05
+  roundsD11: 2
+  roundsPilot: 1
+- id: T3.4
+  title: As notas da pauta
+  levels: 2
+  objectives:
+  - T3-O06
+  - T3-O07
+  roundsD11: 3
+  roundsPilot: 2
+- id: T3.5
+  title: Dó central
+  levels: 2
+  objectives:
+  - T3-O08
+  - T3-O09
+  roundsD11: 3
+  roundsPilot: 2
+- id: T3.6
+  title: Leia e toque
+  levels: 3
+  objectives:
+  - T3-O10
+  - T3-O11
+  - T3-O12
+  roundsD11: 4
+  roundsPilot: 3
+- id: T3.7
+  title: Ouça na pauta
+  levels: 2
+  objectives:
+  - T3-O13
+  - T3-O14
+  roundsD11: 3
+  roundsPilot: 2
+- id: T3.8
+  title: Revisão
+  levels: 2
+  objectives:
+  - T3-O15
+  - T3-O16
+  roundsD11: 4
+  roundsPilot: 3
 rules:
   questionsPerRound: 10
   passScore: 8
   roundsOnLastLevel: 2
-  noteRange: [C4, G5]
+  finalRoundsToPass: 3
+  noteRange:
+  - C4
+  - G5
   stems: false
   ledgerLines: only-middle-c
+  pilot:
+    enabledForSpecification: true
+    enabledInProduction: false
+    roundsPerLevel: 1
+    finalRoundsToPass: 2
+    accumulated: true
+    minimumRounds: 17
+    comparatorRounds: 25
+  partialCountsForPass: false
+  teacherUnlock: true
+  replayFree: true
+  revealingHelp: record-guided-and-replace-equivalent-independent
+  invalidItem: replace-not-penalize
+  maxConsecutiveFamily: 3
+  maxYesNo: 2
+  usualFamilyCount:
+  - 3
+  - 4
+  familyCountExceptions:
+    T3-O13: 2
+    T3-O14: 2
+    T3-O15: coverage
+    T3-O16: coverage
+  balance: difference-at-most-one-when-feasible; rotate surplus; honor musical constraints
+staff:
+  clef: treble
+  positions:
+  - p: -2
+    pitch: C4
+    midi: 60
+    name: Dó
+    ledgerBelow: 1
+  - p: -1
+    pitch: D4
+    midi: 62
+    name: Ré
+    ledgerBelow: 0
+  - p: 0
+    pitch: E4
+    midi: 64
+    name: Mi
+    ledgerBelow: 0
+  - p: 1
+    pitch: F4
+    midi: 65
+    name: Fá
+    ledgerBelow: 0
+  - p: 2
+    pitch: G4
+    midi: 67
+    name: Sol
+    ledgerBelow: 0
+  - p: 3
+    pitch: A4
+    midi: 69
+    name: Lá
+    ledgerBelow: 0
+  - p: 4
+    pitch: B4
+    midi: 71
+    name: Si
+    ledgerBelow: 0
+  - p: 5
+    pitch: C5
+    midi: 72
+    name: Dó
+    ledgerBelow: 0
+  - p: 6
+    pitch: D5
+    midi: 74
+    name: Ré
+    ledgerBelow: 0
+  - p: 7
+    pitch: E5
+    midi: 76
+    name: Mi
+    ledgerBelow: 0
+  - p: 8
+    pitch: F5
+    midi: 77
+    name: Fá
+    ledgerBelow: 0
+  - p: 9
+    pitch: G5
+    midi: 79
+    name: Sol
+    ledgerBelow: 0
+  unanchoredStaffAudio: false
+placement:
+  initial: all taught positions minus all valid targets
+  ranges:
+    T3-O06:
+    - E4
+    - D5
+    T3-O07:
+    - E4
+    - F5
+    T3-O08:
+    - C4
+    - G4
+    T3-O09:
+    - C4
+    - G5
+    T3-O11:
+    - E4
+    - F5
+  soundBeforeConfirm: false
+  step: 1
+keyboard:
+  ranges:
+    T3-O10:
+    - C4
+    - C5
+    T3-O11:
+    - C4
+    - C6
+    T3-O12:
+    - C4
+    - C6
+  neutralScroll: true
+  anchor: familiar-varied-exclude-all-assessed-targets
+  extraKeysNotTargets: true
+audio:
+  reference: written-and-audible
+  originalReplayFree: true
+  alternativesAudibleBeforeConfirm: false
+  O13:
+    length:
+    - 3
+    - 4
+    steps:
+    - -1
+    - 1
+  O14:
+    length:
+    - 4
+    - 5
+    steps:
+    - -1
+    - 0
+    - 1
+    associationItems: 6
+    minCommonPrefix2: 3
+    minCommonPrefix2AndFinal: 2
+    relativeItems: 4
+    relativeDirections:
+    - -1
+    - 0
+    - 1
+constructionLimits:
+  T3-O06:
+  - 2
+  - 0
+  T3-O07:
+  - 2
+  - 2
+  T3-O08:
+  - 3
+  - 0
+  T3-O09:
+  - 3
+  - 0
+  T3-O11:
+  - 3
+  - 0
+  T3-O12:
+  - 0
+  - 3
+  T3-O15:
+  - 2
+  - 0
+  T3-O16:
+  - 1
+  - 2
+constructionLimitOrder:
+- staff-placement
+- sequence
+families:
+  LS:
+    game: lightning
+    description: Classificar linha/espaço sem clave; duas opções; sem áudio.
+    competencies:
+    - C08
+    evidenceMode: visual-nominal-or-relational
+  LI:
+    game: lightning
+    description: Nomear linha 1–5 a partir da posição; quatro linhas distintas, incluindo o gabarito.
+    competencies:
+    - C08
+    evidenceMode: visual-nominal-or-relational
+  ES:
+    game: lightning
+    description: Nomear espaço 1–4; quatro opções distintas.
+    competencies:
+    - C08
+    evidenceMode: visual-nominal-or-relational
+  LM:
+    game: lightning
+    description: Nomear posição interna; quatro posições distintas, misturando linhas/espaços.
+    competencies:
+    - C08
+    evidenceMode: visual-nominal-or-relational
+  PS:
+    game: lightning
+    description: Escolher entre duas notas distintas qual ocupa a posição indicada, sem clave.
+    competencies:
+    - C08
+    evidenceMode: visual-nominal-or-relational
+  CP:
+    game: lightning
+    description: 'Comparar alturas em uma mesma clave: mais grave/aguda ou relação da segunda com primeira; pares distintos
+      no O03.'
+    competencies:
+    - C08
+    - C01
+    evidenceMode: visual-nominal-or-relational
+  CT:
+    game: lightning
+    description: Escolher a representação de teclado que conserva a ordem relativa de dois sons da pauta; não exige nome nem
+      altura exata; duas alternativas distintas; referência gráfica consistente.
+    competencies:
+    - C08
+    - C01
+    evidenceMode: visual-nominal-or-relational
+  DR:
+    game: lightning
+    description: Indicar direção ascendente/descendente de duas posições, sem exigir nomes.
+    competencies:
+    - C08
+    - C02
+    evidenceMode: visual-nominal-or-relational
+  CI:
+    game: lightning
+    description: 'Classificar relação da segunda posição com primeira: grave/aguda/igual; incluir pares iguais.'
+    competencies:
+    - C08
+    - C01
+    evidenceMode: visual-nominal-or-relational
+  TR:
+    game: lightning
+    description: Identificar trajetória de 3–4 notas naturais por movimentos vizinhos ou repetição, com alternativas que diferem
+      no movimento; sem áudio prévio.
+    competencies:
+    - C08
+    - C02
+    evidenceMode: visual-nominal-or-relational
+  NM:
+    game: lightning
+    description: Nomear a nota mostrada; quatro nomes distintos dentre os ensinados; nome não exige registro.
+    competencies:
+    - C08
+    - C06
+    evidenceMode: visual-nominal-or-relational
+  SG:
+    game: lightning
+    description: Selecionar Sol4 entre duas notas ou identificar a segunda linha como referência da clave; evitar Sim/Não
+      desnecessário.
+    competencies:
+    - C08
+    evidenceMode: visual-nominal-or-relational
+  VZ:
+    game: lightning
+    description: Deduzir nome de nota vizinha de referência escrita; quatro nomes distintos do alcance permitido.
+    competencies:
+    - C08
+    - C06
+    evidenceMode: visual-nominal-or-relational
+  SP:
+    game: lightning
+    description: Selecionar entre duas posições aquela com nome solicitado; exatamente uma alternativa válida.
+    competencies:
+    - C08
+    - C06
+    evidenceMode: visual-nominal-or-relational
+  PN:
+    game: staff-placement
+    description: Posicionar nota pedida com nome ou referência de altura; gabarito como conjunto de posições; movimento sem
+      som, confirmar.
+    competencies:
+    - C09
+    evidenceMode: written
+  SN:
+    game: sequence
+    description: Ler 3–4 notas e montar nomes em ordem usando banco reutilizável; sem áudio das escolhas antes de confirmar.
+    competencies:
+    - C08
+    - C06
+    - C02
+    evidenceMode: visual-nominal-or-relational
+  RG:
+    game: lightning
+    description: Distinguir ocorrências de um nome por registro, e.g. qual Mi mais grave; duas posições válidas no alcance,
+      alvo único.
+    competencies:
+    - C08
+    - C07
+    evidenceMode: visual-nominal-or-relational
+  TK:
+    game: find
+    description: Tocar altura exata escrita, teclado com referência de registro não reveladora.
+    competencies:
+    - C08
+    - C07
+    evidenceMode: visual-instrumental
+  TG:
+    game: find
+    description: Tocar a mais grave entre duas notas distintas escritas.
+    competencies:
+    - C08
+    - C07
+    evidenceMode: visual-instrumental
+  TA:
+    game: find
+    description: Tocar a mais aguda entre duas notas distintas escritas.
+    competencies:
+    - C08
+    - C07
+    evidenceMode: visual-instrumental
+  TC:
+    game: find
+    description: Tocar a mais grave ou aguda dentre duas notas distintas; equilibrar os enunciados.
+    competencies:
+    - C08
+    - C07
+    evidenceMode: visual-instrumental
+  KP:
+    game: staff-placement
+    description: Escrever altura exata da tecla marcada com referência inequívoca de registro; sem som durante movimento.
+    competencies:
+    - C09
+    - C07
+    evidenceMode: written
+  SK:
+    game: sequence
+    description: Selecionar em ordem 3–4 alturas exatas no teclado; confirmar antes de ouvir resposta; permitir repetição.
+    competencies:
+    - C08
+    - C07
+    - C02
+    evidenceMode: visual-instrumental
+  AM:
+    game: listen
+    description: Escolher entre duas pautas a melodia ouvida; primeira nota comum escrita/sonora; 3–4 notas vizinhas, sem
+      repetir, divergência variável.
+    competencies:
+    - C08
+    - C02
+    evidenceMode: auditory-integrated
+  AF:
+    game: listen
+    description: Identificar a última altura ouvida em duas pautas de uma nota; primeiras alturas de referência escritas e
+      tocadas; finais distintos, sem exibir a sequência correta.
+    competencies:
+    - C08
+    - C02
+    - C01
+    evidenceMode: auditory-integrated
+  AX:
+    game: listen
+    description: Escolher entre duas pautas com 4–5 notas por vizinhança ou repetição; mesma primeira altura, comprimento,
+      timbre e ritmo; cotas de divergência.
+    competencies:
+    - C08
+    - C02
+    evidenceMode: auditory-integrated
+  AR:
+    game: listen
+    description: Ouvir referência escrita e sonora e a altura seguinte vizinha ou igual; escolher entre posições válidas,
+      incluir igualdade quando aplicável.
+    competencies:
+    - C08
+    - C01
+    - C02
+    evidenceMode: auditory-integrated
+objectives:
+- id: T3-O01
+  part: T3.1
+  level: 1
+  title: Linhas
+  objective: Distinguir linha/espaço e identificar as cinco linhas de baixo para cima
+  scope: interno_sem_clave
+  prerequisites: 'T2: orientação espacial'
+  recipe:
+    LS: 4
+    LI: 4
+    PS: 2
+  diagnostic: Confusão linha/espaço; contar de cima para baixo.
+- id: T3-O02
+  part: T3.1
+  level: 2
+  title: Espaços
+  objective: Identificar quatro espaços e nove posições internas
+  scope: interno_sem_clave
+  prerequisites: O01
+  recipe:
+    ES: 4
+    LM: 4
+    PS: 2
+  diagnostic: Numerar espaço como linha; confundir posições adjacentes.
+- id: T3-O03
+  part: T3.2
+  level: 1
+  title: Altura relativa
+  objective: Comparar posições distantes (≥4 passos gráficos) e relacionar ordem vertical e horizontal
+  scope: E4–F5
+  prerequisites: O01/O02, C01
+  recipe:
+    CP: 4
+    CT: 3
+    DR: 3
+  diagnostic: Inverter grave/agudo ou eixo do teclado.
+- id: T3-O04
+  part: T3.2
+  level: 2
+  title: Movimento escrito
+  objective: Interpretar posições vizinhas, iguais e trajetórias curtas
+  scope: E4–F5
+  prerequisites: O03, C02
+  recipe:
+    CI: 4
+    TR: 3
+    CT: 3
+  diagnostic: Ignorar repetição ou mudança intermediária.
+- id: T3-O05
+  part: T3.3
+  level: 1
+  title: Clave de sol
+  objective: Identificar Sol4 na segunda linha e nomear Fá4, Sol4, Lá4, Si4
+  scope: F4–B4
+  prerequisites: O01/O02, C06
+  recipe:
+    NM: 4
+    SG: 3
+    VZ: 3
+  diagnostic: Atribuir Sol à linha errada ou inverter vizinhança.
+- id: T3-O06
+  part: T3.4
+  level: 1
+  title: Sete notas
+  objective: Nomear e escrever as sete notas de Mi4 a Ré5
+  scope: E4–D5
+  prerequisites: O05
+  recipe:
+    NM: 6
+    SP: 2
+    PN: 2
+  diagnostic: Contagem incorreta, confusão entre linha e espaço.
+- id: T3-O07
+  part: T3.4
+  level: 2
+  title: Pauta completa
+  objective: Nomear as nove posições internas, ler sequências e escrever com referência de registro
+  scope: E4–F5
+  prerequisites: O06
+  recipe:
+    NM: 6
+    SN: 2
+    PN: 2
+  diagnostic: Confundir Mi/Fá de registros distintos ou ordem da sequência.
+- id: T3-O08
+  part: T3.5
+  level: 1
+  title: Dó central
+  objective: Identificar e escrever Dó4 a Sol4, com suplementar somente no Dó4
+  scope: C4–G4
+  prerequisites: O05/O06
+  recipe:
+    NM: 5
+    CP: 2
+    PN: 3
+  diagnostic: Confundir Dó/Ré/Mi; desenhar suplementar no Ré.
+- id: T3-O09
+  part: T3.5
+  level: 2
+  title: Alcance completo
+  objective: Ler e escrever Dó4–Sol5, distinguindo registros
+  scope: C4–G5
+  prerequisites: O07/O08, C07
+  recipe:
+    NM: 5
+    RG: 2
+    PN: 3
+  diagnostic: Confundir Dó central e Dó5; nome correto em altura errada.
+- id: T3-O10
+  part: T3.6
+  level: 1
+  title: Pauta para teclado
+  objective: Localizar alturas exatas de Mi4–Dó5
+  scope: E4–C5
+  prerequisites: O09, C06/C07
+  recipe:
+    TK: 6
+    TG: 2
+    TA: 2
+  diagnostic: Selecionar nome correto em outro registro.
+- id: T3-O11
+  part: T3.6
+  level: 2
+  title: Pauta e teclado
+  objective: Traduzir em ambos sentidos entre pauta e tecla de Mi4–Fá5
+  scope: E4–F5
+  prerequisites: O10, O07
+  recipe:
+    TK: 4
+    TC: 3
+    KP: 3
+  diagnostic: Erro de registro ou de posição escrita.
+- id: T3-O12
+  part: T3.6
+  level: 3
+  title: Sequência instrumental
+  objective: Ler e selecionar alturas exatas em ordem, incluindo sequências de 3–4 notas
+  scope: C4–G5
+  prerequisites: O09/O11
+  recipe:
+    TK: 5
+    TC: 2
+    SK: 3
+  diagnostic: Acertar nomes, errar registros, ordem ou repetição.
+- id: T3-O13
+  part: T3.7
+  level: 1
+  title: Melodia inicial
+  objective: Associar melodias de 3–4 sons e identificar a última altura escrita a partir de referência
+  scope: C4–G5
+  prerequisites: O09, C01/C02, T2-O14
+  recipe:
+    AM: 6
+    AF: 4
+  diagnostic: Ouvir apenas direção inicial.
+- id: T3-O14
+  part: T3.7
+  level: 2
+  title: Melodia ampliada
+  objective: Distinguir melodias de 4–5 sons com reversões e repetições e reconhecer relações com referência
+  scope: C4–G5
+  prerequisites: O13, T2-O15/O16
+  recipe:
+    AX: 6
+    AR: 4
+  diagnostic: Ignorar movimentos intermediários, repetir ou inverter direção.
+- id: T3-O15
+  part: T3.8
+  level: 1
+  title: Consolidação
+  objective: Recuperar as sete partes anteriores, incluindo escrita e audição
+  scope: herdado
+  prerequisites: O01–O14
+  recipe:
+    O01.LS: 1
+    O03.CP: 1
+    O05.SG: 1
+    O06.NM: 1
+    O06.PN: 1
+    O08.PN: 1
+    O09.RG: 1
+    O10.TK: 1
+    O13.AM: 1
+    O14.AR: 1
+  diagnostic: Lacuna em posição, registro, escrita ou escuta.
+- id: T3-O16
+  part: T3.8
+  level: 2
+  title: Integração
+  objective: Aplicar leitura, escrita, instrumento e escuta em exemplos novos das sete partes
+  scope: herdado
+  prerequisites: O15
+  recipe:
+    O02.LM: 1
+    O04.TR: 1
+    O05.VZ: 1
+    O07.SN: 1
+    O09.PN: 1
+    O09.RG: 1
+    O11.TK: 1
+    O12.SK: 1
+    O13.AF: 1
+    O14.AX: 1
+  diagnostic: Transferência insuficiente; distinguir causa por modalidade.
+experimentalMastery:
+  minItems: 10
+  minMoments: 2
+  minPerMoment: 5
+  minAccuracyPerMoment: 0.8
+  essentialCoverage: true
+  unlockGate: false
+  retentionDays:
+  - 7
+  - 14
+  optionalReviewDays:
+  - 1
+  - 3
+  - 7
+  - 14

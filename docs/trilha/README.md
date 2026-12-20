@@ -1,9 +1,9 @@
 # Trilha 1 — Teoria elementar
 
-- [T1-o-som](T1-o-som/README.md) — Implementada, conforme documentação; validação pedagógica a confirmar.
-- [T2-notas-no-teclado](T2-notas-no-teclado/README.md) — Implementada, conforme documentação; validação pedagógica a confirmar.
-- [T3-pauta-e-clave-de-sol](T3-pauta-e-clave-de-sol/README.md) — Implementada, conforme documentação; validação pedagógica a confirmar.
-- [T4-clave-de-fa-e-linhas-suplementares](T4-clave-de-fa-e-linhas-suplementares/README.md) — Implementada/em teste, conforme contexto do projeto.
+- [T1-o-som](T1-o-som/README.md) — v2.0 oficial desde a fase 6 (20/12/2026); V1–V5 e calibração auditiva pendentes.
+- [T2-notas-no-teclado](T2-notas-no-teclado/README.md) — v2.0 oficial desde a fase 6 (20/12/2026); V1–V5 pendentes.
+- [T3-pauta-e-clave-de-sol](T3-pauta-e-clave-de-sol/README.md) — v2.0 oficial desde a fase 6 (20/12/2026); V1–V5 pendentes.
+- [T4-clave-de-fa-e-linhas-suplementares](T4-clave-de-fa-e-linhas-suplementares/README.md) — v2.0 oficial desde a fase 6 (20/12/2026); V1–V5 pendentes.
 - [T5-figuras-e-pausas](T5-figuras-e-pausas/README.md) — Ficha elaborada; aguardando validação.
 - [T6-compasso-simples](T6-compasso-simples/README.md) — Ficha elaborada; aguardando revisão e validação.
 
@@ -16,11 +16,11 @@
 
 T12: prevista no [plano](../planejamento/2b-plano-T6-a-T12.md); a pasta será criada quando houver conteúdo. A compatibilidade definitiva da T11 com ela fica pendente ([transição T11–T12](T11-escalas-menores/TRANSICAO-T12.md)).
 
-As versões pedagógicas aprovadas T1–T6 estão em `revisao-v2.0/` de cada etapa; as especificações no diretório pai são preservadas, não substituídas automaticamente.
+T1–T4: a v2.0 foi promovida para a pasta principal de cada etapa na [fase 6](../implementacao-v2/fase-6-ativacao.md); a 1.0 fica no histórico do Git (tag `v1.0-final`). T5–T7: as versões aprovadas continuam em `revisao-v2.0/`, e as especificações no diretório pai são preservadas, não substituídas automaticamente.
 
 ## Configuração
 
-Cada etapa tem `FICHA.md` para a especificação pedagógica e `CONFIGURACAO.yaml` como fonte canônica dos dados estruturados. O teste `packages/games/src/trail/trail.test.ts` lê o `CONFIGURACAO.yaml` de T1 a T4 e confere que o código bate com ele. T5, T6 e T7 são especificações ainda não implementadas e entram no teste junto com o código. A [migração](MIGRACAO-TESTES-YAML.md) das fichas antigas foi concluída em 17/12/2026.
+Cada etapa tem `FICHA.md` para a especificação pedagógica e `CONFIGURACAO.yaml` como fonte canônica dos dados estruturados. O teste `packages/games/src/trail/versions.test.ts` lê o `CONFIGURACAO.yaml` de T1 a T4 (a v2.0, na pasta principal) e confere que o código bate com ele: partes, títulos, níveis, objetivos e rodadas finais. T5, T6 e T7 são especificações ainda não implementadas e entram no teste junto com o código. A [migração](MIGRACAO-TESTES-YAML.md) das fichas antigas foi concluída em 17/12/2026.
 
 [Índice da documentação](../README.md)
 

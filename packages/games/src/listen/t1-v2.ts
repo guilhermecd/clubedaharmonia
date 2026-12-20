@@ -274,11 +274,12 @@ const CL: Family = {
   game: 'listen',
   options: 2,
   modality: 'auditory',
-  // the class is the answer (options in a fixed order): 2 and 2 in the 4 questions of O01
-  positions: (random, n) =>
+  // the class is the answer (options in a fixed order): 2 and 2 in the 4 questions of O01; the
+  // one CL of a review (O21, O22) alternates by round (with n = 1 it was always "with pitch")
+  positions: (random, n, round) =>
     shuffle(
       random,
-      Array.from({ length: n }, (_, i) => i % 2),
+      Array.from({ length: n }, (_, i) => (i + round) % 2),
     ),
   draw: ({ state, want }) => {
     const pitched = want === 0;
@@ -629,9 +630,11 @@ const DC: Family = {
       state.random,
       others.filter((s) => s[0] === signs[0]),
     );
+    // both distractors keep the first move (sheet: "at least one"; CONFERENCIA: every target has
+    // two): with only one, "one of the two that start alike" was right 1 in 2, without listening
     const third = pick(
       state.random,
-      others.filter((s) => s.join() !== sameStart.join()),
+      others.filter((s) => s[0] === signs[0] && s.join() !== sameStart.join()),
     );
     const options = contours(placeAt(shuffle(state.random, [sameStart, third]), signs, want));
     return listening(state, 't1PathAll', [melody(pitchesFor(state, signs, [3, 4]))], options, want);
@@ -1105,6 +1108,124 @@ const BC: Family = {
   },
 };
 
+// ---- T1.7 · what changed (X1, X2) and the reviews
+
+/** The four properties, in the order of the options (sheet: Altura, Duração, Intensidade, Timbre). */
+export const PROPERTIES: readonly TextAnswer[] = ['propPitch', 'propDuration', 'propIntensity', 'propTimbre'];
+const ALL_WAVES: readonly SynthWave[] = ['sine', 'triangle', 'square', 'sawtooth'];
+
+/** One sustained note with every parameter given (X1, X2). */
+const madeSound = (wave: SynthWave, midi: number, seconds: number, levelDb: number): Sound => ({
+  events: [tone(midi, wave, seconds, 0, levelDb)],
+});
+
+/** A pitch moved `gap` semitones up or down from a base that leaves room for it in Sol3–Dó6. */
+function movedPitch(state: DrawState, key: string, [minGap, maxGap]: readonly [number, number]): [number, number] {
+  const up = evenly(state, `${key}:up`, [true, false]);
+  const gap = minGap + Math.floor(state.random() * (maxGap - minGap + 1));
+  const base = STEADY_LOWEST + Math.floor(state.random() * (STEADY_HIGHEST - STEADY_LOWEST + 1));
+  const moved = up ? base + gap : base - gap;
+  // keep both inside Sol3–Dó6
+  const shift = moved > T1_HIGHEST ? T1_HIGHEST - moved : moved < T1_LOWEST ? T1_LOWEST - moved : 0;
+  return [base + shift, moved + shift];
+}
+
+/** Seconds of the sounds of X1 that do not change in length; X1's lengths 2 to 4 times apart. */
+export const X1_SECONDS = 0.8;
+export const X1_SHORT: readonly number[] = [0.4, 0.5];
+export const X1_RATIOS: readonly number[] = [2, 3, 4];
+
+/**
+ * X1 · "O que mudou de um som para o outro?": two sustained sounds, one property changed (the
+ * class is the answer, the options in a fixed order); the others the same in both. Pitch 7–12
+ * semitones, length 2–4 times, strength 12 dB, timbre a smooth wave against a bright one; the way
+ * of each change alternates.
+ */
+const X1: Family = {
+  id: 'X1',
+  game: 'listen',
+  options: 4,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    const changed = PROPERTIES[want]!;
+    const [wave, otherWave] =
+      changed === 'propTimbre'
+        ? evenly(
+            state,
+            'x1:timbre',
+            TIMBRE_CONTRASTS.flatMap(([a, b]) => [[a, b] as const, [b, a] as const]),
+          )
+        : (() => {
+            const w = evenly(state, 'x1:wave', ALL_WAVES);
+            return [w, w] as const;
+          })();
+    const [midi, otherMidi] =
+      changed === 'propPitch'
+        ? movedPitch(state, 'x1:pitch', [7, 12])
+        : (() => {
+            const m = steadyPitch(state);
+            return [m, m] as const;
+          })();
+    let seconds: [number, number] = [X1_SECONDS, X1_SECONDS];
+    if (changed === 'propDuration') {
+      const short = pick(state.random, X1_SHORT);
+      const long = short * pick(state.random, X1_RATIOS);
+      seconds = evenly(state, 'x1:longer', [true, false]) ? [short, long] : [long, short];
+    }
+    const base = evenly(state, 'x1:base', BASE_LEVELS_DB);
+    let levels: [number, number] = [base, base];
+    if (changed === 'propIntensity') {
+      levels = evenly(state, 'x1:louder', [true, false]) ? [base - 12, base] : [base, base - 12];
+    }
+    const sounds = [
+      madeSound(wave, midi, seconds[0], levels[0]),
+      madeSound(otherWave, otherMidi, seconds[1], levels[1]),
+    ];
+    return listening(state, 't1WhatChanged', sounds, PROPERTIES.map(text), want);
+  },
+};
+
+/** The pairs of X2 (sheet: altura/duração, altura/intensidade, duração/intensidade), as option indexes. */
+export const X2_PAIRS: readonly (readonly [number, number])[] = [
+  [0, 1],
+  [0, 2],
+  [1, 2],
+];
+
+/**
+ * X2 · "Quais duas características mudaram?": one sustained wave, two of pitch (7–9 semitones),
+ * length (0.6 / 1.2 s) and strength (12 dB) changed together, the third the same; exactly two
+ * chosen. Every pair comes in a round of 4 and the way of each change alternates.
+ */
+const X2: Family = {
+  id: 'X2',
+  game: 'listen',
+  modality: 'auditory',
+  draw: ({ state }) => {
+    const pair = evenly(state, 'x2:pair', X2_PAIRS);
+    const [midi, otherMidi] = pair.includes(0) ? movedPitch(state, 'x2:pitch', [7, 9]) : [steadyPitch(state), 0];
+    const seconds: [number, number] = pair.includes(1)
+      ? evenly(state, 'x2:longer', [true, false])
+        ? [0.6, 1.2]
+        : [1.2, 0.6]
+      : [1, 1];
+    const base = evenly(state, 'x2:base', BASE_LEVELS_DB);
+    const levels: [number, number] = pair.includes(2)
+      ? evenly(state, 'x2:louder', [true, false])
+        ? [base - 12, base]
+        : [base, base - 12]
+      : [base, base];
+    const sounds = [
+      sustained(midi, seconds[0], levels[0]),
+      sustained(pair.includes(0) ? otherMidi : midi, seconds[1], levels[1]),
+    ];
+    return listening(state, 't1TwoChanged', sounds, PROPERTIES.slice(0, 3).map(text), pair[0], {
+      choose: 2,
+      correctSet: [...pair],
+    });
+  },
+};
+
 // ---- levels
 
 /** A level: its objective, the YAML's competency for it, and its recipe. */
@@ -1209,6 +1330,32 @@ export const T1_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
     level('T1-O19', [
       { family: recording(whichSource('B4', true)), id: 'B4', count: 6 },
       { family: recording(sameAsReference(T1_SOURCES, true)), id: 'BR', count: 4 },
+    ]),
+  ],
+  'T1.7': [
+    // the sheet's exception: one family for the whole level (YAML varietyException)
+    level('T1-O20', [{ family: recording(X1), id: 'X1', count: 10 }], { allowLongRuns: true }),
+    // review: each item keeps the conditions and the competency of its objective of origin
+    level('T1-O21', [
+      { family: recording(CL), id: 'CL', count: 1, origin: 'T1-O01' },
+      { family: recording(lowOrHigh('AG', PITCH_GAPS['T1-O04']!)), id: 'AG', count: 1, origin: 'T1-O04' },
+      { family: recording(DO), id: 'DO', count: 1, origin: 'T1-O10' },
+      { family: recording(shortOrLong('TC', 'T1-O11')), id: 'TC', count: 1, origin: 'T1-O11' },
+      { family: recording(II), id: 'II', count: 1, origin: 'T1-O15' },
+      { family: recording(whichSource('B4', true)), id: 'B4', count: 1, origin: 'T1-O19' },
+      { family: recording(X1), id: 'X1', count: 1, origin: 'T1-O20' },
+      { family: recording(ATO), id: 'ATO', count: 1, origin: 'T1-O06' },
+      { family: recording(DC), id: 'DC', count: 1, origin: 'T1-O10' },
+      { family: recording(TO), id: 'TO', count: 1, origin: 'T1-O13' },
+    ]),
+    level('T1-O22', [
+      { family: recording(X2), id: 'X2', count: 4 },
+      { family: recording(CL), id: 'CL', count: 1, origin: 'T1-O01' },
+      { family: recording(lowOrHigh('AA', PITCH_GAPS['T1-O05']!)), id: 'AA', count: 1, origin: 'T1-O05' },
+      { family: recording(DO), id: 'DO', count: 1, origin: 'T1-O10' },
+      { family: recording(shortOrLong('TL', 'T1-O11')), id: 'TL', count: 1, origin: 'T1-O11' },
+      { family: recording(II), id: 'II', count: 1, origin: 'T1-O15' },
+      { family: recording(whichSource('B4', true)), id: 'B4', count: 1, origin: 'T1-O19' },
     ]),
   ],
 };

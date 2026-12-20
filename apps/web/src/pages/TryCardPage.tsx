@@ -1,11 +1,10 @@
-import { findSubstage } from '@clube/games';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { ExampleCard, PartCardExample } from '../components/organisms';
 import { StudentTemplate } from '../components/templates';
 import { cardText } from '../game-text/trail-text';
 import { stageOf } from './trail-paths';
-import { levelFrom, tryLevelPath, tryPlayPath } from './trial-paths';
+import { levelFrom, trialLevels, tryLevelPath, tryPlayPath } from './trial-paths';
 
 /** The card before a part, as the student sees it, for the teacher trying the part. */
 export function TryCardPage() {
@@ -13,7 +12,7 @@ export function TryCardPage() {
   const navigate = useNavigate();
   const { classroomId, substage = '' } = useParams();
   const [search] = useSearchParams();
-  const level = levelFrom(search, findSubstage(substage)?.substage.levels ?? 1);
+  const level = levelFrom(search, trialLevels(substage, search.get('version')));
   // ?version=2.0: the card of content 2.0, before it is switched on, and its round after it
   const version = search.get('version') ?? undefined;
   const card = cardText(t, substage, version);

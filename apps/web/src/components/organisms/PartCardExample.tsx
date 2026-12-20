@@ -35,6 +35,22 @@ const steady = (duration: number, levelDb = 0, endLevelDb?: number): Sound => ({
     },
   ],
 });
+/** T1.7 card: the sustained Dó5 of 1 s, then the same with one thing changed. */
+function changed(change: { pitch?: string; duration?: number; levelDb?: number; instrument?: Instrument }): Sound {
+  const first = steady(1).events[0]!;
+  const levelDb = change.levelDb ?? 0;
+  const { synth, ...plain } = first;
+  const second = {
+    ...(change.instrument ? { ...plain, instrument: change.instrument } : { ...plain, synth: synth! }),
+    at: 1.4,
+    gain: 10 ** (levelDb / 20),
+    levelDb,
+    ...(change.pitch ? { pitch: change.pitch } : {}),
+    ...(change.duration ? { duration: change.duration } : {}),
+  };
+  return { events: [first, second] };
+}
+
 /**
  * T1 v2.0: T1.1, a sound with a clear pitch (a flute) and one without (a noise the app makes), the
  * same length and level. Never one of the sounds of the questions' bank as it is asked there.
@@ -64,6 +80,13 @@ const CARD_SOUNDS_V2: Readonly<Record<string, readonly CardSound[]>> = {
     answer: instrument,
     sound: { events: [{ at: 0, duration: 1.2, gain: 1, pitch: 'G4', instrument, levelDb: 0 }] },
   })),
+  // T1.7: one change at a time, from the same first sound (the sustained Dó5 of 1 s)
+  'T1.7': [
+    { answer: 'propPitch', sound: changed({ pitch: 'G5' }) },
+    { answer: 'propDuration', sound: changed({ duration: 2.2 }) },
+    { answer: 'propIntensity', sound: changed({ levelDb: -12 }) },
+    { answer: 'propTimbre', sound: changed({ instrument: 'flute' }) },
+  ],
 };
 
 const INSTRUMENT_NAMES: ReadonlySet<string> = new Set(['piano', 'flute', 'guitar', 'violin']);

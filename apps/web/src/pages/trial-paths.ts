@@ -1,3 +1,4 @@
+import { activeVersionOf, findSubstage, levelsInVersion } from '@clube/games';
 import { TRAILS_PATH } from './teacher-paths';
 
 /**
@@ -29,6 +30,16 @@ export const tryPlayPath = (classroomId: string | undefined, substage: string, l
   `${tryPath(classroomId, substage)}/play?level=${level}${versionQuery(version)}`;
 
 /** The level in the address, kept inside the levels of the part. */
+/**
+ * Levels of a part in the version tried (`?version=2.0`) or the one the stage plays: T1 v2.0 has
+ * another number of levels in some parts.
+ */
+export function trialLevels(substage: string, version: string | null | undefined): number {
+  const part = findSubstage(substage)?.substage;
+  if (!part) return 1;
+  return levelsInVersion(substage, version ?? activeVersionOf(substage.split('.')[0]!), part.levels);
+}
+
 export function levelFrom(search: URLSearchParams, levels: number): number {
   const level = Number(search.get('level'));
   return Number.isInteger(level) && level >= 1 && level <= levels ? level : 1;

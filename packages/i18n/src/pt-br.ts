@@ -569,6 +569,18 @@ export const ptBR = {
       },
     },
     // titles that change in content 2.0 (T4.8 leaves the stems for listening)
+    // what each level of content 2.0 asks, where it differs from 1.0 (T1 v2.0, from the sheet)
+    levelsV2: {
+      T1: {
+        1: { 1: 'sons com e sem nota definida' },
+        2: { 5: 'três sons' },
+        3: { 1: 'subiu ou desceu', 2: 'caminhos de 2 e de 3 sons', 3: 'subiu, desceu ou ficou igual' },
+        4: { 1: 'durações bem diferentes', 2: 'durações iguais ou diferentes', 3: 'três durações' },
+        5: { 1: 'forte e fraco', 2: 'diferenças menores ou igual', 3: 'ficou mais forte, mais fraco ou igual' },
+        6: { 1: 'piano ou flauta', 2: 'piano, flauta, violão e violino', 3: 'outros trechos' },
+        7: { 1: 'o que mudou', 2: 'revisão da etapa', 3: 'duas mudanças e revisão' },
+      },
+    },
     substagesV2: {
       T1: { 1: 'Descobrindo os sons', 3: 'O caminho do som', 6: 'Timbre e instrumentos', 7: 'Desafio dos sons' },
       T2: { 7: 'Ouça e descubra as notas' },
@@ -600,6 +612,10 @@ export const ptBR = {
         6: {
           title: 'Timbre e instrumentos',
           text: 'Ouça a mesma altura em fontes diferentes. O timbre ajuda a reconhecer a fonte, mas uma mesma fonte pode produzir sons diferentes.',
+        },
+        7: {
+          title: 'Desafio dos sons',
+          text: 'Retome as quatro propriedades. Primeiro compare uma mudança, depois recupere habilidades anteriores; no desafio final, descubra duas mudanças.',
         },
       },
       T2: {
@@ -1104,6 +1120,8 @@ export const ptBR = {
       t1OtherInstrument: 'Qual som é de um instrumento diferente dos outros dois?',
       t1OtherTimbre: 'Qual dos três sons tem uma característica de timbre diferente?',
       t1MadeBy: 'Qual dos dois sons foi feito {{by}}?',
+      t1WhatChanged: 'O que mudou de um som para o outro?',
+      t1TwoChanged: 'Quais duas características mudaram?',
     },
     // T1 v2.0 (BR): the first sound, heard before the two to compare
     referenceSound: 'Referência',
@@ -1188,6 +1206,10 @@ export const ptBR = {
       gotLouder: 'Ficou mais forte',
       gotSofter: 'Ficou mais fraco',
       stayedSame: 'Continuou igual',
+      propPitch: 'Altura',
+      propDuration: 'Duração',
+      propIntensity: 'Intensidade',
+      propTimbre: 'Timbre',
       louder: 'Mais forte',
       softer: 'Mais fraco',
       pitch: 'Grave ou agudo',
@@ -1309,6 +1331,19 @@ export const ptBR = {
       madeBy: 'O Som {{number}} foi feito {{by}}.',
       otherPassage: 'Mesmo com outro trecho, é {{instrument}}.',
       compareFeatures: 'Compare as características dos sons.',
+      // T1.7
+      properties: {
+        propPitch: 'a altura',
+        propDuration: 'a duração',
+        propIntensity: 'a intensidade',
+        propTimbre: 'o timbre',
+      },
+      changed: 'Mudou {{property}}.',
+      hearTheChange: 'Ouça a diferença novamente.',
+      twoChanged: 'Mudaram {{first}} e {{second}}.',
+      oneOfTwo: 'Você acertou 1 de 2.',
+      chooseTwo: 'Escolha duas e toque em Pronto.',
+      takeUpAgain: 'Retome a parte {{part}}.',
     },
     feedback: {
       // T2 v2.0 (T2.7): the melody by name, and what to listen for

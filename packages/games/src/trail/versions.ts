@@ -88,3 +88,10 @@ export function findPartV2(substageId: string): VersionedPart | undefined {
   const stage = substageId.split('.')[0] as RevisedStageId;
   return STRUCTURE_V2[stage]?.find((p) => p.id === substageId);
 }
+
+/**
+ * Levels of a part in a content version: 2.0 counts its own (`STRUCTURE_V2`: T1.2 has 5 there, 6
+ * in 1.0; T1.7 has 3 there, 2 in 1.0); 1.0 the trail's (`trailLevels`).
+ */
+export const levelsInVersion = (substage: string, version: string, trailLevels: number): number =>
+  version === '2.0' ? (findPartV2(substage)?.levels ?? trailLevels) : trailLevels;

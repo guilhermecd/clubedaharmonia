@@ -128,6 +128,7 @@ function dto(q: TrailQuestion) {
       ...(q.evenTiming ? { evenTiming: true } : {}),
       ...(q.reference ? { reference: true } : {}),
       ...(q.transfer ? { transfer: true } : {}),
+      ...(q.choose ? { choose: q.choose } : {}),
       ...(q.confirm ? { confirm: true } : {}),
     };
   }
@@ -582,6 +583,32 @@ describe('T1 v2.0', () => {
     ];
     renderAt('/student/trail/part/T1.6/play');
     expect(await screen.findByRole('heading', { name: `Qual dos dois sons foi feito ${by}?` })).toBeInTheDocument();
+  });
+
+  it('X2: exactly two are chosen (a third replaces the first), "Pronto" sends them; one right is ~ 1 de 2', async () => {
+    const { questions, sent } = serve('T1.7', 3, (q) => q.kind === 'listen' && Boolean(q.choose), v2);
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'listen' }>;
+    const user = userEvent.setup();
+    renderAt('/student/trail/part/T1.7/play');
+    expect(await screen.findByRole('heading', { name: 'Quais duas características mudaram?' })).toBeInTheDocument();
+    const group = screen.getByRole('group', { name: 'Escolha duas e toque em Pronto.' });
+    const keys = within(group).getAllByRole('button');
+    expect(keys.map((k) => k.textContent)).toEqual(['Altura', 'Duração', 'Intensidade']);
+    const ready = screen.getByRole('button', { name: 'Pronto' });
+    await vi.waitFor(() => expect(keys[0]).not.toHaveAttribute('aria-disabled', 'true'));
+    const out = [0, 1, 2].find((i) => !q.correctSet!.includes(i))!;
+    const first = q.correctSet![0]!;
+    await user.click(keys[q.correctSet![1]!]!);
+    expect(ready).toBeDisabled();
+    await user.click(keys[out]!);
+    // a third replaces the first chosen
+    await user.click(keys[first]!);
+    expect(keys[q.correctSet![1]!]).not.toHaveAttribute('aria-pressed', 'true');
+    await user.click(ready);
+    const feedback = await screen.findByRole('status');
+    expect(within(feedback).getByRole('heading', { name: 'Quase!' })).toBeInTheDocument();
+    expect(feedback).toHaveTextContent('Você acertou 1 de 2.');
+    expect(sent).toEqual([expect.objectContaining({ optionIndexes: [out, first] })]);
   });
 
   it('DO: an arrow for each move, reusable; one move right is ~ with x of n', async () => {

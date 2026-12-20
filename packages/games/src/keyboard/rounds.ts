@@ -255,6 +255,8 @@ export function rightAnswerKey(q: TrailQuestion): string | undefined {
   if (q.kind === 'keySequence') return q.targets.join('-');
   if (q.kind === 'soundSequence') return q.answer.join('-');
   if (!hasOptions(q)) return undefined;
+  // T1 v2.0 (X2): the two together
+  if (q.kind === 'listen' && q.correctSet) return q.correctSet.join('-');
   if (drawnOptions(q)) return `option${q.correctIndex}`;
   const option = q.options[q.correctIndex]!;
   if (typeof option === 'string') return option;

@@ -24,6 +24,9 @@ const LEVELS = [
   ['T1.6', 1],
   ['T1.6', 2],
   ['T1.6', 3],
+  ['T1.7', 1],
+  ['T1.7', 2],
+  ['T1.7', 3],
 ] as const;
 
 for (const [part, level] of LEVELS) {

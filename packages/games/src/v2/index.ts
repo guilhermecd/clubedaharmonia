@@ -22,6 +22,10 @@ export const isPlayableV2 = (substage: string, level: number): boolean => levelS
 /** Levels of a part built in version 2.0 (0 while none). */
 export const levelsOfV2 = (substage: string): number => LEVELS_V2[substage]?.length ?? 0;
 
+/** The part of version 2.0 whose levels hold an objective ("T1-O04" → "T1.2"); undefined when none. */
+export const partOfObjective = (objective: string): string | undefined =>
+  Object.entries(LEVELS_V2).find(([, levels]) => levels.some((l) => l.objective === objective))?.[0];
+
 /**
  * Draws the 10 questions of a trail round of version 2.0: a part, a level (from 1), a seed and
  * the rounds the student already played at that level (the right answers alternate their extra

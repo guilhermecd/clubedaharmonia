@@ -141,7 +141,9 @@ export type ListenPrompt =
   | 't1SameAsReference' // [BR] "Qual som é do mesmo instrumento que a referência?"
   | 't1OtherInstrument' // [BD] "Qual som é de um instrumento diferente dos outros dois?"
   | 't1OtherTimbre' // [BT] "Qual dos três sons tem uma característica de timbre diferente?"
-  | 't1MadeBy'; // [BC] "Qual dos dois sons foi feito pelo [instrumento]?"
+  | 't1MadeBy' // [BC] "Qual dos dois sons foi feito pelo [instrumento]?"
+  | 't1WhatChanged' // [X1] "O que mudou de um som para o outro?"
+  | 't1TwoChanged'; // [X2] "Quais duas características mudaram?"
 
 /** Text answers, each with its own words on the screen. */
 export const TEXT_ANSWERS = [
@@ -180,6 +182,11 @@ export const TEXT_ANSWERS = [
   'gotLouder',
   'gotSofter',
   'stayedSame',
+  // T1 v2.0 (X1, X2): the properties by their names ("Altura", "Duração", "Intensidade", "Timbre")
+  'propPitch',
+  'propDuration',
+  'propIntensity',
+  'propTimbre',
   'pitch',
   'duration',
   'dynamics',
@@ -276,6 +283,15 @@ export interface ListenQuestion {
    * opção e confirmar"); choosing never plays anything.
    */
   readonly confirm?: boolean;
+  /**
+   * T1 v2.0 (X2): how many options to choose (exactly that many, sent with "Pronto"); the answer is
+   * `{ optionIndexes }`. Without it, one option.
+   */
+  readonly choose?: number;
+  /** T1 v2.0 (O21, O22): the part whose skill this review item takes up again (set by the API). */
+  readonly reviewOf?: string;
+  /** T1 v2.0 (X2): the right options, in any order (never sent to the screen); `correctIndex` is the first. */
+  readonly correctSet?: readonly number[];
 }
 
 /** Key of an option, to compare options and keep answers from repeating. */

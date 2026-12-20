@@ -26,6 +26,7 @@ import { KeySequenceView } from './KeySequenceView';
 import { SameNoteView } from './SameNoteView';
 import { SequenceView } from './SequenceView';
 import { SpotView } from './SpotView';
+import { ChangesView } from './ChangesView';
 import { SoundSequenceView } from './SoundSequenceView';
 import { StatementView } from './StatementView';
 import { StemSpotView } from './StemSpotView';
@@ -81,7 +82,9 @@ export function TrailRound({
                 ? { names: [...answer.names] }
                 : 'order' in answer
                   ? { order: [...answer.order] }
-                  : answer),
+                  : 'optionIndexes' in answer
+                    ? { optionIndexes: [...answer.optionIndexes] }
+                    : answer),
         },
       }),
   });
@@ -214,6 +217,9 @@ export function TrailRound({
   );
   const shared = { game, part, paused: exitOpen, errorLine, frame: { bar, note, stageLabel, dialog } };
   if (question.kind === 'find') return <FindView question={question} {...shared} />;
+  // T1 v2.0 (X2): two options chosen together
+  if (question.kind === 'listen' && question.choose)
+    return <ChangesView key={current} question={question} {...shared} />;
   if (question.kind === 'listen') return <ListenView question={question} {...shared} />;
   if (question.kind === 'spot') return <SpotView question={question} {...shared} />;
   if (question.kind === 'stemSpot') return <StemSpotView question={question} {...shared} />;

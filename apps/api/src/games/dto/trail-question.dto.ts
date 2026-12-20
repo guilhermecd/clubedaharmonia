@@ -84,6 +84,8 @@ const ASKS = [
   't1OtherInstrument',
   't1OtherTimbre',
   't1MadeBy',
+  't1WhatChanged',
+  't1TwoChanged',
   // staffText (and lower, higher)
   'lineOrSpace',
   'whichLine',
@@ -707,6 +709,19 @@ export class TrailQuestionDto {
     description: 'listen, T1 v2.0 (BR): the first sound is the reference; the answers are the sounds after it',
   })
   reference?: boolean;
+
+  @ApiPropertyOptional({
+    minimum: 2,
+    maximum: 2,
+    description: 'listen, T1 v2.0 (X2): choose exactly this many options and send them as `optionIndexes`',
+  })
+  choose?: number;
+
+  @ApiPropertyOptional({
+    example: 'T1.2',
+    description: 'T1 v2.0 (T1.7 levels 2 and 3): the part whose skill this review item takes up again',
+  })
+  reviewOf?: string;
 
   @ApiPropertyOptional({
     description: 'listen, T1 v2.0 (O19): a melody kept for transfer, never heard before in the part',

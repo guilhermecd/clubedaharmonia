@@ -20,7 +20,8 @@ import { RoundTemplate } from '../components/templates';
 import { clefName } from '../game-text/clef-text';
 import { gapLine, listenFeedback, listenQuestionText, optionLabel, staffPlacesLabel } from '../game-text/listen-text';
 import { noteName } from '../game-text/treble-reading-text';
-import { LENGTH_PROMPTS, barsLabel, contourMovesLabel, movesOf, pathFeedback } from '../game-text/t1-text';
+import { substageTitle } from '../game-text/trail-text';
+import { LENGTH_PROMPTS, barsLabel, contourMovesLabel, movesOf, pathFeedback, withReview } from '../game-text/t1-text';
 import { useHeardSounds } from './heard-sounds';
 import { type QuestionViewProps, shortcutsHint } from './question-view';
 import { COUNT_DELAY } from './staff-player';
@@ -121,6 +122,11 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
             ...(grade.result.isCorrect ? {} : { title: t('listen.t1.listenAgain') }),
           }
         : listenFeedback(t, question, right, chosenOptionNow, grade.result.isCorrect)
+      : undefined;
+  // T1.7 reviews: after a mistake, the part to take up again
+  const feedbackShown =
+    feedbackText && grade
+      ? withReview(t, feedbackText, question.reviewOf, grade.result.isCorrect, (p) => substageTitle(t, p, '2.0'))
       : undefined;
   // T2.7: after a mistake, the melody plays again with its keys lighting up
   // T2 v2.0 (T2.7): after any answer, on a keyboard with the names, as long as the melody needs
@@ -401,13 +407,13 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
       answersHint={keyQuestion ? undefined : shortcutsHint(t, question.options.length)}
       feedback={
         grade &&
-        feedbackText && (
+        feedbackShown && (
           // JSX, not feedbackPanel(): the listen button reaches a ref, so it is only passed, never run here
           <Feedback
             key={current}
             result={grade.result.isCorrect ? 'correct' : 'wrong'}
-            title={feedbackText.title}
-            line={feedbackText.line}
+            title={feedbackShown.title}
+            line={feedbackShown.line}
             onListen={showKeys || kinds.has('staff') ? replayLit : replayAll}
             onContinue={game.next}
           />

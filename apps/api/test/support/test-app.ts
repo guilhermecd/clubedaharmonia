@@ -75,6 +75,11 @@ export async function questionsOf(app: INestApplication, sessionId: string): Pro
 
 /** The body of a right (or wrong) answer to a question. */
 export function answerTo(q: TrailQuestion, right: boolean): TrailAnswer {
+  // T1 v2.0 (X2): the two, or the one left out with one of them (~, never ✓)
+  if (q.kind === 'listen' && q.correctSet) {
+    const out = [0, 1, 2].find((i) => !q.correctSet!.includes(i))!;
+    return { optionIndexes: right ? [...q.correctSet] : [out, q.correctSet[0]!] };
+  }
   if (hasOptions(q)) return { optionIndex: right ? q.correctIndex : (q.correctIndex + 1) % q.options.length };
   if (q.kind === 'place') {
     const [step] = q.targets as [number];

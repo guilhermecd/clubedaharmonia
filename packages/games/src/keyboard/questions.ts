@@ -469,6 +469,8 @@ export type Move = 'up' | 'same' | 'down';
  * ✓ every place right, ~ at least one (not all), ✗ none; the API records x/n.
  */
 export interface SoundSequenceQuestion {
+  /** T1 v2.0 (O21, O22): the part whose skill this review item takes up again (set by the API). */
+  readonly reviewOf?: string;
   readonly kind: 'soundSequence';
   readonly index: number;
   readonly ask: 'pitchOrder' | 'lengthOrder' | 'path';
@@ -528,7 +530,9 @@ export type TrailAnswer =
   | { readonly pairs: readonly number[] }
   | { readonly names: readonly Letter[] }
   /** T1 v2.0 (soundSequence): the card or the arrow put in each place, by position. */
-  | { readonly order: readonly number[] };
+  | { readonly order: readonly number[] }
+  /** T1 v2.0 (X2): the options chosen together, in any order. */
+  | { readonly optionIndexes: readonly number[] };
 
 /** ✓ right, ~ part of it (some of the keys, the name in another octave, some pairs), ✗ wrong. */
 export type GradeResult = 'correct' | 'partial' | 'wrong';
@@ -548,6 +552,8 @@ export interface TrailGrade {
   readonly correctNames?: readonly Letter[];
   /** T1 v2.0 (soundSequence): the card or the arrow of each place. */
   readonly correctOrder?: readonly number[];
+  /** T1 v2.0 (X2): the right options, together. */
+  readonly correctIndexes?: readonly number[];
 }
 
 /** True when the answer has the shape the question expects. */
@@ -597,6 +603,16 @@ export function answerFits(question: TrailQuestion, answer: TrailAnswer): boolea
       return at >= 0;
     });
   }
+  // T1 v2.0 (X2): exactly `choose` options, each once
+  if (question.kind === 'listen' && question.correctSet) {
+    if (!('optionIndexes' in answer)) return false;
+    const chosen = answer.optionIndexes;
+    return (
+      chosen.length === question.correctSet.length &&
+      new Set(chosen).size === chosen.length &&
+      chosen.every((i) => Number.isInteger(i) && i >= 0 && i < question.options.length)
+    );
+  }
   return 'optionIndex' in answer && answer.optionIndex >= 0 && answer.optionIndex < question.options.length;
 }
 
@@ -630,6 +646,12 @@ export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): Trail
     const { exact, named } = keySequenceCounts(question.targets, keys);
     const result = exact === question.targets.length ? 'correct' : named > 0 ? 'partial' : 'wrong';
     return { result, correctKeys: question.targets };
+  }
+  // T1 v2.0 (X2): ✓ the two, ~ one of them, ✗ none
+  if (question.kind === 'listen' && question.correctSet) {
+    const right = optionSetRight(question.correctSet, 'optionIndexes' in answer ? answer.optionIndexes : []);
+    const result = right === question.correctSet.length ? 'correct' : right > 0 ? 'partial' : 'wrong';
+    return { result, correctIndex: question.correctIndex, correctIndexes: question.correctSet };
   }
   if (question.kind !== 'find') {
     const chosen = 'optionIndex' in answer ? answer.optionIndex : -1;
@@ -699,8 +721,13 @@ export function rightAnswerOf(question: TrailQuestion): TrailAnswer {
   if (question.kind === 'pairs') return { pairs: question.matches };
   if (question.kind === 'sequence') return { names: question.answer };
   if (question.kind === 'soundSequence') return { order: question.answer };
+  if (question.kind === 'listen' && question.correctSet) return { optionIndexes: question.correctSet };
   return { optionIndex: question.correctIndex };
 }
+
+/** T1 v2.0 (X2): how many of the options chosen are right. */
+export const optionSetRight = (right: readonly number[], chosen: readonly number[]): number =>
+  chosen.filter((i) => right.includes(i)).length;
 
 /** The right place is ✓; the right name in another octave is ~. */
 function gradePlace({ targets, clefSign = 'treble' }: PlaceQuestion, step: number | undefined): TrailGrade {
@@ -752,7 +779,7 @@ export type PublicQuestion =
   | Omit<NameQuestion, 'correctIndex'>
   | Omit<StaffQuestion, 'correctIndex'>
   | Omit<StaffTextQuestion, 'correctIndex'>
-  | Omit<ListenQuestion, 'correctIndex'>
+  | Omit<ListenQuestion, 'correctIndex' | 'correctSet'>
   | Omit<SpotQuestion, 'correctIndex'>
   | Omit<StemSpotQuestion, 'correctIndex'>
   | Omit<SameNoteQuestion, 'correctIndex'>
@@ -775,6 +802,10 @@ export function publicQuestion(question: TrailQuestion): PublicQuestion {
   }
   if (question.kind === 'sequence' || question.kind === 'soundSequence') {
     const { answer: _answer, ...rest } = question;
+    return rest;
+  }
+  if (question.kind === 'listen') {
+    const { correctIndex: _correct, correctSet: _set, ...rest } = question;
     return rest;
   }
   const { correctIndex: _correct, ...rest } = question;

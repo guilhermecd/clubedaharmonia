@@ -4,7 +4,8 @@ import { soundLength } from '../audio/sounds';
 import { HeardLengths, SoundButtons, WayArrows, useSequenceBoard } from '../components/molecules';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
-import { orderFeedback, pathFeedback } from '../game-text/t1-text';
+import { substageTitle } from '../game-text/trail-text';
+import { orderFeedback, pathFeedback, withReview } from '../game-text/t1-text';
 import { useHeardSounds } from './heard-sounds';
 import type { QuestionViewProps } from './question-view';
 
@@ -57,6 +58,11 @@ export function SoundSequenceView({ question, game, paused, errorLine, frame }: 
           )
         : orderFeedback(t, right, given, question.ask === 'lengthOrder' ? 'lengthOrder' : 'pitchOrder')
       : undefined;
+  // T1.7 reviews: after a mistake, the part to take up again
+  const shown =
+    feedback && grade
+      ? withReview(t, feedback, question.reviewOf, grade.result.isCorrect, (p) => substageTitle(t, p, '2.0'))
+      : undefined;
   const ends = path ? undefined : (question.ask as 'pitchOrder' | 'lengthOrder');
   return (
     <RoundTemplate
@@ -89,13 +95,13 @@ export function SoundSequenceView({ question, game, paused, errorLine, frame }: 
         </>
       }
       feedback={
-        feedback &&
+        shown &&
         grade && (
           <Feedback
             key={current}
-            result={feedback.result}
-            title={feedback.title}
-            line={feedback.line}
+            result={shown.result}
+            title={shown.title}
+            line={shown.line}
             onListen={() => void play(question.sounds.map((_, i) => i))}
             onContinue={game.next}
           />

@@ -2168,6 +2168,17 @@
               "type": "number"
             }
           },
+          "optionIndexes": {
+            "example": [
+              0,
+              2
+            ],
+            "description": "T1 v2.0, X2: the options chosen together (as many as `choose`, each once), in any order",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
           "timeMs": {
             "type": "number",
             "minimum": 0,
@@ -2270,7 +2281,7 @@
               "partial",
               "wrong"
             ],
-            "description": "✓, ~ (some of the keys or pairs, half of the names in order or more, the right name in another octave; T1 v2.0, soundSequence: at least one place right) or ✗"
+            "description": "✓, ~ (some of the keys or pairs, half of the names in order or more, the right name in another octave; T1 v2.0, soundSequence: at least one place right; X2: one of the two) or ✗"
           },
           "correctIndex": {
             "type": "number",
@@ -2317,6 +2328,13 @@
           },
           "correctOrder": {
             "description": "T1 v2.0, soundSequence: the card or the arrow of each place",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "correctIndexes": {
+            "description": "T1 v2.0, X2: the right options, together",
             "type": "array",
             "items": {
               "type": "number"
@@ -3399,6 +3417,8 @@
               "t1OtherInstrument",
               "t1OtherTimbre",
               "t1MadeBy",
+              "t1WhatChanged",
+              "t1TwoChanged",
               "lineOrSpace",
               "whichLine",
               "whichSpace",
@@ -3533,6 +3553,17 @@
           "reference": {
             "type": "boolean",
             "description": "listen, T1 v2.0 (BR): the first sound is the reference; the answers are the sounds after it"
+          },
+          "choose": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 2,
+            "description": "listen, T1 v2.0 (X2): choose exactly this many options and send them as `optionIndexes`"
+          },
+          "reviewOf": {
+            "type": "string",
+            "example": "T1.2",
+            "description": "T1 v2.0 (T1.7 levels 2 and 3): the part whose skill this review item takes up again"
           },
           "transfer": {
             "type": "boolean",
@@ -4717,6 +4748,8 @@
               "t1OtherInstrument",
               "t1OtherTimbre",
               "t1MadeBy",
+              "t1WhatChanged",
+              "t1TwoChanged",
               "lineOrSpace",
               "whichLine",
               "whichSpace",
@@ -4851,6 +4884,17 @@
           "reference": {
             "type": "boolean",
             "description": "listen, T1 v2.0 (BR): the first sound is the reference; the answers are the sounds after it"
+          },
+          "choose": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 2,
+            "description": "listen, T1 v2.0 (X2): choose exactly this many options and send them as `optionIndexes`"
+          },
+          "reviewOf": {
+            "type": "string",
+            "example": "T1.2",
+            "description": "T1 v2.0 (T1.7 levels 2 and 3): the part whose skill this review item takes up again"
           },
           "transfer": {
             "type": "boolean",

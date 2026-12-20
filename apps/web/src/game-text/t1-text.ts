@@ -212,9 +212,50 @@ export function t1Feedback(
         ? { title: yes, line: f('recognized', { instrument: the(q.instrument) }) }
         : { title: f('wasSound', { number }), line: `${f('madeBy', { number, by })} ${f('compareAgain2')}` };
     }
+    // X1: the one property changed
+    case 't1WhatChanged': {
+      const line = f('changed', { property: f(`properties.${String(right.value)}`) });
+      return correct ? { title: yes, line } : { title: f('listenAgain'), line: `${line} ${f('hearTheChange')}` };
+    }
     default:
       return { title: correct ? yes : f('listenAgain'), line: '' };
   }
+}
+
+/** X2: ✓ both, ~ one of the two; the two that changed, said in the order of the options. */
+export function twoChangedFeedback(
+  t: TFunction,
+  q: PublicListen,
+  right: readonly number[],
+  chosen: readonly number[],
+): { result: 'correct' | 'partial' | 'wrong'; title: string; line: string } {
+  const f = (key: string, values: Record<string, unknown> = {}) =>
+    (t as unknown as Translate)(`listen.t1.${key}`, values);
+  const [first, second] = [...right].sort((a, b) => a - b).map((i) => f(`properties.${String(q.options[i]!.value)}`));
+  const line = f('twoChanged', { first, second });
+  const hits = chosen.filter((i) => right.includes(i)).length;
+  if (hits === right.length) return { result: 'correct', title: f('correct'), line };
+  return {
+    result: hits > 0 ? 'partial' : 'wrong',
+    title: f(hits > 0 ? 'partial' : 'listenAgain'),
+    line: `${hits > 0 ? `${f('oneOfTwo')} ` : ''}${line} ${f('hearTheChange')}`,
+  };
+}
+
+/**
+ * T1.7 reviews: after a mistake, the part whose skill to take up again ("retome a habilidade
+ * indicada"); nothing after a right answer or outside the reviews.
+ */
+export function withReview<F extends { title: string; line: string }>(
+  t: TFunction,
+  feedback: F,
+  reviewOf: string | undefined,
+  right: boolean,
+  title: (part: string) => string,
+): F {
+  if (!reviewOf || right) return feedback;
+  const part = title(reviewOf);
+  return { ...feedback, line: `${feedback.line} ${(t as unknown as Translate)('listen.t1.takeUpAgain', { part })}` };
 }
 
 /** The instrument of a sound of T1.6 (all its notes are of one). */

@@ -41,6 +41,7 @@ describe('stage T1, version 2.0 tried before it is switched on', () => {
     ['T1.6', 1, 'T1-O17'],
     ['T1.6', 2, 'T1-O18'],
     ['T1.6', 3, 'T1-O19'],
+    ['T1.7', 1, 'T1-O20'],
   ] as const)(
     '%s level %i: each answer keeps %s, its family, competency and modality',
     async (part, level, objective) => {
@@ -134,6 +135,72 @@ describe('stage T1, version 2.0 tried before it is switched on', () => {
     expect(third.every((q) => q.transfer)).toBe(true);
   });
 
+  it.each([
+    [2, 'T1-O21'],
+    [3, 'T1-O22'],
+  ] as const)(
+    "T1.7 level %i (%s): each review item keeps its objective of origin and its family's competency",
+    async (level, objective) => {
+      const { token, classroomId, teacherId } = await teacherWithClassroom(app, `t1v2-review-${level}`);
+      const user = { id: teacherId, kind: 'teacher' } as never;
+      const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T1.7', level, 7, '2.0');
+      expect(JSON.stringify(round)).not.toMatch(/correctIndex|correctSet|"targets"|seed/);
+      expect(round.levels).toBe(3);
+      // each review item says the part it takes up again; X2 is the level's own
+      for (const q of round.questions as unknown as { ask?: string; reviewOf?: string }[]) {
+        if (q.ask === 't1TwoChanged') expect(q.reviewOf).toBeUndefined();
+        else expect(q.reviewOf).toMatch(/^T1\.[1-7]$/);
+      }
+      const grade = await answerRound(app, token, round.sessionId, 10);
+      expect(grade).toMatchObject({ finished: true, correctCount: 10 });
+      const answers = await prisma.answer.findMany({ where: { gameSessionsId: round.sessionId } });
+      const origins: Record<string, string> = {
+        CL: 'T1-O01',
+        AG: 'T1-O04',
+        AA: 'T1-O05',
+        DO: 'T1-O10',
+        DC: 'T1-O10',
+        TC: 'T1-O11',
+        TL: 'T1-O11',
+        II: 'T1-O15',
+        B4: 'T1-O19',
+        X1: 'T1-O20',
+        ATO: 'T1-O06',
+        TO: 'T1-O13',
+      };
+      for (const a of answers) {
+        expect(a).toMatchObject({
+          objectiveId: objective,
+          originObjectiveId: a.family === 'X2' ? null : origins[a.family!],
+          modality: 'auditory',
+          result: 'correct',
+        });
+        expect(a.competencies).toEqual([T1_FAMILY_COMPETENCIES[a.family!]]);
+      }
+    },
+  );
+
+  it('X2: exactly two options; one of the two right is ~ with 1/2 kept, and the right pair comes back', async () => {
+    const { token, classroomId, teacherId } = await teacherWithClassroom(app, 't1v2-x2');
+    const user = { id: teacherId, kind: 'teacher' } as never;
+    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T1.7', 3, 7, '2.0');
+    const questions = round.questions as unknown as { ask: string; choose?: number }[];
+    const position = questions.findIndex((q) => q.ask === 't1TwoChanged');
+    expect(questions[position]!.choose).toBe(2);
+    if (position > 0) await answerRound(app, token, round.sessionId, position, position);
+    const send = (body: object) =>
+      api(app).post(`/games/sessions/${round.sessionId}/answers`).auth(token, { type: 'bearer' }).send(body);
+    await send({ position, optionIndex: 0 }).expect(400);
+    await send({ position, optionIndexes: [1, 1] }).expect(400);
+    const stored = await prisma.gameSession.findUnique({ where: { id: round.sessionId } });
+    const drawn = (stored!.questions as unknown as { question: { correctSet: number[] } }[])[position]!.question;
+    const out = [0, 1, 2].find((i) => !drawn.correctSet.includes(i))!;
+    const { body } = await send({ position, optionIndexes: [out, drawn.correctSet[0]] }).expect(200);
+    expect(body).toMatchObject({ result: 'partial', isCorrect: false, correctIndexes: drawn.correctSet });
+    const answer = await prisma.answer.findFirst({ where: { gameSessionsId: round.sessionId, position } });
+    expect(answer!.components).toEqual({ right: 1, total: 2 });
+  });
+
   it('CC: the sentences go by id; the right one is graded only by the API', async () => {
     const { token, classroomId, teacherId } = await teacherWithClassroom(app, 't1v2-cc');
     const user = { id: teacherId, kind: 'teacher' } as never;
@@ -174,11 +241,11 @@ describe('stage T1, version 2.0 tried before it is switched on', () => {
     expect(answer).toMatchObject({ family: 'DO', components: { right: 1, total: stored.answer.length } });
   });
 
-  it('parts not built in 2.0 are refused; 1.0 still plays them', async () => {
+  it('every part of T1 is built in 2.0, but without asking for it a round is still 1.0', async () => {
     const { classroomId, teacherId } = await teacherWithClassroom(app, 't1v2-none');
     const user = { id: teacherId, kind: 'teacher' } as never;
     const games = app.get(GamesService);
-    await expect(games.openTrialRound(user, classroomId, 'T1.7', 1, 7, '2.0')).rejects.toThrow(/not ready/);
+    await expect(games.openTrialRound(user, classroomId, 'T1.7', 4, 7, '2.0')).rejects.toThrow();
     const round = await games.openTrialRound(user, classroomId, 'T1.7', 1, 7);
     expect(await prisma.gameSession.findUnique({ where: { id: round.sessionId } })).toMatchObject({
       contentVersion: '1.0',

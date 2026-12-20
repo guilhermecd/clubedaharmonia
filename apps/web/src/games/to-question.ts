@@ -76,6 +76,8 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
       ...(q.evenTiming ? { evenTiming: true } : {}),
       ...(q.reference ? { reference: true } : {}),
       ...(q.transfer ? { transfer: true } : {}),
+      ...(q.choose ? { choose: q.choose } : {}),
+      ...(q.reviewOf ? { reviewOf: q.reviewOf } : {}),
       ...(q.confirm ? { confirm: true } : {}),
     };
   }

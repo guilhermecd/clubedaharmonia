@@ -10,6 +10,8 @@ import {
   answerFits,
   drawTrailRoundV2,
   isPlayableV2,
+  levelsInVersion,
+  partOfObjective,
   drawTrailRound,
   findSubstage,
   gradeAnswer,
@@ -24,6 +26,7 @@ import {
   type Modality,
   keySequenceCounts,
   soundSequenceRight,
+  optionSetRight,
 } from '@clube/games';
 import { type PitchedNote, noteAtStep, type Letter } from '@clube/theory';
 import {
@@ -159,8 +162,10 @@ export class GamesService {
     const { stage, substage } = found;
     const ready = substage.assetsReady || preview;
     if (!ready || !isPlayableSubstage(substage.id)) throw new ConflictException('this part is not ready yet');
-    if (level > substage.levels) throw new BadRequestException(`${substage.id} has ${substage.levels} level(s)`);
     const contentVersion = version ?? activeVersionOf(stage.id);
+    // T1 v2.0: a part may have another number of levels in each version
+    const levels = levelsInVersion(substage.id, contentVersion, substage.levels);
+    if (level > levels) throw new BadRequestException(`${substage.id} has ${levels} level(s)`);
     const built = contentVersion === '2.0' ? isPlayableV2(substage.id, level) : level <= levelsOf(substage.id);
     if (!built) throw new ConflictException('this level is not ready yet');
     const questions = trailQuestions(substage.id, level, seed, contentVersion);
@@ -179,7 +184,7 @@ export class GamesService {
         questions: stored(questions),
       },
     });
-    return trailRoundDto(session.id, substage, level, questions);
+    return trailRoundDto(session.id, substage, level, questions, levels);
   }
 
   /**
@@ -294,6 +299,7 @@ export class GamesService {
       ...(grade.correctPairs ? { correctPairs: [...grade.correctPairs] } : {}),
       ...(grade.correctNames ? { correctNames: [...grade.correctNames] } : {}),
       ...(grade.correctOrder ? { correctOrder: [...grade.correctOrder] } : {}),
+      ...(grade.correctIndexes ? { correctIndexes: [...grade.correctIndexes] } : {}),
       finished,
       correctCount,
     };
@@ -362,8 +368,17 @@ export class GamesService {
 }
 
 /** The answer in a request; undefined without one. */
-function trailAnswer({ keys, optionIndex, step, pairs, names, order }: SubmitAnswerDto): TrailAnswer | undefined {
+function trailAnswer({
+  keys,
+  optionIndex,
+  step,
+  pairs,
+  names,
+  order,
+  optionIndexes,
+}: SubmitAnswerDto): TrailAnswer | undefined {
   if (order !== undefined) return { order };
+  if (optionIndexes !== undefined) return { optionIndexes };
   if (keys !== undefined) return { keys };
   if (optionIndex !== undefined) return { optionIndex };
   if (step !== undefined) return { step };
@@ -382,6 +397,9 @@ function answerHelp(question: TrailQuestion): string {
     return question.ask === 'path'
       ? `send order: ${question.places} arrow(s), each one of the arrows by its position`
       : `send order: the ${question.places} cards, each one once`;
+  }
+  if (question.kind === 'listen' && question.correctSet) {
+    return `send optionIndexes: ${question.correctSet.length} different options`;
   }
   return 'send optionIndex: one of the options';
 }
@@ -426,6 +444,7 @@ function trailRoundDto(
   substage: Substage,
   level: number,
   questions: readonly StoredQuestion[],
+  levels = substage.levels,
 ): TrailRoundDto {
   return {
     sessionId,
@@ -433,8 +452,13 @@ function trailRoundDto(
     substage: substage.id,
     game: substage.game,
     level,
-    levels: substage.levels,
-    questions: questions.map((q) => questionDto(publicQuestion(q.question))),
+    levels,
+    questions: questions.map((q) => {
+      // T1 v2.0 (O21, O22): a review item says the part it takes up again ("retome a habilidade")
+      const origin = substage.id.startsWith('T1.') ? q.evidence?.origin : undefined;
+      const reviewOf = origin ? partOfObjective(origin) : undefined;
+      return { ...questionDto(publicQuestion(q.question)), ...(reviewOf ? { reviewOf } : {}) };
+    }),
   };
 }
 
@@ -641,6 +665,7 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...(q.evenTiming ? { evenTiming: true } : {}),
       ...(q.confirm ? { confirm: true } : {}),
       ...(q.reference ? { reference: true } : {}),
+      ...(q.choose ? { choose: q.choose } : {}),
       ...(q.transfer ? { transfer: true } : {}),
     };
   }
@@ -720,6 +745,15 @@ function componentsOf(question: TrailQuestion, answer: TrailAnswer) {
   // T1 v2.0 (ATO, TO, DO): the places right, out of all (DO: the moves, x/n)
   if (question.kind === 'soundSequence' && 'order' in answer) {
     return { components: { right: soundSequenceRight(question, answer.order), total: question.places } };
+  }
+  // T1 v2.0 (X2): the properties right, out of two
+  if (question.kind === 'listen' && question.correctSet && 'optionIndexes' in answer) {
+    return {
+      components: {
+        right: optionSetRight(question.correctSet, answer.optionIndexes),
+        total: question.correctSet.length,
+      },
+    };
   }
   // T3 v2.0 (SN): the names right in their place, out of all (a name has no octave to count apart)
   // T2 v2.0 (V5): the places after the given name, right in their place, out of those

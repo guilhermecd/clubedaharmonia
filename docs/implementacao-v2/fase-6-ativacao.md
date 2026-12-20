@@ -41,10 +41,10 @@ Branch `feat/v2-oficial`, a partir da `main` em `a5efb05` (20/12/2026). A v2.0 d
 |---|---|
 | `packages/games` (Vitest) | 11 arquivos, 540 testes passando, mais o teste novo de som obrigatório nas famílias auditivas (70 casos, um por nível) |
 | `apps/api` (Vitest + Supertest, banco `clube_test`) | Rodada completa: 28 arquivos. Os 15 testes que esperavam a 1.0 foram corrigidos e os 6 arquivos deles rodados de novo, todos passando. Os testes da migração passaram já na primeira rodada. |
-| `apps/web` (Vitest) | ver `docs/diferencas-ativacao-v2.md` (resultado final) |
+| `apps/web` (Vitest) | 38 arquivos, todos passando (rodados um a um; `TrailRound.test.tsx` com 31 testes). Typecheck, ESLint e Prettier sem erros no repositório. |
 | Playwright | specs sem `?version=2.0`; o teste das hastes saiu. Roda no CI, em 3 partes. |
 
-Testes novos: `apps/api/test/migration-apply.e2e.test.ts` (409 antes da migração; migração real com cópia e idempotência; volta com o que foi concluído depois mantido; LGPD apaga as cópias), `variety.test.ts` "questions to hear" e "places of the right answer from round to round". Os testes da 1.0 (`keyboard.test.ts`, `listen.test.ts`, `t3.test.ts`, `t4.test.ts`, `yaml-files.test.ts`, hastes na API e no front) saíram com o código que testavam.
+Testes novos: `apps/api/test/migration-apply.e2e.test.ts` (409 antes da migração; migração real com cópia e idempotência; volta com o que foi concluído depois mantido; LGPD apaga as cópias), `variety.test.ts` "questions to hear" e "places of the right answer from round to round". Os testes da 1.0 (`keyboard.test.ts`, `listen.test.ts`, `t3.test.ts`, `t4.test.ts`, `yaml-files.test.ts`, hastes na API e no front) saíram com o código que testavam. Em `TrailRound.test.tsx` saíram 17 testes de tela que dependiam de perguntas ou tamanhos que só a 1.0 tinha: o bloco "Ouça e responda" da 1.0, "Toque todos os Dós" com 2 toques, nomes nas teclas da T2.3, teclado de 7 teclas da T2.4, contagens e "mora entre" da 1.0, linhas suplementares da T4.3, o Dó central da T4.6 e Monte a sequência e oitava da T4.7. As mesmas telas na 2.0 são testadas no bloco "T1 v2.0" desse arquivo e nos specs do Playwright (`t1-v2`, `t2-v2`, `t3-v2`, `t4`). A busca de semente do teste passou a ter limite: uma pergunta que o nível não sorteia faz o teste falhar, em vez de travar o arquivo.
 
 ## 5. Migração dos dados: procedimento (só com autorização)
 

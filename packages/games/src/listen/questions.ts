@@ -123,7 +123,20 @@ export type ListenPrompt =
   | 't1PathTwo' // [DG] "Qual desenho representa o caminho?"
   | 't1PathThree' // [DM] "Qual desenho mostra a sequência?"
   | 't1Compare' // [DI] "O segundo som ficou mais grave, igual ou mais agudo?"
-  | 't1PathAll'; // [DC] "Qual desenho mostra todos os movimentos?"
+  | 't1PathAll' // [DC] "Qual desenho mostra todos os movimentos?"
+  | 't1Shorter' // [TC] "Qual som dura menos?"
+  | 't1Longer' // [TL] "Qual som dura mais?"
+  | 't1SecondLength' // [TR] "O segundo som durou menos ou mais?"
+  | 't1CompareLength' // [TI] "O segundo som durou menos, igual ou mais?"
+  | 't1LengthBars' // [TD] "Qual desenho combina com a duração dos sons?"
+  | 't1Shortest' // [TTM] "Qual dos três sons dura menos?"
+  | 't1Longest' // [TTX] "Qual dos três sons dura mais?"
+  | 't1MiddleLength' // [TTI] "Qual dura mais que um e menos que o outro?"
+  | 't1Louder' // [IF] "Qual som é mais forte?"
+  | 't1Softer' // [IW] "Qual som é mais fraco?"
+  | 't1SecondLoudness' // [IR] "O segundo som é mais forte ou mais fraco?"
+  | 't1CompareLoudness' // [II] "O segundo som é mais fraco, igual ou mais forte?"
+  | 't1Swell'; // [IE] "O som ficou mais forte, mais fraco ou continuou igual?"
 
 /** Text answers, each with its own words on the screen. */
 export const TEXT_ANSWERS = [
@@ -155,6 +168,13 @@ export const TEXT_ANSWERS = [
   'lastsMore',
   'louder',
   'softer',
+  // T1 v2.0: "Durou menos" and "Durou mais" (TR, TI)
+  'lastedLess',
+  'lastedMore',
+  // T1 v2.0 (IE): "Ficou mais forte", "Ficou mais fraco", "Continuou igual"
+  'gotLouder',
+  'gotSofter',
+  'stayedSame',
   'pitch',
   'duration',
   'dynamics',
@@ -172,6 +192,8 @@ export type ListenOption =
   | { readonly kind: 'instrument'; readonly value: Instrument }
   /** Heights of the notes, from 0 (lowest): [0, 2, 1] goes up and comes down. */
   | { readonly kind: 'contour'; readonly value: readonly number[] }
+  /** T1 v2.0 (TD): bars from the same start, as long as the sounds, in the order heard (seconds). */
+  | { readonly kind: 'bars'; readonly value: readonly number[] }
   | { readonly kind: 'names'; readonly value: readonly Letter[] }
   /** A small staff with 1 to 4 notes, on the treble clef unless `clefSign` says (T4.8). */
   | { readonly kind: 'staff'; readonly value: readonly PitchedNote[]; readonly clefSign?: Clef }

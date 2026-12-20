@@ -89,10 +89,97 @@ export function t1Feedback(
         ? { title: yes, line: answer }
         : { title: f('listenAgain'), line: f('compareAgain', { answer: lower(answer) }) };
     }
+    // TC, TL: the one asked of two lengths
+    case 't1Shorter':
+    case 't1Longer': {
+      const number = soundNumber(right);
+      const line = f(q.prompt === 't1Shorter' ? 'soundShorter' : 'soundLonger', { number });
+      return correct
+        ? { title: yes, line }
+        : { title: f('wasSound', { number }), line: `${f('hearToTheEnd')} ${lower(line)}` };
+    }
+    // TR (O11), TI, TD (O12): how long the second lasted, against the first
+    case 't1SecondLength':
+    case 't1CompareLength':
+    case 't1LengthBars': {
+      const sign =
+        right.kind === 'bars'
+          ? Math.sign(right.value[1]! - right.value[0]!)
+          : right.value === 'lastedLess'
+            ? -1
+            : right.value === 'lastedMore'
+              ? 1
+              : 0;
+      const line = f(sign < 0 ? 'secondLastedLess' : sign > 0 ? 'secondLastedMore' : 'sameLength');
+      const again = q.prompt === 't1SecondLength' ? 'hearToTheEnd' : 'whenEachEnds';
+      return correct ? { title: yes, line } : { title: f('listenAgain'), line: `${f(again)} ${lower(line)}` };
+    }
+    // TTM, TTX, TTI: the one asked among three lengths
+    case 't1Shortest':
+    case 't1Longest':
+    case 't1MiddleLength': {
+      const number = soundNumber(right);
+      const key = q.prompt === 't1Shortest' ? 'shortestIs' : q.prompt === 't1Longest' ? 'longestIs' : 'middleLengthIs';
+      const line = f(key, { number });
+      return correct ? { title: yes, line } : { title: f('wasSound', { number }), line: `${line} ${f('untilTheEnd')}` };
+    }
+    // IF, IW: the one asked of two levels
+    case 't1Louder':
+    case 't1Softer': {
+      const number = soundNumber(right);
+      const louder = q.prompt === 't1Louder';
+      return correct
+        ? { title: yes, line: f(louder ? 'soundLouder' : 'soundSofter', { number }) }
+        : {
+            title: f('wasSound', { number }),
+            line: `${f('samePitch')} ${f(louder ? 'soundSoundsLouder' : 'soundSoundsSofter', { number })}`,
+          };
+    }
+    // IR: the second louder or softer
+    case 't1SecondLoudness': {
+      const louder = right.value === 'louder';
+      return correct
+        ? { title: yes, line: f(louder ? 'secondLouder' : 'secondSofter') }
+        : {
+            title: f('listenAgain'),
+            line: `${f('samePitch')} ${f(louder ? 'secondSoundsLouder' : 'secondSoundsSofter')}`,
+          };
+    }
+    // II: softer, the same or louder
+    case 't1CompareLoudness': {
+      const which = right.value === 'softer' ? 0 : right.value === 'equal' ? 1 : 2;
+      return correct
+        ? { title: yes, line: f(['secondSofter', 'sameLoudness', 'secondLouder'][which]!) }
+        : { title: f('listenAgain'), line: f(['intensityDown', 'intensitySame', 'intensityUp'][which]!) };
+    }
+    // IE: a sound that grows, fades or stays
+    case 't1Swell': {
+      const line = f(right.value === 'gotLouder' ? 'swellUp' : right.value === 'gotSofter' ? 'swellDown' : 'swellSame');
+      return correct ? { title: yes, line } : { title: f('listenAgain'), line: `${f('startToEnd')} ${lower(line)}` };
+    }
     default:
       return { title: correct ? yes : f('listenAgain'), line: '' };
   }
 }
+
+/** The questions of T1.4 whose lengths are shown after the answer ("veja os comprimentos"). */
+export const LENGTH_PROMPTS: ReadonlySet<string> = new Set([
+  't1Shorter',
+  't1Longer',
+  't1SecondLength',
+  't1CompareLength',
+  't1Shortest',
+  't1Longest',
+  't1MiddleLength',
+]);
+
+/** "Barras: curta, longa" (TD): each bar said against the others. */
+export const barsLabel = (t: TFunction, lengths: readonly number[]): string => {
+  const f = t as unknown as Translate;
+  const longest = Math.max(...lengths);
+  const bars = lengths.map((l) => f(l === longest ? 'listen.bars.long' : 'listen.bars.short')).join(', ');
+  return f('listen.bars.label', { bars });
+};
 
 /** The moves of a drawing (`[0, 1, 1, 0]` → sobe, repete, desce). */
 export const movesOf = (heights: readonly number[]): Move[] =>
@@ -123,21 +210,24 @@ export function pathFeedback(
   return { result: hits > 0 ? 'partial' : 'wrong', title: f(hits > 0 ? 'partial' : 'listenAgain'), line };
 }
 
-/** ATO, TO: the order of the cards. */
+/** ATO, TO: the order of the cards (of pitches or of lengths). */
 export function orderFeedback(
   t: TFunction,
   right: readonly number[],
   given: readonly number[],
+  of: 'pitchOrder' | 'lengthOrder' = 'pitchOrder',
 ): { result: 'correct' | 'partial' | 'wrong'; title: string; line: string } {
   const f = (key: string, values: Record<string, unknown> = {}) =>
     (t as unknown as Translate)(`listen.t1.${key}`, values);
   const hits = right.filter((card, i) => given[i] === card).length;
-  if (hits === right.length) return { result: 'correct', title: f('correct'), line: f('orderFound') };
+  const found = of === 'pitchOrder' ? 'orderFound' : 'lengthOrderFound';
+  if (hits === right.length) return { result: 'correct', title: f('correct'), line: f(found) };
   const order = right.map((card) => (t as unknown as Translate)('soundSequence.card', { number: card + 1 })).join(', ');
+  const line = f('rightOrder', { order });
   return {
     result: hits > 0 ? 'partial' : 'wrong',
     title: f(hits > 0 ? 'partial' : 'listenAgain'),
-    line: f('rightOrder', { order }),
+    line: of === 'lengthOrder' ? `${line} ${f('seeLengths')}` : line,
   };
 }
 

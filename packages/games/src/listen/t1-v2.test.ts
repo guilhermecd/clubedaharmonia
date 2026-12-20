@@ -15,7 +15,14 @@ import {
 } from '../index';
 import { midiOfPitchName } from './draw';
 import {
+  BASE_LEVELS_DB,
   CLASS_SECONDS,
+  LENGTH_PAIRS,
+  LENGTH_TRIOS,
+  STEADY_HIGHEST,
+  STEADY_LOWEST,
+  SUSTAINED,
+  SWELL_SECONDS,
   PITCH_GAPS,
   MOVES,
   PITCH_NOTE_SECONDS,
@@ -147,8 +154,8 @@ describe('T1 v2.0 · rules of every round', () => {
 
   it('at most 3 of a family in a row, no Sim/Não, and every listening question waits for the sound', () => {
     for (const { part, level, spec } of levelsBuilt()) {
-      // T1-O09: one family for the whole level (the sheet's exception)
-      expect(Boolean(spec.allowLongRuns)).toBe(spec.objective === 'T1-O09');
+      // T1-O09 and T1-O16: one family for the whole level (the sheet's exception)
+      expect(Boolean(spec.allowLongRuns)).toBe(['T1-O09', 'T1-O16'].includes(spec.objective));
       for (const round of roundsOf(part, level)) {
         if (!spec.allowLongRuns) expect(longestFamilyRun(round.map((q) => ({ id: q.family })))).toBeLessThanOrEqual(3);
         for (const { question } of round) {
@@ -463,6 +470,160 @@ describe('T1 v2.0 · T1.3 (O07–O10)', () => {
         // the same arrow in every place is allowed
         expect(answerFits(q, { order: q.answer.map(() => 0) })).toBe(true);
       }
+    }
+  });
+});
+
+/** The one note of each sound of a question of length or strength. */
+const notesOfSounds = (q: ListenQuestion | SoundSequenceQuestion) =>
+  q.sounds.map((sound) => {
+    expect(sound.events).toHaveLength(1);
+    return sound.events[0]!;
+  });
+
+describe('T1.4 (O11–O13): the sustained sound, one pitch and level per question, only the length changes', () => {
+  const lengthsOf = (q: ListenQuestion | SoundSequenceQuestion) => {
+    const notes = notesOfSounds(q);
+    // the same made sound, pitch and level; no ramp; the pitch inside Lá3–Mi5
+    expect(new Set(notes.map((e) => `${e.synth}|${e.pitch}|${e.levelDb}|${e.endLevelDb}`)).size).toBe(1);
+    expect(notes[0]!.synth).toBe(SUSTAINED);
+    expect(notes[0]!.endLevelDb).toBeUndefined();
+    const midi = midiOfPitchName(notes[0]!.pitch!);
+    expect(midi).toBeGreaterThanOrEqual(STEADY_LOWEST);
+    expect(midi).toBeLessThanOrEqual(STEADY_HIGHEST);
+    return notes.map((e) => e.duration);
+  };
+  const pairOf = (objective: string, lengths: number[]) =>
+    LENGTH_PAIRS[objective]!.some(([a, b]) => [a, b].join() === [...lengths].sort((x, y) => x - y).join());
+
+  it("O11: TC 4, TL 4, TR 2 with the sheet's pairs, each pair about as often; the asked one at the right option", () => {
+    for (const round of roundsOf('T1.4', 1)) {
+      const used = new Map<string, number>();
+      for (const { family, question } of round) {
+        const q = question as ListenQuestion;
+        const lengths = lengthsOf(q);
+        expect(pairOf('T1-O11', lengths)).toBe(true);
+        used.set(lengths.join(), (used.get(lengths.join()) ?? 0) + 1);
+        const [first, second] = lengths as [number, number];
+        if (family === 'TC') expect(lengths[q.correctIndex]).toBe(Math.min(first, second));
+        if (family === 'TL') expect(lengths[q.correctIndex]).toBe(Math.max(first, second));
+        if (family === 'TR') {
+          expect(q.options.map((o) => o.value)).toEqual(['lastedLess', 'lastedMore']);
+          expect(q.correctIndex).toBe(second < first ? 0 : 1);
+        }
+      }
+      // 10 questions over 5 pairs: none comes more than 3 times
+      expect(Math.max(...used.values())).toBeLessThanOrEqual(3);
+      // the pitch changes from question to question
+      expect(new Set(round.map(({ question }) => notesOfSounds(question as ListenQuestion)[0]!.pitch)).size).toBe(10);
+    }
+  });
+
+  it('O12: TI with two of each relation (the same length is the same sound twice); TD with different lengths and the opposite drawing', () => {
+    for (const round of roundsOf('T1.4', 2)) {
+      const counts = [0, 0, 0];
+      for (const { family, question } of round) {
+        const q = question as ListenQuestion;
+        const lengths = lengthsOf(q);
+        const [first, second] = lengths as [number, number];
+        if (family === 'TI') {
+          expect(q.options.map((o) => o.value)).toEqual(['lastedLess', 'equal', 'lastedMore']);
+          expect(q.correctIndex).toBe(Math.sign(second - first) + 1);
+          if (first !== second) expect(pairOf('T1-O12', lengths)).toBe(true);
+          else expect(LENGTH_PAIRS['T1-O12']!.flat()).toContain(first);
+          counts[q.correctIndex]!++;
+        } else {
+          expect(pairOf('T1-O12', lengths)).toBe(true);
+          expect(q.options[q.correctIndex]).toEqual({ kind: 'bars', value: lengths });
+          expect(q.options[1 - q.correctIndex]).toEqual({ kind: 'bars', value: [second, first] });
+        }
+      }
+      expect(counts).toEqual([2, 2, 2]);
+    }
+  });
+
+  it("O13: three different lengths of a sheet's trio; TTM, TTX, TTI and TO (never already in order)", () => {
+    for (const round of roundsOf('T1.4', 3)) {
+      for (const { family, question } of round) {
+        const q = question as ListenQuestion | SoundSequenceQuestion;
+        const lengths = lengthsOf(q);
+        const sorted = [...lengths].sort((a, b) => a - b);
+        expect(LENGTH_TRIOS.map((t) => t.join())).toContain(sorted.join());
+        if (q.kind === 'soundSequence') {
+          expect(q.ask).toBe('lengthOrder');
+          expect(q.answer.map((card) => lengths[card])).toEqual(sorted);
+          expect(q.answer).not.toEqual([0, 1, 2]);
+          continue;
+        }
+        const asked = family === 'TTM' ? sorted[0] : family === 'TTX' ? sorted[2] : sorted[1];
+        expect(lengths[q.correctIndex]).toBe(asked);
+      }
+    }
+  });
+});
+
+describe('T1.5 (O14–O16): one sustained sound, pitch and length; only the level in dB changes, never above the reference', () => {
+  const levelsOf = (q: ListenQuestion) => {
+    const notes = notesOfSounds(q);
+    expect(new Set(notes.map((e) => `${e.synth}|${e.pitch}|${e.duration}`)).size).toBe(1);
+    expect(notes[0]!.synth).toBe(SUSTAINED);
+    for (const e of notes) {
+      expect(e.levelDb).toBeLessThanOrEqual(0);
+      if (e.endLevelDb !== undefined) expect(e.endLevelDb).toBeLessThanOrEqual(0);
+    }
+    return notes;
+  };
+
+  it('O14: IF, IW and IR 12 dB apart, from a base of 0, −3 or −6 dB', () => {
+    for (const round of roundsOf('T1.5', 1)) {
+      for (const { family, question } of round) {
+        const q = question as ListenQuestion;
+        const [a, b] = levelsOf(q).map((e) => e.levelDb!) as [number, number];
+        expect(Math.abs(a - b)).toBe(12);
+        expect(BASE_LEVELS_DB).toContain(Math.max(a, b));
+        if (family === 'IF') expect([a, b][q.correctIndex]).toBe(Math.max(a, b));
+        if (family === 'IW') expect([a, b][q.correctIndex]).toBe(Math.min(a, b));
+        if (family === 'IR') {
+          expect(q.options.map((o) => o.value)).toEqual(['louder', 'softer']);
+          expect(q.correctIndex).toBe(b > a ? 0 : 1);
+        }
+      }
+    }
+  });
+
+  it('O15: II with two of each relation, 6 dB or the same sound; IF and IW 6 dB apart', () => {
+    for (const round of roundsOf('T1.5', 2)) {
+      const counts = [0, 0, 0];
+      for (const { family, question } of round) {
+        const q = question as ListenQuestion;
+        const [a, b] = levelsOf(q).map((e) => e.levelDb!) as [number, number];
+        if (family !== 'II') {
+          expect(Math.abs(a - b)).toBe(6);
+          continue;
+        }
+        expect([0, 6]).toContain(Math.abs(a - b));
+        expect(q.options.map((o) => o.value)).toEqual(['softer', 'equal', 'louder']);
+        expect(q.correctIndex).toBe(Math.sign(b - a) + 1);
+        counts[q.correctIndex]!++;
+      }
+      expect(counts).toEqual([2, 2, 2]);
+    }
+  });
+
+  it('O16: IE ×10, one sound of 2 s whose level goes up 12 dB, down 12 dB or stays; the three about a third each', () => {
+    for (const round of roundsOf('T1.5', 3)) {
+      const counts = [0, 0, 0];
+      for (const { question } of round) {
+        const q = question as ListenQuestion;
+        const [e] = levelsOf(q);
+        expect(e!.duration).toBe(SWELL_SECONDS);
+        expect(q.options.map((o) => o.value)).toEqual(['gotLouder', 'gotSofter', 'stayedSame']);
+        const change = (e!.endLevelDb ?? e!.levelDb!) - e!.levelDb!;
+        expect([12, -12, 0]).toContain(change);
+        expect(q.correctIndex).toBe(change > 0 ? 0 : change < 0 ? 1 : 2);
+        counts[q.correctIndex]!++;
+      }
+      expect(Math.min(...counts)).toBeGreaterThanOrEqual(3);
     }
   });
 });

@@ -46,17 +46,19 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
       options: (q.answers ?? []).map((o): ListenOption =>
         o.kind === 'contour'
           ? { kind: 'contour', value: o.heights ?? [] }
-          : o.kind === 'names'
-            ? { kind: 'names', value: (o.letters ?? []) as Letter[] }
-            : o.kind === 'key'
-              ? { kind: 'key', value: o.key ?? 0 }
-              : o.kind === 'staff'
-                ? {
-                    kind: 'staff',
-                    value: (o.notes ?? []).map(pitchedFrom),
-                    ...(o.clefSign ? { clefSign: o.clefSign as Clef } : {}),
-                  }
-                : ({ kind: o.kind, value: o.value } as ListenOption),
+          : o.kind === 'bars'
+            ? { kind: 'bars', value: o.lengths ?? [] }
+            : o.kind === 'names'
+              ? { kind: 'names', value: (o.letters ?? []) as Letter[] }
+              : o.kind === 'key'
+                ? { kind: 'key', value: o.key ?? 0 }
+                : o.kind === 'staff'
+                  ? {
+                      kind: 'staff',
+                      value: (o.notes ?? []).map(pitchedFrom),
+                      ...(o.clefSign ? { clefSign: o.clefSign as Clef } : {}),
+                    }
+                  : ({ kind: o.kind, value: o.value } as ListenOption),
       ),
       ...(q.written ? { written: q.written.map(pitchedFrom) } : {}),
       ...(q.written && q.clefSign ? { clefSign: q.clefSign as Clef } : {}),

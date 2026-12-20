@@ -616,13 +616,15 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       answers: q.options.map((o) =>
         o.kind === 'contour'
           ? { kind: o.kind, heights: [...o.value] }
-          : o.kind === 'names'
-            ? { kind: o.kind, letters: [...o.value] }
-            : o.kind === 'key'
-              ? { kind: o.kind, key: o.value }
-              : o.kind === 'staff'
-                ? { kind: o.kind, notes: o.value.map(pitched), ...(o.clefSign ? { clefSign: o.clefSign } : {}) }
-                : { kind: o.kind, value: o.value },
+          : o.kind === 'bars'
+            ? { kind: o.kind, lengths: [...o.value] }
+            : o.kind === 'names'
+              ? { kind: o.kind, letters: [...o.value] }
+              : o.kind === 'key'
+                ? { kind: o.kind, key: o.value }
+                : o.kind === 'staff'
+                  ? { kind: o.kind, notes: o.value.map(pitched), ...(o.clefSign ? { clefSign: o.clefSign } : {}) }
+                  : { kind: o.kind, value: o.value },
       ),
       ...(q.written ? { written: q.written.map(pitched) } : {}),
       ...(q.clefSign ? { clefSign: q.clefSign } : {}),

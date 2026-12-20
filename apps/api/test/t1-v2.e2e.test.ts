@@ -32,6 +32,12 @@ describe('stage T1, version 2.0 tried before it is switched on', () => {
     ['T1.3', 2, 'T1-O08'],
     ['T1.3', 3, 'T1-O09'],
     ['T1.3', 4, 'T1-O10'],
+    ['T1.4', 1, 'T1-O11'],
+    ['T1.4', 2, 'T1-O12'],
+    ['T1.4', 3, 'T1-O13'],
+    ['T1.5', 1, 'T1-O14'],
+    ['T1.5', 2, 'T1-O15'],
+    ['T1.5', 3, 'T1-O16'],
   ] as const)(
     '%s level %i: each answer keeps %s, its family, competency and modality',
     async (part, level, objective) => {
@@ -88,6 +94,26 @@ describe('stage T1, version 2.0 tried before it is switched on', () => {
       }
     },
   );
+
+  it('TD and IE: the bars and the ramp of the level reach the screen; the drawings never say which is right', async () => {
+    const { classroomId, teacherId } = await teacherWithClassroom(app, 't1v2-td-ie');
+    const user = { id: teacherId, kind: 'teacher' } as never;
+    const games = app.get(GamesService);
+    const bars = await games.openTrialRound(user, classroomId, 'T1.4', 2, 7, '2.0');
+    const td = (bars.questions as unknown as { ask: string; answers: { kind: string; lengths?: number[] }[] }[]).filter(
+      (q) => q.ask === 't1LengthBars',
+    );
+    expect(td).toHaveLength(4);
+    for (const q of td) {
+      expect(q.answers.map((a) => a.kind)).toEqual(['bars', 'bars']);
+      expect(q.answers[1]!.lengths).toEqual([...q.answers[0]!.lengths!].reverse());
+    }
+    const swell = await games.openTrialRound(user, classroomId, 'T1.5', 3, 7, '2.0');
+    const ramps = (swell.questions as unknown as { sounds: { events: { levelDb: number; endLevelDb?: number }[] }[] }[])
+      .map((q) => q.sounds[0]!.events[0]!)
+      .map((e) => (e.endLevelDb ?? e.levelDb) - e.levelDb);
+    expect(new Set(ramps)).toEqual(new Set([12, -12, 0]));
+  });
 
   it('CC: the sentences go by id; the right one is graded only by the API', async () => {
     const { token, classroomId, teacherId } = await teacherWithClassroom(app, 't1v2-cc');

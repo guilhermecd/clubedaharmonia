@@ -663,6 +663,279 @@ const DO: Family = {
   },
 };
 
+// ---- T1.4 · how long (TC, TL, TR, TI, TD, TTM, TTX, TTI, TO) and T1.5 · how strong (IF, IW, IR, II, IE)
+
+/**
+ * The sustained sound of length and strength (D1): a triangle wave made in the app, with the
+ * pitch, the length, the level and the envelope each set on its own; no decay, so it ends where
+ * its length says (not a piano note fading).
+ */
+export const SUSTAINED: SynthWave = 'triangle';
+
+/** Pitches of length and strength: Lá3 to Mi5, one per question, never the same twice in a round. */
+export const STEADY_LOWEST = 57;
+export const STEADY_HIGHEST = 76;
+const steadyPitch = (state: DrawState): number =>
+  pickNew(
+    state,
+    Array.from({ length: STEADY_HIGHEST - STEADY_LOWEST + 1 }, (_, i) => STEADY_LOWEST + i),
+    (midi) => `steady:${midi}`,
+  );
+
+/** One sustained note; with `endLevelDb`, its level goes there in a straight line of dB (IE). */
+export function sustained(midi: number, seconds: number, levelDb = REFERENCE_DB, endLevelDb?: number): Sound {
+  const note = tone(midi, SUSTAINED, seconds, 0, levelDb);
+  return { events: [endLevelDb === undefined ? note : { ...note, endLevelDb }] };
+}
+
+/** Pairs of lengths in seconds, shorter first (sheet: O11 big and varied, O12 twice as long). */
+export const LENGTH_PAIRS: Readonly<Record<string, readonly (readonly [number, number])[]>> = {
+  'T1-O11': [
+    [0.5, 2],
+    [0.6, 1.8],
+    [0.4, 1.6],
+    [0.5, 1.5],
+    [0.7, 2.1],
+  ],
+  'T1-O12': [
+    [0.5, 1],
+    [0.6, 1.2],
+    [0.75, 1.5],
+    [0.9, 1.8],
+    [1, 2],
+  ],
+};
+
+/** Three lengths of O13, shortest first. */
+export const LENGTH_TRIOS: readonly (readonly [number, number, number])[] = [
+  [0.5, 1, 2],
+  [0.4, 0.8, 1.6],
+  [0.6, 1.2, 2.4],
+  [0.5, 0.75, 1.5],
+];
+
+/** A pair of the objective, each about as often as the others, and the pitch of the question. */
+const lengthPair = (state: DrawState, objective: string): [number, number, number] => {
+  const [short, long] = evenly(state, `lengths:${objective}`, LENGTH_PAIRS[objective]!);
+  return [short, long, steadyPitch(state)];
+};
+
+/** TC and TL · "Qual som dura menos?" / "dura mais?": the one asked at `want`; same pitch and level. */
+const shortOrLong = (id: 'TC' | 'TL', objective: string): Family => ({
+  id,
+  game: 'listen',
+  options: 2,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    const [short, long, midi] = lengthPair(state, objective);
+    const [asked, other] = id === 'TC' ? [short, long] : [long, short];
+    const sounds = placeAt([sustained(midi, other)], sustained(midi, asked), want);
+    return listening(state, id === 'TC' ? 't1Shorter' : 't1Longer', sounds, soundOptions(2), want);
+  },
+});
+
+/** TR · "O segundo som durou menos ou mais?": `want` 0 = the second is shorter. */
+const secondLength = (objective: string): Family => ({
+  id: 'TR',
+  game: 'listen',
+  options: 2,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    const [short, long, midi] = lengthPair(state, objective);
+    const order = want === 0 ? [long, short] : [short, long];
+    const options = [text('lastedLess'), text('lastedMore')];
+    return listening(
+      state,
+      't1SecondLength',
+      order.map((s) => sustained(midi, s)),
+      options,
+      want,
+    );
+  },
+});
+
+/**
+ * TI · "O segundo som durou menos, igual ou mais?": the class is the answer (fixed options); the
+ * same length is one of the pair's, the same sound twice.
+ */
+const TI: Family = {
+  id: 'TI',
+  game: 'listen',
+  options: 3,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    const [short, long, midi] = lengthPair(state, 'T1-O12');
+    const same = evenly(state, 'ti:same', [short, long]);
+    const order = want === 0 ? [long, short] : want === 1 ? [same, same] : [short, long];
+    const options = [text('lastedLess'), text('equal'), text('lastedMore')];
+    return listening(
+      state,
+      't1CompareLength',
+      order.map((s) => sustained(midi, s)),
+      options,
+      want,
+    );
+  },
+};
+
+/**
+ * TD · "Qual desenho combina com a duração dos sons?": two drawings of bars from the same start,
+ * the one heard and its opposite; only different lengths. Which comes first varies.
+ */
+const TD: Family = {
+  id: 'TD',
+  game: 'listen',
+  options: 2,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    const [short, long, midi] = lengthPair(state, 'T1-O12');
+    const heard = evenly(state, 'td:order', [
+      [short, long],
+      [long, short],
+    ]);
+    const bars = (value: readonly number[]): ListenOption => ({ kind: 'bars', value });
+    const options = placeAt([bars([...heard].reverse())], bars(heard), want);
+    return listening(
+      state,
+      't1LengthBars',
+      heard.map((s) => sustained(midi, s)),
+      options,
+      want,
+    );
+  },
+};
+
+/** TTM, TTX, TTI · three lengths, the one asked at `want`; the other two in any order. */
+const ofThreeLengths = (id: 'TTM' | 'TTX' | 'TTI'): Family => ({
+  id,
+  game: 'listen',
+  options: 3,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    const [short, middle, long] = evenly(state, 'trios', LENGTH_TRIOS);
+    const midi = steadyPitch(state);
+    const asked = id === 'TTM' ? short : id === 'TTX' ? long : middle;
+    const others = shuffle(
+      state.random,
+      [short, middle, long].filter((s) => s !== asked),
+    );
+    const prompt = id === 'TTM' ? 't1Shortest' : id === 'TTX' ? 't1Longest' : 't1MiddleLength';
+    const sounds = placeAt(
+      others.map((s) => sustained(midi, s)),
+      sustained(midi, asked),
+      want,
+    );
+    return listening(state, prompt, sounds, soundOptions(3), want);
+  },
+});
+
+/** TO · "Organize os três sons do mais curto ao mais longo.": as ATO, with lengths. */
+const TO: Family = {
+  id: 'TO',
+  game: 'sequence',
+  modality: 'auditory',
+  draw: ({ state }) => {
+    const sorted = evenly(state, 'trios', LENGTH_TRIOS);
+    const midi = steadyPitch(state);
+    const shown = evenly(state, 'to:order', UNSORTED);
+    const question: SoundSequenceQuestion = {
+      kind: 'soundSequence',
+      index: state.index,
+      ask: 'lengthOrder',
+      sounds: shown.map((rank) => sustained(midi, sorted[rank]!)),
+      places: 3,
+      answer: [0, 1, 2].map((rank) => shown.indexOf(rank)),
+      ...HEARD,
+    };
+    return question;
+  },
+};
+
+/** Seconds a sound of IF, IW, IR and II lasts, and of IE (sheet: "~2 s"). */
+export const LOUDNESS_SECONDS = 1;
+export const SWELL_SECONDS = 2;
+
+/**
+ * Base levels, in dB relative to the comfortable reference (never above it): the louder sound
+ * of a pair is at the base, the softer one `gap` dB under it. Relative levels, not sound pressure.
+ */
+export const BASE_LEVELS_DB: readonly number[] = [0, -3, -6];
+
+/** The gaps in dB: 12 for a big contrast (O14, IE), 6 for a smaller one (O15). */
+export const LOUDNESS_GAPS_DB: Readonly<Record<string, number>> = { 'T1-O14': 12, 'T1-O15': 6, 'T1-O16': 12 };
+
+const loudnessPair = (state: DrawState, objective: string) => {
+  const base = evenly(state, `base:${objective}`, BASE_LEVELS_DB);
+  const midi = steadyPitch(state);
+  const at = (levelDb: number) => sustained(midi, LOUDNESS_SECONDS, levelDb);
+  return { loud: at(base), soft: at(base - LOUDNESS_GAPS_DB[objective]!), base: at(base) };
+};
+
+/** IF and IW · "Qual som é mais forte?" / "mais fraco?": same sound, pitch and length. */
+const loudOrSoft = (id: 'IF' | 'IW', objective: string): Family => ({
+  id,
+  game: 'listen',
+  options: 2,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    const { loud, soft } = loudnessPair(state, objective);
+    const [asked, other] = id === 'IF' ? [loud, soft] : [soft, loud];
+    return listening(
+      state,
+      id === 'IF' ? 't1Louder' : 't1Softer',
+      placeAt([other], asked, want),
+      soundOptions(2),
+      want,
+    );
+  },
+});
+
+/** IR · "O segundo som é mais forte ou mais fraco?": options in that order; `want` 0 = the second is louder. */
+const IR: Family = {
+  id: 'IR',
+  game: 'listen',
+  options: 2,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    const { loud, soft } = loudnessPair(state, 'T1-O14');
+    const sounds = want === 0 ? [soft, loud] : [loud, soft];
+    return listening(state, 't1SecondLoudness', sounds, [text('louder'), text('softer')], want);
+  },
+};
+
+/** II · "O segundo som é mais fraco, igual ou mais forte?": 6 dB or the same sound twice. */
+const II: Family = {
+  id: 'II',
+  game: 'listen',
+  options: 3,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    const { loud, soft, base } = loudnessPair(state, 'T1-O15');
+    const sounds = want === 0 ? [loud, soft] : want === 1 ? [base, base] : [soft, loud];
+    return listening(state, 't1CompareLoudness', sounds, [text('softer'), text('equal'), text('louder')], want);
+  },
+};
+
+/**
+ * IE · "O som ficou mais forte, mais fraco ou continuou igual?": one sustained sound of 2 s whose
+ * level goes up 12 dB, down 12 dB or stays (at the louder end of the ramps), never above the base.
+ */
+const IE: Family = {
+  id: 'IE',
+  game: 'listen',
+  options: 3,
+  modality: 'auditory',
+  draw: ({ state, want }) => {
+    const base = evenly(state, 'base:T1-O16', BASE_LEVELS_DB);
+    const midi = steadyPitch(state);
+    const low = base - LOUDNESS_GAPS_DB['T1-O16']!;
+    const [from, to] = want === 0 ? [low, base] : want === 1 ? [base, low] : [base, base];
+    const sound = sustained(midi, SWELL_SECONDS, from, from === to ? undefined : to);
+    const options = [text('gotLouder'), text('gotSofter'), text('stayedSame')];
+    return listening(state, 't1Swell', [sound], options, want);
+  },
+};
+
 // ---- levels
 
 /** A level: its objective, the YAML's competency for it, and its recipe. */
@@ -721,5 +994,36 @@ export const T1_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
       { family: recording(DC), id: 'DC', count: 6 },
       { family: recording(DO), id: 'DO', count: 4 },
     ]),
+  ],
+  'T1.4': [
+    level('T1-O11', [
+      { family: recording(shortOrLong('TC', 'T1-O11')), id: 'TC', count: 4 },
+      { family: recording(shortOrLong('TL', 'T1-O11')), id: 'TL', count: 4 },
+      { family: recording(secondLength('T1-O11')), id: 'TR', count: 2 },
+    ]),
+    level('T1-O12', [
+      { family: recording(TI), id: 'TI', count: 6 },
+      { family: recording(TD), id: 'TD', count: 4 },
+    ]),
+    level('T1-O13', [
+      { family: recording(ofThreeLengths('TTM')), id: 'TTM', count: 3 },
+      { family: recording(ofThreeLengths('TTX')), id: 'TTX', count: 2 },
+      { family: recording(ofThreeLengths('TTI')), id: 'TTI', count: 2 },
+      { family: recording(TO), id: 'TO', count: 3 },
+    ]),
+  ],
+  'T1.5': [
+    level('T1-O14', [
+      { family: recording(loudOrSoft('IF', 'T1-O14')), id: 'IF', count: 4 },
+      { family: recording(loudOrSoft('IW', 'T1-O14')), id: 'IW', count: 4 },
+      { family: recording(IR), id: 'IR', count: 2 },
+    ]),
+    level('T1-O15', [
+      { family: recording(II), id: 'II', count: 6 },
+      { family: recording(loudOrSoft('IF', 'T1-O15')), id: 'IF', count: 2 },
+      { family: recording(loudOrSoft('IW', 'T1-O15')), id: 'IW', count: 2 },
+    ]),
+    // the sheet's exception: one family for the whole level (YAML varietyException)
+    level('T1-O16', [{ family: recording(IE), id: 'IE', count: 10 }], { allowLongRuns: true }),
   ],
 };

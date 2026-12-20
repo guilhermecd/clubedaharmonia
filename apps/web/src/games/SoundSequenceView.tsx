@@ -1,6 +1,7 @@
 import type { Move } from '@clube/games';
 import { useTranslation } from 'react-i18next';
-import { SoundButtons, WayArrows, useSequenceBoard } from '../components/molecules';
+import { soundLength } from '../audio/sounds';
+import { HeardLengths, SoundButtons, WayArrows, useSequenceBoard } from '../components/molecules';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import { orderFeedback, pathFeedback } from '../game-text/t1-text';
@@ -54,7 +55,7 @@ export function SoundSequenceView({ question, game, paused, errorLine, frame }: 
             right.map((i) => arrows[i]!),
             given.map((i) => arrows[i]!),
           )
-        : orderFeedback(t, right, given)
+        : orderFeedback(t, right, given, question.ask === 'lengthOrder' ? 'lengthOrder' : 'pitchOrder')
       : undefined;
   const ends = path ? undefined : (question.ask as 'pitchOrder' | 'lengthOrder');
   return (
@@ -68,6 +69,10 @@ export function SoundSequenceView({ question, game, paused, errorLine, frame }: 
           <SoundButtons count={question.sounds.length} playing={playing} onPlay={(i) => void play([i])} />
           {!grade && soundLine}
           {board.places}
+          {grade && question.ask === 'lengthOrder' && (
+            // TO: only after the answer, how long each card lasted
+            <HeardLengths lengths={question.sounds.map(soundLength)} names={words} label={t('listen.bars.heard')} />
+          )}
           {ends && (
             // where the order starts and ends, under the first and the last place
             <p className="flex justify-between text-base leading-6 font-semibold text-texto-secundario">

@@ -4,13 +4,23 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Icon } from '../components/atoms';
 import type { KeyMark } from '../components/molecules/PianoKeyboard';
-import { AnswerGrid, ContourDrawing, PianoKeyboard, SoundButtons, Staff, WayArrows } from '../components/molecules';
+import {
+  AnswerGrid,
+  BarsDrawing,
+  ContourDrawing,
+  HeardLengths,
+  PianoKeyboard,
+  SoundButtons,
+  Staff,
+  WayArrows,
+} from '../components/molecules';
+import { soundLength } from '../audio/sounds';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import { clefName } from '../game-text/clef-text';
 import { gapLine, listenFeedback, listenQuestionText, optionLabel, staffPlacesLabel } from '../game-text/listen-text';
 import { noteName } from '../game-text/treble-reading-text';
-import { contourMovesLabel, movesOf, pathFeedback } from '../game-text/t1-text';
+import { LENGTH_PROMPTS, barsLabel, contourMovesLabel, movesOf, pathFeedback } from '../game-text/t1-text';
 import { useHeardSounds } from './heard-sounds';
 import { type QuestionViewProps, shortcutsHint } from './question-view';
 import { COUNT_DELAY } from './staff-player';
@@ -70,9 +80,11 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
   const labels = question.options.map((o, i) =>
     t1 && o.kind === 'contour'
       ? contourMovesLabel(t, o.value)
-      : o.kind === 'staff'
-        ? `${t('listen.staffOption', { number: i + 1 })}: ${question.replayAfterAnswer ? staffPlacesLabel(t, o.value) : optionLabel(t, o)}`
-        : optionLabel(t, o),
+      : o.kind === 'bars'
+        ? barsLabel(t, o.value)
+        : o.kind === 'staff'
+          ? `${t('listen.staffOption', { number: i + 1 })}: ${question.replayAfterAnswer ? staffPlacesLabel(t, o.value) : optionLabel(t, o)}`
+          : optionLabel(t, o),
   );
   const chosenAt = grade && 'optionIndex' in grade.answer ? grade.answer.optionIndex : undefined;
   const pendingAt = game.pending && 'optionIndex' in game.pending ? game.pending.optionIndex : undefined;
@@ -177,6 +189,14 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
               <>
                 <SoundButtons count={question.sounds.length} playing={playing} onPlay={(i) => void play([i])} />
                 {soundLine}
+                {grade && LENGTH_PROMPTS.has(question.prompt) && (
+                  // T1.4: only after the answer, how long each sound lasted ("veja os comprimentos")
+                  <HeardLengths
+                    lengths={question.sounds.map(soundLength)}
+                    names={question.sounds.map((_, i) => t('soundSequence.card', { number: i + 1 }))}
+                    label={t('listen.bars.heard')}
+                  />
+                )}
               </>
             )}
             <PianoKeyboard
@@ -240,6 +260,14 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
                 {gapShown}
                 <SoundButtons count={question.sounds.length} playing={playing} onPlay={(i) => void play([i])} />
                 {soundLine}
+                {grade && LENGTH_PROMPTS.has(question.prompt) && (
+                  // T1.4: only after the answer, how long each sound lasted ("veja os comprimentos")
+                  <HeardLengths
+                    lengths={question.sounds.map(soundLength)}
+                    names={question.sounds.map((_, i) => t('soundSequence.card', { number: i + 1 }))}
+                    label={t('listen.bars.heard')}
+                  />
+                )}
               </>
             )}
           </div>
@@ -285,7 +313,11 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
               compact={labels.some((l) => l.length > 8) || kinds.has('instrument')}
               plain={kinds.has('staff')}
               renderOption={
-                kinds.has('instrument') || kinds.has('contour') || kinds.has('staff') || kinds.has('arrow')
+                kinds.has('instrument') ||
+                kinds.has('contour') ||
+                kinds.has('bars') ||
+                kinds.has('staff') ||
+                kinds.has('arrow')
                   ? (i) => {
                       const o = question.options[i]!;
                       if (o.kind === 'staff') {
@@ -318,6 +350,13 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
                         return (
                           <WayArrows way={o.value} label={labels[i]!} compact={Boolean(grade) && labels.length > 3} />
                         );
+                      if (o.kind === 'bars') {
+                        // T1 v2.0 (TD): one scale for both drawings
+                        const longest = Math.max(
+                          ...question.options.flatMap((c) => (c.kind === 'bars' ? c.value : [])),
+                        );
+                        return <BarsDrawing lengths={o.value} label={labels[i]!} longest={longest} />;
+                      }
                       if (o.kind === 'contour') {
                         // one scale for all the drawings: they start at the same height (T1 v2.0)
                         const top = Math.max(...question.options.flatMap((c) => (c.kind === 'contour' ? c.value : [])));

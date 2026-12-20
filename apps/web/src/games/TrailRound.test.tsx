@@ -113,11 +113,13 @@ function dto(q: TrailQuestion) {
       answers: q.options.map((o) =>
         o.kind === 'contour'
           ? { kind: o.kind, heights: o.value }
-          : o.kind === 'names'
-            ? { kind: o.kind, letters: o.value }
-            : o.kind === 'staff'
-              ? { kind: o.kind, notes: o.value.map(pitched) }
-              : { kind: o.kind, value: o.value },
+          : o.kind === 'bars'
+            ? { kind: o.kind, lengths: o.value }
+            : o.kind === 'names'
+              ? { kind: o.kind, letters: o.value }
+              : o.kind === 'staff'
+                ? { kind: o.kind, notes: o.value.map(pitched) }
+                : { kind: o.kind, value: o.value },
       ),
       ...(q.instrument ? { instrument: q.instrument } : {}),
       ...(q.startLetter ? { startLetter: q.startLetter } : {}),
@@ -514,6 +516,41 @@ describe('T1 v2.0', () => {
     await user.click(within(alert).getByRole('button', { name: 'Ligar o som' }));
     await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(4));
     await vi.waitFor(() => expect(within(answers).getAllByRole('button', { name: /^Som [12]$/ })[0]).toBeEnabled());
+  });
+
+  it('T1.4: no length is shown before the answer; after it, each sound with its bar', async () => {
+    const { questions } = serve('T1.4', 1, (q) => q.kind === 'listen', v2);
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'listen' }>;
+    const user = userEvent.setup();
+    renderAt('/student/trail/part/T1.4/play');
+    const answers = await screen.findByRole('region', { name: 'Respostas' });
+    const options = within(answers).getAllByRole('button', { name: /^(Som [12]|Durou (menos|mais))$/ });
+    await vi.waitFor(() => expect(options[0]).toBeEnabled());
+    expect(screen.queryByRole('list', { name: 'Quanto durou cada som' })).not.toBeInTheDocument();
+    expect(document.querySelector('svg[role="img"][aria-label^="Barras"]')).toBeNull();
+    await user.click(options[q.correctIndex]!);
+    await user.click(within(answers).getByRole('button', { name: 'Pronto' }));
+    await screen.findByRole('status');
+    const lengths = screen.getByRole('list', { name: 'Quanto durou cada som' });
+    expect(
+      within(lengths)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['Som 1', 'Som 2']);
+  });
+
+  it('TD: two drawings of bars said in words, the one heard and its opposite', async () => {
+    const { questions } = serve('T1.4', 2, (q) => q.kind === 'listen' && q.prompt === 't1LengthBars', v2);
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'listen' }>;
+    renderAt('/student/trail/part/T1.4/play');
+    expect(
+      await screen.findByRole('heading', { name: 'Qual desenho combina com a duração dos sons?' }),
+    ).toBeInTheDocument();
+    const answers = screen.getByRole('region', { name: 'Respostas' });
+    // drawings, not words: the words are only what a screen reader says
+    expect(within(answers).getByRole('img', { name: 'Barras: curta, longa' })).toBeInTheDocument();
+    expect(within(answers).getByRole('img', { name: 'Barras: longa, curta' })).toBeInTheDocument();
+    expect(q.options[0]!.kind).toBe('bars');
   });
 
   it('DO: an arrow for each move, reusable; one move right is ~ with x of n', async () => {

@@ -5,7 +5,7 @@ import type { TFunction } from 'i18next';
 import { keyName, letterName } from './keyboard-text';
 import { staffNoteWithPlace } from './staff-game-text';
 import { positionText } from './staff-text';
-import { t1Feedback } from './t1-text';
+import { barsLabel, t1Feedback } from './t1-text';
 
 type Shape = 'up' | 'down' | 'upDown' | 'downUp';
 type PublicListen = Omit<ListenQuestion, 'correctIndex'>;
@@ -55,6 +55,8 @@ export function optionLabel(t: TFunction, option: ListenOption): string {
       return tr(`listen.instruments.${option.value}`);
     case 'contour':
       return tr('listen.contourLabel', { shape: tr(`listen.contour.${contourShape(option.value)}`) });
+    case 'bars':
+      return barsLabel(t, option.value);
     case 'names':
       return names(option.value);
     // T2 v2.0 (A5): the number under the key, never its name (`keyOptionLabel`)

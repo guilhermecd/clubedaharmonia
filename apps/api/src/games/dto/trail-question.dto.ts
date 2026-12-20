@@ -66,6 +66,19 @@ const ASKS = [
   't1PathThree',
   't1Compare',
   't1PathAll',
+  't1Shorter',
+  't1Longer',
+  't1SecondLength',
+  't1CompareLength',
+  't1LengthBars',
+  't1Shortest',
+  't1Longest',
+  't1MiddleLength',
+  't1Louder',
+  't1Softer',
+  't1SecondLoudness',
+  't1CompareLoudness',
+  't1Swell',
   // staffText (and lower, higher)
   'lineOrSpace',
   'whichLine',
@@ -272,7 +285,7 @@ export class SoundDto {
 
 /** An answer of Ouça e responda: words, arrows, an instrument, a line drawing, note names or a small staff. */
 export class ListenOptionDto {
-  @ApiProperty({ enum: ['text', 'arrow', 'instrument', 'contour', 'names', 'staff', 'key'] })
+  @ApiProperty({ enum: ['text', 'arrow', 'instrument', 'contour', 'bars', 'names', 'staff', 'key'] })
   kind: string;
 
   @ApiPropertyOptional({
@@ -286,6 +299,13 @@ export class ListenOptionDto {
 
   @ApiPropertyOptional({ type: [Number], example: [0, 2, 1], description: 'contour: note heights from 0' })
   heights?: number[];
+
+  @ApiPropertyOptional({
+    type: [Number],
+    example: [0.5, 1],
+    description: 'bars (T1 v2.0, TD): bars from the same start, as long as the sounds, in the order heard (seconds)',
+  })
+  lengths?: number[];
 
   @ApiPropertyOptional({ enum: LETTERS, isArray: true, description: 'names: the melody by note names' })
   letters?: string[];

@@ -2964,6 +2964,7 @@
               "arrow",
               "instrument",
               "contour",
+              "bars",
               "names",
               "staff",
               "key"
@@ -2986,6 +2987,17 @@
               1
             ],
             "description": "contour: note heights from 0",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "lengths": {
+            "example": [
+              0.5,
+              1
+            ],
+            "description": "bars (T1 v2.0, TD): bars from the same start, as long as the sounds, in the order heard (seconds)",
             "type": "array",
             "items": {
               "type": "number"
@@ -3369,6 +3381,19 @@
               "t1PathThree",
               "t1Compare",
               "t1PathAll",
+              "t1Shorter",
+              "t1Longer",
+              "t1SecondLength",
+              "t1CompareLength",
+              "t1LengthBars",
+              "t1Shortest",
+              "t1Longest",
+              "t1MiddleLength",
+              "t1Louder",
+              "t1Softer",
+              "t1SecondLoudness",
+              "t1CompareLoudness",
+              "t1Swell",
               "lineOrSpace",
               "whichLine",
               "whichSpace",
@@ -4661,6 +4686,19 @@
               "t1PathThree",
               "t1Compare",
               "t1PathAll",
+              "t1Shorter",
+              "t1Longer",
+              "t1SecondLength",
+              "t1CompareLength",
+              "t1LengthBars",
+              "t1Shortest",
+              "t1Longest",
+              "t1MiddleLength",
+              "t1Louder",
+              "t1Softer",
+              "t1SecondLoudness",
+              "t1CompareLoudness",
+              "t1Swell",
               "lineOrSpace",
               "whichLine",
               "whichSpace",

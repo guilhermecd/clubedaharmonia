@@ -1,4 +1,4 @@
-import { type Sound, activeVersionOf } from '@clube/games';
+import { type Sound, type TextAnswer, activeVersionOf } from '@clube/games';
 import { diatonicShift, midiOf, parsePitchedNote } from '@clube/theory';
 import { letterName } from '../../game-text/keyboard-text';
 import { useState } from 'react';
@@ -12,7 +12,7 @@ import { StaffCardExample } from './StaffCardExample';
 
 const note = (pitch: string): Sound => ({ events: [{ at: 0, duration: 1.5, gain: 0.8, pitch, instrument: 'piano' }] });
 
-type CardSound = { answer: 'low' | 'high' | 'withPitch' | 'withoutPitch'; sound: Sound };
+type CardSound = { answer: TextAnswer; sound: Sound };
 /** Sounds to hear on a card: T1.2 a low and a high note (Sol3 and Dó6, the ends of the range). */
 const CARD_SOUNDS: Readonly<Record<string, readonly CardSound[]>> = {
   'T1.2': [
@@ -20,6 +20,20 @@ const CARD_SOUNDS: Readonly<Record<string, readonly CardSound[]>> = {
     { answer: 'high', sound: note('C6') },
   ],
 };
+/** The sustained sound of T1 v2.0 at Dó5, with its level in dB (and where it goes, for a ramp). */
+const steady = (duration: number, levelDb = 0, endLevelDb?: number): Sound => ({
+  events: [
+    {
+      at: 0,
+      duration,
+      gain: 10 ** (levelDb / 20),
+      pitch: 'C5',
+      synth: 'triangle',
+      levelDb,
+      ...(endLevelDb === undefined ? {} : { endLevelDb }),
+    },
+  ],
+});
 /**
  * T1 v2.0: T1.1, a sound with a clear pitch (a flute) and one without (a noise the app makes), the
  * same length and level. Never one of the sounds of the questions' bank as it is asked there.
@@ -31,6 +45,18 @@ const CARD_SOUNDS_V2: Readonly<Record<string, readonly CardSound[]>> = {
       answer: 'withoutPitch',
       sound: { events: [{ at: 0, duration: 1.5, gain: 1, synth: 'pinkNoise', levelDb: 0 }] },
     },
+  ],
+  // T1.4: the sustained sound of the questions, short and long (lengths no question uses)
+  'T1.4': [
+    { answer: 'lastsLess', sound: steady(0.45) },
+    { answer: 'lastsMore', sound: steady(2.2) },
+  ],
+  // T1.5: louder and softer (12 dB apart), then a sound that grows and one that fades
+  'T1.5': [
+    { answer: 'louder', sound: steady(1.2) },
+    { answer: 'softer', sound: steady(1.2, -12) },
+    { answer: 'gotLouder', sound: steady(2, -12, 0) },
+    { answer: 'gotSofter', sound: steady(2, 0, -12) },
   ],
 };
 

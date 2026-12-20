@@ -217,3 +217,10 @@ Plano, blocos 5A–5E e decisões D1–D9 aprovados por Guilherme, com estas ori
 ## Pendência transversal nova
 
 - **Som desligado na T2 e na T3 2.0:** com o som desligado nas Configurações, `playSound` cumpre o tempo em silêncio e o `mustHear` libera as respostas, que são gravadas como evidência auditiva. Corrigido só na T1 2.0 (decisão 8); T2 e T3 ficam como estão até autorização.
+
+  Precisão encontrada no 5A: antes de abrir uma rodada de escuta (trilha, experimentação, Treino, Desafio e Revisão), o aviso "Este jogo precisa de som" já impede começar com o som desligado. O buraco é desligar o som **durante** a rodada, ou uma questão de escuta misturada numa rodada que não é de escuta (revisões da T2.8 e da T3.8). Na T1 2.0, `soundRequired` fecha esse buraco.
+
+## Registro do 5A
+
+- Frases do CC, conferência conceitual e didática: `relatorios-fase-5/5A.md`. Os ids enviados à tela são neutros (`par.a`/`par.b`); a certa fica só no pacote de jogos.
+- Diferenças em relação à ficha: `docs/diferencas-T1-v2.md`.

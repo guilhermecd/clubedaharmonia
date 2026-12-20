@@ -1,4 +1,5 @@
 import { T2_V2 } from '../keyboard/t2-v2';
+import { T1_V2 } from '../listen/t1-v2';
 import { T3_V2 } from '../staff/t3-v2';
 import { T4_V2 } from '../staff/t4-v2';
 import { type LevelSpec, type V2Question, drawLevel } from './rounds';
@@ -7,9 +8,10 @@ export * from './rounds';
 export { MOVEMENTS, T4_OBJECTIVE_COMPETENCIES } from '../staff/t4-v2';
 export { T3_OBJECTIVE_COMPETENCIES, T3_POSSIBLE_COMPETENCIES, stepsOfMovement } from '../staff/t3-v2';
 export { T2_FAMILY_COMPETENCIES, T2_OBJECTIVE_COMPETENCIES, T2_PREPARATORY_FAMILIES } from '../keyboard/t2-v2';
+export { T1_FAMILY_COMPETENCIES, T1_OBJECTIVE_COMPETENCIES, STATEMENT_PAIRS, rightStatement } from '../listen/t1-v2';
 
-/** The levels of version 2.0 built so far, by part (T4, T3, then T2; T1 comes after). */
-const LEVELS_V2: Readonly<Record<string, readonly LevelSpec[]>> = { ...T4_V2, ...T3_V2, ...T2_V2 };
+/** The levels of version 2.0 built so far, by part (T4, T3, T2, then T1). */
+const LEVELS_V2: Readonly<Record<string, readonly LevelSpec[]>> = { ...T4_V2, ...T3_V2, ...T2_V2, ...T1_V2 };
 
 /** The level of version 2.0 of a part, or undefined while it is not built. */
 export const levelSpecV2 = (substage: string, level: number): LevelSpec | undefined => LEVELS_V2[substage]?.[level - 1];

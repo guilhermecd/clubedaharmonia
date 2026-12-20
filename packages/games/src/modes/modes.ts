@@ -77,6 +77,9 @@ export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
       return `${staffOf(q)}:${noteAsked(q)}`;
     case 'stemSpot':
       return `staff:${noteAsked(q)}`;
+    // T1 v2.0 (CC): the right sentence is the subject
+    case 'statement':
+      return `statement:${q.options[q.correctIndex]}`;
     case 'staffText':
       return `${staffOf(q)}:${noteAsked(q) ?? q.notes.map(toScientificPitch).join('-')}`;
     case 'name': {

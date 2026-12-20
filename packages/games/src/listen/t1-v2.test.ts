@@ -1,0 +1,301 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
+import {
+  type ListenQuestion,
+  type StatementQuestion,
+  type TrailQuestion,
+  type V2Question,
+  answerFits,
+  drawTrailRoundV2,
+  gradeAnswer,
+  longestFamilyRun,
+} from '../index';
+import { midiOfPitchName } from './draw';
+import {
+  CLASS_SECONDS,
+  PITCH_GAPS,
+  PITCH_NOTE_SECONDS,
+  STATEMENT_PAIRS,
+  T1_FAMILY_COMPETENCIES,
+  T1_HIGHEST,
+  T1_LOWEST,
+  T1_V2,
+  hasClearPitch,
+  rightStatement,
+} from './t1-v2';
+
+const SEEDS = 400;
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- the sheet's YAML */
+const YAML = parse(
+  readFileSync(new URL('../../../../docs/trilha/T1-o-som/revisao-v2.0/CONFIGURACAO.yaml', import.meta.url), 'utf8'),
+) as any;
+interface SheetObjective {
+  id: string;
+  level: number;
+  competency: string;
+  recipe: Record<string, number>;
+  games: string[];
+  recoverySourceObjectives?: Record<string, string>;
+  audioItems: number;
+  constructionItems: number;
+}
+const SHEET_PARTS = YAML.substages as { id: string; levels: number; objectives: SheetObjective[] }[];
+const SHEET_FAMILIES = YAML.families as Record<string, { game: string; options: number | string; competency: string }>;
+/* eslint-enable @typescript-eslint/no-explicit-any */
+
+/** Every round of a level for many seeds and the first 4 rounds of a student. */
+export const roundsOf = (part: string, level: number, seeds = SEEDS): V2Question[][] =>
+  Array.from({ length: seeds }, (_, i) => drawTrailRoundV2(part, level, i + 1, (i + 1) % 4));
+
+export const of = <Q extends TrailQuestion>(questions: readonly V2Question[], family: string) =>
+  questions.filter((q) => q.family === family).map((q) => q.question as Q);
+
+const right = (q: TrailQuestion) => ('correctIndex' in q ? { optionIndex: q.correctIndex } : undefined);
+
+/** MIDI of every pitched event of a sound. */
+const pitches = (q: ListenQuestion, sound: number) =>
+  q.sounds[sound]!.events.flatMap((e) => (e.pitch ? [midiOfPitchName(e.pitch)] : []));
+const lengthOf = (q: ListenQuestion, sound: number) =>
+  Math.max(...q.sounds[sound]!.events.map((e) => e.at + e.duration));
+
+const BUILT = Object.keys(T1_V2);
+const levelsBuilt = () => BUILT.flatMap((part) => T1_V2[part]!.map((spec, i) => ({ part, level: i + 1, spec })));
+
+describe('T1 v2.0 · checked against the YAML (revisao-v2.0/CONFIGURACAO.yaml)', () => {
+  it('every level built has the objective, recipe, games and families of the YAML', () => {
+    for (const part of BUILT) {
+      const sheet = SHEET_PARTS.find((p) => p.id === part)!;
+      T1_V2[part]!.forEach((spec, i) => {
+        const yaml = sheet.objectives[i]!;
+        expect(spec.objective).toBe(yaml.id);
+        expect(yaml.level).toBe(i + 1);
+        expect(Object.fromEntries(spec.recipe.map((l) => [l.id, l.count]))).toEqual(yaml.recipe);
+        expect([...new Set(spec.recipe.map((l) => l.family.game))].sort()).toEqual([...yaml.games].sort());
+        for (const line of spec.recipe) {
+          expect(line.family.game, line.id).toBe(SHEET_FAMILIES[line.id]!.game);
+          const options = SHEET_FAMILIES[line.id]!.options;
+          if (typeof options === 'number') expect(line.family.options, line.id).toBe(options);
+          expect(line.origin, `${spec.objective} ${line.id}`).toBe(yaml.recoverySourceObjectives?.[line.id]);
+        }
+      });
+    }
+  });
+
+  it("each family records the YAML's competency and only it; CC is conceptual, the others by ear", () => {
+    for (const [id, family] of Object.entries(SHEET_FAMILIES)) {
+      expect(T1_FAMILY_COMPETENCIES[id], id).toBe(family.competency);
+    }
+    for (const { part, level, spec } of levelsBuilt()) {
+      const yaml = SHEET_PARTS.find((p) => p.id === part)!.objectives[level - 1]!;
+      expect(spec.objectiveCompetencies).toEqual(yaml.competency === 'transversal' ? [] : [yaml.competency]);
+      for (const round of roundsOf(part, level, 40)) {
+        for (const q of round) {
+          expect(q.competencies).toEqual([SHEET_FAMILIES[q.family]!.competency]);
+          expect(q.modality).toBe(q.family === 'CC' ? 'conceptual' : 'auditory');
+          expect(q.preparatory).toBe(false);
+        }
+      }
+    }
+  });
+
+  it('the audio items and the questions per round are those of the YAML', () => {
+    for (const { part, level } of levelsBuilt()) {
+      const yaml = SHEET_PARTS.find((p) => p.id === part)!.objectives[level - 1]!;
+      for (const round of roundsOf(part, level, 40)) {
+        expect(round).toHaveLength(10);
+        expect(round.filter((q) => q.modality === 'auditory')).toHaveLength(yaml.audioItems);
+      }
+    }
+  });
+});
+
+describe('T1 v2.0 · rules of every round', () => {
+  it('every question has a right answer that fits and grades ✓; a wrong one grades ✗', () => {
+    for (const { part, level } of levelsBuilt()) {
+      for (const round of roundsOf(part, level)) {
+        for (const { question } of round) {
+          const answer = right(question)!;
+          expect(answerFits(question, answer)).toBe(true);
+          expect(gradeAnswer(question, answer).result).toBe('correct');
+          const options = (question as ListenQuestion | StatementQuestion).options.length;
+          const wrong = { optionIndex: (answer.optionIndex + 1) % options };
+          expect(gradeAnswer(question, wrong).result).toBe('wrong');
+        }
+      }
+    }
+  });
+
+  it('at most 3 of a family in a row, no Sim/Não, and every listening question waits for the sound', () => {
+    for (const { part, level } of levelsBuilt()) {
+      for (const round of roundsOf(part, level)) {
+        expect(longestFamilyRun(round.map((q) => ({ id: q.family })))).toBeLessThanOrEqual(3);
+        for (const { question } of round) {
+          if (question.kind !== 'listen') continue;
+          expect(question.mustHear && question.soundRequired && question.evenTiming && question.confirm).toBe(true);
+          for (const option of question.options) expect(['yes', 'no', 'isSame', 'isOther']).not.toContain(option.value);
+        }
+      }
+    }
+  });
+
+  it('the right answer of each number of options is balanced: floor or ceil, the extras alternating by round', () => {
+    for (const { part, level } of levelsBuilt()) {
+      const extras = new Map<string, number>();
+      for (const round of roundsOf(part, level)) {
+        const byOptions = new Map<number, number[]>();
+        for (const { question } of round) {
+          const q = question as ListenQuestion | StatementQuestion;
+          byOptions.set(q.options.length, [...(byOptions.get(q.options.length) ?? []), q.correctIndex]);
+        }
+        for (const [k, places] of byOptions) {
+          const counts = Array.from({ length: k }, (_, p) => places.filter((x) => x === p).length);
+          expect(Math.max(...counts) - Math.min(...counts), `${part} ${level} k=${k}`).toBeLessThanOrEqual(1);
+          counts.forEach((c, p) => {
+            if (c > Math.floor(places.length / k)) extras.set(`${k}:${p}`, (extras.get(`${k}:${p}`) ?? 0) + 1);
+          });
+        }
+      }
+      // over many rounds every place takes the extra (none is always the one with more)
+      for (const [key, count] of extras) expect(count, `${part} ${level} ${key}`).toBeLessThan(SEEDS);
+    }
+  });
+
+  it('every pitch is inside Sol3–Dó6, and no level goes above the reference', () => {
+    for (const { part, level } of levelsBuilt()) {
+      for (const round of roundsOf(part, level, 100)) {
+        for (const { question } of round) {
+          if (question.kind !== 'listen') continue;
+          for (const sound of question.sounds) {
+            for (const e of sound.events) {
+              if (e.pitch) expect(midiOfPitchName(e.pitch)).toBeGreaterThanOrEqual(T1_LOWEST);
+              if (e.pitch) expect(midiOfPitchName(e.pitch)).toBeLessThanOrEqual(T1_HIGHEST);
+              expect(e.levelDb).toBeLessThanOrEqual(0);
+              expect(e.gain).toBeCloseTo(10 ** (e.levelDb! / 20));
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it('no question repeats inside a round', () => {
+    for (const { part, level } of levelsBuilt()) {
+      for (const round of roundsOf(part, level, 100)) {
+        const keys = round.map(({ question: { index: _index, ...q } }) => JSON.stringify(q));
+        expect(new Set(keys).size).toBe(10);
+      }
+    }
+  });
+});
+
+describe('T1 v2.0 · T1.1 (O01)', () => {
+  const rounds = roundsOf('T1.1', 1);
+
+  it('CL: 2 sounds of each class in a round, the class being the answer', () => {
+    for (const round of rounds) {
+      const cl = of<ListenQuestion>(round, 'CL');
+      expect(cl.filter((q) => hasClearPitch(q.sounds[0]!))).toHaveLength(2);
+      for (const q of cl) {
+        expect(q.options.map((o) => o.value)).toEqual(['withPitch', 'withoutPitch']);
+        expect(q.correctIndex).toBe(hasClearPitch(q.sounds[0]!) ? 0 : 1);
+      }
+    }
+  });
+
+  it('CP and CT: the one asked is the only one of its class; the class asked alternates', () => {
+    for (const round of rounds) {
+      const cp = of<ListenQuestion>(round, 'CP');
+      expect(new Set(cp.map((q) => q.prompt)).size).toBe(2);
+      for (const q of [...cp, ...of<ListenQuestion>(round, 'CT')]) {
+        const withPitch = q.prompt === 't1WhichWithPitch' || q.prompt === 't1OnlyWithPitch';
+        const classes = q.sounds.map(hasClearPitch);
+        expect(classes.filter((c) => c === withPitch)).toHaveLength(1);
+        expect(classes[q.correctIndex]).toBe(withPitch);
+      }
+      expect(new Set(of<ListenQuestion>(round, 'CT').map((q) => q.prompt)).size).toBe(2);
+    }
+  });
+
+  it('the class never tells by length, attacks or level: both classes in both patterns, the same in a question', () => {
+    const seen = new Set<string>();
+    for (const round of rounds) {
+      for (const q of [
+        ...of<ListenQuestion>(round, 'CL'),
+        ...of<ListenQuestion>(round, 'CP'),
+        ...of<ListenQuestion>(round, 'CT'),
+      ]) {
+        const shape = (s: number) => q.sounds[s]!.events.map((e) => `${e.at}:${e.duration}:${e.levelDb}`).join('|');
+        for (let s = 0; s < q.sounds.length; s++) {
+          expect(shape(s)).toBe(shape(0));
+          expect(lengthOf(q, s)).toBeCloseTo(q.sounds[s]!.events.length === 1 ? CLASS_SECONDS : 1.15);
+          seen.add(`${hasClearPitch(q.sounds[s]!)}:${q.sounds[s]!.events.length}`);
+        }
+      }
+    }
+    expect([...seen].sort()).toEqual(['false:1', 'false:3', 'true:1', 'true:3']);
+  });
+
+  it('no ocean, ratchet, snare or bass drum in the questions', () => {
+    for (const round of rounds) {
+      for (const { question } of round) {
+        if (question.kind !== 'listen') continue;
+        for (const e of question.sounds.flatMap((s) => s.events)) {
+          expect(['ocean', 'ratchet', 'snare', 'bassdrum']).not.toContain(e.noise);
+        }
+      }
+    }
+  });
+
+  it('CC: two sentences of one pair, the right one at its balanced place, two different pairs in a round', () => {
+    const pairs = new Set<string>();
+    for (const round of rounds) {
+      const cc = of<StatementQuestion>(round, 'CC');
+      expect(cc).toHaveLength(2);
+      expect(new Set(cc.map((q) => q.options[q.correctIndex]!.split('.')[0])).size).toBe(2);
+      for (const q of cc) {
+        const [pair] = q.options[0]!.split('.');
+        expect([...q.options].sort()).toEqual([`${pair}.a`, `${pair}.b`]);
+        expect(q.options[q.correctIndex]).toBe(rightStatement(pair!));
+        pairs.add(pair!);
+      }
+    }
+    expect([...pairs].sort()).toEqual(Object.keys(STATEMENT_PAIRS).sort());
+    // the right one is "a" in some pairs and "b" in others: the id never tells it
+    expect(new Set(Object.values(STATEMENT_PAIRS)).size).toBe(2);
+  });
+});
+
+describe('T1 v2.0 · T1.2 levels 1–4 (O02–O05)', () => {
+  it('AG, AA and AR: two piano notes of the same length and level, the gap of the level', () => {
+    ['T1-O02', 'T1-O03', 'T1-O04', 'T1-O05'].forEach((objective, i) => {
+      const [minGap, maxGap] = PITCH_GAPS[objective]!;
+      const gaps = new Set<number>();
+      const lows = new Set<number>();
+      for (const round of roundsOf('T1.2', i + 1)) {
+        for (const { question, family } of round) {
+          const q = question as ListenQuestion;
+          const [a, b] = [pitches(q, 0), pitches(q, 1)].map((p) => p[0]!);
+          const gap = Math.abs(a! - b!);
+          expect(gap).toBeGreaterThanOrEqual(minGap);
+          expect(gap).toBeLessThanOrEqual(maxGap);
+          gaps.add(gap);
+          lows.add(Math.min(a!, b!));
+          for (const e of q.sounds.flatMap((s) => s.events)) {
+            expect(e.instrument).toBe('piano');
+            expect(e.duration).toBe(PITCH_NOTE_SECONDS);
+            expect(e.levelDb).toBe(0);
+          }
+          const lower = a! < b! ? 0 : 1;
+          if (family === 'AG') expect(q.correctIndex).toBe(lower);
+          if (family === 'AA') expect(q.correctIndex).toBe(1 - lower);
+          if (family === 'AR') expect(q.options[q.correctIndex]!.value).toBe(b! < a! ? 'secondLower' : 'secondHigher');
+        }
+      }
+      expect(gaps.size).toBe(maxGap - minGap + 1);
+      // the register varies: lows from Sol3 up to the top that fits the gap
+      expect(lows.size).toBeGreaterThan(10);
+    });
+  });
+});

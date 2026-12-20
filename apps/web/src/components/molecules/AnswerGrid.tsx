@@ -20,6 +20,7 @@ export function AnswerGrid({
   plain = false,
   cornerMark = false,
   locked = false,
+  selectedIndex,
 }: {
   /** The words of each option (also what screen readers say). */
   options: readonly string[];
@@ -43,6 +44,11 @@ export function AnswerGrid({
   keyboard?: boolean;
   /** Nothing can be chosen yet (T3.7: the melody has not played to its end). */
   locked?: boolean;
+  /**
+   * T1 v2.0: the option chosen and not yet sent ("Pronto" sends it): marked in the blue of a choice,
+   * never a result color. The keys 1 to 4 choose it too.
+   */
+  selectedIndex?: number | undefined;
 }) {
   const open = chosenIndex === undefined && pendingIndex === undefined && !locked;
 
@@ -58,7 +64,7 @@ export function AnswerGrid({
   }, [open, keyboard, options.length, onChoose]);
 
   const stateOf = (index: number): AnswerKeyState => {
-    if (open) return 'idle';
+    if (open) return index === selectedIndex ? 'selected' : 'idle';
     if (locked) return 'waiting';
     if (chosenIndex === undefined) return index === pendingIndex ? 'pending' : 'waiting';
     if (index === correctIndex) return 'correct';

@@ -2,7 +2,9 @@ import type { KeyboardView } from '@clube/games';
 import { type PitchedNote, midiOf, otherClef, parsePitchedNote, pitchedNote, whiteKeyNote } from '@clube/theory';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { playSound, preloadSounds, stopSounds } from '../audio/sounds';
+import { isSoundOn, playSound, preloadSounds, soundLength, stopSounds } from '../audio/sounds';
+import { settings } from '../settings/settings';
+import { useSettings } from '../settings/useSettings';
 import { Button, Icon } from '../components/atoms';
 import type { KeyMark } from '../components/molecules/PianoKeyboard';
 import { AnswerGrid, ContourDrawing, PianoKeyboard, SoundButtons, Staff, WayArrows } from '../components/molecules';
@@ -54,27 +56,40 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
   const [failedSounds, setFailedSounds] = useState<typeof listenSounds>();
   const heard = heardSounds === listenSounds;
   const soundFailed = failedSounds === listenSounds;
+  // T1 v2.0: the option chosen before "Pronto" (kept with its question)
+  const [chosenOption, setChosenOption] = useState<{ question: number; index: number }>();
+  // T1 v2.0: with the app's sound off nothing is heard, so nothing can be answered
+  const { soundOn } = useSettings();
+  const silenced = Boolean(question.soundRequired && !soundOn);
+  // T1 v2.0: every sound lit for the time of the longest one, so neither the light nor the wait tells a length
+  const slot = question.evenTiming ? Math.max(...listenSounds.map(soundLength)) + 0.1 : 0;
   const play = async (indexes: readonly number[], light = false) => {
     const token = ++playToken.current;
     setFailedSounds(undefined);
     await stopSounds().catch(() => undefined);
     let failed = false;
+    // T1 v2.0: heard only with the sound on from the first sound to the last
+    let silent = question.soundRequired && !isSoundOn();
     for (const [n, i] of indexes.entries()) {
       if (n > 0) await new Promise((r) => window.setTimeout(r, SOUND_GAP * 1000));
       // answered, moved on or left meanwhile: nothing else plays
       if (token !== playToken.current) return;
       setPlaying(i);
+      const started = performance.now();
       await playSound(listenSounds[i]!, light ? (e) => token === playToken.current && setLitEvent(e) : undefined).catch(
         () => {
           failed = true;
         },
       );
+      const left = slot * 1000 - (performance.now() - started);
+      if (left > 0) await new Promise((r) => window.setTimeout(r, left));
+      if (question.soundRequired && !isSoundOn()) silent = true;
     }
     if (token === playToken.current) {
       setPlaying(undefined);
       setLitEvent(undefined);
       setFailedSounds(failed ? listenSounds : undefined);
-      if (!failed && indexes.length === listenSounds.length) setHeardSounds(listenSounds);
+      if (!failed && !silent && indexes.length === listenSounds.length) setHeardSounds(listenSounds);
     }
   };
   useEffect(() => {
@@ -140,7 +155,35 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
         : question.prompt === 'lastNote'
           ? undefined
           : litEvent;
-  const locked = Boolean(question.mustHear && !heard && !grade);
+  const locked = Boolean((question.mustHear && !heard && !grade) || (silenced && !grade));
+  const chosen = chosenOption?.question === current ? chosenOption.index : undefined;
+  const send = (index: number) => {
+    playToken.current++;
+    void stopSounds();
+    setPlaying(undefined);
+    game.answer({ optionIndex: index });
+  };
+  // T1 v2.0: what stops the answers, said under the sound buttons
+  const soundLine = silenced ? (
+    <div role="alert" className="flex flex-col items-center gap-2 text-center">
+      <p className="text-lg font-bold">{t('listen.soundOffNeeded')}</p>
+      <Button
+        variant="primary"
+        onClick={() => {
+          settings.change({ soundOn: true });
+          void play(listenSounds.map((_, i) => i));
+        }}
+      >
+        {t('settings.sound.turnOn')}
+      </Button>
+    </div>
+  ) : soundFailed ? (
+    <p role="alert" className="text-center text-lg">
+      {t('listen.soundFailed')}
+    </p>
+  ) : (
+    locked && <p className="text-center text-lg">{t('listen.hearToTheEnd')}</p>
+  );
   const wideStaves = Boolean(question.replayAfterAnswer && question.prompt === 'staffMelody');
   const replayAll = () => void play(question.sounds.map((_, i) => i));
   const feedbackText =
@@ -155,13 +198,13 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
   // T2 v2.0 (A5): 3 keys numbered on the question's keyboard, chosen in silence, then "Pronto"
   const keyQuestion = question.prompt === 'lastKey' ? question.keyboard : undefined;
   const candidates = question.options.flatMap((o) => (o.kind === 'key' ? [o.value] : []));
-  const chosen = chosenKey?.question === current ? chosenKey.key : undefined;
+  const chosenKeyNow = chosenKey?.question === current ? chosenKey.key : undefined;
   const answeredKey = grade && 'optionIndex' in grade.answer ? candidates[grade.answer.optionIndex] : undefined;
   const rightKey = grade ? candidates[grade.result.correctIndex ?? 0] : undefined;
   const keyMarks: Record<number, KeyMark> = grade
     ? { ...(answeredKey !== undefined ? { [answeredKey]: 'wrong' as const } : {}), [rightKey!]: 'correct' as const }
-    : chosen !== undefined
-      ? { [chosen]: 'chosen' as const }
+    : chosenKeyNow !== undefined
+      ? { [chosenKeyNow]: 'chosen' as const }
       : {};
   const gap = question.gapNames;
   const gapFilled = grade && right?.kind === 'names' ? right.value[0] : undefined;
@@ -213,13 +256,7 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
             {!grade && (
               <>
                 <SoundButtons count={question.sounds.length} playing={playing} onPlay={(i) => void play([i])} />
-                {soundFailed ? (
-                  <p role="alert" className="text-center text-lg">
-                    {t('listen.soundFailed')}
-                  </p>
-                ) : (
-                  locked && <p className="text-center text-lg">{t('listen.hearToTheEnd')}</p>
-                )}
+                {soundLine}
               </>
             )}
             <PianoKeyboard
@@ -282,13 +319,7 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
                 {writtenStaff}
                 {gapShown}
                 <SoundButtons count={question.sounds.length} playing={playing} onPlay={(i) => void play([i])} />
-                {soundFailed ? (
-                  <p role="alert" className="text-center text-lg">
-                    {t('listen.soundFailed')}
-                  </p>
-                ) : (
-                  locked && <p className="text-center text-lg">{t('listen.hearToTheEnd')}</p>
-                )}
+                {soundLine}
               </>
             )}
           </div>
@@ -300,8 +331,10 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
             {!grade && (
               <Button
                 fullWidth
-                disabled={chosen === undefined || locked || game.pending !== undefined || paused}
-                onClick={() => chosen !== undefined && game.answer({ optionIndex: candidates.indexOf(chosen) })}
+                disabled={chosenKeyNow === undefined || locked || game.pending !== undefined || paused}
+                onClick={() =>
+                  chosenKeyNow !== undefined && game.answer({ optionIndex: candidates.indexOf(chosenKeyNow) })
+                }
               >
                 {t('sequence.ready')}
               </Button>
@@ -316,11 +349,12 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
               correctIndex={grade?.result.correctIndex}
               chosenIndex={chosenAt}
               pendingIndex={pendingAt}
+              // T1 v2.0: a tap chooses (and can change), "Pronto" sends; choosing plays nothing
+              selectedIndex={question.confirm ? chosen : undefined}
               onChoose={(index) => {
-                playToken.current++;
-                void stopSounds();
-                setPlaying(undefined);
-                game.answer({ optionIndex: index });
+                if (question.confirm) {
+                  if (game.pending === undefined) setChosenOption({ question: current, index });
+                } else send(index);
               }}
               keyboard={!paused}
               locked={locked}
@@ -378,6 +412,15 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
                   : undefined
               }
             />
+            {question.confirm && !grade && (
+              <Button
+                fullWidth
+                disabled={chosen === undefined || locked || game.pending !== undefined || paused}
+                onClick={() => chosen !== undefined && send(chosen)}
+              >
+                {t('sequence.ready')}
+              </Button>
+            )}
             {errorLine}
           </>
         )

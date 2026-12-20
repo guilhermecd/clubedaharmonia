@@ -131,8 +131,8 @@ describe('stage T2, version 2.0 tried before it is switched on', () => {
         contentVersion: '1.0',
       });
     }
-    // a stage with no 2.0 (T1) is still refused
-    await expect(games.openTrialRound(user, classroomId, 'T1.1', 1, 7, '2.0')).rejects.toThrow(/not ready/);
+    // a part with no 2.0 yet (T1.7, until the T1 phase builds it) is still refused
+    await expect(games.openTrialRound(user, classroomId, 'T1.7', 1, 7, '2.0')).rejects.toThrow(/not ready/);
   });
 
   it('T2.5 V5: the answer never goes to the screen; a montage half right is ~, the given name not counted', async () => {

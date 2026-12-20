@@ -570,11 +570,22 @@ export const ptBR = {
     },
     // titles that change in content 2.0 (T4.8 leaves the stems for listening)
     substagesV2: {
+      T1: { 1: 'Descobrindo os sons', 3: 'O caminho do som', 6: 'Timbre e instrumentos', 7: 'Desafio dos sons' },
       T2: { 7: 'Ouça e descubra as notas' },
       T4: { 8: 'Ouça nas duas claves' },
     },
     /** Cards of content 2.0 where they differ from 1.0 (the stage plays 1.0 until it is switched on). */
     cardV2: {
+      T1: {
+        1: {
+          title: 'Descobrindo os sons',
+          text: 'Escute sons de origens diferentes. Alguns têm uma nota que se percebe claramente; outros, não. Os dois podem fazer música.',
+        },
+        2: {
+          title: 'Grave e agudo',
+          text: 'Compare dois sons da mesma fonte. Grave e agudo indicam altura, não força. Um som pode ser mais grave que um e mais agudo que outro.',
+        },
+      },
       T2: {
         8: {
           title: 'Revisão',
@@ -1042,7 +1053,19 @@ export const ptBR = {
       lastName: 'Começa no {{note}}. Qual foi a última nota?',
       missingName: 'Começa no {{note}}. Ouça e escolha o nome que falta.',
       lastKey: 'Ouça a melodia. Qual tecla é a última?',
+      // T1 v2.0 (sheet revisao-v2.0)
+      t1HasPitch: 'Você percebe uma nota bem definida neste som?',
+      t1WhichWithPitch: 'Qual dos dois sons tem uma nota bem definida?',
+      t1WhichWithoutPitch: 'Qual dos dois sons não tem uma nota bem definida?',
+      t1OnlyWithPitch: 'Qual dos três sons é o único com nota bem definida?',
+      t1OnlyWithoutPitch: 'Qual dos três sons é o único sem nota bem definida?',
+      t1Lower: 'Qual som é mais grave?',
+      t1Higher: 'Qual som é mais agudo?',
+      t1SecondPitch: 'O segundo som é mais grave ou mais agudo?',
     },
+    // T1 v2.0: the sound must sound to answer (no penalty)
+    soundOffNeeded: 'O som está desligado. Ligue o som para ouvir e responder.',
+    confirmHint: 'Escolha uma resposta e toque em Pronto.',
     // T2 v2.0 (T2.7)
     lastKeyHint: 'A melodia começa na tecla acesa, o {{note}}. Escolha uma tecla numerada e toque em Pronto.',
     gapLabel: 'Os nomes da melodia: {{names}}',
@@ -1081,6 +1104,9 @@ export const ptBR = {
     answers: {
       yes: 'Dá',
       no: 'Não dá',
+      // T1 v2.0 (CL)
+      withPitch: 'Tem nota bem definida',
+      withoutPitch: 'Sem nota bem definida',
       isSame: 'Sim',
       isOther: 'Não',
       sound1: 'Som 1',
@@ -1138,6 +1164,24 @@ export const ptBR = {
       downUp: 'desce e sobe',
     },
     contourLabel: 'Desenho: {{shape}}',
+    // T1 v2.0: the feedback of each family (sheet revisao-v2.0)
+    t1: {
+      correct: 'Isso!',
+      wasSound: 'Era o Som {{number}}.',
+      listenAgain: 'Ouça de novo.',
+      hasPitch: 'Neste som, há uma nota bem definida.',
+      noPitch: 'Neste som, não há uma nota bem definida.',
+      soundHasPitch: 'No Som {{number}}, há uma nota bem definida.',
+      soundNoPitch: 'No Som {{number}}, não há uma nota bem definida.',
+      bothMakeMusic: 'Os dois tipos de som podem fazer música.',
+      soundLower: 'O Som {{number}} é mais grave.',
+      soundHigher: 'O Som {{number}} é mais agudo.',
+      hearBoth: 'Ouça os dois de novo:',
+      secondLower: 'O segundo som é mais grave.',
+      secondHigher: 'O segundo som é mais agudo.',
+      secondWasLower: 'Mais grave.',
+      secondWasHigher: 'Mais agudo.',
+    },
     feedback: {
       // T2 v2.0 (T2.7): the melody by name, and what to listen for
       namesUp: 'Começou no {{first}} e subiu de branca em branca: {{names}}.',
@@ -1270,6 +1314,49 @@ export const ptBR = {
     },
     melodyKeys: 'As teclas da melodia, acendendo uma de cada vez',
     exampleButton: 'Ouvir exemplo',
+  },
+  // T1 v2.0 (CC, Relâmpago): pairs of sentences, one right and one wrong; which one is right is
+  // in packages/games (STATEMENT_PAIRS), never in the id. Original texts of the Clube.
+  statement: {
+    question: 'Qual frase está certa sobre os sons?',
+    right: 'Essa é a frase certa.',
+    wasOther: 'A frase certa é a outra.',
+  },
+  statements: {
+    clapsAndPiano: { a: 'Palmas e piano podem fazer música.', b: 'Só o piano pode fazer música.' },
+    notAllPercussion: {
+      a: 'Nenhum instrumento de percussão tem nota bem definida.',
+      b: 'Alguns instrumentos de percussão têm nota bem definida.',
+    },
+    xylophone: {
+      a: 'O xilofone é de percussão e tem notas bem definidas.',
+      b: 'O xilofone é de percussão, por isso não tem notas bem definidas.',
+    },
+    noPitchInMusic: {
+      a: 'Um som sem nota bem definida nunca entra numa música.',
+      b: 'Um som sem nota bem definida também pode fazer parte de uma música.',
+    },
+    shaker: {
+      a: 'O chocalho não é usado em música, porque não tem nota bem definida.',
+      b: 'O chocalho não tem nota bem definida e é usado em música.',
+    },
+    byEar: {
+      a: 'Dá para perceber, só ouvindo, se um som tem nota bem definida.',
+      b: 'Só dá para saber se um som tem nota bem definida vendo o instrumento.',
+    },
+    softOrLoud: {
+      a: 'Um som com nota bem definida pode ser forte ou fraco.',
+      b: 'Um som só tem nota bem definida quando é forte.',
+    },
+    bothInOneSong: {
+      a: 'Uma música só pode ter um dos dois tipos de som: com ou sem nota bem definida.',
+      b: 'Uma música pode juntar sons com e sem nota bem definida.',
+    },
+    clapsAreMusic: { a: 'Bater palmas no ritmo de uma canção é fazer música.', b: 'Bater palmas não é fazer música.' },
+    flute: {
+      a: 'Uma nota tocada na flauta é um som sem nota bem definida.',
+      b: 'Uma nota tocada na flauta é um som com nota bem definida.',
+    },
   },
   modes: {
     home: {

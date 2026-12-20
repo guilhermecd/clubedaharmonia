@@ -54,8 +54,11 @@ export interface Family {
   readonly modality?: Modality;
 }
 
-/** How a question is answered: by eye or by ear. */
-export type Modality = 'visual' | 'auditory';
+/**
+ * How a question is answered: by eye, by ear, or by knowing a concept (T1 v2.0, CC: two sentences
+ * about sounds, no sound played). Only `auditory` is evidence of listening.
+ */
+export type Modality = 'visual' | 'auditory' | 'conceptual';
 
 /** The family with the competencies its questions evidence besides the level's. */
 export function withEvidence(

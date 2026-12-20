@@ -443,6 +443,18 @@ export interface SequenceQuestion {
   readonly heard?: Sound;
 }
 
+/**
+ * T1 v2.0 (CC, Relâmpago): two sentences about sounds, one of them right. Conceptual knowledge
+ * (C15), never evidence of listening: no sound plays.
+ */
+export interface StatementQuestion {
+  readonly kind: 'statement';
+  readonly index: number;
+  /** The ids of the two sentences; their words are in `packages/i18n` (`statements.<id>`). */
+  readonly options: readonly string[];
+  readonly correctIndex: number;
+}
+
 /** Any question of a trail round. */
 export type TrailQuestion =
   | FindQuestion
@@ -457,7 +469,8 @@ export type TrailQuestion =
   | PlaceQuestion
   | PairsQuestion
   | SequenceQuestion
-  | KeySequenceQuestion;
+  | KeySequenceQuestion
+  | StatementQuestion;
 
 /** The questions answered by choosing one of the options. */
 export type OptionQuestion = Exclude<TrailQuestion, { kind: 'find' | 'place' | 'pairs' | 'sequence' | 'keySequence' }>;
@@ -684,7 +697,8 @@ export type PublicQuestion =
   | Omit<PlaceQuestion, 'targets'>
   | Omit<PairsQuestion, 'matches'>
   | Omit<SequenceQuestion, 'answer'>
-  | Omit<KeySequenceQuestion, 'targets'>;
+  | Omit<KeySequenceQuestion, 'targets'>
+  | Omit<StatementQuestion, 'correctIndex'>;
 
 /** Removes the right answer from a question. */
 export function publicQuestion(question: TrailQuestion): PublicQuestion {

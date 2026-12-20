@@ -26,6 +26,7 @@ import { KeySequenceView } from './KeySequenceView';
 import { SameNoteView } from './SameNoteView';
 import { SequenceView } from './SequenceView';
 import { SpotView } from './SpotView';
+import { StatementView } from './StatementView';
 import { StemSpotView } from './StemSpotView';
 import { toQuestion } from './to-question';
 
@@ -218,5 +219,6 @@ export function TrailRound({
   if (question.kind === 'pairs') return <PairsView question={question} {...shared} />;
   if (question.kind === 'sequence') return <SequenceView question={question} {...shared} />;
   if (question.kind === 'keySequence') return <KeySequenceView question={question} {...shared} />;
+  if (question.kind === 'statement') return <StatementView question={question} {...shared} />;
   return <LightningView question={question} {...shared} />;
 }

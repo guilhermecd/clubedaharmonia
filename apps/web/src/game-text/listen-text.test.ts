@@ -1,4 +1,4 @@
-import { type ListenOption, type ListenQuestion } from '@clube/games';
+import { type ListenOption, type ListenQuestion, STATEMENT_PAIRS, rightStatement } from '@clube/games';
 import { parsePitchedNote as p } from '@clube/theory';
 import { describe, expect, it } from 'vitest';
 import i18n from '../i18n';
@@ -156,6 +156,58 @@ describe('T2 v2.0 Ouça e descubra as notas (T2.7): texts', () => {
     expect(listenFeedback(t, q, keys[2]!, keys[1]!, false)).toEqual({
       title: 'Era a tecla 3.',
       line: 'A melodia: Ré, Mi, Mi, Fá. A última tecla é o Fá.',
+    });
+  });
+});
+
+describe('T1 v2.0: texts', () => {
+  it('CC: every pair has its two sentences, and the right one is a or b, never in the id', () => {
+    for (const pair of Object.keys(STATEMENT_PAIRS)) {
+      for (const side of ['a', 'b']) expect(t(`statements.${pair}.${side}` as never)).not.toMatch(/^statements\./);
+      expect(rightStatement(pair)).toMatch(/\.(a|b)$/);
+    }
+    // half of the pairs have the right sentence first
+    expect(Object.values(STATEMENT_PAIRS).filter((side) => side === 'a')).toHaveLength(5);
+  });
+
+  it('CL, CP and AR: the lines of the sheet, with no metaphor and no note name', () => {
+    const cl: Listen = {
+      kind: 'listen',
+      index: 0,
+      prompt: 't1HasPitch',
+      sounds: [],
+      options: [
+        { kind: 'text', value: 'withPitch' },
+        { kind: 'text', value: 'withoutPitch' },
+      ],
+    };
+    expect(listenFeedback(t, cl, cl.options[1]!, cl.options[0]!, false)).toEqual({
+      title: 'Ouça de novo.',
+      line: 'Neste som, não há uma nota bem definida. Os dois tipos de som podem fazer música.',
+    });
+    const cp: Listen = {
+      ...cl,
+      prompt: 't1WhichWithoutPitch',
+      options: [
+        { kind: 'text', value: 'sound1' },
+        { kind: 'text', value: 'sound2' },
+      ],
+    };
+    expect(listenFeedback(t, cp, cp.options[1]!, cp.options[1]!, true)).toEqual({
+      title: 'Isso!',
+      line: 'No Som 2, não há uma nota bem definida.',
+    });
+    const ar: Listen = {
+      ...cl,
+      prompt: 't1SecondPitch',
+      options: [
+        { kind: 'text', value: 'secondLower' },
+        { kind: 'text', value: 'secondHigher' },
+      ],
+    };
+    expect(listenFeedback(t, ar, ar.options[0]!, ar.options[1]!, false)).toEqual({
+      title: 'Mais grave.',
+      line: 'Ouça os dois de novo: o segundo som é mais grave.',
     });
   });
 });

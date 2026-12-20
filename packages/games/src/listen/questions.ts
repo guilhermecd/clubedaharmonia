@@ -14,6 +14,14 @@ export type Instrument = (typeof INSTRUMENTS)[number];
 export const NOISES = ['claps', 'guiro', 'shaker', 'ocean', 'ratchet', 'snare', 'bassdrum'] as const;
 export type Noise = (typeof NOISES)[number];
 
+/**
+ * T1 v2.0: sounds the app makes itself (no sample): a tone of one of these waves, or a noise
+ * without a note (white, pink or brown: three colours of noise). Frequency (`pitch`), duration, level and envelope are set apart, each by its own
+ * field, so a question changes only the one it asks about.
+ */
+export const SYNTH_WAVES = ['sine', 'triangle', 'square', 'sawtooth', 'noise', 'pinkNoise', 'brownNoise'] as const;
+export type SynthWave = (typeof SYNTH_WAVES)[number];
+
 /** One note or noise inside a sound. */
 export interface SoundEvent {
   /** Seconds from the start of the sound. */
@@ -27,7 +35,27 @@ export interface SoundEvent {
   readonly instrument?: Instrument;
   /** ...or a noise. */
   readonly noise?: Noise;
+  /** T1 v2.0: ...or a sound the app makes (a tone at `pitch`, or a noise without a note). */
+  readonly synth?: SynthWave;
+  /**
+   * T1 v2.0: the level relative to the app's comfortable reference, in dB (0 or less; `gain` is the
+   * same level as a factor). A relative gain only, never a sound pressure (dB SPL), which depends on
+   * the device and is not calibrated.
+   */
+  readonly levelDb?: number;
+  /**
+   * T1 v2.0: the level it ends on (dB, relative), reached in a straight line in dB over its
+   * duration: a sound that grows or fades. Without it, the level stays.
+   */
+  readonly endLevelDb?: number;
 }
+
+/** True for the generated noises (no note). */
+export const isNoiseWave = (wave: SynthWave | undefined): boolean =>
+  wave === 'noise' || wave === 'pinkNoise' || wave === 'brownNoise';
+
+/** A relative level in dB as a factor of the reference (0 dB = 1). */
+export const gainOfDb = (db: number): number => 10 ** (db / 20);
 
 /** What one "Som" button plays. */
 export interface Sound {
@@ -78,13 +106,25 @@ export type ListenPrompt =
   | 'whichNames' // T2 v2.0 A1: "Começa no Ré. Qual sequência você ouviu?"
   | 'lastName' // T2 v2.0 A2: "Começa no Fá. Qual foi a última nota?"
   | 'missingName' // T2 v2.0 A3: "Começa no Mi. Ouça e escolha o nome que falta."
-  | 'lastKey'; // T2 v2.0 A5: "Ouça a melodia. Qual tecla é a última?"
+  | 'lastKey' // T2 v2.0 A5: "Ouça a melodia. Qual tecla é a última?"
+  // T1 v2.0 (sheet revisao-v2.0, families in brackets)
+  | 't1HasPitch' // [CL] "Você percebe uma nota bem definida neste som?"
+  | 't1WhichWithPitch' // [CP] "Qual dos dois sons tem uma nota definida?"
+  | 't1WhichWithoutPitch' // [CP] "...nenhuma nota claramente definida?"
+  | 't1OnlyWithPitch' // [CT] "Qual dos três sons é o único com nota bem definida?"
+  | 't1OnlyWithoutPitch' // [CT] "...o único sem nota bem definida?"
+  | 't1Lower' // [AG] "Qual som é mais grave?"
+  | 't1Higher' // [AA] "Qual som é mais agudo?"
+  | 't1SecondPitch'; // [AR] "O segundo som é mais grave ou mais agudo?"
 
 /** Text answers, each with its own words on the screen. */
 export const TEXT_ANSWERS = [
   // "Dá" and "Não dá" (T1.1)
   'yes',
   'no',
+  // T1 v2.0 (CL): "Tem uma nota definida" and "Sem nota definida"
+  'withPitch',
+  'withoutPitch',
   // "Sim" and "Não" (T1.6)
   'isSame',
   'isOther',
@@ -175,6 +215,22 @@ export interface ListenQuestion {
    * (`melodyKeys`) light on it.
    */
   readonly keyboard?: KeyboardView;
+  /**
+   * T1 v2.0: the sound must really sound. With the app's sound off nothing counts as heard: the
+   * answers stay closed and the student is asked to turn it on (no evidence of listening without
+   * sound, and no penalty).
+   */
+  readonly soundRequired?: boolean;
+  /**
+   * T1 v2.0: every sound takes the same time on the screen (the longest one's), lit all that time,
+   * and the answers open after all of them: neither the light nor the wait tells a length.
+   */
+  readonly evenTiming?: boolean;
+  /**
+   * T1 v2.0: an option is chosen first (it can be changed) and sent with "Pronto" ("selecionar uma
+   * opção e confirmar"); choosing never plays anything.
+   */
+  readonly confirm?: boolean;
 }
 
 /** Key of an option, to compare options and keep answers from repeating. */

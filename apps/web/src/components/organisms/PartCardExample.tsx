@@ -12,23 +12,39 @@ import { StaffCardExample } from './StaffCardExample';
 
 const note = (pitch: string): Sound => ({ events: [{ at: 0, duration: 1.5, gain: 0.8, pitch, instrument: 'piano' }] });
 
+type CardSound = { answer: 'low' | 'high' | 'withPitch' | 'withoutPitch'; sound: Sound };
 /** Sounds to hear on a card: T1.2 a low and a high note (Sol3 and Dó6, the ends of the range). */
-const CARD_SOUNDS: Readonly<Record<string, readonly { answer: 'low' | 'high'; sound: Sound }[]>> = {
+const CARD_SOUNDS: Readonly<Record<string, readonly CardSound[]>> = {
   'T1.2': [
     { answer: 'low', sound: note('G3') },
     { answer: 'high', sound: note('C6') },
   ],
 };
+/**
+ * T1 v2.0: T1.1, a sound with a clear pitch (a flute) and one without (a noise the app makes), the
+ * same length and level. Never one of the sounds of the questions' bank as it is asked there.
+ */
+const CARD_SOUNDS_V2: Readonly<Record<string, readonly CardSound[]>> = {
+  'T1.1': [
+    { answer: 'withPitch', sound: { events: [{ at: 0, duration: 1.5, gain: 1, pitch: 'A4', instrument: 'flute' }] } },
+    {
+      answer: 'withoutPitch',
+      sound: { events: [{ at: 0, duration: 1.5, gain: 1, synth: 'pinkNoise', levelDb: 0 }] },
+    },
+  ],
+};
 
 /** Buttons that play the sounds of a card. */
-function CardSounds({ substage }: { substage: string }) {
+function CardSounds({ substage, version }: { substage: string; version: string }) {
   const { t } = useTranslation();
   const [playing, setPlaying] = useState<number | undefined>();
   const listen = useListen();
-  const sounds = CARD_SOUNDS[substage];
+  const own = version === '2.0' ? CARD_SOUNDS_V2[substage] : undefined;
+  const sounds = own ?? CARD_SOUNDS[substage];
   if (!sounds) return null;
   return (
-    <div className="flex gap-3">
+    // the long answers of 2.0 one under the other, each on one line
+    <div className={own ? 'flex flex-col gap-3' : 'flex gap-3'}>
       {sounds.map((s, i) => (
         <button
           key={s.answer}
@@ -43,7 +59,7 @@ function CardSounds({ substage }: { substage: string }) {
             })
           }
           className={[
-            'flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl text-lg font-extrabold',
+            'flex min-h-14 flex-1 items-center justify-center gap-2 rounded-2xl px-2 py-2 text-lg leading-6 font-extrabold',
             playing === i ? 'bg-primaria text-texto-sobre-primaria' : 'border-2 border-primaria bg-fundo text-primaria',
           ].join(' ')}
         >
@@ -98,5 +114,9 @@ export function PartCardExample({
   if (version === '2.0' && substage === 'T2.5') return <KeyboardNamesExample from="E3" label="keyboardOrder" />;
   if (version === '2.0' && substage === 'T2.6') return <KeyboardNamesExample from="C4" label="keyboardOctave" octave />;
   if (substage.startsWith('T4.')) return <ClefCardExample substage={substage} />;
-  return substage.startsWith('T3.') ? <StaffCardExample substage={substage} /> : <CardSounds substage={substage} />;
+  return substage.startsWith('T3.') ? (
+    <StaffCardExample substage={substage} />
+  ) : (
+    <CardSounds substage={substage} version={version} />
+  );
 }

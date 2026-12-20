@@ -170,6 +170,9 @@ export function gameOf({ kind }: Pick<TrailQuestion, 'kind'>): TrailGame {
     // Monte a sequência on the keyboard (T4 v2.0)
     case 'keySequence':
       return 'sequence';
+    // T1 v2.0 (CC): two sentences, one right
+    case 'statement':
+      return 'lightning';
     default:
       return kind;
   }
@@ -219,6 +222,7 @@ export function questionType(q: TrailQuestion): string {
     case 'pairs':
     case 'sequence':
     case 'keySequence':
+    case 'statement':
       return q.kind;
     case 'place':
       return `place:${q.prompt.type}`;
@@ -288,6 +292,7 @@ export function noteAsked(q: TrailQuestion): string | undefined {
     case 'sequence':
     case 'keySequence':
     case 'listen':
+    case 'statement':
       return undefined;
   }
 }

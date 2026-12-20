@@ -1,4 +1,5 @@
-import type { Instrument, Noise, Sound } from '@clube/games';
+import { type Instrument, type Noise, type Sound, type SoundEvent, type SynthWave, gainOfDb } from '@clube/games';
+import type * as ToneLib from 'tone';
 import type { Players, Sampler } from 'tone';
 import { settings } from '../settings/settings';
 
@@ -8,7 +9,8 @@ import { settings } from '../settings/settings';
  *   from Dó3 to Dó6, one force layer (forte and fraco are the volume);
  * - flute, violin, guitar, xylophone: tonejs-instruments (Nicholaus Brosowsky, CC-BY 3.0);
  * - voice: vocobox human-voice-dataset (MIT), a male singer from Ré3 to Si3;
- * - noises: VCSL (CC0).
+ * - noises: VCSL (CC0);
+ * - T1 v2.0: tones and noises the app makes itself (Tone.Synth, Tone.NoiseSynth), no file.
  * Tone.Sampler fills in the notes between the samples. Tone.js loads with the first sound.
  */
 const SAMPLES: Readonly<Record<Instrument, Readonly<Record<string, string>>>> = {
@@ -113,10 +115,72 @@ export function soundLength(sound: Sound): number {
 
 const toDecibels = (gain: number) => 20 * Math.log10(Math.max(gain, 0.001));
 
+/**
+ * T1 v2.0: how much each generated sound is turned down to sound about as loud as the others (a
+ * square wave or a white noise is much louder than a sine at the same amplitude). Starting values,
+ * set by ear, waiting for the listening validation; relative dB, never a sound pressure.
+ */
+export const SYNTH_TRIM_DB: Readonly<Record<SynthWave, number>> = {
+  sine: -6,
+  triangle: -7,
+  square: -17,
+  sawtooth: -16,
+  noise: -24,
+  pinkNoise: -20,
+  brownNoise: -14,
+};
+/** A clear start and end, short enough not to change a length (seconds). */
+const SYNTH_ATTACK = 0.02;
+const SYNTH_RELEASE = 0.04;
+const NOISE_COLOR: Partial<Record<SynthWave, 'white' | 'pink' | 'brown'>> = {
+  noise: 'white',
+  pinkNoise: 'pink',
+  brownNoise: 'brown',
+};
+/** The generated sounds still alive, to stop them. */
+const synths = new Set<{ dispose: () => unknown }>();
+
 /** Stops whatever is playing. */
 export async function stopSounds(): Promise<void> {
   for (const loading of samplers.values()) (await loading.catch(() => undefined))?.releaseAll();
   (await players?.catch(() => undefined))?.stopAll();
+  for (const synth of synths) synth.dispose();
+  synths.clear();
+}
+
+/**
+ * T1 v2.0: a generated sound. Its frequency (`pitch`), length, level and envelope are each set by
+ * its own field: the level (dB relative to the reference) goes to a gain of its own, which ramps
+ * in a straight line in dB to `endLevelDb` when the sound grows or fades.
+ */
+function playSynth(Tone: typeof ToneLib, e: SoundEvent, time: number): void {
+  const wave = e.synth!;
+  const trim = SYNTH_TRIM_DB[wave];
+  const level = new Tone.Gain(gainOfDb((e.levelDb ?? 0) + trim)).toDestination();
+  if (e.endLevelDb !== undefined) {
+    level.gain.setValueAtTime(gainOfDb((e.levelDb ?? 0) + trim), time);
+    level.gain.exponentialRampToValueAtTime(gainOfDb(e.endLevelDb + trim), time + e.duration);
+  }
+  const envelope = { attack: SYNTH_ATTACK, decay: 0, sustain: 1, release: SYNTH_RELEASE };
+  const color = NOISE_COLOR[wave];
+  const synth = color
+    ? new Tone.NoiseSynth({ noise: { type: color }, envelope }).connect(level)
+    : new Tone.Synth({ oscillator: { type: wave as 'sine' | 'triangle' | 'square' | 'sawtooth' }, envelope }).connect(
+        level,
+      );
+  if (synth instanceof Tone.NoiseSynth) synth.triggerAttackRelease(e.duration, time);
+  else synth.triggerAttackRelease(e.pitch ?? 'A4', e.duration, time);
+  const both = {
+    dispose: () => {
+      synth.dispose();
+      level.dispose();
+    },
+  };
+  synths.add(both);
+  const end = (time - Tone.now() + e.duration + SYNTH_RELEASE + 0.2) * 1000;
+  window.setTimeout(() => {
+    if (synths.delete(both)) both.dispose();
+  }, end);
 }
 
 /**
@@ -148,6 +212,8 @@ async function schedule(sound: Sound): Promise<void> {
       const player = (await loadNoises()).player(e.noise);
       player.volume.value = toDecibels(e.gain);
       player.start(start + e.at, 0, e.duration);
+    } else if (e.synth) {
+      playSynth(Tone, e, start + e.at);
     }
   }
 }

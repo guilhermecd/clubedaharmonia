@@ -3,14 +3,17 @@ import {
   type TrailAnswer,
   type TrailQuestion,
   drawTrailRound,
+  drawTrailRoundV2,
   gradeAnswer,
   hasOptions,
 } from '@clube/games';
+import { ptBR } from '@clube/i18n';
 import { stemOf, whiteKeyNote } from '@clube/theory';
 import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { session } from '../auth/session';
+import { settings } from '../settings/settings';
 import { fakeApiRoutes, renderAt } from '../testing/render';
 
 vi.mock('../audio/piano', () => ({
@@ -19,6 +22,8 @@ vi.mock('../audio/piano', () => ({
   preloadPiano: vi.fn(),
 }));
 const sounds = vi.hoisted(() => ({
+  isSoundOn: vi.fn(() => true),
+  soundLength: vi.fn(() => 0),
   playSound: vi.fn(async (_sound: unknown) => {}),
   preloadSounds: vi.fn(async () => {}),
   stopSounds: vi.fn(async () => {}),
@@ -117,6 +122,9 @@ function dto(q: TrailQuestion) {
       ...(q.instrument ? { instrument: q.instrument } : {}),
       ...(q.startLetter ? { startLetter: q.startLetter } : {}),
       ...(q.melodyKeys ? { melodyKeys: q.melodyKeys } : {}),
+      ...(q.soundRequired ? { soundRequired: true } : {}),
+      ...(q.evenTiming ? { evenTiming: true } : {}),
+      ...(q.confirm ? { confirm: true } : {}),
     };
   }
   if (q.kind === 'sequence') {
@@ -127,6 +135,7 @@ function dto(q: TrailQuestion) {
     const { kind, index, clefSign, notes } = q;
     return { kind, index, clefSign, notes: notes.map(pitched), keyboard: keyboard(q.keyboard) };
   }
+  if (q.kind === 'statement') return { kind: q.kind, index: q.index, statements: q.options };
   const st = q.stimulus;
   return {
     kind: q.kind,
@@ -145,10 +154,15 @@ function dto(q: TrailQuestion) {
  * Fakes the API for one round: it grades with the shared rules, like the real one. The types of
  * a round come in any order: `fits` asks for a round that starts with the type of the test.
  */
-function serve(substage: string, level: number, fits: (q: TrailQuestion) => boolean = () => true) {
+function serve(
+  substage: string,
+  level: number,
+  fits: (q: TrailQuestion) => boolean = () => true,
+  draw: (substage: string, level: number, seed: number) => TrailQuestion[] = drawTrailRound,
+) {
   let seed = 1;
-  while (!fits(drawTrailRound(substage, level, seed)[0]!)) seed++;
-  const questions = drawTrailRound(substage, level, seed);
+  while (!fits(draw(substage, level, seed)[0]!)) seed++;
+  const questions = draw(substage, level, seed);
   const sent: unknown[] = [];
   fakeApiRoutes({
     'POST /trail/rounds': [
@@ -436,6 +450,82 @@ describe('Ouça e responda', () => {
     const feedback = await screen.findByRole('status');
     expect(feedback).toHaveTextContent('Ouça de novo: as teclas acendem.');
     expect(screen.getByRole('img', { name: 'As teclas da melodia, acendendo uma de cada vez' })).toBeInTheDocument();
+  });
+});
+
+/** The words of a sentence of CC (`shaker.b`). */
+const sentenceOf = (id: string) => {
+  const [pair, side] = id.split('.') as [keyof typeof ptBR.statements, 'a' | 'b'];
+  return ptBR.statements[pair][side];
+};
+
+describe('T1 v2.0', () => {
+  const v2 = (substage: string, level: number, seed: number) =>
+    drawTrailRoundV2(substage, level, seed).map((d) => d.question);
+  beforeEach(() => {
+    session.set({ accessToken: 'token', user: student as never });
+    localStorage.setItem('clube.volumeChecked', '1');
+    settings.change({ soundOn: true });
+    sounds.playSound.mockClear();
+    sounds.isSoundOn.mockImplementation(() => true);
+  });
+
+  it('a tap chooses and "Pronto" sends; the choice can change before it', async () => {
+    const { questions, sent } = serve('T1.2', 1, (q) => q.kind === 'listen', v2);
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'listen' }>;
+    const user = userEvent.setup();
+    renderAt('/student/trail/part/T1.2/play');
+    const answers = await screen.findByRole('region', { name: 'Respostas' });
+    const ready = within(answers).getByRole('button', { name: 'Pronto' });
+    await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(2));
+    const options = within(answers).getAllByRole('button', { name: /^Som [12]$/ });
+    await vi.waitFor(() => expect(options[0]).toBeEnabled());
+    expect(ready).toBeDisabled();
+    await user.click(options[1 - q.correctIndex]!);
+    expect(options[1 - q.correctIndex]).toHaveAttribute('aria-pressed', 'true');
+    expect(sent).toEqual([]);
+    await user.click(options[q.correctIndex]!);
+    expect(options[1 - q.correctIndex]).not.toHaveAttribute('aria-pressed');
+    await user.click(ready);
+    const feedback = await screen.findByRole('status');
+    expect(within(feedback).getByRole('heading', { name: 'Isso!' })).toBeInTheDocument();
+    expect(sent).toHaveLength(1);
+  });
+
+  it('the sound turned off while it plays is not heard: the answers wait, with no penalty', async () => {
+    serve('T1.2', 1, (q) => q.kind === 'listen', v2);
+    const user = userEvent.setup();
+    // the sound goes off while the first sound plays
+    sounds.playSound.mockImplementationOnce(async () => {
+      sounds.isSoundOn.mockImplementation(() => false);
+      settings.change({ soundOn: false });
+    });
+    renderAt('/student/trail/part/T1.2/play');
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('O som está desligado. Ligue o som para ouvir e responder.');
+    const answers = screen.getByRole('region', { name: 'Respostas' });
+    await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(2));
+    for (const option of within(answers).getAllByRole('button', { name: /^Som [12]$/ })) expect(option).toBeDisabled();
+    sounds.isSoundOn.mockImplementation(() => true);
+    await user.click(within(alert).getByRole('button', { name: 'Ligar o som' }));
+    await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(4));
+    await vi.waitFor(() => expect(within(answers).getAllByRole('button', { name: /^Som [12]$/ })[0]).toBeEnabled());
+  });
+
+  it('CC: two sentences, no sound; the feedback says the right one again', async () => {
+    const { questions } = serve('T1.1', 1, (q) => q.kind === 'statement', v2);
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'statement' }>;
+    const user = userEvent.setup();
+    renderAt('/student/trail/part/T1.1/play');
+    expect(await screen.findByRole('heading', { name: 'Qual frase está certa sobre os sons?' })).toBeInTheDocument();
+    const answers = screen.getByRole('region', { name: 'Respostas' });
+    expect(within(answers).getAllByRole('button')).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: /Ouvir/ })).toBeNull();
+    await user.click(within(answers).getAllByRole('button')[1 - q.correctIndex]!);
+    const feedback = await screen.findByRole('status');
+    expect(within(feedback).getByRole('heading', { name: 'A frase certa é a outra.' })).toBeInTheDocument();
+    expect(feedback).toHaveTextContent(sentenceOf(q.options[q.correctIndex]!));
+    expect(sounds.playSound).not.toHaveBeenCalled();
   });
 });
 

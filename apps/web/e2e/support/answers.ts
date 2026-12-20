@@ -43,6 +43,10 @@ export async function giveAnswer(page: Page, question: TrailQuestion, answer: Tr
     await answers.getByRole('button', { name: ptBR.sequence.ready }).click();
   } else if ('optionIndex' in answer) {
     await answers.getByRole('button').nth(answer.optionIndex).click();
+    // T1 v2.0: a sound question is chosen, then sent with "Pronto"
+    if (question.kind === 'listen' && question.confirm) {
+      await answers.getByRole('button', { name: ptBR.sequence.ready }).click();
+    }
   } else if ('keys' in answer) {
     for (const key of answer.keys) await answers.locator(`button[data-midi="${key}"]`).click();
     // Monte a sequência no teclado waits for "Pronto"

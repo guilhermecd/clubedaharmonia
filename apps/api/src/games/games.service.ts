@@ -626,8 +626,14 @@ export function questionDto(q: PublicQuestion): TrailQuestionDto {
       ...(q.melodyKeys ? { melodyKeys: [...q.melodyKeys] } : {}),
       ...(q.gapNames ? { gapNames: q.gapNames.map((l) => l ?? '') } : {}),
       ...(q.keyboard ? { keyboard: keyboardDto(q.keyboard) } : {}),
+      // T1 v2.0
+      ...(q.soundRequired ? { soundRequired: true } : {}),
+      ...(q.evenTiming ? { evenTiming: true } : {}),
+      ...(q.confirm ? { confirm: true } : {}),
     };
   }
+  // T1 v2.0 (CC): two sentences, by id
+  if (q.kind === 'statement') return { kind: q.kind, index: q.index, statements: [...q.options] };
   const st = q.stimulus;
   return {
     kind: q.kind,

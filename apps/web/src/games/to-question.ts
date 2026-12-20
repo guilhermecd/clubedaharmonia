@@ -67,8 +67,14 @@ export function toQuestion(q: TrailQuestionDto): PublicQuestion {
       // T2 v2.0 (T2.7)
       ...(q.gapNames ? { gapNames: q.gapNames.map((l) => (l ? (l as Letter) : null)) } : {}),
       ...(q.keyboard ? { keyboard: keyboardView(q.keyboard) } : {}),
+      // T1 v2.0
+      ...(q.soundRequired ? { soundRequired: true } : {}),
+      ...(q.evenTiming ? { evenTiming: true } : {}),
+      ...(q.confirm ? { confirm: true } : {}),
     };
   }
+  // T1 v2.0 (CC): two sentences by id
+  if (q.kind === 'statement') return { kind: 'statement', index: q.index, options: q.statements ?? [] };
   const sign = signOf(q.clefSign);
   if (q.kind === 'spot') {
     const options = (q.cards ?? []).map((card) => ({ note: pitchedFrom(card.note), letter: card.letter as Letter }));

@@ -17,8 +17,8 @@ export const T4: Stage = {
     { id: 'T4.5', game: 'pairs', extraGames: ['lightning'], levels: 2, assetsReady: true, hasCard: true },
     { id: 'T4.6', game: 'place', levels: 2, assetsReady: true, hasCard: true },
     { id: 'T4.7', game: 'find', extraGames: ['sequence'], levels: 2, assetsReady: true, hasCard: true },
-    // version 2.0 has no card text for the new T4.8 yet (the 1.0 one was about stems)
-    { id: 'T4.8', game: 'listen', levels: 1, assetsReady: true, hasCard: false },
+    // the card follows the sheet (T4-O12): hear the reference, compare the Dó central and a melody on each clef
+    { id: 'T4.8', game: 'listen', levels: 1, assetsReady: true, hasCard: true },
     { id: 'T4.9', game: 'mixed', levels: 2, finalRoundsToPass: 3, assetsReady: true, hasCard: false },
   ],
 };

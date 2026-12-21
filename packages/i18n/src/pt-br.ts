@@ -724,6 +724,10 @@ export const ptBR = {
           title: 'Leia e toque',
           text: 'As notas da clave de fá ficam, quase todas, à esquerda do Dó central.',
         },
+        8: {
+          title: 'Ouça nas duas claves',
+          text: 'Comece pelo Dó central: na clave de sol, ele fica embaixo da pauta; na de fá, em cima. A mesma melodia pode ser escrita nas duas claves. Ouça e siga as notas.',
+        },
       },
     },
     result: {
@@ -2021,6 +2025,7 @@ export const ptBR = {
       middleCAbove: 'O Dó central na clave de fá, na 1ª linha suplementar em cima da pauta',
       middleC: 'O Dó central na pauta, na linha a mais embaixo',
       middleCKey: 'O Dó do meio aceso no teclado',
+      sameMelody: 'A melodia Dó, Ré, Mi, Ré na {{clef}}, começando no Dó central',
     },
   },
   numbers: {

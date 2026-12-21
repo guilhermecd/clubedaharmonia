@@ -9,7 +9,11 @@ describe('texts of the trail, content 2.0 (the only one since phase 6)', () => {
   it('T4.8 is listening on both clefs, not stems', () => {
     expect(substageTitle(t, 'T4.8')).toBe('Ouça nas duas claves');
     expect(substageTitle(t, 'T4.7')).toBe('Leia e toque');
-    expect(cardText(t, 'T4.8')).toBeUndefined();
+    // the card follows the sheet (T4-O12): the Dó central as reference and the same melody on both clefs
+    expect(cardText(t, 'T4.8')).toEqual({
+      title: 'Ouça nas duas claves',
+      text: expect.stringMatching(/^Comece pelo Dó central.*nas duas claves/),
+    });
   });
 
   it('the sound is asked for only where a level listens', () => {

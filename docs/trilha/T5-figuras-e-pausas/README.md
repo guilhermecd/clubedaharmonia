@@ -14,6 +14,7 @@ Consolidação documental da v2.0 aprovada em 18/12/2026, submetida à revisão 
 | [AUDITORIA](AUDITORIA.md) | Verificação estática |
 | [VALIDACAO-PEDAGOGICA](VALIDACAO-PEDAGOGICA.md) | Protocolo V1–V5 |
 | [TRANSICAO-T6](TRANSICAO-T6.md) | Continuidade curricular |
+| [Cartões pedagógicos](CARTOES-PEDAGOGICOS.md) | 19 cartões de ensino e recuperação |
 | [Figuras](figuras/README.md) | Diagramas didáticos originais |
  
 Fase 6: PR #47 consultado, ainda aberto na base; não presumir merge. A implementação e as validações são etapas posteriores autorizadas separadamente.

@@ -1,6 +1,6 @@
 # T5 — Figuras e pausas · v2.0
 
-Consolidada documentalmente em 18/12/2026. Aprovadas T5-D01–D15 e T5-P01–P07. Validação e implantação pendentes. Fonte estruturada: [CONFIGURACAO.yaml](CONFIGURACAO.yaml). Revisão experimental, não substitui configuração ativa. As fichas originais T5/T6 permanecem intactas.
+Consolidada documentalmente em 18/12/2026. Aprovadas T5-D01–D15 e T5-P01–P07. Validação e implantação pendentes. Fonte estruturada: [CONFIGURACAO.yaml](CONFIGURACAO.yaml). Revisão experimental, não substitui configuração ativa. O histórico original da T5 permanece no Git; T6 não foi alterada.
 
 ## Finalidade e escopo
 
@@ -225,3 +225,5 @@ Laboratório do Ritmo opcional, livre, não pontuado: pulsação regular/irregul
 
 ### Fontes e fronteiras
 Consultar [Fundamentação](FUNDAMENTACAO.md), [Objetivos](OBJETIVOS-DE-APRENDIZAGEM.md), [Evidências](EVIDENCIAS-POR-FAMILIA.md), [Itens](ITENS-DE-REFERENCIA.md), [Validação](VALIDACAO-PEDAGOGICA.md) e [Transição T6](TRANSICAO-T6.md). Pausa de semibreve: valor nominal de quatro tempos nesta unidade, não confundir com pausa de compasso inteiro (T6). Ponto, ligadura, acentos e organização métrica ficam na T6. Não exigir soma livre de quartos de tempo; semicolcheia permanece no reconhecimento e proporção. Andamento não altera proporção; semínima vale um tempo apenas na unidade adotada.
+
+Os [19 cartões pedagógicos](CARTOES-PEDAGOGICOS.md) e [diagramas vetoriais](figuras/README.md) integram esta especificação. O feedback enxuto autorizado permanece inativo até avaliação e decisão específica.

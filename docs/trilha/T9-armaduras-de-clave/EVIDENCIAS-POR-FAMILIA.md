@@ -71,3 +71,20 @@
 AC53 intracompasso: O18; alcance: O19. AC58 experimental. Evidência apenas da operação exigida; acerto parcial diagnóstico. Áudio indispensável AC56–63. Pares: três correspondências corretas integral, uma parcial, zero erro; duas impossíveis em bijeção. Sequências: todos corretos integral, ao menos metade arredondada para cima parcial quando autorizado. Escrita e demais critérios específicos: consultar CONFIGURACAO.yaml. Não inferir competências complementares automaticamente.
 
 AC53 — origem por item: registrar família AC53 e variante (`intracompasso` → O18; `alcance` → O19), além do objetivo de revisão quando aplicável. O19 no cadastro é referência, não atribuição automática. T9.7.N2: três AC53 intracompasso (duas persistências e uma substituição); T9.7.N3: duas AC53 de alcance; T9.7.N4: uma AC53, origem conforme operação efetiva. Revisão B: TR-B, alcance entre registros, O19 de origem e O25 integrador, sem comprovação integral de O25 por si só. A e C não contêm AC53. Registrar origem antes da resposta conforme erro único exigido; não creditar ambas automaticamente. Implementação e verificação do registro pendentes.
+
+## Modalidades e atribuição v1.1
+| Famílias | Operação | Modalidade/cuidado |
+|---|---|---|
+| AC01–05,07–08 | função, nome, alcance | visual/conceitual conforme estímulo; não inferir leitura |
+| AC06,38,41,47 | altura exata no teclado | produção construtiva quando efetiva; não grafia nem áudio por feedback |
+| AC09–12,15–19,22 | composição, posição, erro | visual se pauta indispensável; conceitual se só conjunto |
+| AC13–14,20–21,25 | ordem | construtiva em montagem; referência não prova memória |
+| AC23–24,26–27,29–30 | associação e estrutura | visual/conceitual; AC26 não prova tonalidade real |
+| AC28,31–36 | reconstruir/construir/converter | construtiva; prefixo não prova construção completa |
+| AC37,39,42 | interpretar/verificar alturas | visual/conceitual |
+| AC40,43–45,50 | sequência e escrita | construtiva conforme resposta; grafia separada de som |
+| AC46,48–49,51–55 | estado local, registro, barra, ligadura | visual/conceitual; não duração se não exigida |
+| AC56–57,59–63 | discriminação e correspondência sonora | auditiva indispensável; sem reprodução válida, invalidar |
+| AC58 | desvio em sequência | experimental excluída |
+
+Modalidade depende do item efetivo, não do jogo nominal. AC53 N2 O18 apenas, N3 O19 apenas, N4 conforme variante; revisão O24/O25 + origem sem crédito duplo. Construtiva é modalidade pedagógica a persistir conforme contrato, não alteração de dados antigos. C21.b insuficiente; não declarar domínio por agregado. Preservar CP prospectivo não bloqueante e recuperação/retensão separadas.

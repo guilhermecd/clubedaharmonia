@@ -98,6 +98,8 @@ lento no CI: o passo do `grep` leva menos de 1 s; os testes da T2 ficaram mais r
 
 ## 5. Dívidas que ficam
 
+> Atualização após a integração da Fase 6.2 (PR #52): os itens 1 (DTO único) e 2 (effect) foram resolvidos. A recomendação anterior de não aplicar override foi substituída pela decisão testada na Fase 6.2. O texto abaixo é o registro histórico da auditoria, não uma lista atualizada de pendências. Consulte [o registro da Fase 6.2](implementacao-v2/fase-6-2-contratos.md).
+
 1. **`TrailQuestionDto` é um DTO único com campos opcionais** (707 linhas). Cada mecânica nova soma
    campos. Melhor seria uma união discriminada no Swagger (`oneOf` por `kind`), mas isso muda o
    cliente gerado (orval) e todas as telas: decidir antes da T5, não no meio dela.

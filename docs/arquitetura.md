@@ -1,7 +1,19 @@
-# Arquitetura do código
+# Diretriz arquitetural oficial — Clube da Harmonia
 
-Padrão obrigatório para todo código novo, decidido na Fase 6.1 (21/12/2026). O `CLAUDE.md` resume;
-aqui estão o porquê e o como. A auditoria que levou a ele está em `docs/auditoria-fase-6-1.md`.
+Padrão obrigatório para desenvolvimento e manutenção, consolidado após as fases 6.1 e 6.2 (21/12/2026). O `CLAUDE.md` resume as regras; este documento é a referência normativa de arquitetura. A auditoria e o registro dos contratos preservam o histórico das decisões.
+
+- [Auditoria da Fase 6.1](auditoria-fase-6-1.md)
+- [Contratos da Fase 6.2](implementacao-v2/fase-6-2-contratos.md)
+- [Integração contínua](ci.md)
+
+## 0. Princípios e autoridade
+
+- Aplicar SOLID, responsabilidade única, alta coesão, baixo acoplamento, DRY, KISS e YAGNI. Extrair responsabilidades por benefício concreto, não por contagem de linhas ou componentes.
+- Manter o monorepo pnpm e a separação entre API NestJS, frontend React e pacotes compartilhados. `packages/theory` concentra regras musicais; `packages/games`, sorteio, correção e contratos; `packages/i18n`, textos de interface.
+- A API é a autoridade para sorteio, correção, autorização, evidências, pontuação e progresso. O frontend apresenta estímulos e envia respostas; não decide resultados oficiais.
+- FICHA e CONFIGURACAO.yaml oficiais definem o comportamento pedagógico. Arquitetura não autoriza mudar conteúdo, critérios de domínio ou ativar experimentos. Divergências devem ser registradas e resolvidas antes da implementação.
+- Preferir composição, tipos explícitos e dependências direcionadas. Evitar ciclos de execução, abstrações especulativas e duplicação de regras. Exceções existentes são documentadas, não precedentes automáticos.
+- O padrão vale para código novo e alterações relevantes. Mudanças arquiteturais materiais exigem justificativa, avaliação de impacto, testes e revisão do responsável pelo projeto.
 
 ## 1. API (NestJS): Controller → Service → Repository
 
@@ -148,3 +160,56 @@ Se faltar uma peça, a compilação ou um teste aponta: `switch` exaustivo em `p
 `contract.check.ts` (classe ≠ tipo público), `contract.spec.ts` (o que sai não cabe no Swagger),
 `contracts.test.ts` (zod ≠ domínio, segredo vazando) e `apps/web/src/api/contract.test.ts` (cliente
 ≠ domínio). Detalhes em `docs/implementacao-v2/fase-6-2-contratos.md`.
+
+## 5. Contratos, segurança e histórico
+
+- A fonte dos tipos internos e públicos é `packages/games`. Usar união discriminada por tipo de questão, composição de partes comuns e listas de valores compartilhadas. Não reintroduzir DTO universal com campos opcionais de tipos incompatíveis.
+- DTOs Swagger e esquemas de validação são representações verificadas do domínio, não fontes independentes. O cliente Orval é gerado; não editar manualmente nem criar conversões de retorno ao domínio.
+- Validar dados externos e persistidos em tempo de execução. Não usar casts ou valores padrão para ocultar campos obrigatórios ausentes. Defaults legítimos do domínio devem ser explícitos e testados.
+- Centralizar a projeção pública em `publicQuestion` e revisar `SECRET_FIELDS` para cada tipo novo. Omitir respostas e metadados que as revelem indevidamente, preservando estímulos necessários. A proteção não é uma garantia contra inferência a partir de estímulos legítimos; avaliar esse risco conforme a modalidade pedagógica.
+- Corrigir respostas pela questão persistida, não por novo sorteio. Preservar histórico, evidências e progresso. Questões aposentadas não voltam à Revisão; registros inválidos são tratados explicitamente, sem correção por palpite nem exclusão automática.
+- Rodada inválida retorna 409 sem gravação; itens inválidos de Revisão ficam no histórico e geram aviso; notas inválidas do relatório ficam fora da contagem. A política detalhada e as limitações estão no registro da Fase 6.2.
+- Mudanças incompatíveis de contrato exigem plano de publicação coordenada de API e frontend, considerando clientes antigos em cache, verificação de saúde e reversão. Não presumir que merge equivale a implantação validada.
+
+## 6. Interface, acessibilidade e áudio
+
+- Respeitar o Atomic Design e a exceção de telas de jogos da seção 2. Extrair componentes e hooks coesos quando houver reutilização ou responsabilidade independente; não criar camadas artificiais.
+- Usar os tokens e o manual de identidade visual; não inserir cores avulsas. Centralizar textos em i18n, código e identificadores em inglês. Preservar a regra de tipografia do aluno (mínimo 16px) e do painel do professor (14px permitido).
+- Feedback não depende apenas de cor; manter símbolos, contraste, foco, navegação e responsividade. Verificar celular de 360 e 390 px e desktop, sem cortes ou rolagem indevida.
+- Separar representação musical, apresentação visual e reprodução. Grafia e altura sonora não são equivalentes em toda tarefa: avaliar conforme o objetivo pedagógico e testar regras musicais em `packages/theory`.
+- Evidência auditiva exige reprodução efetiva do estímulo e condições de resposta previstas na ficha. Falha de áudio ou som desligado não deve ser tratado como evidência auditiva válida. Aceleração do relógio exclusivamente em builds de teste; manter cenários reais de escuta.
+- Novas representações rítmicas, armaduras e respostas construtivas devem ser desenvolvidas quando a etapa exigir, reutilizando componentes e contratos sem antecipar funcionalidades especulativas.
+
+## 7. Segurança, dados e operação
+
+- Autorizar operações na API, incluindo acesso de professores às turmas e aos alunos. Testar regras de acesso; não confiar em controles visuais como proteção.
+- Não versionar credenciais, dados pessoais, livros protegidos ou entrevistas privadas. Não expor dados sensíveis em logs. Respeitar exclusão de dados pessoais e as regras de retenção aplicáveis.
+- Preservar atomicidade e concorrência conforme seção 1. Mudanças de esquema exigem migração testada, avaliação de compatibilidade, plano de backup e reversão; operações reais de migração de progresso dependem de autorização expressa.
+- Avaliar alertas de dependências por versão, caminho, exposição e correção disponível. Overrides devem ter escopo mínimo, testes e condição de retirada. O override de `effect` e os avisos remanescentes estão registrados na Fase 6.2.
+- Não confundir testes em banco descartável com validação de dados reais. Antes da publicação dos contratos da Fase 6.2, permanece recomendada a conferência somente leitura dos registros históricos em homologação.
+
+## 8. Qualidade, testes e integração
+
+- Toda regra musical nova tem teste; cada família pedagógica implementada deve ser rastreável à ficha e configuração oficiais. Manter testes de variedade, estímulos, correção, evidências, progressão e revisão pertinentes.
+- Testar serviços isoladamente quando útil, repositórios e rotas com banco de teste, transações e concorrência, contratos e telas nos três tamanhos. Preservar testes de áudio em tempo real.
+- Executar lint, formatação, tipos, build e testes aplicáveis. Manter OpenAPI atualizado e verificações de equivalência entre domínio, DTOs, esquemas persistidos e cliente gerado.
+- Respeitar a seleção de CI descrita em [ci.md](ci.md). O check agregado deve passar; não afrouxar cobertura, aumentar timeouts sem diagnóstico ou desativar verificações para obter aprovação. Documentar pulos justificados.
+- Desenvolver em branch específica, commits coesos e PR revisável. Não alterar diretamente a main, integrar sem aprovação ou executar migrações reais sem autorização. Registrar riscos e pendências; aprovação técnica não substitui validação pedagógica.
+
+## 9. Governança e decisões
+
+Este documento concentra as regras permanentes; o CLAUDE.md é o resumo operacional. Os registros de fase preservam contexto, evidências e alternativas. Não duplicar especificações pedagógicas, instruções de implantação ou detalhes do CI.
+
+| Decisão | Situação | Registro |
+|---|---|---|
+| Controller → Service → Repository obrigatório | Consolidada | Fase 6.1, seção 1 deste documento |
+| TransactionHost e atomicidade da resposta | Consolidada | Fase 6.1 |
+| Telas de questões em games/ e registro exaustivo | Consolidada | Fase 6.1 |
+| Relógio acelerado somente em testes | Consolidada | Fase 6.1 |
+| Contrato discriminado e projeção pública única | Consolidada | Fase 6.2 |
+| Validação de registros históricos sem alteração na leitura | Consolidada | Fase 6.2 |
+| Override temporário de effect | Consolidada, com condição de retirada | Fase 6.2 |
+
+Pendências não são autorizações de implementação: observabilidade dos registros inválidos, formato histórico de answers.question, avisos de dependências de desenvolvimento e conferência de homologação permanecem no registro da Fase 6.2. As necessidades específicas da T5 à T12 devem ser confirmadas nas fichas vigentes, não inferidas exclusivamente da auditoria histórica.
+
+Para mudanças arquiteturais futuras, registrar contexto, decisão, alternativas, consequências, testes, responsável pela aprovação e estado (proposta, aprovada ou substituída). Usar os registros existentes enquanto suficientes; criar registro separado apenas quando houver decisão material que o justifique.

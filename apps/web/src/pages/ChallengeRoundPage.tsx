@@ -4,6 +4,7 @@ import { useDailyChallenge, useOpenDailyChallenge, useSummary } from '../api/gen
 import { ModeResult, SoundGate } from '../components/organisms';
 import { TrailRound } from '../games/TrailRound';
 import { dayMonth, minutesSeconds } from '../game-text/date-text';
+import { LoadingText } from '../components/atoms';
 
 /** The Desafio do dia round, and its result (time, days in a row, classmates; no ranking). */
 export function ChallengeRoundPage() {
@@ -13,7 +14,7 @@ export function ChallengeRoundPage() {
   const challenge = useDailyChallenge();
   const summary = useSummary();
   // the game decides whether it needs sound: wait for it, so the round never opens twice (1 try a day)
-  if (challenge.isPending) return <p className="p-6 text-texto-secundario">{t('round.loading')}</p>;
+  if (challenge.isPending) return <LoadingText className="p-6" text={t('round.loading')} />;
   const label = challenge.data
     ? t('modes.challenge.label', { date: dayMonth(challenge.data.date) })
     : t('modes.challenge.name');

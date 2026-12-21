@@ -59,7 +59,7 @@ Para alguém testar o app no próprio celular, ligado ao mesmo Wi-Fi do computad
      New-NetFirewallRule -DisplayName "Clube da Harmonia (teste na rede)" -Direction Inbound -Protocol TCP -LocalPort 3000,5173 -Profile Private -Action Allow
      ```
      Para tirar depois: `Remove-NetFirewallRule -DisplayName "Clube da Harmonia (teste na rede)"`.
-3. **Turma limpa para o teste:** `pnpm seed:pilot` (em `apps/api`) cria a turma "Teste com professores" do professor demo, com 3 alunos sem progresso (Ana, Beto e Cris, PIN 1234) e mostra o código. Rode de novo para recomeçar do zero. Enquanto o painel não abre etapas (parte E), `pnpm pilot:open T2 T3` abre a primeira parte dessas etapas para os 3 alunos, como o professor faria.
+3. **Turma limpa para o teste:** `pnpm seed:pilot` (em `apps/api`) cria a turma "Teste com professores" do professor demo, com 3 alunos sem progresso (Ana, Beto e Cris, PIN 1234) e mostra o código. Rode de novo para recomeçar do zero. Para abrir etapas para os 3 alunos, use a Trilha da turma no painel do professor.
 4. **No celular**, abra no navegador o endereço da linha `Network:` (com `:5173`). Toque em **Sou aluno › Já entrei antes** e use o código da turma, o apelido e o PIN. Use fone ou deixe o som ligado.
 
 O app descobre sozinho a API no mesmo computador (porta 3000). Fora de produção, a API aceita páginas abertas de endereços da rede local (`192.168.x.x`, `10.x.x.x`, `172.16–31.x.x`) na porta 5173.

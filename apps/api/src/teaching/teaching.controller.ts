@@ -23,7 +23,10 @@ import {
   CurrentAssignmentDto,
   StudentReportDto,
 } from './dto/teaching.dto.js';
-import { TeachingService } from './teaching.service.js';
+import { DailyChallengeService } from '../modes/daily-challenge.service.js';
+import { AssignmentsService } from './assignments.service.js';
+import { ClassTrailService } from './class-trail.service.js';
+import { StudentReportService } from './student-report.service.js';
 
 /** The teacher and the class's trail. Every route: only the class's teacher (or its school). */
 @ApiTags('teaching')
@@ -34,7 +37,12 @@ import { TeachingService } from './teaching.service.js';
 @Roles('teacher')
 @Controller('classrooms/:classroomId')
 export class TeachingController {
-  constructor(private readonly teaching: TeachingService) {}
+  constructor(
+    private readonly assignments: AssignmentsService,
+    private readonly classTrail: ClassTrailService,
+    private readonly reports: StudentReportService,
+    private readonly challenge: DailyChallengeService,
+  ) {}
 
   @Get('assignments/draft')
   @ApiOperation({ summary: 'The parts of a stage for the task form, and the students to choose' })
@@ -44,7 +52,7 @@ export class TeachingController {
     @Param('classroomId', ParseUUIDPipe) classroomId: string,
     @Query() query: AssignmentDraftQueryDto,
   ): Promise<AssignmentDraftDto> {
-    return this.teaching.draft(user, classroomId, query.stage);
+    return this.assignments.draft(user, classroomId, query.stage);
   }
 
   @Post('assignments')
@@ -56,7 +64,7 @@ export class TeachingController {
     @Param('classroomId', ParseUUIDPipe) classroomId: string,
     @Body() body: CreateAssignmentDto,
   ): Promise<CreatedAssignmentDto> {
-    return this.teaching.createAssignment(user, classroomId, body);
+    return this.assignments.createAssignment(user, classroomId, body);
   }
 
   @Get('assignments')
@@ -66,7 +74,7 @@ export class TeachingController {
     @CurrentUser() user: AuthUser,
     @Param('classroomId', ParseUUIDPipe) classroomId: string,
   ): Promise<AssignmentListItemDto[]> {
-    return this.teaching.listAssignments(user, classroomId);
+    return this.assignments.listAssignments(user, classroomId);
   }
 
   @Get('assignments/current')
@@ -76,7 +84,7 @@ export class TeachingController {
     @CurrentUser() user: AuthUser,
     @Param('classroomId', ParseUUIDPipe) classroomId: string,
   ): Promise<CurrentAssignmentDto> {
-    return this.teaching.currentAssignment(user, classroomId);
+    return this.assignments.currentAssignment(user, classroomId);
   }
 
   @Delete('assignments/:assignmentId')
@@ -90,7 +98,7 @@ export class TeachingController {
     @Param('classroomId', ParseUUIDPipe) classroomId: string,
     @Param('assignmentId', ParseUUIDPipe) assignmentId: string,
   ): Promise<void> {
-    return this.teaching.cancelAssignment(user, classroomId, assignmentId);
+    return this.assignments.cancelAssignment(user, classroomId, assignmentId);
   }
 
   @Get('trail')
@@ -100,7 +108,7 @@ export class TeachingController {
     @CurrentUser() user: AuthUser,
     @Param('classroomId', ParseUUIDPipe) classroomId: string,
   ): Promise<ClassTrailDto> {
-    return this.teaching.classTrail(user, classroomId);
+    return this.classTrail.classTrail(user, classroomId);
   }
 
   @Get('students/:studentId/report')
@@ -111,7 +119,7 @@ export class TeachingController {
     @Param('classroomId', ParseUUIDPipe) classroomId: string,
     @Param('studentId', ParseUUIDPipe) studentId: string,
   ): Promise<StudentReportDto> {
-    return this.teaching.studentReport(user, classroomId, studentId);
+    return this.reports.studentReport(user, classroomId, studentId);
   }
 
   @Get('today')
@@ -121,6 +129,6 @@ export class TeachingController {
     @CurrentUser() user: AuthUser,
     @Param('classroomId', ParseUUIDPipe) classroomId: string,
   ): Promise<ClassTodayDto> {
-    return this.teaching.today(user, classroomId);
+    return this.challenge.classToday(user, classroomId);
   }
 }

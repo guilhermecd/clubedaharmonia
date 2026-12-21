@@ -1,0 +1,150 @@
+import {
+  type TrailAnswer,
+  type TrailQuestion,
+  keySequenceCounts,
+  missedCard,
+  missedNote,
+  optionSetRight,
+  soundSequenceRight,
+} from '@clube/games';
+import { type Letter, type PitchedNote, noteAtStep } from '@clube/theory';
+import type { Prisma } from '../generated/prisma/client.js';
+import type { SubmitAnswerDto } from './dto/answer.dto.js';
+import { pitched } from './question-dto.mapper.js';
+import type { StoredQuestion } from './stored-question.js';
+
+/*
+ * What an answer records: the answer read from the request, the question with the note it asked
+ * (the weekly report counts it) and the evidence of learning (objective, family, competencies,
+ * and the parts right of an answer with several parts).
+ */
+
+/** The answer in a request; undefined without one. */
+export function trailAnswer({
+  keys,
+  optionIndex,
+  step,
+  pairs,
+  names,
+  order,
+  optionIndexes,
+}: SubmitAnswerDto): TrailAnswer | undefined {
+  if (order !== undefined) return { order };
+  if (optionIndexes !== undefined) return { optionIndexes };
+  if (keys !== undefined) return { keys };
+  if (optionIndex !== undefined) return { optionIndex };
+  if (step !== undefined) return { step };
+  if (pairs !== undefined) return { pairs };
+  return names !== undefined ? { names: names as Letter[] } : undefined;
+}
+
+/** What the API expects as the answer to a question, for whoever sent something else. */
+export function answerHelp(question: TrailQuestion): string {
+  if (question.kind === 'find') return `send keys: ${question.taps} key(s)`;
+  if (question.kind === 'place') return `send step: from ${question.minStep} to ${question.maxStep}`;
+  if (question.kind === 'pairs') return 'send pairs: the position of a different name for each card';
+  if (question.kind === 'sequence') return `send names: ${question.notes.length} of the cards, each one once`;
+  if (question.kind === 'keySequence') return `send keys: ${question.notes.length} key(s), in order`;
+  if (question.kind === 'soundSequence') {
+    return question.ask === 'path'
+      ? `send order: ${question.places} arrow(s), each one of the arrows by its position`
+      : `send order: the ${question.places} cards, each one once`;
+  }
+  if (question.kind === 'listen' && question.correctSet) {
+    return `send optionIndexes: ${question.correctSet.length} different options`;
+  }
+  return 'send optionIndex: one of the options';
+}
+
+/** The note a question asks to read or to write on the staff, if it does. With several notes, the first one missed. */
+function noteRead(q: TrailQuestion, answer: TrailAnswer): PitchedNote | undefined {
+  if (q.kind === 'staff' || q.kind === 'sameNote') return q.note;
+  if (q.kind === 'place') return noteAtStep(q.targets[0]!, q.clefSign ?? 'treble');
+  if (q.kind === 'pairs') return q.cards[missedCard(q.matches, answer)]!.note;
+  if (q.kind === 'sequence') return q.notes[missedNote(q.answer, answer)];
+  if (q.kind === 'keySequence') {
+    const keys = 'keys' in answer ? answer.keys : [];
+    return q.notes[
+      Math.max(
+        0,
+        q.targets.findIndex((key, i) => keys[i] !== key),
+      )
+    ];
+  }
+  if (q.kind === 'spot') return q.options[q.correctIndex]?.note;
+  if (q.kind === 'staffText' && (q.ask === 'isNote' || q.ask === 'isG' || q.ask === 'whichLedger')) return q.notes[0];
+  if (q.kind === 'staffText' && q.ask === 'whichNote') return q.notes[q.correctIndex];
+  if (q.kind === 'find' && q.prompt.type === 'staff') return q.prompt.note;
+  return undefined;
+}
+
+/**
+ * What is stored in `answers.question`: the whole question with its answer. Questions that
+ * read a note on the staff keep it at the top as `note`, which the weekly report counts; on the
+ * bass clef the note says so (without `clef`, treble).
+ */
+export function questionJson(q: TrailQuestion, answer: TrailAnswer) {
+  const note = noteRead(q, answer);
+  const on = q.kind === 'pairs' ? q.cards[missedCard(q.matches, answer)]! : q.kind === 'find' ? q.prompt : q;
+  const clef = 'clefSign' in on && on.clefSign ? { clef: on.clefSign } : {};
+  return JSON.parse(JSON.stringify(note ? { ...q, note: { ...pitched(note), ...clef } } : q)) as object;
+}
+
+/**
+ * The parts of an answer, kept for the diagnosis: in a sequence on the keys, the exact keys and
+ * the keys of the right name at their place, apart (a ✓ in every competency is never assumed).
+ */
+export function componentsOf(question: TrailQuestion, answer: TrailAnswer) {
+  // T1 v2.0 (ATO, TO, DO): the places right, out of all (DO: the moves, x/n)
+  if (question.kind === 'soundSequence' && 'order' in answer) {
+    return { components: { right: soundSequenceRight(question, answer.order), total: question.places } };
+  }
+  // T1 v2.0 (X2): the properties right, out of two
+  if (question.kind === 'listen' && question.correctSet && 'optionIndexes' in answer) {
+    return {
+      components: {
+        right: optionSetRight(question.correctSet, answer.optionIndexes),
+        total: question.correctSet.length,
+      },
+    };
+  }
+  // T3 v2.0 (SN): the names right in their place, out of all (a name has no octave to count apart)
+  // T2 v2.0 (V5): the places after the given name, right in their place, out of those
+  if (question.kind === 'sequence' && question.given !== undefined && 'names' in answer) {
+    const right = question.answer.filter((name, i) => i > 0 && answer.names[i] === name).length;
+    return { components: { right, total: question.answer.length - 1 } };
+  }
+  if (question.kind === 'sequence' && question.reusableCards && 'names' in answer) {
+    const right = question.answer.filter((name, i) => answer.names[i] === name).length;
+    return { components: { right, total: question.answer.length } };
+  }
+  // T2 v2.0 (R3): the keys right, the ones missed and the wrong ones, apart (never more score)
+  if (question.kind === 'find' && question.multiSelect && 'keys' in answer) {
+    const targets = new Set(question.targets);
+    const right = answer.keys.filter((k) => targets.has(k)).length;
+    return {
+      components: { right, missed: targets.size - right, wrong: answer.keys.length - right, total: targets.size },
+    };
+  }
+  if (question.kind !== 'keySequence' || !('keys' in answer)) return {};
+  const { exact, named } = keySequenceCounts(question.targets, answer.keys);
+  return { components: { right: exact, named, total: question.targets.length } };
+}
+
+/**
+ * The evidence columns of an answer, from what the question was drawn as (`planned.evidence`).
+ * A question drawn without evidence (Treino livre of older parts) records none.
+ */
+export function evidenceOf(planned: StoredQuestion, answer: TrailAnswer): Partial<Prisma.AnswerUncheckedCreateInput> {
+  const { evidence, question } = planned;
+  if (!evidence) return {};
+  return {
+    objectiveId: evidence.objective,
+    family: evidence.family,
+    originObjectiveId: evidence.origin ?? null,
+    competencies: [...evidence.competencies],
+    modality: evidence.modality ?? 'visual',
+    preparatory: evidence.preparatory ?? false,
+    ...componentsOf(question, answer),
+  };
+}

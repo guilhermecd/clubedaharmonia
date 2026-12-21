@@ -1,30 +1,13 @@
 import {
-  type KeyboardView,
-  type PlannedQuestion,
-  type PublicQuestion,
-  type Substage,
-  type TrailAnswer,
-  type TrailQuestion,
-  type QuestionEvidence,
   CONTENT_VERSION,
   answerFits,
-  isPlayableLevel,
-  partOfObjective,
-  plannedTrailRound,
   findSubstage,
   gradeAnswer,
+  isPlayableLevel,
   isPlayableSubstage,
-  missedCard,
-  missedNote,
   newSeed,
-  publicQuestion,
-  reviewTarget,
-  type PairCard,
-  keySequenceCounts,
-  soundSequenceRight,
-  optionSetRight,
+  plannedTrailRound,
 } from '@clube/games';
-import { type PitchedNote, noteAtStep, type Letter } from '@clube/theory';
 import {
   BadRequestException,
   ConflictException,
@@ -35,37 +18,19 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { ClassroomsService } from '../classrooms/classrooms.service.js';
 import type { AuthUser } from '../common/auth/auth-user.js';
-import { isUniqueViolation } from '../common/prisma-errors.js';
+import { isUniqueViolation } from '../prisma/prisma-errors.js';
 import type { Env } from '../config/env.js';
-import type { GameMode, GameSession } from '../generated/prisma/client.js';
-import { PrismaService } from '../prisma/prisma.service.js';
+import { TransactionHost } from '../prisma/transaction-host.js';
+import { AnswersRepository } from '../repositories/answers.repository.js';
+import { GameSessionsRepository } from '../repositories/game-sessions.repository.js';
 import type { TrailRoundDto } from '../trail/dto/trail.dto.js';
 import { TrailService } from '../trail/trail.service.js';
+import { answerHelp, evidenceOf, questionJson, trailAnswer } from './answer-record.js';
 import type { AnswerResultDto, SubmitAnswerDto } from './dto/answer.dto.js';
 import type { MixedRoundDto } from './dto/mixed-round.dto.js';
-import type { KeyboardViewDto, TrailQuestionDto } from './dto/trail-question.dto.js';
-
-/** A question stored with its round: its part and, in the Revisão, its item. */
-export interface StoredQuestion extends PlannedQuestion {
-  readonly reviewItemId?: string;
-  /** What the question is evidence of, recorded with each answer. */
-  readonly evidence?: QuestionEvidence;
-}
-
-/** What a round drawn from several parts or from the review needs to start. */
-export interface PlannedRound {
-  classroomsId: string;
-  mode: Extract<GameMode, 'free_practice' | 'daily_challenge' | 'review'>;
-  game: string;
-  stage?: string;
-  substage?: string;
-  seed: number;
-  questions: readonly StoredQuestion[];
-  dailyChallengeDate?: Date;
-}
-
-/** Right answers in the Revisão that take an error off the list. */
-export const REVIEW_HITS_TO_CLEAR = 2;
+import { mixedRoundDto, trailRoundDto } from './question-dto.mapper.js';
+import { ReviewService } from './review.service.js';
+import { type PlannedRound, type StoredQuestion, storedQuestions } from './stored-question.js';
 
 /**
  * Opens rounds and grades answers. The questions are kept with the session, right answers
@@ -75,9 +40,12 @@ export const REVIEW_HITS_TO_CLEAR = 2;
 @Injectable()
 export class GamesService {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly sessions: GameSessionsRepository,
+    private readonly answers: AnswersRepository,
+    private readonly review: ReviewService,
     private readonly trail: TrailService,
     private readonly classrooms: ClassroomsService,
+    private readonly transaction: TransactionHost,
     private readonly config: ConfigService<Env, true>,
   ) {}
 
@@ -93,33 +61,26 @@ export class GamesService {
   ): Promise<TrailRoundDto> {
     const plan = await this.trail.planRound(user, substageId, cardSeen);
     // the right answers alternate their extra places by the rounds already played at this level
-    const round = await this.prisma.gameSession.count({
-      where: {
-        studentId: user.id,
-        classroomsId: plan.classroomsId,
-        substage: plan.substage.id,
-        level: plan.level,
-        contentVersion: CONTENT_VERSION,
-        mode: 'trail',
-        finishedAt: { not: null },
-        deletedAt: null,
-      },
+    const round = await this.sessions.countFinishedAtLevel({
+      studentId: user.id,
+      classroomsId: plan.classroomsId,
+      substage: plan.substage.id,
+      level: plan.level,
+      contentVersion: CONTENT_VERSION,
     });
     const questions = plannedTrailRound(plan.substage.id, plan.level, seed, round);
-    const session = await this.prisma.gameSession.create({
-      data: {
-        studentId: user.id,
-        classroomsId: plan.classroomsId,
-        seed,
-        game: plan.substage.game,
-        stage: plan.stage,
-        substage: plan.substage.id,
-        level: plan.level,
-        mode: 'trail',
-        contentVersion: CONTENT_VERSION,
-        progressionModel: plan.progressionModel,
-        questions: stored(questions),
-      },
+    const session = await this.sessions.create({
+      studentId: user.id,
+      classroomsId: plan.classroomsId,
+      seed,
+      game: plan.substage.game,
+      stage: plan.stage,
+      substage: plan.substage.id,
+      level: plan.level,
+      mode: 'trail',
+      contentVersion: CONTENT_VERSION,
+      progressionModel: plan.progressionModel,
+      questions: storedQuestions(questions),
     });
     return trailRoundDto(session.id, plan.substage, plan.level, questions);
   }
@@ -148,20 +109,18 @@ export class GamesService {
     if (level > substage.levels) throw new BadRequestException(`${substage.id} has ${substage.levels} level(s)`);
     if (!isPlayableLevel(substage.id, level)) throw new ConflictException('this level is not ready yet');
     const questions = plannedTrailRound(substage.id, level, seed);
-    const session = await this.prisma.gameSession.create({
-      data: {
-        studentId: user.id,
-        classroomsId: null,
-        isTeacherTrial: true,
-        seed,
-        game: substage.game,
-        stage: stage.id,
-        substage: substage.id,
-        level,
-        mode: 'trail',
-        contentVersion: CONTENT_VERSION,
-        questions: stored(questions),
-      },
+    const session = await this.sessions.create({
+      studentId: user.id,
+      classroomsId: null,
+      isTeacherTrial: true,
+      seed,
+      game: substage.game,
+      stage: stage.id,
+      substage: substage.id,
+      level,
+      mode: 'trail',
+      contentVersion: CONTENT_VERSION,
+      questions: storedQuestions(questions),
     });
     return trailRoundDto(session.id, substage, level, questions);
   }
@@ -171,38 +130,29 @@ export class GamesService {
    * These rounds never move the student on the trail.
    */
   async openPlannedRound(user: AuthUser, round: PlannedRound): Promise<MixedRoundDto> {
-    const session = await this.prisma.gameSession.create({
-      data: {
-        studentId: user.id,
-        classroomsId: round.classroomsId,
-        seed: round.seed,
-        game: round.game,
-        stage: round.stage ?? null,
-        substage: round.substage ?? null,
-        mode: round.mode,
-        contentVersion: CONTENT_VERSION,
-        dailyChallengeDate: round.dailyChallengeDate ?? null,
-        questions: stored(round.questions),
-      },
+    const session = await this.sessions.create({
+      studentId: user.id,
+      classroomsId: round.classroomsId,
+      seed: round.seed,
+      game: round.game,
+      stage: round.stage ?? null,
+      substage: round.substage ?? null,
+      mode: round.mode,
+      contentVersion: CONTENT_VERSION,
+      dailyChallengeDate: round.dailyChallengeDate ?? null,
+      questions: storedQuestions(round.questions),
     });
-    return {
-      sessionId: session.id,
-      questions: round.questions.map((q, index) => ({
-        ...questionDto(publicQuestion({ ...q.question, index })),
-        substage: q.substage,
-      })),
-    };
+    return mixedRoundDto(session.id, round.questions);
   }
 
   /**
-   * Grades one answer, in order (question 0, then 1...). Records it and keeps the session's
-   * counts up to date; the last answer closes the session.
+   * Grades one answer, in order (question 0, then 1...). In one transaction: the answer, the
+   * session's counts (the last answer closes it), the Revisão and, at the end of a trail round,
+   * the student's progress. All of it is saved, or none of it: an answer that fails can be sent
+   * again, and a round is never closed without its progress.
    */
   async submitAnswer(user: AuthUser, sessionId: string, dto: SubmitAnswerDto): Promise<AnswerResultDto> {
-    const session = await this.prisma.gameSession.findFirst({
-      where: { id: sessionId, deletedAt: null },
-      include: { _count: { select: { answers: true } } },
-    });
+    const session = await this.sessions.findWithAnswerCount(sessionId);
     if (!session) throw new NotFoundException('game session not found');
     if (session.studentId !== user.id) throw new ForbiddenException();
     if (session.finishedAt || session.seed === null) throw new ConflictException('this round is closed');
@@ -229,50 +179,6 @@ export class GamesService {
     const wrongCount = session.wrongCount + (isCorrect ? 0 : 1);
     const now = new Date();
     const finished = dto.position === questions.length - 1;
-
-    try {
-      await this.prisma.$transaction([
-        this.prisma.answer.create({
-          data: {
-            gameSessionsId: session.id,
-            position: dto.position,
-            question: questionJson(question, answer),
-            answer: { ...answer, result: grade.result },
-            isCorrect,
-            result: grade.result,
-            ...(planned.evidence
-              ? {
-                  objectiveId: planned.evidence.objective,
-                  family: planned.evidence.family,
-                  originObjectiveId: planned.evidence.origin ?? null,
-                  competencies: [...planned.evidence.competencies],
-                  modality: planned.evidence.modality ?? 'visual',
-                  preparatory: planned.evidence.preparatory ?? false,
-                  ...componentsOf(question, answer),
-                }
-              : {}),
-            timeMs: dto.timeMs ?? null,
-          },
-        }),
-        this.prisma.gameSession.update({
-          where: { id: session.id },
-          data: {
-            correctCount,
-            wrongCount,
-            ...(finished
-              ? {
-                  finishedAt: now,
-                  durationSeconds: Math.round((now.getTime() - session.startedAt.getTime()) / 1000),
-                  score: correctCount, // no points system yet
-                }
-              : {}),
-          },
-        }),
-      ]);
-    } catch (error) {
-      if (isUniqueViolation(error)) throw new ConflictException('this question was already answered');
-      throw error;
-    }
     const result: AnswerResultDto = {
       isCorrect,
       result: grade.result,
@@ -286,440 +192,49 @@ export class GamesService {
       finished,
       correctCount,
     };
-    if (session.classroomsId && !session.isTeacherTrial) {
-      await this.updateReview(session, { substage, level, question, answer, isCorrect }, planned.reviewItemId);
-    }
-    // a finished trail round moves the student along the trail (abandoned rounds never get here)
-    if (finished && session.mode === 'trail' && !session.isTeacherTrial) {
-      result.trail = await this.trail.applyFinishedRound({ ...session, correctCount });
-    }
-    return result;
-  }
 
-  /**
-   * Keeps the Revisão up to date: a wrong answer adds its subject to the list (or counts it
-   * again); a right answer given in the Revisão counts towards taking it off.
-   */
-  private async updateReview(
-    session: Pick<GameSession, 'studentId' | 'classroomsId' | 'mode'>,
-    graded: { substage: string; level: number; question: TrailQuestion; answer: TrailAnswer; isCorrect: boolean },
-    reviewItemId: string | undefined,
-  ): Promise<void> {
-    const { substage, level, question, answer, isCorrect } = graded;
-    const classroomsId = session.classroomsId!;
-    if (isCorrect) {
-      if (session.mode !== 'review' || !reviewItemId) return;
-      const item = await this.prisma.reviewItem.update({
-        where: { id: reviewItemId },
-        data: { hits: { increment: 1 } },
+    try {
+      return await this.transaction.run(async () => {
+        // the same question answered twice at once: the second insert fails (unique position)
+        await this.answers.create({
+          gameSessionsId: session.id,
+          position: dto.position,
+          question: questionJson(question, answer),
+          answer: { ...answer, result: grade.result },
+          isCorrect,
+          result: grade.result,
+          ...evidenceOf(planned, answer),
+          timeMs: dto.timeMs ?? null,
+        });
+        await this.sessions.update(session.id, {
+          correctCount,
+          wrongCount,
+          ...(finished
+            ? {
+                finishedAt: now,
+                durationSeconds: Math.round((now.getTime() - session.startedAt.getTime()) / 1000),
+                score: correctCount, // no points system yet
+              }
+            : {}),
+        });
+        const counts = session.classroomsId !== null && !session.isTeacherTrial;
+        if (counts) {
+          await this.review.recordAnswer(
+            { studentId: session.studentId, classroomsId: session.classroomsId!, mode: session.mode },
+            { substage, level, question, answer, isCorrect },
+            planned.reviewItemId,
+            now,
+          );
+        }
+        // a finished trail round moves the student along the trail (abandoned rounds never get here)
+        if (finished && session.mode === 'trail' && !session.isTeacherTrial) {
+          result.trail = await this.trail.applyFinishedRound({ ...session, correctCount });
+        }
+        return result;
       });
-      if (item.hits >= REVIEW_HITS_TO_CLEAR && !item.resolvedAt) {
-        await this.prisma.reviewItem.update({ where: { id: item.id }, data: { resolvedAt: new Date() } });
-      }
-      return;
+    } catch (error) {
+      if (isUniqueViolation(error)) throw new ConflictException('this question was already answered');
+      throw error;
     }
-    const data = {
-      source: session.mode,
-      question: JSON.parse(JSON.stringify(question)) as object,
-      lastAnswer: { ...answer },
-    };
-    // missed again in the Revisão: the same item (a sound question there is a new draw)
-    if (session.mode === 'review' && reviewItemId) {
-      // keeps where the error first came from (trail, practice, challenge)
-      const { source: _source, ...again } = data;
-      await this.prisma.reviewItem.update({
-        where: { id: reviewItemId },
-        data: { ...again, misses: { increment: 1 } },
-      });
-      return;
-    }
-    const target = reviewTarget(question, level, answer);
-    const key = { studentId: session.studentId, classroomsId, substage, target };
-    const existing = await this.prisma.reviewItem.findUnique({
-      where: { studentId_classroomsId_substage_target: key },
-    });
-    if (!existing) {
-      await this.prisma.reviewItem.create({ data: { ...key, stage: substage.split('.')[0]!, ...data } });
-      return;
-    }
-    await this.prisma.reviewItem.update({
-      where: { id: existing.id },
-      // a subject already cleared comes back to the list from zero; one still on it keeps its hits
-      data: { ...data, misses: { increment: 1 }, ...(existing.resolvedAt ? { resolvedAt: null, hits: 0 } : {}) },
-    });
   }
-}
-
-/** The answer in a request; undefined without one. */
-function trailAnswer({
-  keys,
-  optionIndex,
-  step,
-  pairs,
-  names,
-  order,
-  optionIndexes,
-}: SubmitAnswerDto): TrailAnswer | undefined {
-  if (order !== undefined) return { order };
-  if (optionIndexes !== undefined) return { optionIndexes };
-  if (keys !== undefined) return { keys };
-  if (optionIndex !== undefined) return { optionIndex };
-  if (step !== undefined) return { step };
-  if (pairs !== undefined) return { pairs };
-  return names !== undefined ? { names: names as Letter[] } : undefined;
-}
-
-/** What the API expects as the answer to a question, for whoever sent something else. */
-function answerHelp(question: TrailQuestion): string {
-  if (question.kind === 'find') return `send keys: ${question.taps} key(s)`;
-  if (question.kind === 'place') return `send step: from ${question.minStep} to ${question.maxStep}`;
-  if (question.kind === 'pairs') return 'send pairs: the position of a different name for each card';
-  if (question.kind === 'sequence') return `send names: ${question.notes.length} of the cards, each one once`;
-  if (question.kind === 'keySequence') return `send keys: ${question.notes.length} key(s), in order`;
-  if (question.kind === 'soundSequence') {
-    return question.ask === 'path'
-      ? `send order: ${question.places} arrow(s), each one of the arrows by its position`
-      : `send order: the ${question.places} cards, each one once`;
-  }
-  if (question.kind === 'listen' && question.correctSet) {
-    return `send optionIndexes: ${question.correctSet.length} different options`;
-  }
-  return 'send optionIndex: one of the options';
-}
-
-/** The questions of a round, as JSON for the database. */
-const stored = (questions: readonly StoredQuestion[]) => JSON.parse(JSON.stringify(questions)) as object;
-
-/** A round of one part as the API sends it: the questions, without their answers. */
-function trailRoundDto(
-  sessionId: string,
-  substage: Substage,
-  level: number,
-  questions: readonly StoredQuestion[],
-): TrailRoundDto {
-  return {
-    sessionId,
-    stage: substage.id.split('.')[0]!,
-    substage: substage.id,
-    game: substage.game,
-    level,
-    levels: substage.levels,
-    questions: questions.map((q) => {
-      // T1 (O21, O22): a review item says the part it takes up again ("retome a habilidade")
-      const origin = substage.id.startsWith('T1.') ? q.evidence?.origin : undefined;
-      const reviewOf = origin ? partOfObjective(origin) : undefined;
-      return { ...questionDto(publicQuestion(q.question)), ...(reviewOf ? { reviewOf } : {}) };
-    }),
-  };
-}
-
-const pitched = (p: PitchedNote) => ({ letter: p.note.letter, accidental: p.note.accidental, octave: p.octave });
-const natural = (letter: string) => ({ letter, accidental: 0 });
-const keyboardDto = (k: KeyboardView): KeyboardViewDto => ({
-  first: pitched(k.first),
-  whiteKeys: k.whiteKeys,
-  labels: k.labels,
-  lit: [...k.lit],
-  ...(k.minimap ? { minimap: true } : {}),
-  ...(k.reference !== undefined ? { reference: k.reference } : {}),
-});
-
-const pairCard = (card: PairCard) => ({
-  note: pitched(card.note),
-  ...(card.clefSign ? { clefSign: card.clefSign } : {}),
-});
-
-/** A trail question as the API sends it (no answer in it). */
-export function questionDto(q: PublicQuestion): TrailQuestionDto {
-  if (q.kind === 'staff')
-    return {
-      kind: q.kind,
-      index: q.index,
-      note: pitched(q.note),
-      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
-      ...(q.neighbour ? { neighbour: q.neighbour } : {}),
-      options: q.options.map(natural),
-    };
-  if (q.kind === 'spot') {
-    return {
-      kind: q.kind,
-      index: q.index,
-      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
-      cards: q.options.map((card) => ({ note: pitched(card.note), letter: card.letter })),
-    };
-  }
-  if (q.kind === 'sameNote') {
-    return {
-      kind: q.kind,
-      index: q.index,
-      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
-      note: pitched(q.note),
-      staves: q.options.map(pitched),
-    };
-  }
-  if (q.kind === 'place') {
-    const { prompt: p } = q;
-    return {
-      kind: q.kind,
-      index: q.index,
-      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
-      write:
-        p.type === 'note'
-          ? {
-              type: p.type,
-              letter: p.letter,
-              ...(p.side ? { side: p.side } : {}),
-              ...(p.register ? { register: p.register } : {}),
-            }
-          : p.type === 'key'
-            ? { type: p.type, keyboard: keyboardDto(p.keyboard) }
-            : p.type === 'step'
-              ? { type: p.type, direction: p.direction, reference: pitched(p.reference) }
-              : { type: p.type, reference: pitched(p.reference) },
-      start: q.start,
-      minStep: q.minStep,
-      maxStep: q.maxStep,
-    };
-  }
-  if (q.kind === 'pairs') {
-    return {
-      kind: q.kind,
-      index: q.index,
-      pairCards: q.cards.map(pairCard),
-      names: [...q.names],
-      ...(q.partners ? { partners: q.partners.map(pairCard) } : {}),
-    };
-  }
-  if (q.kind === 'sequence' && q.given !== undefined) {
-    // T2 v2.0 (V5): no staff; the notes would tell the answer, so only how many places there are
-    return {
-      kind: q.kind,
-      index: q.index,
-      notes: [],
-      names: [...q.cards],
-      given: q.given,
-      ...(q.direction ? { direction: q.direction } : {}),
-      places: q.notes.length,
-      // T2 v2.0 (A4): the melody to hear, and the bank of the 7 names
-      ...(q.heard ? { sounds: [{ events: q.heard.events.map((e) => ({ ...e })) }], mustHear: true } : {}),
-      ...(q.soundRequired ? { soundRequired: true } : {}),
-      ...(q.reusableCards ? { reusable: true } : {}),
-    };
-  }
-  if (q.kind === 'sequence') {
-    return {
-      kind: q.kind,
-      index: q.index,
-      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
-      notes: q.notes.map(pitched),
-      names: [...q.cards],
-      ...(q.reusableCards ? { reusable: true } : {}),
-    };
-  }
-  if (q.kind === 'keySequence') {
-    return {
-      kind: q.kind,
-      index: q.index,
-      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
-      notes: q.notes.map(pitched),
-      keyboard: keyboardDto(q.keyboard),
-      ...(q.silentTaps ? { silentTaps: true } : {}),
-    };
-  }
-  if (q.kind === 'staffText') {
-    return {
-      kind: q.kind,
-      index: q.index,
-      ask: q.ask,
-      clef: q.clef,
-      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
-      notes: q.notes.map(pitched),
-      ...(q.place ? { place: q.place } : {}),
-      ...(q.letter ? { letter: q.letter } : {}),
-      ...(q.silent ? { silent: true } : {}),
-      ...(q.register ? { register: q.register } : {}),
-      ...(q.keyboard ? { keyboard: keyboardDto(q.keyboard) } : {}),
-      choices: [...q.options],
-    };
-  }
-  if (q.kind === 'keyChoice') {
-    return {
-      kind: q.kind,
-      index: q.index,
-      ask: q.ask,
-      keyboard: keyboardDto(q.keyboard),
-      ...(q.letter ? { letter: q.letter } : {}),
-      choices: [...q.options],
-    };
-  }
-  if (q.kind === 'find') {
-    const { prompt: p } = q;
-    const sign = 'clefSign' in p && p.clefSign ? { clefSign: p.clefSign } : {};
-    const prompt =
-      p.type === 'staff'
-        ? { type: p.type, note: pitched(p.note), ...sign }
-        : p.type === 'staffPair'
-          ? { type: p.type, direction: p.direction, notes: p.notes.map(pitched), ...sign }
-          : { ...p };
-    const confirm = q.confirm ? { confirm: true } : {};
-    const naturalOnly = q.naturalOnly ? { naturalOnly: true } : {};
-    const groupArea = q.groupArea ? { groupArea: true } : {};
-    const multiSelect = q.multiSelect ? { multiSelect: true } : {};
-    return {
-      kind: q.kind,
-      index: q.index,
-      keyboard: keyboardDto(q.keyboard),
-      prompt,
-      taps: q.taps,
-      ...confirm,
-      ...naturalOnly,
-      ...groupArea,
-      ...multiSelect,
-    };
-  }
-  if (q.kind === 'listen') {
-    return {
-      kind: q.kind,
-      index: q.index,
-      ask: q.prompt,
-      sounds: q.sounds.map((s) => ({ events: s.events.map((e) => ({ ...e })) })),
-      answers: q.options.map((o) =>
-        o.kind === 'contour'
-          ? { kind: o.kind, heights: [...o.value] }
-          : o.kind === 'bars'
-            ? { kind: o.kind, lengths: [...o.value] }
-            : o.kind === 'names'
-              ? { kind: o.kind, letters: [...o.value] }
-              : o.kind === 'key'
-                ? { kind: o.kind, key: o.value }
-                : o.kind === 'staff'
-                  ? { kind: o.kind, notes: o.value.map(pitched), ...(o.clefSign ? { clefSign: o.clefSign } : {}) }
-                  : { kind: o.kind, value: o.value },
-      ),
-      ...(q.written ? { written: q.written.map(pitched) } : {}),
-      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
-      ...(q.shown !== undefined ? { shown: q.shown } : {}),
-      ...(q.mustHear ? { mustHear: true } : {}),
-      ...(q.replayAfterAnswer ? { replayAfterAnswer: true } : {}),
-      ...(q.instrument ? { instrument: q.instrument } : {}),
-      ...(q.startLetter ? { startLetter: q.startLetter } : {}),
-      ...(q.melodyKeys ? { melodyKeys: [...q.melodyKeys] } : {}),
-      ...(q.gapNames ? { gapNames: q.gapNames.map((l) => l ?? '') } : {}),
-      ...(q.keyboard ? { keyboard: keyboardDto(q.keyboard) } : {}),
-      // counts only with the sound on (every question answered by ear)
-      ...(q.soundRequired ? { soundRequired: true } : {}),
-      ...(q.evenTiming ? { evenTiming: true } : {}),
-      ...(q.confirm ? { confirm: true } : {}),
-      ...(q.reference ? { reference: true } : {}),
-      ...(q.choose ? { choose: q.choose } : {}),
-      ...(q.transfer ? { transfer: true } : {}),
-    };
-  }
-  // T1 v2.0 (CC): two sentences, by id
-  if (q.kind === 'statement') return { kind: q.kind, index: q.index, statements: [...q.options] };
-  // T1 v2.0 (ATO, TO, DO): the cards or the melody, never the order
-  if (q.kind === 'soundSequence') {
-    return {
-      kind: q.kind,
-      index: q.index,
-      ask: q.ask,
-      sounds: q.sounds.map((s) => ({ events: s.events.map((e) => ({ ...e })) })),
-      ...(q.arrows ? { arrows: [...q.arrows] } : {}),
-      places: q.places,
-      ...(q.mustHear ? { mustHear: true } : {}),
-      ...(q.soundRequired ? { soundRequired: true } : {}),
-      ...(q.evenTiming ? { evenTiming: true } : {}),
-    };
-  }
-  const st = q.stimulus;
-  return {
-    kind: q.kind,
-    index: q.index,
-    options: q.options.map(natural),
-    stimulus:
-      st.type === 'key'
-        ? { type: st.type, keyboard: keyboardDto(st.keyboard) }
-        : st.type === 'gap'
-          ? {
-              type: st.type,
-              sequence: st.sequence.map((l) => l ?? ''),
-              ...(st.direction ? { direction: st.direction } : {}),
-            }
-          : { ...st },
-  };
-}
-
-/** The note a question asks to read or to write on the staff, if it does. With several notes, the first one missed. */
-function noteRead(q: TrailQuestion, answer: TrailAnswer): PitchedNote | undefined {
-  if (q.kind === 'staff' || q.kind === 'sameNote') return q.note;
-  if (q.kind === 'place') return noteAtStep(q.targets[0]!, q.clefSign ?? 'treble');
-  if (q.kind === 'pairs') return q.cards[missedCard(q.matches, answer)]!.note;
-  if (q.kind === 'sequence') return q.notes[missedNote(q.answer, answer)];
-  if (q.kind === 'keySequence') {
-    const keys = 'keys' in answer ? answer.keys : [];
-    return q.notes[
-      Math.max(
-        0,
-        q.targets.findIndex((key, i) => keys[i] !== key),
-      )
-    ];
-  }
-  if (q.kind === 'spot') return q.options[q.correctIndex]?.note;
-  if (q.kind === 'staffText' && (q.ask === 'isNote' || q.ask === 'isG' || q.ask === 'whichLedger')) return q.notes[0];
-  if (q.kind === 'staffText' && q.ask === 'whichNote') return q.notes[q.correctIndex];
-  if (q.kind === 'find' && q.prompt.type === 'staff') return q.prompt.note;
-  return undefined;
-}
-
-/**
- * What is stored in `answers.question`: the whole question with its answer. Questions that
- * read a note on the staff keep it at the top as `note`, which the weekly report counts; on the
- * bass clef the note says so (without `clef`, treble).
- */
-function questionJson(q: TrailQuestion, answer: TrailAnswer) {
-  const note = noteRead(q, answer);
-  const on = q.kind === 'pairs' ? q.cards[missedCard(q.matches, answer)]! : q.kind === 'find' ? q.prompt : q;
-  const clef = 'clefSign' in on && on.clefSign ? { clef: on.clefSign } : {};
-  return JSON.parse(JSON.stringify(note ? { ...q, note: { ...pitched(note), ...clef } } : q)) as object;
-}
-
-/**
- * The parts of an answer, kept for the diagnosis: in a sequence on the keys, the exact keys and
- * the keys of the right name at their place, apart (a ✓ in every competency is never assumed).
- */
-function componentsOf(question: TrailQuestion, answer: TrailAnswer) {
-  // T1 v2.0 (ATO, TO, DO): the places right, out of all (DO: the moves, x/n)
-  if (question.kind === 'soundSequence' && 'order' in answer) {
-    return { components: { right: soundSequenceRight(question, answer.order), total: question.places } };
-  }
-  // T1 v2.0 (X2): the properties right, out of two
-  if (question.kind === 'listen' && question.correctSet && 'optionIndexes' in answer) {
-    return {
-      components: {
-        right: optionSetRight(question.correctSet, answer.optionIndexes),
-        total: question.correctSet.length,
-      },
-    };
-  }
-  // T3 v2.0 (SN): the names right in their place, out of all (a name has no octave to count apart)
-  // T2 v2.0 (V5): the places after the given name, right in their place, out of those
-  if (question.kind === 'sequence' && question.given !== undefined && 'names' in answer) {
-    const right = question.answer.filter((name, i) => i > 0 && answer.names[i] === name).length;
-    return { components: { right, total: question.answer.length - 1 } };
-  }
-  if (question.kind === 'sequence' && question.reusableCards && 'names' in answer) {
-    const right = question.answer.filter((name, i) => answer.names[i] === name).length;
-    return { components: { right, total: question.answer.length } };
-  }
-  // T2 v2.0 (R3): the keys right, the ones missed and the wrong ones, apart (never more score)
-  if (question.kind === 'find' && question.multiSelect && 'keys' in answer) {
-    const targets = new Set(question.targets);
-    const right = answer.keys.filter((k) => targets.has(k)).length;
-    return {
-      components: { right, missed: targets.size - right, wrong: answer.keys.length - right, total: targets.size },
-    };
-  }
-  if (question.kind !== 'keySequence' || !('keys' in answer)) return {};
-  const { exact, named } = keySequenceCounts(question.targets, answer.keys);
-  return { components: { right: exact, named, total: question.targets.length } };
 }

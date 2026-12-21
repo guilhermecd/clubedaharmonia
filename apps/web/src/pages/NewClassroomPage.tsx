@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router';
 import { useListMySchools } from '../api/generated';
-import { Card } from '../components/atoms';
+import { Card, LoadingText } from '../components/atoms';
 import { CreateClassroomForm } from '../components/organisms';
 import { TeacherTemplate } from '../components/templates';
 
@@ -15,7 +15,7 @@ export function NewClassroomPage() {
 
   return (
     <TeacherTemplate title={t('createClassroom.title')}>
-      {schools.isPending && <p className="text-texto-secundario">{t('common.loading')}</p>}
+      {schools.isPending && <LoadingText />}
       {schools.data && (
         <Card className="max-w-prose">
           <CreateClassroomForm

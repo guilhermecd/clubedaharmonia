@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useGetTrail } from '../api/generated';
-import { Alert, ProgressBar } from '../components/atoms';
+import { Alert, LoadingText, ProgressBar } from '../components/atoms';
 import { StageMap } from '../components/organisms';
 import { StudentTemplate } from '../components/templates';
 
@@ -24,7 +24,7 @@ export function TrailPage() {
           </>
         )}
       </div>
-      {trail.isPending && <p className="text-texto-secundario">{t('common.loading')}</p>}
+      {trail.isPending && <LoadingText />}
       {trail.isError && <Alert>{t('trail.loadError')}</Alert>}
       {trail.data && <StageMap stages={stages} />}
       <p className="text-base leading-6 text-texto-secundario">{t('trail.mapHint')}</p>

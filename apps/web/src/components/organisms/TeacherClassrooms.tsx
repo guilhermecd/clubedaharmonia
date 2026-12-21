@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { errorMessageKey } from '../../api/error-message';
 import { type ClassroomListItemDto, type SchoolDto, useListMyClassrooms, useListMySchools } from '../../api/generated';
 import { NEW_CLASSROOM_PATH } from '../../pages/teacher-paths';
-import { Alert, CreateButton } from '../atoms';
+import { Alert, CreateButton, LoadingText } from '../atoms';
 import { CreateSchoolForm } from './CreateSchoolForm';
 
 /**
@@ -22,7 +22,7 @@ export function TeacherClassrooms({
   if (!schools.data || !classrooms.data) {
     const error = schools.error ?? classrooms.error;
     if (error) return <Alert>{t(errorMessageKey(error))}</Alert>;
-    return <p className="text-texto-secundario">{t('common.loading')}</p>;
+    return <LoadingText />;
   }
   if (schools.data.length === 0) {
     return (

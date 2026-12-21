@@ -14,7 +14,7 @@ import {
 } from '@clube/theory';
 import type { TFunction } from 'i18next';
 import { staffNoteName } from './staff-text';
-import { noteName } from './treble-reading-text';
+import { noteName } from './note-name';
 
 /**
  * Texts of stage T4 (sheet `docs/trilha/T4-clave-de-fa-e-linhas-suplementares/FICHA.md`): notes on

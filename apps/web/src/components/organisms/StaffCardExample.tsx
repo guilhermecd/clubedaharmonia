@@ -1,6 +1,6 @@
 import { type PitchedNote, midiOf, parsePitchedNote } from '@clube/theory';
 import { useTranslation } from 'react-i18next';
-import { noteName } from '../../game-text/treble-reading-text';
+import { noteName } from '../../game-text/note-name';
 import { PianoKeyboard, Staff } from '../molecules';
 import { useCardSound } from './useCardSound';
 

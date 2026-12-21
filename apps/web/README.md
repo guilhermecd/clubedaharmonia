@@ -39,6 +39,9 @@ src/
                   TeacherTemplate (menu lateral ou gaveta, turma atual e conta do professor),
                   RoundTemplate (a tela de rodada dos 4 jogos: barra, pergunta, estímulo, respostas, retorno)
   pages/          telas ligadas às rotas, montadas com templates e organismos
+  games/          a rodada: TrailRound (conduz a rodada) e uma tela por tipo de pergunta
+                  (question-views.tsx), cada uma preenchendo o RoundTemplate; partes de uma tela
+                  numa subpasta (listen/)
   game-text/      frases dos jogos montadas com os textos do i18n ("Sol fica na 2ª linha...")
   audio/          som de piano (Tone.js + gravações do Salamander em public/audio/piano)
   auth/           sessão (token no aparelho), AuthProvider/useAuth, RequireAuth
@@ -46,9 +49,24 @@ src/
   router.tsx      rotas (caminhos em inglês: /teacher/login, /student/access...)
 ```
 
+### Por que `games/` fica fora de `components/`
+
+As telas de pergunta (`ListenView`, `FindView`...) preenchem o `RoundTemplate` com o conteúdo de uma
+pergunta: no Atomic Design, isso é o papel da página, não de um organismo (organismo não monta
+template). Elas não viraram organismos nem páginas de rota: são o conteúdo da tela de rodada, que
+as 4 entradas do aluno (Trilha, Treino livre, Desafio do dia, Revisão) e o modo professor usam
+pelo `TrailRound`. O que serve a mais de um jogo desce para as camadas: peças visuais em
+`components/` (`PianoKeyboard`, `Staff`, `AnswerGrid`, `Feedback`), frases em `game-text/`, som
+em `audio/` e `heard-sounds.tsx`.
+
+**Mecânica nova (T5 à T12):** o tipo da pergunta nasce em `packages/games`; a API o manda em
+`questionDto` (`apps/api/src/games/question-dto.mapper.ts`); aqui, `to-question.ts` o lê, uma tela
+nova entra em `games/` e uma linha em `question-views.tsx` (o TypeScript aponta o tipo sem tela);
+o erro do fim da rodada vai em `round-mistakes.ts`.
+
 ## Regras
 
-- Componente novo entra na camada certa e é reutilizável: telas não estilizam campos e botões por conta própria, usam os átomos.
+- Componente novo entra na camada certa e é reutilizável: telas não estilizam campos e botões por conta própria, usam os átomos. Página pode usar átomos e moléculas direto (títulos, avisos, `LoadingText`); um bloco que se repete em duas telas vira molécula ou organismo (`RadioCard`).
 - Listas do professor usam `SearchableTable` (`SearchField` + `DataTable`; as colunas são ditas pela tela, sempre com uma de data) e `CreateButton` para criar algo novo. Até 700px, cada linha vira cartão.
 - Responsivo, celular primeiro: cada tela é testada no Playwright em celular e computador.
 - Nenhum texto escrito no código: tudo em `packages/i18n` (pt-BR).

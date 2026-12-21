@@ -1,6 +1,6 @@
 import { type Accidental, type Clef, type Letter, staffPosition } from '@clube/theory';
 import type { TFunction } from 'i18next';
-import { noteName } from './treble-reading-text';
+import { noteName } from './note-name';
 
 /** A note as the API sends it. */
 interface PlainNote {

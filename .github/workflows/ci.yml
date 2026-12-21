@@ -155,6 +155,10 @@ jobs:
       - name: Build
         run: pnpm build
 
+      # the app built for people never lets the sounds wait less (apps/web/src/audio/sound-clock.ts)
+      - name: No test shortcut in the app
+        run: '! grep -rl __clubeSoundTime apps/web/dist/assets'
+
       - name: Lint
         run: pnpm lint
 

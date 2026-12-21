@@ -12,6 +12,7 @@ import { TeachingModule } from './teaching/teaching.module.js';
 import { TrailModule } from './trail/trail.module.js';
 import { HealthModule } from './health/health.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { RepositoriesModule } from './repositories/repositories.module.js';
 import { SchoolsModule } from './schools/schools.module.js';
 import { UsersModule } from './users/users.module.js';
 
@@ -20,6 +21,7 @@ import { UsersModule } from './users/users.module.js';
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
     ThrottlerModule.forRoot(rateLimitOptions),
     PrismaModule,
+    RepositoriesModule,
     AuthModule,
     HealthModule,
     UsersModule,

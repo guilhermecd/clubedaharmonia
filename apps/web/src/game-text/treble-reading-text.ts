@@ -1,6 +1,6 @@
 import type { TrebleReadingExplanation } from '@clube/games';
-import { type Note, formatNote } from '@clube/theory';
 import type { TFunction } from 'i18next';
+import { noteName } from './note-name';
 import { placeText, positionText } from './staff-text';
 
 /** Step counts written as words ("dois degraus"). */
@@ -12,11 +12,6 @@ const NUMBER_WORDS = {
   6: 'numbers.6',
   7: 'numbers.7',
 } as const;
-
-/** Note names of stage 1: Dó-Ré-Mi, no letters (letters come in T12). */
-export function noteName(n: Note): string {
-  return formatNote(n, { naming: 'solfege' });
-}
 
 /**
  * Title and one-line explanation of the feedback panel.

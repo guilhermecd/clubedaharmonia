@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useDailyChallenge, useGetTrail, useSummary } from '../api/generated';
 import { useAuth } from '../auth/AuthProvider';
-import { Alert, Heading, Icon } from '../components/atoms';
+import { Alert, Heading, Icon, LoadingText } from '../components/atoms';
 import { PathCard, SoundCredits } from '../components/molecules';
 import { ChallengeHomeCard, TrailHomeCard } from '../components/organisms';
 import { StudentTemplate } from '../components/templates';
@@ -37,7 +37,7 @@ export function StudentHomePage() {
       <Heading level={2} size="section">
         {t('modes.home.otherPaths')}
       </Heading>
-      {trail.isPending && <p className="text-texto-secundario">{t('common.loading')}</p>}
+      {trail.isPending && <LoadingText />}
       {trail.isError && <Alert>{t('trail.loadError')}</Alert>}
       {trail.data && <TrailHomeCard current={trail.data.current} assignment={trail.data.assignment} />}
       <PathCard

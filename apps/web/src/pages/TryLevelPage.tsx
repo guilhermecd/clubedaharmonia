@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { Alert, Button } from '../components/atoms';
+import { RadioCard } from '../components/molecules';
 import { TeacherTemplate } from '../components/templates';
 import { gameName, levelText, substageTitle } from '../game-text/trail-text';
 import { stageOf } from './trail-paths';
@@ -46,23 +47,16 @@ export function TryLevelPage() {
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-3 text-xl leading-7 font-bold">{t('trial.chooseLevel')}</legend>
           {Array.from({ length: part.assetsReady ? levels : levelsOf(part.id) }, (_, i) => i + 1).map((n) => (
-            <label
+            <RadioCard
               key={n}
-              className={`grid min-h-15 cursor-pointer grid-cols-[auto_1fr] items-center gap-x-3 rounded-2xl border-2 px-4 py-1.5 ${
-                n === level ? 'border-primaria bg-superficie' : 'border-borda'
-              }`}
-            >
-              <input
-                type="radio"
-                name="level"
-                value={n}
-                checked={n === level}
-                onChange={() => setLevel(n)}
-                className="row-span-2 size-5 accent-primaria"
-              />
-              <span className="text-base leading-6 font-bold">{t('trial.level', { level: n })}</span>
-              <span className="text-base leading-6 text-texto-secundario">{levelText(t, part.id, n)}</span>
-            </label>
+              group="level"
+              value={n}
+              size="small"
+              title={t('trial.level', { level: n })}
+              line={levelText(t, part.id, n)}
+              checked={n === level}
+              onChoose={() => setLevel(n)}
+            />
           ))}
         </fieldset>
         <Button type="submit" variant="accent" fullWidth>

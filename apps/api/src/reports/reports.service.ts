@@ -1,16 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import { ClassroomsService } from '../classrooms/classrooms.service.js';
 import type { AuthUser } from '../common/auth/auth-user.js';
-import { lastAnsweredAt } from '../common/last-activity.js';
-import { PrismaService } from '../prisma/prisma.service.js';
+import { AnswersRepository } from '../repositories/answers.repository.js';
+import { EnrollmentsRepository } from '../repositories/enrollments.repository.js';
+import { GameSessionsRepository } from '../repositories/game-sessions.repository.js';
 import { weekOf } from './week.js';
 import { type StoredNote, type WeeklyReport, buildWeeklyReport } from './weekly-report.js';
 
 @Injectable()
 export class ReportsService {
   constructor(
-    private readonly prisma: PrismaService,
     private readonly classrooms: ClassroomsService,
+    private readonly enrollments: EnrollmentsRepository,
+    private readonly sessions: GameSessionsRepository,
+    private readonly answers: AnswersRepository,
   ) {}
 
   /**
@@ -21,30 +24,11 @@ export class ReportsService {
     const classroom = await this.classrooms.findManaged(user, classroomId);
     const week = weekOf(now);
 
-    const enrollments = await this.prisma.enrollment.findMany({
-      where: { classroomsId: classroom.id, leftAt: null, deletedAt: null, student: { deletedAt: null } },
-      select: { studentId: true, nickname: true },
-    });
+    const enrollments = await this.enrollments.activeStudents(classroom.id);
     const studentIds = enrollments.map((e) => e.studentId);
-    const inClass = {
-      classroomsId: classroom.id,
-      isTeacherTrial: false,
-      deletedAt: null,
-      studentId: { in: studentIds },
-    };
-
     const [sessions, lastAt] = await Promise.all([
-      this.prisma.gameSession.findMany({
-        where: { ...inClass, startedAt: { gte: week.start, lt: week.end } },
-        select: {
-          studentId: true,
-          startedAt: true,
-          finishedAt: true,
-          durationSeconds: true,
-          answers: { where: { deletedAt: null }, select: { createdAt: true, isCorrect: true, question: true } },
-        },
-      }),
-      lastAnsweredAt(this.prisma, classroom.id),
+      this.sessions.classRoundsBetween(classroom.id, studentIds, week.start, week.end),
+      this.answers.lastAnsweredAt(classroom.id),
     ]);
 
     return buildWeeklyReport(

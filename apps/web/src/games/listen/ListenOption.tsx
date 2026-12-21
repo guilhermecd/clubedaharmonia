@@ -1,0 +1,85 @@
+import type { ListenOption as Option } from '@clube/games';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Icon } from '../../components/atoms';
+import { BarsDrawing, ContourDrawing, Staff, WayArrows } from '../../components/molecules';
+
+/** Kinds of answers drawn (a staff, arrows, bars, a contour, an instrument) rather than written. */
+const DRAWN = new Set<Option['kind']>(['instrument', 'contour', 'bars', 'staff', 'arrow']);
+
+/** True for an answer drawn inside its button (`ListenOption`); the others show their label. */
+export const isDrawn = (option: Option) => DRAWN.has(option.kind);
+
+/**
+ * One answer of Ouça e responda drawn inside its button: a staff (lit note by note when the right
+ * melody plays again), arrows, bars, a contour or an instrument (only for `isDrawn` answers).
+ */
+export function ListenOption({
+  options,
+  index,
+  label,
+  right,
+  chosenWrong,
+  litNote,
+  wide,
+  numbered,
+  compactArrows,
+}: {
+  options: readonly Option[];
+  index: number;
+  label: string;
+  /** This is the right answer, after the answer (✓). */
+  right: boolean;
+  /** This is the wrong answer chosen (✗). */
+  chosenWrong: boolean;
+  /** The note of this staff sounding now (the others fade). */
+  litNote: number | undefined;
+  /** Long staves, one under the other (T3 v2.0 AM/AX). */
+  wide: boolean;
+  /** The number alone under each staff (T3 v2.0); else "Pauta 1". */
+  numbered: boolean;
+  compactArrows: boolean;
+}): ReactNode {
+  const { t } = useTranslation();
+  const o = options[index]!;
+  if (o.kind === 'staff') {
+    return (
+      <span className="flex w-full flex-col items-center gap-1" aria-hidden="true">
+        <Staff
+          option
+          wide={wide}
+          label=""
+          clef={o.clefSign ?? 'treble'}
+          {...(o.clefSign ? { tall: o.clefSign === 'bass' ? ('above' as const) : ('below' as const) } : {})}
+          notes={o.value.map((note, n) => ({ note, tone: litNote === undefined || litNote === n ? 'plain' : 'faded' }))}
+        />
+        <span className="flex items-center gap-1 text-lg leading-6">
+          {right && <Icon name="check" size={20} />}
+          {chosenWrong && <Icon name="cross" size={20} />}
+          {/* the full label is the button's name */}
+          {numbered ? index + 1 : t('listen.staffOption', { number: index + 1 })}
+        </span>
+      </span>
+    );
+  }
+  if (o.kind === 'arrow') return <WayArrows way={o.value} label={label} compact={compactArrows} />;
+  if (o.kind === 'bars') {
+    // T1 v2.0 (TD): one scale for both drawings
+    const longest = Math.max(...options.flatMap((c) => (c.kind === 'bars' ? c.value : [])));
+    return <BarsDrawing lengths={o.value} label={label} longest={longest} />;
+  }
+  if (o.kind === 'contour') {
+    // one scale for all the drawings: they start at the same height (T1 v2.0)
+    const top = Math.max(...options.flatMap((c) => (c.kind === 'contour' ? c.value : [])));
+    return <ContourDrawing heights={o.value} label={label} top={top} />;
+  }
+  if (o.kind === 'instrument') {
+    return (
+      <span className="flex flex-col items-center gap-1" aria-hidden="true">
+        <Icon name={o.value} size={36} />
+        {label}
+      </span>
+    );
+  }
+  return undefined;
+}

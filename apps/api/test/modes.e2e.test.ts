@@ -1,4 +1,4 @@
-import type { StoredQuestion } from '../src/games/games.service.js';
+import type { StoredQuestion } from '../src/games/stored-question.js';
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';

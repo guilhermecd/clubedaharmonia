@@ -14,7 +14,7 @@ Tempo: cerca de 40 minutos. Cada um no próprio celular, no mesmo Wi-Fi do compu
 ## Durante (25 min)
 - **Não explique nada no começo.** Entregue o celular e diga só: "Você é um aluno de 9 anos. Entre e jogue." Anote onde eles travam ou perguntam algo.
 - Deixe cada um jogar **a T1 por uns 10 minutos**: teste de volume, cartão de exemplo, algumas rodadas.
-- **Abra a T2 e a T3 à mão** para os dois. O painel ainda não tem essa tela (é a parte E): no computador, em `apps/api`, rode `pnpm pilot:open T2 T3`. Isso abre a primeira parte de cada etapa para os 3 alunos da turma; no celular, volte ao início (ou recarregue) para ver. Deixe jogarem uns 5 minutos de cada: o teclado e a pauta.
+- **Abra a T2 e a T3 à mão** para os dois, na Trilha da turma do painel do professor (o antigo `pnpm pilot:open` saiu em 21/12/2026). Isso abre as partes para os 3 alunos da turma; no celular, volte ao início (ou recarregue) para ver. Deixe jogarem uns 5 minutos de cada: o teclado e a pauta.
 - Peça para abrirem o **Treino livre**, o **Desafio do dia** e a **Revisão**.
 
 ## Perguntas (10 min)

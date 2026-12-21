@@ -6,6 +6,7 @@ import {
   drawEvidencedRound,
   gradeAnswer,
   hasOptions,
+  TRAIL,
 } from '@clube/games';
 import { ptBR } from '@clube/i18n';
 import { cleanup, screen, within } from '@testing-library/react';
@@ -23,7 +24,7 @@ vi.mock('../audio/piano', () => ({
 const sounds = vi.hoisted(() => ({
   isSoundOn: vi.fn(() => true),
   soundLength: vi.fn(() => 0),
-  playSound: vi.fn(async (_sound: unknown) => {}),
+  playSound: vi.fn(async (_sound: unknown, _onEvent?: (event: number) => void) => {}),
   preloadSounds: vi.fn(async () => {}),
   stopSounds: vi.fn(async () => {}),
 }));
@@ -59,7 +60,17 @@ function dto(q: TrailQuestion) {
         : p.type === 'staffPair'
           ? { ...p, notes: p.notes.map(pitched) }
           : p;
-    return { kind: q.kind, index: q.index, keyboard: keyboard(q.keyboard), prompt, taps: q.taps };
+    return {
+      kind: q.kind,
+      index: q.index,
+      keyboard: keyboard(q.keyboard),
+      prompt,
+      taps: q.taps,
+      ...(q.confirm ? { confirm: true } : {}),
+      ...(q.naturalOnly ? { naturalOnly: true } : {}),
+      ...(q.groupArea ? { groupArea: true } : {}),
+      ...(q.multiSelect ? { multiSelect: true } : {}),
+    };
   }
   if (q.kind === 'staff')
     return { kind: q.kind, index: q.index, note: pitched(q.note), clefSign: q.clefSign, options: names(q.options) };
@@ -111,13 +122,22 @@ function dto(q: TrailQuestion) {
             ? { kind: o.kind, lengths: o.value }
             : o.kind === 'names'
               ? { kind: o.kind, letters: o.value }
-              : o.kind === 'staff'
-                ? { kind: o.kind, notes: o.value.map(pitched) }
-                : { kind: o.kind, value: o.value },
+              : o.kind === 'key'
+                ? { kind: o.kind, key: o.value }
+                : o.kind === 'staff'
+                  ? { kind: o.kind, notes: o.value.map(pitched), ...(o.clefSign ? { clefSign: o.clefSign } : {}) }
+                  : { kind: o.kind, value: o.value },
       ),
+      ...(q.written ? { written: q.written.map(pitched) } : {}),
+      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
+      ...(q.shown !== undefined ? { shown: q.shown } : {}),
+      ...(q.mustHear ? { mustHear: true } : {}),
+      ...(q.replayAfterAnswer ? { replayAfterAnswer: true } : {}),
       ...(q.instrument ? { instrument: q.instrument } : {}),
       ...(q.startLetter ? { startLetter: q.startLetter } : {}),
       ...(q.melodyKeys ? { melodyKeys: q.melodyKeys } : {}),
+      ...(q.gapNames ? { gapNames: q.gapNames.map((l) => l ?? '') } : {}),
+      ...(q.keyboard ? { keyboard: keyboard(q.keyboard) } : {}),
       ...(q.soundRequired ? { soundRequired: true } : {}),
       ...(q.evenTiming ? { evenTiming: true } : {}),
       ...(q.reference ? { reference: true } : {}),
@@ -126,9 +146,30 @@ function dto(q: TrailQuestion) {
       ...(q.confirm ? { confirm: true } : {}),
     };
   }
+  if (q.kind === 'sequence' && q.given !== undefined) {
+    return {
+      kind: q.kind,
+      index: q.index,
+      notes: [],
+      names: q.cards,
+      given: q.given,
+      ...(q.direction ? { direction: q.direction } : {}),
+      places: q.notes.length,
+      ...(q.heard ? { sounds: [{ events: q.heard.events }], mustHear: true } : {}),
+      ...(q.soundRequired ? { soundRequired: true } : {}),
+      ...(q.reusableCards ? { reusable: true } : {}),
+    };
+  }
   if (q.kind === 'sequence') {
     const { kind, index, clefSign, notes, cards } = q;
-    return { kind, index, clefSign, notes: notes.map(pitched), names: cards };
+    return {
+      kind,
+      index,
+      clefSign,
+      notes: notes.map(pitched),
+      names: cards,
+      ...(q.reusableCards ? { reusable: true } : {}),
+    };
   }
   if (q.kind === 'keySequence') {
     const { kind, index, clefSign, notes } = q;
@@ -185,6 +226,14 @@ function serve(
   return { questions, sent };
 }
 
+/** The 2.0 asks for "Pronto" after a choice on most questions (\`confirm\`): taps it when it is there. */
+async function confirmIfAsked(user: ReturnType<typeof userEvent.setup>) {
+  const ready = screen.queryByRole('button', { name: 'Pronto' });
+  if (ready) await user.click(ready);
+}
+/** The answers open when every sound has played, with half a second between two of them. */
+const SOUNDS_PLAYED = { timeout: 5000 };
+
 const finds = (type: string) => (q: TrailQuestion) => q.kind === 'find' && q.prompt.type === type;
 const asks = (ask: string) => (q: TrailQuestion) =>
   q.kind === 'listen' ? q.prompt === ask : (q.kind === 'staffText' || q.kind === 'keyChoice') && q.ask === ask;
@@ -195,14 +244,16 @@ describe('trail round on the keyboard', () => {
     localStorage.setItem('clube.volumeChecked', '1');
   });
 
-  it('a black key on a note question is wrong, with the sentence of the sheet', async () => {
+  it('a black key on a note question is wrong: the 2.0 looks for natural notes, and the black keys have names too', async () => {
     serve('T2.3', 3, finds('note'));
     const user = userEvent.setup();
     renderAt('/student/trail/part/T2.3/play');
     await screen.findByRole('heading', { name: /^Toque o / });
     await user.click(screen.getByRole('button', { name: 'Tecla preta 1' }));
+    await confirmIfAsked(user);
     const feedback = await screen.findByRole('status');
-    expect(feedback).toHaveTextContent('Essa tecla preta ainda não tem nome. Procure entre as brancas.');
+    expect(feedback).toHaveAttribute('data-result', 'wrong');
+    expect(feedback).toHaveTextContent('procure a nota natural nas teclas brancas. As pretas também têm nomes');
   });
 
   it('"Qual delas é o Mi?": two lit keys with 1 and 2 under them; the feedback says the key and the place', async () => {
@@ -230,8 +281,9 @@ describe('trail round on the keyboard', () => {
     renderAt('/student/trail/part/T2.2/play');
     expect(await screen.findByRole('heading', { name: 'Toque a branca logo depois do Dó' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Tecla preta 1' }));
+    await confirmIfAsked(user);
     const feedback = await screen.findByRole('status');
-    expect(feedback).toHaveTextContent('O Dó é a branca logo antes do grupo de 2. A certa vem logo depois dele.');
+    expect(feedback).toHaveTextContent('procure a nota natural nas teclas brancas');
     expect(feedback).not.toHaveTextContent('Ré');
     expect(questions[0]!.kind).toBe('find');
     cleanup();
@@ -270,7 +322,7 @@ describe('T1 v2.0', () => {
     const ready = within(answers).getByRole('button', { name: 'Pronto' });
     await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(2));
     const options = within(answers).getAllByRole('button', { name: /^Som [12]$/ });
-    await vi.waitFor(() => expect(options[0]).toBeEnabled());
+    await vi.waitFor(() => expect(options[0]).toBeEnabled(), SOUNDS_PLAYED);
     expect(ready).toBeDisabled();
     await user.click(options[1 - q.correctIndex]!);
     expect(options[1 - q.correctIndex]).toHaveAttribute('aria-pressed', 'true');
@@ -310,7 +362,7 @@ describe('T1 v2.0', () => {
     renderAt('/student/trail/part/T1.4/play');
     const answers = await screen.findByRole('region', { name: 'Respostas' });
     const options = within(answers).getAllByRole('button', { name: /^(Som [12]|Durou (menos|mais))$/ });
-    await vi.waitFor(() => expect(options[0]).toBeEnabled());
+    await vi.waitFor(() => expect(options[0]).toBeEnabled(), SOUNDS_PLAYED);
     expect(screen.queryByRole('list', { name: 'Quanto durou cada som' })).not.toBeInTheDocument();
     expect(document.querySelector('svg[role="img"][aria-label^="Barras"]')).toBeNull();
     await user.click(options[q.correctIndex]!);
@@ -348,7 +400,7 @@ describe('T1 v2.0', () => {
     expect(screen.getByRole('button', { name: 'Ouvir o Som 2' })).toBeInTheDocument();
     const answers = screen.getByRole('region', { name: 'Respostas' });
     const options = within(answers).getAllByRole('button', { name: /^Som [12]$/ });
-    await vi.waitFor(() => expect(options[0]).toBeEnabled());
+    await vi.waitFor(() => expect(options[0]).toBeEnabled(), SOUNDS_PLAYED);
     await user.click(options[q.correctIndex]!);
     await user.click(within(answers).getByRole('button', { name: 'Pronto' }));
     const feedback = await screen.findByRole('status');
@@ -377,7 +429,7 @@ describe('T1 v2.0', () => {
     const keys = within(group).getAllByRole('button');
     expect(keys.map((k) => k.textContent)).toEqual(['Altura', 'Duração', 'Intensidade']);
     const ready = screen.getByRole('button', { name: 'Pronto' });
-    await vi.waitFor(() => expect(keys[0]).not.toHaveAttribute('aria-disabled', 'true'));
+    await vi.waitFor(() => expect(screen.queryByText('Ouça até o fim para responder.')).toBeNull(), SOUNDS_PLAYED);
     const out = [0, 1, 2].find((i) => !q.correctSet!.includes(i))!;
     const first = q.correctSet![0]!;
     await user.click(keys[q.correctSet![1]!]!);
@@ -498,6 +550,7 @@ describe('T3: the staff', () => {
       .getAllByRole('button', { name: /^Tecla branca/ })
       .find((k) => k.dataset.midi === String(q.targets[0]))!;
     await user.click(right);
+    await confirmIfAsked(user);
     expect(await screen.findByRole('heading', { name: /^Isso! É o / })).toBeInTheDocument();
   });
 
@@ -509,6 +562,7 @@ describe('T3: the staff', () => {
       .getAllByRole('button', { name: /^Tecla branca/ })
       .find((k) => k.dataset.midi !== String(q.targets[0]))!;
     await user.click(other);
+    await confirmIfAsked(user);
     expect(
       await screen.findByRole('img', { name: 'Na pauta, a nota pedida e a nota que você tocou' }),
     ).toBeInTheDocument();
@@ -516,6 +570,7 @@ describe('T3: the staff', () => {
 
     const again = await answerFirst('T3.6', 1, false, finds('staff'));
     await again.user.click(screen.getByRole('button', { name: 'Tecla preta 1' }));
+    await confirmIfAsked(again.user);
     expect(await screen.findByRole('status')).toHaveTextContent('Você tocou uma tecla preta');
     expect(
       screen.queryByRole('img', { name: 'Na pauta, a nota pedida e a nota que você tocou' }),
@@ -709,5 +764,185 @@ describe('T4: writing and linking notes', () => {
     expect(screen.getByRole('img', { name: /^Nota 2: .* na clave de/ })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Igual/ }));
     expect(await screen.findByRole('status')).toHaveTextContent(/As duas são o .+: a mesma tecla\./);
+  });
+});
+
+/**
+ * What the 1.0 screens tested and the 2.0 still does (phase 6): the volume check, a sound that
+ * never plays after leaving, the words of every listening question, counting keys, naming a lit
+ * key, the melody that lights up again and Monte a sequência.
+ */
+describe('v2.0: what the 1.0 screens also tested', () => {
+  beforeEach(() => {
+    session.set({ accessToken: 'token', user: student as never });
+    localStorage.setItem('clube.volumeChecked', '1');
+    settings.change({ soundOn: true });
+    sounds.playSound.mockClear();
+    sounds.isSoundOn.mockImplementation(() => true);
+  });
+
+  it('asks "Você está ouvindo?" once, then plays the sounds of the question on their own', async () => {
+    localStorage.removeItem('clube.volumeChecked');
+    const { questions } = serve('T1.2', 1, (q) => q.kind === 'listen');
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'listen' }>;
+    const user = userEvent.setup();
+    renderAt('/student/trail/part/T1.2/play');
+    expect(await screen.findByRole('heading', { name: 'Você está ouvindo?' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Não ouvi' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Aumente o volume');
+    await user.click(screen.getByRole('button', { name: 'Sim, estou ouvindo' }));
+    expect(localStorage.getItem('clube.volumeChecked')).toBe('1');
+    await screen.findByRole('region', { name: 'Respostas' });
+    await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(q.sounds.length), { timeout: 3000 });
+    expect(sounds.playSound.mock.calls.map((c) => c[0])).toEqual(q.sounds);
+  });
+
+  it('leaving in the gap between two sounds: the second one never plays', async () => {
+    serve('T1.2', 1, (q) => q.kind === 'listen' && q.sounds.length === 2);
+    renderAt('/student/trail/part/T1.2/play');
+    await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(1));
+    cleanup();
+    // longer than the gap (half a second)
+    await new Promise((r) => setTimeout(r, 800));
+    expect(sounds.playSound).toHaveBeenCalledTimes(1);
+  });
+
+  it('every listening question of the 2.0 has its words: no text key, before or after the answer', async () => {
+    const parts = TRAIL.flatMap((stage) => stage.substages)
+      .filter((p) => ['T1', 'T2', 'T3', 'T4'].includes(p.id.split('.')[0]!))
+      .flatMap((p) => Array.from({ length: p.levels }, (_, i) => [p.id, i + 1] as const));
+    const prompts = new Map<string, readonly [string, number]>();
+    for (const [id, level] of parts)
+      for (let seed = 1; seed <= 15; seed++)
+        for (const q of drawTrailRound(id, level, seed))
+          if (q.kind === 'listen' && !q.choose && !prompts.has(q.prompt)) prompts.set(q.prompt, [id, level]);
+    // T1 (7 parts), T2.7, T3.7 and T4.8
+    expect(prompts.size).toBeGreaterThan(30);
+    const raw = /listen\.|\{\{|undefined/;
+    for (const [prompt, [id, level]] of prompts) {
+      const q = serve(id, level, asks(prompt)).questions[0] as Extract<TrailQuestion, { kind: 'listen' }>;
+      const user = userEvent.setup();
+      renderAt(`/student/trail/part/${id}/play`);
+      const answers = await screen.findByRole('region', { name: 'Respostas' });
+      expect(document.body.textContent, prompt).not.toMatch(raw);
+      // the answers open when the melody has played to its end
+      await vi.waitFor(
+        () => expect(screen.queryByText('Ouça até o fim para responder.'), `${prompt} (${id})`).toBeNull(),
+        SOUNDS_PLAYED,
+      );
+      // A5: the numbered keys answer, by tap only
+      const key = q.options[q.correctIndex]!;
+      if (key.kind === 'key') await user.click(document.querySelector(`button[data-midi="${key.value}"]`)!);
+      else await user.keyboard(String(q.correctIndex + 1));
+      const ready = within(answers).queryByRole('button', { name: 'Pronto' });
+      if (ready) await user.click(ready);
+      const feedback = await screen.findByRole('status').catch(() => {
+        throw new Error(`${prompt} (${id}): no feedback after the answer`);
+      });
+      expect(feedback.textContent, prompt).not.toMatch(raw);
+      cleanup();
+    }
+  }, 120_000);
+
+  it('counts: the black keys of a lit group, and the Dós of a keyboard', async () => {
+    const group = serve('T2.1', 1, asks('countBlacks')).questions[0] as Extract<TrailQuestion, { kind: 'keyChoice' }>;
+    const user = userEvent.setup();
+    renderAt('/student/trail/part/T2.1/play');
+    expect(await screen.findByRole('heading', { name: 'Quantas pretas tem este grupo?' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: group.options[group.correctIndex]! }));
+    expect(await screen.findByRole('heading', { name: /^Isso! (Duas|Três) pretas juntas\.$/ })).toBeInTheDocument();
+    cleanup();
+
+    const dos = serve('T2.6', 1, asks('countNotes')).questions[0] as Extract<TrailQuestion, { kind: 'keyChoice' }>;
+    renderAt('/student/trail/part/T2.6/play');
+    expect(await screen.findByRole('heading', { name: /^Quantos (Dós|Sols) tem este teclado\?$/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: dos.options[(dos.correctIndex + 1) % dos.options.length]! }));
+    const right = dos.options[dos.correctIndex]!;
+    expect(await screen.findByRole('heading', { name: new RegExp(`^São ${right} `) })).toBeInTheDocument();
+  });
+
+  it('T2.4: a lit key and its names; T2.5: the name before or after, lit on the keyboard after the answer', async () => {
+    const lit = serve('T2.4', 3, (q) => q.kind === 'name').questions[0] as Extract<TrailQuestion, { kind: 'name' }>;
+    renderAt('/student/trail/part/T2.4/play');
+    expect(await screen.findByRole('heading', { name: 'Que nota é esta?' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /uma tecla acesa/ })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /^(Dó|Ré|Mi|Fá|Sol|Lá|Si)$/ })).toHaveLength(lit.options.length);
+    cleanup();
+
+    const { questions } = serve(
+      'T2.5',
+      1,
+      (q) => q.kind === 'name' && (q.stimulus.type === 'after' || q.stimulus.type === 'before'),
+    );
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'name' }>;
+    const user = userEvent.setup();
+    renderAt('/student/trail/part/T2.5/play');
+    expect(
+      await screen.findByRole('heading', { name: /(Que nota|qual) vem (antes|depois) do (Dó|Ré|Mi|Fá|Sol|Lá|Si)\?$/ }),
+    ).toBeInTheDocument();
+    await user.keyboard(String(q.correctIndex + 1));
+    const ready = screen.queryByRole('button', { name: 'Pronto' });
+    if (ready) await user.click(ready);
+    const feedback = await screen.findByRole('status');
+    expect(within(feedback).getByRole('heading', { name: /^Isso!/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /acesos no teclado$/ })).toBeInTheDocument();
+  });
+
+  it('T2.7: after a mistake the melody plays again, its keys lit with the names', async () => {
+    const { questions } = serve('T2.7', 1, asks('whichNames'));
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'listen' }>;
+    const user = userEvent.setup();
+    renderAt('/student/trail/part/T2.7/play');
+    const answers = await screen.findByRole('region', { name: 'Respostas' });
+    await vi.waitFor(() => expect(within(answers).getAllByRole('button')[0]).toBeEnabled(), SOUNDS_PLAYED);
+    await user.keyboard(String(((q.correctIndex + 1) % q.options.length) + 1));
+    const ready = within(answers).queryByRole('button', { name: 'Pronto' });
+    if (ready) await user.click(ready);
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveAttribute('data-result', 'wrong');
+    expect(screen.getByRole('img', { name: 'As teclas da melodia, com os nomes' })).toBeInTheDocument();
+    const before = sounds.playSound.mock.calls.length;
+    await vi.waitFor(() => expect(sounds.playSound.mock.calls.length).toBeGreaterThan(before), SOUNDS_PLAYED);
+    // played again with its keys lighting one by one
+    expect(sounds.playSound.mock.lastCall![1]).toEqual(expect.any(Function));
+  });
+
+  const NAMES: Record<string, string> = { C: 'Dó', D: 'Ré', E: 'Mi', F: 'Fá', G: 'Sol', A: 'Lá', B: 'Si' };
+  const nameCard = (letter: string) =>
+    within(screen.getByRole('group', { name: 'Nomes para escolher' }))
+      .getAllByRole('button', { name: NAMES[letter]! })
+      .find((b) => !(b as HTMLButtonElement).disabled)!;
+
+  it('T4.7 Monte a sequência: all in order is right, and every note sounds', async () => {
+    const { questions, sent } = serve('T4.7', 1, (q) => q.kind === 'sequence');
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'sequence' }>;
+    const user = userEvent.setup();
+    renderAt('/student/trail/part/T4.7/play');
+    expect(await screen.findByRole('heading', { name: 'Monte a sequência' })).toBeInTheDocument();
+    for (const name of q.answer) await user.click(nameCard(name));
+    await user.click(screen.getByRole('button', { name: 'Pronto' }));
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveAttribute('data-result', 'correct');
+    expect(feedback).toHaveTextContent(`As ${q.answer.length} notas estão em ordem.`);
+    expect(sent[0]).toMatchObject({ names: q.answer });
+    const { events } = sounds.playSound.mock.lastCall![0] as { events: unknown[] };
+    expect(events).toHaveLength(q.answer.length);
+  });
+
+  it('T4.7 Monte a sequência: two places swapped are ~, each place marked', async () => {
+    const swappable = (q: TrailQuestion) => q.kind === 'sequence' && q.answer[0] !== q.answer[1];
+    const { questions } = serve('T4.7', 1, swappable);
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'sequence' }>;
+    const user = userEvent.setup();
+    renderAt('/student/trail/part/T4.7/play');
+    await screen.findByRole('heading', { name: 'Monte a sequência' });
+    const [a, b, ...rest] = q.answer;
+    for (const name of [b!, a!, ...rest]) await user.click(nameCard(name));
+    await user.click(screen.getByRole('button', { name: 'Pronto' }));
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveAttribute('data-result', 'partial');
+    expect(feedback).toHaveTextContent(`Quase! ${rest.length} de ${q.answer.length} certas.`);
+    const places = within(screen.getByRole('list', { name: 'Sua sequência' })).getAllByRole('listitem');
+    expect(places.map((li) => li.dataset.result)).toEqual(['wrong', 'wrong', ...rest.map(() => 'correct')]);
   });
 });

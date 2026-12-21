@@ -250,20 +250,16 @@ export const FG: Family = {
   game: 'lightning',
   options: 4,
   evidence: () => ['C11'],
-  positions: (random, n, round) => {
-    const places = [2, 3, 3, 2].slice(round % 2, (round % 2) + n);
-    return shuffle(random, places.length === n ? places : [...places, 3].slice(0, n));
-  },
+  // the names keep their order (T5-P06), so colcheia is always 3rd and semicolcheia 4th: the two
+  // places alternate, the extra one by round (2, 3, 2 / 3, 2, 3)
+  positions: (_random, n, round) => Array.from({ length: n }, (_, i) => 2 + ((i + round) % 2)),
   draw: ({ state, want }) => {
-    const flagged: readonly Figure[] = ['eighth', 'sixteenth'];
-    const { right, options } = orderedPick(
-      state,
-      FIVE,
-      4,
-      want,
-      (f) => `figure:${f}`,
-      (f) => flagged.includes(f),
-    );
+    // both flagged figures always among the options, so the answer is never "the only one with
+    // flags": one of the three longer figures stays out, in turn
+    const out = evenly(state, 'fgOut', ['whole', 'half', 'quarter'] as const);
+    const options = FIVE.filter((f) => f !== out);
+    const right = options[want]!;
+    state.recent.push(`figure:${right}`);
     const count = evenly(state, 'fgBeam', [1, 2]);
     return rhythmQuestion(
       state,

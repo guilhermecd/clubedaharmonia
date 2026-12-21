@@ -8,8 +8,11 @@
  *   every sound of a family (`windowBeats`), so neither the end of the sound nor the time the
  *   button stays lit tells a length; it reaches past the longest rhythm by at least one beat, so
  *   a colcheia alone still has the next pulse to be heard against (T5-P01);
- * - the notes are a sustained Lá4 made by the app (pitch is no clue: always the same), each one a
- *   little shorter than its value, so two attacks in a row are heard as two; a rest is silence;
+ * - the notes are a sustained Lá4 made by the app (pitch is no clue: always the same); a note
+ *   followed at once by another loses a short breath at its end (`NOTE_GAP`, at most a quarter of
+ *   its value), so two attacks in a row are heard as two; a note alone, before a rest or at the
+ *   end keeps its whole value (the length asked by ear); a rest is silence. What is judged is the
+ *   time between attacks, which stays exact;
  * - clicks only on beats: no click marks an end that is not on a beat.
  * Starting values from the sheet, waiting for the listening validation (V2/V3) on real devices.
  */
@@ -22,8 +25,10 @@ export const T5_BPM = 80;
 export const BEAT_SECONDS = 60 / T5_BPM;
 /** Clicks before the rhythm starts. */
 export const COUNT_IN_BEATS = 4;
-/** What each note loses at its end, so the next attack is heard (seconds). */
+/** What a note loses at its end when another note follows at once, so the next attack is heard (seconds). */
 export const NOTE_GAP = 0.06;
+/** The breath never takes more than this share of a note (a semicolcheia keeps 3/4 of its 0.1875 s). */
+const MAX_GAP_SHARE = 0.25;
 /** The click: a short burst of noise, the same everywhere. */
 const CLICK: Omit<SoundEvent, 'at'> = { duration: 0.04, gain: 0.5, synth: 'noise', levelDb: -6 };
 /** The note: a sustained Lá4 (no pitch to compare). */
@@ -39,13 +44,14 @@ function clicks(from: number, to: number): SoundEvent[] {
 
 /** The notes of a rhythm, from the beat it starts on. */
 function notesOf(events: readonly RhythmEvent[], startBeat: number): SoundEvent[] {
+  const attacks = new Set(events.filter((e) => e.sound).map((e) => e.start));
   return events
     .filter((e) => e.sound)
-    .map((e) => ({
-      ...NOTE,
-      at: round3(startBeat * BEAT_SECONDS + e.start * sixteenth),
-      duration: round3(e.length * sixteenth - NOTE_GAP),
-    }));
+    .map((e) => {
+      const value = e.length * sixteenth;
+      const breath = attacks.has(e.start + e.length) ? Math.min(NOTE_GAP, value * MAX_GAP_SHARE) : 0;
+      return { ...NOTE, at: round3(startBeat * BEAT_SECONDS + e.start * sixteenth), duration: round3(value - breath) };
+    });
 }
 
 /**

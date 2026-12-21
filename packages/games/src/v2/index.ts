@@ -35,6 +35,14 @@ export const isPlayableLevel = (substage: string, level: number): boolean => lev
 /** Levels of a part that are built (0 while none). */
 export const levelsOf = (substage: string): number => LEVELS[substage]?.length ?? 0;
 
+/** Variants of a level (T5-O19: A, B, C), 0 for a level played always the same way. */
+export const variantsOf = (substage: string, level: number): number =>
+  levelSpec(substage, level)?.variants?.length ?? 0;
+
+/** The names of the variants, in order. */
+export const VARIANT_NAMES = ['A', 'B', 'C'] as const;
+export type VariantName = (typeof VARIANT_NAMES)[number];
+
 /** True when the app has the game of this part (the others show "em breve"). */
 export const isPlayableSubstage = (substage: string): boolean => levelsOf(substage) > 0;
 

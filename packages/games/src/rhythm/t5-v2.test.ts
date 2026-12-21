@@ -16,6 +16,7 @@ import {
   stemDirection,
   stemSide,
   staffPosition,
+  stemOf,
   totalUnits,
 } from '@clube/theory';
 import { describe, expect, it } from 'vitest';
@@ -37,8 +38,8 @@ import {
   rightAnswerKey,
 } from '../index';
 import type { ListenQuestion, Sound } from '../listen/questions';
-import { cardsLine, fillSolutions } from './questions';
-import { BEAT_SECONDS, COUNT_IN_BEATS, NOTE_GAP, isClick } from './sounds';
+import { cardsLine, fillSolutions, gradeFill } from './questions';
+import { BEAT_SECONDS, COUNT_IN_BEATS, NOTE_GAP, isClick, rhythmSound } from './sounds';
 import { O12_FILL, O13_FILL, O14_FILL, fillRequests } from './t5-fill';
 import { oneWrongStem } from './t5-figures';
 import { O15_BANK, O16_BANK, O16_DISTRACTORS, O17_BANK, lineSignature } from './t5-listen';
@@ -238,9 +239,8 @@ describe('every round of T5 keeps the rules of the round', () => {
 
   it('the right answers spread over the places: a difference of at most 1 in each group of options', () => {
     // the sheet's rule (`positionBalance`): in a round, the questions with the same number of
-    // options share the places, each place floor or ceil of their share. FG is the approved
-    // exception (its names keep their order, so the right one is 3rd or 4th): its group is
-    // balanced as far as its fixed places allow, and FG itself never takes 1st or 2nd.
+    // options share the places, each place floor or ceil of their share. FG's names keep their
+    // order, so its answer is 3rd or 4th: the other families of its group make up for it.
     for (const [part, level] of LEVELS) {
       for (const round of rounds(part, level)) {
         const groups = new Map<number, number[]>();
@@ -253,11 +253,37 @@ describe('every round of T5 keeps the rules of the round', () => {
         for (const [k, places] of groups) {
           const counts = Array.from({ length: k }, (_, p) => places.filter((x) => x === p).length);
           const spread = Math.max(...counts) - Math.min(...counts);
-          const hasFg = round.some((q) => q.family === 'FG') && k === 4;
-          expect(spread, `${part} ${level} ${k} options: ${counts.join()}`).toBeLessThanOrEqual(hasFg ? 2 : 1);
+          expect(spread, `${part} ${level} ${k} options: ${counts.join()}`).toBeLessThanOrEqual(1);
         }
       }
     }
+  });
+});
+
+describe('FG gives no answer away by its place', () => {
+  it('colcheia and semicolcheia are always both offered, each as often, and the long figure left out varies', () => {
+    const outs = new Map<string, number>();
+    for (const [part, level] of LEVELS) {
+      for (const round of rounds(part, level)) {
+        const fg = round.filter((q) => q.family === 'FG').map((q) => q.question);
+        const places = fg.map((q) => ('correctIndex' in q ? q.correctIndex : -1));
+        // in a round, the 3rd and the 4th place differ by at most one
+        expect(
+          Math.abs(places.filter((p) => p === 2).length - places.filter((p) => p === 3).length),
+        ).toBeLessThanOrEqual(1);
+        for (const q of fg) {
+          if (q.kind !== 'rhythm') throw new Error('FG is a Relâmpago');
+          const figures = q.options.map((o) => (o.kind === 'name' ? o.figure : ''));
+          // never "the only one with flags": telling 1 flag from 2 is always the task
+          expect(figures).toEqual(expect.arrayContaining(['eighth', 'sixteenth']));
+          const out = ['whole', 'half', 'quarter'].find((f) => !figures.includes(f as never))!;
+          outs.set(out, (outs.get(out) ?? 0) + 1);
+        }
+      }
+    }
+    const counts = [...outs.values()];
+    expect(outs.size).toBe(3);
+    expect(Math.max(...counts) / Math.min(...counts)).toBeLessThan(1.5);
   });
 });
 
@@ -389,6 +415,80 @@ describe('every question of T5 is right in music', () => {
     }
   });
 
+  it('HE: errors of way and of side, up and down, on both clefs; the 3rd line always there and always right', () => {
+    const seen = new Set<string>();
+    for (const { question: q } of allQuestions()) {
+      if (q.kind !== 'rhythmSpot' || q.options[0]?.type !== 'stem') continue;
+      const clef = q.clefSign ?? 'treble';
+      const cards = q.options.flatMap((c) => (c.type === 'stem' ? [c] : []));
+      // a note on the 3rd line in every question, never the wrong one
+      expect(cards.some((c, i) => i !== q.correctIndex && staffPosition(c.note, clef).step === 4)).toBe(true);
+      const wrong = cards[q.correctIndex]!;
+      const right = stemOf(wrong.note, clef);
+      const kind = wrong.stem.direction !== right.direction ? 'way' : 'side';
+      // a wrong side only on a mínima or semínima (no flag to show on a stem put by hand)
+      if (kind === 'side') expect(['half', 'quarter']).toContain(wrong.figure);
+      seen.add(`${kind}:${wrong.stem.direction}`).add(`clef:${clef}`);
+      for (const c of cards) seen.add(`shown:${c.stem.direction}:${c.stem.side}`);
+    }
+    for (const key of ['way:up', 'way:down', 'side:up', 'side:down', 'clef:treble', 'clef:bass']) {
+      expect(seen, key).toContain(key);
+    }
+    for (const key of ['up:right', 'down:left', 'up:left', 'down:right']) expect(seen, key).toContain(`shown:${key}`);
+  });
+
+  it('FILL: every possible answer to every request graded as T5-P04 says, every valid one accepted', () => {
+    const levels = [O12_FILL, O13_FILL, O14_FILL];
+    let seenPartialExactSum = 0;
+    for (const request of levels.flatMap(fillRequests)) {
+      const q = { ...request, kind: 'fill' as const, index: 0 };
+      const solutions = new Set(fillSolutions(q).map((s) => s.join()));
+      // every sequence of the asked number of pieces from the bank (each piece usable many times)
+      let all: number[][] = [[]];
+      for (let i = 0; i < q.pieces; i++) all = all.flatMap((seq) => q.bank.map((_, piece) => [...seq, piece]));
+      for (const order of all) {
+        const pieces = order.map((i) => q.bank[i]!);
+        const units = pieces.reduce((sum, p) => sum + FIGURE_UNITS[p.figure], 0);
+        const rests = pieces.filter((p) => p.rest).length;
+        const off = Math.abs(units - q.units);
+        // the sheet: ✓ sum and composition exact; ~ up to 1 beat off, or the sum exact with the
+        // composition wrong; ✗ more than 1 beat off, even with the composition right
+        const expected = off === 0 && rests === q.rests ? 'correct' : off <= QUARTER_BEAT ? 'partial' : 'wrong';
+        expect(gradeFill(q, order), `${q.units}/${q.pieces}: ${order.join()}`).toBe(expected);
+        // all the valid ones, in any order, are the solutions offered as an example
+        expect(solutions.has(order.join())).toBe(expected === 'correct');
+        if (off === 0 && rests !== q.rests) seenPartialExactSum += 1;
+      }
+    }
+    // the case of the sheet (the sum right, the rest missing or one too many) does happen
+    expect(seenPartialExactSum).toBeGreaterThan(0);
+    // the examples of the sheet: 4 beats with 3 pieces accepts mínima + 2 semínimas in any order;
+    // 3 beats with 4 pieces and one rest: semínima + 2 colcheias + pausa de semínima in any order
+    const sheet = (level: typeof O12_FILL, beats: number, pieces: number) => {
+      const r = fillRequests(level).find((x) => x.units === beats * QUARTER_BEAT && x.pieces === pieces);
+      return r && { ...r, kind: 'fill' as const, index: 0 };
+    };
+    const four = sheet(O12_FILL, 4, 3)!;
+    const figure = (name: string) => four.bank.findIndex((p) => p.figure === name && !p.rest);
+    const [half, quarter] = [figure('half'), figure('quarter')];
+    for (const order of [
+      [half, quarter, quarter],
+      [quarter, half, quarter],
+      [quarter, quarter, half],
+    ]) {
+      expect(gradeFill(four, order)).toBe('correct');
+    }
+    const three = sheet(O14_FILL, 3, 4);
+    expect(three).toBeDefined();
+    const at = (figure: string, rest = false) => three!.bank.findIndex((p) => p.figure === figure && p.rest === rest);
+    const right = [at('quarter'), at('eighth'), at('eighth'), at('quarter', true)];
+    expect(gradeFill(three!, right)).toBe('correct');
+    expect(gradeFill(three!, [...right].reverse())).toBe('correct');
+    // the sum right without the rest: ~; 5 beats asked 3: ✗
+    expect(gradeFill(three!, [at('quarter'), at('eighth'), at('eighth'), at('quarter')])).toBe('partial');
+    expect(gradeFill(three!, [at('half'), at('half'), at('eighth'), at('eighth')])).toBe('wrong');
+  });
+
   it('Pares: 3 different lengths, each card with one partner of the same length', () => {
     for (const { question: q, family } of allQuestions()) {
       if (q.kind !== 'rhythmPairs') continue;
@@ -424,6 +524,41 @@ describe('every question of T5 is right in music', () => {
       const ends = q.sounds.map(soundEnd);
       expect(new Set(ends).size, family).toBe(1);
       checkHeard(q);
+    }
+  });
+
+  it('a note loses a short breath only when another attack follows at once, never more than 1/4 of it', () => {
+    const sixteenth = BEAT_SECONDS / QUARTER_BEAT;
+    const notesOf = (line: Parameters<typeof rhythmSound>[0]) => rhythmSound(line, 5).events.filter((e) => !isClick(e));
+    // alone, and before a rest: the whole value
+    expect(notesOf([{ figure: 'eighth', rest: false, count: 1 }])[0]!.duration).toBeCloseTo(2 * sixteenth);
+    const beforeRest = notesOf([
+      { figure: 'quarter', rest: false, count: 1 },
+      { figure: 'quarter', rest: true, count: 1 },
+      { figure: 'quarter', rest: false, count: 1 },
+    ]);
+    expect(beforeRest[0]!.duration).toBeCloseTo(4 * sixteenth);
+    // four semicolcheias: a breath of 1/4 of each, the last one whole
+    const sixteenths = notesOf([{ figure: 'sixteenth', rest: false, count: 4 }]).map((n) => n.duration!);
+    expect(sixteenths.slice(0, 3).every((d) => Math.abs(d - 0.75 * sixteenth) < 0.002)).toBe(true);
+    expect(sixteenths[3]).toBeCloseTo(sixteenth);
+    // two semínimas: 60 ms
+    expect(notesOf([{ figure: 'quarter', rest: false, count: 2 }])[0]!.duration).toBeCloseTo(4 * sixteenth - NOTE_GAP);
+  });
+
+  it('REG: the two patterns differ only in when the clicks come (same count, length, sound and level)', () => {
+    for (const { question: q } of allQuestions()) {
+      if (q.kind !== 'listen' || q.prompt !== 't5Regular') continue;
+      const [a, b] = q.sounds.map((s) => s.events);
+      expect(a!.length).toBe(b!.length);
+      expect(a!.at(-1)!.at).toBeCloseTo(b!.at(-1)!.at);
+      const looks = (e: Sound['events'][number]) => JSON.stringify({ ...e, at: 0 });
+      expect(new Set([...a!, ...b!].map(looks)).size).toBe(1);
+      // the irregular one is clearly so: some gap at least 30% off the beat
+      const gaps = (events: Sound['events'] | undefined) => events!.slice(1).map((e, i) => e.at - events![i]!.at);
+      const offs = [a, b].map((events) => Math.max(...gaps(events).map((g) => Math.abs(g - BEAT_SECONDS))));
+      expect(Math.min(...offs)).toBeCloseTo(0);
+      expect(Math.max(...offs)).toBeGreaterThanOrEqual(0.3 * BEAT_SECONDS - 0.001);
     }
   });
 
@@ -475,7 +610,8 @@ function heardSignature(sound: Sound): string {
     .filter((e) => !isClick(e))
     .map((n) => ({
       start: Math.round((n.at - start) / sixteenth),
-      length: Math.round((n.duration! + NOTE_GAP) / sixteenth),
+      // a note before another keeps at least 3/4 of its value; the others keep all of it
+      length: Math.round(n.duration! / sixteenth + 0.25),
     }));
   const end = Math.max(...events.map((e) => e.start + e.length));
   return `${events.map((e) => `${e.start}+${e.length}`).join(',')}|${end}`;
@@ -486,7 +622,7 @@ function checkHeard(q: ListenQuestion): void {
   switch (q.prompt) {
     case 't5CountBeats': {
       const notes = q.sounds[0]!.events.filter((e) => !isClick(e));
-      const end = Math.max(...notes.map((n) => n.at + n.duration! + NOTE_GAP)) - COUNT_IN_BEATS * BEAT_SECONDS;
+      const end = Math.max(...notes.map((n) => n.at + n.duration!)) - COUNT_IN_BEATS * BEAT_SECONDS;
       expect(right).toEqual({ kind: 'beats', value: Math.round(end / BEAT_SECONDS) });
       break;
     }
@@ -535,6 +671,6 @@ function checkHeard(q: ListenQuestion): void {
 /** Beats from the first attack to the end of the last note. */
 function noteSpan(sound: Sound): number {
   const notes = sound.events.filter((e) => !isClick(e));
-  const end = Math.max(...notes.map((n) => n.at + n.duration! + NOTE_GAP));
+  const end = Math.max(...notes.map((n) => n.at + n.duration!));
   return Math.round((end - Math.min(...notes.map((n) => n.at))) / BEAT_SECONDS);
 }

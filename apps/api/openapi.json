@@ -2541,6 +2541,16 @@
             "minimum": 1,
             "maximum": 2147483647,
             "description": "Fixed seed, to play a known round again (tests and checks). Only where parts can be previewed (PREVIEW_PARTS); never on student rounds"
+          },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ],
+            "example": "B",
+            "description": "A level played in variants (T5-O19: A, B, C): the one to try. Without it, A. Only chooses the recipe; no good round is recorded"
           }
         },
         "required": [

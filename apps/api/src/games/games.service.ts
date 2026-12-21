@@ -7,6 +7,9 @@ import {
   isPlayableSubstage,
   newSeed,
   plannedTrailRound,
+  VARIANT_NAMES,
+  type VariantName,
+  variantsOf,
 } from '@clube/games';
 import {
   BadRequestException,
@@ -100,6 +103,7 @@ export class GamesService {
     substageId: string,
     level: number,
     seed: number = newSeed(),
+    variant?: VariantName,
   ): Promise<TrailRoundDto> {
     const preview = this.config.get('PREVIEW_PARTS', { infer: true });
     // from Trilhas there is no class; from a class, it must be theirs
@@ -111,7 +115,12 @@ export class GamesService {
     if (!ready || !isPlayableSubstage(substage.id)) throw new ConflictException('this part is not ready yet');
     if (level > substage.levels) throw new BadRequestException(`${substage.id} has ${substage.levels} level(s)`);
     if (!isPlayableLevel(substage.id, level)) throw new ConflictException('this level is not ready yet');
-    const questions = plannedTrailRound(substage.id, level, seed);
+    // T5-O19: the variant a student meets after 0, 1 or 2 good rounds, without recording any
+    const variants = variantsOf(substage.id, level);
+    if (variant && !variants) throw new BadRequestException(`${substage.id} level ${level} has no variants`);
+    const goodRounds = variant ? VARIANT_NAMES.indexOf(variant) : 0;
+    if (goodRounds >= Math.max(variants, 1)) throw new BadRequestException(`no variant ${variant} here`);
+    const questions = plannedTrailRound(substage.id, level, seed, 0, goodRounds);
     const session = await this.sessions.create({
       studentId: user.id,
       classroomsId: null,

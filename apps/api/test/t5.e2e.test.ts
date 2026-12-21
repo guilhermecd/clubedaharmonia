@@ -155,6 +155,36 @@ describe('stage T5 (in preview)', () => {
     expect(far.body.correctOrder).toHaveLength(second!.pieces);
   });
 
+  it.each(['A', 'B', 'C'] as const)(
+    'the teacher tries O19 variant %s, and nothing is recorded as a good round',
+    async (variant) => {
+      preview();
+      const { token, classroomId } = await teacherWithClassroom(app, `t5-try-o19-${variant}`);
+      const { body } = await api(app)
+        .post(`/classrooms/${classroomId}/trail/trial-rounds`)
+        .auth(token, { type: 'bearer' })
+        .send({ substage: 'T5.8', level: 2, variant })
+        .expect(200);
+      const stored = await prisma.gameSession.findUniqueOrThrow({ where: { id: body.sessionId } });
+      expect(stored.isTeacherTrial).toBe(true);
+      const sources = (stored.questions as { evidence: { origin: string; family: string } }[]).map(
+        (q) => `${q.evidence.origin.slice(3)}/${q.evidence.family}`,
+      );
+      expect(sources.sort()).toEqual([...T5_REVIEW_SOURCES[variant]].sort());
+      expect(await prisma.stageProgress.count({ where: { classroomsId: classroomId } })).toBe(0);
+    },
+  );
+
+  it('a variant only where the level has variants', async () => {
+    preview();
+    const { token, classroomId } = await teacherWithClassroom(app, 't5-try-variant-wrong');
+    const send = (data: object) =>
+      api(app).post(`/classrooms/${classroomId}/trail/trial-rounds`).auth(token, { type: 'bearer' }).send(data);
+    await send({ substage: 'T5.8', level: 1, variant: 'B' }).expect(400);
+    await send({ substage: 'T5.1', level: 1, variant: 'A' }).expect(400);
+    await send({ substage: 'T5.8', level: 2, variant: 'D' }).expect(400);
+  });
+
   describe('a student in T5.8 (the parts opened for this test only)', () => {
     const ready = T5.substages.map((s) => s.assetsReady);
     beforeEach(() => T5.substages.forEach((s: Substage) => Object.assign(s, { assetsReady: true })));

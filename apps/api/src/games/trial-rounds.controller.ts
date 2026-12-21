@@ -33,7 +33,7 @@ export class TrialRoundsController {
     if (body.seed !== undefined && !this.config.get('PREVIEW_PARTS', { infer: true })) {
       throw new ForbiddenException('a fixed seed only where parts can be previewed');
     }
-    return this.games.openTrialRound(user, classroomId, body.substage, body.level, body.seed);
+    return this.games.openTrialRound(user, classroomId, body.substage, body.level, body.seed, body.variant);
   }
 
   @Roles('teacher')

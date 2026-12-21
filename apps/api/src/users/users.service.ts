@@ -1,16 +1,16 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service.js';
+import { UsersRepository } from '../repositories/users.repository.js';
 import type { UpdateSettingsDto } from './dto/update-settings.dto.js';
 import { UserDto } from './dto/user.dto.js';
 
 /** Reads users and changes their settings. */
 @Injectable()
 export class UsersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly users: UsersRepository) {}
 
   /** A user that was not deleted; 404 otherwise. */
   async findActive(userId: string): Promise<UserDto> {
-    const user = await this.prisma.user.findFirst({ where: { id: userId, deletedAt: null } });
+    const user = await this.users.findActive(userId);
     if (!user) throw new NotFoundException('user not found');
     return UserDto.from(user);
   }
@@ -19,6 +19,6 @@ export class UsersService {
   async updateSettings(userId: string, { theme, soundOn }: UpdateSettingsDto): Promise<UserDto> {
     await this.findActive(userId);
     const data = { ...(theme !== undefined && { theme }), ...(soundOn !== undefined && { soundOn }) };
-    return UserDto.from(await this.prisma.user.update({ where: { id: userId }, data }));
+    return UserDto.from(await this.users.updateSettings(userId, data));
   }
 }

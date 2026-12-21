@@ -1,5 +1,4 @@
 import type { TrailUnlock } from '../generated/prisma/client.js';
-import type { PrismaService } from '../prisma/prisma.service.js';
 
 /** What the trail needs to know of one part of one student. */
 export interface PartRow {
@@ -10,15 +9,6 @@ export interface PartRow {
   unlockedBy: TrailUnlock;
   cardSeenAt: Date | null;
   createdAt: Date;
-}
-
-/** The parts the teacher has released to the whole class now, and since when. */
-export async function releasedParts(prisma: PrismaService, classroomId: string): Promise<Map<string, Date>> {
-  const releases = await prisma.trailRelease.findMany({
-    where: { classroomsId: classroomId, deletedAt: null },
-    select: { substage: true, releasedAt: true },
-  });
-  return new Map(releases.map((r) => [r.substage, r.releasedAt]));
 }
 
 /**

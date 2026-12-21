@@ -19,6 +19,7 @@ import {
   StartReviewDto,
   StudentSummaryDto,
 } from './dto/modes.dto.js';
+import { DailyChallengeService } from './daily-challenge.service.js';
 import { ModesService } from './modes.service.js';
 
 const FORBIDDEN = 'Only students; or a token without a class';
@@ -28,7 +29,10 @@ const FORBIDDEN = 'Only students; or a token without a class';
 @Roles('student')
 @Controller()
 export class ModesController {
-  constructor(private readonly modes: ModesService) {}
+  constructor(
+    private readonly modes: ModesService,
+    private readonly challenge: DailyChallengeService,
+  ) {}
 
   @Get('practice')
   @ApiOperation({ summary: 'Treino livre: the stages the student opened and the games of each' })
@@ -53,7 +57,7 @@ export class ModesController {
   @ApiOkResponse({ type: DailyChallengeDto })
   @ApiForbiddenResponse({ description: FORBIDDEN })
   dailyChallenge(@CurrentUser() user: AuthUser): Promise<DailyChallengeDto> {
-    return this.modes.dailyChallenge(user);
+    return this.challenge.dailyChallenge(user);
   }
 
   @Post('daily-challenge/rounds')
@@ -63,7 +67,7 @@ export class ModesController {
   @ApiForbiddenResponse({ description: FORBIDDEN })
   @ApiConflictResponse({ description: 'Already played today, or no part to ask yet' })
   openDailyChallenge(@CurrentUser() user: AuthUser): Promise<MixedRoundDto> {
-    return this.modes.openDailyChallenge(user);
+    return this.challenge.openDailyChallenge(user);
   }
 
   @Get('review')

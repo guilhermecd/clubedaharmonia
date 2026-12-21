@@ -18,13 +18,17 @@ import {
   UnlockResultDto,
   UnlockTrailDto,
 } from './dto/trail.dto.js';
+import { TrailReleaseService } from './trail-release.service.js';
 import { TrailService } from './trail.service.js';
 
 @ApiTags('trail')
 @ApiBearerAuth()
 @Controller()
 export class TrailController {
-  constructor(private readonly trail: TrailService) {}
+  constructor(
+    private readonly trail: TrailService,
+    private readonly release: TrailReleaseService,
+  ) {}
 
   @Roles('student')
   @Get('trail')
@@ -58,7 +62,7 @@ export class TrailController {
     @Param('classroomId', ParseUUIDPipe) classroomId: string,
     @Body() body: UnlockTrailDto,
   ): Promise<UnlockResultDto> {
-    return this.trail.unlock(user, classroomId, body);
+    return this.release.unlock(user, classroomId, body);
   }
 
   @Roles('teacher')
@@ -74,6 +78,6 @@ export class TrailController {
     @Param('classroomId', ParseUUIDPipe) classroomId: string,
     @Body() body: ReleaseTrailDto,
   ): Promise<ReleasedPartsDto> {
-    return this.trail.setReleased(user, classroomId, body);
+    return this.release.setReleased(user, classroomId, body);
   }
 }

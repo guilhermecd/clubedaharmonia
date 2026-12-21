@@ -1,13 +1,16 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { SHOWN_DAYS_AFTER_DUE, dueDateOf, isOverdue, newestRunning } from '../common/assignments.js';
+import { SHOWN_DAYS_AFTER_DUE, dueDateOf, isOverdue, runningFrom } from '../common/assignments.js';
 import type { AuthUser } from '../common/auth/auth-user.js';
-import { lastAnsweredAt } from '../common/last-activity.js';
 import { generateInviteCode, generatePin } from '../common/codes.js';
-import { isUniqueViolation } from '../common/prisma-errors.js';
-import type { Classroom } from '../generated/prisma/client.js';
-import type { Prisma } from '../generated/prisma/client.js';
+import { isUniqueViolation } from '../prisma/prisma-errors.js';
 import { hashSecret } from '../common/secrets.js';
-import { PrismaService } from '../prisma/prisma.service.js';
+import type { Classroom } from '../generated/prisma/client.js';
+import { AnswersRepository } from '../repositories/answers.repository.js';
+import { AssignmentsRepository } from '../repositories/assignments.repository.js';
+import { ClassroomsRepository } from '../repositories/classrooms.repository.js';
+import { EnrollmentsRepository } from '../repositories/enrollments.repository.js';
+import { SchoolsRepository } from '../repositories/schools.repository.js';
+import { UsersRepository } from '../repositories/users.repository.js';
 import type {
   ClassroomDto,
   ClassroomListItemDto,
@@ -18,45 +21,38 @@ import type {
 
 const INVITE_CODE_ATTEMPTS = 5;
 
-/**
- * Who manages a classroom: its teacher, or the owner or a coordinator of its school.
- * Classrooms the user cannot see answer 404, so their existence does not leak.
- */
-function managedBy(userId: string): Prisma.ClassroomWhereInput {
-  return {
-    deletedAt: null,
-    OR: [
-      { teacherId: userId },
-      { school: { members: { some: { usersId: userId, role: { in: ['owner', 'coordinator'] }, deletedAt: null } } } },
-    ],
-  };
-}
-
 function toDto(c: Classroom): ClassroomDto {
   return { id: c.id, schoolId: c.schoolsId, name: c.name, inviteCode: c.inviteCode, maxAccidentals: c.maxAccidentals };
 }
 
+/**
+ * Classrooms: creating one, the lists of the teacher and of the student, the students of a class,
+ * a new PIN, and who manages each class (`findManaged`, the access rule of every teacher route).
+ */
 @Injectable()
 export class ClassroomsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly classrooms: ClassroomsRepository,
+    private readonly schools: SchoolsRepository,
+    private readonly enrollments: EnrollmentsRepository,
+    private readonly assignments: AssignmentsRepository,
+    private readonly answers: AnswersRepository,
+    private readonly users: UsersRepository,
+  ) {}
 
   /** A teacher opens a classroom in a school where they work, and teaches it. */
   async create(user: AuthUser, dto: CreateClassroomDto): Promise<ClassroomDto> {
-    const member = await this.prisma.schoolMember.findFirst({
-      where: { schoolsId: dto.schoolId, usersId: user.id, deletedAt: null, school: { deletedAt: null } },
-    });
+    const member = await this.schools.findMembership(dto.schoolId, user.id);
     if (!member) throw new NotFoundException('school not found');
 
     for (let attempt = 1; ; attempt++) {
       try {
-        const classroom = await this.prisma.classroom.create({
-          data: {
-            schoolsId: dto.schoolId,
-            teacherId: user.id,
-            name: dto.name,
-            inviteCode: generateInviteCode(),
-            maxAccidentals: dto.maxAccidentals ?? 7,
-          },
+        const classroom = await this.classrooms.create({
+          schoolsId: dto.schoolId,
+          teacherId: user.id,
+          name: dto.name,
+          inviteCode: generateInviteCode(),
+          maxAccidentals: dto.maxAccidentals ?? 7,
         });
         return toDto(classroom);
       } catch (error) {
@@ -72,20 +68,13 @@ export class ClassroomsService {
    */
   async listMine(user: AuthUser, now = new Date()): Promise<ClassroomListItemDto[]> {
     const isTeacher = user.kind === 'teacher';
-    const where: Prisma.ClassroomWhereInput = isTeacher
-      ? managedBy(user.id)
-      : { deletedAt: null, enrollments: { some: { studentId: user.id, leftAt: null, deletedAt: null } } };
-    const classrooms = await this.prisma.classroom.findMany({
-      where,
-      orderBy: { name: 'asc' },
-      include: { _count: { select: { enrollments: { where: { leftAt: null, deletedAt: null } } } } },
-    });
+    const classrooms = isTeacher
+      ? await this.classrooms.listManaged(user.id)
+      : await this.classrooms.listEnrolled(user.id);
     const tasks = isTeacher
-      ? await newestRunning(
-          this.prisma,
+      ? await this.assignments.newestRunning(
           classrooms.map((c) => c.id),
-          now,
-          SHOWN_DAYS_AFTER_DUE,
+          runningFrom(now, SHOWN_DAYS_AFTER_DUE),
         )
       : new Map<string, never>();
     return classrooms.map((c) => {
@@ -109,11 +98,8 @@ export class ClassroomsService {
   async listStudents(user: AuthUser, classroomId: string): Promise<ClassroomStudentDto[]> {
     await this.findManaged(user, classroomId);
     const [enrollments, lastActivity] = await Promise.all([
-      this.prisma.enrollment.findMany({
-        where: { classroomsId: classroomId, leftAt: null, deletedAt: null },
-        orderBy: { nicknameKey: 'asc' },
-      }),
-      lastAnsweredAt(this.prisma, classroomId),
+      this.enrollments.listActive(classroomId),
+      this.answers.lastAnsweredAt(classroomId),
     ]);
     return enrollments.map((e) => ({
       studentId: e.studentId,
@@ -126,22 +112,17 @@ export class ClassroomsService {
   /** The teacher gives a student a new PIN (forgotten PIN or locked account). */
   async resetPin(user: AuthUser, classroomId: string, studentId: string): Promise<NewPinDto> {
     await this.findManaged(user, classroomId);
-    const enrollment = await this.prisma.enrollment.findFirst({
-      where: { classroomsId: classroomId, studentId, leftAt: null, deletedAt: null },
-    });
+    const enrollment = await this.enrollments.findActive(classroomId, studentId);
     if (!enrollment) throw new NotFoundException('student not found in this classroom');
 
     const pin = generatePin();
-    await this.prisma.user.update({
-      where: { id: studentId },
-      data: { pinHash: await hashSecret(pin), failedLogins: 0, lockedUntil: null },
-    });
+    await this.users.setPin(studentId, await hashSecret(pin));
     return { pin };
   }
 
   /** The classroom, if this teacher manages it (as its teacher, or owner/coordinator of the school); else 404. */
   async findManaged(user: AuthUser, classroomId: string): Promise<Classroom> {
-    const classroom = await this.prisma.classroom.findFirst({ where: { id: classroomId, ...managedBy(user.id) } });
+    const classroom = await this.classrooms.findManaged(classroomId, user.id);
     if (!classroom) throw new NotFoundException('classroom not found');
     return classroom;
   }

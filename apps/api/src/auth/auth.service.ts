@@ -9,10 +9,13 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import type { TokenPayload } from '../common/auth/auth-user.js';
 import { nicknameKey, normalizeInviteCode } from '../common/codes.js';
-import { isUniqueViolation } from '../common/prisma-errors.js';
+import { isUniqueViolation } from '../prisma/prisma-errors.js';
 import type { User } from '../generated/prisma/client.js';
 import { hashSecret, verifySecret } from '../common/secrets.js';
-import { PrismaService } from '../prisma/prisma.service.js';
+import { TransactionHost } from '../prisma/transaction-host.js';
+import { ClassroomsRepository } from '../repositories/classrooms.repository.js';
+import { EnrollmentsRepository } from '../repositories/enrollments.repository.js';
+import { UsersRepository } from '../repositories/users.repository.js';
 import { UserDto } from '../users/dto/user.dto.js';
 import type {
   AuthResponseDto,
@@ -30,19 +33,19 @@ export const LOCK_MINUTES = 15;
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly users: UsersRepository,
+    private readonly classrooms: ClassroomsRepository,
+    private readonly enrollments: EnrollmentsRepository,
+    private readonly transaction: TransactionHost,
     private readonly jwt: JwtService,
   ) {}
 
   async registerTeacher(dto: RegisterTeacherDto): Promise<AuthResponseDto> {
     try {
-      const user = await this.prisma.user.create({
-        data: {
-          kind: 'teacher',
-          name: dto.name,
-          email: dto.email,
-          passwordHash: await hashSecret(dto.password),
-        },
+      const user = await this.users.createTeacher({
+        name: dto.name,
+        email: dto.email,
+        passwordHash: await hashSecret(dto.password),
       });
       return this.issue(user);
     } catch (error) {
@@ -52,9 +55,7 @@ export class AuthService {
   }
 
   async loginTeacher(dto: TeacherLoginDto): Promise<AuthResponseDto> {
-    const user = await this.prisma.user.findFirst({
-      where: { email: dto.email, kind: 'teacher', deletedAt: null },
-    });
+    const user = await this.users.findTeacherByEmail(dto.email);
     if (!user?.passwordHash) throw new UnauthorizedException('wrong email or password');
     await this.checkSecret(user, user.passwordHash, dto.password, 'wrong email or password');
     return this.issue(user);
@@ -62,20 +63,20 @@ export class AuthService {
 
   /** A student joins a class for the first time, choosing a nickname and a PIN. */
   async joinClassroom(dto: StudentJoinDto): Promise<AuthResponseDto> {
-    const classroom = await this.prisma.classroom.findFirst({
-      where: { inviteCode: normalizeInviteCode(dto.inviteCode), deletedAt: null },
-    });
+    const classroom = await this.classrooms.findByInviteCode(normalizeInviteCode(dto.inviteCode));
     if (!classroom) throw new NotFoundException('invite code not found');
 
     const key = nicknameKey(dto.nickname);
     const pinHash = await hashSecret(dto.pin);
     try {
-      const user = await this.prisma.$transaction(async (tx) => {
-        const student = await tx.user.create({
-          data: { kind: 'student', nickname: dto.nickname, pinHash },
-        });
-        await tx.enrollment.create({
-          data: { classroomsId: classroom.id, studentId: student.id, nickname: dto.nickname, nicknameKey: key },
+      // the student and their place in the class, together or not at all
+      const user = await this.transaction.run(async () => {
+        const student = await this.users.createStudent({ nickname: dto.nickname, pinHash });
+        await this.enrollments.create({
+          classroomsId: classroom.id,
+          studentId: student.id,
+          nickname: dto.nickname,
+          nicknameKey: key,
         });
         return student;
       });
@@ -89,16 +90,10 @@ export class AuthService {
   /** A student logs back in, on any device, with invite code + nickname + PIN. */
   async loginStudent(dto: StudentLoginDto): Promise<AuthResponseDto> {
     const failure = 'wrong invite code, nickname or PIN';
-    const enrollment = await this.prisma.enrollment.findFirst({
-      where: {
-        nicknameKey: nicknameKey(dto.nickname),
-        leftAt: null,
-        deletedAt: null,
-        classroom: { inviteCode: normalizeInviteCode(dto.inviteCode), deletedAt: null },
-        student: { deletedAt: null },
-      },
-      include: { student: true },
-    });
+    const enrollment = await this.enrollments.findForLogin(
+      normalizeInviteCode(dto.inviteCode),
+      nicknameKey(dto.nickname),
+    );
     if (!enrollment?.student.pinHash) throw new UnauthorizedException(failure);
     await this.checkSecret(enrollment.student, enrollment.student.pinHash, dto.pin, failure);
     return this.issue(enrollment.student, enrollment.classroomsId);
@@ -113,20 +108,18 @@ export class AuthService {
 
     if (await verifySecret(hash, secret)) {
       if (user.failedLogins > 0 || user.lockedUntil) {
-        await this.prisma.user.update({ where: { id: user.id }, data: { failedLogins: 0, lockedUntil: null } });
+        await this.users.setLoginFailures(user.id, 0, null);
       }
       return;
     }
 
     const failedLogins = user.failedLogins + 1;
     const lock = failedLogins >= MAX_FAILED_LOGINS;
-    await this.prisma.user.update({
-      where: { id: user.id },
-      data: {
-        failedLogins: lock ? 0 : failedLogins,
-        lockedUntil: lock ? new Date(now.getTime() + LOCK_MINUTES * 60_000) : null,
-      },
-    });
+    await this.users.setLoginFailures(
+      user.id,
+      lock ? 0 : failedLogins,
+      lock ? new Date(now.getTime() + LOCK_MINUTES * 60_000) : null,
+    );
     throw new UnauthorizedException(failure);
   }
 

@@ -21,11 +21,6 @@ export function contourShape(heights: readonly number[]): Shape {
 /** The shape of the notes on a staff. */
 const staffShape = (notes: readonly PitchedNote[]) => contourShape(notes.map(diatonicIndex));
 
-/** Direction of a melody by its keys. */
-export function melodyShape(keys: readonly number[]): Shape {
-  return contourShape(keys);
-}
-
 /** i18n with keys built at run time (the typed `t` only takes literal keys). */
 type Translate = (key: string, values?: Record<string, unknown>) => string;
 
@@ -334,13 +329,6 @@ export function listenFeedback(
         relation: f(`relations.${value}`),
       });
       return { title: correct ? yes : tr(`listen.answers.${value}`) + '.', line };
-    }
-    case 'melodyDirection':
-    case 'whichMelody': {
-      const keys = q.melodyKeys ?? [];
-      const direction = f(`directions.${melodyShape(keys)}`);
-      if (correct) return { title: yes, line: f('melodyLine', { names: keys.map(keyName).join(', '), direction }) };
-      return { title: f('melodyWas', { direction }), line: f('melodyAgain') };
     }
   }
 }

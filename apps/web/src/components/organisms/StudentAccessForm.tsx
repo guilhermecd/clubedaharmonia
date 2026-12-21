@@ -90,7 +90,9 @@ export function StudentAccessForm({ onSuccess }: { onSuccess: (response: AuthRes
       <Button type="submit" variant="accent" fullWidth loading={current.isPending}>
         {mode === 'join' ? t('studentAccess.submitJoin') : t('studentAccess.submitLogin')}
       </Button>
-      {mode === 'login' && <p className="text-center text-sm text-texto-secundario">{t('studentAccess.forgotPin')}</p>}
+      {mode === 'login' && (
+        <p className="text-center text-base text-texto-secundario">{t('studentAccess.forgotPin')}</p>
+      )}
     </form>
   );
 }

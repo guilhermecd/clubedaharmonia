@@ -35,8 +35,6 @@ const ASKS = [
   'whichInstrument',
   'sameInstrument',
   'whatChanged',
-  'melodyDirection',
-  'whichMelody',
   'staffMelody',
   'staffNote',
   'clefMelody',

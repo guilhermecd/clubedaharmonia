@@ -504,18 +504,24 @@ export const QUESTION_KINDS = [
 const allKinds: Exclude<TrailQuestion['kind'], (typeof QUESTION_KINDS)[number]> extends never ? true : false = true;
 void allKinds;
 
-/** Asks of staff questions only version 1.0 had (stems, T4.8): stored in its history, never shown again. */
-const ASKS_OF_V1: readonly string[] = ['stemDirection', 'stemSide', 'whichStem'];
+/**
+ * Asks only version 1.0 had: the stems of T4.8 (staff questions with words) and the melody up or
+ * down of T2.7 (by ear). Stored in the history, never shown again.
+ */
+const ASKS_OF_V1: Readonly<Record<string, readonly string[]>> = {
+  staffText: ['stemDirection', 'stemSide', 'whichStem'],
+  listen: ['melodyDirection', 'whichMelody'],
+};
 
 /**
  * True for a stored question the app can still show and grade. Questions kept from version 1.0
- * whose kind left the app (the stems of T4.8: `stemSpot`, and the stem questions with words) stay
+ * whose kind or ask left the app (the stems of T4.8, the melody up or down of T2.7) stay
  * in the history as they were, but are never offered again (Revisão, the teacher's lists).
  */
 export function isCurrentQuestion(q: unknown): q is TrailQuestion {
   const { kind, ask } = (q ?? {}) as { kind?: unknown; ask?: unknown };
   if (!(QUESTION_KINDS as readonly unknown[]).includes(kind)) return false;
-  return !(kind === 'staffText' && ASKS_OF_V1.includes(String(ask)));
+  return !ASKS_OF_V1[String(kind)]?.includes(String(ask));
 }
 
 /** The questions answered by choosing one of the options. */

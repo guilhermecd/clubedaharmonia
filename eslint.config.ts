@@ -6,6 +6,19 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+/** What only `apps/api/src/repositories` (and the database module) may import. */
+const DATABASE_ONLY_IN_REPOSITORIES = [
+  {
+    group: ['**/prisma/prisma.service*', '@prisma/client', '@prisma/client/*', '@prisma/adapter-pg'],
+    message: 'Only repositories query the database: use one from apps/api/src/repositories (docs/arquitetura.md).',
+  },
+  {
+    group: ['**/generated/prisma/*'],
+    allowTypeImports: true,
+    message: 'Outside the repositories, import only the types of the database (import type).',
+  },
+];
+
 export default tseslint.config(
   {
     ignores: [
@@ -52,6 +65,32 @@ export default tseslint.config(
     files: ['apps/api/**/*.ts'],
     languageOptions: { globals: globals.node },
     rules: { '@typescript-eslint/consistent-type-imports': 'off' },
+  },
+  {
+    // layers of the API (docs/arquitetura.md): only the repositories query the database; services
+    // may use its types, never its client
+    files: ['apps/api/src/**/*.service.ts', 'apps/api/src/common/**/*.ts', 'apps/api/src/**/*.mapper.ts'],
+    // the database module itself: the client and the transaction the repositories share
+    ignores: ['apps/api/src/prisma/**'],
+    rules: { 'no-restricted-imports': ['error', { patterns: DATABASE_ONLY_IN_REPOSITORIES }] },
+  },
+  {
+    // controllers: HTTP, DTOs and Swagger; the work is the services'
+    files: ['apps/api/src/**/*.controller.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            ...DATABASE_ONLY_IN_REPOSITORIES,
+            {
+              group: ['**/repositories/*', '**/prisma/transaction-host*'],
+              message: 'Controllers call services, never repositories (see docs/arquitetura.md).',
+            },
+          ],
+        },
+      ],
+    },
   },
   {
     // scripts of the CI: Node only; its test runner (node:test) awaits the promises of describe/it itself

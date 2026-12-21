@@ -1,291 +1,227 @@
-# T5 · Figuras e pausas
+# T5 — Figuras e pausas · v2.0
 
-Fase 1 (teoria elementar) · Bloco B (duração) · quinta etapa da trilha.
+Consolidada documentalmente em 18/12/2026. Aprovadas T5-D01–D15 e T5-P01–P07. Validação e implantação pendentes. Fonte estruturada: [CONFIGURACAO.yaml](CONFIGURACAO.yaml). Revisão experimental, não substitui configuração ativa. As fichas originais T5/T6 permanecem intactas.
 
-Até a T4, o aluno aprendeu **qual** nota tocar. A T5 ensina **quanto tempo** ela dura. O aluno aprende:
-- o que é o pulso, e a contar quantos tempos um som dura;
-- o nome e o desenho de 5 figuras: semibreve, mínima, semínima, colcheia e semicolcheia;
-- quantos tempos cada uma vale, com a semínima valendo 1;
-- que cada figura vale o dobro da seguinte;
-- que cada figura tem uma pausa, que é um silêncio do mesmo tamanho;
-- a somar figuras e pausas para encher um número de tempos;
-- a ligar o ritmo que ouve ao ritmo escrito.
+## Finalidade e escopo
 
-**Ficam para a T6:** compasso, barras, fórmula de compasso (2/4, 3/4, 4/4), tempo forte, ponto de aumento e ligadura.
-**Ficam fora da Trilha 1:** fusa, semifusa, quiálteras e outras figuras valendo 1 tempo.
-**Fica fora da 1ª versão do app:** bater o ritmo na tela junto com o metrônomo, porque o atraso do som varia de um celular para outro. Aqui o aluno só lê, conta e ouve.
+Fase 1, Bloco B. Da duração sonora (T1) à representação, percepção e construção rítmica. T3/T4 fornecem familiaridade com pauta, não exigir leitura de altura para demonstrar duração. Semínima representa um tempo nas atividades; proporções independem do andamento. Pulso é referência regular, não quantidade de notas. Pausas ocupam duração; o clique didático não integra a linha musical. Semibreve/mínima/semínima/colcheia/semicolcheia e pausas: 4,2,1,1/2,1/4 tempos (16,8,4,2,1 unidades internas). Não memorizar unidades internas. Colchete é o termo adotado. Semicolcheia obrigatória para reconhecer e comparar; sem soma livre de quartos ou reconstrução auditiva com semicolcheias. Figuras sem pauta exceto hastes e quando a grafia exige pauta; pausas de mínima/semibreve em cinco linhas sem clave. D03 resolvida: T5.2 N3. Barra de ligação não é ligadura de prolongamento. Compasso, acentos métricos, fórmula, ponto e ligadura ficam na T6. Sem execução motora cronometrada, sem material musical de terceiros. 
 
-- **Partes (sub-etapas):** 8 (T5.1 a T5.8)
-- **Níveis no total:** 18
-- **Jogos que já existem:** **Ouça e responda**, **Relâmpago**, **Ache o erro**, **Pares** e **Monte a sequência**
-- **Jogo novo:** só um, **Complete os tempos**. Ele é a base do "Monte o compasso" da T6.
-- **Rodadas mínimas para concluir:** 27 (de 10 perguntas cada), cerca de 40 a 55 minutos (estimativa)
+## Arquitetura
 
-## Resumo para programar
+| Parte | Título | Objetivos | Níveis | D11 | Piloto |
+|---|---|---|---:|---:|---:|
+| T5.1 | O pulso | O01 | 1 | 2 | 1 |
+| T5.2 | As figuras e suas partes | O02–O04 | 3 | 4 | 3 |
+| T5.3 | Quanto vale | O05–O07 | 3 | 4 | 3 |
+| T5.4 | Dobro e metade | O08–O09 | 2 | 3 | 2 |
+| T5.5 | As pausas | O10–O11 | 2 | 3 | 2 |
+| T5.6 | Complete os tempos | O12–O14 | 3 | 4 | 3 |
+| T5.7 | Ouça o ritmo | O15–O17 | 3 | 4 | 3 |
+| T5.8 | Revisão | O18–O19 | 2 | 4 | 3 |
+| Total | | 19 | 19 | 28 | 20 |
 
-| Parte | Assunto | Jogo principal | Também aparece | Tipo de resposta | Níveis | Rodadas mínimas |
-| --- | --- | --- | --- | --- | --- | --- |
-| T5.1 | O pulso | Ouça e responda | | 4 textos; Som 1 / Som 2; 3 textos | 1 | 2 |
-| T5.2 | As figuras | Relâmpago | Ache o erro | 4 nomes; 4 figuras; Figura 1 / Figura 2; 4 cartões | 2 | 3 |
-| T5.3 | Quanto vale | Relâmpago | Ache o erro | 3 ou 4 valores; 3 ou 4 figuras; Figura 1 / Figura 2; 4 cartões | 3 | 4 |
-| T5.4 | Dobro e metade | Relâmpago | Pares | 3 ou 4 números; 4 figuras; 3 textos; ligar 3 pares | 2 | 3 |
-| T5.5 | As pausas | Pares | Relâmpago, Ache o erro | Ligar 3 pares; 4 nomes; 4 pausas; 4 valores; Pausa 1 / Pausa 2; 4 cartões | 2 | 3 |
-| T5.6 | Complete os tempos | Complete os tempos | Relâmpago | Pôr figuras e confirmar; 4 números; 3 ou 4 figuras; 4 pausas | 3 | 4 |
-| T5.7 | Ouça o ritmo | Ouça e responda | Monte a sequência | 3 ou 4 figuras; Som 1 / Som 2; 2 ou 3 linhas de ritmo; pôr figuras em ordem | 3 | 4 |
-| T5.8 | Revisão | Todos, misturados | | Conforme a pergunta | 2 | 4 |
-| **Total** | | | | | **18** | **27** |
+Seis jogos: Relâmpago, Ouça e responda, Ache o erro, Pares, Complete os tempos (fill) e Monte a sequência. Laboratório guiado não pontuado. Em D11 último nível regular 2 boas, revisão final 3; piloto uma boa por nível exceto última revisão 2 acumuladas. 10 itens válidos independentes, 8 ✓; ~ não pontua. D17 resolvida: boas acumuladas (não precisam ser consecutivas). Após dificuldade, recuperação dirigida e nova rodada independente. Liberar por professor quando necessário, sem atribuir domínio.
 
-**Regra de passagem:** igual às outras etapas.
-- Cada rodada tem 10 perguntas, todas do mesmo nível. Um tabuleiro de Pares, um Ache o erro, uma sequência ou um Complete os tempos vale **1 pergunta**.
-- Com 8 ou mais, passa de nível.
-- No último nível de cada parte, são 2 rodadas com 8 ou mais. Na T5.8, são 3.
-- O professor pode abrir à mão. A T5.1 e a T5.7 são de ouvido: para alunos com deficiência auditiva, ele abre a parte seguinte.
+## Objetivos mensuráveis e diagnóstico
 
-## Regras da etapa
+Cada objetivo exige ação independente; condição e alcance definidos abaixo. Erros são hipóteses diagnósticas, não diagnósticos por um único item. Critério de passagem por rodada e domínio experimental distintos.
 
-- **A semínima vale sempre 1 tempo.** Isso é uma combinação, e não uma lei: em outras músicas, quem vale 1 pode ser outra figura. O cartão da T5.3 diz "Aqui no app, a semínima vale 1 tempo", e toda pergunta de valor traz uma linha pequena, "♩ = 1 tempo". Assim, nada precisa ser desaprendido depois.
-- **Valores:**
+| ID | Nível | Objetivo | Pré-requisito | Competência candidata | Evidência e erro a investigar | Referência |
+|---|---|---|---|---|---|---|
+| T5-O01 | T5.1 N1 | Reconhecer pulsação e determinar duração de 1–4 tempos | T1-O11–O13; duração relativa | C10, C03 | Contagem dos intervalos, regularidade, comparação; erros: contar ataques, preparação ou clique final | OL; MR; BM |
+| T5-O02 | T5.2 N1 | Nomear e selecionar semibreve, mínima, semínima e colcheia | O01; familiaridade visual | C11 | Reconhecimento direto e inverso; confusão cabeça cheia/vazia | OL; BM; AC |
+| T5-O03 | T5.2 N2 | Reconhecer as cinco figuras sob orientações e agrupamentos diferentes | O02 | C11 | Reconhecimento sem depender de direção; confusão entre um e dois colchetes ou quantidade de figuras | OL; BM; AC |
+| T5-O04 | T5.2 N3 | Aplicar direção e lado de hastes em notas isoladas na pauta | O03; T3/T4: posições na pauta | C11 | Escolher direção/lado e detectar erro; não rejeitar terceira linha válida | OL; BM |
+| T5-O05 | T5.3 N1 | Relacionar semibreve, mínima e semínima a 4, 2 e 1 tempos | O02; O01 | C11 | Figura→valor, inversa, comparação; confusão mínima/semibreve | OL; BM; MR |
+| T5-O06 | T5.3 N2 | Relacionar colcheia a meio tempo e comparar quatro valores | O05 | C11 | Identificar 1/2 e subdivisão; atribuir um tempo à colcheia | OL; BM; MR |
+| T5-O07 | T5.3 N3 | Relacionar semicolcheia a um quarto de tempo e integrar cinco valores | O06; O03 | C11 | Reconhecer 1/4, comparar e detectar erro; confusão 2/4 subdivisões | OL; BM; MR |
+| T5-O08 | T5.4 N1 | Determinar dobro, metade e equivalência até colcheia | O06 | C11 | Razões 2,4,8 e comparação de grupos; contar peças em vez de duração | OL-E; BM; MR |
+| T5-O09 | T5.4 N2 | Aplicar proporções entre as cinco figuras | O07; O08 | C11 | Razões 2,4,8,16; confundir dobro com adição | OL-E; BM; MR |
+| T5-O10 | T5.5 N1 | Identificar quatro pausas e relacionar figuras de mesmo valor | O02; O05–O06 | C11 | Associação nominal/visual; confundir pausas mínima/semibreve | OL; OL-E; BM; AC |
+| T5-O11 | T5.5 N2 | Interpretar cinco pausas e comparar valores | O10; O07 | C11 | Valor nominal, comparação, erro; desconsiderar duração do silêncio | OL; BM; AC |
+| T5-O12 | T5.6 N1 | Construir e interpretar sequências de valores inteiros | O05; O08 | C13, C11 | Montagem, soma, lacuna; confundir quantidade de peças e duração | OL-E; MR |
+| T5-O13 | T5.6 N2 | Construir duração com subdivisões de meio tempo | O12; O06 | C13, C11 | Combinar mínima, semínima e colcheia; contar colcheia como tempo inteiro | OL-E; MR |
+| T5-O14 | T5.6 N3 | Construir duração incluindo silêncio com composição explícita | O13; O10–O11 | C13, C11 | Soma, exatamente uma pausa e lacuna; omitir silêncio | OL-E; MR |
+| T5-O15 | T5.7 N1 | Relacionar durações inteiras a sons isolados e linhas simples | O01; O05 | C12, C03, C10, C11 | Duração isolada, seleção de áudio e linha; confundir ataque e duração | MR; BM |
+| T5-O16 | T5.7 N2 | Discriminar semínima e colcheias isoladas ou em pares | O15; O06 | C12, C03, C10, C11 | Áudio↔linha, mesma duração total; ignorar subdivisão | MR; BM |
+| T5-O17 | T5.7 N3 | Interpretar e reconstruir ritmo de quatro tempos com pausa interna | O16; O11; O14 | C12, C13, C10, C11 | Áudio↔linha e reconstrução; omitir silêncio ou ataques repetidos | MR; OL-E |
+| T5-O18 | T5.8 N1 | Recuperar conhecimentos das sete partes anteriores | O01–O17 | origem | Consolidação, incluindo hastes, construção e três questões auditivas | origem |
+| T5-O19 | T5.8 N2 | Integrar em estímulos novos conhecimentos das sete partes | O18; O01–O17 | origem | Transferência inicial; construção com pausa e reconstrução; erros vinculados à origem | origem |
 
-| Figura | Vale | Quantas cabem numa semibreve | Como aparece na tela |
-| --- | --- | --- | --- |
-| Semibreve | 4 tempos | 1 | 4 tempos |
-| Mínima | 2 tempos | 2 | 2 tempos |
-| Semínima | 1 tempo | 4 | 1 tempo |
-| Colcheia | ½ tempo | 8 | meio tempo (½) |
-| Semicolcheia | ¼ de tempo | 16 | um quarto de tempo (¼) |
+## Receitas por nível
 
-- **Palavras:** "tempo" é cada batida do pulso. A bandeirinha da colcheia se chama **colchete**. Nada de "branca", "preta" ou nomes em inglês.
-- **Ordem na tela:** nomes, figuras e valores aparecem sempre da maior duração para a menor, da esquerda para a direita e de cima para baixo.
-- **Cuidado com o nome "mínima":** a criança pode entender "a menor de todas". A explicação do erro diz "Apesar do nome, a mínima não é a menor."
-- **Figuras sem pauta.** Elas aparecem grandes, sozinhas, porque a altura não importa aqui. Só as pausas aparecem numa pauta **sem clave**, porque a posição diferencia duas delas.
-- **Pausas parecidas:** a da semibreve fica **pendurada** na 4ª linha; a da mínima fica **apoiada** na 3ª linha.
-- **Linha de ritmo:** figuras e pausas sobre uma linha só, sem clave, sem barras e sem fórmula de compasso. Duas colcheias que caem no mesmo tempo aparecem ligadas.
-- **Toda figura mostrada soa** depois da resposta, pelo tempo que vale e com o pulso batendo junto. A pausa soa como silêncio: um tempo com som, a pausa com o pulso e mais um tempo com som. Tocar em "Próxima" corta o som.
-- **Quase certo (~, âmbar):** não conta para os 8 acertos, como na T4.
+Códigos de família são editoriais, não IDs de implementação. Cada tabuleiro, montagem ou questão vale um item.
 
-## Tipos de pergunta em cada rodada
+| Família | Jogo | Ação |
+|---|---|---|
+| PC | listen | Contar intervalos completos de pulso |
+| PI | listen | Selecionar trecho de duração solicitada |
+| PR | listen | Comparar durações: menos/igual/mais |
+| REG | listen | Distinguir regularidade |
+| FN | lightning | Nomear figura |
+| NF | lightning | Selecionar figura pelo nome |
+| FB | lightning | Identificar figura entre duas |
+| FG | lightning | Identificar tipo em grafia/grupo |
+| FE | spot | Encontrar rótulo de figura errado |
+| HD | lightning | Identificar direção da haste |
+| HL | lightning | Identificar lado da haste |
+| HE | spot | Encontrar grafia de haste inválida |
+| FV | lightning | Figura para valor |
+| VF | lightning | Valor para figura |
+| VC | lightning | Comparar valores |
+| VE | spot | Encontrar valor incorreto |
+| EQ | lightning | Determinar quantas figuras menores cabem |
+| DM | lightning | Identificar dobro/metade |
+| GC | lightning | Comparar dois grupos homogêneos |
+| EP | pairs | Associar equivalências de duração |
+| RP | pairs | Associar figuras e pausas |
+| RN | lightning | Nomear pausa |
+| NR | lightning | Selecionar símbolo de pausa |
+| RV | lightning | Determinar valor nominal de pausa |
+| RC | lightning | Comparar pausas |
+| RE | spot | Encontrar pausa com nome errado |
+| FILL | fill | Construir duração e composição solicitadas |
+| SUM | lightning | Determinar duração total |
+| GAP | lightning | Completar lacuna única |
+| AI | listen | Identificar figura isolada pelo som |
+| AS | listen | Selecionar áudio |
+| AL | listen | Áudio para linha rítmica |
+| LA | listen | Linha rítmica para áudio |
+| RS | sequence | Reconstrução de ritmo ouvido |
 
-| Parte | Tipos misturados na rodada |
-| --- | --- |
-| T5.1 | "Quantos tempos durou o som?" · "Qual som durou 2 tempos?" · "O segundo som durou menos, igual ou mais que o primeiro?" · "Em qual as batidas são sempre iguais?" |
-| T5.2 nível 1 | "Que figura é esta?" · "Qual destas é a mínima?" (4 figuras) · duas figuras: "Qual delas é a semínima?" |
-| T5.2 nível 2 | Os três do nível 1 · Ache o erro: "Qual está com o nome errado?" |
-| T5.3 níveis 1 e 2 | "Quantos tempos vale?" · "Qual figura vale 2 tempos?" · duas figuras: "Qual dura mais?" ou "Qual dura menos?" |
-| T5.3 nível 3 | Os três do nível 1 · Ache o erro: "Qual está com o valor errado?" |
-| T5.4 | "Quantas semínimas cabem numa mínima?" · "Qual vale o dobro da semínima?" (ou a metade) · "Qual lado vale mais?" · Pares de mesmo valor |
-| T5.5 nível 1 | Pares figura e pausa · "De que figura é esta pausa?" · "Qual é a pausa da mínima?" (4 pausas) |
-| T5.5 nível 2 | Pares figura e pausa · "Quantos tempos de silêncio?" · duas pausas: "Qual dura mais?" · Ache o erro: "Qual pausa está com o nome errado?" |
-| T5.6 | Complete os tempos · "Quantos tempos tem esta linha?" · "Qual figura falta?" (no nível 3, também "Qual pausa falta?") |
-| T5.7 nível 1 | "Que figura você ouviu?" · "Qual som é a mínima?" · "Qual linha você ouviu?" (2 linhas) |
-| T5.7 nível 2 | "Que figura você ouviu?" (4 opções) · "Qual linha você ouviu?" (3 linhas) · "Qual som é esta linha?" |
-| T5.7 nível 3 | "Qual linha você ouviu?" (3 linhas) · "Qual som é esta linha?" · Monte a sequência: "Ponha na ordem que você ouviu" |
-| T5.8 | Tipos das outras partes |
+| Objetivo | Receita | Total |
+|---|---|---:|
+| T5-O01 | PC ×4 · PI ×2 · PR ×2 · REG ×2 | 10 |
+| T5-O02 | FN ×4 · NF ×4 · FB ×2 | 10 |
+| T5-O03 | FN ×4 · FG ×3 · FE ×3 | 10 |
+| T5-O04 | HD ×4 · HL ×3 · HE ×3 | 10 |
+| T5-O05 | FV ×4 · VF ×3 · VC ×3 | 10 |
+| T5-O06 | FV ×4 · VF ×3 · VC ×3 | 10 |
+| T5-O07 | FV ×4 · VF ×2 · VC ×2 · VE ×2 | 10 |
+| T5-O08 | EQ ×3 · DM ×3 · GC ×2 · EP ×2 | 10 |
+| T5-O09 | EQ ×3 · DM ×2 · GC ×2 · EP ×3 | 10 |
+| T5-O10 | RP ×3 · RN ×4 · NR ×3 | 10 |
+| T5-O11 | RP ×4 · RV ×3 · RC ×1 · RE ×2 | 10 |
+| T5-O12 | FILL ×4 · SUM ×3 · GAP ×3 | 10 |
+| T5-O13 | FILL ×4 · SUM ×3 · GAP ×3 | 10 |
+| T5-O14 | FILL ×4 · SUM ×3 · GAP ×3 | 10 |
+| T5-O15 | AI ×4 · AS ×3 · AL ×3 | 10 |
+| T5-O16 | AI ×3 · AL ×4 · LA ×3 | 10 |
+| T5-O17 | AL ×4 · LA ×3 · RS ×3 | 10 |
+| T5-O18 | PC ×1 · FN ×1 · HD ×1 · FV ×2 · EQ ×1 · RP ×1 · FILL ×1 · AL ×1 · LA ×1 | 10 |
+| T5-O19 | PR ×1 · FG ×1 · HL ×1 · FV ×1 · EQ ×1 · RV ×1 · FILL ×2 · AL ×1 · RS ×1 | 10 |
 
-**Limites por rodada:**
-- o mesmo tipo, no máximo 3 vezes seguidas;
-- a T5 não tem perguntas de Sim / Não;
-- perguntas longas (Pares, Ache o erro, Monte a sequência e Complete os tempos): no máximo 3 de cada. Na T5.5 nível 2 e na T5.6, o jogo principal pode ir a 4. Na T5.4 nível 1, no máximo 2 Pares, porque há poucos tabuleiros diferentes;
-- na T5.8, no máximo 3 perguntas de ouvido.
+## Especificações operacionais aprovadas
 
-## O jogo novo: Complete os tempos
+### T5-P01 — Pulsação, limites do áudio e transferência de andamento
 
-- **Como é:** o pedido fica em cima: "Encha **4 tempos** com **3 figuras**". Embaixo há uma linha de ritmo vazia e botões com as figuras. Tocar num botão põe a figura no fim da linha. O botão "Apagar" tira a última. "Pronto" confirma.
-- **Por que pedir o número de figuras:** sem isso, 4 semínimas resolveriam qualquer pedido de 4 tempos, e ninguém precisaria pensar.
-- **A soma não aparece antes de "Pronto".** Contar é justamente o que se aprende aqui. A linha mostra só quantas figuras já entraram ("2 de 3").
-- **Várias respostas valem.** A API confere a soma e a quantidade, e não uma resposta gravada. A ordem das figuras não importa.
-- **"Pronto" só acende** com a quantidade pedida. Com a quantidade completa, os botões de figura se apagam até o aluno tocar em "Apagar".
-- **Resultado:** soma certa é ✓. Se errou por pouco (meio tempo ou 1 tempo de diferença), é ~. Mais que isso é ✗.
-- **Retorno:** a barra de tempos aparece embaixo da linha, e cada figura ocupa o espaço que vale. Se sobrou ou faltou, isso fica à vista. Depois, o ritmo toca com o pulso. No erro, aparece uma das respostas certas.
-- **Serve depois para:** T6, como "Monte o compasso". Entram a fórmula e as barras, e o resto fica igual.
+O01: quatro contagens, uma por duração 1–4 tempos; duas identificações de duração, duas comparações (uma igualdade com quantidade de ataques diferente, outra de duração menor/maior, alternada entre rodadas), duas regularidades. Entre as contagens ou identificações incluir trecho com ataques repetidos e som sustentado, deixando claro que o enunciado solicita duração total do trecho quando houver vários sons. Preparação: quatro cliques em 0, T, 2T, 3T; começo em 4T, fim nominal em 4T+dT. T=60/BPM; 80 BPM inicial (T=0,75 s). Clique no limite final inteiro quando usado indica encerramento e não tempo extra; não criar clique fora da pulsação para sinalizar fim fracionário. Para colcheia isolada, manter referência de pulso suficiente para ouvir meia unidade (janela comum até pelo menos o próximo pulso). Cliques neutros, sem acento métrico; preparação igual nas alternativas. Regularidade: mesma quantidade de ataques, timbre, intensidade, extensão total e duração de cada clique; variar intervalos entre ataques, não apenas andamento. Exemplo de cinco intervalos regulares 1/1/1/1/1 em unidades de T versus 0,7/1,3/1/1,3/0,7, ambos total 5T; parâmetros exemplificativos. Sem destaque que revele a resposta durante escuta independente. Guiado pode mostrar contagem; repetição livre. Transferência opcional experimental 70/90 BPM com estímulos novos, sem bloqueio nem alteração de 80 BPM obrigatório. Validar ataque, sustentação, liberação, silêncio, relógio de áudio, conforto e distinção do clique. Esforço médio.
 
-**Pedidos que sempre têm resposta** (conferidos por cálculo):
+### T5-P02 — Hastes, grafias e gabaritos visuais
 
-| Nível | Botões | Pedidos (tempos com figuras) |
-| --- | --- | --- |
-| 1 | Semibreve, mínima, semínima | 3 com 2 · 4 com 2 · 4 com 3 · 5 com 2 · 5 com 3 · 5 com 4 · 6 com 2 · 6 com 3 · 6 com 4 |
-| 2 | Mínima, semínima, colcheia | 2 com 3 · 3 com 4 · 3 com 5 · 4 com 5 · 4 com 6 |
-| 3 | Mínima, semínima, colcheia e as 3 pausas delas | Os do nível 2, com 1 das peças sendo pausa |
+O04: 4 direção, 3 lado, 3 Ache o erro. Entre as quatro direções, incluir abaixo, acima e terceira linha (uma ou duas; alternar excedente); opções 'para cima', 'para baixo', 'as duas direções'. Lado: direção informada, direita quando sobe/esquerda quando desce; não inferir direção da nota em pauta se direção é fornecida. Ache o erro: exatamente uma grafia inválida, três válidas, sem marca reveladora; usar notas isoladas dentro da pauta, uma voz, incluir erros de direção e lado, e variar figuras com haste. Terceira linha não é erro se direção e lado forem compatíveis. Semibreve excluída de perguntas de direção/lado; não avaliar comprimento, acordes, grupos complexos, vozes simultâneas nem posição das hastes em suplementares. O03: incluir grafias com haste nas duas orientações e grupos homogêneos com barra, perguntar tipo de figura (não quantidade); barras de ligação não mudam valor nem ataques. Pausas da semibreve/mínima com referência de cinco linhas; pausa semibreve sob quarta, mínima sobre terceira. Em figuras/pausas ou valores, Ache o erro com 4 verdadeiros distintos, 4 rótulos distintos, erro substituído pelo quinto ausente. Validar renderização real, legibilidade, variedade e ausência de pistas. Esforço baixo/médio.
 
-- No nível 3, "3 com 4" vira "Encha 3 tempos com 3 figuras e 1 pausa".
-- Ficam de fora os pedidos que se resolvem só com semínimas, como "4 com 4".
-- Se a soma está certa, mas faltou ou sobrou pausa, é ~.
+### T5-P03 — Proporções, pausas e Pares
 
-## Partes em detalhe
+O08: relações 2/4/8; O09: 2/4/8/16. Nas três questões quantitativas O08 uma de cada; O09 três razões distintas, alternar razão ausente entre rodadas. Para resposta 16, semibreve versus semicolcheia. Em grupos de comparação até quatro figuras de um tipo por lado; na dupla de comparações usar dois resultados diferentes (lado 1/igual/lado 2), alternar o terceiro ausente. Não exigir 16 símbolos na tela; números e divisão guiada suficientes. Pares de equivalência: três durações distintas, grupos homogêneos de 2 ou 4 figuras menores, gabarito pela soma. O08 máximo 2 tabuleiros, O09 3; não repetir conjunto semântico (durações e grupos). Pares figura/pausa: três valores distintos; O10 3 tabuleiros, O11 4, em ambos pelo menos 2 incluem mínima e semibreve. Correção bijetiva completa: 3=✓, 1=~, 0=✗, dois impossíveis. Um tabuleiro é um item. Registrar cada componente apenas para diagnóstico. O11 seis tabuleiros (4 Pares+2 Ache o erro) como composição aprovada, observar fadiga. O11 comparação única deve compartilhar grupo de opções ou alternar excedente entre rodadas. Validar compreensão das frações, proporcionalidade e legibilidade. Esforço baixo/médio.
 
-### T5.1 O pulso
-- **Cartão de exemplo:** um ponto que pulsa no ritmo de um clique, e depois um som comprido por cima. Frase: "A música tem um pulso, como o coração. Cada batida é um tempo. Um som pode durar 1 tempo, 2 tempos ou mais."
-- **Um nível só.** Ainda sem figuras.
-- **Estímulo:** 4 cliques de preparação e depois o som, com o pulso continuando embaixo. Um ponto na tela pisca junto com os cliques de preparação e **para** quando o som começa, para o aluno contar de ouvido.
-- **"Quantos tempos durou o som?":** 1 tempo · 2 tempos · 3 tempos · 4 tempos. As quatro respostas saem em quantidades parecidas. O 3 entra porque aqui ainda não há figura.
-- **"Qual som durou 2 tempos?":** Som 1 · Som 2. A diferença entre os dois é de pelo menos 1 tempo.
-- **"O segundo som durou menos, igual ou mais que o primeiro?":** Menos · Igual · Mais.
-- **"Em qual as batidas são sempre iguais?":** duas séries de palmas, uma regular e outra irregular. Som 1 · Som 2. No máximo 2 por rodada.
-- **Explicação:** acerto "Isso! O som durou 3 tempos."; erro "Foram 3 tempos. Ouça de novo e conte: 1, 2, 3." No retorno, os números acendem junto com o pulso.
+### T5-P04 — Complete os tempos: catálogo, alternativas e correção
 
-### T5.2 As figuras
-- **Cartão de exemplo:** as figuras aparecendo da maior para a menor, e cada uma ganha uma coisa nova: cabeça vazia, haste, cabeça cheia, colchete, dois colchetes. Frase: "O desenho mostra quanto o som dura. Cada figura tem um nome."
-- **Nível 1:** semibreve, mínima, semínima e colcheia, com a haste para cima.
-- **Nível 2:** entra a semicolcheia. A haste vai para os dois lados, e colcheias e semicolcheias também aparecem ligadas, duas a duas. A resposta continua sendo o nome da figura: "Colcheia".
-- **Ache o erro:** só no nível 2. Com 5 figuras, os 4 cartões mostram 4 figuras diferentes, e o cartão errado leva o nome da **quinta**, que não aparece em nenhum outro. A figura errada e a quinta são vizinhas (por exemplo, mínima e semínima). No nível 1 não dá: com 4 figuras, o nome errado se repetiria e entregaria a resposta.
-- **Explicação:** acerto "Isso! É a mínima: cabeça vazia, com haste."; erro "É a semínima: a cabeça é cheia. A da mínima é vazia."
+O12: [16,8,4] unidades; O13: [8,4,2]; O14: as mesmas três figuras e pausas correspondentes. Preservar os 9 pedidos inteiros de O12 e os 5 pedidos de O13/O14, com 4 pedidos distintos por rodada; O14 exatamente uma pausa. Não exigir ordenação nem regra métrica, nem excluir solução válida por barra de ligação. Peça = uma figura ou pausa individual, não par de colcheias como unidade; colcheias podem ser inseridas individualmente. Em soma/peça faltante, utilizar apenas peças do nível; alternativas de lacuna do tipo pedido (somente figura ou somente pausa) com três opções de valores distintos. O14 três lacunas: 2 figuras/1 pausa ou 1 figura/2 pausas alternando. Totais inteiros, 3–6 tempos O12 e 2–4 O13/O14, 3–5 peças na soma; O14 exigir exatamente uma pausa nos exemplos de soma/lacuna também como delimitação inicial aprovada, e 3–6 peças conforme catálogo de montagem. Excluir pedidos sem solução e aqueles resolvidos exclusivamente com semínimas. Sem soma parcial nem largura reveladora antes de confirmar; quantidade visível, edição livre. Correção com quantidade total bloqueada pela interface: ✓ soma e composição exatas; ~ diferença de até 4 unidades (1 tempo) ou soma exata com composição incorreta; ✗ diferença superior a 4 unidades, ainda que composição certa. Item não enviado ou inválido não é erro. Diagnóstico registra diferença e quantidade de pausas; parcial não conta para passagem. Não converter tempos em compasso. Manter fill e variante própria; nenhuma mudança da T6. Validar gerador, duração de rodada e feedback. Esforço médio.
 
-### T5.3 Quanto vale
-- **Cartão de exemplo:** o pulso batendo e a semínima, a mínima e a semibreve enchendo 1, 2 e 4 quadrinhos. Frase: "Aqui no app, a semínima vale 1 tempo. A mínima vale 2 e a semibreve vale 4."
-- **Cartão antes do nível 2:** um quadrinho dividido em 2. Frase: "Num tempo cabem 2 colcheias. Cada uma vale meio tempo."
-- **Cartão antes do nível 3:** o mesmo quadrinho dividido em 4. Frase: "Num tempo cabem 4 semicolcheias. Cada uma vale um quarto de tempo."
-- **Nível 1:** semibreve, mínima e semínima. Valores: 4 · 2 · 1. São 3 respostas, porque só há 3 valores.
-- **Nível 2:** entra a colcheia. Valores: 4 · 2 · 1 · ½.
-- **Nível 3:** entra a semicolcheia. Respostas: 4 dos 5 valores (4 · 2 · 1 · ½ · ¼).
-- **"Qual dura mais?"** e **"Qual dura menos?":** meio a meio. Nos níveis 2 e 3, as figuras são vizinhas na maioria das vezes.
-- **Ache o erro:** só no nível 3, com a mesma regra da T5.2: o valor errado é o da figura que não aparece.
-- **Explicação:** acerto "Isso! A mínima vale 2 tempos."; erro "A mínima vale 2 tempos. Quem vale 4 é a semibreve."
+### T5-P05 — Banco auditivo, montagem e equivalência sonora
 
-### T5.4 Dobro e metade
-- **Cartão de exemplo:** a semibreve se divide em 2 mínimas, que se dividem em 4 semínimas, como uma árvore. Frase: "Cada figura vale o dobro da seguinte. É sempre de 2 em 2."
-- **Nível 1:** da semibreve à colcheia.
-- **Nível 2:** da semibreve à semicolcheia.
-- **"Quantas semínimas cabem numa mínima?":** respostas 2 · 4 · 8 no nível 1 e 2 · 4 · 8 · 16 no nível 2. O sorteio escolhe **primeiro a resposta** e depois o par de figuras. Sem isso, a resposta seria quase sempre 2.
-- **"Qual vale o dobro da semínima?"** (ou a metade): 4 figuras. Nunca se pede o dobro da semibreve, nem a metade da menor figura do nível.
-- **"Qual lado vale mais?":** dois grupos, por exemplo 1 mínima e 3 semínimas. Respostas: Lado 1 · São iguais · Lado 2, em quantidades parecidas. Cada lado tem figuras de um tipo só, no máximo 4.
-- **Pares de mesmo valor:** à esquerda, 3 figuras diferentes; à direita, 3 grupos. Exemplo: semibreve e 4 semínimas, mínima e 2 semínimas, semínima e 2 colcheias. Nenhum grupo passa de 4 figuras, e o mesmo tabuleiro não se repete na rodada.
-- **Explicação:** acerto "Isso! Numa mínima cabem 2 semínimas."; erro "Cabem 4: a semibreve vale 4 tempos, e cada semínima vale 1."
+O15: quatro durações isoladas nos valores 1/2/4 tempos (todos presentes, alternar repetição); três seleções de áudio e três áudio→linha de quatro tempos com mínima/semínima; variar alvos entre cinco linhas possíveis. O16: três durações isoladas de semibreve, mínima, semínima ou colcheia, pelo menos uma colcheia, alternar demais; quatro áudio→linha e três linha→áudio, todas as linhas com quatro tempos e alvos com ao menos um par de colcheias, distratores podem trocar semínima por par (ou inverso) ou alterar ordem, sempre duração total igual. O17: quatro áudio→linha, três linha→áudio e três reconstruções; alvo inicial de quatro tempos, 3 ou 4 cartões, exatamente uma pausa interna de semínima. Alternativas rítmicas de mesma duração, realmente distintas pela assinatura de eventos (início, duração e silêncio em unidades inteiras), preferir mesma quantidade de cartões/ataques em alguns itens, não obrigar quando impedir variedade. Distratores de O17 também com uma pausa interna. Três reconstruções incluem ao menos uma de 3 e uma de 4 cartões; banco reutilizável M=2, S=1, B=duas colcheias=1, R=pausa de semínima=1. B é 1 cartão, 2 figuras, 2 ataques. Agrupamento gráfico não torna áudio diferente; canonicalizar B como dois eventos de meia unidade de tempo. Sem colcheias isoladas na montagem, sem semicolcheias ou pausas nas pontas nesta avaliação; estas podem ser exploradas guiadas, expansão após validação. Não reproduzir própria montagem/alternativas escritas antes de confirmar; em linha→áudio, ouvir e repetir opções é parte da tarefa. Correção: ✓ assinatura sonora e condições explícitas exatas; ~ ao menos uma posição correspondente não integral; ✗ nenhuma; soma igual sozinha não dá parcial nem acerto. Quantidade de cartões exigida bloqueia envio incompleto, sem posições fornecidas contabilizadas. Uma questão por montagem, componentes registrados. Não penalizar duas grafias autorizadas sonoramente equivalentes; com banco fixo a representação canônica é única. Validar ataques, pausas, distratores, carga e acesso. Esforço médio.
 
-### T5.5 As pausas
-- **Cartão de exemplo:** som, silêncio e som, com o pulso batendo o tempo todo; no silêncio, aparece a pausa. Frase: "A pausa é um silêncio que também conta tempo. Cada figura tem a sua."
-- **Segundo exemplo no mesmo cartão:** as pausas da semibreve e da mínima, lado a lado. Frase: "A da semibreve fica pendurada na linha. A da mínima fica apoiada."
-- **Nível 1:** pausas da semibreve, mínima, semínima e colcheia.
-- **Nível 2:** entra a da semicolcheia.
-- **Pares:** 3 figuras e 3 pausas. Pelo menos metade dos tabuleiros tem a semibreve e a mínima juntas, que é a confusão mais comum.
-- **"Quantos tempos de silêncio?":** 4 valores, com a linha "♩ = 1 tempo".
-- **Ache o erro:** só no nível 2, com a mesma regra da T5.2. Os cartões trazem o nome da figura ("Pausa da mínima").
-- **Explicação:** acerto "Isso! É a pausa da mínima: apoiada na linha."; erro "É a da semibreve: ela fica pendurada na linha. São 4 tempos de silêncio."
+### T5-P06 — Receitas, gabaritos, revisão e balanceamento
 
-### T5.6 Complete os tempos
-- **Cartão de exemplo:** o pedido "Encha 4 tempos com 3 figuras" e as figuras entrando uma a uma: mínima, semínima, semínima. A barra enche: 2, 3, 4. Frase: "Escolha figuras que, somadas, deem o número de tempos."
-- **Nível 1:** semibreve, mínima e semínima, só números inteiros.
-- **Nível 2:** entra a colcheia.
-- **Nível 3:** entram as pausas. A semicolcheia fica de fora: somar quartos é difícil demais para a maioria de 8 a 11 anos.
-- **"Quantos tempos tem esta linha?":** 3 a 5 peças, com total de 3 a 6 tempos no nível 1 e de 2 a 4 nos níveis 2 e 3. Quatro números vizinhos como resposta. O total é sempre inteiro: as colcheias e as pausas de colcheia, juntas, aparecem em número par.
-- **"Qual figura falta?":** a linha tem um espaço com "?" e o total escrito ("São 4 tempos"). Só uma resposta completa a conta. No nível 1 são 3 figuras; nos níveis 2 e 3 são 4, da semibreve à colcheia. No nível 3, a pergunta também pode ser "Qual pausa falta?". As opções são só figuras ou só pausas, para não haver duas respostas com o mesmo valor.
-- **Explicação:** acerto "Isso! 2 + 1 + 1 = 4 tempos."; quase "Deu 5 tempos, e o pedido era 4."; erro "Deu 7 tempos, e o pedido era 4. Uma resposta: mínima, semínima, semínima."
+Preservar as 19 receitas aprovadas. Balancear posições pelo conjunto de itens com mesmo número de opções e gabaritos válidos; diferença máxima 1 sempre que viável; quando n pequeno, alternar excedentes entre rodadas e registrar exceção ao teto de 40% ou 50/50 estrito. Não inventar opção nem desordenar alternativas de duração por mera simetria. Sem Sim/Não; até 3 famílias iguais seguidas, 3–4 famílias nas rodadas regulares; revisão pode exceder quatro famílias. O01 comparação de dois itens não cobre três relações por rodada: igualdade mais menor/maior alternadas. O04 4 direções/3 lados/3 erros; terceira linha presente; 4 respostas de três opções podem exigir 2/1/1. O11 1 comparação binária alterna posição entre rodadas se grupo ímpar. Revisões O18 = 1/2/2/1/1/1/2 e O19 = 1/2/1/1/1/2/2 por T5.1–7. Cada revisão: 1 de figuras e 1 de hastes dentro das duas T5.2; 1 pulsação e 2 percepção (3 auditivas, incluindo montagem auditiva se usada); pelo menos 3 jogos; até 3 de cada longo; O19 ao menos uma construção com pausa. Receita de referência O18: O01 contagem, O02 nomeação, O04 direção, O05 valor, O06 subdivisão, O08 equivalência, O10 Pares, O12 montagem, O15 áudio→linha, O16 linha→áudio. O19: O01 comparação, O03 grafia, O04 lado/erro, O07 valor, O09 equivalência, O11 valor de pausa, O13 montagem, O14 montagem, O16 áudio→linha, O17 reconstrução. Alternar modalidades/classe de alvos em rodadas posteriores sem perder cotas. Evidência vinculada à origem, C10–C13 por ação necessária, não mero conteúdo visível. Limites de longos conforme arquitetura. Verificar restrições simultâneas no gerador futuro. Esforço baixo/médio.
 
-### T5.7 Ouça o ritmo
-- **Cartão de exemplo:** uma linha com mínima, semínima e semínima tocando, e cada figura acende na sua vez. Frase: "Conte o pulso e escute quanto cada som dura."
-- **Estímulo:** sempre 4 cliques de preparação e o pulso embaixo. Botão para ouvir de novo, sem limite.
-- **Nível 1:** semibreve, mínima e semínima.
-  - "Que figura você ouviu?": um som, 3 figuras.
-  - "Qual som é a mínima?": Som 1 · Som 2.
-  - "Qual linha você ouviu?": 2 linhas de 4 tempos, só com mínimas e semínimas.
-- **Nível 2:** entram as duas colcheias ligadas. As linhas têm 4 tempos, com mínimas, semínimas e colcheias.
-  - "Que figura você ouviu?": semibreve, mínima, semínima ou duas colcheias.
-  - "Qual linha você ouviu?" e "Qual som é esta linha?": como no nível 3, sem pausa.
-- **Nível 3:** entra a pausa da semínima. As linhas têm 4 tempos; a sequência para montar tem 3 ou 4.
-  - "Qual linha você ouviu?": 3 linhas. As erradas trocam um tempo ou invertem a ordem.
-  - "Qual som é esta linha?": uma linha escrita, Som 1 · Som 2.
-  - "Ponha na ordem que você ouviu": 3 casas e 4 cartões (mínima, semínima, duas colcheias, pausa da semínima), um deles a mais. Nenhum se repete.
-- **A pausa nunca é a primeira nem a última** do trecho, porque nas pontas ela não se ouve.
-- **Colcheias sempre em pares, e nada de semicolcheia** de ouvido.
-- **Explicação:** acerto "Isso! Longo, curto, curto: mínima, semínima, semínima."; erro "O primeiro som durou 2 tempos: é a mínima."
+### T5-P07 — Feedback sonoro experimental, retenção e migração
 
-### T5.8 Revisão
-- **Nível 1:** T5.1 a T5.5, com os primeiros níveis.
-- **Nível 2:** T5.2 a T5.7, com os últimos níveis. São 3 rodadas com 8 ou mais para concluir a T5.
-- Cada rodada usa pelo menos 3 jogos diferentes.
+Experimento D14 aprovado: após acerto tocar resposta correta uma vez; após erro, tocar escolhida seguida da correta quando o contraste sonoro for pertinente (duração/ataques/pausa); se questão gráfica como haste sem diferença sonora, tocar exemplo correto uma vez quando houver som útil, sem repetir áudio equivalente. Demais cartões disponíveis sob demanda; não revelar respostas antes da confirmação, permitir interromper e respeitar volume/acessibilidade. Preservar alternativa original de feedback completo como comparador do piloto, sem modificar T6. Registrar duração, replay, abandono, erros e retenção sem penalizar velocidade. Recuperação opcional 1/3/7/14 dias (1–3 itens direcionados; não acumular atrasos). Preservar desbloqueios, conclusão e tentativas antigas; mapear IDs por versão e não por posição ordinal (novo O04/N3 desloca objetivos posteriores). Hastes T4.8 v1 permanecem evidência histórica, não aprovação automática T5.2 N3. Aluno já adiante mantém acesso; oferecer novo nível/recuperação sem bloqueio retroativo, evidência atual apenas mediante avaliação correspondente. Não misturar itens de versões diferentes em uma tentativa; preservar histórico. Alunos ainda não passaram T5.2 realizam novo N3 quando implantado. Liberação docente e exercícios visuais alternativos não comprovam percepção auditiva. Sem código ou promoção de YAML ativo até implementação compatível. Validar regressão, histórico, acessibilidade e eficácia do feedback. Esforço médio/alto.
 
-## Antes de começar a etapa
-- **Ligação com a T1 e a T4:** o cartão da T5.1 lembra "curto e longo", da T1.4. O da T5.2 lembra a haste, da T4.8.
-- **Palavras novas:** pulso, tempo, figura, semibreve, mínima, semínima, colcheia, semicolcheia, colchete e pausa. São 10, bastante para uma etapa: por isso os nomes vêm em dois níveis e o pulso vem antes, sozinho.
-- **Som:** a T5.1 e a T5.7 precisam de som. Com o som desligado, vale o aviso que o Ouça e responda já mostra.
 
-## O que precisa existir no código
+## Progressão de dificuldade e exemplos originais
 
-**O que já existe e é reaproveitado**
+- O01: antes da avaliação, explorar som sustentado, palmas regulares e ataques repetidos; sem símbolos. Ex.: som de dois intervalos, não três cliques. Feedback contagem sincronizada após resposta.
+- O02: semibreve, mínima, semínima, colcheia com haste para cima; quatro nomes/figuras, duas opções em FB. O03: cinco figuras, haste para cima/baixo, grupos homogêneos de duas figuras com barra; perguntar tipo, não quantas. Em FE rótulo errado é de quinta figura ausente, preferir vizinhas. O04: nota isolada em sol ou fá, posição relativa à terceira linha; direção da haste não muda altura ou valor. Semibreve sem haste, comprimento e múltiplas vozes não avaliados. Ex.: terceira linha, opções acima/abaixo/ambas, gabarito ambas. Para lado, direção informada. Não avaliar grafia de colchetes ou barras além do reconhecimento já previsto.
+- O05–O07: cartões de 4/2/1, depois divisão em 2 e 4; ex.: colcheia = meio tempo; semicolcheia = um quarto. Exibir ♩ = 1 tempo. O05 três opções; O06 quatro; O07 quatro de cinco, com gabarito presente. Comparações mais/menos equilibradas, vizinhas preferenciais. VE quatro figuras/valores distintos, quinto valor ausente. Não usar largura reveladora antes de confirmar.
+- O08–O09: árvore de proporções; ex.: mínima = quatro colcheias; dobro/metade apenas se existe no alcance. Pares: três durações únicas, grupos homogêneos de 2 ou 4 figuras menores. O08 três razões 2,4,8, O09 três distintas dentre 2,4,8,16. Alternar razão ausente. Comparações de grupos até 4 figuras por lado. Não exigir 16 símbolos minúsculos.
+- O10–O11: som-silêncio-som com pulso contínuo; pausa de semibreve pendurada sob quarta linha, de mínima apoiada sobre terceira. Quatro pausas iniciais, depois cinco. RE quatro símbolos e quatro nomes distintos, nome errado do quinto ausente. Pausa de semibreve valor nominal 4 tempos nesta convenção; compasso inteiro é outro uso, fica para T6.
+- O12–O14: construção sem fórmula de compasso e sem barras; quantidade visível, soma oculta. Ex.: quatro tempos com três figuras aceita todas as permutações mínima+semínima+semínima. Ex.: três tempos com quatro peças, exatamente uma pausa, aceita semínima+colcheia+colcheia+pausa de semínima em qualquer ordem. Se soma certa sem pausa: ~. Se 5 tempos no pedido de 3: ✗. Lacuna de figura ou pausa com três alternativas de valores distintos, não misturar tipos. Não exigir agrupamento métrico. Feedback: mostrar soma e barra proporcional após confirmar, exemplo válido no erro, tocar ritmo.
+- O15: 4 durações isoladas nos valores 1/2/4 tempos (aqui 1, 2 ou 4 tempos inteiros, não fração 1/2); selecionar áudio e duas linhas de quatro tempos em M/S. O16: figura isolada de 1/2 tempo é colcheia, não duas colcheias; 3 linhas no áudio→linha, 2 áudios no inverso. Ex.: mínima, semínima, semínima versus mínima, par de colcheias, semínima. O17: 3 ou 4 cartões, exatamente uma pausa de semínima interna; ex.: S,R,B,S. B ocupa um cartão mas é duas figuras e dois ataques. Toda linha tem 4 tempos; gabarito por assinatura, não por mera soma. Três reconstruções com ao menos uma de cada comprimento. Repetições livres, apagar antes de confirmar. 
+- O18/O19: recuperar as sete partes, incluindo uma haste e uma identificação de figura, uma pulsação e duas percepções, com uma construção com pausa na final. Exatamente os itens de origem da receita de referência; variações preservam cotas e gabaritos. Não atribuir C12/C10 quando a audição não for necessária.
 
-| Parte | O que já existe |
-| --- | --- |
-| T5.1 | Ouça e responda com 1 ou 2 sons e respostas de texto (T1) |
-| T5.2 a T5.4 | Relâmpago com respostas de texto; Ache o erro (T4.2); Pares (T4.5) |
-| T5.5 | Pauta sem clave (T3.1); Pares |
-| T5.7 | Ouça e responda com pautas pequenas como resposta (T3.7); Monte a sequência (T4.7) |
+## Catálogo de montagem preservado
 
-**O que é novo**
-- Desenho de uma figura sozinha, grande, e em botão de resposta: as 5 figuras, com a haste para os dois lados, e os pares ligados.
-- Pausas na pauta sem clave: as 5.
-- **Linha de ritmo**, com figuras e pausas, uma peça com "?" e a peça que está soando acesa. É a peça de tela mais importante da etapa: a T6 inteira depende dela.
-- Barra de tempos, para o retorno da T5.3 e da T5.6.
-- Pares, Ache o erro e Monte a sequência com figuras nos cartões, e não só notas e palavras.
-- O jogo Complete os tempos.
-- Cartão de exemplo antes de um nível, e não só antes da parte (T5.3, níveis 2 e 3).
+O12:
 
-**Sons**
-- **Clique do pulso:** curto, feito no próprio Tone.js. Nada a baixar.
-- **Som que dura:** um som contínuo feito no Tone.js, parecido com órgão ou flauta, sempre no Lá4 (a nota não importa aqui). Nada a baixar. Os instrumentos do app não servem:
-  - o piano some aos poucos, e a criança não ouve onde o som acaba;
-  - as gravações de flauta e violino têm 2,5 s e começam a sumir perto de 2,1 s (medido no Lá4). A semibreve dura 3 s.
-- **Velocidade:** 80 batidas por minuto (0,75 s por tempo).
-- **Entre duas notas seguidas**, um corte curto e audível. Sem ele, duas semínimas soam como uma mínima.
-- **Tudo marcado pelo relógio do áudio** (o `at` dos eventos, como já é), e nunca por `setTimeout`. O acender das figuras pode seguir como está.
+| Tempos | Peças | Multiconjuntos | Soluções ordenadas |
+|---:|---:|---:|---:|
+| 3 | 2 | 1 | 2 |
+| 4 | 2 | 1 | 1 |
+| 4 | 3 | 1 | 3 |
+| 5 | 2 | 1 | 2 |
+| 5 | 3 | 1 | 3 |
+| 5 | 4 | 1 | 4 |
+| 6 | 2 | 1 | 2 |
+| 6 | 3 | 2 | 4 |
+| 6 | 4 | 1 | 6 |
 
-**Teoria** (`packages/theory`)
-- valor de cada figura e de cada pausa em **semicolcheias inteiras** (16, 8, 4, 2, 1), para nunca somar ½ e ¼ com número quebrado;
-- quantas de uma cabem na outra; dobro e metade;
-- soma de uma linha de ritmo;
-- quais colcheias aparecem ligadas (as que caem no mesmo tempo).
+O13/O14:
 
-**Sorteio**
-- a mesma figura nunca é a resposta mais de 2 vezes seguidas;
-- as figuras do nível saem em quantidades parecidas. As respostas ficam em ordem fixa, da maior para a menor, então é isso que impede uma posição de passar de 40%;
-- nas perguntas de 2 opções, meio a meio;
-- em Complete os tempos, o mesmo pedido não se repete na rodada.
+| Tempos | Peças | O13 soluções ordenadas | O14 com uma pausa |
+|---:|---:|---:|---:|
+| 2 | 3 | 3 | 9 |
+| 3 | 4 | 6 | 24 |
+| 3 | 5 | 5 | 25 |
+| 4 | 5 | 15 | 75 |
+| 4 | 6 | 15 | 90 |
 
-**Correção na API**
-- Complete os tempos: a resposta é a lista de peças, na ordem. A API soma e compara.
-- As outras usam os formatos que já existem.
+## Áudio, interface e acessibilidade
 
-**Relatório e Revisão**
-- O alvo é a figura ou a pausa: "Mínima · quanto vale", "Pausa da semibreve · nome". Em Pares e em Monte a sequência, é a primeira que o aluno errou.
-- Na T5.1 e em Complete os tempos, o assunto é a parte e o nível.
+80 BPM (0,75 s por tempo); semibreve 3 s, mínima 1,5 s, semínima 0,75 s, colcheia 0,375 s, semicolcheia 0,1875 s nominais. Som sustentado sintetizado em Lá4, clique neutro e relógio do áudio; envelope/corte curto entre ataques e silêncio precisam de escuta real. Sem pistas de altura, intensidade, duração total (quando alvo é organização interna) ou posição correta. Quatro cliques preparatórios; animação preparatória pode parar no início do estímulo. Não criar acento métrico. Repetição livre; opções sonoras disponíveis em tarefas linha→áudio. Laboratório em T5.1/3/4/5/6/7: pulsação, subdivisão visual, comparação, silêncio, construção livre e reprodução, com apoio revelador permitido. No independente, ajuda reveladora converte item em guiado e substitui; interface não reveladora e replay mantêm independência. Fonte de texto >=16 px e alvos >=48 px, contraste, símbolos ✓ ~ ✗, sem vermelho, ampliação e leitores de tela sem revelar o gabarito. Alternativa visual e liberação docente não demonstram audição. Feedback enxuto experimental vs completo original; parar ao avançar. Licenças VexFlow/Bravura/Tone.js citadas na ficha original, confirmar versões e licenças antes da implantação.
 
-**Configuração sugerida** (para virar dados em `packages/games`)
+## Indicadores e continuidade
 
-A configuração estruturada desta etapa está em [CONFIGURACAO.yaml](CONFIGURACAO.yaml). O arquivo YAML é a fonte oficial dos dados de configuração; esta ficha mantém as explicações, regras e exemplos pedagógicos.
+Progresso, evidência atual, histórico por versão separados. Domínio experimental: ≥10 itens independentes válidos em ≥2 momentos, ≥5 cada, ≥80% cada, cobertura das condições essenciais; não bloquear acesso. Transferência e retenção registradas separadamente. Recuperação opcional 1/3/7/14 dias, 1–3 itens, sem acúmulo. T6 depende de C10–C13, fill e linha rítmica; alvo de duração informado na T5 e interpretado por fórmula na T6. Não ensinar agrupamento métrico ou fórmula nesta revisão. Nenhuma alteração T6; C14 preliminar. Migração mapeia T5.2 N3 e os objetivos por versão, mantém desbloqueios e conclusão; hastes T4.8 v1 são evidência histórica, não aprovação automática.
 
-## Referências
+## Fundamentação bibliográfica e limites
 
-Só a ordem e os assuntos vêm dos livros. Nenhum texto ou exercício foi copiado, conforme a regra do projeto. Os PDFs estão em `referencias-trilhas\` e não vão para o git.
+Consulta direta registrada na auditoria de 17/12/2026 (não repetida nesta consolidação). Páginas impressas e PDF distinguem-se. Exemplos são originais; não se publicam livros.
 
-**Livros**
+| Sigla | Obra e localização examinada | Aplicação |
+|---|---|---|
+| OL | Osvaldo Lacerda, Compêndio de Teoria Elementar da Música, 3ª ed., cap. II item 7 p. 3, cap. IV itens 18–21 pp. 9–11 (PDF 5, 8–9) | Hastes, valores e pausas |
+| OL-E | Lacerda, Exercícios de Teoria Elementar da Música, cap. IV PDF 18–20 | Proporções, barras, figuras e pausas |
+| BM | Bohumil Med, Teoria da Música, 4ª ed., cap. IV pp. 20–29 (PDF 11–15) | Duração relativa, hastes, pausas, divisão |
+| MR | Marisa Ramires Rosa de Lima e Sérgio Luiz Ferreira de Figueiredo, Exercícios de Teoria Musical: uma abordagem prática, 6ª ed., pp. 5–6 e 12–16 (PDF 9–10 e 16–20) | Pulso, representação intuitiva, leitura e igualdade |
+| AC | Almir Chediak, Harmonia e Improvisação v. I, parte 1, seção X p. 48 (PDF 50) | Figuras e pausas |
 
-| Sigla | Livro | O que traz para a T5 | Onde entra |
-| --- | --- | --- | --- |
-| **OL-C** | Osvaldo Lacerda, *Compêndio de Teoria Elementar da Música*, cap. IV (Figura da nota, pausa), p. 9 a 11 | As figuras, a divisão de cada uma em duas, as pausas correspondentes. Ligadura e ponto vêm depois, no cap. V, e compasso no VI | Ordem da T5.2 à T5.5; o que fica para a T6 |
-| **OL-E** | Osvaldo Lacerda, *Exercícios de Teoria Elementar da Música*, cap. IV | A ordem: nomear as figuras, comparar quantas cabem, nomear as pausas e achar a figura de mesmo valor | T5.2, T5.4, T5.5 |
-| **BM** | Bohumil Med, *Teoria da Música*, cap. IV (Valores), p. 20 a 29 | Partes da figura (cabeça, haste, colchete), barra de ligação, divisão em dois, pausas | T5.2, T5.4, T5.5 |
-| **MR** | Marisa Ramires e Sérgio Figueiredo, *Exercícios de Teoria Musical*, "Duração" e "Figuras Musicais", a partir da p. 5 | O pulso **antes** das figuras; depois, igualdades entre grupos e leitura de ritmos, já com pausas | T5.1, T5.4, T5.6, T5.7 |
-| **AC** | Almir Chediak, *Harmonia e Improvisação*, v. 1, Parte 1, "Figuras e valores das notas e pausas", p. 48 | Quadro de figuras e pausas, partes da figura | T5.2, T5.5 |
-| **IG** | Ian Guest, *Harmonia: método prático*, v. 1 | O roteiro vai de notas, tom e semitom, escala, intervalos e ciclo das quintas para os acordes, sem figuras nem pausas | Nada para a T5 |
+Lacerda organiza hastes antes dos valores; Med junto aos valores. A D03 é escolha curricular própria, não prescrição de autor. Quatro pulsações preparatórias têm precedente em MR, exercício 8; BPM, receitas, critérios e interação são escolhas do Clube. Ian Guest não foi examinado especificamente para este assunto, não se atribui ausência absoluta de conteúdo. Nenhuma validação empírica inferida da bibliografia.
 
-**O que mudamos em relação aos livros:**
-- Os livros vão até a fusa e a semifusa, ou mais. Paramos na semicolcheia.
-- Nesses capítulos, Lacerda e Med tratam da proporção entre as figuras, e não de quantos tempos cada uma vale. Aqui o valor em tempos vem antes (T5.3), porque "2 tempos" se ouve e se conta, e a proporção vem logo depois (T5.4).
 
-**O que mudou no plano:** a tabela da Fase 1 previa "Monte o compasso" já na T5. Ele fica para a T6, junto com o compasso. No lugar dele entra Complete os tempos, que é a mesma peça sem barras e sem fórmula.
+## Validação e implementação
 
-**Plataformas e bibliotecas**
+Ver [CONFERENCIA.md](CONFERENCIA.md) e [REGISTRO-DE-DECISOES.md](REGISTRO-DE-DECISOES.md). Não se trata de código ou contrato ativo. Recursos anteriores devem ser reaproveitados sem promover a configuração até compatibilização e testes.
 
-| Fonte | Licença | Como usamos na T5 |
-| --- | --- | --- |
-| VexFlow + Bravura | MIT; SIL OFL | Figuras, pausas e linha de ritmo |
-| Tone.js | MIT | Clique do pulso, som contínuo e marcação do tempo |
-| Musicca | Termos proíbem copiar | Nada foi consultado nem copiado para esta ficha |
 
-## A confirmar com o César e o Renan
-- [ ] Dizer "a semínima vale 1 tempo" desde o começo, ou ensinar só a proporção e deixar os tempos para a T6?
-- [ ] "Meio tempo" e "um quarto de tempo" funcionam com 8 e 9 anos? Se não, a T5.3 perde o nível 3, e a semicolcheia fica só como nome e como "quantas cabem".
-- [ ] A semicolcheia precisa estar na T5, ou pode esperar?
-- [ ] Vocês dizem "colchete" ou "bandeirola"? Os livros usam os dois.
-- [ ] Vocês usam sílabas de ritmo ("tá", "ti-ti")? Elas ajudariam na T5.7, mas cada escola usa um jeito.
-- [ ] 80 batidas por minuto é uma boa velocidade para contar os tempos?
-- [ ] O som contínuo do app, sem ser de um instrumento de verdade, incomoda?
-- [ ] As hastes ficam na T4.8 ou vêm para cá? Se vierem, entram como uma parte depois da T5.2, e a etapa passa a 29 rodadas.
-- [ ] 27 rodadas é demais para esta etapa? Vocês já acharam as outras longas. Se for, os níveis 3 são os primeiros a sair.
+## Consolidação de 20/12/2026 — complementos normativos
+A T5 v2.0 aprovada é a base. Os 19 níveis, 34 famílias, seis mecânicas e 28/20 rodadas são preservados. O documento não significa implementação nem ativação. D11 oficial: 10 itens independentes válidos, mínimo 8 integrais, duas boas no último nível de cada parte regular e três na revisão final; boas acumuladas (D17). Híbrido autorizado, inativo, 20 rodadas, uma boa por nível regular e duas na revisão. Falha de áudio ou ajuda que revela resposta invalida evidência; substituir por item independente equivalente ou considerar rodada inconclusiva. Não contar parcial como integral.
+
+### Revisão final
+Nível O19: D11 usa A/B/C; híbrido, quando e se ativado, A/B. O18 permanece como aprovado. Cada receita possui 10 itens e preserva origem, sete partes, três itens auditivos, uma figura e uma haste, ao menos três mecânicas e até três itens por mecânica longa.
+- A: O01/PR, O03/FG, O04/HL, O07/FV, O09/EQ, O11/RV, O13/FILL, O14/FILL, O16/AL, O17/RS.
+- B: O01/REG, O02/NF, O04/HE, O07/VE, O08/DM, O11/RP, O13/SUM, O14/FILL, O16/LA, O17/RS.
+- C: O01/PI, O03/FN, O04/HD, O06/VC, O09/EP, O11/RE, O13/GAP, O14/FILL, O15/AS, O17/RS.
+Não repetir receita para substituir outra variante; se a tentativa não for boa, reaplicar a variante pendente com estímulos inéditos. Revisão não gera crédito duplicado.
+
+### Contrato de implementação e acessibilidade
+PR #47 (Fase 6, aberto na base consultada) retira componentes antigos de hastes da T4. O04 deve possuir gerador próprio T5 para figura de uma voz isolada, acima/abaixo/na terceira linha; não depender de stemSpot legado. Reusar apenas infraestrutura vigente confirmada quando da implementação. Aplicar soundRequired a PC, PI, PR, REG, AI, AS, AL, LA e RS; reproduzir integralmente áudio necessário antes de aceitar resposta (ambas alternativas nas comparações pertinentes); replay livre. Áudio desabilitado/falho não é erro musical. Não revelar pulsos, contagem, duração ou resposta visualmente antes da resposta independente. Alternativa visual acessível é atividade distinta, sem evidência C12 auditiva. Hastes e figuras não exigem identificar altura. Registrar objetivo de origem, família, modalidade, validade, ajuda, resultado e componentes diagnósticos sem multiplicar o item.
+
+### Laboratório e cartões
+Laboratório do Ritmo opcional, livre, não pontuado: pulsação regular/irregular; marcação corporal voluntária, um ataque longo vs vários ataques com igual duração; subdivisões em 2/4; contraste de som e silêncio; montagem e reprodução de sequências com e sem pausas. 80 BPM na avaliação, 70/90 opcionais para transferência; quatro preparatórios neutros, sem acento métrico. Replay e sincronização visual podem ser usados no laboratório, não como pista na avaliação. Sem avaliação de tempo motor: latência, jitter, calibração e acessibilidade exigem estudo próprio. Cartões curtos de cada objetivo: situação vivida, símbolo, relação, contraste, exemplo resolvido e tentativa sem pista; não substituem evidência independente. Recuperação opcional 1/3/7/14 dias, dia 30 para C11/C12, sem dívida ou bloqueio. CP experimental prospectivo em dois momentos, por competência, >=5 itens válidos e >=80% em cada, cobertura essencial; nunca selecionar retrospectivamente as melhores rodadas.
+
+### Fontes e fronteiras
+Consultar [Fundamentação](FUNDAMENTACAO.md), [Objetivos](OBJETIVOS-DE-APRENDIZAGEM.md), [Evidências](EVIDENCIAS-POR-FAMILIA.md), [Itens](ITENS-DE-REFERENCIA.md), [Validação](VALIDACAO-PEDAGOGICA.md) e [Transição T6](TRANSICAO-T6.md). Pausa de semibreve: valor nominal de quatro tempos nesta unidade, não confundir com pausa de compasso inteiro (T6). Ponto, ligadura, acentos e organização métrica ficam na T6. Não exigir soma livre de quartos de tempo; semicolcheia permanece no reconhecimento e proporção. Andamento não altera proporção; semínima vale um tempo apenas na unidade adotada.

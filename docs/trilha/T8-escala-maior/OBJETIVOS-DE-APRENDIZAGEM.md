@@ -30,3 +30,5 @@ Condições, alcance, apoio, erros diagnósticos e passagem: [Ficha](FICHA.md). 
 ## Condições e recuperação por objetivo
 
 Ação e cotas acima preservadas. Para cada nível, pré-requisito e erro diagnóstico estão no [cartão](CARTOES-PEDAGOGICOS.md), evidência e gabarito no [catálogo](ITENS-DE-REFERENCIA.md). Condição adicional: EM11 integral distingue reconhecimento de produção; EM25 integral nominal distingue altura de grafia. Dificuldade progressiva e condição de independência na ficha. Não creditar C20.c por mera ordem, C20.d por teclado isolado, C20.e por feedback. Revisão conserva origem exata e escala conforme YAML; recuperação dirigida, sem novo gate.
+
+T8.3.N1/N2: fornecer escalas completas corretas em tônicas variadas; avaliar relações e tônica estrutural, não construção antecipada. Ao menos três tônicas por receita; nenhuma família deve ter gabarito nominal constante.

@@ -36,11 +36,11 @@ Exemplos originais, não banco fixo, nem exercícios de livros. Cada linha defin
 
 **Enunciado de referência:** Qual cartão quebra a ordem de Dó maior ascendente?
 
-**Estímulo/alternativas:** Quatro cartões de 4 notas: Dó Ré Mi Fá; Ré Mi Fá Sol; Mi Fá Lá Lá; Fá Sol Lá Si.
+**Estímulo/alternativas:** Quatro cartões de 4 notas: Dó Ré Mi Fá; Ré Mi Fá Sol; Mi Fá Sol Si; Fá Sol Lá Si.
 
-**Gabarito e feedback:** Mi Fá Lá Lá: depois de Fá vem Sol.
+**Gabarito e feedback:** Mi Fá Sol Si: depois de Sol vem Lá.
 
-**Geração e teste:** Exatamente um cartão substituído, mesmo número de notas; erro por nome não por comprimento; alternar posição.
+**Geração e teste:** Exatamente um cartão substituído, mesmo número de notas; erro por um nome, não por comprimento ou repetição óbvia; alternar posição.
 
 **Evidência:** visual: ordem
 
@@ -250,7 +250,7 @@ Exemplos originais, não banco fixo, nem exercícios de livros. Cada linha defin
 
 **Gabarito e feedback:** 6: conte a partir da tônica.
 
-**Geração e teste:** Escala dada com nomes sem graus; variar todos os graus 1–7; não contar duplicata da tônica como grau novo.
+**Geração e teste:** Escala pronta dentre as cinco, com nomes sem graus; variar tônicas e graus 1–7; não contar duplicata da tônica como grau novo.
 
 **Evidência:** conceitual: nota→grau
 
@@ -264,7 +264,7 @@ Exemplos originais, não banco fixo, nem exercícios de livros. Cada linha defin
 
 **Gabarito e feedback:** Fá.
 
-**Geração e teste:** Escala dada sem número; alternar posição do correto; graus 1–7.
+**Geração e teste:** Escala pronta dentre as cinco sem número; alternar tônica e posição do correto; graus 1–7.
 
 **Evidência:** conceitual: grau→nota
 
@@ -292,7 +292,7 @@ Exemplos originais, não banco fixo, nem exercícios de livros. Cada linha defin
 
 **Gabarito e feedback:** Dó: grau 1.
 
-**Geração e teste:** Escala ordenada de oitava, não melodia arbitrária; variar direção e representação, limitar escalas já ensinadas.
+**Geração e teste:** Escala ordenada de oitava, não melodia arbitrária; variar direção, representação e tônica entre as cinco escalas fornecidas prontas; não exigir construção antes das partes 4/5.
 
 **Evidência:** conceitual: tônica estrutural, não tonalidade auditiva
 
@@ -306,7 +306,7 @@ Exemplos originais, não banco fixo, nem exercícios de livros. Cada linha defin
 
 **Gabarito e feedback:** Dó maior: nome vem da tônica.
 
-**Geração e teste:** Escala completa correta com direção e altura; nomes de tonalidade não são resposta se estímulo for melodia ambígua.
+**Geração e teste:** Escala completa correta fornecida, variar tônicas entre as cinco e direção; não revelar nome no estímulo; nomes de tonalidade não são resposta se estímulo for melodia ambígua.
 
 **Evidência:** conceitual: nome de escala
 
@@ -320,7 +320,7 @@ Exemplos originais, não banco fixo, nem exercícios de livros. Cada linha defin
 
 **Gabarito e feedback:** Um: grau 1 em duas oitavas.
 
-**Geração e teste:** Variar com pergunta de grau do Dó superior (1 repetido/8 como posição) e relação de oitava; não oferecer 1 e 8 como respostas mutuamente exclusivas sem distinguir conceito.
+**Geração e teste:** Variar tônicas entre as cinco e perguntar o grau da tônica superior (1 repetido/8 como posição) e relação de oitava; não oferecer 1 e 8 como respostas mutuamente exclusivas sem distinguir conceito.
 
 **Evidência:** conceitual: repetição
 
@@ -596,9 +596,9 @@ Exemplos originais, não banco fixo, nem exercícios de livros. Cada linha defin
 
 **Enunciado de referência:** Qual trecho escrito tem altura errada para Fá maior?
 
-**Estímulo/alternativas:** Quatro cartões de três notas, um com Lá–Si natural–Dó.
+**Estímulo/alternativas:** Quatro cartões na mesma clave e registro adequado: Fá Sol Lá; Lá Si natural Dó; Dó Ré Mi; Mi Fá Sol.
 
-**Gabarito e feedback:** O que tem Si natural: use Si♭.
+**Gabarito e feedback:** Lá Si natural Dó: use Si♭.
 
 **Geração e teste:** Mesma clave/registro por opção; erro único no alvo, sem confundir ordem e grafia; declarar qual regra se verifica.
 

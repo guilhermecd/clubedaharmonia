@@ -787,14 +787,20 @@
       {
         "family": "EM25",
         "origin_part": "T8.4",
-        "scale": "Ré",
-        "origin_level": "T8.4.N2"
+        "scale": "Sol ou Ré",
+        "origin_by_scale": {
+          "Sol": "T8.4.N1",
+          "Ré": "T8.4.N2"
+        }
       },
       {
         "family": "EM28",
         "origin_part": "T8.5",
-        "scale": "Fá",
-        "origin_level": "T8.5.N1"
+        "scale": "Fá ou Si♭",
+        "origin_by_scale": {
+          "Fá": "T8.5.N1",
+          "Si♭": "T8.5.N2"
+        }
       },
       {
         "family": "EM30",

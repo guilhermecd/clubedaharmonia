@@ -11,8 +11,9 @@ Achados AUD-T8-01–14: contagem corrigida; posição gráfica corrigida por ref
 | Grafia integral vs segmentos | R03: EM25 integral + segmento; EM27 permanece altura | Proposta; V1/V2 |
 | EM10/EM23 semântica | Contrastes estruturais, pergunta de oitava e grau distintos | Especificado; validar itens |
 | Cotas descida | Dois itens por escala; integral em rodízio, não presumir cobertura CP | Especificado; testar gerador |
+| Tônica sempre Dó na T8.3 | Fornecer escalas prontas em ao menos três tônicas por receita, sem antecipar construção | Especificação candidata; V1/V2 |
 | Carga | Longas classificadas por casas/destinos; medir tempo e replay | V3 pendente |
-| Origem revisão | YAML origin_level, C fixa Ré/Fá | Proposta; conferência estrutural |
+| Origem revisão | YAML origin_level ou origin_by_scale, C preserva alternativas aprovadas | Proposta; conferência estrutural |
 | Mecânicas | Sete jogos; pitch_path variante; distribuição por forma na Conferência | Conferido documentalmente |
 | Validade auditiva | Controles e mustHear/soundRequired, distinção de classificação e seleção | Especificado; áudio real V2/V3 |
 | Tônica e resolução | Introdução guiada, não objetivo novo | Proposta sem gate |

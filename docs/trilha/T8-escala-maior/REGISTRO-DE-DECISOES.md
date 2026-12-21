@@ -83,8 +83,8 @@ As 52 decisões anteriores permanecem aprovadas em sua origem; nenhuma revogada.
 | T8-R02 | atualização candidata | EM11 muda de lightning para sequence com uma fórmula integral e duas lacunas. Mesmo objetivo, ID e cota; fecha lacuna de produção integral, mede carga em V3. Não ativar sem revisão do PR. |
 | T8-R03 | atualização candidata | EM25 uma produção nominal integral e um segmento regular; na revisão C segmento. Mesmo ID/cota, banco reutilizável sem pistas de número de acidentes. |
 | T8-R04 | esclarecimento candidato | EM24 alvo singular, ambos acidentes na escala de dois sinais; N2 retoma dois itens da anterior do tipo; cinco escalas em descida dois itens cada, integral em rodízio; CP não compensado por segmentos. |
-| T8-R05 | esclarecimento candidato | Fixar origens exatas A/B/C no YAML; C usa Ré/Fá dentre alternativas já aprovadas. Rotação de outras origens preservada. |
-| T8-R06 | esclarecimento candidato | Cartões por nível, áudio guiado nas primeiras partes; tônica perceptiva/resolução, tetracordes e nomes tradicionais opcionais, sem novos objetivos obrigatórios. |
+| T8-R05 | esclarecimento candidato | Resolver origens A/B/C no YAML; C conserva as alternativas Sol/Ré e Fá/Si♭, com mapeamento por escala. |
+| T8-R06 | esclarecimento candidato | Cartões por nível, áudio guiado nas primeiras partes; T8.3 apresenta cinco escalas prontas para evitar tônica sempre Dó, sem exigir construção antecipada; tônica perceptiva/resolução, tetracordes e nomes tradicionais opcionais, sem novos objetivos obrigatórios. |
 | T8-R07 | proposta inativa | Detalhar laboratório existente: cinco escalas, modos de apoio, comparação, criação até 12 alturas; Lá/Mi♭ somente após aprovação de catálogo; sem domínio automático. |
 | T8-R08 | esclarecimento candidato | Reutilizar mustHear/soundRequired, relógio e contratos; validar todas as opções necessárias, sem registro auditivo por mera reprodução. |
 | T8-R09 | esclarecimento candidato | Definir requisitos de geração, correção, acessibilidade, QA e fronteira T9–T12, sem código, ativação ou mudança de progressão. |

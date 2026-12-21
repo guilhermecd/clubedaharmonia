@@ -71,3 +71,5 @@ CP experimental: ≥10 independentes válidos, ≥2 momentos predefinidos, ≥5 
 
 
 EM11 integral e EM25 integral são propostas de explicitação, sem alterar pesos nem CP. A amostra CP 34 continua hipótese: verificar viabilidade de cobertura antes de eventual coleta; dois momentos, ≥14/17 global e ≥4/5 auditivo por momento, sem gate. Não imputar cinco escalas descendentes integrais a duas rodadas com apenas dois EM34. Se a cobertura essencial não for observada, estado insuficiente, não falha de passagem.
+
+T8.3: escalas completas prontas em tônicas variadas, sem evidência de construção só por exposição a uma escala que ainda não foi construída pelo aluno.

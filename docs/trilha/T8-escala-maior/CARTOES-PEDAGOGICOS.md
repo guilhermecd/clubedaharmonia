@@ -68,7 +68,7 @@ Um por nível. Ensino com demonstração visual e sonora, exemplo resolvido, aju
 
 **Texto do cartão:** Grau indica a posição relativa à tônica, não uma tecla fixa.
 
-**Demonstração:** Em Dó maior, Mi é 3, Sol é 5. Compare a mesma nota em um recorte diferente da própria escala; grau continua igual.
+**Demonstração:** Em Dó maior, Mi é 3, Sol é 5. Compare Sol em dois recortes de Dó maior (grau 5 em ambos) e depois em uma escala de Sol maior já pronta (grau 1). Não exigir sua construção ainda.
 
 **Erro e recuperação:** Contar posição da tela; ancorar no grau 1 antes de retirar marca.
 
@@ -80,7 +80,7 @@ Um por nível. Ensino com demonstração visual e sonora, exemplo resolvido, aju
 
 **Texto do cartão:** A tônica é o grau 1. Na escala completa de uma oitava, ela aparece nas duas extremidades. Em melodias, a primeira ou a última nota não define necessariamente a tônica.
 
-**Demonstração:** Ouça Sol–Mi–Ré–Dó em contexto de Dó maior, seguido de outra frase que começa em Mi. Compare repouso com continuação; sem cobrar inferência tonal absoluta.
+**Demonstração:** Ouça Dó–Mi–Sol–Mi–Ré–Dó, com referência inicial de Dó e contexto explicitado, depois outra frase que começa em Mi. Compare também duas escalas completas prontas em tônicas diferentes. Compare repouso com continuação; sem cobrar inferência tonal absoluta.
 
 **Erro e recuperação:** Confundir primeira nota com centro tonal; nomear escala dada, não adivinhar tonalidade da melodia.
 

@@ -5,7 +5,8 @@ import type { TFunction } from 'i18next';
 import { keyName, letterName } from './keyboard-text';
 import { staffNoteWithPlace } from './staff-game-text';
 import { positionText } from './staff-text';
-import { barsLabel, t1Feedback } from './t1-text';
+import { barsLabel, movesOf, pathFeedback, t1Feedback, withReview } from './t1-text';
+import { substageTitle } from './trail-text';
 
 type Shape = 'up' | 'down' | 'upDown' | 'downUp';
 type PublicListen = Omit<ListenQuestion, 'correctIndex'>;
@@ -331,4 +332,26 @@ export function listenFeedback(
       return { title: correct ? yes : tr(`listen.answers.${value}`) + '.', line };
     }
   }
+}
+
+/**
+ * The feedback of an Ouça e responda answer, as shown: T1 v2.0 (DC) counts the moves of the
+ * drawing chosen against the right ones (a choice is still ✓ or ✗, never ~); in the reviews of
+ * T1.7, a mistake says the part to take up again.
+ */
+export function listenAnswerFeedback(
+  t: TFunction,
+  q: PublicListen,
+  right: ListenOption,
+  chosen: ListenOption,
+  correct: boolean,
+): { title: string; line: string } {
+  const feedback =
+    q.prompt === 't1PathAll' && right.kind === 'contour' && chosen.kind === 'contour'
+      ? {
+          ...pathFeedback(t, movesOf(right.value), movesOf(chosen.value)),
+          ...(correct ? {} : { title: t('listen.t1.listenAgain') }),
+        }
+      : listenFeedback(t, q, right, chosen, correct);
+  return withReview(t, feedback, q.reviewOf, correct, (p) => substageTitle(t, p));
 }

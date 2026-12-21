@@ -1,0 +1,98 @@
+import { type PublicQuestion, type TrailAnswer, missedCard, missedNote } from '@clube/games';
+import { type Letter, noteAtStep } from '@clube/theory';
+import type { TFunction } from 'i18next';
+import type { AnswerResultDto } from '../api/generated';
+import type { Mistake } from '../components/organisms';
+import { findMistake, keyChoiceMistake, letterName } from '../game-text/keyboard-text';
+import { listenQuestionText, optionLabel } from '../game-text/listen-text';
+import { optionWords } from '../game-text/option-words';
+import { noteOfStaffText } from '../game-text/staff-game-text';
+import { gameName, substageTitle } from '../game-text/trail-text';
+import { noteName } from '../game-text/treble-reading-text';
+import { nearestStep } from '../game-text/write-text';
+
+/** An answer already graded by the API. */
+export interface Graded {
+  answer: TrailAnswer;
+  result: AnswerResultDto;
+}
+
+/**
+ * The end of a round: what was asked and what the student answered in each mistake ("Era Lá.
+ * Você respondeu Sol."), or the subject when the two names alone say nothing. A new kind of
+ * question says its mistake here.
+ */
+export function roundMistakes(
+  t: TFunction,
+  questions: readonly PublicQuestion[],
+  graded: readonly Graded[],
+  /** The part of each question (mixed rounds); `substage` for a round of one part. */
+  parts: readonly (string | undefined)[],
+  substage: string | undefined,
+): Mistake[] {
+  return graded.flatMap((g, i) => {
+    if (g.result.isCorrect) return [];
+    const q = questions[i]!;
+    if (q.kind === 'find' && 'keys' in g.answer) {
+      return [findMistake(t, q.prompt, g.answer.keys, g.result.correctKeys ?? [])];
+    }
+    if (q.kind === 'listen' && 'optionIndex' in g.answer) {
+      const right = q.options[g.result.correctIndex ?? -1];
+      const chosen = q.options[g.answer.optionIndex];
+      const part = parts[i] ?? substage;
+      const subject = part ? substageTitle(t, part) : listenQuestionText(t, q).title;
+      return right && chosen ? [{ right: optionLabel(t, right), chosen: optionLabel(t, chosen), subject }] : [];
+    }
+    if (q.kind === 'spot') return [{ right: '', chosen: '', subject: gameName(t, 'spot') }];
+    if (q.kind === 'sameNote') {
+      const chosen = 'optionIndex' in g.answer ? q.options[g.answer.optionIndex]! : q.note;
+      // the same name an octave lower would say "Era Lá. Você respondeu Lá."
+      const same = chosen.note.letter === q.note.note.letter;
+      const names = { right: letterName(q.note.note.letter), chosen: letterName(chosen.note.letter) };
+      return [{ ...names, ...(same ? { subject: substageTitle(t, parts[i] ?? 'T4.5') } : {}) }];
+    }
+    if (q.kind === 'place') {
+      const step = 'step' in g.answer ? g.answer.step : 0;
+      const nameAt = (at: number) => letterName(noteAtStep(at, q.clefSign ?? 'treble').note.letter);
+      const right = nameAt(nearestStep(g.result.correctSteps ?? [step], step));
+      const chosen = nameAt(step);
+      // in another octave, "Era Lá. Você respondeu Lá." would say nothing
+      return [{ right, chosen, ...(right === chosen ? { subject: gameName(t, 'place') } : {}) }];
+    }
+    if (q.kind === 'pairs') {
+      const card = missedCard(g.result.correctPairs ?? [], g.answer);
+      const linked = 'pairs' in g.answer ? (g.answer.pairs[card] ?? 0) : 0;
+      return [
+        {
+          right: letterName(q.cards[card]!.note.note.letter),
+          chosen: letterName(q.partners?.[linked]?.note.note.letter ?? q.names[linked]!),
+        },
+      ];
+    }
+    if (q.kind === 'sequence') {
+      const names = (g.result.correctNames ?? []) as Letter[];
+      const at = missedNote(names, g.answer);
+      const given = 'names' in g.answer ? g.answer.names[at] : undefined;
+      return names[at] && given ? [{ right: letterName(names[at]), chosen: letterName(given) }] : [];
+    }
+    if (q.kind === 'find') return [];
+    const rightAt = g.result.correctIndex ?? -1;
+    const chosenAt = 'optionIndex' in g.answer ? g.answer.optionIndex : -1;
+    if (q.kind === 'keyChoice') return [keyChoiceMistake(t, q, q.options[rightAt]!, q.options[chosenAt]!)];
+    const chosen = optionWords(t, q, chosenAt);
+    const right = optionWords(t, q, rightAt);
+    if (!right || !chosen) return [];
+    if (q.kind !== 'staffText') return [{ right, chosen }];
+    // "Nota 2" is a note with a name; "Esta nota é o Mi?": the name of the note shown
+    const name = noteName(noteOfStaffText(q, rightAt).note);
+    if (q.ask === 'whichNote') return [{ right: name, chosen: noteName(noteOfStaffText(q, chosenAt).note) }];
+    if (q.ask === 'isNote' || q.ask === 'isG') {
+      // "Esta nota é o Mi?" — "Sim" means the student took it for a Mi
+      const asked = noteName({ letter: q.letter ?? 'G', accidental: 0 });
+      return [{ right: name, chosen: q.options[chosenAt] === 'yes' ? asked : t('keyChoice.otherNote') }];
+    }
+    // "Nota 2" and "Linha" say nothing alone: grouped by part, like the sounds
+    const part = parts[i] ?? substage;
+    return [{ right, chosen, ...(part ? { subject: substageTitle(t, part) } : {}) }];
+  });
+}

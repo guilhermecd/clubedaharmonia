@@ -1,5 +1,4 @@
-import { type PublicQuestion, type TrailAnswer, findSubstage, gameOf, missedCard, missedNote } from '@clube/games';
-import { type Letter, noteAtStep } from '@clube/theory';
+import { type PublicQuestion, type TrailAnswer, findSubstage, gameOf } from '@clube/games';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -7,28 +6,13 @@ import { type AnswerResultDto, type TrailQuestionDto, useSubmitAnswer } from '..
 import { preloadPiano } from '../audio/piano';
 import { Alert, Button } from '../components/atoms';
 import { RoundBar } from '../components/molecules';
-import { ExitDialog, type Mistake } from '../components/organisms';
-import { findMistake, keyChoiceMistake, letterName } from '../game-text/keyboard-text';
-import { listenQuestionText, optionLabel } from '../game-text/listen-text';
-import { optionWords } from '../game-text/option-words';
-import { noteOfStaffText } from '../game-text/staff-game-text';
-import { gameName, substageTitle } from '../game-text/trail-text';
-import { noteName } from '../game-text/treble-reading-text';
-import { nearestStep } from '../game-text/write-text';
+import { ExitDialog } from '../components/organisms';
+import { gameName } from '../game-text/trail-text';
 import { useRound } from '../hooks';
-import { FindView } from './FindView';
-import { LightningView } from './LightningView';
-import { ListenView } from './ListenView';
-import { PairsView } from './PairsView';
-import { PlaceView } from './PlaceView';
+import { QuestionScreen } from './question-views';
 import type { RoundEnd } from './round-end';
-import { KeySequenceView } from './KeySequenceView';
-import { SameNoteView } from './SameNoteView';
-import { SequenceView } from './SequenceView';
-import { SpotView } from './SpotView';
-import { ChangesView } from './ChangesView';
-import { SoundSequenceView } from './SoundSequenceView';
-import { StatementView } from './StatementView';
+import { roundMistakes } from './round-mistakes';
+import { toAnswerDto } from './to-answer-dto';
 import { toQuestion } from './to-question';
 
 /**
@@ -70,21 +54,7 @@ export function TrailRound({
     submit: ({ sessionId, position, answer, timeMs }) =>
       submit.mutateAsync({
         sessionId,
-        data: {
-          position,
-          timeMs,
-          ...('keys' in answer
-            ? { keys: [...answer.keys] }
-            : 'pairs' in answer
-              ? { pairs: [...answer.pairs] }
-              : 'names' in answer
-                ? { names: [...answer.names] }
-                : 'order' in answer
-                  ? { order: [...answer.order] }
-                  : 'optionIndexes' in answer
-                    ? { optionIndexes: [...answer.optionIndexes] }
-                    : answer),
-        },
+        data: { position, timeMs, ...toAnswerDto(answer) },
       }),
   });
   const { round, question, current } = game;
@@ -95,71 +65,7 @@ export function TrailRound({
   };
 
   if (game.finished && round) {
-    const mistakes: Mistake[] = game.graded.flatMap((g, i) => {
-      if (g.result.isCorrect) return [];
-      const q = round.questions[i]!;
-      if (q.kind === 'find' && 'keys' in g.answer) {
-        return [findMistake(t, q.prompt, g.answer.keys, g.result.correctKeys ?? [])];
-      }
-      if (q.kind === 'listen' && 'optionIndex' in g.answer) {
-        const right = q.options[g.result.correctIndex ?? -1];
-        const chosen = q.options[g.answer.optionIndex];
-        const part = parts[i] ?? substage;
-        const subject = part ? substageTitle(t, part) : listenQuestionText(t, q).title;
-        return right && chosen ? [{ right: optionLabel(t, right), chosen: optionLabel(t, chosen), subject }] : [];
-      }
-      if (q.kind === 'spot') return [{ right: '', chosen: '', subject: gameName(t, 'spot') }];
-      if (q.kind === 'sameNote') {
-        const chosen = 'optionIndex' in g.answer ? q.options[g.answer.optionIndex]! : q.note;
-        // the same name an octave lower would say "Era Lá. Você respondeu Lá."
-        const same = chosen.note.letter === q.note.note.letter;
-        const names = { right: letterName(q.note.note.letter), chosen: letterName(chosen.note.letter) };
-        return [{ ...names, ...(same ? { subject: substageTitle(t, parts[i] ?? 'T4.5') } : {}) }];
-      }
-      if (q.kind === 'place') {
-        const step = 'step' in g.answer ? g.answer.step : 0;
-        const nameAt = (at: number) => letterName(noteAtStep(at, q.clefSign ?? 'treble').note.letter);
-        const right = nameAt(nearestStep(g.result.correctSteps ?? [step], step));
-        const chosen = nameAt(step);
-        // in another octave, "Era Lá. Você respondeu Lá." would say nothing
-        return [{ right, chosen, ...(right === chosen ? { subject: gameName(t, 'place') } : {}) }];
-      }
-      if (q.kind === 'pairs') {
-        const card = missedCard(g.result.correctPairs ?? [], g.answer);
-        const linked = 'pairs' in g.answer ? (g.answer.pairs[card] ?? 0) : 0;
-        return [
-          {
-            right: letterName(q.cards[card]!.note.note.letter),
-            chosen: letterName(q.partners?.[linked]?.note.note.letter ?? q.names[linked]!),
-          },
-        ];
-      }
-      if (q.kind === 'sequence') {
-        const names = (g.result.correctNames ?? []) as Letter[];
-        const at = missedNote(names, g.answer);
-        const given = 'names' in g.answer ? g.answer.names[at] : undefined;
-        return names[at] && given ? [{ right: letterName(names[at]), chosen: letterName(given) }] : [];
-      }
-      if (q.kind === 'find') return [];
-      const rightAt = g.result.correctIndex ?? -1;
-      const chosenAt = 'optionIndex' in g.answer ? g.answer.optionIndex : -1;
-      if (q.kind === 'keyChoice') return [keyChoiceMistake(t, q, q.options[rightAt]!, q.options[chosenAt]!)];
-      const chosen = optionWords(t, q, chosenAt);
-      const right = optionWords(t, q, rightAt);
-      if (!right || !chosen) return [];
-      if (q.kind !== 'staffText') return [{ right, chosen }];
-      // "Nota 2" is a note with a name; "Esta nota é o Mi?": the name of the note shown
-      const name = noteName(noteOfStaffText(q, rightAt).note);
-      if (q.ask === 'whichNote') return [{ right: name, chosen: noteName(noteOfStaffText(q, chosenAt).note) }];
-      if (q.ask === 'isNote' || q.ask === 'isG') {
-        // "Esta nota é o Mi?" — "Sim" means the student took it for a Mi
-        const asked = noteName({ letter: q.letter ?? 'G', accidental: 0 });
-        return [{ right: name, chosen: q.options[chosenAt] === 'yes' ? asked : t('keyChoice.otherNote') }];
-      }
-      // "Nota 2" and "Linha" say nothing alone: grouped by part, like the sounds
-      const part = parts[i] ?? substage;
-      return [{ right, chosen, ...(part ? { subject: substageTitle(t, part) } : {}) }];
-    });
+    const mistakes = roundMistakes(t, round.questions, game.graded, parts, substage);
     return renderEnd({
       correct: game.correctCount,
       total: round.questions.length,
@@ -220,18 +126,5 @@ export function TrailRound({
     <ExitDialog answered={game.graded.length} onStay={() => setExitOpen(false)} onLeave={() => void navigate(exitTo)} />
   );
   const shared = { game, part, paused: exitOpen, errorLine, frame: { bar, note, stageLabel, dialog } };
-  if (question.kind === 'find') return <FindView question={question} {...shared} />;
-  // T1 v2.0 (X2): two options chosen together
-  if (question.kind === 'listen' && question.choose)
-    return <ChangesView key={current} question={question} {...shared} />;
-  if (question.kind === 'listen') return <ListenView question={question} {...shared} />;
-  if (question.kind === 'spot') return <SpotView question={question} {...shared} />;
-  if (question.kind === 'sameNote') return <SameNoteView question={question} {...shared} />;
-  if (question.kind === 'place') return <PlaceView question={question} {...shared} />;
-  if (question.kind === 'pairs') return <PairsView question={question} {...shared} />;
-  if (question.kind === 'sequence') return <SequenceView question={question} {...shared} />;
-  if (question.kind === 'keySequence') return <KeySequenceView question={question} {...shared} />;
-  if (question.kind === 'statement') return <StatementView question={question} {...shared} />;
-  if (question.kind === 'soundSequence') return <SoundSequenceView key={current} question={question} {...shared} />;
-  return <LightningView question={question} {...shared} />;
+  return <QuestionScreen question={question} {...shared} />;
 }

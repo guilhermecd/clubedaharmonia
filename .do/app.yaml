@@ -31,6 +31,10 @@ services:
       - key: WEB_ORIGIN
         value: ${APP_URL}
         scope: RUN_TIME
+      # homologação only: teachers may try stages still being built (never in production)
+      - key: PREVIEW_PARTS
+        value: 'true'
+        scope: RUN_TIME
       - key: DATABASE_URL
         value: preencher-no-painel
         type: SECRET
@@ -55,6 +59,10 @@ static_sites:
     envs:
       - key: VITE_API_URL
         value: /api
+        scope: BUILD_TIME
+      # homologação only, with PREVIEW_PARTS of the api (apps/web/src/preview.ts)
+      - key: VITE_PREVIEW_PARTS
+        value: 'true'
         scope: BUILD_TIME
 
 ingress:

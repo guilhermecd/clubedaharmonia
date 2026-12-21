@@ -389,6 +389,7 @@ export const ptBR = {
     inUse: 'Em uso',
     ready: 'Pronta',
     comingSoon: 'Em breve',
+    preview: 'Pré-visualização',
     stages_one: '{{count}} etapa',
     stages_other: '{{count}} etapas',
     readyCount_one: '{{count}} pronta',

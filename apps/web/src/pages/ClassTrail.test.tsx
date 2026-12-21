@@ -153,4 +153,13 @@ describe('Trilhas: to consult and to try', () => {
     expect(screen.getAllByRole('link', { name: /^Experimentar a T2\.\d$/ })).toHaveLength(8);
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
+
+  it('a stage being built (T5): its parts to try, marked as a preview (development and homologação)', async () => {
+    fakeApiRoutes({ 'GET /classrooms': [200, []] });
+    const user = userEvent.setup();
+    renderAt('/teacher/trails');
+    await user.click(await screen.findByRole('button', { name: 'T5 · Figuras e pausas' }));
+    expect(screen.getAllByRole('link', { name: /^Experimentar a T5\.\d$/ })).toHaveLength(8);
+    expect(screen.getAllByText(ptBR.trails.preview).length).toBeGreaterThanOrEqual(8);
+  });
 });

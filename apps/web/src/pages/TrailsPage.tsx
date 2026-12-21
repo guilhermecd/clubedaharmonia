@@ -1,4 +1,4 @@
-import { type Stage, type Substage, minimumRounds, readySubstages } from '@clube/games';
+import { type Stage, type Substage, isPlayableSubstage, minimumRounds, readySubstages } from '@clube/games';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
@@ -7,6 +7,7 @@ import { type Column, DataTable, TrailPanel } from '../components/organisms';
 import { TeacherTemplate } from '../components/templates';
 import { gameName, stageTitle, substageTitle } from '../game-text/trail-text';
 import { TRAILS, trailName } from '../game-text/trails';
+import { PREVIEW_PARTS } from '../preview';
 import { tryLevelPath } from './trial-paths';
 
 type Row = { id: string; stage: Stage; part?: Substage };
@@ -15,6 +16,9 @@ type Row = { id: string; stage: Stage; part?: Substage };
  * "Trilhas": what exists in the app, to consult and to try, with or without a class. Releasing to
  * students is done inside each class.
  */
+/** A part still being built that a teacher may try here (where the build allows it). */
+const previewable = (part: Substage): boolean => PREVIEW_PARTS && !part.assetsReady && isPlayableSubstage(part.id);
+
 export function TrailsPage() {
   const { t } = useTranslation();
   // back from trying a part, its stage is still open
@@ -57,9 +61,10 @@ export function TrailsPage() {
       header: t('trails.columnStatus'),
       cell: ({ stage, part }) => {
         const ready = part ? part.assetsReady : readySubstages(stage).length > 0;
+        const preview = !ready && (part ? previewable(part) : stage.substages.some(previewable));
         return (
           <Pill tone={ready ? 'done' : 'neutral'} className="text-base!">
-            {t(ready ? 'trails.ready' : 'trails.comingSoon')}
+            {t(ready ? 'trails.ready' : preview ? 'trails.preview' : 'trails.comingSoon')}
           </Pill>
         );
       },
@@ -70,7 +75,7 @@ export function TrailsPage() {
       hideHeader: true,
       align: 'right',
       cell: ({ part }) =>
-        part?.assetsReady ? (
+        part && (part.assetsReady || previewable(part)) ? (
           <ButtonLink
             to={tryLevelPath(undefined, part.id)}
             aria-label={t('trial.tryPart', { part: part.id })}

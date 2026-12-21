@@ -28,7 +28,7 @@ function wrongAnswer(question: TrailQuestion, answer: TrailAnswer): TrailAnswer 
   throw new Error(`no wrong answer for ${question.kind}`);
 }
 
-/** T2 version 2.0, tried by a teacher before it is switched on (built part by part). */
+/** T2 version 2.0, the official version since phase 6, tried by a teacher. */
 const LEVELS = [
   ['T2.1', 1],
   ['T2.2', 1],
@@ -57,7 +57,7 @@ for (const [part, level] of LEVELS) {
       request,
     }, info) => {
       test.slow();
-      const { sessionId } = await tryRound(page, request, info, part, level, seed, '2.0');
+      const { sessionId } = await tryRound(page, request, info, part, level, seed);
       await playRound(page, info, sessionId);
       await expect(page.getByRole('status')).toContainText('10 de 10');
     });
@@ -68,7 +68,7 @@ for (const [part, level] of LEVELS) {
     request,
   }, info) => {
     test.slow();
-    const { sessionId } = await tryRound(page, request, info, part, level, 5, '2.0');
+    const { sessionId } = await tryRound(page, request, info, part, level, 5);
     for (const [i, { question, answer }] of (await rightAnswers(sessionId)).entries()) {
       await expect(page.getByRole('progressbar', { name: `Pergunta ${i + 1} de 10` })).toBeVisible();
       await giveAnswer(page, question, wrongAnswer(question, answer));
@@ -85,7 +85,7 @@ test('T2.1: the white key between two black keys of the group of 3, asked withou
 }, info) => {
   // a seed whose round asks for a key inside the group of 3
   for (const seed of [3, 4, 5, 6, 7, 8]) {
-    const { sessionId } = await tryRound(page, request, info, 'T2.1', 1, seed, '2.0');
+    const { sessionId } = await tryRound(page, request, info, 'T2.1', 1, seed);
     const questions = await rightAnswers(sessionId);
     const at = questions.findIndex(
       ({ question }) => question.kind === 'find' && question.prompt.type === 'inside' && question.prompt.size === 3,
@@ -112,7 +112,7 @@ test('T2.2: a black key where the Dó is asked is wrong, and the black keys have
   page,
   request,
 }, info) => {
-  const { sessionId } = await tryRound(page, request, info, 'T2.2', 1, 3, '2.0');
+  const { sessionId } = await tryRound(page, request, info, 'T2.2', 1, 3);
   const questions = await rightAnswers(sessionId);
   const at = questions.findIndex(({ question }) => question.kind === 'find' && question.prompt.type === 'note');
   for (const { question, answer } of questions.slice(0, at)) {
@@ -151,7 +151,7 @@ test('T2.1: the bigger area of each group, above the keys, taps the group near i
   page,
   request,
 }, info) => {
-  const { sessionId } = await tryRound(page, request, info, 'T2.1', 1, 3, '2.0');
+  const { sessionId } = await tryRound(page, request, info, 'T2.1', 1, 3);
   const found = await upTo(page, sessionId, (q) => q.kind === 'find' && q.prompt.type === 'group');
   if (!found || found.question.kind !== 'find') throw new Error('a round of T2.1 asks for a group');
   const answers = page.getByRole('region', { name: ptBR.round.answersRegion });
@@ -178,7 +178,7 @@ test('T2.1: the bigger area of each group, above the keys, taps the group near i
 });
 
 test('T2.1: a tap just below the area, on a white key, is that white key', async ({ page, request }, info) => {
-  const { sessionId } = await tryRound(page, request, info, 'T2.1', 1, 3, '2.0');
+  const { sessionId } = await tryRound(page, request, info, 'T2.1', 1, 3);
   const found = await upTo(page, sessionId, (q) => q.kind === 'find' && q.prompt.type === 'group');
   if (!found || found.question.kind !== 'find') throw new Error('a round of T2.1 asks for a group');
   const answers = page.getByRole('region', { name: ptBR.round.answersRegion });
@@ -192,7 +192,7 @@ test('T2.1: a tap just below the area, on a white key, is that white key', async
 });
 
 test('T2.3: "Toque o …" with no names on the keys; T2.4 N1 with 3 and 4 options', async ({ page, request }, info) => {
-  const { sessionId } = await tryRound(page, request, info, 'T2.3', 1, 3, '2.0');
+  const { sessionId } = await tryRound(page, request, info, 'T2.3', 1, 3);
   const found = await upTo(page, sessionId, (q) => q.kind === 'find' && q.prompt.type === 'note');
   if (!found) throw new Error('a round of T2.3 asks for a note');
   const answers = page.getByRole('region', { name: ptBR.round.answersRegion });
@@ -207,7 +207,7 @@ test('T2.3: "Toque o …" with no names on the keys; T2.4 N1 with 3 and 4 option
     [1, 3],
     [2, 4],
   ] as const) {
-    const round = await tryRound(page, request, info, 'T2.4', level, 3, '2.0');
+    const round = await tryRound(page, request, info, 'T2.4', level, 3);
     const n1 = await upTo(page, round.sessionId, (q) => q.kind === 'name');
     if (!n1) throw new Error('a round of T2.4 names a key');
     await expect(answers.getByRole('button')).toHaveCount(count);
@@ -222,7 +222,7 @@ test('T2.5 V5: nothing before "Pronto"; a montage half right is ~, the given nam
   page,
   request,
 }, info) => {
-  const { sessionId } = await tryRound(page, request, info, 'T2.5', 3, 3, '2.0');
+  const { sessionId } = await tryRound(page, request, info, 'T2.5', 3, 3);
   const found = await upTo(page, sessionId, (q) => q.kind === 'sequence');
   if (!found || found.question.kind !== 'sequence' || !('names' in found.answer)) throw new Error('a montage');
   const answers = page.getByRole('region', { name: ptBR.round.answersRegion });
@@ -251,7 +251,7 @@ test('360 px with keys of 44 px: lit keys whole, the drag said, and dragging nev
     ['T2.3', 2],
     ['T2.4', 3],
   ] as const) {
-    const { sessionId } = await tryRound(page, request, info, part, level, 3, '2.0');
+    const { sessionId } = await tryRound(page, request, info, part, level, 3);
     for (const { question, answer } of await rightAnswers(sessionId)) {
       const scroller = page
         .locator('[role=img], [role=group]')
@@ -296,7 +296,7 @@ test('T2.6 R3: select, unselect and drag keep the marks; never empty; nothing sa
   request,
 }, info) => {
   test.slow();
-  const { sessionId } = await tryRound(page, request, info, 'T2.6', 2, 3, '2.0');
+  const { sessionId } = await tryRound(page, request, info, 'T2.6', 2, 3);
   const found = await upTo(page, sessionId, (q) => q.kind === 'find' && Boolean(q.multiSelect));
   if (!found || found.question.kind !== 'find') throw new Error('a selection');
   const q = found.question;
@@ -357,7 +357,7 @@ test('T2.6 R3: select, unselect and drag keep the marks; never empty; nothing sa
 });
 
 test('T2.6 R1: a farther key with the name is not the next one', async ({ page, request }, info) => {
-  const { sessionId } = await tryRound(page, request, info, 'T2.6', 1, 3, '2.0');
+  const { sessionId } = await tryRound(page, request, info, 'T2.6', 1, 3);
   const found = await upTo(page, sessionId, (q) => {
     if (q.kind !== 'find' || q.prompt.type !== 'octave') return false;
     // a key with the name farther than the next one, the way asked
@@ -384,7 +384,7 @@ test('T2.7: the answers wait for the melody to the end; a sound that does not pl
 }, info) => {
   // the piano does not load: the melody cannot play
   await page.route('**/audio/piano/**', (route) => route.abort());
-  const { sessionId } = await tryRound(page, request, info, 'T2.7', 1, 3, '2.0');
+  const { sessionId } = await tryRound(page, request, info, 'T2.7', 1, 3, { realTime: true });
   const { question, answer } = (await rightAnswers(sessionId))[0]!;
   if (question.kind !== 'listen' || !('optionIndex' in answer)) throw new Error('a listen question');
   const answers = page.getByRole('region', { name: ptBR.round.answersRegion });
@@ -407,7 +407,7 @@ test('T2.7 A5: only the numbered keys answer, in silence, with "Pronto"; the rig
   page,
   request,
 }, info) => {
-  const { sessionId } = await tryRound(page, request, info, 'T2.7', 3, 3, '2.0');
+  const { sessionId } = await tryRound(page, request, info, 'T2.7', 3, 3);
   const found = await upTo(page, sessionId, (q) => q.kind === 'listen' && q.prompt === 'lastKey');
   const q = found?.question;
   if (q?.kind !== 'listen' || !q.keyboard || !found || !('optionIndex' in found.answer)) throw new Error('an A5');
@@ -432,7 +432,7 @@ test('T2.7 A5: only the numbered keys answer, in silence, with "Pronto"; the rig
 });
 
 test('T2.7 A3: the names with the hidden one, filled in after the answer', async ({ page, request }, info) => {
-  const { sessionId } = await tryRound(page, request, info, 'T2.7', 2, 3, '2.0');
+  const { sessionId } = await tryRound(page, request, info, 'T2.7', 2, 3);
   const found = await upTo(page, sessionId, (q) => q.kind === 'listen' && q.prompt === 'missingName');
   const q = found?.question;
   if (q?.kind !== 'listen' || !q.gapNames || !found || !('optionIndex' in found.answer)) throw new Error('an A3');
@@ -444,7 +444,7 @@ test('T2.7 A3: the names with the hidden one, filled in after the answer', async
 });
 
 test('T2.7 A4: the bank of names reused; ~ with some places right', async ({ page, request }, info) => {
-  const { sessionId } = await tryRound(page, request, info, 'T2.7', 3, 3, '2.0');
+  const { sessionId } = await tryRound(page, request, info, 'T2.7', 3, 3);
   const found = await upTo(page, sessionId, (q) => q.kind === 'sequence');
   const q = found?.question;
   if (q?.kind !== 'sequence' || !found || !('names' in found.answer)) throw new Error('an A4');

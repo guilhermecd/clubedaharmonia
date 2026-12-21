@@ -66,25 +66,6 @@
   --spacing-toque-min: var(--toque-min);
 }
 
-/* the card of T4.8: the stems grow from the notes (pathLength is 1) */
-.stems-grow .stem {
-  stroke-dasharray: 1;
-  animation: grow-stem 1s ease-out 0.5s both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .stems-grow .stem {
-    animation: none;
-  }
-}
-@keyframes grow-stem {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 /* Tailwind dark mode follows the same rule as the color tokens */
 @custom-variant dark {
   &:where([data-tema='escuro'], [data-tema='escuro'] *) {

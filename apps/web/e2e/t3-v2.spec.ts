@@ -21,7 +21,7 @@ function wrongAnswer(question: TrailQuestion, answer: TrailAnswer): TrailAnswer 
   throw new Error(`no wrong answer for ${question.kind}`);
 }
 
-/** T3 version 2.0, tried by a teacher before it is switched on (built part by part). */
+/** T3 version 2.0, the official version since phase 6, tried by a teacher. */
 const LEVELS = [
   ['T3.1', 1],
   ['T3.1', 2],
@@ -48,7 +48,7 @@ for (const [part, level] of LEVELS) {
       request,
     }, info) => {
       test.slow();
-      const { sessionId } = await tryRound(page, request, info, part, level, seed, '2.0');
+      const { sessionId } = await tryRound(page, request, info, part, level, seed);
       await playRound(page, info, sessionId);
       await expect(page.getByRole('status')).toContainText('10 de 10');
     });
@@ -59,7 +59,7 @@ for (const [part, level] of LEVELS) {
     request,
   }, info) => {
     test.slow();
-    const { sessionId } = await tryRound(page, request, info, part, level, 5, '2.0');
+    const { sessionId } = await tryRound(page, request, info, part, level, 5);
     for (const [i, { question, answer }] of (await rightAnswers(sessionId)).entries()) {
       await expect(page.getByRole('progressbar', { name: `Pergunta ${i + 1} de 10` })).toBeVisible();
       await giveAnswer(page, question, wrongAnswer(question, answer));
@@ -74,7 +74,7 @@ for (const [part, level] of LEVELS) {
 }
 
 test('CT: two keyboards to choose from, the same keys numbered in both orders', async ({ page, request }, info) => {
-  const { sessionId } = await tryRound(page, request, info, 'T3.2', 1, 3, '2.0');
+  const { sessionId } = await tryRound(page, request, info, 'T3.2', 1, 3);
   const questions = await rightAnswers(sessionId);
   const at = questions.findIndex(({ question }) => question.kind === 'staffText' && question.ask === 'keyOrder');
   expect(at).toBeGreaterThanOrEqual(0);
@@ -95,7 +95,7 @@ test('T3.6: a key chosen in silence can be changed before "Pronto"; the keyboard
   page,
   request,
 }, info) => {
-  const { sessionId } = await tryRound(page, request, info, 'T3.6', 3, 3, '2.0');
+  const { sessionId } = await tryRound(page, request, info, 'T3.6', 3, 3);
   const questions = await rightAnswers(sessionId);
   const at = questions.findIndex(({ question }) => question.kind === 'find');
   for (const [i, { question, answer }] of questions.slice(0, at).entries()) {
@@ -129,7 +129,7 @@ test('T3.7: the answers wait for the melody to the end; a sound that does not pl
 }, info) => {
   // the piano does not load: the melody cannot play
   await page.route('**/audio/piano/**', (route) => route.abort());
-  const { sessionId } = await tryRound(page, request, info, 'T3.7', 1, 3, '2.0');
+  const { sessionId } = await tryRound(page, request, info, 'T3.7', 1, 3, { realTime: true });
   const { question, answer } = (await rightAnswers(sessionId))[0]!;
   if (question.kind !== 'listen' || !('optionIndex' in answer)) throw new Error('a listen question');
   const answers = page.getByRole('region', { name: ptBR.round.answersRegion });

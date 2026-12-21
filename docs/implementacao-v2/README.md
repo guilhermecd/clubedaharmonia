@@ -2,7 +2,7 @@
 
 Acompanha a execução do [diagnóstico](../diagnostico-adequacao-T1-T4.md), aprovado por Guilherme em 18/12/2026 com as decisões abaixo. Cada fase tem uma branch, um Pull Request e um arquivo próprio aqui, com: requisitos pedagógicos, o que foi reaproveitado, alterações, arquivos, testes executados, resultados, divergências, pendências e riscos.
 
-As fichas e os YAML aprovados (`docs/trilha/*/revisao-v2.0/`) são a fonte do conteúdo e não são alterados para acomodar limitações técnicas. Inconsistências ou exigências simultaneamente inviáveis ficam registradas aqui e vão para aprovação.
+As fichas e os YAML aprovados (desde a fase 6, na pasta principal de cada etapa da T1 à T4: `docs/trilha/<etapa>/`) são a fonte do conteúdo e não são alterados para acomodar limitações técnicas. Inconsistências ou exigências simultaneamente inviáveis ficam registradas aqui e vão para aprovação.
 
 ## Decisões de 18/12/2026
 
@@ -31,5 +31,5 @@ As fichas e os YAML aprovados (`docs/trilha/*/revisao-v2.0/`) são a fonte do co
 | 2 · T4 v2.0 | `feat/t4-v2` | [fase-2-t4.md](fase-2-t4.md) | Integrada (PR #31); ativação desligada |
 | 3 · T3 v2.0 | `feat/t3-v2` | [fase-3-t3.md](fase-3-t3.md) | Integrada (PR #35); ativação desligada |
 | 4 · T2 v2.0 | `feat/t2-v2` | [fase-4-t2.md](fase-4-t2.md) | Integrada (PR #37); ativação desligada |
-| 5 · T1 v2.0 | `feat/t1-v2` | [fase-5-t1.md](fase-5-t1.md) | Em revisão (5A–5E feitos); ativação desligada |
-| 6 · Validação integrada e migração | — | — | Aguarda |
+| 5 · T1 v2.0 | `feat/t1-v2` | [fase-5-t1.md](fase-5-t1.md) | Integrada (PR #43); ativação desligada |
+| 6 · Oficialização da v2.0 e remoção da 1.0 | `feat/v2-oficial` | [fase-6-ativacao.md](fase-6-ativacao.md) | Em revisão; migração dos dados preparada, não executada |

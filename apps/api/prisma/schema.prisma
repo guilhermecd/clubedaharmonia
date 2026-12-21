@@ -285,9 +285,10 @@ model GameSession {
   /// challenge, review), with their answers and parts: graded from here. Never sent out.
   questions          Json?
   mode               GameMode
-  /// Content version of the stage when the round was drawn ("1.0", "2.0"): kept, so later
-  /// changes never touch the round, and attempts of two versions are never mixed.
-  contentVersion     String           @default("1.0") @map("content_version")
+  /// Content version of the stage when the round was drawn: "2.0", the only one played since it
+  /// became official; "1.0" in the history before. Kept, so later changes never touch the round,
+  /// and attempts of two versions are never mixed.
+  contentVersion     String           @default("2.0") @map("content_version")
   /// Passing rule of the class when the round was drawn.
   progressionModel   ProgressionModel @default(d11) @map("progression_model")
   /// What the round is evidence of (learning, recovery, transfer, retention).
@@ -429,8 +430,9 @@ model StageProgress {
   /// Rounds with 8 or more on the last level.
   goodRounds       Int         @default(0) @map("good_rounds") @db.SmallInt
   /// Content version the level and good rounds belong to. A finished part keeps the version it
-  /// was finished in: it gives no evidence of another version.
-  contentVersion   String      @default("1.0") @map("content_version")
+  /// was finished in: it gives no evidence of another version. New rows start in "2.0"; rows of
+  /// "1.0" in progress move only by the migration the owner runs (`pnpm migration:v2`).
+  contentVersion   String      @default("2.0") @map("content_version")
   unlockedBy       TrailUnlock @default(trail) @map("unlocked_by")
   /// The teacher who opened it by hand.
   unlockedByUserId String?     @map("unlocked_by_user_id") @db.Uuid

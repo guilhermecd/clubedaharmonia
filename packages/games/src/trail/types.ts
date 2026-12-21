@@ -14,9 +14,6 @@ export type TrailBlock = 'A' | 'B' | 'C';
 /** Games a part can use. `mixed` is a review part that draws from several games. */
 export type TrailGame = 'listen' | 'find' | 'lightning' | 'spot' | 'pairs' | 'place' | 'sequence' | 'mixed';
 
-/** What the Lightning game shows as the question. */
-export type LightningStimulus = 'staff' | 'staff-no-clef' | 'staff-two-notes' | 'key' | 'text';
-
 /** A part of a stage ("sub-etapa" in the sheets, "parte" on the student's screen). */
 export interface Substage {
   /** "T2.3". */
@@ -30,8 +27,6 @@ export interface Substage {
   assetsReady: boolean;
   /** The sheet has text for the example card shown before the part. */
   hasCard: boolean;
-  stimulus?: LightningStimulus;
-  octaves?: 1 | 2;
   /** Other games that come in the rounds of the part, besides its own. */
   extraGames?: readonly TrailGame[];
 }
@@ -46,12 +41,15 @@ export interface Stage {
 }
 
 /**
- * Versions of the content of a stage. `1.0` is what the app plays today (the active
- * `CONFIGURACAO.yaml`); `2.0` is the approved pedagogical revision (`revisao-v2.0/`), built stage
- * by stage and switched on only with the owner's authorization.
+ * Versions of the content of a stage. `2.0` is the only one the app plays (`CONTENT_VERSION`);
+ * `1.0` stays only as the history of rounds, answers and progress made before 2.0 became the
+ * official version (`content_version` in the database), never drawn again.
  */
 export const CONTENT_VERSIONS = ['1.0', '2.0'] as const;
 export type ContentVersion = (typeof CONTENT_VERSIONS)[number];
+
+/** The content version the app plays: every new round and every new progress row records it. */
+export const CONTENT_VERSION: ContentVersion = '2.0';
 
 /**
  * How many good rounds a part needs (set per class).

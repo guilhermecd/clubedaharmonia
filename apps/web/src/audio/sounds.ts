@@ -2,6 +2,7 @@ import { type Instrument, type Noise, type Sound, type SoundEvent, type SynthWav
 import type * as ToneLib from 'tone';
 import type { Players, Sampler } from 'tone';
 import { settings } from '../settings/settings';
+import { soundMs } from './sound-clock';
 
 /**
  * The sounds of the app, kept in public/audio (see the README for the credits):
@@ -191,9 +192,9 @@ function playSynth(Tone: typeof ToneLib, e: SoundEvent, time: number): void {
 export async function playSound(sound: Sound, onEvent?: (index: number) => void): Promise<void> {
   if (isSoundOn()) await schedule(sound);
   if (onEvent) {
-    for (const [i, e] of sound.events.entries()) window.setTimeout(() => onEvent(i), (e.at + 0.05) * 1000);
+    for (const [i, e] of sound.events.entries()) window.setTimeout(() => onEvent(i), soundMs((e.at + 0.05) * 1000));
   }
-  await new Promise((resolve) => window.setTimeout(resolve, (soundLength(sound) + 0.1) * 1000));
+  await new Promise((resolve) => window.setTimeout(resolve, soundMs((soundLength(sound) + 0.1) * 1000)));
 }
 
 /** Hands every note to Tone.js, to sound from now on. */

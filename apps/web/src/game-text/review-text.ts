@@ -129,7 +129,6 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
     );
     return { label, origin, subject: onStaff(t, q.notes[at]!, q.clefSign), lastAnswer: missed };
   }
-  if (q.kind === 'stemSpot') return { label, origin, subject: title, lastAnswer: missed };
   if (q.kind === 'staffText') {
     const note = noteOfStaffText(q, item.rightAnswer.optionIndex ?? 0);
     return { label, origin, subject: onStaff(t, note, q.clefSign), lastAnswer: missed };

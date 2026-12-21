@@ -1,8 +1,8 @@
 /**
  * T3 · Pauta e clave de sol, version 2.0 (sheet
- * `docs/trilha/T3-pauta-e-clave-de-sol/revisao-v2.0/FICHA.md`, §4 to §7, and its
+ * `docs/trilha/T3-pauta-e-clave-de-sol/FICHA.md`, §4 to §7, and its
  * `CONFIGURACAO.yaml`): the families of questions and the recipe of each level. Built part by
- * part; the active version of T3 stays 1.0 (`staff/t3.ts`) until the owner switches it on.
+ * part; the official version since phase 6.
  *
  * Rules of the sheet kept here:
  * - T3.1 (O01, O02): a staff without a clef shows places, not pitches: nothing sounds, not even
@@ -49,7 +49,7 @@ import { type Random, pick, shuffle } from '../random';
 import { balancedPositions } from '../recipe';
 import { type ListenOption, type ListenQuestion, type Sound } from '../listen/questions';
 import { type Family, type LevelSpec, type V2Question, withEvidence } from '../v2/rounds';
-import { drawNote, notesBetween, placeAnswer, staffText } from './t3';
+import { drawNote, notesBetween, placeAnswer, staffText } from './staff-notes';
 
 /** The 9 places inside the staff, Mi4 (1st line) to Fá5 (5th line). */
 const INSIDE = notesBetween('E4', 'F5');

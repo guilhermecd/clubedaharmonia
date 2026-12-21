@@ -26,6 +26,7 @@ import { useHeardSounds } from './heard-sounds';
 import { type QuestionViewProps, shortcutsHint } from './question-view';
 import { COUNT_DELAY } from './staff-player';
 import { TEXT_KEYBOARD } from './text-keyboard';
+import { soundMs } from '../audio/sound-clock';
 
 const LOW_COMMON = midiOf(parsePitchedNote('A3'));
 const HIGH_COMMON = midiOf(parsePitchedNote('E4'));
@@ -66,7 +67,7 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
   const replayed = question.prompt === 'soundOfStaff' ? (grade?.result.correctIndex ?? 0) : 0;
   useEffect(() => {
     if (!replayOnMistake) return;
-    const timer = window.setTimeout(() => void play([replayed], true), COUNT_DELAY * 1000);
+    const timer = window.setTimeout(() => void play([replayed], true), soundMs(COUNT_DELAY * 1000));
     return () => {
       window.clearTimeout(timer);
       stop();
@@ -126,7 +127,7 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
   // T1.7 reviews: after a mistake, the part to take up again
   const feedbackShown =
     feedbackText && grade
-      ? withReview(t, feedbackText, question.reviewOf, grade.result.isCorrect, (p) => substageTitle(t, p, '2.0'))
+      ? withReview(t, feedbackText, question.reviewOf, grade.result.isCorrect, (p) => substageTitle(t, p))
       : undefined;
   // T2.7: after a mistake, the melody plays again with its keys lighting up
   // T2 v2.0 (T2.7): after any answer, on a keyboard with the names, as long as the melody needs

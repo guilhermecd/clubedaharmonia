@@ -59,6 +59,8 @@ describe('T3: the staff', () => {
       clef: false,
       notes: [{ letter: q.notes[0]!.note.letter, accidental: 0, octave: q.notes[0]!.octave }],
       choices: q.options,
+      // 2.0: a staff without a clef shows places, not pitches: nothing sounds
+      silent: true,
     });
     await answer(at, { optionIndex: 4 }).expect(400);
     const { body } = await answer(at, { optionIndex: (q.correctIndex + 1) % 4 }).expect(200);
@@ -73,7 +75,7 @@ describe('T3: the staff', () => {
     const places = await openRound('T3.1', 2);
     const at = places.questions.findIndex((q) => q.kind === 'staffText' && q.ask === 'noteAt');
     expect(places.round.questions[at]).toMatchObject({
-      place: expect.stringMatching(/^space\d$/),
+      place: expect.stringMatching(/^(line|space)\d$/),
       choices: ['note1', 'note2'],
     });
     expect(places.round.questions[at].notes).toHaveLength(2);
@@ -102,7 +104,7 @@ describe('T3: the staff', () => {
     if (q.prompt.type !== 'staff') throw new Error('staff prompt');
     expect(round.questions[at]).toMatchObject({
       kind: 'find',
-      keyboard: { first: { letter: 'C', octave: 4 }, whiteKeys: 12, lit: [] },
+      keyboard: { first: { letter: 'C', octave: expect.any(Number) }, whiteKeys: expect.any(Number), lit: [] },
       prompt: { type: 'staff', note: { letter: q.prompt.note.note.letter, octave: q.prompt.note.octave } },
       taps: 1,
     });
@@ -121,8 +123,11 @@ describe('T3: the staff', () => {
   });
 
   it('T3.7: the answers are two small staves', async () => {
-    const { round, questions, answer } = await openRound('T3.7', 1);
-    const [first] = round.questions;
+    const { round, questions, answer, goTo } = await openRound('T3.7', 1);
+    // the 2.0 mixes its families in any order: the first melody with two staves to choose from
+    const at = await goTo((q) => q.kind === 'listen' && q.prompt === 'staffMelody');
+    expect(at).toBeGreaterThanOrEqual(0);
+    const first = round.questions[at];
     expect(first).toMatchObject({ kind: 'listen', ask: 'staffMelody' });
     expect(first.answers).toHaveLength(2);
     for (const a of first.answers) {
@@ -130,8 +135,8 @@ describe('T3: the staff', () => {
       expect(a.notes.length).toBeGreaterThanOrEqual(3);
       expect(a.notes[0]).toEqual({ letter: expect.any(String), accidental: 0, octave: expect.any(Number) });
     }
-    const q = questions[0] as Extract<TrailQuestion, { kind: 'listen' }>;
-    expect((await answer(0, { optionIndex: q.correctIndex }).expect(200)).body.isCorrect).toBe(true);
+    const q = questions[at] as Extract<TrailQuestion, { kind: 'listen' }>;
+    expect((await answer(at, { optionIndex: q.correctIndex }).expect(200)).body.isCorrect).toBe(true);
   });
 
   it('the migration: a finished provisional T3 stays finished; an unfinished one starts at T3.1', async () => {

@@ -26,16 +26,14 @@ export class TrialRoundsController {
   ) {}
 
   /**
-   * A fixed seed plays a known round again, and a content version is tried before it is switched
-   * on (tests and checks): only where parts can be previewed (`PREVIEW_PARTS`), never in
-   * production. Student rounds have no such fields.
+   * A fixed seed plays a known round again (tests and checks): only where parts can be previewed
+   * (`PREVIEW_PARTS`), never in production. Student rounds have no such field.
    */
   private open(user: AuthUser, classroomId: string | undefined, body: StartTrialRoundDto): Promise<TrailRoundDto> {
-    const asked = body.seed !== undefined || body.contentVersion !== undefined;
-    if (asked && !this.config.get('PREVIEW_PARTS', { infer: true })) {
-      throw new ForbiddenException('a fixed seed or another version only where parts can be previewed');
+    if (body.seed !== undefined && !this.config.get('PREVIEW_PARTS', { infer: true })) {
+      throw new ForbiddenException('a fixed seed only where parts can be previewed');
     }
-    return this.games.openTrialRound(user, classroomId, body.substage, body.level, body.seed, body.contentVersion);
+    return this.games.openTrialRound(user, classroomId, body.substage, body.level, body.seed);
   }
 
   @Roles('teacher')
@@ -48,7 +46,7 @@ export class TrialRoundsController {
   @ApiOkResponse({ type: TrailRoundDto })
   @ApiBadRequestResponse({ description: 'The part has no such level' })
   @ApiForbiddenResponse({
-    description: 'Only teachers; a fixed seed or another version only where parts can be previewed',
+    description: 'Only teachers; a fixed seed only where parts can be previewed',
   })
   @ApiNotFoundResponse({ description: 'Classroom not found (or not theirs), or no such part' })
   @ApiConflictResponse({ description: 'The part is not ready yet' })
@@ -69,7 +67,7 @@ export class TrialRoundsController {
   @ApiOkResponse({ type: TrailRoundDto })
   @ApiBadRequestResponse({ description: 'The part has no such level' })
   @ApiForbiddenResponse({
-    description: 'Only teachers; a fixed seed or another version only where parts can be previewed',
+    description: 'Only teachers; a fixed seed only where parts can be previewed',
   })
   @ApiNotFoundResponse({ description: 'No such part' })
   @ApiConflictResponse({ description: 'The part is not ready yet' })

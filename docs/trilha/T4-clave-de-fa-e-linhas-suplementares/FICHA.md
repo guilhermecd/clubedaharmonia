@@ -1,258 +1,337 @@
-# T4 · Clave de fá e linhas suplementares
+# T4 · Clave de fá e linhas suplementares — v2.0
 
-Fase 1 (teoria elementar) · Bloco A (som e notas) · quarta etapa da trilha.
+**Estado:** especificação pedagógica aprovada (T4-D01–D14, T4-P01–P06, 17/12/2026); validação e implementação pendentes. Não substitui a configuração ativa. Fonte estruturada: [CONFIGURACAO.yaml](CONFIGURACAO.yaml); decisões: [REGISTRO-DE-DECISOES.md](REGISTRO-DE-DECISOES.md); conferência: [CONFERENCIA.md](CONFERENCIA.md).
 
-A T4 completa a leitura de notas que começou na T3. O aluno aprende:
-- que a clave de fá marca o Fá na 4ª linha e serve para os sons graves;
-- a ler as notas da clave de fá a partir do Fá;
-- a ler até 2 linhas suplementares, em cima e embaixo, nas duas claves;
-- que a mesma nota pode ser escrita nas duas claves, e que o Dó central fica entre elas;
-- a **escrever** a nota na pauta, e não só reconhecer;
-- para que lado vai a haste.
+## 1. Finalidade e escopo
 
-**Ficam para a T5:** os nomes e as durações das figuras. Aqui a haste é só desenho.
-**Ficam fora da Trilha 1:** a clave de dó e as claves em outras linhas.
+Fase 1, Bloco A. Fechar o ciclo som→nomes/teclado→pauta→integração. Pré-requisitos: T1–T3 v2.0; C01/C02, C06/C07 e C08/C09. A T4 amplia leitura e escrita, sem cobrar execução pianística ou ouvido absoluto. Clave de fá na quarta linha; clave de sol na segunda. As claves favorecem a legibilidade, não separam de forma absoluta grave/agudo. Uma posição gráfica não fixa uma altura sem clave ou outra referência. Dó central = C4/MIDI 60, não centro da tela; números internos, nomes Dó–Ré–Mi na interface. Teclas pretas têm nomes estudados na T7.
 
-- **Partes (sub-etapas):** 9 (T4.1 a T4.9)
-- **Níveis no total:** 14
-- **Jogos que já existem:** **Relâmpago** e **Ache no instrumento**
-- **Jogos novos:** **Ache o erro**, **Pares**, **Ponha na pauta** e **Monte a sequência** (já desenhado no canvas, estreia aqui)
-- **Rodadas mínimas para concluir:** 24 (de 10 perguntas cada), cerca de 40 a 60 minutos (estimativa)
+Até duas linhas suplementares em cada direção, inclusive espaços externos; 17 posições por clave, 29 alturas distintas. Notas sem haste para trabalhar altura, sem atribuir duração em segundos. D03 resolvida: hastes (direção e lado) formalmente na T5; preservar materiais v1 e não mudar a T5 ainda. Clave de dó, claves em outras linhas, valores e intervalos formais fora do escopo.
 
-## Resumo para programar
+## 2. Arquitetura e passagem
 
-| Parte | Assunto | Jogo principal | Também aparece | Tipo de resposta | Níveis | Rodadas mínimas |
-| --- | --- | --- | --- | --- | --- | --- |
-| T4.1 | A clave de fá | Relâmpago | | 4 nomes; 2 claves; Nota 1 / Nota 2; Sim/Não | 1 | 2 |
-| T4.2 | As notas na clave de fá | Relâmpago | Ache o erro | 4 nomes; Nota 1 / Nota 2; 4 cartões | 2 | 3 |
-| T4.3 | Linhas suplementares na clave de sol | Relâmpago | Ache o erro | 4 nomes; 4 textos; Nota 1 / Nota 2; 4 cartões | 1 | 2 |
-| T4.4 | Linhas suplementares na clave de fá | Relâmpago | Ache o erro | Igual à T4.3 | 1 | 2 |
-| T4.5 | As duas claves | Pares | Relâmpago | Ligar 3 pares; 2 claves; 4 nomes; 2 pautas pequenas; 3 textos | 2 | 3 |
-| T4.6 | Escreva a nota | Ponha na pauta | | Mover a nota e confirmar | 2 | 3 |
-| T4.7 | Leia e toque | Ache no instrumento | Monte a sequência | Tocar a tecla; pôr nomes em ordem | 2 | 3 |
-| T4.8 | Hastes | Ache o erro | Relâmpago | 4 cartões; Nota 1 / Nota 2; setas; 2 textos | 1 | 2 |
-| T4.9 | Revisão | Todos, misturados | | Conforme a pergunta | 2 | 4 |
-| **Total** | | | | | **14** | **24** |
+| Parte | Título | Níveis | D11 | Piloto |
+|---|---|---:|---:|---:|
+| T4.1 | A clave de fá | 1 | 2 | 1 |
+| T4.2 | As notas na clave de fá | 2 | 3 | 2 |
+| T4.3 | Linhas suplementares na clave de sol | 1 | 2 | 1 |
+| T4.4 | Linhas suplementares na clave de fá | 1 | 2 | 1 |
+| T4.5 | As duas claves | 2 | 3 | 2 |
+| T4.6 | Escreva a nota | 2 | 3 | 2 |
+| T4.7 | Leia e toque | 2 | 3 | 2 |
+| T4.8 | Ouça nas duas claves | 1 | 2 | 1 |
+| T4.9 | Revisão | 2 | 4 | 3 |
+| Total | | 14 | 24 | 15 |
 
-**Regra de passagem:** igual à T1, à T2 e à T3.
-- Cada rodada tem 10 perguntas, todas do mesmo nível. Um tabuleiro de Pares, um Ache o erro ou uma sequência vale **1 pergunta**.
-- Com 8 ou mais, passa de nível.
-- No último nível de cada parte, são 2 rodadas com 8 ou mais. Na T4.9, são 3.
-- O professor pode abrir à mão.
+Sete jogos: Relâmpago, Ache o erro, Pares, Ponha na pauta, Ache no instrumento, Monte a sequência, Ouça e responda. Laboratório/exploração não pontuado. D11 vigente: dez itens, oito ✓, uma boa nos níveis não finais, duas no último regular, três no último da revisão. Piloto autorizado: uma boa por nível e duas boas acumuladas no último de T4.9 (15 rodadas/150 questões vs 24/240); D17 geral aberta. Não contar ~. Não cronometrar passagem. Repetir áudio livremente. Ajuda reveladora registra tentativa guiada, substitui por item independente equivalente; erro de geração substituído sem penalizar. Recuperação direcionada após erros; liberação docente preservada, não equivale a domínio.
 
-## Regras da etapa
+## 3. Mapeamento musical e renderização
 
-- **Nomes em Dó-Ré-Mi.** Nada de letras: a clave de fá **não** é apresentada como "F".
-- **Linhas e espaços** continuam contados de baixo para cima.
-- **Linhas suplementares** são contadas a partir da pauta: a 1ª é a mais perto. Na tela: "1ª em cima", "2ª em cima", "1ª embaixo", "2ª embaixo". No máximo 2 para cada lado.
-- **Alcance:**
+Posição interna 0 = primeira linha, +1 por passo diatônico; -4 até +12. Linhas da pauta numeradas de baixo para cima; suplementares numeradas da pauta para fora. Na posição externa, desenhar somente linhas necessárias, localmente sob/ao redor da nota. Exemplos: Ré4 em sol (posição -1) sem linha extra, Dó4 (-2) uma, Si3 (-3) uma, Lá3 (-4) duas.
 
-| Clave | Dentro da pauta | Embaixo da pauta | Em cima da pauta |
-| --- | --- | --- | --- |
-| Sol | Mi4 a Fá5 | Ré4, Dó4 (1ª), Si3, Lá3 (2ª) | Sol5, Lá5 (1ª), Si5, Dó6 (2ª) |
-| Fá | Sol2 a Lá3 | Fá2, Mi2 (1ª), Ré2, Dó2 (2ª) | Si3, Dó4 (1ª), Ré4, Mi4 (2ª) |
+| Posição | Descrição | Sol (MIDI) | Fá (MIDI) | Linhas extras |
+|---:|---|---|---|---:|
+| -4 | 2ª linha inferior | Lá3 (57) | Dó2 (36) | 2 |
+| -3 | 2º espaço inferior | Si3 (59) | Ré2 (38) | 1 |
+| -2 | 1ª linha inferior | Dó4 (60) | Mi2 (40) | 1 |
+| -1 | 1º espaço inferior | Ré4 (62) | Fá2 (41) | 0 |
+| 0 | 1ª linha | Mi4 (64) | Sol2 (43) | 0 |
+| 1 | 1º espaço | Fá4 (65) | Lá2 (45) | 0 |
+| 2 | 2ª linha | Sol4 (67) | Si2 (47) | 0 |
+| 3 | 2º espaço | Lá4 (69) | Dó3 (48) | 0 |
+| 4 | 3ª linha | Si4 (71) | Ré3 (50) | 0 |
+| 5 | 3º espaço | Dó5 (72) | Mi3 (52) | 0 |
+| 6 | 4ª linha | Ré5 (74) | Fá3 (53) | 0 |
+| 7 | 4º espaço | Mi5 (76) | Sol3 (55) | 0 |
+| 8 | 5ª linha | Fá5 (77) | Lá3 (57) | 0 |
+| 9 | 1º espaço superior | Sol5 (79) | Si3 (59) | 0 |
+| 10 | 1ª linha superior | Lá5 (81) | Dó4 (60) | 1 |
+| 11 | 2º espaço superior | Si5 (83) | Ré4 (62) | 1 |
+| 12 | 2ª linha superior | Dó6 (84) | Mi4 (64) | 2 |
 
-- **Números das oitavas** (Dó4, Lá3) são só para o código. O aluno nunca os vê.
-- **Nota sem haste** da T4.1 à T4.7. Na T4.8, cabeça cheia, com haste.
-- **Opções de nome:** 4 nomes vizinhos. Quando a clave é a de fá, o nome que aquela posição teria na **clave de sol** entra entre as opções sempre que possível, porque é a confusão mais comum. As opções erradas podem passar do alcance da tabela.
-- **Toda nota mostrada soa** depois da resposta (piano). Nas sequências, soam todas, na ordem.
-- **Quase certo (~, âmbar):** aparece quando parte da resposta está certa. Vale a regra que o app já usa em "toque todos os Dós". Se o app ainda não tiver regra, o ~ **não conta** como acerto.
+Equivalências exatas: Lá3, Si3, Dó4, Ré4, Mi4. Uma nota em cada clave com mesmo MIDI deve soar igual (mesmo timbre e parâmetros). O01 determina clave entre sol e fá apenas se o nome fixa resposta única; sem áudio antes. A escolha de clave não deve ser sempre fá.
 
-## Tipos de pergunta em cada rodada
+## 4. Ciclo didático e especificação dos níveis
 
-| Parte | Tipos misturados na rodada |
-| --- | --- |
-| T4.1 | "Que nota é esta?" · duas notas: "Qual delas é o Fá?" · "Qual é a clave?" · "Esta nota é o Fá?" (Sim / Não, no máximo 2) |
-| T4.2 | "Que nota é esta?" · duas notas: "Qual delas é o Ré?" · Ache o erro: "Qual está com o nome errado?" |
-| T4.3 e T4.4 | "Que nota é esta?" · "Em que linha suplementar está a nota?" · duas notas: "Qual delas é o Lá?" · Ache o erro |
-| T4.5 nível 1 | Pares nota e nome · "Qual é a clave?" · "Que nota é esta?", trocando de clave |
-| T4.5 nível 2 | Pares da mesma nota nas duas claves · "Qual pauta mostra a mesma nota?" · "A Nota 2 é igual, mais grave ou mais aguda que a Nota 1?" |
-| T4.6 nível 1 | "Ponha o Lá" · "Ponha a nota desta tecla" · "Ponha a nota logo acima desta" (ou logo abaixo) |
-| T4.6 nível 2 | "Ponha o Lá em cima da pauta" (ou embaixo) · "Ponha a nota desta tecla" · "Escreva esta mesma nota na outra clave" |
-| T4.7 | "Toque esta nota" · duas notas: "Toque a mais grave" (ou aguda) · "Monte a sequência" |
-| T4.8 | Ache o erro: "Qual haste está errada?" · "Para onde vai a haste?" (setas) · duas notas: "Qual está certa?" · "De que lado fica a haste?" |
-| T4.9 | Tipos das outras partes |
+Cartões guiados precedem a avaliação, com referências, som e demonstrações. Retirar legendas/destaques reveladores antes do item independente. Leitura combinada: referência inicial Fá3, outras referências conhecidas (Sol2/Lá3, Dó4), reconhecimento direto e relações de vizinhança. Na pauta de sol recuperar referências da T3. A ideia de transcrição é conservar altura, não posição. Cada objetivo possui dez itens, uma evidência primária por questão; componentes para diagnóstico, não novos itens. Os exemplos abaixo são originais e ilustrativos, não banco fechado. IDs versionados T4-O01–O14; prefixo O nos quadros = T4-O.
 
-**Limites por rodada:**
-- o mesmo tipo, no máximo 3 vezes seguidas;
-- Sim / Não, no máximo 2;
-- "Qual é a clave?", no máximo 3 (só tem 2 respostas);
-- perguntas longas (Pares, Ache o erro e Monte a sequência): no máximo 3 de cada. Na T4.5 e na T4.8, o jogo principal pode ir a 4. Esse limite vale na trilha: no **Treino livre** de um jogo só, a rodada tem 10 perguntas daquele jogo.
+### T4-O01 — T4.1 N1
 
-## Os jogos novos
+**Objetivo:** Identificar a referência da clave de fá e deduzir as notas vizinhas. **Pré-requisitos:** T3-O05, C06. **Competências:** C08; C06. **Condição:** bass D3–G3; determinações de clave em posições 4–7, com nomes de ambas as claves. **Dificuldade/erro diagnóstico:** Aplicar a clave de sol ou trocar a direção da sequência.
 
-### Ache o erro
-- **Como é:** 4 cartões em grade 2 × 2. Cada um tem uma pauta pequena com uma nota e o nome embaixo. Três estão certos e um está errado. O aluno toca no errado.
-- **Na T4.8:** os cartões não têm nome. O erro está na haste.
-- **Erro plausível:** o nome errado é o de uma nota vizinha ou o que a posição teria na outra clave.
-- **Os 4 cartões mostram notas diferentes.** Assim ninguém acha o erro só comparando os desenhos.
-- **Retorno:** o cartão errado mostra o nome certo, e as 4 notas soam.
-- **Serve depois para:** T5, T6, T8, T9 e T12.
+**Cartão e prática guiada:** Explicar por que os dois pontos indicam Fá e descobrir Ré/Mi/Sol ao redor.
+
+| Família | Qtde. | Jogo | Evidência | Exemplo e gabarito |
+|---|---:|---|---|---|
+| NOM  | 4 | lightning | Nome da nota | Terceira linha em fá → Ré. |
+| REF  | 2 | lightning | Escolha da nota de referência | Entre Mi3 e Fá3, qual é Fá? → Fá3. |
+| CLV  | 2 | lightning | Determinação de clave | Pauta sem clave, 3ª linha, Si → sol; Ré → fá. |
+| VIZ  | 2 | lightning | Relação nominal | Qual nome fica logo acima de Fá3? → Sol. |
+| **Total** | **10** | | | |
+
+**Passagem:** dez itens independentes, ≥8 ✓; parcial não pontua. Feedback curto identifica posição/clave/registro correto e recupera erro específico. Não revelar resposta antes da confirmação.
+
+### T4-O02 — T4.2 N1
+
+**Objetivo:** Nomear e relacionar Dó3–Lá3 na clave de fá. **Pré-requisitos:** O01. **Competências:** C08; C06. **Condição:** bass C3–A3. **Dificuldade/erro diagnóstico:** Transferir nomes da clave de sol.
+
+**Cartão e prática guiada:** Explorar a partir do Fá3 e das posições Dó3 e Lá3.
+
+| Família | Qtde. | Jogo | Evidência | Exemplo e gabarito |
+|---|---:|---|---|---|
+| NOM  | 4 | lightning | Nomeação | 2º espaço → Dó. |
+| VIZ  | 3 | lightning | Vizinhança | Nota imediatamente abaixo de Fá3 → Mi3. |
+| ERR  | 3 | spot | Identificar rótulo incorreto | C3/Dó, D3/Ré, F3/Fá, A3/Sol → quarto cartão, Lá. |
+| **Total** | **10** | | | |
+
+**Passagem:** dez itens independentes, ≥8 ✓; parcial não pontua. Feedback curto identifica posição/clave/registro correto e recupera erro específico. Não revelar resposta antes da confirmação.
+
+### T4-O03 — T4.2 N2
+
+**Objetivo:** Ler as nove posições internas e sequências curtas em fá. **Pré-requisitos:** O02. **Competências:** C08; C02/C06 conforme item. **Condição:** bass G2–A3; sequências 3–4 notas vizinhas ou repetidas. **Dificuldade/erro diagnóstico:** Perder direção ou usar a clave errada.
+
+**Cartão e prática guiada:** Usar Sol2, Fá3 e Lá3 como referências; ler uma sequência em ambas as direções.
+
+| Família | Qtde. | Jogo | Evidência | Exemplo e gabarito |
+|---|---:|---|---|---|
+| NOM  | 4 | lightning | Nomeação | 1ª linha → Sol. |
+| REL  | 2 | lightning | Leitura relacional | Sol2–Lá2–Si2 → subiu duas vezes. |
+| SEQ-N  | 2 | sequence | Montagem nominal | D3 E3 E3 F3 → Ré Mi Mi Fá. |
+| ERR  | 2 | spot | Erro único | G2/Sol, A2/Lá, C3/Dó, D3/Mi → quarto, Ré. |
+| **Total** | **10** | | | |
+
+**Passagem:** dez itens independentes, ≥8 ✓; parcial não pontua. Feedback curto identifica posição/clave/registro correto e recupera erro específico. Não revelar resposta antes da confirmação.
+
+### T4-O04 — T4.3 N1
+
+**Objetivo:** Nomear e localizar linhas e espaços externos em sol. **Pré-requisitos:** T3-O09. **Competências:** C08; C06. **Condição:** treble A3–D4 e G5–C6. **Dificuldade/erro diagnóstico:** Contar na direção errada; confundir linha e espaço.
+
+**Cartão e prática guiada:** Estender Dó central e Sol5 para as posições externas, primeiro abaixo, depois acima.
+
+| Família | Qtde. | Jogo | Evidência | Exemplo e gabarito |
+|---|---:|---|---|---|
+| NOM  | 4 | lightning | Nomeação | 2ª linha suplementar inferior → Lá3. |
+| SUP  | 3 | lightning | Identificação de posição | Si3 → 2º espaço suplementar inferior. |
+| ERR  | 3 | spot | Erro único | A3/Lá, B3/Si, D4/Ré, C6/Mi → quarto, Dó. |
+| **Total** | **10** | | | |
+
+**Passagem:** dez itens independentes, ≥8 ✓; parcial não pontua. Feedback curto identifica posição/clave/registro correto e recupera erro específico. Não revelar resposta antes da confirmação.
+
+### T4-O05 — T4.4 N1
+
+**Objetivo:** Transferir a lógica das suplementares para fá. **Pré-requisitos:** O01–O04. **Competências:** C08; C06. **Condição:** bass C2–F2 e B3–E4. **Dificuldade/erro diagnóstico:** Aplicar nomes de sol ou inverter região.
+
+**Cartão e prática guiada:** Comparar Dó4 nas duas claves e estender as posições externas de fá.
+
+| Família | Qtde. | Jogo | Evidência | Exemplo e gabarito |
+|---|---:|---|---|---|
+| NOM  | 4 | lightning | Nomeação | 2ª linha suplementar superior → Mi4. |
+| SUP  | 3 | lightning | Identificação de posição | Fá2 → 1º espaço suplementar inferior, sem linha extra. |
+| ERR  | 3 | spot | Erro único | C2/Dó, D2/Ré, E2/Mi, B3/Sol → quarto, Si. |
+| **Total** | **10** | | | |
+
+**Passagem:** dez itens independentes, ≥8 ✓; parcial não pontua. Feedback curto identifica posição/clave/registro correto e recupera erro específico. Não revelar resposta antes da confirmação.
+
+### T4-O06 — T4.5 N1
+
+**Objetivo:** Alternar corretamente as referências de sol e fá. **Pré-requisitos:** O03–O05. **Competências:** C08; C06. **Condição:** duas claves; 17 alturas por clave. **Dificuldade/erro diagnóstico:** Usar a referência da outra clave.
+
+**Cartão e prática guiada:** Comparar a mesma posição com nomes diferentes e alternar clave entre cartões.
+
+| Família | Qtde. | Jogo | Evidência | Exemplo e gabarito |
+|---|---:|---|---|---|
+| PAR-N  | 4 | pairs | Pares nominais | sol E4, fá D3, fá F3 → Mi, Ré, Fá. |
+| NOM  | 4 | lightning | Nomeação | 3ª linha em sol → Si; em fá → Ré. |
+| CLV  | 2 | lightning | Determinação de clave | 4ª linha e Ré → sol; Fá → fá. |
+| **Total** | **10** | | | |
+
+**Passagem:** dez itens independentes, ≥8 ✓; parcial não pontua. Feedback curto identifica posição/clave/registro correto e recupera erro específico. Não revelar resposta antes da confirmação.
+
+### T4-O07 — T4.5 N2
+
+**Objetivo:** Reconhecer alturas equivalentes e comparar registros. **Pré-requisitos:** O06, C07. **Competências:** C07; C08. **Condição:** Lá3–Mi4 para equivalência; comparações no alcance de cada clave. **Dificuldade/erro diagnóstico:** Confundir mesmo nome com mesma altura.
+
+**Cartão e prática guiada:** Demonstrar as cinco equivalências; tocar o mesmo som sem mudar sua altura.
+
+| Família | Qtde. | Jogo | Evidência | Exemplo e gabarito |
+|---|---:|---|---|---|
+| PAR-H  | 4 | pairs | Pares por altura | A3 C4 E4 em sol ↔ mesmas alturas em fá. |
+| EQ  | 3 | lightning | Selecionar representação equivalente | Dó4 em sol → Dó4 em fá, não Dó3. |
+| CMP-H  | 3 | lightning | Comparação de alturas | Nota 1 C4 em sol; Nota 2 B3 em fá → mais grave. |
+| **Total** | **10** | | | |
+
+**Passagem:** dez itens independentes, ≥8 ✓; parcial não pontua. Feedback curto identifica posição/clave/registro correto e recupera erro específico. Não revelar resposta antes da confirmação.
+
+### T4-O08 — T4.6 N1
+
+**Objetivo:** Escrever alturas nas nove posições internas de cada clave. **Pré-requisitos:** T3-O06–O11, O03/O06. **Competências:** C09; C08/C07 conforme item. **Condição:** sol E4–F5; fá G2–A3. **Dificuldade/erro diagnóstico:** Posição da outra clave ou registro incorreto.
+
+**Cartão e prática guiada:** Posicionar uma nota por nome, tecla e relação; corrigir antes de confirmar.
+
+| Família | Qtde. | Jogo | Evidência | Exemplo e gabarito |
+|---|---:|---|---|---|
+| PN  | 4 | place | Nome → pauta | Ponha um Mi em sol: E4 ou E5. |
+| KP  | 3 | place | Teclado → pauta | Tecla D3 → 3ª linha em fá. |
+| PV  | 3 | place | Escrita por vizinhança | Logo acima de F3 em fá → G3. |
+| **Total** | **10** | | | |
+
+**Passagem:** dez itens independentes, ≥8 ✓; parcial não pontua. Feedback curto identifica posição/clave/registro correto e recupera erro específico. Não revelar resposta antes da confirmação.
+
+### T4-O09 — T4.6 N2
+
+**Objetivo:** Escrever alturas externas e transcrever entre claves. **Pré-requisitos:** O04–O08. **Competências:** C09; C08/C07 conforme item. **Condição:** 17 posições por clave; transcrição somente A3–E4. **Dificuldade/erro diagnóstico:** Preservar a posição em vez da altura.
+
+**Cartão e prática guiada:** Comparar cinco equivalências; transcrever uma nota e depois 2–3 guiadas.
+
+| Família | Qtde. | Jogo | Evidência | Exemplo e gabarito |
+|---|---:|---|---|---|
+| PNR  | 3 | place | Nome e região/registro | Lá acima da pauta em sol → A5. |
+| KP  | 3 | place | Teclado → pauta | Tecla C2 → 2ª linha suplementar inferior em fá. |
+| TRA  | 4 | place | Transcrição exata | C4 em sol → 1ª linha suplementar superior em fá. |
+| **Total** | **10** | | | |
+
+**Passagem:** dez itens independentes, ≥8 ✓; parcial não pontua. Feedback curto identifica posição/clave/registro correto e recupera erro específico. Não revelar resposta antes da confirmação.
+
+### T4-O10 — T4.7 N1
+
+**Objetivo:** Relacionar alturas da região Sol2–Fá3 à tecla exata e ler sequências. **Pré-requisitos:** O03, T3-O10–O12. **Competências:** C08; C07/C06/C02 conforme item. **Condição:** fá G2–F3; recorte F2–F3; sequências 3–4 vizinhas/repetidas. **Dificuldade/erro diagnóstico:** Mesmo nome em outra oitava.
+
+**Cartão e prática guiada:** Mapa do teclado mostra Fá2 em relação ao Dó central; comparar os dois Fás.
+
+| Família | Qtde. | Jogo | Evidência | Exemplo e gabarito |
+|---|---:|---|---|---|
+| LOC  | 5 | find | Localização exata | F3 escrito → Fá3, não Fá2. |
+| CMP-I  | 2 | find | Localizar extremo | G2 e D3: toque o mais grave → G2. |
+| SEQ  | 3 | sequence | Sequência nominal ou instrumental | G2 A2 A2 B2 → Sol Lá Lá Si ou teclas G2 A2 A2 B2. |
+| **Total** | **10** | | | |
+
+**Passagem:** dez itens independentes, ≥8 ✓; parcial não pontua. Feedback curto identifica posição/clave/registro correto e recupera erro específico. Não revelar resposta antes da confirmação.
+
+### T4-O11 — T4.7 N2
+
+**Objetivo:** Ler e tocar nas duas claves, incluindo suplementares e pequenos saltos. **Pré-requisitos:** O10, O04–O07. **Competências:** C08; C07/C06/C02 conforme item. **Condição:** 17 posições por clave; 3–4 notas; movimentos 0, ±1, ±2 posições naturais. **Dificuldade/erro diagnóstico:** Perder transição, registro ou clave.
+
+**Cartão e prática guiada:** Alternar pautas e recortes; demonstrar salto de duas posições sem nome intervalar.
+
+| Família | Qtde. | Jogo | Evidência | Exemplo e gabarito |
+|---|---:|---|---|---|
+| LOC  | 4 | find | Localização exata | C6 em sol → C6. |
+| CMP-I  | 3 | find | Localizar extremo | C2 e E2 em fá: toque a mais aguda → E2. |
+| SEQ  | 3 | sequence | Sequência nominal ou instrumental | C4 E4 D4 D4 em sol → teclas C4 E4 D4 D4. |
+| **Total** | **10** | | | |
+
+**Passagem:** dez itens independentes, ≥8 ✓; parcial não pontua. Feedback curto identifica posição/clave/registro correto e recupera erro específico. Não revelar resposta antes da confirmação.
+
+### T4-O12 — T4.8 N1
+
+**Objetivo:** Relacionar alturas e melodias ouvidas às duas claves com referência inicial. **Pré-requisitos:** T3-O13/O14, O05/O07. **Competências:** C01/C02/C08/C07 conforme item. **Condição:** 3–4 sons, vizinhas/repetições; duas claves juntas apenas A3–E4. **Dificuldade/erro diagnóstico:** Ignorar movimento intermediário ou confundir registro.
+
+**Cartão e prática guiada:** Ouvir a referência; comparar a escrita do Dó central e melodias em cada clave.
+
+| Família | Qtde. | Jogo | Evidência | Exemplo e gabarito |
+|---|---:|---|---|---|
+| AP  | 4 | listen | Áudio → pauta | C4 D4 E4 D4 vs C4 D4 C4 D4 → alternativa que coincide com áudio. |
+| PA  | 3 | listen | Pauta → áudio | Pauta em fá D3 E3 F3 E3 → gravação dessas alturas. |
+| AR  | 3 | listen | Comparação auditiva relativa | Referência C4, depois B3 → mais grave. |
+| **Total** | **10** | | | |
+
+**Passagem:** dez itens independentes, ≥8 ✓; parcial não pontua. Feedback curto identifica posição/clave/registro correto e recupera erro específico. Não revelar resposta antes da confirmação.
+
+### T4-O13 — T4.9 N1
+
+**Objetivo:** Recuperar as oito partes anteriores com evidência independente. **Pré-requisitos:** O01–O12. **Competências:** revisão dos objetivos de origem. **Condição:** Cobertura R13 1–2–1–1–1–1–1–2. **Dificuldade/erro diagnóstico:** Lacuna localizada por objetivo.
+
+**Cartão e prática guiada:** Retomar somente os erros; não dar resposta antes da avaliação.
+
+| Família | Qtde. | Jogo | Evidência | Exemplo e gabarito |
+|---|---:|---|---|---|
+| CLV T4-O01 | 1 | lightning | Determinação de clave | Pauta sem clave, 3ª linha, Si → sol; Ré → fá. |
+| NOM T4-O02 | 1 | lightning | Nomeação | 2º espaço → Dó. |
+| SEQ-N T4-O03 | 1 | sequence | Montagem nominal | D3 E3 E3 F3 → Ré Mi Mi Fá. |
+| SUP T4-O04 | 1 | lightning | Identificação de posição | Si3 → 2º espaço suplementar inferior. |
+| NOM T4-O05 | 1 | lightning | Nomeação | 2ª linha suplementar superior → Mi4. |
+| EQ T4-O07 | 1 | lightning | Selecionar representação equivalente | Dó4 em sol → Dó4 em fá, não Dó3. |
+| KP T4-O08 | 1 | place | Teclado → pauta | Tecla D3 → 3ª linha em fá. |
+| LOC T4-O10 | 1 | find | Localização exata | F3 escrito → Fá3, não Fá2. |
+| AP T4-O12 | 1 | listen | Áudio → pauta | C4 D4 E4 D4 vs C4 D4 C4 D4 → alternativa que coincide com áudio. |
+| PA T4-O12 | 1 | listen | Pauta → áudio | Pauta em fá D3 E3 F3 E3 → gravação dessas alturas. |
+| **Total** | **10** | | | |
+
+**Passagem:** dez itens independentes, ≥8 ✓; parcial não pontua. Feedback curto identifica posição/clave/registro correto e recupera erro específico. Não revelar resposta antes da confirmação.
+A sequência de famílias é apenas composição; embaralhar de modo viável. O11/SEQ em O14 é instrumental; O13/SEQ-N nominal. O14/TRA e EQ preservam altura; as questões AP/PA/AR são auditivas independentes. Nenhum item de hastes.
+
+### T4-O14 — T4.9 N2
+
+**Objetivo:** Integrar conhecimentos em novos registros, recortes e sequências. **Pré-requisitos:** O01–O13. **Competências:** revisão dos objetivos de origem. **Condição:** Cobertura R14 1–1–1–1–2–1–1–2. **Dificuldade/erro diagnóstico:** Falha de transferência ou de registro.
+
+**Cartão e prática guiada:** Exemplos guiados diferentes dos itens avaliativos.
+
+| Família | Qtde. | Jogo | Evidência | Exemplo e gabarito |
+|---|---:|---|---|---|
+| REF T4-O01 | 1 | lightning | Escolha da nota de referência | Entre Mi3 e Fá3, qual é Fá? → Fá3. |
+| ERR T4-O03 | 1 | spot | Erro único | G2/Sol, A2/Lá, C3/Dó, D3/Mi → quarto, Ré. |
+| NOM T4-O04 | 1 | lightning | Nomeação | 2ª linha suplementar inferior → Lá3. |
+| SUP T4-O05 | 1 | lightning | Identificação de posição | Fá2 → 1º espaço suplementar inferior, sem linha extra. |
+| PAR-N T4-O06 | 1 | pairs | Pares nominais | sol E4, fá D3, fá F3 → Mi, Ré, Fá. |
+| EQ T4-O07 | 1 | lightning | Selecionar representação equivalente | Dó4 em sol → Dó4 em fá, não Dó3. |
+| TRA T4-O09 | 1 | place | Transcrição exata | C4 em sol → 1ª linha suplementar superior em fá. |
+| SEQ T4-O11 | 1 | sequence | Sequência nominal ou instrumental | C4 E4 D4 D4 em sol → teclas C4 E4 D4 D4. |
+| AP T4-O12 | 1 | listen | Áudio → pauta | C4 D4 E4 D4 vs C4 D4 C4 D4 → alternativa que coincide com áudio. |
+| AR T4-O12 | 1 | listen | Comparação auditiva relativa | Referência C4, depois B3 → mais grave. |
+| **Total** | **10** | | | |
+
+**Passagem:** dez itens independentes, ≥8 ✓; parcial não pontua. Feedback curto identifica posição/clave/registro correto e recupera erro específico. Não revelar resposta antes da confirmação.
+A sequência de famílias é apenas composição; embaralhar de modo viável. O11/SEQ em O14 é instrumental; O13/SEQ-N nominal. O14/TRA e EQ preservam altura; as questões AP/PA/AR são auditivas independentes. Nenhum item de hastes.
+
+## 5. Jogos, gabaritos e feedback
+
+### Relâmpago / Ache o erro
+
+Nomeação: quatro nomes distintos plausíveis, selecionar apenas entre nomes válidos, não duplicar nomes por oitava; avaliar nome, não registro. Distrator da outra clave útil, sem impor frequência incompatível com equilíbrio. CLV: nota em pauta sem clave com nome; duas opções; em O01 posições da 3ª linha ao 4º espaço, uma de cada clave correta. Para SUP usar quatro textos plausíveis (linha/espaço e direção), distinguir número da posição de quantidade de linhas desenhadas. O04/O05: cinco alvos primários de cada lado; entre três SUP, 2 linhas/1 espaço ou 1 linha/2 espaços alternado. No ERR o cartão incorreto é alvo. Quatro alturas e nomes verdadeiros distintos; quatro rótulos exibidos distintos; exatamente um rótulo incorreto; nome correto do cartão errado não aparece em outro. Distrator vizinho ou da outra clave quando viável. Feedback mostra nome correto, ✓/✗ e rótulo riscado; toca notas após resposta; sem contagem de quatro evidências independentes.
 
 ### Pares
-- **Como é:** duas colunas com 3 cartões cada. O aluno toca num da esquerda e num da direita, e uma linha liga os dois. Tocar de novo num cartão ligado desfaz o par. O botão "Pronto" só acende com os 3 pares feitos.
-- **Sem depender de cor:** cada par ganha também um número (1, 2, 3) nos dois cartões.
-- **Resultado:** 3 pares certos é ✓; só 1 certo é ~; nenhum é ✗.
-- **Retorno:** mostra os pares certos, e cada par soa em sequência.
-- **Serve depois para:** T5 (figura e pausa), T9 (armadura e tom), T10 e T12.
+
+Três cartões de cada lado, ligação bijetiva, desfazer antes de confirmar, botão Pronto só após três pares. O06 três nomes distintos (pautas de ambas as claves; correspondência pelo nome). O07 três alturas distintas das cinco comuns, uma representação por clave, gabarito pelo MIDI; dez trios possíveis, não repetir trio na rodada. Preservar exemplo de mesma posição entre claves em parte dos tabuleiros nominais quando compatível. 3 ✓, 1 ~, 0 ✗; 2 impossível em permutação completa. Um tabuleiro = uma questão. Mostrar conexões corretas com números e traços, não só cores. O07/CMP-H: uma igualdade, uma grave, uma aguda; EQ aceita somente mesma altura, distratores nota vizinha ou mesmo nome em outro registro dentro do alcance.
 
 ### Ponha na pauta
-- **Como é:** uma pauta grande com clave e uma nota azul. Botões **↑** e **↓** (≥ 56 px) movem a nota uma posição por toque. O botão "Pronto" confirma.
-- **Por que não tocar direto na pauta:** cada linha e cada espaço teria poucos pixels, pequeno demais para o dedo.
-- **Linhas suplementares** aparecem sozinhas quando a nota sai da pauta.
-- **Ponto de partida:** muda a cada pergunta e nunca é a resposta certa.
-- **Sem som enquanto move.** A nota soa depois de "Pronto".
-- **No computador:** setas do teclado e Enter também funcionam.
-- **Resultado:** posição certa é ✓; nome certo na oitava errada é ~; o resto é ✗. Se a pergunta não diz qual das duas oitavas ("Ponha o Lá"), as duas valem ✓.
-- **Retorno no erro:** a nota certa aparece em verde e a do aluno fica em cinza.
-- **Serve depois para:** T8, T9, T10 e T12.
 
-### Monte a sequência (estreia)
-- **Como é:** a pauta mostra 3 ou 4 notas. Embaixo, há uma casa vazia para cada nota e cartões com nomes embaralhados, com **1 nome a mais** que não entra. O aluno toca nos nomes na ordem, e eles ocupam as casas. Tocar numa casa devolve o cartão.
-- **Nomes sem repetição** dentro da mesma sequência.
-- **Resultado:** tudo certo é ✓; pelo menos metade das casas certas é ~; menos que isso é ✗.
-- **Retorno:** a sequência inteira soa, e cada nota acende na pauta.
-- **Serve depois para:** T8, onde monta a escala.
+O08: 9 posições internas de cada clave. O09: 17. Enunciado genérico pelo nome aceita toda ocorrência dentro do alcance disponível; enunciado por região/registro, tecla, vizinhança ou transcrição exige altura exata. Se a palavra “acima”/“abaixo” significar vizinhança, dizer “a posição imediatamente acima/abaixo”; garantir existência. Transcrição só nas cinco alturas comuns: duas de sol→fá e duas de fá→sol em O09. Excluir TODAS as posições corretas do sorteio inicial; distância de 2–5 passos até gabarito válido mais próximo, variar a direção, reamostrar se necessário; relaxamento explícito somente se incompatível, sem iniciar no gabarito. Botões ≥56 px, setas/Enter no computador, permitir corrigir, Pronto após primeiro movimento. Áudio apenas após confirmação. Marcar “a sua” e “a certa”; em caso de conjunto válido mostrar uma solução explicada ou a resposta aceita. Nome certo/oitava errada ~ quando altura específica; demais ✗; ✓ todas as respostas permitidas. Não exigir desenho manual de cabeça/clave. O08/O09 dez atividades de escrita, exceção aprovada, alternar famílias 4–3–3/3–3–4; medir carga.
 
-## Partes em detalhe
+### Ache no instrumento
 
-### T4.1 A clave de fá
-- **Cartão de exemplo:** a clave de fá sendo desenhada, com os dois pontinhos em volta da 4ª linha acesa. Frase: "A clave de fá é para os sons graves. Os dois pontinhos mostram a 4ª linha: ali mora o Fá."
-- **Um nível só**, com Ré3, Mi3, Fá3 e Sol3 (3ª linha ao 4º espaço).
-- **"Qual é a clave?":** a pauta aparece **sem clave**, com uma nota e o nome escrito embaixo. Respostas: dois botões com o desenho e o nome, "Clave de sol" e "Clave de fá". Só usa posições da 3ª linha ao 4º espaço.
-- **Explicação:** acerto "Isso! Fá, na 4ª linha, entre os pontinhos."; erro "É o Sol: o espaço logo acima do Fá."
+O10 Fá2–Fá3, oito brancas, alvos Sol2–Fá3 (subconjunto da pauta); referência Fá2 fora dos alvos em minimapa que mostre C4 em relação ao recorte. Fá2 não é gabarito de Fá3; ~. O11 15 brancas, recortes fá C2–C4 ou C3–C5, sol C3–C5 ou C4–C6. Para O08/O09 teclado→pauta: oito brancas, fá C2–C3/C3–C4/C4–C5, sol C3–C4/C4–C5/C5–C6; filtrar alvo à região escrita ensinada. Escolher janela entre as que possuem alvos válidos no nível, antes do alvo, respeitando existência de todos os alvos/seq; referência de registro conhecida, não revelar resposta nem determinar gabarito pela rolagem. Minimapa/âncora quando C4 fora do recorte; não ensinar números ao aluno. Tecla iluminada na tradução tecla→pauta é dado, não resposta escrita. Referência Fá2 fixa em O10; outras âncoras variar entre possibilidades válidas, evitando correlação sistemática com gabarito. Não forçar C4 centralizado. Preservar seleções e evitar toque acidental ao rolar. Nome correto em outra oitava ~; altura exata ✓; outra nota ou preta ✗. Nas comparações, só usar alturas distintas e ambas disponíveis.
 
-### T4.2 As notas na clave de fá
-- **Cartão de exemplo:** as notas acendendo a partir do Fá, para cima e para baixo. Frase: "Ache o Fá na 4ª linha e conte a partir dele."
-- **Nível 1:** de Dó3 a Lá3 (2º espaço à 5ª linha).
-- **Nível 2:** toda a pauta, de Sol2 (1ª linha) a Lá3 (5ª linha).
-- **Explicação:** acerto "Isso! Ré, na 3ª linha."; erro "Fá, Mi, Ré: a 3ª linha é o Ré." Se o aluno escolheu o nome da clave de sol: "Seria Si na clave de sol. Aqui é a de fá: é o Ré."
+### Monte a sequência
 
-### T4.3 Linhas suplementares na clave de sol
-- **Cartão de exemplo:** a nota sobe da 5ª linha até o Dó de cima, e as linhas pequenas aparecem. Frase: "Quando a pauta acaba, a gente põe linhas pequenas: são as linhas suplementares. O Dó central já usava uma."
-- **Um nível só**, com as 8 notas de fora da pauta: Lá3, Si3, Dó4, Ré4, Sol5, Lá5, Si5 e Dó6. Metade embaixo e metade em cima.
-- **"Em que linha suplementar está a nota?":** só com Lá3, Dó4, Lá5 e Dó6. Respostas: 1ª em cima · 2ª em cima · 1ª embaixo · 2ª embaixo.
-- **Explicação:** acerto "Isso! Lá, na 1ª linha suplementar em cima."; erro "Sol, Lá, Si: é o Si, logo acima da 1ª linha suplementar."
+O03: 3–4 nomes a partir da pauta, incluindo repetição. O10/O11: uma nominal e duas instrumentais por rodada; todas as alturas da instrumental cabem no mesmo teclado. O03/O10 vizinhas/repetição, O11 admite salto de duas posições naturais, sem terminologia formal. Banco reutilizável de nomes (ou cartões multiplicados explicitamente), sem exigir destreza; para nominal, distrator plausível quando pertinente. Instrumental grava altura MIDI na ordem, não apenas nome. Corrigir escolhas antes de confirmar, reproduzir após confirmação; sem tempo musical obrigatório. Posição fornecida não pontua. ✓ todos os componentes exigidos; ~ pelo menos um componente válido de nome/altura, sem total correto; ✗ nenhum; contadores nominais e exatos separados. Uma sequência é uma questão, não três/quatro.
 
-### T4.4 Linhas suplementares na clave de fá
-- **Cartão de exemplo:** as duas pautas, uma em cima da outra, com o Dó central entre elas. Frase: "Na clave de fá, o Dó central fica em cima da pauta. Na de sol, fica embaixo. É a mesma tecla!"
-- **Um nível só**, com as 8 notas de fora da pauta: Dó2, Ré2, Mi2, Fá2, Si3, Dó4, Ré4 e Mi4.
-- **"Em que linha suplementar está a nota?":** só com Dó2, Mi2, Dó4 e Mi4.
-- **Explicação:** acerto "Isso! Dó central, na 1ª linha suplementar em cima."; erro "É o Mi: 1ª linha suplementar embaixo da pauta."
+### Ouça e responda — T4.8 v2.0
 
-### T4.5 As duas claves
-- **Jogo:** Pares.
-- **Cartão de exemplo:** a mesma posição (3ª linha) nas duas claves, com os nomes. Frase: "Olhe a clave antes de ler. Na 3ª linha mora o Si na clave de sol e o Ré na clave de fá."
-- **Nível 1:** ligar cada nota ao nome. As pautas misturam as duas claves, com notas dentro da pauta e o Dó central. Os 3 nomes são diferentes.
-- **Nível 2:** ligar a nota na clave de sol à **mesma nota** na clave de fá, entre Lá3, Si3, Dó4, Ré4 e Mi4. São 3 por tabuleiro, e o mesmo trio não se repete na rodada.
-- **"Qual pauta mostra a mesma nota?":** uma nota na clave de sol e 2 pautas pequenas na de fá. A errada tem o mesmo nome em outra oitava, ou é vizinha.
-- **"A Nota 2 é igual, mais grave ou mais aguda que a Nota 1?":** uma pauta em cada clave, com notas de Lá3 a Mi4 nas duas. As 3 respostas aparecem em quantidades parecidas.
-- **Explicação:** acerto "Isso! As duas são o Dó central: a mesma tecla."; erro "Na clave de fá, a 3ª linha é o Ré. O Si da 3ª linha é na clave de sol."
+Piano, 3–4 sons, movimento vizinho ou repetição, durações semelhantes, sem acentos-pista. AP: quatro questões, uma com duas alternativas em sol, uma em fá, duas em claves diferentes com gabarito em cada clave uma vez. Se duas claves, ambas sequências em Lá3–Mi4. Mesmo comprimento e primeira altura conhecida nas alternativas; sequências diferentes em MIDI, não apenas na clave. Pelo menos duas AP com duas primeiras notas comuns e uma também final comum (pode coexistir); variar divergência e direção; escolher alternativas realmente distintas. Não tocar a pauta-alternativa antes de confirmar. PA: três questões, 2–1 entre claves, alternando excedente; pauta não sonorizada antes; primeira referência pode soar, opções sonoras reproduzíveis livremente. AR: uma comparação grave, uma igual, uma aguda; referência escrita/sonora, posição seguinte escondida. Se a leitura não for necessária, evidência C01, não C08. Replay livre; feedback reproduz a resposta e mostra representação correta, incluindo outra clave quando possível. Novos saltos ou cinco notas somente após validação e definição aprovada. Validar audibilidade principalmente extremos graves.
 
-### T4.6 Escreva a nota
-- **Jogo:** Ponha na pauta.
-- **Cartão de exemplo:** a nota subindo com o botão ↑ até o Sol, e "Pronto". Frase: "Agora é você que escreve. Suba ou desça a nota e toque em Pronto."
-- **Nível 1:** dentro da pauta, nas duas claves.
-- **Nível 2:** com linhas suplementares, nas duas claves.
-- **"Ponha a nota desta tecla":** um teclado de 8 brancas com a tecla acesa e o **Dó central marcado com um ponto**. Sem essa marca, não dá para saber a oitava.
-  - Clave de sol: teclado de Si3 a Si4. No nível 1, teclas de Mi4 a Si4; no nível 2, também Si3, Dó4 e Ré4.
-  - Clave de fá: teclado de Mi3 a Mi4. No nível 1, teclas de Mi3 a Lá3; no nível 2, também Si3, Dó4, Ré4 e Mi4.
-- **"Escreva esta mesma nota na outra clave":** entre Lá3 e Mi4.
-- **Explicação:** acerto "Isso! Lá, no 2º espaço."; quase "É Lá, mas o pedido era o de cima da pauta."; erro "Você pôs no Si. O Lá fica no 2º espaço."
+## 6. Regras de geração, revisão e qualidade
 
-### T4.7 Leia e toque
-- **Jogos:** Ache no instrumento e Monte a sequência.
-- **Cartão de exemplo:** uma nota na clave de fá e a tecla acesa, à esquerda do Dó central. Frase: "As notas da clave de fá ficam, quase todas, à esquerda do Dó central."
-- **Nível 1:** clave de fá, de Sol2 a Fá3. Teclado de Fá2 a Fá3 (8 brancas, sem rolar). Neste nível, os dois Fás valem, porque não há Dó central à vista. Sequências de 3 notas vizinhas, na clave de fá.
-- **Nível 2:** as duas claves, e a **oitava conta**. Dó central sempre marcado. Sequências de 4 notas com saltos pequenos (pulando uma nota). O teclado tem 15 brancas e rola como na T2.6, começando com a nota pedida visível:
-  - clave de fá: teclado de Fá2 a Fá4, notas de Fá2 a Mi4;
-  - clave de sol: teclado de Si3 a Si5, notas de Si3 a Si5.
-- **Explicação no erro:** a tecla certa acende, e a nota tocada aparece na pauta em cinza, como na T3.6. Exemplo: "Você tocou o Dó. A 3ª linha da clave de fá é o Ré."
+Dez itens por rodada, no máximo três da mesma família consecutiva, dois Sim/Não e três CLV. Equilíbrio matematicamente viável de posições das alternativas (diferença de uma ocorrência quando possível, alternar excedente), variar alvos, nunca embaralhar teclas. Em tabuleiros variar posições dos erros e pareamentos. Até três de cada jogo longo, exceções: quatro Pares O06/O07, dez escritas O08/O09, até três de cada longo nas revisões. Mais de quatro famílias nas revisões para cobertura; ao menos três jogos. Em treino livre de jogo único, dez itens não equivalem a uma rodada curricular mista. Evitar repetição excessiva do alvo entre itens; permitir repetição musical dentro de sequência. O13/O14 têm 1–2–1–1–1–1–1–2 e 1–1–1–1–2–1–1–2 por parte, respectivamente. As receitas concretas em §4 são escolhas operacionais; não aplicar cotas integrais de uma família de origem às amostras de revisão. Cada revisão contém escrita independente, leitura instrumental e duas auditivas; O14 inclui equivalência exata.
 
-### T4.8 Hastes
-- **Cartão de exemplo:** uma nota grave e uma aguda, com as hastes crescendo. Frase: "A haste é o risquinho da nota. Nota embaixo: haste para cima, do lado direito. Nota em cima: haste para baixo, do lado esquerdo."
-- **Um nível só.** Clave de sol, de Dó4 a Lá5, **sem a 3ª linha**: nela, a haste pode ir para os dois lados. O retorno pode contar isso como curiosidade.
-- **"Para onde vai a haste?":** a nota aparece sem haste. Respostas: setas ↑ Para cima · ↓ Para baixo.
-- **"De que lado fica a haste?":** a pergunta diz para onde ela vai ("A haste vai para cima. De que lado ela fica?"). Respostas: Esquerda · Direita.
-- **Hastes erradas:** direção errada para a posição, ou lado trocado. Nunca os dois erros juntos.
-- **Explicação:** acerto "Isso! A nota está abaixo da 3ª linha: haste para cima."; erro "A nota está acima da 3ª linha: a haste vai para baixo, do lado esquerdo."
+Feedback por erro: nome certo em registro errado → “É Mi, mas esta altura está em outra oitava”; clave errada → “Na clave de sol seria Si; aqui, em fá, a 3ª linha é Ré”; suplementar → “Conte a partir da pauta”; transcrição → “A posição muda, mas a altura permanece”. Evitar vermelho, usar símbolos e legendas. Texto curto, ≥16 px e controles ≥48 px (movimentação ≥56), ampliar pauta, preservar testes de recorte/contraste, usar leitores de tela sem revelar nome em avaliação de leitura; alternativa acessível e liberação docente registradas à parte.
 
-### T4.9 Revisão
-- **Nível 1:** T4.1 a T4.5, com os primeiros níveis.
-- **Nível 2:** T4.2 a T4.8, com os últimos níveis. São 3 rodadas com 8 ou mais para concluir a T4.
-- Cada rodada usa pelo menos 3 jogos diferentes.
+## 7. Competências, recuperação e validação
 
-## Antes de começar a etapa
-- **Ligação com a T3:** o cartão da T4.1 mostra primeiro a clave de sol, que o aluno já conhece, e depois a de fá.
-- **Palavras novas:** clave de fá, linha suplementar (antes, "linha a mais") e haste. "Pentagrama" pode aparecer uma vez no cartão da T4.1: "A pauta também se chama pentagrama."
+C07: nome/altura, registros e cinco equivalências; C08: leitura nominal, relacional, instrumental, auditivamente integrada e equivalências; C09: nome/tecla→pauta, suplementares, registros e transcrição. Aplicações C01/C02/C06 somente se a tarefa exigir; não creditar áudio quando apenas feedback. Revisões guardam origem. Critério experimental CP: ≥10 itens independentes em dois momentos ≥5 cada, ≥80% em cada, cobertura essencial; pode exigir mais itens, sem novo bloqueio. Abaixo de 5 evidências: amostra insuficiente; não confundir passagem com domínio. Dia 0 revisão, dias 1/3/7/14 recuperação opcional, sem atrasos acumulados; novas configurações e retenção separadas. Durante T5/T6 preservar recuperação de alturas sem misturar indiscriminadamente avaliação rítmica.
 
-## O que precisa existir no código
+Migração T4.8: ID de parte preservado, conteúdo e objetivo versionados. Hastes v1 não comprova O12. Preservar tentativas, resultados, desbloqueios e conclusão anterior; se já passou, oferecer nova T4.8 sem bloqueio retroativo; se ainda não chegou, segue v2 após implantação. Tentativa em curso permanece associada à versão, não misturar objetivos. Histórico de hastes não aprova automaticamente futura T5. Não implementar migração nesta entrega.
 
-**O que já existe e é reaproveitado**
+## 8. Fundamentação interna (consulta direta documentada na auditoria T4)
 
-| Parte | O que já existe |
-| --- | --- |
-| T4.1 a T4.4 | Relâmpago com pauta, com duas notas e com respostas de texto (T3) |
-| T4.5 | Pautas pequenas como resposta (T3.7) |
-| T4.7 | Ache no instrumento com pauta, teclado que rola, nota tocada em cinza (T3.6) |
-| T4.8 | Setas como resposta (T1.3) |
+- Lacerda, *Compêndio de Teoria Elementar da Música*, 3ª ed., cap. II itens 6–7 p. 3; cap. III itens 10–17 pp. 4–7 (PDF 5–7): suplementares, função das claves, Dó central, hastes.
+- Lacerda, *Exercícios de Teoria Elementar da Música*, cap. II exercícios 6–7 (PDF 9); cap. III exercício 13 itens 2–6 (PDF 10–11): posições externas, nomeação e determinação de clave.
+- Med, *Teoria da Música*, 4ª ed., caps. II–III pp. 14–19 (PDF 8–10), cap. IV pp. 20–23 (PDF 11–12): notação e transcrição, partes das figuras e hastes.
+- Ramires Rosa de Lima e Ferreira de Figueiredo, *Exercícios de Teoria Musical: uma abordagem prática*, 6ª ed., pp. 25–33 (PDF 29–37), exercícios 15–17: leitura relacional, transcrição e progressão de movimentos/saltos.
+- Chediak, *Harmonia e Improvisação* I, parte 1 seção VI pp. 43–44 (PDF 45–46): pauta, suplementares e claves.
+- Guest, *Harmonia: método prático* I, seção A item 1 p. 13 (PDF 10): teclado e pauta; Dó3 na convenção do autor corresponde a C4 do Clube.
 
-**O que é novo**
-- Clave de fá no desenho da pauta.
-- Linhas suplementares: até 2 de cada lado, sem cortar o desenho, também nas pautas pequenas.
-- Duas pautas lado a lado, cada uma com sua clave (T4.5).
-- Botões de resposta com o desenho da clave.
-- Marca do Dó central no teclado.
-- Nota com haste, e versões com a haste errada (T4.8).
-- Os jogos Ache o erro, Pares, Ponha na pauta e Monte a sequência.
+Referências verificadas na auditoria precedente, não reinspecionadas nesta consolidação. As escolhas de receitas, interface, amostra e progressão são do Clube, não dos autores. D03: Lacerda apresenta hastes junto à pauta, Med junto aos valores; opção própria pela T5.
 
-**Sons:** só o piano. Conferir se vai de Dó2 a Dó6.
+## 9. Estado e validação
 
-**Teoria** (`packages/theory`):
-- posição ↔ nota na clave de fá (Sol2 = 1ª linha, Fá3 = 4ª linha, Lá3 = 5ª linha);
-- número e lado da linha suplementar;
-- a mesma nota na outra clave;
-- direção e lado da haste pela posição.
-
-**Sorteio:**
-- a mesma nota nunca aparece mais de 2 vezes seguidas;
-- nas partes com duas claves, elas ficam meio a meio, e a mesma clave não passa de 3 vezes seguidas;
-- na T4.3 e na T4.4, em cima e embaixo ficam meio a meio;
-- a resposta certa troca de lugar, e nenhuma posição passa de 40% nas perguntas de 3 ou 4 opções. Nas de 2 opções, fica meio a meio.
-
-**Configuração sugerida** (para virar dados em `packages/games`)
-
-A configuração estruturada desta etapa está em [CONFIGURACAO.yaml](CONFIGURACAO.yaml). O arquivo YAML é a fonte oficial dos dados de configuração; esta ficha mantém as explicações, regras e exemplos pedagógicos.
-
-## Referências
-
-Só a ordem e os assuntos vêm dos livros. Nenhum texto ou exercício foi copiado, conforme a regra do projeto. Os PDFs estão em `referencias-trilhas\` e não vão para o git.
-
-**Livros**
-
-| Livro | O que traz para a T4 | Onde entra |
-| --- | --- | --- |
-| Osvaldo Lacerda, *Compêndio de Teoria Elementar da Música*, cap. II (Nota, pentagrama) e cap. III (Clave) | Linhas suplementares numeradas a partir da pauta, hastes, clave de fá na 4ª linha, Dó central em cada clave | T4.1, T4.3, T4.4, T4.8 |
-| Osvaldo Lacerda, *Exercícios de Teoria Elementar da Música*, cap. II e III | A ordem: notas na clave de fá, escolher a clave pelo nome, suplementares na clave de sol, depois na de fá e, mais adiante, a mesma nota em outra clave | Ordem da T4.1 à T4.5; T4.6 |
-| Bohumil Med, *Teoria da Música*, pauta, claves de sol e de fá e valores | Linhas suplementares, passagem de uma clave para a outra, regra das hastes | T4.3 a T4.6, T4.8 |
-| Marisa Ramires, *Exercícios de Teoria Musical*, "Claves" | Leitura de sequências: primeiro notas vizinhas, depois saltos pequenos. Dó central como encontro das claves | T4.5, T4.7 |
-| Almir Chediak, *Harmonia e Improvisação*, v. 1, Parte 1, pauta, linhas suplementares e clave | Suplementares numeradas a partir da pauta; o piano usa as duas claves | T4.3, T4.4, T4.7 |
-| Ian Guest, *Harmonia: método prático* | Começa direto na harmonia | Nada para a T4 |
-
-**O que mudamos em relação aos livros:** o Lacerda ensina a haste antes das claves. Aqui ela vem no fim, para preparar as figuras da T5.
-
-**Plataformas e bibliotecas**
-
-| Fonte | Licença | Como usamos na T4 |
-| --- | --- | --- |
-| VexFlow + Bravura | MIT; SIL OFL | Clave de fá, suplementares e hastes |
-| Tone.js + piano Salamander | MIT; CC-BY 3.0 | Som das notas e das sequências |
-| Tonal.js | MIT | Conferir nos testes as notas nas duas claves |
-| Musicca | Termos proíbem copiar | Nada foi consultado nem copiado para esta ficha |
-
-## A confirmar com o César e o Renan
-- [ ] Duas linhas suplementares para cada lado bastam nesta idade? Ou só 1 na clave de fá?
-- [ ] A haste fica bem aqui, no fim da T4, ou deveria ir para a T5, junto com as figuras?
-- [ ] "A mesma nota nas duas claves" (T4.5 nível 2) é difícil demais para 8 a 11 anos? Se for, a T4.5 fica só com o nível 1.
-- [ ] Alunos de instrumentos que só usam a clave de sol (violão, flauta) precisam fazer a T4 inteira?
-- [ ] Qual dos jogos novos as crianças mais gostaram, e qual confundiu?
+Conferência documental e simbólica acompanha o pacote. Não testado: renderizador, gerador com todas as restrições, áudio/licenças, acessibilidade real, fadiga, aprendizagem, migração, retenção e comparação de modelos. Preservar os ajustes registrados em `docs/diferencas-T4.md` (Pronto, legendas, contraste, rolagem e testes de desenho/revisão); a nova especificação altera explicitamente exceção dos dois Fás, início da rolagem dependente do alvo, nomes sem repetição, limiar parcial de sequências e escopo de hastes. Não modificar código-fonte ou substituir a configuração ativa sem compatibilização e revisão do responsável.

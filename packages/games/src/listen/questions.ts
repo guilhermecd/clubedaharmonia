@@ -107,7 +107,7 @@ export type ListenPrompt =
   | 'lastName' // T2 v2.0 A2: "Começa no Fá. Qual foi a última nota?"
   | 'missingName' // T2 v2.0 A3: "Começa no Mi. Ouça e escolha o nome que falta."
   | 'lastKey' // T2 v2.0 A5: "Ouça a melodia. Qual tecla é a última?"
-  // T1 v2.0 (sheet revisao-v2.0, families in brackets)
+  // T1 v2.0 (sheet 2.0, families in brackets)
   | 't1HasPitch' // [CL] "Você percebe uma nota bem definida neste som?"
   | 't1WhichWithPitch' // [CP] "Qual dos dois sons tem uma nota definida?"
   | 't1WhichWithoutPitch' // [CP] "...nenhuma nota claramente definida?"

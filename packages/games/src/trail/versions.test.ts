@@ -2,22 +2,24 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
+import { ptBR } from '@clube/i18n';
+import { levelSpec } from '../v2';
 import {
-  ACTIVE_CONTENT_VERSION,
   NEW_PROGRESS,
   REVISED_STAGES,
-  STRUCTURE_V2,
+  type PartShape,
   type ProgressionModel,
   type RevisedStageId,
   type SubstageProgress,
-  type VersionedPart,
   applyRound,
+  findStage,
   minimumRounds,
 } from './index';
 
 /** One part of a revised YAML, read the same way whatever the stage's own layout. */
 interface SheetPart {
   id: string;
+  title: string;
   /** Objective of each level, level 1 first. */
   objectives: string[];
   d11: number;
@@ -33,15 +35,13 @@ const FOLDERS: Record<RevisedStageId, string> = {
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the four YAML files have four layouts */
 /**
- * The `revisao-v2.0/CONFIGURACAO.yaml` of a stage. Each stage wrote its revision with its own
- * layout (T1: objectives inside the parts, with good rounds per level; T2: `levelSpecs`; T3 and
- * T4: a list of objectives apart, with rounds per part). The approved files stay as they are:
- * this reads each one.
+ * The `CONFIGURACAO.yaml` of a stage (version 2.0, the official one). Each stage wrote its
+ * revision with its own layout (T1: objectives inside the parts, with good rounds per level; T2:
+ * `levelSpecs`; T3 and T4: a list of objectives apart, with rounds per part). The approved files
+ * stay as they are: this reads each one.
  */
 function revisedSheet(stage: RevisedStageId): { stage: string; parts: SheetPart[] } {
-  const path = fileURLToPath(
-    new URL(`../../../../docs/trilha/${FOLDERS[stage]}/revisao-v2.0/CONFIGURACAO.yaml`, import.meta.url),
-  );
+  const path = fileURLToPath(new URL(`../../../../docs/trilha/${FOLDERS[stage]}/CONFIGURACAO.yaml`, import.meta.url));
   const yaml = parse(readFileSync(path, 'utf8')) as any;
   const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
   const parts: SheetPart[] = (yaml.substages as any[]).map((s) => {
@@ -51,6 +51,7 @@ function revisedSheet(stage: RevisedStageId): { stage: string; parts: SheetPart[
         expect(levels.length, s.id).toBe(s.levels);
         return {
           id: s.id,
+          title: s.title,
           objectives: levels.map((o: any) => o.id),
           d11: sum(levels.map((o: any) => o.legacyGoodRounds)),
           pilot: sum(levels.map((o: any) => o.pilotGoodRounds)),
@@ -61,6 +62,7 @@ function revisedSheet(stage: RevisedStageId): { stage: string; parts: SheetPart[
         expect(levels.length, s.id).toBe(s.levels);
         return {
           id: s.id,
+          title: s.title,
           objectives: levels.map((l: any) => l.objectiveId),
           d11: sum(levels.map((l: any) => l.D11Rounds)),
           pilot: sum(levels.map((l: any) => l.pilotRounds)),
@@ -73,7 +75,7 @@ function revisedSheet(stage: RevisedStageId): { stage: string; parts: SheetPart[
           .map((o) => o.id);
         expect(own, s.id).toEqual(s.objectives);
         expect(own.length, s.id).toBe(s.levels);
-        return { id: s.id, objectives: own, d11: s.roundsD11, pilot: s.roundsPilot };
+        return { id: s.id, title: s.title, objectives: own, d11: s.roundsD11, pilot: s.roundsPilot };
       }
     }
   });
@@ -82,7 +84,7 @@ function revisedSheet(stage: RevisedStageId): { stage: string; parts: SheetPart[
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 /** Fewest rounds of a stage: every round with 10 right. */
-function playToTheEnd(parts: readonly VersionedPart[], model: ProgressionModel): number {
+function playToTheEnd(parts: readonly PartShape[], model: ProgressionModel): number {
   let rounds = 0;
   for (const part of parts) {
     let progress: SubstageProgress = NEW_PROGRESS;
@@ -94,7 +96,17 @@ function playToTheEnd(parts: readonly VersionedPart[], model: ProgressionModel):
   return rounds;
 }
 
-describe('revision 2.0 as data (revisao-v2.0/CONFIGURACAO.yaml)', () => {
+/** The parts of a stage as the app plays them. */
+const partsOf = (stage: RevisedStageId) => findStage(stage)!.substages;
+/** The objective of each level of a part, level 1 first, from its recipes. */
+const objectivesOf = (part: PartShape) =>
+  Array.from({ length: part.levels }, (_, i) => levelSpec(part.id, i + 1)?.objective);
+const titleOf = (id: string) => {
+  const [stage, n] = id.split('.') as [string, string];
+  return (ptBR.trail.substages as Record<string, Record<string, string>>)[stage]![n];
+};
+
+describe('the trail as data (CONFIGURACAO.yaml of each stage, version 2.0)', () => {
   // metodologia v3.0 §1 and conferência transversal: levels, D11 rounds and pilot rounds
   it.each([
     ['T1', 22, 30, 23],
@@ -105,12 +117,14 @@ describe('revision 2.0 as data (revisao-v2.0/CONFIGURACAO.yaml)', () => {
     '%s: parts, levels and objectives match; %i levels, %i rounds (D11), %i (pilot)',
     (stage, levels, d11, pilot) => {
       const sheet = revisedSheet(stage);
-      const parts = STRUCTURE_V2[stage];
+      const parts = partsOf(stage);
       expect(sheet.stage).toBe(stage);
       expect(parts.map((p) => p.id)).toEqual(sheet.parts.map((p) => p.id));
       sheet.parts.forEach((fromSheet, i) => {
         const part = parts[i]!;
-        expect(part.objectives, part.id).toEqual(fromSheet.objectives);
+        expect(objectivesOf(part), part.id).toEqual(fromSheet.objectives);
+        expect(titleOf(part.id), part.id).toBe(fromSheet.title);
+        expect(part.finalRoundsToPass !== undefined, part.id).toBe(fromSheet.d11 > part.levels + 1);
         expect(minimumRounds(part, 'd11'), `${part.id} D11`).toBe(fromSheet.d11);
         expect(minimumRounds(part, 'pilot'), `${part.id} pilot`).toBe(fromSheet.pilot);
       });
@@ -121,14 +135,10 @@ describe('revision 2.0 as data (revisao-v2.0/CONFIGURACAO.yaml)', () => {
   );
 
   it('T1 to T4 together: 70 levels, 106 rounds (D11), 74 (pilot)', () => {
-    const all = REVISED_STAGES.flatMap((s) => STRUCTURE_V2[s]);
+    const all = REVISED_STAGES.flatMap(partsOf);
     expect(all.reduce((sum, p) => sum + p.levels, 0)).toBe(70);
     expect(playToTheEnd(all, 'd11')).toBe(106);
     expect(playToTheEnd(all, 'pilot')).toBe(74);
-  });
-
-  it('every stage plays version 1.0 until the owner authorizes its revision', () => {
-    expect(ACTIVE_CONTENT_VERSION).toEqual({ T1: '1.0', T2: '1.0', T3: '1.0', T4: '1.0' });
   });
 });
 

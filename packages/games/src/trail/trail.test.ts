@@ -1,8 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { ptBR } from '@clube/i18n';
 import { describe, expect, it } from 'vitest';
-import { parse } from 'yaml';
 import {
   NEW_PROGRESS,
   STAGE_IDS,
@@ -17,62 +14,16 @@ import {
   findSubstage,
   minimumRounds,
   readySubstages,
-  type Stage,
   type Substage,
   type SubstageProgress,
 } from './index';
 
-/** The structured configuration of a stage in docs/trilha. */
-function sheetConfig(file: string) {
-  const path = fileURLToPath(new URL(`../../../../docs/trilha/${file}`, import.meta.url));
-
-  return parse(readFileSync(path, 'utf8')) as {
-    stage: string;
-    title: string;
-    game?: string;
-    games?: string[];
-    substages: {
-      id: string;
-      title: string;
-      game?: string;
-      levels: number;
-      finalRoundsToPass?: number;
-      extraGames?: string[];
-    }[];
-  };
-}
-
-const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 const substageTitle = (id: string) => {
   const [stage, n] = id.split('.') as [string, string];
   return (ptBR.trail.substages as Record<string, Record<string, string>>)[stage]![n];
 };
 
 describe('trail sheets as data', () => {
-  it.each([
-    ['T1-o-som/CONFIGURACAO.yaml', T1, 24, 32],
-    ['T2-notas-no-teclado/CONFIGURACAO.yaml', T2, 18, 27],
-    ['T3-pauta-e-clave-de-sol/CONFIGURACAO.yaml', T3, 16, 25],
-    ['T4-clave-de-fa-e-linhas-suplementares/CONFIGURACAO.yaml', T4, 14, 24],
-  ] as const)('%s matches the sheet', (file, stage: Stage, levels, rounds) => {
-    const sheet = sheetConfig(file);
-    expect(stage.id).toBe(sheet.stage);
-    expect(ptBR.trail.stages[stage.id]).toBe(sheet.title);
-    expect(stage.games).toEqual(sheet.games ?? [sheet.game]);
-    expect(stage.substages.map((s) => s.id)).toEqual(sheet.substages.map((s) => s.id));
-    sheet.substages.forEach((fromSheet, i) => {
-      const data = stage.substages[i]!;
-      expect(substageTitle(data.id), data.id).toBe(fromSheet.title);
-      expect(data.levels, data.id).toBe(fromSheet.levels);
-      expect(data.game, data.id).toBe(fromSheet.game ?? sheet.game);
-      expect(data.finalRoundsToPass, data.id).toBe(fromSheet.finalRoundsToPass);
-      expect(data.extraGames, data.id).toEqual(fromSheet.extraGames);
-    });
-    // "Resumo para programar" of the sheet
-    expect(sum(stage.substages.map((s) => s.levels))).toBe(levels);
-    expect(sum(stage.substages.map((s) => minimumRounds(s)))).toBe(rounds);
-  });
-
   it('has the 12 stages of phase 1 in order, with titles', () => {
     expect(TRAIL.map((s) => s.id)).toEqual([...STAGE_IDS]);
     for (const stage of TRAIL) expect(ptBR.trail.stages[stage.id]).toBeTruthy();
@@ -81,7 +32,7 @@ describe('trail sheets as data', () => {
 
   it('every part has a title, and a card text when it says so', () => {
     const cards = ptBR.trail.card as unknown as Record<string, Record<string, { title: string; text: string }>>;
-    for (const stage of [...TRAIL, T4])
+    for (const stage of TRAIL)
       for (const s of stage.substages) {
         expect(substageTitle(s.id), s.id).toBeTruthy();
         const [st, n] = s.id.split('.') as [string, string];

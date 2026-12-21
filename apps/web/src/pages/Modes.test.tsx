@@ -164,7 +164,7 @@ describe('start screen, Treino livre, Desafio do dia and Revisão', () => {
     expect(item).toHaveTextContent(/Você tocou (o .+|numa tecla preta) \(2 vezes\)/);
     expect(within(item).getByRole('img', { name: '1 de 2 acertos' })).toBeInTheDocument();
     // a sound error: the part at its level, where it happened, how many times; never "Som 2"
-    expect(sound).toHaveTextContent('T1 · sons distantes');
+    expect(sound).toHaveTextContent('T1 · subiu ou desceu');
     expect(sound).toHaveTextContent('no Desafio do dia');
     expect(sound).toHaveTextContent('Errou 4 vezes');
     expect(sound).not.toHaveTextContent(/Som \d/);

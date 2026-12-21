@@ -56,13 +56,14 @@ describe('games', () => {
 
     for (let position = 0; position < 10; position++) {
       // right on even questions, wrong on odd ones
-      const right = answerTo(questions[position]!, true) as { optionIndex: number };
+      const right = answerTo(questions[position]!, true) as { optionIndex?: number };
       const given = answerTo(questions[position]!, position % 2 === 0);
       const { body } = await answer(student.token, round.sessionId, { position, ...given, timeMs: 1500 }).expect(200);
       expect(body).toMatchObject({
         isCorrect: position % 2 === 0,
         result: position % 2 === 0 ? 'correct' : 'wrong',
-        correctIndex: right.optionIndex,
+        // questions answered on the staff or the keyboard have no option to tell
+        ...(right.optionIndex !== undefined ? { correctIndex: right.optionIndex } : {}),
         finished: position === 9,
         correctCount: Math.floor(position / 2) + 1,
       });
@@ -75,7 +76,14 @@ describe('games', () => {
     expect(session.durationSeconds).toEqual(expect.any(Number));
     const answers = await prisma.answer.findMany({ where: { gameSessionsId: round.sessionId } });
     expect(answers).toHaveLength(10);
-    expect(answers[0]?.question).toMatchObject({ correctIndex: expect.any(Number), options: expect.any(Array) });
+    // each answer keeps its whole question, with its right answer (the 2.0 mixes the types in any
+    // order: options and correctIndex, or the place on the staff and its targets)
+    for (const stored of answers) {
+      const q = stored.question as { kind: string; correctIndex?: number; targets?: number[] };
+      expect(q.kind, q.kind).toEqual(expect.any(String));
+      expect(q.correctIndex !== undefined || (q.targets?.length ?? 0) > 0, q.kind).toBe(true);
+    }
+    expect(answers.some((a) => (a.question as { options?: unknown[] }).options)).toBe(true);
 
     // a closed round takes no more answers
     await answer(student.token, round.sessionId, { position: 9, optionIndex: 0 }).expect(409);
@@ -86,12 +94,21 @@ describe('games', () => {
     const student = await joinAsStudent(app, inviteCode, 'Lia');
     await openPart(app, token, classroomId, 'T3.5');
     const { body: round } = await open(student.token).expect(200);
-    await answer(student.token, round.sessionId, { position: 0, optionIndex: 1 }).expect(200);
-    await answer(student.token, round.sessionId, { position: 0, optionIndex: 2 }).expect(409);
-    await answer(student.token, round.sessionId, { position: 5, optionIndex: 2 }).expect(409);
-    await answer(student.token, round.sessionId, { position: 1, optionIndex: 9 }).expect(400);
-    // an option question takes an option, not keys
-    await answer(student.token, round.sessionId, { position: 1, keys: [60] }).expect(400);
+    // the 2.0 mixes the types in any order: each answer in the shape of its question
+    const questions = await questionsOf(app, round.sessionId);
+    const right = (position: number) => answerTo(questions[position]!, true);
+    await answer(student.token, round.sessionId, { position: 0, ...right(0) }).expect(200);
+    await answer(student.token, round.sessionId, { position: 0, ...right(0) }).expect(409);
+    await answer(student.token, round.sessionId, { position: 5, ...right(5) }).expect(409);
+    const second = questions[1]!;
+    if ('options' in second) {
+      await answer(student.token, round.sessionId, { position: 1, optionIndex: 9 }).expect(400);
+      // an option question takes an option, not keys
+      await answer(student.token, round.sessionId, { position: 1, keys: [60] }).expect(400);
+    } else {
+      // a question answered on the staff or the keyboard takes no option
+      await answer(student.token, round.sessionId, { position: 1, optionIndex: 0 }).expect(400);
+    }
     await answer(student.token, round.sessionId, { position: 1 }).expect(400);
   });
 

@@ -110,6 +110,16 @@ describe('trail screens', () => {
     expect(router.state.location.pathname).toBe('/student/trail/part/T2.3/play');
     expect(router.state.location.search).toBe('?card=1');
   });
+
+  it('the T4.8 card shows the same melody, from the Dó central, on both clefs', async () => {
+    renderAt('/student/trail/part/T4.8');
+    expect(await screen.findByRole('heading', { name: 'Ouça nas duas claves' })).toBeInTheDocument();
+    for (const clef of ['clave de sol', 'clave de fá'])
+      expect(
+        screen.getByRole('img', { name: `A melodia Dó, Ré, Mi, Ré na ${clef}, começando no Dó central` }),
+      ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Começar' })).toBeInTheDocument();
+  });
 });
 
 describe('trail round', () => {

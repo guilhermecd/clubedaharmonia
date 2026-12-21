@@ -13,7 +13,7 @@ import {
   type V2Question,
   answerFits,
   drawLevel,
-  drawTrailRoundV2,
+  drawEvidencedRound,
   gradeAnswer,
   longestFamilyRun,
 } from '../index';
@@ -33,10 +33,7 @@ const SEEDS = 400;
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the sheet's YAML */
 const YAML = parse(
-  readFileSync(
-    new URL('../../../../docs/trilha/T2-notas-no-teclado/revisao-v2.0/CONFIGURACAO.yaml', import.meta.url),
-    'utf8',
-  ),
+  readFileSync(new URL('../../../../docs/trilha/T2-notas-no-teclado/CONFIGURACAO.yaml', import.meta.url), 'utf8'),
 ) as any;
 interface SheetLevel {
   level: number;
@@ -55,7 +52,7 @@ const sheetLevel = (objective: string) =>
 
 /** Every round of a level for many seeds and the first 4 rounds of a student. */
 const rounds = (part: string, level: number): V2Question[][] =>
-  Array.from({ length: SEEDS }, (_, i) => drawTrailRoundV2(part, level, i + 1, (i + 1) % 4));
+  Array.from({ length: SEEDS }, (_, i) => drawEvidencedRound(part, level, i + 1, (i + 1) % 4));
 
 const of = <Q extends TrailQuestion>(questions: readonly V2Question[], family: string) =>
   questions.filter((q) => q.family === family).map((q) => q.question as Q);
@@ -74,7 +71,7 @@ const letterOf = (midi: number) => whiteKeyNote(midi)?.note.letter;
 /** The parts built in this phase so far (4A). */
 const BUILT = Object.keys(T2_V2);
 
-describe('T2 v2.0 · checked against the YAML (revisao-v2.0/CONFIGURACAO.yaml)', () => {
+describe('T2 v2.0 · checked against the YAML (CONFIGURACAO.yaml)', () => {
   it('every level built has the objective, the recipe and the families of the YAML, in its part', () => {
     for (const part of BUILT) {
       const sheet = SHEET_PARTS.find((p) => p.id === part)!;
@@ -197,7 +194,7 @@ describe('T2.1 · Teclas brancas e pretas (O01)', () => {
 
   it('G2: the extra place of the right answer alternates from round to round', () => {
     const more2 = (round: number) =>
-      Array.from({ length: 50 }, (_, s) => drawTrailRoundV2('T2.1', 1, s + 1, round)).filter(
+      Array.from({ length: 50 }, (_, s) => drawEvidencedRound('T2.1', 1, s + 1, round)).filter(
         (qs) => of<KeyChoiceQuestion>(qs, 'G2').filter((q) => q.correctIndex === 0).length === 2,
       ).length;
     expect(more2(0) === 50 || more2(0) === 0).toBe(true);
@@ -305,7 +302,7 @@ describe('T2.2 · Ache o Dó (O02)', () => {
   });
 
   it('a black key tapped where the Dó is asked is wrong', () => {
-    const [q] = of<FindQuestion>(drawTrailRoundV2('T2.2', 1, 5), 'D1');
+    const [q] = of<FindQuestion>(drawEvidencedRound('T2.2', 1, 5), 'D1');
     const black = keyboard(q!.keyboard.first, 8).find((k) => k.color === 'black')!.midi;
     expect(gradeAnswer(q!, { keys: [black] }).result).toBe('wrong');
   });

@@ -3,10 +3,17 @@ import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { simulateMigration } from '../src/trail/version-migration.js';
-import { api, createTestApp, joinAsStudent, resetDatabase, teacherWithClassroom } from './support/test-app.js';
+import {
+  api,
+  createTestApp,
+  openRoundOfV1,
+  joinAsStudent,
+  resetDatabase,
+  teacherWithClassroom,
+} from './support/test-app.js';
 
 /**
- * The move of T4 to content 2.0, only simulated (docs/trilha/T4…/revisao-v2.0/FICHA.md,
+ * The move of T4 to content 2.0, only simulated (docs/trilha/T4…/FICHA.md,
  * "Migração T4.8"): T4.8 keeps its code, its content changes (stems → listening).
  */
 describe('migration of T4 to 2.0, simulated', () => {
@@ -35,10 +42,13 @@ describe('migration of T4 to 2.0, simulated', () => {
         level: 2,
         goodRounds: 2,
         completedAt: new Date('2026-12-10'),
+        contentVersion: '1.0',
       })),
     });
   const playing = (studentId: string, classroomsId: string, substage: string, level: number, goodRounds: number) =>
-    prisma.stageProgress.create({ data: { studentId, classroomsId, stage: 'T4', substage, level, goodRounds } });
+    prisma.stageProgress.create({
+      data: { studentId, classroomsId, stage: 'T4', substage, level, goodRounds, contentVersion: '1.0' },
+    });
 
   async function classWithFourStudents() {
     const { token, classroomId, inviteCode } = await teacherWithClassroom(app, 'mig');
@@ -52,11 +62,7 @@ describe('migration of T4 to 2.0, simulated', () => {
     // Bia is in the stems, level 2, with a round of 1.0 still open
     await done(bia.studentId, classroomId, 'T4.7');
     await playing(bia.studentId, classroomId, 'T4.8', 2, 1);
-    const open = await api(app)
-      .post('/trail/rounds')
-      .auth(bia.token, { type: 'bearer' })
-      .send({ substage: 'T4.8' })
-      .expect(200);
+    const open = { body: await openRoundOfV1(app, bia.studentId, classroomId, 'T4.8') };
     // Caio has not reached T4.8
     await done(caio.studentId, classroomId, 'T4.4');
     await playing(caio.studentId, classroomId, 'T4.5', 2, 1);

@@ -1,5 +1,4 @@
 ﻿import {
-  type FindQuestion,
   type PairsQuestion,
   type PlaceQuestion,
   type SequenceQuestion,
@@ -7,9 +6,10 @@
   type TrailQuestion,
   T3,
   T4,
+  STAGES_IN_PROGRESS,
   TRAIL,
   drawTrailRound,
-  levelSpecV2,
+  levelSpec,
   T4_OBJECTIVE_COMPETENCIES,
 } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
@@ -56,12 +56,16 @@ describe('stage T4', () => {
     const ready = T4.substages.map((s) => s.assetsReady);
     const setReady = (value: (i: number) => boolean) =>
       T4.substages.forEach((s, i) => Object.assign(s, { assetsReady: value(i) }));
+    // a stage being built is "em breve" on the map and known only to findSubstage (T5 on, today)
+    const building = STAGES_IN_PROGRESS as Stage[];
     beforeEach(() => {
       stages[3] = { id: 'T4', block: 'A', games: [], substages: [] };
+      building.push(open);
       setReady(() => false);
     });
     afterEach(() => {
       stages[3] = open;
+      building.pop();
       setReady((i) => ready[i]!);
     });
 
@@ -111,7 +115,7 @@ describe('stage T4', () => {
     }
   });
 
-  describe('version 2.0, tried before it is switched on', () => {
+  describe('version 2.0', () => {
     it.each([
       ['T4.1', 1, 'T4-O01'],
       ['T4.2', 1, 'T4-O02'],
@@ -132,7 +136,7 @@ describe('stage T4', () => {
       async (part, level, objective) => {
         const { token, classroomId, teacherId } = await teacherWithClassroom(app, `v2-${part}-${level}`);
         const user = { id: teacherId, kind: 'teacher' } as never;
-        const round = await app.get(GamesService).openTrialRound(user, classroomId, part, level, 11, '2.0');
+        const round = await app.get(GamesService).openTrialRound(user, classroomId, part, level, 11);
         expect(await prisma.gameSession.findUnique({ where: { id: round.sessionId } })).toMatchObject({
           contentVersion: '2.0',
         });
@@ -148,7 +152,7 @@ describe('stage T4', () => {
           expect(a.family).toMatch(/^[A-Z]+(-[A-Z]+)?$/);
           // each family its own competencies (table of 18/12), always inside the objective's (in a
           // review, the objective of origin's)
-          const spec = levelSpecV2(part, level)!;
+          const spec = levelSpec(part, level)!;
           const listed = a.originObjectiveId
             ? T4_OBJECTIVE_COMPETENCIES[a.originObjectiveId]!
             : spec.objectiveCompetencies;
@@ -171,18 +175,18 @@ describe('stage T4', () => {
     it('every part of T4 is built in 2.0; a level the part does not have is refused', async () => {
       const { classroomId, teacherId } = await teacherWithClassroom(app, 'v2-none');
       const user = { id: teacherId, kind: 'teacher' } as never;
-      await expect(app.get(GamesService).openTrialRound(user, classroomId, 'T4.8', 2, 11, '2.0')).rejects.toThrow(
+      await expect(app.get(GamesService).openTrialRound(user, classroomId, 'T4.8', 2, 11)).rejects.toThrow(
         /has 1 level/,
       );
     });
 
-    it('the route refuses another version where parts cannot be previewed', async () => {
+    it('there is no other version to ask for: the field is refused', async () => {
       const { token, classroomId } = await teacherWithClassroom(app, 'v2-route');
       await api(app)
         .post(`/classrooms/${classroomId}/trail/trial-rounds`)
         .auth(token, { type: 'bearer' })
-        .send({ substage: 'T4.1', level: 1, contentVersion: '2.0' })
-        .expect(403);
+        .send({ substage: 'T4.1', level: 1, contentVersion: '1.0' })
+        .expect(400);
     });
   });
 
@@ -270,17 +274,6 @@ describe('stage T4', () => {
     expect(compared.question).toMatchObject({ ask: 'compareClefs', choices: ['same', 'lower', 'higher'] });
   });
 
-  it('T4.8: the cards have stems, and nothing says which one is wrong', async () => {
-    const { drawn, question, answer } = await openAt('p11', 'T4.8', 1, (q) => q.kind === 'stemSpot');
-    expect(question.stemCards).toHaveLength(4);
-    expect(Object.keys(question).sort()).toEqual(['index', 'kind', 'stemCards']);
-    const { body } = await answer(answerTo(drawn, false)).expect(200);
-    expect(body).toMatchObject({ isCorrect: false, result: 'wrong' });
-    const side = await openAt('p12', 'T4.8', 1, (q) => q.kind === 'staffText' && q.ask === 'stemSide');
-    expect(side.question).toMatchObject({ choices: ['left', 'right'] });
-    expect(side.question.direction).toMatch(/up|down/);
-  });
-
   it('Ponha na pauta: the answer is a place; the right name in another octave is ~ and does not count', async () => {
     const { drawn, question, answer, stored } = await openAt(
       'p6',
@@ -357,7 +350,7 @@ describe('stage T4', () => {
     expect(question.notes).toHaveLength(3);
     expect(question).not.toHaveProperty('answer');
     await answer({ names: names.slice(0, 2) }).expect(400);
-    await answer({ names: [names[0], names[0], names[1]] }).expect(400);
+    // 2.0: a card may be used again (reusableCards), so a repeated name is an answer, not a mistake of the request
     await answer({ names: [names[0], names[1], 'H'] }).expect(400);
     const given = [names[0], cards.find((c) => !names.includes(c)), names[2]];
     const { body } = await answer({ names: given }).expect(200);
@@ -367,19 +360,6 @@ describe('stage T4', () => {
       answer: { names: given },
       note: { ...note.note, octave: note.octave, clef: 'bass' },
     });
-  });
-
-  it('T4.7, level 1: either FÃ¡ is right', async () => {
-    const { drawn, question, answer } = await openAt(
-      'p11',
-      'T4.7',
-      1,
-      (q) => q.kind === 'find' && q.targets.length === 2,
-    );
-    expect(question).toMatchObject({ kind: 'find', taps: 1, prompt: { clefSign: 'bass' } });
-    const low = Math.min(...(drawn as FindQuestion).targets);
-    const { body } = await answer({ keys: [low] }).expect(200);
-    expect(body).toMatchObject({ isCorrect: true, correctKeys: [low] });
   });
 
   describe('open to everybody', () => {
@@ -474,13 +454,13 @@ describe('stage T4', () => {
       expect(games(3)).toEqual({
         find: null,
         lightning: null,
-        listen: 'notInStage',
+        listen: 'notOpenYet',
         spot: 'notOpenYet',
         pairs: null,
         place: 'notOpenYet',
         sequence: null,
       });
-      expect(games(0)).toMatchObject({ spot: 'notInStage', sequence: 'notInStage' });
+      expect(games(0)).toMatchObject({ spot: 'notInStage', place: 'notInStage' });
       for (const game of ['pairs', 'sequence']) {
         const round = await api(app)
           .post('/practice/rounds')
@@ -490,7 +470,10 @@ describe('stage T4', () => {
         const kinds = round.body.questions.map(
           (q: { question?: { kind: string }; kind?: string }) => q.question?.kind ?? q.kind,
         );
-        expect(kinds).toEqual(Array(10).fill(game));
+        expect(kinds).toHaveLength(10);
+        // Monte a sequência is played with names or on the keyboard (keySequence)
+        const ofGame = game === 'sequence' ? ['sequence', 'keySequence'] : [game];
+        for (const kind of kinds) expect(ofGame).toContain(kind);
       }
     });
   });

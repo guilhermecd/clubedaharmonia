@@ -1,4 +1,4 @@
-import { T1_FAMILY_COMPETENCIES, activeVersionOf } from '@clube/games';
+import { CONTENT_VERSION, T1_FAMILY_COMPETENCIES } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { GamesService } from '../src/games/games.service.js';
@@ -6,10 +6,10 @@ import { PrismaService } from '../src/prisma/prisma.service.js';
 import { answerRound, api, createTestApp, resetDatabase, teacherWithClassroom } from './support/test-app.js';
 
 /**
- * T1 version 2.0, built part by part and switched off for students (`ACTIVE_CONTENT_VERSION.T1`).
+ * T1 version 2.0, the official version since phase 6.
  * One competency per family, as the YAML gives it; CC is conceptual (decision of 19/12/2026).
  */
-describe('stage T1, version 2.0 tried before it is switched on', () => {
+describe('stage T1, version 2.0', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   beforeAll(async () => {
@@ -19,7 +19,7 @@ describe('stage T1, version 2.0 tried before it is switched on', () => {
   beforeEach(() => resetDatabase(app));
   afterAll(() => app.close());
 
-  it('students still play 1.0', () => expect(activeVersionOf('T1')).toBe('1.0'));
+  it('2.0 is the version the app plays', () => expect(CONTENT_VERSION).toBe('2.0'));
 
   it.each([
     ['T1.1', 1, 'T1-O01'],
@@ -47,7 +47,7 @@ describe('stage T1, version 2.0 tried before it is switched on', () => {
     async (part, level, objective) => {
       const { token, classroomId, teacherId } = await teacherWithClassroom(app, `t1v2-${part}-${level}`);
       const user = { id: teacherId, kind: 'teacher' } as never;
-      const round = await app.get(GamesService).openTrialRound(user, classroomId, part, level, 7, '2.0');
+      const round = await app.get(GamesService).openTrialRound(user, classroomId, part, level, 7);
       expect(await prisma.gameSession.findUnique({ where: { id: round.sessionId } })).toMatchObject({
         contentVersion: '2.0',
       });
@@ -103,7 +103,7 @@ describe('stage T1, version 2.0 tried before it is switched on', () => {
     const { classroomId, teacherId } = await teacherWithClassroom(app, 't1v2-td-ie');
     const user = { id: teacherId, kind: 'teacher' } as never;
     const games = app.get(GamesService);
-    const bars = await games.openTrialRound(user, classroomId, 'T1.4', 2, 7, '2.0');
+    const bars = await games.openTrialRound(user, classroomId, 'T1.4', 2, 7);
     const td = (bars.questions as unknown as { ask: string; answers: { kind: string; lengths?: number[] }[] }[]).filter(
       (q) => q.ask === 't1LengthBars',
     );
@@ -112,7 +112,7 @@ describe('stage T1, version 2.0 tried before it is switched on', () => {
       expect(q.answers.map((a) => a.kind)).toEqual(['bars', 'bars']);
       expect(q.answers[1]!.lengths).toEqual([...q.answers[0]!.lengths!].reverse());
     }
-    const swell = await games.openTrialRound(user, classroomId, 'T1.5', 3, 7, '2.0');
+    const swell = await games.openTrialRound(user, classroomId, 'T1.5', 3, 7);
     const ramps = (swell.questions as unknown as { sounds: { events: { levelDb: number; endLevelDb?: number }[] }[] }[])
       .map((q) => q.sounds[0]!.events[0]!)
       .map((e) => (e.endLevelDb ?? e.levelDb) - e.levelDb);
@@ -124,14 +124,14 @@ describe('stage T1, version 2.0 tried before it is switched on', () => {
     const user = { id: teacherId, kind: 'teacher' } as never;
     const games = app.get(GamesService);
     type Q = { ask: string; reference?: boolean; transfer?: boolean; instrument?: string; sounds: unknown[] };
-    const first = (await games.openTrialRound(user, classroomId, 'T1.6', 1, 7, '2.0')).questions as unknown as Q[];
+    const first = (await games.openTrialRound(user, classroomId, 'T1.6', 1, 7)).questions as unknown as Q[];
     const br = first.filter((q) => q.ask === 't1SameAsReference');
     expect(br).toHaveLength(4);
     for (const q of br) expect(q).toMatchObject({ reference: true, sounds: [{}, {}, {}] });
     expect(first.some((q) => q.transfer)).toBe(false);
-    const second = (await games.openTrialRound(user, classroomId, 'T1.6', 2, 7, '2.0')).questions as unknown as Q[];
+    const second = (await games.openTrialRound(user, classroomId, 'T1.6', 2, 7)).questions as unknown as Q[];
     for (const q of second.filter((q) => q.ask === 't1MadeBy')) expect(q.instrument).toEqual(expect.any(String));
-    const third = (await games.openTrialRound(user, classroomId, 'T1.6', 3, 7, '2.0')).questions as unknown as Q[];
+    const third = (await games.openTrialRound(user, classroomId, 'T1.6', 3, 7)).questions as unknown as Q[];
     expect(third.every((q) => q.transfer)).toBe(true);
   });
 
@@ -143,7 +143,7 @@ describe('stage T1, version 2.0 tried before it is switched on', () => {
     async (level, objective) => {
       const { token, classroomId, teacherId } = await teacherWithClassroom(app, `t1v2-review-${level}`);
       const user = { id: teacherId, kind: 'teacher' } as never;
-      const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T1.7', level, 7, '2.0');
+      const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T1.7', level, 7);
       expect(JSON.stringify(round)).not.toMatch(/correctIndex|correctSet|"targets"|seed/);
       expect(round.levels).toBe(3);
       // each review item says the part it takes up again; X2 is the level's own
@@ -183,7 +183,7 @@ describe('stage T1, version 2.0 tried before it is switched on', () => {
   it('X2: exactly two options; one of the two right is ~ with 1/2 kept, and the right pair comes back', async () => {
     const { token, classroomId, teacherId } = await teacherWithClassroom(app, 't1v2-x2');
     const user = { id: teacherId, kind: 'teacher' } as never;
-    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T1.7', 3, 7, '2.0');
+    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T1.7', 3, 7);
     const questions = round.questions as unknown as { ask: string; choose?: number }[];
     const position = questions.findIndex((q) => q.ask === 't1TwoChanged');
     expect(questions[position]!.choose).toBe(2);
@@ -204,7 +204,7 @@ describe('stage T1, version 2.0 tried before it is switched on', () => {
   it('CC: the sentences go by id; the right one is graded only by the API', async () => {
     const { token, classroomId, teacherId } = await teacherWithClassroom(app, 't1v2-cc');
     const user = { id: teacherId, kind: 'teacher' } as never;
-    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T1.1', 1, 7, '2.0');
+    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T1.1', 1, 7);
     const questions = round.questions as unknown as { kind: string; statements?: string[] }[];
     const position = questions.findIndex((q) => q.kind === 'statement');
     if (position > 0) await answerRound(app, token, round.sessionId, position, position);
@@ -223,7 +223,7 @@ describe('stage T1, version 2.0 tried before it is switched on', () => {
   it('ATO and DO: one place right is ~, with the places right out of all recorded', async () => {
     const { token, classroomId, teacherId } = await teacherWithClassroom(app, 't1v2-build');
     const user = { id: teacherId, kind: 'teacher' } as never;
-    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T1.3', 4, 7, '2.0');
+    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T1.3', 4, 7);
     const questions = round.questions as unknown as { kind: string; places?: number }[];
     const position = questions.findIndex((q) => q.kind === 'soundSequence');
     if (position > 0) await answerRound(app, token, round.sessionId, position, position);
@@ -241,14 +241,14 @@ describe('stage T1, version 2.0 tried before it is switched on', () => {
     expect(answer).toMatchObject({ family: 'DO', components: { right: 1, total: stored.answer.length } });
   });
 
-  it('every part of T1 is built in 2.0, but without asking for it a round is still 1.0', async () => {
+  it('a level the part does not have is refused; every round is of 2.0', async () => {
     const { classroomId, teacherId } = await teacherWithClassroom(app, 't1v2-none');
     const user = { id: teacherId, kind: 'teacher' } as never;
     const games = app.get(GamesService);
-    await expect(games.openTrialRound(user, classroomId, 'T1.7', 4, 7, '2.0')).rejects.toThrow();
+    await expect(games.openTrialRound(user, classroomId, 'T1.7', 4, 7)).rejects.toThrow();
     const round = await games.openTrialRound(user, classroomId, 'T1.7', 1, 7);
     expect(await prisma.gameSession.findUnique({ where: { id: round.sessionId } })).toMatchObject({
-      contentVersion: '1.0',
+      contentVersion: '2.0',
     });
   });
 });

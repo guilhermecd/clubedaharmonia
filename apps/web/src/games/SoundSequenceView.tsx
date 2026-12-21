@@ -61,7 +61,7 @@ export function SoundSequenceView({ question, game, paused, errorLine, frame }: 
   // T1.7 reviews: after a mistake, the part to take up again
   const shown =
     feedback && grade
-      ? withReview(t, feedback, question.reviewOf, grade.result.isCorrect, (p) => substageTitle(t, p, '2.0'))
+      ? withReview(t, feedback, question.reviewOf, grade.result.isCorrect, (p) => substageTitle(t, p))
       : undefined;
   const ends = path ? undefined : (question.ask as 'pitchOrder' | 'lengthOrder');
   return (

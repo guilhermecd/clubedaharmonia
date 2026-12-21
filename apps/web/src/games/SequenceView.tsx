@@ -1,7 +1,6 @@
 import { type Sound, missedNote } from '@clube/games';
 import { type Letter, midiOf, parsePitchedNote, pitchedNote, whiteKeyNote } from '@clube/theory';
-import { useEffect, useRef, useState } from 'react';
-import { playSound, preloadSounds, stopSounds } from '../audio/sounds';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PianoKeyboard, SoundButtons, Staff, useSequenceBoard } from '../components/molecules';
 import { Feedback } from '../components/organisms';
@@ -11,8 +10,10 @@ import { letterName, wayName } from '../game-text/keyboard-text';
 import { noteName as keyNoteName } from '../game-text/treble-reading-text';
 import { sequenceFeedback } from '../game-text/write-text';
 import { type QuestionViewProps, resultOf } from './question-view';
+import { useHeardSounds } from './heard-sounds';
 import { COUNT_DELAY, useStaffPlayer } from './staff-player';
 import { runKeys } from './text-keyboard';
+import { soundMs } from '../audio/sound-clock';
 
 /** Monte a sequência: the names of the notes on the staff, in order. After the answer they all sound, each one lit. */
 export function SequenceView(props: QuestionViewProps<'sequence'>) {
@@ -34,47 +35,25 @@ function HeardSequenceView({ question, game, paused, errorLine, frame }: Questio
   const { cards, given = 'C' } = question;
   const heard = question.heard as Sound;
   const keys = heard.events.map((e) => midiOfPitch(e.pitch!));
-  const [state, setState] = useState<'playing' | 'heard' | 'failed' | 'waiting'>('waiting');
-  const [lit, setLit] = useState<number | undefined>();
-  const token = useRef(0);
-  const play = async (light = false) => {
-    const mine = ++token.current;
-    await stopSounds().catch(() => undefined);
-    setState((s) => (s === 'heard' ? s : 'playing'));
-    let failed = false;
-    await playSound(heard, light ? (e) => mine === token.current && setLit(e) : undefined).catch(() => {
-      failed = true;
-    });
-    if (mine !== token.current) return;
-    setLit(undefined);
-    setState((s) => (s === 'heard' ? s : failed ? 'failed' : 'heard'));
-  };
-  useEffect(() => {
-    let alive = true;
-    void preloadSounds([heard])
-      .catch(() => undefined)
-      .then(() => alive && void play());
-    const mine = token;
-    return () => {
-      alive = false;
-      mine.current++;
-      void stopSounds().catch(() => undefined);
-    };
-    // once per question
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const sounds = useMemo(() => [heard], [heard]);
+  // plays once to its end before the cards open; with the sound off nothing is heard (soundRequired)
+  const { playing, litEvent, play, stop, waiting, soundLine } = useHeardSounds(sounds, {
+    mustHear: true,
+    soundRequired: question.soundRequired,
+  });
+  const lit = litEvent;
   const right = grade?.result.correctNames as readonly Letter[] | undefined;
   const answered = grade && 'names' in grade.answer ? grade.answer.names : undefined;
   // after "Pronto", the melody again, lit on the keyboard
   const graded = Boolean(right);
   useEffect(() => {
     if (!graded) return;
-    const timer = window.setTimeout(() => void play(true), COUNT_DELAY * 1000);
+    const timer = window.setTimeout(() => void play([0], true), soundMs(COUNT_DELAY * 1000));
     return () => window.clearTimeout(timer);
     // once per answer
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [graded]);
-  const locked = state !== 'heard' && !grade;
+  const locked = waiting && !grade;
   const board = useSequenceBoard({
     cards: cards.map(letterName),
     places: question.notes.length - 1,
@@ -83,8 +62,7 @@ function HeardSequenceView({ question, game, paused, errorLine, frame }: Questio
     disabled: locked || game.pending !== undefined || paused,
     answer: right?.slice(1).map(letterName),
     onReady: (order) => {
-      token.current++;
-      void stopSounds().catch(() => undefined);
+      stop();
       game.answer({ names: [given, ...order.map((card) => cards[card]!)] });
     },
   });
@@ -116,14 +94,8 @@ function HeardSequenceView({ question, game, paused, errorLine, frame }: Questio
             />
           ) : (
             <>
-              <SoundButtons count={1} playing={state === 'playing' ? 0 : undefined} onPlay={() => void play()} />
-              {state === 'failed' ? (
-                <p role="alert" className="text-center text-lg">
-                  {t('listen.soundFailed')}
-                </p>
-              ) : (
-                locked && <p className="text-center text-lg">{t('listen.hearToTheEnd')}</p>
-              )}
+              <SoundButtons count={1} playing={playing} onPlay={() => void play([0])} />
+              {soundLine}
             </>
           )}
           {board.places}
@@ -143,7 +115,7 @@ function HeardSequenceView({ question, game, paused, errorLine, frame }: Questio
             result={resultOf(grade.result)}
             title={feedback.title}
             line={feedback.line}
-            onListen={() => void play(true)}
+            onListen={() => void play([0], true)}
             onContinue={game.next}
           />
         )

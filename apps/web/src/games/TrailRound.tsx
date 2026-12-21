@@ -29,7 +29,6 @@ import { SpotView } from './SpotView';
 import { ChangesView } from './ChangesView';
 import { SoundSequenceView } from './SoundSequenceView';
 import { StatementView } from './StatementView';
-import { StemSpotView } from './StemSpotView';
 import { toQuestion } from './to-question';
 
 /**
@@ -110,8 +109,6 @@ export function TrailRound({
         return right && chosen ? [{ right: optionLabel(t, right), chosen: optionLabel(t, chosen), subject }] : [];
       }
       if (q.kind === 'spot') return [{ right: '', chosen: '', subject: gameName(t, 'spot') }];
-      if (q.kind === 'stemSpot')
-        return [{ right: '', chosen: '', subject: substageTitle(t, parts[i] ?? 'T4.8', '1.0') }];
       if (q.kind === 'sameNote') {
         const chosen = 'optionIndex' in g.answer ? q.options[g.answer.optionIndex]! : q.note;
         // the same name an octave lower would say "Era Lá. Você respondeu Lá."
@@ -176,7 +173,14 @@ export function TrailRound({
   if (!question) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 px-6 text-center">
-        {game.loadError ? (
+        {game.loadConflict ? (
+          <>
+            <Alert>{t('round.waitingUpdate')}</Alert>
+            <Button variant="accent" onClick={() => void navigate(exitTo)}>
+              {t('round.back')}
+            </Button>
+          </>
+        ) : game.loadError ? (
           <>
             <Alert>{t('round.loadError')}</Alert>
             <Button variant="accent" onClick={game.restart}>
@@ -222,7 +226,6 @@ export function TrailRound({
     return <ChangesView key={current} question={question} {...shared} />;
   if (question.kind === 'listen') return <ListenView question={question} {...shared} />;
   if (question.kind === 'spot') return <SpotView question={question} {...shared} />;
-  if (question.kind === 'stemSpot') return <StemSpotView question={question} {...shared} />;
   if (question.kind === 'sameNote') return <SameNoteView question={question} {...shared} />;
   if (question.kind === 'place') return <PlaceView question={question} {...shared} />;
   if (question.kind === 'pairs') return <PairsView question={question} {...shared} />;

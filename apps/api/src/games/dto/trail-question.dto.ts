@@ -106,9 +106,6 @@ const ASKS = [
   'clefLine',
   'whichRegister',
   'compareClefs',
-  'stemDirection',
-  'stemSide',
-  'whichStem',
   // keyChoice
   'countBlacks',
   'countNotes',
@@ -336,24 +333,6 @@ export class SpotCardDto {
   letter: string;
 }
 
-/** The stem of a note. */
-export class StemDto {
-  @ApiProperty({ enum: ['up', 'down'], description: 'Which way it goes' })
-  direction: string;
-
-  @ApiProperty({ enum: ['left', 'right'], description: 'The side of the note it is on' })
-  side: string;
-}
-
-/** A card of Ache o erro about stems. */
-export class StemCardDto {
-  @ApiProperty({ type: PitchedNoteDto, description: 'The note on the small treble staff' })
-  note: PitchedNoteDto;
-
-  @ApiProperty({ type: StemDto, description: 'Its stem, right or wrong' })
-  stem: StemDto;
-}
-
 /** What a Ponha na pauta asks the student to write. */
 export class PlacePromptDto {
   @ApiProperty({
@@ -404,7 +383,7 @@ export class PairCardDto {
  * staff (note on the staff + 4 options), staffText (1 or 2 notes on a staff + words), name (a lit key or a text + 4 options),
  * find (a keyboard to tap: prompt and number of taps), keyChoice (a keyboard to look at + 2 answers), listen (1 to 3 sounds + options),
  * spot (4 cards with a note and a name, 1 of them wrong: the answer is its optionIndex),
- * stemSpot (4 cards with a note and its stem, 1 of them wrong), sameNote (a note on `clefSign`, treble without it, and 2 staves on the other clef),
+ * sameNote (a note on `clefSign`, treble without it, and 2 staves on the other clef),
  * place (a note to move on the staff: the answer is its step),
  * pairs (3 notes to link to 3 names, or to 3 notes on the other clef: the answer is `pairs`),
  * sequence (3 or 4 notes on a staff and cards with names, 1 more than the notes: the answer is `names`, in order),
@@ -423,7 +402,6 @@ export class TrailQuestionDto {
       'keyChoice',
       'listen',
       'spot',
-      'stemSpot',
       'sameNote',
       'place',
       'pairs',
@@ -459,22 +437,15 @@ export class TrailQuestionDto {
   @ApiPropertyOptional({ type: [SpotCardDto], description: 'spot: the 4 cards; which one is wrong is not said' })
   cards?: SpotCardDto[];
 
-  @ApiPropertyOptional({ type: [StemCardDto], description: 'stemSpot: the 4 cards; which one is wrong is not said' })
-  stemCards?: StemCardDto[];
-
   @ApiPropertyOptional({
     type: [PitchedNoteDto],
     description: 'sameNote: the note of each small staff, on the clef the note is not on',
   })
   staves?: PitchedNoteDto[];
 
-  @ApiPropertyOptional({ type: [StemDto], description: 'staffText, whichStem: the stem of each note' })
-  stems?: StemDto[];
-
   @ApiPropertyOptional({
     enum: ['up', 'down'],
-    description:
-      'staffText, stemSide: the way the stem goes; sequence (T2 v2.0, V5): the way the names go, said in the question',
+    description: 'sequence (T2, V5): the way the names go, said in the question',
   })
   direction?: string;
 
@@ -558,7 +529,7 @@ export class TrailQuestionDto {
     example: ['space2', 'line3', 'space3', 'line4'],
     description:
       'staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, ' +
-      'above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; ' +
+      'above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same; ' +
       'whichOutside: aboveLine1, aboveSpace1... belowSpace2 (places outside the staff, from it); ' +
       'movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown, and three moves for four notes (upSameDown...); ' +
       'direction: ascending, descending; compareSame: lower, same, higher; keyOrder: note1Left, note1Right; clefLine: line1 to line5; ' +
@@ -695,7 +666,7 @@ export class TrailQuestionDto {
 
   @ApiPropertyOptional({
     description:
-      'listen, T1 v2.0: the sound must really sound; with the app sound off the answers stay closed (no evidence of listening without sound)',
+      'listen, soundSequence and sequence with a melody: the sound must really sound; with the app sound off the answers stay closed (no evidence of listening without sound)',
   })
   soundRequired?: boolean;
 

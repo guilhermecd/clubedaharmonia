@@ -651,7 +651,7 @@
             "description": "The part has no such level"
           },
           "403": {
-            "description": "Only teachers; a fixed seed or another version only where parts can be previewed"
+            "description": "Only teachers; a fixed seed only where parts can be previewed"
           },
           "404": {
             "description": "Classroom not found (or not theirs), or no such part"
@@ -700,7 +700,7 @@
             "description": "The part has no such level"
           },
           "403": {
-            "description": "Only teachers; a fixed seed or another version only where parts can be previewed"
+            "description": "Only teachers; a fixed seed only where parts can be previewed"
           },
           "404": {
             "description": "No such part"
@@ -2477,56 +2477,6 @@
           "letter"
         ]
       },
-      "StemDto": {
-        "type": "object",
-        "properties": {
-          "direction": {
-            "type": "string",
-            "enum": [
-              "up",
-              "down"
-            ],
-            "description": "Which way it goes"
-          },
-          "side": {
-            "type": "string",
-            "enum": [
-              "left",
-              "right"
-            ],
-            "description": "The side of the note it is on"
-          }
-        },
-        "required": [
-          "direction",
-          "side"
-        ]
-      },
-      "StemCardDto": {
-        "type": "object",
-        "properties": {
-          "note": {
-            "description": "The note on the small treble staff",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PitchedNoteDto"
-              }
-            ]
-          },
-          "stem": {
-            "description": "Its stem, right or wrong",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/StemDto"
-              }
-            ]
-          }
-        },
-        "required": [
-          "note",
-          "stem"
-        ]
-      },
       "KeyboardViewDto": {
         "type": "object",
         "properties": {
@@ -3070,7 +3020,6 @@
               "keyChoice",
               "listen",
               "spot",
-              "stemSpot",
               "sameNote",
               "place",
               "pairs",
@@ -3118,25 +3067,11 @@
               "$ref": "#/components/schemas/SpotCardDto"
             }
           },
-          "stemCards": {
-            "description": "stemSpot: the 4 cards; which one is wrong is not said",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/StemCardDto"
-            }
-          },
           "staves": {
             "description": "sameNote: the note of each small staff, on the clef the note is not on",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PitchedNoteDto"
-            }
-          },
-          "stems": {
-            "description": "staffText, whichStem: the stem of each note",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/StemDto"
             }
           },
           "direction": {
@@ -3145,7 +3080,7 @@
               "up",
               "down"
             ],
-            "description": "staffText, stemSide: the way the stem goes; sequence (T2 v2.0, V5): the way the names go, said in the question"
+            "description": "sequence (T2, V5): the way the names go, said in the question"
           },
           "given": {
             "type": "string",
@@ -3259,7 +3194,7 @@
               "space3",
               "line4"
             ],
-            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; whichOutside: aboveLine1, aboveSpace1... belowSpace2 (places outside the staff, from it); movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown, and three moves for four notes (upSameDown...); direction: ascending, descending; compareSame: lower, same, higher; keyOrder: note1Left, note1Right; clefLine: line1 to line5; keyChoice: 2, 3, key1, key2, yes, no",
+            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same; whichOutside: aboveLine1, aboveSpace1... belowSpace2 (places outside the staff, from it); movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown, and three moves for four notes (upSameDown...); direction: ascending, descending; compareSame: lower, same, higher; keyOrder: note1Left, note1Right; clefLine: line1 to line5; keyChoice: 2, 3, key1, key2, yes, no",
             "type": "array",
             "items": {
               "type": "string"
@@ -3438,9 +3373,6 @@
               "clefLine",
               "whichRegister",
               "compareClefs",
-              "stemDirection",
-              "stemSide",
-              "whichStem",
               "countBlacks",
               "countNotes",
               "whichKey",
@@ -3544,7 +3476,7 @@
           },
           "soundRequired": {
             "type": "boolean",
-            "description": "listen, T1 v2.0: the sound must really sound; with the app sound off the answers stay closed (no evidence of listening without sound)"
+            "description": "listen, soundSequence and sequence with a melody: the sound must really sound; with the app sound off the answers stay closed (no evidence of listening without sound)"
           },
           "evenTiming": {
             "type": "boolean",
@@ -3657,14 +3589,6 @@
             "minimum": 1,
             "maximum": 2147483647,
             "description": "Fixed seed, to play a known round again (tests and checks). Only where parts can be previewed (PREVIEW_PARTS); never on student rounds"
-          },
-          "contentVersion": {
-            "type": "string",
-            "enum": [
-              "1.0",
-              "2.0"
-            ],
-            "description": "Content version to try, before it is switched on for students. Only where parts can be previewed (PREVIEW_PARTS); the active one when missing"
           }
         },
         "required": [
@@ -4401,7 +4325,6 @@
               "keyChoice",
               "listen",
               "spot",
-              "stemSpot",
               "sameNote",
               "place",
               "pairs",
@@ -4449,25 +4372,11 @@
               "$ref": "#/components/schemas/SpotCardDto"
             }
           },
-          "stemCards": {
-            "description": "stemSpot: the 4 cards; which one is wrong is not said",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/StemCardDto"
-            }
-          },
           "staves": {
             "description": "sameNote: the note of each small staff, on the clef the note is not on",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PitchedNoteDto"
-            }
-          },
-          "stems": {
-            "description": "staffText, whichStem: the stem of each note",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/StemDto"
             }
           },
           "direction": {
@@ -4476,7 +4385,7 @@
               "up",
               "down"
             ],
-            "description": "staffText, stemSide: the way the stem goes; sequence (T2 v2.0, V5): the way the names go, said in the question"
+            "description": "sequence (T2, V5): the way the names go, said in the question"
           },
           "given": {
             "type": "string",
@@ -4590,7 +4499,7 @@
               "space3",
               "line4"
             ],
-            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same, up, down, left, right; whichOutside: aboveLine1, aboveSpace1... belowSpace2 (places outside the staff, from it); movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown, and three moves for four notes (upSameDown...); direction: ascending, descending; compareSame: lower, same, higher; keyOrder: note1Left, note1Right; clefLine: line1 to line5; keyChoice: 2, 3, key1, key2, yes, no",
+            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same; whichOutside: aboveLine1, aboveSpace1... belowSpace2 (places outside the staff, from it); movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown, and three moves for four notes (upSameDown...); direction: ascending, descending; compareSame: lower, same, higher; keyOrder: note1Left, note1Right; clefLine: line1 to line5; keyChoice: 2, 3, key1, key2, yes, no",
             "type": "array",
             "items": {
               "type": "string"
@@ -4769,9 +4678,6 @@
               "clefLine",
               "whichRegister",
               "compareClefs",
-              "stemDirection",
-              "stemSide",
-              "whichStem",
               "countBlacks",
               "countNotes",
               "whichKey",
@@ -4875,7 +4781,7 @@
           },
           "soundRequired": {
             "type": "boolean",
-            "description": "listen, T1 v2.0: the sound must really sound; with the app sound off the answers stay closed (no evidence of listening without sound)"
+            "description": "listen, soundSequence and sequence with a melody: the sound must really sound; with the app sound off the answers stay closed (no evidence of listening without sound)"
           },
           "evenTiming": {
             "type": "boolean",

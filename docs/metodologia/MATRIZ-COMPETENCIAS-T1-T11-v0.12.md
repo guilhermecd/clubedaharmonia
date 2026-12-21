@@ -196,3 +196,7 @@ C23: compreensão, construção e percepção das escalas menores; a contraste h
 ### Totais documentais vigentes T1–T11
 
 Histórico T1–T10: 90 partes, 201 níveis, 204 objetivos, 211 receitas, 22 competências, 301/211 rodadas D11/híbrido. T11 acrescenta 10 partes, 23 níveis, 23 objetivos, 25 receitas, C23 e 34/24 rodadas. Total projetado: 100 partes, 224 níveis, 227 objetivos, 236 receitas, 23 competências, 335/235 rodadas (3350/2350 itens mínimos). Híbrido inativo; totais não equivalem a exposição real, validação, implementação ou ativação.
+
+## Estado de implementação T1–T4 (fase 6, 20/12/2026)
+
+A v2.0 da T1 à T4 passou a ser a única versão jogada pelo app ([fase 6](../implementacao-v2/fase-6-ativacao.md)); as fichas e os YAML aprovados foram promovidos para a pasta principal de cada etapa, sem mudança de conteúdo. Nada desta matriz muda: competências, objetivos e famílias são os aprovados. Cada resposta da trilha, do Treino livre e do Desafio do dia grava objetivo, família, competências e modalidade; a Revisão dos erros guarda a parte e o nível de origem de cada erro. Respostas da 1.0 ficam com a versão em que foram dadas, sem objetivo ou competência retroativos. Implementar não equivale a validar: V1–V5 e a calibração auditiva continuam pendentes. O híbrido continua experimental e inativo; D11 vigente.

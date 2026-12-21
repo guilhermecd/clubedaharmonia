@@ -13,7 +13,6 @@ import {
 } from '@clube/theory';
 import type { TFunction } from 'i18next';
 import { clefName, placeInClef, readReason, readsWithClefs, sitsText, whichClefFeedback } from './clef-text';
-import { stemFeedback } from './stem-text';
 import { MIDDLE_C, positionText, staffNoteName } from './staff-text';
 import { noteName } from './treble-reading-text';
 
@@ -66,7 +65,6 @@ function placeText(t: TFunction, place: StaffAnswer | undefined): string {
 
 /** The question of a staff answered with words: "Qual delas é o Ré?", "Qual está na 2ª linha?" */
 export function staffTextQuestion(t: TFunction, q: Omit<StaffTextQuestion, 'correctIndex'>): string {
-  if (q.ask === 'stemSide') return t(`staff.questions.stemSide.${q.direction ?? 'up'}`);
   if (q.ask === 'whichRegister') {
     return t(`staff.questions.whichRegister.${q.register ?? 'higher'}`, {
       note: noteName({ letter: q.letter ?? 'C', accidental: 0 }),
@@ -265,10 +263,6 @@ export function staffTextFeedback(
         line: t(left ? 'staff.keyOrder.lowFirst' : 'staff.keyOrder.highFirst'),
       };
     }
-    case 'stemDirection':
-    case 'stemSide':
-    case 'whichStem':
-      return stemFeedback(t, q, right, correct);
     case 'whichClef':
       return whichClefFeedback(t, q, right as Clef, correct);
     case 'whichOutside': {

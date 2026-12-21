@@ -1,11 +1,11 @@
 import { findSubstage } from './stages';
 import type { ContentVersion } from './types';
-import { findPartV2 } from './versions';
+import { LEVELS_V1 } from './versions';
 
 /**
  * Where each level of version 1.0 goes in version 2.0, part by part (level 1 first). Parts not
  * here keep their level numbers (T2, T3 and T4 kept their structure). The T1 map is the one
- * approved in `docs/trilha/T1-o-som/revisao-v2.0/REGISTRO-DE-DECISOES.md` ("Versões e
+ * approved in `docs/trilha/T1-o-som/REGISTRO-DE-DECISOES.md` ("Versões e
  * mapeamento de níveis"): it is never a conversion of results into mastery.
  */
 export const LEVEL_MAP_V1_TO_V2: Readonly<Record<string, readonly number[]>> = {
@@ -20,7 +20,7 @@ export const LEVEL_MAP_V1_TO_V2: Readonly<Record<string, readonly number[]>> = {
 /** The level of version 2.0 for a level of version 1.0. */
 export function levelV1toV2(substageId: string, level: number): number {
   const map = LEVEL_MAP_V1_TO_V2[substageId];
-  const levels = findPartV2(substageId)?.levels ?? level;
+  const levels = findSubstage(substageId)?.substage.levels ?? level;
   return Math.min(map?.[level - 1] ?? map?.at(-1) ?? level, levels);
 }
 
@@ -31,7 +31,7 @@ export function levelV1toV2(substageId: string, level: number): number {
  */
 export function levelV2toV1(substageId: string, level: number): number {
   const map = LEVEL_MAP_V1_TO_V2[substageId];
-  const levels = findSubstage(substageId)?.substage.levels ?? level;
+  const levels = LEVELS_V1[substageId] ?? level;
   if (!map) return Math.min(level, levels);
   const first = map.indexOf(level);
   if (first >= 0) return first + 1;

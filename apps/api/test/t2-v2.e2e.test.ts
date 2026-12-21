@@ -2,7 +2,7 @@ import {
   T2_FAMILY_COMPETENCIES,
   T2_OBJECTIVE_COMPETENCIES,
   T2_PREPARATORY_FAMILIES,
-  activeVersionOf,
+  CONTENT_VERSION,
 } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -11,10 +11,10 @@ import { PrismaService } from '../src/prisma/prisma.service.js';
 import { answerRound, answerTo, api, createTestApp, resetDatabase, teacherWithClassroom } from './support/test-app.js';
 
 /**
- * T2 version 2.0, built part by part and switched off for students (`ACTIVE_CONTENT_VERSION.T2`).
+ * T2 version 2.0, the official version since phase 6.
  * Competencies by the table approved on 18/12/2026 (docs/implementacao-v2/fase-4-t2.md §1).
  */
-describe('stage T2, version 2.0 tried before it is switched on', () => {
+describe('stage T2, version 2.0', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   beforeAll(async () => {
@@ -24,7 +24,7 @@ describe('stage T2, version 2.0 tried before it is switched on', () => {
   beforeEach(() => resetDatabase(app));
   afterAll(() => app.close());
 
-  it('students still play 1.0', () => expect(activeVersionOf('T2')).toBe('1.0'));
+  it('2.0 is the version the app plays', () => expect(CONTENT_VERSION).toBe('2.0'));
 
   it.each([
     ['T2.1', 1, 'T2-O01'],
@@ -50,7 +50,7 @@ describe('stage T2, version 2.0 tried before it is switched on', () => {
     async (part, level, objective) => {
       const { token, classroomId, teacherId } = await teacherWithClassroom(app, `t2v2-${part}-${level}`);
       const user = { id: teacherId, kind: 'teacher' } as never;
-      const round = await app.get(GamesService).openTrialRound(user, classroomId, part, level, 7, '2.0');
+      const round = await app.get(GamesService).openTrialRound(user, classroomId, part, level, 7);
       expect(await prisma.gameSession.findUnique({ where: { id: round.sessionId } })).toMatchObject({
         contentVersion: '2.0',
       });
@@ -107,7 +107,7 @@ describe('stage T2, version 2.0 tried before it is switched on', () => {
   it('T2.2: a black key tapped where the Dó is asked is wrong', async () => {
     const { token, classroomId, teacherId } = await teacherWithClassroom(app, 't2v2-black');
     const user = { id: teacherId, kind: 'teacher' } as never;
-    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T2.2', 1, 7, '2.0');
+    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T2.2', 1, 7);
     const questions = round.questions as unknown as { kind: string; prompt?: { type: string } }[];
     const position = questions.findIndex((q) => q.prompt?.type === 'note');
     // the answers come in order: the ones before it right
@@ -121,24 +121,23 @@ describe('stage T2, version 2.0 tried before it is switched on', () => {
     expect(body).toMatchObject({ isCorrect: false, result: 'wrong' });
   });
 
-  it('every part of T2 has 2.0 now; 1.0 still plays each one, and is the one students get', async () => {
+  it('every part of T2 plays 2.0', async () => {
     const { classroomId, teacherId } = await teacherWithClassroom(app, 't2v2-none');
     const user = { id: teacherId, kind: 'teacher' } as never;
     const games = app.get(GamesService);
     for (const part of ['T2.1', 'T2.4', 'T2.8']) {
       const round = await games.openTrialRound(user, classroomId, part, 1, 7);
       expect(await prisma.gameSession.findUnique({ where: { id: round.sessionId } })).toMatchObject({
-        contentVersion: '1.0',
+        contentVersion: '2.0',
       });
     }
-    // T1.7 had no 2.0 until phase 5 built it; what is refused now is a level 2.0 does not have (t1-v2)
-    await expect(games.openTrialRound(user, classroomId, 'T1.7', 1, 7, '2.0')).resolves.toMatchObject({ levels: 3 });
+    await expect(games.openTrialRound(user, classroomId, 'T1.7', 1, 7)).resolves.toMatchObject({ levels: 3 });
   });
 
   it('T2.5 V5: the answer never goes to the screen; a montage half right is ~, the given name not counted', async () => {
     const { token, classroomId, teacherId } = await teacherWithClassroom(app, 't2v2-v5');
     const user = { id: teacherId, kind: 'teacher' } as never;
-    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T2.5', 3, 7, '2.0');
+    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T2.5', 3, 7);
     const questions = round.questions as unknown as Record<string, unknown>[];
     const position = questions.findIndex((q) => q.kind === 'sequence');
     const q = questions[position] as { notes: unknown[]; names: string[]; given: string; places: number };
@@ -169,7 +168,7 @@ describe('stage T2, version 2.0 tried before it is switched on', () => {
   it('T2.6 R3: nothing tells how many; ~ with some and none wrong, ✗ with one wrong; the parts kept apart', async () => {
     const { token, classroomId, teacherId } = await teacherWithClassroom(app, 't2v2-r3');
     const user = { id: teacherId, kind: 'teacher' } as never;
-    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T2.6', 2, 7, '2.0');
+    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T2.6', 2, 7);
     const shown = round.questions as unknown as Record<string, unknown>[];
     const r3 = shown.flatMap((q, i) => (q.multiSelect ? [i] : []));
     expect(r3.length).toBeGreaterThanOrEqual(2);
@@ -223,7 +222,7 @@ describe('stage T2, version 2.0 tried before it is switched on', () => {
   it('T2.7 A4: the places after the given name graded, a name used twice, the components apart', async () => {
     const { token, classroomId, teacherId } = await teacherWithClassroom(app, 't2v2-a4');
     const user = { id: teacherId, kind: 'teacher' } as never;
-    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T2.7', 3, 7, '2.0');
+    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T2.7', 3, 7);
     const session = await prisma.gameSession.findUniqueOrThrow({ where: { id: round.sessionId } });
     const stored = (session.questions as unknown as { question: { kind: string; answer?: string[] } }[]).map(
       (q) => q.question,
@@ -257,7 +256,7 @@ describe('stage T2, version 2.0 tried before it is switched on', () => {
     // a seed whose round has an item of 2 options
     let found: { sessionId: string; at: number; count: number } | undefined;
     for (let seed = 1; seed < 40 && !found; seed++) {
-      const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T2.7', 2, seed, '2.0');
+      const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T2.7', 2, seed);
       const session = await prisma.gameSession.findUniqueOrThrow({ where: { id: round.sessionId } });
       const stored = (session.questions as unknown as { question: { options: unknown[] } }[]).map((q) => q.question);
       const at = stored.findIndex((q) => q.options.length === 2);

@@ -5,6 +5,7 @@ import { isSoundOn, playSound, preloadSounds, soundLength, stopSounds } from '..
 import { Button } from '../components/atoms';
 import { settings } from '../settings/settings';
 import { useSettings } from '../settings/useSettings';
+import { soundMs } from '../audio/sound-clock';
 
 /** Seconds between the sounds that play on their own ("meio segundo entre eles"). */
 export const SOUND_GAP = 0.5;
@@ -66,7 +67,7 @@ export function useHeardSounds(
     // T1 v2.0: heard only with the sound on from the first sound to the last
     let silent = soundRequired && !isSoundOn();
     for (const [n, i] of indexes.entries()) {
-      if (n > 0) await new Promise((r) => window.setTimeout(r, SOUND_GAP * 1000));
+      if (n > 0) await new Promise((r) => window.setTimeout(r, soundMs(SOUND_GAP * 1000)));
       // answered, moved on or left meanwhile: nothing else plays
       if (token !== playToken.current) return;
       setPlaying(i);
@@ -76,7 +77,7 @@ export function useHeardSounds(
           failed = true;
         },
       );
-      const left = slot * 1000 - (performance.now() - started);
+      const left = soundMs(slot * 1000) - (performance.now() - started);
       if (left > 0) await new Promise((r) => window.setTimeout(r, left));
       if (soundRequired && !isSoundOn()) silent = true;
     }

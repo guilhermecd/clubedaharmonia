@@ -12,10 +12,8 @@ export function TryCardPage() {
   const navigate = useNavigate();
   const { classroomId, substage = '' } = useParams();
   const [search] = useSearchParams();
-  const level = levelFrom(search, trialLevels(substage, search.get('version')));
-  // ?version=2.0: the card of content 2.0, before it is switched on, and its round after it
-  const version = search.get('version') ?? undefined;
-  const card = cardText(t, substage, version);
+  const level = levelFrom(search, trialLevels(substage));
+  const card = cardText(t, substage);
   if (!card) return <Navigate to={tryLevelPath(classroomId, substage)} replace />;
   return (
     <StudentTemplate
@@ -26,8 +24,8 @@ export function TryCardPage() {
         substage={substage}
         title={card.title}
         text={card.text}
-        example={<PartCardExample substage={substage} version={version} />}
-        onStart={() => void navigate(tryPlayPath(classroomId, substage, level, version))}
+        example={<PartCardExample substage={substage} />}
+        onStart={() => void navigate(tryPlayPath(classroomId, substage, level))}
       />
     </StudentTemplate>
   );

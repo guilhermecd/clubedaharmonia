@@ -8,6 +8,7 @@ import {
   minimumRounds,
   readySubstages,
   saoPauloDate,
+  isCurrentQuestion,
 } from '@clube/games';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { ClassroomsService } from '../classrooms/classrooms.service.js';
@@ -334,7 +335,7 @@ export class TeachingService {
 
     const week = weekOf(now);
     const inClass = { studentId, classroomsId: classroomId, isTeacherTrial: false, deletedAt: null };
-    const [rawRows, weekSessions, last, reviewCount, missed, running] = await Promise.all([
+    const [rawRows, weekSessions, last, openItems, running] = await Promise.all([
       this.rowsOf(classroomId, [studentId]),
       this.prisma.gameSession.findMany({
         where: { ...inClass, startedAt: { gte: week.start, lt: week.end } },
@@ -350,18 +351,18 @@ export class TeachingService {
         orderBy: { finishedAt: 'desc' },
         take: LAST_ROUNDS,
       }),
-      this.prisma.reviewItem.count({
-        where: { studentId, classroomsId: classroomId, resolvedAt: null, deletedAt: null },
-      }),
       this.prisma.reviewItem.findMany({
         where: { studentId, classroomsId: classroomId, resolvedAt: null, deletedAt: null },
         orderBy: [{ misses: 'desc' }, { updatedAt: 'desc' }],
-        take: MOST_MISSED,
       }),
       runningAssignments(this.prisma, classroomId, now),
     ]);
     const rows = rowsWithStart(rawRows);
     const task = running.find((a) => isFor(a, studentId));
+    // errors kept from content 1.0 whose question left the app (stems) are history, not shown
+    const reviewItems = openItems.filter((item) => isCurrentQuestion(item.question));
+    const reviewCount = reviewItems.length;
+    const missed = reviewItems.slice(0, MOST_MISSED);
 
     const stages = TRAIL.map((stage) => stageSummary(stage, rows));
     const index = currentStageIndex(stages, rows, task?.stage ?? undefined);

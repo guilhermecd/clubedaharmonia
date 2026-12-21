@@ -3,6 +3,7 @@ import { type PitchedNote, diatonicShift, midiOf } from '@clube/theory';
 import { ptBR } from '@clube/i18n';
 import { type APIRequestContext, type Page, type TestInfo, expect } from '@playwright/test';
 import { E2E_API_URL } from '../../playwright.config';
+import { type TrailAnswer, type TrailQuestion } from '@clube/games';
 import { giveAnswer, rightAnswers } from './answers';
 
 /** A question as the API sends it (the fields these tests read). */
@@ -27,7 +28,17 @@ export interface Question {
 export const uniqueTag = (info: TestInfo) =>
   `${info.project.name}-${info.testId.slice(-8)}-${info.repeatEachIndex}-${info.retry}-${Date.now()}`;
 
-/** A new teacher, signed in on the page, opens a trial round of a part. */
+/**
+ * The sounds of whole rounds wait 20 times less (`src/audio/sound-clock.ts`): the answers still
+ * stay closed until each sound ends, only the end comes sooner. Before the page loads.
+ */
+export const fastSounds = (page: Page) =>
+  page.addInitScript(() => ((window as { __clubeSoundTime?: number }).__clubeSoundTime = 0.05));
+
+/**
+ * A new teacher, signed in on the page, opens a trial round of a part. The sounds wait less
+ * (`fastSounds`), unless `realTime`: the tests of listening itself hear in real time.
+ */
 export async function tryRound(
   page: Page,
   request: APIRequestContext,
@@ -35,8 +46,9 @@ export async function tryRound(
   part: string,
   level = 1,
   seed?: number,
-  version?: '2.0',
+  { realTime = false }: { realTime?: boolean } = {},
 ): Promise<{ sessionId: string; questions: Question[] }> {
+  if (!realTime) await fastSounds(page);
   const post = async (path: string, data: object, token?: string) => {
     const headers = token ? { Authorization: `Bearer ${token}` } : {};
     const response = await request.post(`${E2E_API_URL}${path}`, { headers, data });
@@ -61,9 +73,7 @@ export async function tryRound(
     );
   }
   const opened = page.waitForResponse((r) => r.url().includes('trial-rounds') && r.request().method() === 'POST');
-  await page.goto(
-    `/teacher/classrooms/${classroom.id}/try/${part}/play?level=${level}${version ? `&version=${version}` : ''}`,
-  );
+  await page.goto(`/teacher/classrooms/${classroom.id}/try/${part}/play?level=${level}`);
   return (await (await opened).json()) as { sessionId: string; questions: Question[] };
 }
 
@@ -104,4 +114,45 @@ export async function playRound(page: Page, info: TestInfo, sessionId: string): 
     await page.getByRole('button', { name: ptBR.round.continue }).click();
   }
   return new Set(questions.map(({ question }) => gameOf(question)));
+}
+
+/**
+ * Gives the session of each new round the page opens (trail, trial, Desafio or Revisão): the
+ * screens never get the answers, so the tests read them from the database by this id.
+ */
+export function trackRounds(page: Page): () => Promise<string> {
+  let last: string | undefined;
+  page.on('response', async (response) => {
+    if (response.request().method() !== 'POST') return;
+    const body = (await response.json().catch(() => undefined)) as
+      { sessionId?: string; questions?: unknown } | undefined;
+    if (body?.sessionId && Array.isArray(body.questions)) last = body.sessionId;
+  });
+  const taken = new Set<string>();
+  // each call waits for a round not given before: the next page's round, never the last one again
+  return async () => {
+    await expect.poll(() => last !== undefined && !taken.has(last), { message: 'a new round opened' }).toBe(true);
+    taken.add(last!);
+    return last!;
+  };
+}
+
+/** A wrong answer of the same shape, when the type has one (else the right one). */
+export function wrongAnswer(question: TrailQuestion, answer: TrailAnswer): TrailAnswer {
+  if ('optionIndex' in answer && 'options' in question)
+    return { optionIndex: (answer.optionIndex + 1) % question.options.length };
+  // the same cards one place over: never all in place (a melody never repeats one note only)
+  if ('names' in answer && question.kind === 'sequence') return { names: [...answer.names.slice(1), answer.names[0]!] };
+  if ('pairs' in answer) return { pairs: [...answer.pairs.slice(1), answer.pairs[0]!] };
+  if ('step' in answer && question.kind === 'place')
+    return { step: answer.step + 1 <= question.maxStep ? answer.step + 1 : answer.step - 1 };
+  if ('keys' in answer && (question.kind === 'find' || question.kind === 'keySequence'))
+    return { keys: answer.keys.map((key) => nextWhite(question.keyboard, key)) };
+  return answer;
+}
+
+/** Answers the question on the screen as a student does, in the way its type asks for. */
+export async function answerOnScreen(page: Page, sessionId: string, position: number, right = true): Promise<void> {
+  const { question, answer } = (await rightAnswers(sessionId))[position]!;
+  await giveAnswer(page, question, right ? answer : wrongAnswer(question, answer));
 }

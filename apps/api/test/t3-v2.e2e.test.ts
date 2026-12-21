@@ -1,4 +1,4 @@
-import { T3_OBJECTIVE_COMPETENCIES, T3_POSSIBLE_COMPETENCIES, activeVersionOf } from '@clube/games';
+import { CONTENT_VERSION, T3_OBJECTIVE_COMPETENCIES, T3_POSSIBLE_COMPETENCIES } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { GamesService } from '../src/games/games.service.js';
@@ -12,8 +12,8 @@ import { answerRound, createTestApp, resetDatabase, teacherWithClassroom } from 
  */
 const DIVERGENCES = ['T3-O08:CP:C01', 'T3-O12:SK:C02'];
 
-/** T3 version 2.0, built part by part and switched off for students (`ACTIVE_CONTENT_VERSION.T3`). */
-describe('stage T3, version 2.0 tried before it is switched on', () => {
+/** T3 version 2.0, the official version since phase 6. */
+describe('stage T3, version 2.0', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   beforeAll(async () => {
@@ -23,7 +23,7 @@ describe('stage T3, version 2.0 tried before it is switched on', () => {
   beforeEach(() => resetDatabase(app));
   afterAll(() => app.close());
 
-  it('students still play 1.0', () => expect(activeVersionOf('T3')).toBe('1.0'));
+  it('2.0 is the version the app plays', () => expect(CONTENT_VERSION).toBe('2.0'));
 
   it.each([
     ['T3.1', 1, 'T3-O01', true],
@@ -48,7 +48,7 @@ describe('stage T3, version 2.0 tried before it is switched on', () => {
     async (part, level, objective, preparatory) => {
       const { token, classroomId, teacherId } = await teacherWithClassroom(app, `t3v2-${part}-${level}`);
       const user = { id: teacherId, kind: 'teacher' } as never;
-      const round = await app.get(GamesService).openTrialRound(user, classroomId, part, level, 7, '2.0');
+      const round = await app.get(GamesService).openTrialRound(user, classroomId, part, level, 7);
       expect(await prisma.gameSession.findUnique({ where: { id: round.sessionId } })).toMatchObject({
         contentVersion: '2.0',
       });
@@ -104,7 +104,7 @@ describe('stage T3, version 2.0 tried before it is switched on', () => {
   it('SN: a bank of the 7 names, used again; each answer keeps how many names are right', async () => {
     const { token, classroomId, teacherId } = await teacherWithClassroom(app, 't3v2-sn');
     const user = { id: teacherId, kind: 'teacher' } as never;
-    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T3.4', 2, 7, '2.0');
+    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T3.4', 2, 7);
     const sn = (round.questions as unknown as Record<string, unknown>[]).filter((q) => q.kind === 'sequence');
     expect(sn).toHaveLength(2);
     for (const q of sn) expect(q).toMatchObject({ names: ['C', 'D', 'E', 'F', 'G', 'A', 'B'], reusable: true });
@@ -128,7 +128,7 @@ describe('stage T3, version 2.0 tried before it is switched on', () => {
   it('SK: each answer keeps the keys right in their place and the names right in any octave', async () => {
     const { token, classroomId, teacherId } = await teacherWithClassroom(app, 't3v2-sk');
     const user = { id: teacherId, kind: 'teacher' } as never;
-    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T3.6', 3, 7, '2.0');
+    const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T3.6', 3, 7);
     await answerRound(app, token, round.sessionId, 10);
     const answers = await prisma.answer.findMany({ where: { gameSessionsId: round.sessionId, family: 'SK' } });
     expect(answers).toHaveLength(3);
@@ -140,11 +140,11 @@ describe('stage T3, version 2.0 tried before it is switched on', () => {
     }
   });
 
-  it('a part of another stage (T1.1, built in 2.0 by phase 5) plays both versions', async () => {
+  it('a part of another stage (T1.1) plays too', async () => {
     const { classroomId, teacherId } = await teacherWithClassroom(app, 't3v2-none');
     const user = { id: teacherId, kind: 'teacher' } as never;
     const games = app.get(GamesService);
-    await expect(games.openTrialRound(user, classroomId, 'T1.1', 1, 7, '2.0')).resolves.toMatchObject({
+    await expect(games.openTrialRound(user, classroomId, 'T1.1', 1, 7)).resolves.toMatchObject({
       questions: expect.any(Array),
     });
     await expect(games.openTrialRound(user, classroomId, 'T1.1', 1, 7)).resolves.toMatchObject({

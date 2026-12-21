@@ -1,6 +1,7 @@
 import { ptBR } from '@clube/i18n';
 import { expect, test } from '@playwright/test';
 import { E2E_API_URL } from '../playwright.config';
+import { answerOnScreen, fastSounds, trackRounds } from './support/trial';
 
 const PARTS = ['T3.1', 'T3.2', 'T3.3', 'T3.4', 'T3.5', 'T3.6', 'T3.7', 'T3.8'];
 /** The parts whose example card has a staff. */
@@ -23,6 +24,8 @@ test('T3: every card and every part fits the screen, before and after an answer'
   const school = await post('/schools', { name: 'Escola' }, teacher);
   const classroom = await post('/classrooms', { schoolId: school.id, name: 'Teoria 1' }, teacher);
 
+  // before the page loads: the rounds wait less for their sounds
+  await fastSounds(page);
   await page.goto('/student/access');
   await page.getByLabel(ptBR.fields.inviteCode).fill(classroom.inviteCode);
   await page.getByLabel(ptBR.fields.nickname).fill('Lia');
@@ -54,11 +57,13 @@ test('T3: every card and every part fits the screen, before and after an answer'
     expect(sideways, `${part} card`).toBeLessThanOrEqual(0);
   }
 
+  const round = trackRounds(page);
   for (const part of PARTS) {
     await page.goto(`/student/trail/part/${part}/play`);
     const answers = page.getByRole('region', { name: 'Respostas' });
     const buttons = answers.getByRole('button');
     await expect(buttons.first()).toBeVisible();
+    const sessionId = await round();
     // the types of a round come in any order: 4 questions meet most of them
     for (let question = 1; question <= 4; question++) {
       await expect(page.getByRole('progressbar', { name: `Pergunta ${question} de 10` })).toBeVisible();
@@ -72,7 +77,7 @@ test('T3: every card and every part fits the screen, before and after an answer'
           expect(Math.min(box.width, box.height), `${where} target`).toBeGreaterThanOrEqual(48);
         }
       }
-      await buttons.first().click();
+      await answerOnScreen(page, sessionId, question - 1);
       const next = page.getByRole('button', { name: ptBR.round.continue });
       await expect(next).toBeVisible();
       await fits(`${where} answered`);

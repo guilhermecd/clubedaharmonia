@@ -26,6 +26,7 @@ import { useHeardSounds } from './heard-sounds';
 import { type QuestionViewProps, shortcutsHint } from './question-view';
 import { COUNT_DELAY } from './staff-player';
 import { TEXT_KEYBOARD } from './text-keyboard';
+import { soundMs } from '../audio/sound-clock';
 
 const LOW_COMMON = midiOf(parsePitchedNote('A3'));
 const HIGH_COMMON = midiOf(parsePitchedNote('E4'));
@@ -66,7 +67,7 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
   const replayed = question.prompt === 'soundOfStaff' ? (grade?.result.correctIndex ?? 0) : 0;
   useEffect(() => {
     if (!replayOnMistake) return;
-    const timer = window.setTimeout(() => void play([replayed], true), COUNT_DELAY * 1000);
+    const timer = window.setTimeout(() => void play([replayed], true), soundMs(COUNT_DELAY * 1000));
     return () => {
       window.clearTimeout(timer);
       stop();

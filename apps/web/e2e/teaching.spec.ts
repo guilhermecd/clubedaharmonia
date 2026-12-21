@@ -1,5 +1,6 @@
 import { ptBR } from '@clube/i18n';
 import { type Page, expect, test } from '@playwright/test';
+import { answerOnScreen, fastSounds, trackRounds } from './support/trial';
 
 /** The page itself never scrolls sideways: wide tables scroll inside their own box. */
 async function expectNoSideScroll(page: Page) {
@@ -12,6 +13,8 @@ test('a teacher gives a task, the student sees it, and the teacher follows the c
   browser,
 }, info) => {
   // teacher, school and class
+  // before the page loads: the rounds wait less for their sounds
+  await fastSounds(page);
   await page.goto('/teacher/register');
   await page.getByLabel(ptBR.fields.name).fill('Bia');
   await page.getByLabel(ptBR.fields.email).fill(`task-${info.project.name}-${Date.now()}@test.local`);
@@ -104,6 +107,7 @@ test('a teacher gives a task, the student sees it, and the teacher follows the c
     }
   }
   await expectNoSideScroll(page);
+  const round = trackRounds(page);
   await page.getByRole('link', { name: 'Experimentar a T1.2' }).click();
   await expect(page.getByRole('radio', { name: /^Nível 1/ })).toBeChecked();
   await expectNoSideScroll(page);
@@ -111,8 +115,10 @@ test('a teacher gives a task, the student sees it, and the teacher follows the c
   await expect(page.getByRole('heading', { name: ptBR.trail.card.T1[2].title })).toBeVisible();
   await page.getByRole('button', { name: ptBR.trail.card.start }).click();
   await expect(mode).toBeVisible();
+  const sessionId = await round();
   for (let i = 0; i < 10; i++) {
-    await page.getByRole('region', { name: ptBR.round.answersRegion }).getByRole('button').first().click();
+    // 2.0: the sound question is chosen, then sent with "Pronto"
+    await answerOnScreen(page, sessionId, i);
     await page.getByRole('button', { name: ptBR.round.continue }).click();
   }
   await expect(page.getByRole('heading', { name: ptBR.round.resultTitle })).toBeVisible();

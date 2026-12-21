@@ -1,6 +1,7 @@
 import { type PitchedNote, toScientificPitch } from '@clube/theory';
 import { useEffect, useRef, useState } from 'react';
 import { playSound, stopSounds } from '../audio/sounds';
+import { soundMs } from '../audio/sound-clock';
 
 /** Seconds between the notes of the staff that light one by one, and before they start. */
 const COUNT_STEP = 0.5;
@@ -30,7 +31,7 @@ export function useStaffPlayer(afterMistake: readonly PitchedNote[], question: n
   const replay = afterMistake.length > 0;
   useEffect(() => {
     if (!replay) return;
-    const timer = window.setTimeout(() => void playStaffNotes(afterMistake), COUNT_DELAY * 1000);
+    const timer = window.setTimeout(() => void playStaffNotes(afterMistake), soundMs(COUNT_DELAY * 1000));
     const token = playToken;
     return () => {
       window.clearTimeout(timer);

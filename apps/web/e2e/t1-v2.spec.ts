@@ -58,7 +58,8 @@ test('v2.0 T1.1, every answer wrong: the feedback covers nothing and says the sh
 });
 
 test('v2.0 T1.2: "Pronto" waits for a choice, and a choice can change before it', async ({ page, request }, info) => {
-  const { sessionId } = await tryRound(page, request, info, 'T1.2', 1, 3);
+  // listening itself: in real time
+  const { sessionId } = await tryRound(page, request, info, 'T1.2', 1, 3, { realTime: true });
   const { question, answer } = (await rightAnswers(sessionId))[0]!;
   if (question.kind !== 'listen' || !('optionIndex' in answer)) throw new Error('T1.2 asks by sound');
   const answers = page.getByRole('region', { name: ptBR.round.answersRegion });
@@ -80,7 +81,7 @@ test('v2.0: with the sound off the round waits for it; turning it on plays the s
   page,
   request,
 }, info) => {
-  await tryRound(page, request, info, 'T1.2', 1, 3);
+  await tryRound(page, request, info, 'T1.2', 1, 3, { realTime: true });
   // the sound turned off on this device
   await page.evaluate(() => {
     const { user } = JSON.parse(localStorage.getItem('clube.session')!) as { user: { id: string } };

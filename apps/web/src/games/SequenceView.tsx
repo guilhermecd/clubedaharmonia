@@ -13,6 +13,7 @@ import { type QuestionViewProps, resultOf } from './question-view';
 import { useHeardSounds } from './heard-sounds';
 import { COUNT_DELAY, useStaffPlayer } from './staff-player';
 import { runKeys } from './text-keyboard';
+import { soundMs } from '../audio/sound-clock';
 
 /** Monte a sequência: the names of the notes on the staff, in order. After the answer they all sound, each one lit. */
 export function SequenceView(props: QuestionViewProps<'sequence'>) {
@@ -47,7 +48,7 @@ function HeardSequenceView({ question, game, paused, errorLine, frame }: Questio
   const graded = Boolean(right);
   useEffect(() => {
     if (!graded) return;
-    const timer = window.setTimeout(() => void play([0], true), COUNT_DELAY * 1000);
+    const timer = window.setTimeout(() => void play([0], true), soundMs(COUNT_DELAY * 1000));
     return () => window.clearTimeout(timer);
     // once per answer
     // eslint-disable-next-line react-hooks/exhaustive-deps

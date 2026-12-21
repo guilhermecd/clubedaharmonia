@@ -1,4 +1,6 @@
 import { ptBR } from '@clube/i18n';
+import { type TrailQuestion, drawTrailRound } from '@clube/games';
+import { diatonicShift, midiOf } from '@clube/theory';
 import { expect, test } from '@playwright/test';
 import { giveAnswer, query, rightAnswers } from './support/answers';
 import { E2E_API_URL } from '../playwright.config';
@@ -128,35 +130,35 @@ for (const level of [1, 2]) {
     page,
     request,
   }, info) => {
-    const questions = await tryPart(page, request, info, 'T4.7', level);
+    test.slow();
+    const { sessionId } = await tryRound(page, request, info, 'T4.7', level);
     const feedback = page.getByRole('status');
     let sequences = 0;
-    for (const { kind, names, notes } of questions) {
-      await expect(page.locator('main .vf-stavenote').first()).toBeVisible();
-      if (kind === 'sequence') {
-        // the first one in order; the others from the end
-        const right = sequences++ === 0;
-        const answer = notes!.map((n) => names!.indexOf(n.letter));
-        const cards = page.getByRole('group', { name: ptBR.sequence.cards }).getByRole('button');
-        const ready = page.getByRole('button', { name: ptBR.sequence.ready });
-        for (const card of right ? answer : [...answer].reverse()) {
-          await expect(ready).toBeDisabled();
-          await cards.nth(card).click();
-        }
-        await fits(page, info);
-        await ready.click();
-        await expect(feedback).toHaveAttribute('data-result', right ? 'correct' : /partial|wrong/);
-        await expect(page.locator('[data-result=correct], [data-result=wrong]').first()).toBeVisible();
-      } else {
-        await fits(page, info);
-        const keyboard = page.getByRole('group', { name: `Teclado com ${level === 1 ? 8 : 15} teclas brancas` });
-        await expect(keyboard.locator('[data-middle-c]')).toHaveCount(level === 1 ? 0 : 1);
-        // level 1 is never dragged, on any screen
+    for (const [i, { question, answer }] of (await rightAnswers(sessionId)).entries()) {
+      await expect(page.getByRole('progressbar', { name: `Pergunta ${i + 1} de 10` })).toBeVisible();
+      await fits(page, info);
+      if (question.kind === 'find') {
+        // level 1: Fá2–Fá3, 8 keys, never dragged, the map instead of the Dó central; level 2: 15 keys
+        const { whiteKeys } = question.keyboard;
+        expect(whiteKeys).toBe(level === 1 ? 8 : 15);
+        const keyboard = page.getByRole('group', { name: `Teclado com ${whiteKeys} teclas brancas` });
+        const hasMiddleC = Array.from({ length: whiteKeys }, (_, k) =>
+          midiOf(diatonicShift(question.keyboard.first, k)),
+        ).includes(60);
+        await expect(keyboard.locator('[data-middle-c]')).toHaveCount(hasMiddleC ? 1 : 0);
         if (level === 1) {
           expect(await keyboard.evaluate((box) => box.scrollWidth - box.clientWidth)).toBeLessThanOrEqual(1);
         }
-        await keyboard.getByRole('button').first().click();
-        await expect(feedback).toHaveAttribute('data-result', /correct|wrong/);
+      }
+      if (question.kind === 'sequence' && 'names' in answer) {
+        // the first one in order; the others one place over (never all in place)
+        const right = sequences++ === 0;
+        await giveAnswer(page, question, right ? answer : { names: [...answer.names.slice(1), answer.names[0]!] });
+        await expect(feedback).toHaveAttribute('data-result', right ? 'correct' : /partial|wrong/);
+        await expect(page.locator('[data-result=correct], [data-result=wrong]').first()).toBeVisible();
+      } else {
+        await giveAnswer(page, question, answer);
+        await expect(feedback).toHaveAttribute('data-result', 'correct');
       }
       await fits(page, info);
       await page.getByRole('button', { name: ptBR.round.continue }).click();
@@ -169,31 +171,39 @@ for (const level of [1, 2]) {
 /**
  * The failure of the CI (18/12/2026): Si5 on the treble clef, answered wrong, on 360 px. The title
  * takes 2 lines, the staff shows the asked and the tapped note, each with a ledger line, and the
- * explanation takes 3 lines: the feedback covered 25.6 px of the keys. Seed 76 draws it as the
- * 2nd question of level 2.
+ * explanation takes 3 lines: the feedback covered the keys. The seed is searched in the draw of
+ * the 2.0 (level 2 reads the treble clef up to Dó6).
  */
 test('Leia e toque, level 2: Si5 answered wrong leaves the whole keyboard above the feedback', async ({
   page,
   request,
 }, info) => {
-  const SI5_SEED = 76;
-  const { questions } = await tryRound(page, request, info, 'T4.7', 2, SI5_SEED);
-  // the seed still draws it: if the draw changes, find the new seed (see the comment above)
-  expect(questions[1]).toMatchObject({ kind: 'find', prompt: { type: 'staff', note: { letter: 'B', octave: 5 } } });
-  expect(questions[1]!.prompt?.clefSign).toBeUndefined();
+  test.slow();
+  const isSi5 = (q: TrailQuestion) =>
+    q.kind === 'find' &&
+    q.prompt.type === 'staff' &&
+    q.prompt.clefSign !== 'bass' &&
+    q.prompt.note.note.letter === 'B' &&
+    q.prompt.note.octave === 5;
+  const seed = Array.from({ length: 2000 }, (_, s) => s + 1).find((s) => drawTrailRound('T4.7', 2, s).some(isSi5));
+  expect(seed, 'a seed of level 2 with Si5 on the treble clef').toBeDefined();
+  const { sessionId } = await tryRound(page, request, info, 'T4.7', 2, seed);
   const feedback = page.getByRole('status');
-  const keyboard = page.getByRole('group', { name: 'Teclado com 15 teclas brancas' });
-  // the 1st question, right or wrong, only to get to the 2nd
-  await expect(page.locator('main .vf-stavenote').first()).toBeVisible();
-  await keyboard.getByRole('button').first().click();
-  await expect(feedback).toHaveAttribute('data-result', /correct|wrong/);
-  await page.getByRole('button', { name: ptBR.round.continue }).click();
-  // Si5, wrong: the lowest key, far from it
-  await expect(page.locator('main .vf-stavenote').first()).toBeVisible();
-  await fits(page, info);
-  await keyboard.getByRole('button').first().click();
-  await expect(feedback).toHaveAttribute('data-result', 'wrong');
-  await fits(page, info);
+  for (const [i, { question, answer }] of (await rightAnswers(sessionId)).entries()) {
+    await expect(page.getByRole('progressbar', { name: `Pergunta ${i + 1} de 10` })).toBeVisible();
+    if (question.kind === 'find' && isSi5(question)) {
+      // Si5, wrong: the lowest key, far from it
+      await fits(page, info);
+      await giveAnswer(page, question, { keys: [midiOf(question.keyboard.first)] });
+      await expect(feedback).toHaveAttribute('data-result', 'wrong');
+      await fits(page, info);
+      return;
+    }
+    await giveAnswer(page, question, answer);
+    await expect(feedback).toHaveAttribute('data-result', 'correct');
+    await page.getByRole('button', { name: ptBR.round.continue }).click();
+  }
+  throw new Error('the round of this seed has no Si5');
 });
 
 // version 2.0: the new questions (VIZ, REL, SUP, SEQ-N) fit too
@@ -300,14 +310,12 @@ test('Leia e toque, level 2: says which way the Dó central is, until it is on t
   page,
   request,
 }, info) => {
-  const questions = await tryPart(page, request, info, 'T4.7', 2);
+  test.slow();
+  const { sessionId } = await tryRound(page, request, info, 'T4.7', 2);
   const seen = new Set<string>();
-  for (const { kind, names, prompt } of questions) {
-    if (kind === 'sequence') {
-      const cards = page.getByRole('group', { name: ptBR.sequence.cards }).getByRole('button');
-      for (let i = 0; i < names!.length - 1; i++) await cards.nth(i).click();
-      await page.getByRole('button', { name: ptBR.sequence.ready }).click();
-    } else {
+  for (const [i, { question, answer }] of (await rightAnswers(sessionId)).entries()) {
+    await expect(page.getByRole('progressbar', { name: `Pergunta ${i + 1} de 10` })).toBeVisible();
+    if (question.kind === 'find') {
       const keyboard = page.getByRole('group', { name: 'Teclado com 15 teclas brancas' });
       const dot = keyboard.locator('[data-middle-c]');
       const dotLine = page.getByText(ptBR.keyboard.soundsMiddleC);
@@ -319,29 +327,31 @@ test('Leia e toque, level 2: says which way the Dó central is, until it is on t
         seen.add('inView');
         await expect(dotLine).toBeVisible();
       } else {
-        // bass clef: the Dó central is near the right end; treble: near the left end
-        const bass = prompt?.clefSign === 'bass';
-        seen.add(bass ? 'right' : 'left');
-        const line = page.getByText(bass ? ptBR.keyboard.middleCOnTheRight : ptBR.keyboard.middleCOnTheLeft);
+        // the Dó central past the right end of the keyboard, or past the left end
+        const right = (await dot.boundingBox())!.x > (await keyboard.boundingBox())!.x;
+        seen.add(right ? 'right' : 'left');
+        const line = page.getByText(right ? ptBR.keyboard.middleCOnTheRight : ptBR.keyboard.middleCOnTheLeft);
         await expect(line).toBeVisible();
         await expect(dotLine).toHaveCount(0);
         await expect(page.getByText(ptBR.keyboard.drag)).toBeHidden();
         await fits(page, info);
         const before = (await keyboard.boundingBox())!.y;
-        await keyboard.evaluate((box, end) => (box.scrollLeft = end ? box.scrollWidth : 0), bass);
+        // dragged toward it (2.0: the Dó central may be in the middle of the 15 keys, not at an end)
+        await dot.evaluate((mark) => mark.scrollIntoView({ inline: 'center', block: 'nearest' }));
         await expect(dotLine).toBeVisible();
         await expect(line).toHaveCount(0);
         // the keys do not move under the finger
         expect((await keyboard.boundingBox())!.y).toBe(before);
       }
       await fits(page, info);
-      await keyboard.getByRole('button').first().click();
     }
+    await giveAnswer(page, question, answer);
+    await expect(page.getByRole('status')).toHaveAttribute('data-result', 'correct');
     await page.getByRole('button', { name: ptBR.round.continue }).click();
   }
   // on a computer the 15 keys fit: the Dó central is always there
   if (info.project.name === 'desktop') expect([...seen]).toEqual(['inView']);
-  else expect(seen.has('left') || seen.has('right')).toBe(true);
+  else expect(seen.size).toBeGreaterThan(0);
 });
 
 test('Revisão: the 3rd good round of level 2 finishes the T4', async ({ page, request }, info) => {

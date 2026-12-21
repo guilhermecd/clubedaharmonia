@@ -1,6 +1,7 @@
 import { ptBR } from '@clube/i18n';
 import { expect, test } from '@playwright/test';
 import { E2E_API_URL } from '../playwright.config';
+import { answerOnScreen, fastSounds, trackRounds } from './support/trial';
 
 test('a student opens T3 on the trail and plays a whole round, with nothing scrolling on the phone', async ({
   page,
@@ -21,6 +22,8 @@ test('a student opens T3 on the trail and plays a whole round, with nothing scro
     await request.post(`${E2E_API_URL}/classrooms`, { headers: auth, data: { schoolId: school.id, name: 'Teoria 1' } })
   ).json();
 
+  // before the page loads: the rounds wait less for their sounds
+  await fastSounds(page);
   await page.goto('/student/access');
   await page.getByLabel(ptBR.fields.inviteCode).fill(classroom.inviteCode);
   await page.getByLabel(ptBR.fields.nickname).fill('Lia');
@@ -37,6 +40,7 @@ test('a student opens T3 on the trail and plays a whole round, with nothing scro
   expect((await unlock.json()).opened).toBe(1);
 
   // start → trail → T3 → the part the teacher opened
+  const round = trackRounds(page);
   await page.getByRole('link', { name: /Trilha/ }).click();
   await page.getByRole('link', { name: /T3 · Pauta e clave de sol/ }).click();
   await expect(page.getByText(new RegExp(ptBR.trail.openedByTeacherShort))).toBeVisible();
@@ -55,7 +59,8 @@ test('a student opens T3 on the trail and plays a whole round, with nothing scro
   };
 
   // leaving with answers asks first, in the app's own dialog
-  await answers.first().click();
+  const sessionId = await round();
+  await answerOnScreen(page, sessionId, 0);
   // the API grades it first: the feedback shows, then leaving asks
   await expect(page.getByRole('button', { name: ptBR.round.continue })).toBeVisible();
   await page.getByRole('button', { name: ptBR.round.exit }).click();
@@ -67,11 +72,11 @@ test('a student opens T3 on the trail and plays a whole round, with nothing scro
 
   for (let question = 2; question <= 10; question++) {
     await expect(page.getByRole('progressbar', { name: `Pergunta ${question} de 10` })).toBeVisible();
-    await expect(page.getByRole('img', { name: /na pauta/ })).toBeVisible();
+    // always on a staff: to read, or to write on it
+    await expect(page.locator('main .vf-stave, main svg').first()).toBeVisible();
     await noScroll();
-    await answers.first().click();
-    await expect(page.getByRole('status')).toContainText(/^(Isso!|Era |É )/);
-    await expect(page.getByRole('img', { name: /na pauta/ })).toBeVisible();
+    await answerOnScreen(page, sessionId, question - 1);
+    await expect(page.getByRole('status')).toHaveAttribute('data-result', 'correct');
     await noScroll();
     await page.getByRole('button', { name: ptBR.round.continue }).click();
   }

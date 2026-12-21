@@ -1,6 +1,7 @@
 import { ptBR } from '@clube/i18n';
 import { type Page, expect, test } from '@playwright/test';
 import { E2E_API_URL } from '../playwright.config';
+import { answerOnScreen, trackRounds } from './support/trial';
 
 const S = ptBR.settings;
 const tema = (page: Page) => page.evaluate(() => document.documentElement.getAttribute('data-tema'));
@@ -105,8 +106,10 @@ test.describe('Configurações', () => {
 
     const audio: string[] = [];
     page.on('request', (r) => r.url().includes('/audio/') && audio.push(r.url()));
+    const round = trackRounds(page);
     await page.goto('/student/trail/part/T3.4/play');
-    await page.getByRole('region', { name: 'Respostas' }).getByRole('button').first().click();
+    // any type of the 2.0 (some ask for "Pronto"): answered the way it asks
+    await answerOnScreen(page, await round(), 0);
     await expect(page.getByRole('button', { name: ptBR.round.continue })).toBeVisible();
     // the gear is never inside a round
     await expect(page.getByRole('link', { name: S.title })).toHaveCount(0);

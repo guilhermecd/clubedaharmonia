@@ -111,6 +111,31 @@ Por projeto: 5 + 5 + 2 = 12, exatamente o que a execução mostrou.
 - Com a T2 v2 (~200 testes a mais, os de escuta mais lentos), cada parte deve ir a uns 15–17 min. Antes, o job único passava de 40 min e era cancelado.
 - O custo da preparação repetida (instalação, Chromium, build) em cada parte ainda não foi separado; está nos tempos por passo de cada parte.
 
+### Fase 6: de 33 min de volta para perto de 10 (PR #47)
+
+A [execução 50703934071](https://github.com/guilhermecd/clubedaharmonia/actions/runs/50703934071) (`1b17a61`) levou 33min43s: cada parte do navegador, 30,1 min para 221 testes (eram 125 na medição acima).
+
+**Causa:** as rodadas inteiras da 2.0 esperam cada som tocar até o fim antes de abrir as respostas, em tempo real. Só a T1 2.0 levava 13,1 min por parte (20 s a 1 min por rodada), e a T2 2.0, 6,5 min. Os testes a mais vieram das fases 1 a 5 (T1 a T4 2.0), não da remoção da 1.0. Retries não pesaram: as 9 falhas eram testes escritos para a 1.0.
+
+**Correção:** o relógio do som (`apps/web/src/audio/sound-clock.ts`). Ele mede as esperas do som: até o fim de cada som, entre dois sons e antes de tocar de novo. No app é sempre tempo real. Nos testes de rodada inteira (`fastSounds` em `e2e/support/trial.ts`), cada espera fica 20 vezes menor. As respostas continuam fechadas até o som acabar, e o áudio continua tocando de verdade. Os testes da própria escuta continuam em tempo real (`tryRound(..., { realTime: true })`):
+- T1.2 com "Pronto";
+- som desligado;
+- som que não toca, na T2.7 e na T3.7;
+- Configurações.
+
+Nenhum timeout aumentado, nenhum teste tirado.
+
+**Medido aqui** (phone-360, 1 worker, como uma parte do CI): **216 passaram, 0 falharam, 9,5 min**.
+
+| Arquivo | Antes (CI) | Depois (local) |
+|---|---|---|
+| `t1-v2.spec.ts` | 13,1 min | 1,9 min |
+| `t2-v2.spec.ts` | 6,5 min | 2,3 min |
+| `t3-v2.spec.ts` | não medido à parte | 2,0 min |
+| `t4.spec.ts` | não medido à parte | 2,1 min |
+
+Esperado no CI: uns 12 a 13 min de relógio por execução completa. Fica um pouco acima dos 10min38s porque a suíte tem quase o dobro de testes (as rodadas da T1 à T4 2.0).
+
 ## Validação (PR da otimização)
 
 | Cenário | Esperado | Medido |

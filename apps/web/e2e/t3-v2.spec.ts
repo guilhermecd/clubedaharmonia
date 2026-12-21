@@ -129,7 +129,7 @@ test('T3.7: the answers wait for the melody to the end; a sound that does not pl
 }, info) => {
   // the piano does not load: the melody cannot play
   await page.route('**/audio/piano/**', (route) => route.abort());
-  const { sessionId } = await tryRound(page, request, info, 'T3.7', 1, 3);
+  const { sessionId } = await tryRound(page, request, info, 'T3.7', 1, 3, { realTime: true });
   const { question, answer } = (await rightAnswers(sessionId))[0]!;
   if (question.kind !== 'listen' || !('optionIndex' in answer)) throw new Error('a listen question');
   const answers = page.getByRole('region', { name: ptBR.round.answersRegion });

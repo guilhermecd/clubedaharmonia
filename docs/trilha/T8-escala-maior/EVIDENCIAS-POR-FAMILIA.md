@@ -1,68 +1,73 @@
-# Famílias e evidências
+# Famílias e evidências — candidata v1.1
 
-| Família | Formato | Ação/condição | Objetivos de origem |
+Origem vem do nível/receita, inclusive escala e variante na revisão; possibilidade de uma família não é evidência automática. Modalidades são condicionais à operação exigida. [Catálogo de referência](ITENS-DE-REFERENCIA.md) e [Ficha](FICHA.md) definem restrições e correção.
+
+| Família | Mecânica | Origem | Evidência possível |
 |---|---|---|---|
-| EM01 | lightning | Escolher Dó maior ordenada entre três | T8.1.N1 |
-| EM02 | lightning | Identificar direção solicitada | T8.1.N1 |
-| EM03 | spot | Localizar única nota substituída que rompe ordem | T8.1.N1 |
-| EM04 | sequence | Ordenar oito ocorrências nominais, partida fixa; tônicas intercambiáveis quando apenas nome | T8.1.N2 |
-| EM05 | sequence | Completar segmento de 3–4 notas | T8.1.N2 |
-| EM06 | lightning | Identificar nota ausente | T8.1.N2 |
-| EM07 | lightning | Classificar distância adjacente | T8.2.N1 |
-| EM08 | lightning | Escolher par com distância pedida | T8.2.N1 |
-| EM09 | find | Produzir próxima altura pela distância explícita | T8.2.N1 |
-| EM10 | lightning | Escolher fórmula maior entre três contrastes semanticamente distintos | T8.2.N2 |
-| EM11 | lightning | Completar distância ausente | T8.2.N2 |
-| EM12 | lightning | Localizar semitons entre graus | T8.2.N2 |
-| EM13 | spot | Identificar único passo errado | T8.2.N2 |
-| EM14 | pitch_path | Construir quatro alturas T–T–ST | T8.2.N3 |
-| EM15 | pitch_path | Completar quatro destinos a partir de prefixo | T8.2.N3 |
-| EM16 | pitch_path | Construir Dó maior integral, sete destinos | T8.2.N3 |
-| EM17 | lightning | Escolher altura que completa relação estrutural | T8.2.N3 |
-| EM18 | lightning | Nota para grau | T8.3.N1 |
-| EM19 | lightning | Grau para nota | T8.3.N1 |
-| EM20 | pairs | Três correspondências bijetivas nota/grau | T8.3.N1 |
-| EM21 | lightning | Identificar tônica em escala fornecida | T8.3.N2 |
-| EM22 | lightning | Identificar nome da escala fornecida | T8.3.N2 |
-| EM23 | lightning | Identificar repetição da tônica na oitava | T8.3.N2 |
-| EM24 | lightning | Identificar alteração necessária | T8.4.N1, T8.4.N2, T8.5.N1, T8.5.N2 |
-| EM25 | sequence | Completar segmento nominal | T8.4.N1, T8.4.N2, T8.5.N1, T8.5.N2 |
-| EM26 | pitch_path | Construir segmento de 3–4 alturas | T8.4.N1, T8.4.N2, T8.5.N1, T8.5.N2 |
-| EM27 | pitch_path | Construir escala integral | T8.4.N1, T8.4.N2, T8.5.N1, T8.5.N2 |
-| EM28 | spot | Identificar única nota cuja altura rompe estrutura | T8.4.N1, T8.4.N2, T8.5.N1, T8.5.N2 |
-| EM29 | lightning | Reconhecer ordem descendente | T8.6.N1 |
-| EM30 | lightning | Reconhecer/completar passos reversos | T8.6.N1 |
-| EM31 | sequence | Reconstruir sequência nominal descendente | T8.6.N1 |
-| EM32 | lightning | Identificar grau na descida | T8.6.N1 |
-| EM33 | pitch_path | Construir segmento descendente | T8.6.N2 |
-| EM34 | pitch_path | Construir escala descendente integral | T8.6.N2 |
-| EM35 | sequence | Completar segmento nominal descendente | T8.6.N2 |
-| EM36 | lightning | Escolher destino seguinte | T8.6.N2 |
-| EM37 | lightning | Identificar nota destacada na pauta | T8.7.N1 |
-| EM38 | lightning | Identificar grau exigindo leitura, sem pista ordinal | T8.7.N1 |
-| EM39 | find | Localizar altura exata escrita | T8.7.N1 |
-| EM40 | place | Produzir posição e acidente ausentes | T8.7.N2 |
-| EM41 | lightning | Escolher grafia ausente correta | T8.7.N2 |
-| EM42 | sequence | Completar segmento nominal correspondente à pauta | T8.7.N2 |
-| EM43 | spot | Identificar única altura ou ordem incorreta conforme enunciado | T8.7.N3 |
-| EM44 | spot | Identificar grafia incorreta, inclusive enarmônica | T8.7.N3 |
-| EM45 | lightning | Escolher correção de altura, ordem ou grafia | T8.7.N3 |
-| EM46 | place | Produzir correção escrita | T8.7.N3 |
-| EM47 | listen | Escolher estrutura correspondente à referência | T8.8.N1 |
-| EM48 | listen | Escolher estrutura diferente da referência | T8.8.N1 |
-| EM49 | listen | Contrastar segmentos; evidência parcial | T8.8.N1 |
-| EM50 | listen | Corresponder áudio a diagrama estático de passos | T8.8.N2 |
-| EM51 | listen | Corresponder áudio a teclado estático; referência audível se altura exata | T8.8.N2 |
-| EM52 | listen | Corresponder áudio a representação; direção não pode resolver sozinha | T8.8.N2 |
-| EM53 | listen | Classificar ascendente maior/não maior | T8.8.N3 |
-| EM54 | listen | Classificar descendente maior/não maior | T8.8.N3 |
-| EM55 | listen | Escolher única maior entre três sem referência | T8.8.N3 |
-| EM56 | lightning | Identificar pertencimento à escala dada | T8.9.N1 |
-| EM57 | spot | Identificar única nota fora da condição explícita | T8.9.N1 |
-| EM58 | lightning | Escolher melodia inteiramente na escala dada | T8.9.N1 |
-| EM59 | lightning | Escolher única nota válida entre opções | T8.9.N2 |
-| EM60 | find | Produzir qualquer altura válida | T8.9.N2 |
-| EM61 | sequence | Completar melodia por condições locais e globais | T8.9.N2 |
+| EM01 | lightning | T8.1.N1 | visual/conceitual: ordem, não construção |
+| EM02 | lightning | T8.1.N1 | visual: direção |
+| EM03 | spot | T8.1.N1 | visual: ordem |
+| EM04 | sequence | T8.1.N2 | construtiva: ordenação nominal, não grafia livre |
+| EM05 | sequence | T8.1.N2 | construtiva: segmento nominal |
+| EM06 | lightning | T8.1.N2 | conceitual: ordem |
+| EM07 | lightning | T8.2.N1 | visual/conceitual: distância |
+| EM08 | lightning | T8.2.N1 | conceitual: comparar distância |
+| EM09 | find | T8.2.N1 | construtiva: deslocamento, não grafia |
+| EM10 | lightning | T8.2.N2 | conceitual: reconhecer estrutura |
+| EM11 | sequence | T8.2.N2 | construtiva: integral só quando sete passos móveis |
+| EM12 | lightning | T8.2.N2 | conceitual: localização |
+| EM13 | spot | T8.2.N2 | visual/conceitual: verificar |
+| EM14 | pitch_path | T8.2.N3 | construtiva: três deslocamentos, não integral |
+| EM15 | pitch_path | T8.2.N3 | construtiva: trecho |
+| EM16 | pitch_path | T8.2.N3 | construtiva: alturas integrais, não grafia |
+| EM17 | lightning | T8.2.N3 | conceitual: escolha de passo |
+| EM18 | lightning | T8.3.N1 | conceitual: nota→grau |
+| EM19 | lightning | T8.3.N1 | conceitual: grau→nota |
+| EM20 | pairs | T8.3.N1 | construtiva/conceitual: relações, um item |
+| EM21 | lightning | T8.3.N2 | conceitual: tônica estrutural, não tonalidade auditiva |
+| EM22 | lightning | T8.3.N2 | conceitual: nome de escala |
+| EM23 | lightning | T8.3.N2 | conceitual: repetição |
+| EM24 | lightning | T8.4.N1, T8.4.N2, T8.5.N1, T8.5.N2 | conceitual: alteração/grafia |
+| EM25 | sequence | T8.4.N1, T8.4.N2, T8.5.N1, T8.5.N2 | construtiva: grafia nominal integral somente se todas as sete móveis |
+| EM26 | pitch_path | T8.4.N1, T8.4.N2, T8.5.N1, T8.5.N2 | construtiva: alturas parciais |
+| EM27 | pitch_path | T8.4.N1, T8.4.N2, T8.5.N1, T8.5.N2 | construtiva: altura integral |
+| EM28 | spot | T8.4.N1, T8.4.N2, T8.5.N1, T8.5.N2 | visual: erro sonoro representado, não auditivo |
+| EM29 | lightning | T8.6.N1 | conceitual: ordem |
+| EM30 | lightning | T8.6.N1 | conceitual: padrão reverso |
+| EM31 | sequence | T8.6.N1 | construtiva: ordem/grafia |
+| EM32 | lightning | T8.6.N1 | conceitual: invariância do grau |
+| EM33 | pitch_path | T8.6.N2 | construtiva: trecho descendente |
+| EM34 | pitch_path | T8.6.N2 | construtiva: altura integral |
+| EM35 | sequence | T8.6.N2 | construtiva: ordem nominal |
+| EM36 | lightning | T8.6.N2 | conceitual: próximo passo |
+| EM37 | lightning | T8.7.N1 | visual: leitura nominal |
+| EM38 | lightning | T8.7.N1 | visual/conceitual: grau após leitura |
+| EM39 | find | T8.7.N1 | construtiva: pauta→altura exata |
+| EM40 | place | T8.7.N2 | construtiva: escrita |
+| EM41 | lightning | T8.7.N2 | visual/conceitual: grafia |
+| EM42 | sequence | T8.7.N2 | construtiva: leitura nominal |
+| EM43 | spot | T8.7.N3 | visual: erro de altura/ordem |
+| EM44 | spot | T8.7.N3 | visual: grafia enarmônica |
+| EM45 | lightning | T8.7.N3 | visual/conceitual: seleção de correção |
+| EM46 | place | T8.7.N3 | construtiva: correção escrita |
+| EM47 | listen | T8.8.N1 | auditiva: contraste completo |
+| EM48 | listen | T8.8.N1 | auditiva: contraste diferente |
+| EM49 | listen | T8.8.N1 | auditiva: cobertura parcial da estrutura |
+| EM50 | listen | T8.8.N2 | auditiva: som→passos |
+| EM51 | listen | T8.8.N2 | auditiva/visual: som→teclado |
+| EM52 | listen | T8.8.N2 | auditiva/visual: som→pauta, não grafia enarmônica |
+| EM53 | listen | T8.8.N3 | auditiva: classificação isolada |
+| EM54 | listen | T8.8.N3 | auditiva: classificação isolada descendente |
+| EM55 | listen | T8.8.N3 | auditiva: seleção independente |
+| EM56 | lightning | T8.9.N1 | conceitual: pertencimento |
+| EM57 | spot | T8.9.N1 | visual: pertencimento condicionado |
+| EM58 | lightning | T8.9.N1 | conceitual: aplicação |
+| EM59 | lightning | T8.9.N2 | conceitual: condições |
+| EM60 | find | T8.9.N2 | construtiva: aplicação |
+| EM61 | sequence | T8.9.N2 | construtiva: produção por condições |
 
 C20 Organização e aplicação de escalas: a estrutura; b construção; c graus/tônica; d representação; e percepção; f aplicação. Objetivo, possibilidade da família e evidência efetiva do item são distintos. Primária conforme nível de origem; complementares C17/C18/C19, C08/C09, C01/C02/C06/C07 somente se exigidas. Não atribuir leitura se posição ordinal resolve, grafia por teclado, audição por feedback, construção integral por prefixo dado. EM31 ordem nominal não prova grau sem resposta explícita; EM49 parcial; EM55 seleção independente. Revisão registra objetivo T8.10.N1 e nível de origem, escala, família, versão, modalidade, componentes, ajuda, validade, momento, intervalo e resultado; contar uma vez. 
 CP experimental: ≥10 independentes válidos, ≥2 momentos predefinidos, ≥5 e ≥80% em cada, cobertura essencial correta. Amostra auditiva própria com mesmos critérios, sem compensação visual. Hipótese 34 itens em dois momentos de 17, por momento a2 b3 c2 d3 e5 f2; ≥14/17 e ≥4/5 auditivos por momento, cobertura essencial. Não é prova obrigatória. Cobertura: fórmula ambas direções e semitons; construção integral cinco escalas, grafia nominal distinta de altura; graus/tônica e repetição; leitura e produção nas duas claves com acidentes; contraste, correspondência e classificação isolada auditivos; pertencimento e produção sob condições. Seleção prospectiva, incluir erros e parciais válidos, sem escolher melhores rodadas. Sem bloqueio.
+
+
+EM11 integral e EM25 integral são propostas de explicitação, sem alterar pesos nem CP. A amostra CP 34 continua hipótese: verificar viabilidade de cobertura antes de eventual coleta; dois momentos, ≥14/17 global e ≥4/5 auditivo por momento, sem gate. Não imputar cinco escalas descendentes integrais a duas rodadas com apenas dois EM34. Se a cobertura essencial não for observada, estado insuficiente, não falha de passagem.

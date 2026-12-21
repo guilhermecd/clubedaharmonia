@@ -26,7 +26,7 @@ import {
   staffTextFeedback,
   staffTextQuestion,
 } from '../game-text/staff-game-text';
-import { noteName } from '../game-text/treble-reading-text';
+import { noteName } from '../game-text/note-name';
 import { type QuestionViewProps, highlightNote, shortcutsHint } from './question-view';
 import { useStaffPlayer } from './staff-player';
 import { textAnswerKeys } from './text-keyboard';

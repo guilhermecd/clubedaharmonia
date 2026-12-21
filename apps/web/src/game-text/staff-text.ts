@@ -1,6 +1,6 @@
 import { type PitchedNote, type StaffPosition, parsePitchedNote, samePitchedNote } from '@clube/theory';
 import type { TFunction } from 'i18next';
-import { noteName } from './treble-reading-text';
+import { noteName } from './note-name';
 
 export const MIDDLE_C = parsePitchedNote('C4');
 

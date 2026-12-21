@@ -8,7 +8,7 @@ import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import { clefName } from '../game-text/clef-text';
 import { MIDDLE_C } from '../game-text/staff-text';
-import { noteName } from '../game-text/treble-reading-text';
+import { noteName } from '../game-text/note-name';
 import { nearestStep, writeFeedback, writeQuestionText } from '../game-text/write-text';
 import { referenceName } from '../game-text/keyboard-text';
 import { type QuestionViewProps, highlightNote, resultOf } from './question-view';

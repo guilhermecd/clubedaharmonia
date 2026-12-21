@@ -16,7 +16,7 @@ import { RoundTemplate } from '../components/templates';
 import { clefName, readsWithClefs } from '../game-text/clef-text';
 import { findFeedback, findPromptText, noteToTap, referenceName } from '../game-text/keyboard-text';
 import { staffNoteName } from '../game-text/staff-game-text';
-import { noteName } from '../game-text/treble-reading-text';
+import { noteName } from '../game-text/note-name';
 import { type QuestionViewProps, highlightNote, resultOf } from './question-view';
 
 /** What is said over the 15 keys: what the dot is, or which way to drag to find it. */

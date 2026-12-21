@@ -9,7 +9,7 @@ import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import { clefName } from '../game-text/clef-text';
 import { keySequenceFeedback, referenceName } from '../game-text/keyboard-text';
-import { noteName } from '../game-text/treble-reading-text';
+import { noteName } from '../game-text/note-name';
 import { type QuestionViewProps, resultOf } from './question-view';
 import { useStaffPlayer } from './staff-player';
 

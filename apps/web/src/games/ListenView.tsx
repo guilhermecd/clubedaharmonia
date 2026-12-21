@@ -14,7 +14,7 @@ import {
   optionLabel,
   staffPlacesLabel,
 } from '../game-text/listen-text';
-import { noteName } from '../game-text/treble-reading-text';
+import { noteName } from '../game-text/note-name';
 import { barsLabel, contourMovesLabel } from '../game-text/t1-text';
 import { soundMs } from '../audio/sound-clock';
 import { useHeardSounds } from './heard-sounds';

@@ -14,7 +14,7 @@ import {
 import type { TFunction } from 'i18next';
 import { clefName, placeInClef, readReason, readsWithClefs, sitsText, whichClefFeedback } from './clef-text';
 import { MIDDLE_C, positionText, staffNoteName } from './staff-text';
-import { noteName } from './treble-reading-text';
+import { noteName } from './note-name';
 
 export { staffNoteName } from './staff-text';
 

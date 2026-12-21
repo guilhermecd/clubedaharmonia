@@ -7,7 +7,7 @@ import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import { clefName } from '../game-text/clef-text';
 import { letterName, wayName } from '../game-text/keyboard-text';
-import { noteName as keyNoteName } from '../game-text/treble-reading-text';
+import { noteName as keyNoteName } from '../game-text/note-name';
 import { sequenceFeedback } from '../game-text/write-text';
 import { type QuestionViewProps, resultOf } from './question-view';
 import { useHeardSounds } from './heard-sounds';

@@ -8,7 +8,7 @@ import { listenQuestionText, optionLabel } from '../game-text/listen-text';
 import { optionWords } from '../game-text/option-words';
 import { noteOfStaffText } from '../game-text/staff-game-text';
 import { gameName, substageTitle } from '../game-text/trail-text';
-import { noteName } from '../game-text/treble-reading-text';
+import { noteName } from '../game-text/note-name';
 import { nearestStep } from '../game-text/write-text';
 
 /** An answer already graded by the API. */

@@ -66,7 +66,11 @@ describe('settings', () => {
     expect(quiet.questions).toHaveLength(1);
     expect(quiet.questions[0].kind).toMatch(/^staff/);
     const { body: all } = await open({}).expect(200);
-    expect(all.questions.map((q: { kind: string }) => q.kind.slice(0, 5))).toEqual(['liste', 'staff']);
+    // the Si again in any type of question about it: on the staff, or written on it
+    expect(all.questions.map((q: { kind: string }) => q.kind)).toEqual([
+      'listen',
+      expect.stringMatching(/^(staff|staffText|place)$/),
+    ]);
     const { body: list } = await api(app).get('/review').auth(lia.token, { type: 'bearer' }).expect(200);
     expect(list.items).toHaveLength(2);
     await open({ withoutSound: 'yes' }).expect(400);

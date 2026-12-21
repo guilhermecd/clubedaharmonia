@@ -83,13 +83,14 @@ describe('Treino livre, Desafio do dia and Revisão', () => {
     expect((await get(lia.token, '/review').expect(200)).body.items).toEqual([]);
     await post(lia.token, '/review/rounds').expect(409);
 
-    // a trail round with only the first answer wrong
+    // a trail round with only the first sound question wrong (the 2.0 also has sentences, CC)
     const { body: round } = await post(lia.token, '/trail/rounds', { substage: 'T1.1' }).expect(200);
     const questions = await questionsOf(app, round.sessionId);
+    const missed = questions.findIndex((q) => q.kind === 'listen');
     for (const [position, q] of questions.entries()) {
       await post(lia.token, `/games/sessions/${round.sessionId}/answers`, {
         position,
-        ...answerTo(q, position !== 0),
+        ...answerTo(q, position !== missed),
       }).expect(200);
     }
     const { body: list } = await get(lia.token, '/review').expect(200);
@@ -104,7 +105,9 @@ describe('Treino livre, Desafio do dia and Revisão', () => {
       level: 1,
       pair: null,
     });
-    expect(list.items[0].rightAnswer).toEqual({ optionIndex: (questions[0] as { correctIndex: number }).correctIndex });
+    expect(list.items[0].rightAnswer).toEqual({
+      optionIndex: (questions[missed] as { correctIndex: number }).correctIndex,
+    });
 
     // wrong again in the Revisão: same item, 2 misses
     const first = (await post(lia.token, '/review/rounds').expect(200)).body;

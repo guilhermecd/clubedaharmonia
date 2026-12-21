@@ -53,20 +53,20 @@ describe('stage T3, version 2.0', () => {
         contentVersion: '2.0',
       });
       // T3.1: a staff without a clef, nothing sounds; T3.2: the keyboards of CT come with the question
-      for (const q of round.questions as unknown as Record<string, unknown>[]) {
+      for (const q of round.questions) {
         if (part === 'T3.1') expect(q).toMatchObject({ clef: false, silent: true });
         // (the review keeps T3.1's staff without a clef, silent too)
-        else if (q.clef === false) expect(q).toMatchObject({ silent: true });
+        else if (q.kind === 'staffText' && !q.clef) expect(q).toMatchObject({ silent: true });
         else expect(q).not.toHaveProperty('silent');
         // T3.6: chosen in silence, a reference of register on the keyboard, never asked for
         if (q.kind === 'find') expect(q).toMatchObject({ confirm: true, keyboard: { reference: expect.any(Number) } });
         if (q.kind === 'keySequence') expect(q).toMatchObject({ silentTaps: true, keyboard: { whiteKeys: 15 } });
         // T3.7: the sound plays to its end before the answers open, and again after them
         if (q.kind === 'listen') expect(q).toMatchObject({ mustHear: true, replayAfterAnswer: true });
-        if (q.prompt === 'lastNote') expect(q).toMatchObject({ shown: 1 });
-        if (q.ask === 'keyOrder') {
-          expect(q).toMatchObject({ choices: ['note1Left', 'note1Right'], keyboard: { whiteKeys: 12 } });
-          expect((q.keyboard as { lit: number[] }).lit).toHaveLength(2);
+        if (q.kind === 'listen' && q.prompt === 'lastNote') expect(q).toMatchObject({ shown: 1 });
+        if (q.kind === 'staffText' && q.ask === 'keyOrder') {
+          expect(q).toMatchObject({ options: ['note1Left', 'note1Right'], keyboard: { whiteKeys: 12 } });
+          expect(q.keyboard!.lit).toHaveLength(2);
         }
       }
       expect(JSON.stringify(round)).not.toMatch(/correctIndex|"answer"|seed/);
@@ -105,14 +105,12 @@ describe('stage T3, version 2.0', () => {
     const { token, classroomId, teacherId } = await teacherWithClassroom(app, 't3v2-sn');
     const user = { id: teacherId, kind: 'teacher' } as never;
     const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T3.4', 2, 7);
-    const sn = (round.questions as unknown as Record<string, unknown>[]).filter((q) => q.kind === 'sequence');
+    const sn = round.questions.filter((q) => q.kind === 'sequence');
     expect(sn).toHaveLength(2);
-    for (const q of sn) expect(q).toMatchObject({ names: ['C', 'D', 'E', 'F', 'G', 'A', 'B'], reusable: true });
+    for (const q of sn) expect(q).toMatchObject({ cards: ['C', 'D', 'E', 'F', 'G', 'A', 'B'], reusableCards: true });
     // PN: one exact place asked by its register, and one name alone
-    const pn = (round.questions as unknown as { kind: string; write?: { register?: string } }[]).filter(
-      (q) => q.kind === 'place',
-    );
-    expect(pn.filter((q) => q.write?.register)).toHaveLength(1);
+    const pn = round.questions.flatMap((q) => (q.kind === 'place' ? [q] : []));
+    expect(pn.filter((q) => q.prompt.type === 'note' && q.prompt.register)).toHaveLength(1);
 
     await answerRound(app, token, round.sessionId, 0);
     const answers = await prisma.answer.findMany({ where: { gameSessionsId: round.sessionId, family: 'SN' } });

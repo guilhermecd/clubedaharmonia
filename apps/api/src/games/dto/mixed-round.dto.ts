@@ -1,10 +1,14 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { TrailQuestionDto } from './trail-question.dto.js';
+import { questionSchema } from './questions/question-unions.js';
+import type { QuestionDto } from './questions/questions.dto.js';
 
-/** A question of a round drawn from several parts: the question and the part it came from. */
-export class MixedQuestionDto extends TrailQuestionDto {
+/** A question of a round drawn from several parts, with the part it came from. */
+export class MixedQuestionDto {
   @ApiProperty({ example: 'T2.3', description: 'Part the question comes from' })
   substage: string;
+
+  @ApiProperty({ ...questionSchema(), description: 'The question, without its answer' })
+  question: QuestionDto;
 }
 
 /** A round of Treino livre, Desafio do dia or Revisão: questions without their answers. */

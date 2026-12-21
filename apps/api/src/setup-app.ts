@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 import { isAllowedOrigin } from './common/cors.js';
 import type { Env } from './config/env.js';
+import { QUESTION_MODELS, addQuestionUnions } from './games/dto/questions/question-unions.js';
 
 /** Setup shared by the running API and the tests. */
 export function setupApp(app: INestApplication): void {
@@ -30,7 +31,7 @@ export function setupApp(app: INestApplication): void {
 
 /** The OpenAPI (Swagger) document of every route, built from controllers and DTOs. */
 export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
-  return SwaggerModule.createDocument(
+  const document = SwaggerModule.createDocument(
     app,
     new DocumentBuilder()
       .setTitle('Clube da Harmonia API')
@@ -39,6 +40,8 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
       .addBearerAuth()
       .build(),
     // operation ids = method names, so the frontend client gets clean names (createClassroom...)
-    { operationIdFactory: (_controller: string, method: string) => method },
+    { operationIdFactory: (_controller: string, method: string) => method, extraModels: QUESTION_MODELS },
   );
+  // the unions that share a value of `kind` or `type` (Monte a sequência, `inside`)
+  return addQuestionUnions(document);
 }

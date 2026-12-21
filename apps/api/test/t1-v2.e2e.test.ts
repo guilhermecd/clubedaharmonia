@@ -51,10 +51,10 @@ describe('stage T1, version 2.0', () => {
       expect(await prisma.gameSession.findUnique({ where: { id: round.sessionId } })).toMatchObject({
         contentVersion: '2.0',
       });
-      for (const q of round.questions as unknown as Record<string, unknown>[]) {
+      for (const q of round.questions) {
         if (q.kind === 'statement') {
           // CC: two sentences of one pair, no sound
-          expect(q.statements).toHaveLength(2);
+          expect(q.options).toHaveLength(2);
           expect(q).not.toHaveProperty('sounds');
           continue;
         }
@@ -76,7 +76,8 @@ describe('stage T1, version 2.0', () => {
             confirm: true,
           });
         }
-        for (const sound of q.sounds as { events: Record<string, unknown>[] }[]) {
+        if (q.kind !== 'listen' && q.kind !== 'soundSequence') throw new Error(`T1 sends no ${q.kind}`);
+        for (const sound of q.sounds) {
           for (const e of sound.events) expect(e.levelDb).toBeLessThanOrEqual(0);
         }
       }
@@ -104,18 +105,18 @@ describe('stage T1, version 2.0', () => {
     const user = { id: teacherId, kind: 'teacher' } as never;
     const games = app.get(GamesService);
     const bars = await games.openTrialRound(user, classroomId, 'T1.4', 2, 7);
-    const td = (bars.questions as unknown as { ask: string; answers: { kind: string; lengths?: number[] }[] }[]).filter(
-      (q) => q.ask === 't1LengthBars',
-    );
+    const td = bars.questions.flatMap((q) => (q.kind === 'listen' && q.prompt === 't1LengthBars' ? [q] : []));
     expect(td).toHaveLength(4);
     for (const q of td) {
-      expect(q.answers.map((a) => a.kind)).toEqual(['bars', 'bars']);
-      expect(q.answers[1]!.lengths).toEqual([...q.answers[0]!.lengths!].reverse());
+      const lengths = q.options.map((o) => (o.kind === 'bars' ? o.value : []));
+      expect(q.options.map((o) => o.kind)).toEqual(['bars', 'bars']);
+      expect(lengths[1]).toEqual([...lengths[0]!].reverse());
     }
     const swell = await games.openTrialRound(user, classroomId, 'T1.5', 3, 7);
-    const ramps = (swell.questions as unknown as { sounds: { events: { levelDb: number; endLevelDb?: number }[] }[] }[])
-      .map((q) => q.sounds[0]!.events[0]!)
-      .map((e) => (e.endLevelDb ?? e.levelDb) - e.levelDb);
+    const ramps = swell.questions
+      .flatMap((q) => (q.kind === 'listen' || q.kind === 'soundSequence' ? [q.sounds[0]!.events[0]!] : []))
+      // every sound of T1.5 has its level (a ramp, its level at the end too)
+      .map((e) => (e.endLevelDb ?? e.levelDb!) - e.levelDb!);
     expect(new Set(ramps)).toEqual(new Set([12, -12, 0]));
   });
 
@@ -123,15 +124,18 @@ describe('stage T1, version 2.0', () => {
     const { classroomId, teacherId } = await teacherWithClassroom(app, 't1v2-timbre');
     const user = { id: teacherId, kind: 'teacher' } as never;
     const games = app.get(GamesService);
-    type Q = { ask: string; reference?: boolean; transfer?: boolean; instrument?: string; sounds: unknown[] };
-    const first = (await games.openTrialRound(user, classroomId, 'T1.6', 1, 7)).questions as unknown as Q[];
-    const br = first.filter((q) => q.ask === 't1SameAsReference');
+    const listening = async (level: number) =>
+      (await games.openTrialRound(user, classroomId, 'T1.6', level, 7)).questions.flatMap((q) =>
+        q.kind === 'listen' ? [q] : [],
+      );
+    const first = await listening(1);
+    const br = first.filter((q) => q.prompt === 't1SameAsReference');
     expect(br).toHaveLength(4);
     for (const q of br) expect(q).toMatchObject({ reference: true, sounds: [{}, {}, {}] });
     expect(first.some((q) => q.transfer)).toBe(false);
-    const second = (await games.openTrialRound(user, classroomId, 'T1.6', 2, 7)).questions as unknown as Q[];
-    for (const q of second.filter((q) => q.ask === 't1MadeBy')) expect(q.instrument).toEqual(expect.any(String));
-    const third = (await games.openTrialRound(user, classroomId, 'T1.6', 3, 7)).questions as unknown as Q[];
+    const second = await listening(2);
+    for (const q of second.filter((q) => q.prompt === 't1MadeBy')) expect(q.instrument).toEqual(expect.any(String));
+    const third = await listening(3);
     expect(third.every((q) => q.transfer)).toBe(true);
   });
 
@@ -147,8 +151,9 @@ describe('stage T1, version 2.0', () => {
       expect(JSON.stringify(round)).not.toMatch(/correctIndex|correctSet|"targets"|seed/);
       expect(round.levels).toBe(3);
       // each review item says the part it takes up again; X2 is the level's own
-      for (const q of round.questions as unknown as { ask?: string; reviewOf?: string }[]) {
-        if (q.ask === 't1TwoChanged') expect(q.reviewOf).toBeUndefined();
+      for (const q of round.questions) {
+        if (q.kind !== 'listen' && q.kind !== 'soundSequence') throw new Error(`T1 sends no ${q.kind}`);
+        if (q.kind === 'listen' && q.prompt === 't1TwoChanged') expect(q.reviewOf).toBeUndefined();
         else expect(q.reviewOf).toMatch(/^T1\.[1-7]$/);
       }
       const grade = await answerRound(app, token, round.sessionId, 10);
@@ -184,9 +189,8 @@ describe('stage T1, version 2.0', () => {
     const { token, classroomId, teacherId } = await teacherWithClassroom(app, 't1v2-x2');
     const user = { id: teacherId, kind: 'teacher' } as never;
     const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T1.7', 3, 7);
-    const questions = round.questions as unknown as { ask: string; choose?: number }[];
-    const position = questions.findIndex((q) => q.ask === 't1TwoChanged');
-    expect(questions[position]!.choose).toBe(2);
+    const position = round.questions.findIndex((q) => q.kind === 'listen' && q.prompt === 't1TwoChanged');
+    expect(round.questions[position]).toMatchObject({ choose: 2 });
     if (position > 0) await answerRound(app, token, round.sessionId, position, position);
     const send = (body: object) =>
       api(app).post(`/games/sessions/${round.sessionId}/answers`).auth(token, { type: 'bearer' }).send(body);
@@ -205,10 +209,11 @@ describe('stage T1, version 2.0', () => {
     const { token, classroomId, teacherId } = await teacherWithClassroom(app, 't1v2-cc');
     const user = { id: teacherId, kind: 'teacher' } as never;
     const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T1.1', 1, 7);
-    const questions = round.questions as unknown as { kind: string; statements?: string[] }[];
-    const position = questions.findIndex((q) => q.kind === 'statement');
+    const position = round.questions.findIndex((q) => q.kind === 'statement');
     if (position > 0) await answerRound(app, token, round.sessionId, position, position);
-    const statements = questions[position]!.statements!;
+    const sent = round.questions[position]!;
+    if (sent.kind !== 'statement') throw new Error('statement');
+    const statements = sent.options;
     // the ids do not say which is right: both come from the same pair, in a balanced order
     expect(new Set(statements.map((s) => s.split('.')[0])).size).toBe(1);
     expect(statements.map((s) => s.split('.')[1]).sort()).toEqual(['a', 'b']);

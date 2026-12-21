@@ -57,8 +57,8 @@ describe('T3: the staff', () => {
       index: at,
       ask: 'whichLine',
       clef: false,
-      notes: [{ letter: q.notes[0]!.note.letter, accidental: 0, octave: q.notes[0]!.octave }],
-      choices: q.options,
+      notes: [{ note: { letter: q.notes[0]!.note.letter, accidental: 0 }, octave: q.notes[0]!.octave }],
+      options: q.options,
       // 2.0: a staff without a clef shows places, not pitches: nothing sounds
       silent: true,
     });
@@ -68,7 +68,7 @@ describe('T3: the staff', () => {
     const { body: review } = await get(lia.token, '/review').expect(200);
     expect(review.items).toEqual([expect.objectContaining({ substage: 'T3.1', level: 1, misses: 1 })]);
     const { body: again } = await post(lia.token, '/review/rounds', {}).expect(200);
-    expect(again.questions[0]).toMatchObject({ kind: 'staffText', substage: 'T3.1' });
+    expect(again.questions[0]).toMatchObject({ question: { kind: 'staffText' }, substage: 'T3.1' });
   });
 
   it('two notes on the staff: the place or the note asked goes with the question, never the answer', async () => {
@@ -76,14 +76,14 @@ describe('T3: the staff', () => {
     const at = places.questions.findIndex((q) => q.kind === 'staffText' && q.ask === 'noteAt');
     expect(places.round.questions[at]).toMatchObject({
       place: expect.stringMatching(/^(line|space)\d$/),
-      choices: ['note1', 'note2'],
+      options: ['note1', 'note2'],
     });
     expect(places.round.questions[at].notes).toHaveLength(2);
     const names = await openRound('T3.4', 1);
     const which = names.questions.findIndex((q) => q.kind === 'staffText' && q.ask === 'whichNote');
     expect(names.round.questions[which]).toMatchObject({
       letter: expect.stringMatching(/^[A-G]$/),
-      choices: ['note1', 'note2'],
+      options: ['note1', 'note2'],
     });
     const taps = await openRound('T3.6', 1);
     const pair = taps.questions.findIndex((q) => q.kind === 'find' && q.prompt.type === 'staffPair');
@@ -91,8 +91,8 @@ describe('T3: the staff', () => {
       type: 'staffPair',
       direction: expect.stringMatching(/^(up|down)$/),
       notes: [
-        { letter: expect.any(String), accidental: 0, octave: expect.any(Number) },
-        { letter: expect.any(String), accidental: 0, octave: expect.any(Number) },
+        { note: { letter: expect.any(String), accidental: 0 }, octave: expect.any(Number) },
+        { note: { letter: expect.any(String), accidental: 0 }, octave: expect.any(Number) },
       ],
     });
   });
@@ -104,8 +104,12 @@ describe('T3: the staff', () => {
     if (q.prompt.type !== 'staff') throw new Error('staff prompt');
     expect(round.questions[at]).toMatchObject({
       kind: 'find',
-      keyboard: { first: { letter: 'C', octave: expect.any(Number) }, whiteKeys: expect.any(Number), lit: [] },
-      prompt: { type: 'staff', note: { letter: q.prompt.note.note.letter, octave: q.prompt.note.octave } },
+      keyboard: {
+        first: { note: { letter: 'C' }, octave: expect.any(Number) },
+        whiteKeys: expect.any(Number),
+        lit: [],
+      },
+      prompt: { type: 'staff', note: { note: { letter: q.prompt.note.note.letter }, octave: q.prompt.note.octave } },
       taps: 1,
     });
     const right = midiOf(q.prompt.note);
@@ -113,7 +117,7 @@ describe('T3: the staff', () => {
     expect(body).toMatchObject({ isCorrect: false, correctKeys: [right] });
     const { body: review } = await get(lia.token, '/review').expect(200);
     expect(review.items[0]).toMatchObject({ substage: 'T3.6', level: null });
-    expect(review.items[0].question.prompt.note.letter).toBe(q.prompt.note.note.letter);
+    expect(review.items[0].question.prompt.note.note.letter).toBe(q.prompt.note.note.letter);
     // "Onde a turma trava" reads the note of any staff question
     const stored = await prisma.answer.findFirstOrThrow({ where: { gameSessionsId: round.sessionId, position: at } });
     expect(stored.question).toMatchObject({
@@ -128,12 +132,12 @@ describe('T3: the staff', () => {
     const at = await goTo((q) => q.kind === 'listen' && q.prompt === 'staffMelody');
     expect(at).toBeGreaterThanOrEqual(0);
     const first = round.questions[at];
-    expect(first).toMatchObject({ kind: 'listen', ask: 'staffMelody' });
-    expect(first.answers).toHaveLength(2);
-    for (const a of first.answers) {
+    expect(first).toMatchObject({ kind: 'listen', prompt: 'staffMelody' });
+    expect(first.options).toHaveLength(2);
+    for (const a of first.options) {
       expect(a.kind).toBe('staff');
-      expect(a.notes.length).toBeGreaterThanOrEqual(3);
-      expect(a.notes[0]).toEqual({ letter: expect.any(String), accidental: 0, octave: expect.any(Number) });
+      expect(a.value.length).toBeGreaterThanOrEqual(3);
+      expect(a.value[0]).toEqual({ note: { letter: expect.any(String), accidental: 0 }, octave: expect.any(Number) });
     }
     const q = questions[at] as Extract<TrailQuestion, { kind: 'listen' }>;
     expect((await answer(at, { optionIndex: q.correctIndex }).expect(200)).body.isCorrect).toBe(true);

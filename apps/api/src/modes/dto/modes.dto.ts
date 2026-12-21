@@ -1,7 +1,9 @@
 import { PRACTICE_GAMES, STAGE_IDS } from '@clube/games';
+import { LETTERS, type Letter } from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsOptional } from 'class-validator';
-import { TrailQuestionDto } from '../../games/dto/trail-question.dto.js';
+import { questionSchema } from '../../games/dto/questions/question-unions.js';
+import type { QuestionDto } from '../../games/dto/questions/questions.dto.js';
 
 const STAGES = [...STAGE_IDS];
 const GAMES = [...PRACTICE_GAMES];
@@ -85,22 +87,32 @@ export class DailyChallengeDto {
   played: ChallengePlayedDto | null;
 }
 
-/** An answer as stored: the option chosen, the keys tapped, the place on the staff, the pairs linked or the names in order. */
+/**
+ * An answer as stored: the option chosen, the keys tapped, the place on the staff, the pairs
+ * linked, the names in order, the cards or arrows in order (T1) or the options chosen together
+ * (T1, X2). One of them, as `TrailAnswer` of `@clube/games`; flat, like the answer sent.
+ */
 export class StoredAnswerDto {
-  @ApiProperty({ required: false })
-  optionIndex?: number;
+  @ApiPropertyOptional()
+  readonly optionIndex?: number;
 
-  @ApiProperty({ required: false, type: [Number] })
-  keys?: number[];
+  @ApiPropertyOptional({ type: [Number] })
+  readonly keys?: readonly number[];
 
-  @ApiProperty({ required: false })
-  step?: number;
+  @ApiPropertyOptional()
+  readonly step?: number;
 
-  @ApiProperty({ required: false, type: [Number] })
-  pairs?: number[];
+  @ApiPropertyOptional({ type: [Number] })
+  readonly pairs?: readonly number[];
 
-  @ApiProperty({ required: false, type: [String] })
-  names?: string[];
+  @ApiPropertyOptional({ enum: LETTERS, isArray: true })
+  readonly names?: readonly Letter[];
+
+  @ApiPropertyOptional({ type: [Number], description: 'T1 v2.0: the card or arrow in each place' })
+  readonly order?: readonly number[];
+
+  @ApiPropertyOptional({ type: [Number], description: 'T1 v2.0 (X2): the options chosen together' })
+  readonly optionIndexes?: readonly number[];
 }
 
 export class ReviewItemDto {
@@ -116,8 +128,8 @@ export class ReviewItemDto {
   @ApiProperty({ enum: ['trail', 'free_practice', 'daily_challenge', 'review', 'assignment'] })
   source: string;
 
-  @ApiProperty({ type: TrailQuestionDto, description: 'The question missed, as it was asked' })
-  question: TrailQuestionDto;
+  @ApiProperty({ ...questionSchema(), description: 'The question missed, as it was asked' })
+  question: QuestionDto;
 
   @ApiProperty({ type: StoredAnswerDto, description: 'The right answer (the subject to train)' })
   rightAnswer: StoredAnswerDto;

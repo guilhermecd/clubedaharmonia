@@ -66,7 +66,7 @@ describe('trail', () => {
     // a listen round: sounds and answers, never the right one
     const { round } = await playRound(student.token, 'T1.1', 10);
     const heard = round.questions.find((q: { kind: string }) => q.kind === 'listen');
-    expect(heard.answers.length).toBeGreaterThanOrEqual(2);
+    expect(heard.options.length).toBeGreaterThanOrEqual(2);
     expect(heard.sounds[0].events[0]).toHaveProperty('duration');
     expect(JSON.stringify(round)).not.toMatch(/correctIndex|targets|seed/);
     const { body: after } = await get(student.token, '/trail/stages/T1').expect(200);
@@ -418,7 +418,7 @@ describe('trail', () => {
     const group = round.questions.find((q: { prompt?: { type: string } }) => q.prompt?.type === 'group');
     expect(group).toMatchObject({ kind: 'find', keyboard: { whiteKeys: 8, labels: false, lit: [] }, taps: 1 });
     const count = round.questions.find((q: { ask?: string }) => q.ask === 'countBlacks');
-    expect(count).toMatchObject({ kind: 'keyChoice', choices: ['2', '3'] });
+    expect(count).toMatchObject({ kind: 'keyChoice', options: ['2', '3'] });
     expect(JSON.stringify(round)).not.toMatch(/correctIndex|targets/);
     expect(grade.trail).toMatchObject({ outcome: 'goodRound', level: 1, goodRounds: 1 });
     const { grade: second } = await playRound(lia.token, 'T2.1', 9);

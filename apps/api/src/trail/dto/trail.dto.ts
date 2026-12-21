@@ -1,4 +1,4 @@
-import { STAGE_IDS } from '@clube/games';
+import { STAGE_IDS, TRAIL_GAMES, type TrailGame } from '@clube/games';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
@@ -14,12 +14,12 @@ import {
   Max,
   Min,
 } from 'class-validator';
-import { TrailQuestionDto } from '../../games/dto/trail-question.dto.js';
+import { questionSchema } from '../../games/dto/questions/question-unions.js';
+import type { QuestionDto } from '../../games/dto/questions/questions.dto.js';
 
 export * from './trail-outcome.dto.js';
 
 const STAGES = [...STAGE_IDS];
-const GAMES = ['listen', 'find', 'lightning', 'mixed'];
 const SUBSTAGE_PATTERN = /^T\d{1,2}\.\d{1,2}$/;
 
 /** State of a stage on the student's map. */
@@ -117,8 +117,8 @@ export class SubstageDto {
   @ApiProperty({ example: 3, description: 'Position in the stage, from 1' })
   number: number;
 
-  @ApiProperty({ enum: GAMES })
-  game: string;
+  @ApiProperty({ enum: TRAIL_GAMES })
+  game: TrailGame;
 
   @ApiProperty({ enum: SUBSTAGE_STATES })
   state: SubstageState;
@@ -213,8 +213,8 @@ export class TrailRoundDto {
   @ApiProperty({ example: 'T3.1' })
   substage: string;
 
-  @ApiProperty({ enum: GAMES })
-  game: string;
+  @ApiProperty({ enum: TRAIL_GAMES })
+  game: TrailGame;
 
   @ApiProperty({ example: 1 })
   level: number;
@@ -222,8 +222,8 @@ export class TrailRoundDto {
   @ApiProperty({ example: 1 })
   levels: number;
 
-  @ApiProperty({ type: [TrailQuestionDto], description: 'The 10 questions, without their answers' })
-  questions: TrailQuestionDto[];
+  @ApiProperty({ type: 'array', items: questionSchema(), description: 'The 10 questions, without their answers' })
+  questions: readonly QuestionDto[];
 }
 
 export class UnlockTrailDto {

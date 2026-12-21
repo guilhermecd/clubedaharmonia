@@ -2383,1139 +2383,6 @@
           "substage"
         ]
       },
-      "PitchedNoteDto": {
-        "type": "object",
-        "properties": {
-          "letter": {
-            "type": "string",
-            "enum": [
-              "C",
-              "D",
-              "E",
-              "F",
-              "G",
-              "A",
-              "B"
-            ],
-            "example": "A"
-          },
-          "accidental": {
-            "type": "number",
-            "minimum": -2,
-            "maximum": 2,
-            "example": 0,
-            "description": "-1 = flat, 0 = natural, 1 = sharp"
-          },
-          "octave": {
-            "type": "number",
-            "example": 4,
-            "description": "Scientific pitch octave: middle C is C4"
-          }
-        },
-        "required": [
-          "letter",
-          "accidental",
-          "octave"
-        ]
-      },
-      "NoteDto": {
-        "type": "object",
-        "properties": {
-          "letter": {
-            "type": "string",
-            "enum": [
-              "C",
-              "D",
-              "E",
-              "F",
-              "G",
-              "A",
-              "B"
-            ],
-            "example": "A"
-          },
-          "accidental": {
-            "type": "number",
-            "minimum": -2,
-            "maximum": 2,
-            "example": 0,
-            "description": "-1 = flat, 0 = natural, 1 = sharp"
-          }
-        },
-        "required": [
-          "letter",
-          "accidental"
-        ]
-      },
-      "SpotCardDto": {
-        "type": "object",
-        "properties": {
-          "note": {
-            "description": "The note on the small staff",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PitchedNoteDto"
-              }
-            ]
-          },
-          "letter": {
-            "type": "string",
-            "enum": [
-              "C",
-              "D",
-              "E",
-              "F",
-              "G",
-              "A",
-              "B"
-            ],
-            "description": "The name written under it, right or wrong"
-          }
-        },
-        "required": [
-          "note",
-          "letter"
-        ]
-      },
-      "KeyboardViewDto": {
-        "type": "object",
-        "properties": {
-          "first": {
-            "description": "First (lowest) white key",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PitchedNoteDto"
-              }
-            ]
-          },
-          "whiteKeys": {
-            "type": "number",
-            "example": 7,
-            "description": "White keys: 7 = one octave, 15 = two"
-          },
-          "labels": {
-            "type": "boolean",
-            "description": "Note names written on the white keys"
-          },
-          "lit": {
-            "example": [
-              64
-            ],
-            "description": "Keys lit before the answer (never the answer)",
-            "type": "array",
-            "items": {
-              "type": "number"
-            }
-          },
-          "minimap": {
-            "type": "boolean",
-            "description": "A small map of the whole keyboard with this stretch and the Dó central (the stretch has no Dó central)"
-          },
-          "reference": {
-            "type": "number",
-            "example": 67,
-            "description": "T3 v2.0: a white key (MIDI) marked with a dot as the reference of register (Dó central, Sol of the 2nd line, Dó of the 3rd space); never a key asked for"
-          }
-        },
-        "required": [
-          "first",
-          "whiteKeys",
-          "labels",
-          "lit"
-        ]
-      },
-      "PlacePromptDto": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "note",
-              "key",
-              "step",
-              "otherClef"
-            ],
-            "description": "note: a note by its name, in any octave or on one side of the staff; key: the note of the lit key; step: the place right above or below `reference`; otherClef: `reference`, written on the other clef"
-          },
-          "letter": {
-            "type": "string",
-            "enum": [
-              "C",
-              "D",
-              "E",
-              "F",
-              "G",
-              "A",
-              "B"
-            ],
-            "description": "note: its name"
-          },
-          "side": {
-            "type": "string",
-            "enum": [
-              "above",
-              "below"
-            ],
-            "description": "note: which side of the staff; either when missing"
-          },
-          "register": {
-            "type": "string",
-            "enum": [
-              "lower",
-              "higher",
-              "middleC"
-            ],
-            "description": "note (T3 v2.0): a reference of register, one exact place: the lower or the higher of the two with that name, or the Dó central"
-          },
-          "direction": {
-            "type": "string",
-            "enum": [
-              "up",
-              "down"
-            ],
-            "description": "step: right above or right below"
-          },
-          "reference": {
-            "description": "step: a note on the same staff; otherClef: a note on the clef that `clefSign` is not",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PitchedNoteDto"
-              }
-            ]
-          },
-          "keyboard": {
-            "description": "key: the keyboard, with the Dó central on it",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/KeyboardViewDto"
-              }
-            ]
-          }
-        },
-        "required": [
-          "type"
-        ]
-      },
-      "PairCardDto": {
-        "type": "object",
-        "properties": {
-          "note": {
-            "$ref": "#/components/schemas/PitchedNoteDto"
-          },
-          "clefSign": {
-            "type": "string",
-            "enum": [
-              "treble",
-              "bass"
-            ],
-            "description": "treble when missing"
-          }
-        },
-        "required": [
-          "note"
-        ]
-      },
-      "NameStimulusDto": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "key",
-              "after",
-              "before",
-              "between",
-              "gap"
-            ],
-            "description": "key: a lit key; after/before: \"what comes after/before\"; between: the name between two others; gap: a run of names with one missing"
-          },
-          "keyboard": {
-            "description": "key: the keyboard with the lit key",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/KeyboardViewDto"
-              }
-            ]
-          },
-          "letter": {
-            "type": "string",
-            "enum": [
-              "C",
-              "D",
-              "E",
-              "F",
-              "G",
-              "A",
-              "B"
-            ],
-            "description": "after, before: the given note"
-          },
-          "low": {
-            "type": "string",
-            "enum": [
-              "C",
-              "D",
-              "E",
-              "F",
-              "G",
-              "A",
-              "B"
-            ],
-            "description": "between: the name before it"
-          },
-          "high": {
-            "type": "string",
-            "enum": [
-              "C",
-              "D",
-              "E",
-              "F",
-              "G",
-              "A",
-              "B"
-            ],
-            "description": "between: the name after it"
-          },
-          "sequence": {
-            "example": [
-              "C",
-              "D",
-              "",
-              "F"
-            ],
-            "description": "gap: the run of names, with an empty string where the gap is",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "inOrder": {
-            "type": "boolean",
-            "example": true,
-            "description": "after, before (T2 v2.0): the order of the names going up is said in the question"
-          },
-          "direction": {
-            "type": "string",
-            "enum": [
-              "up",
-              "down"
-            ],
-            "description": "between, gap (T2 v2.0): the way the names go, said in the question"
-          }
-        },
-        "required": [
-          "type"
-        ]
-      },
-      "FindPromptDto": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "group",
-              "neighbor",
-              "inside",
-              "step",
-              "between",
-              "note",
-              "allNotes",
-              "octave",
-              "staff",
-              "staffPair"
-            ],
-            "description": "group: any key of a group of black keys; neighbor: the white key next to a group; note: one note; allNotes: every key with that name; octave: the same name as the lit key, higher or lower; staff: the note shown on the staff, in its octave; staffPair: the lower or the higher of two notes; inside: the white key between 2 black keys of a group; step: the white key right after or before a note; between: the note between two others"
-          },
-          "size": {
-            "type": "number",
-            "enum": [
-              2,
-              3
-            ],
-            "description": "group, neighbor, inside: group of 2 or of 3 black keys"
-          },
-          "side": {
-            "type": "string",
-            "enum": [
-              "left",
-              "right"
-            ],
-            "description": "neighbor: which side of the group"
-          },
-          "gap": {
-            "type": "number",
-            "enum": [
-              1,
-              2
-            ],
-            "description": "inside, group of 3 (T2 v2.0): between its 1st and 2nd black keys (1) or its 2nd and 3rd (2)"
-          },
-          "letter": {
-            "type": "string",
-            "enum": [
-              "C",
-              "D",
-              "E",
-              "F",
-              "G",
-              "A",
-              "B"
-            ],
-            "description": "note, allNotes, octave, step: the note in the question"
-          },
-          "direction": {
-            "type": "string",
-            "enum": [
-              "up",
-              "down"
-            ],
-            "description": "octave: higher or lower than the lit key; step: after or before; staffPair: the higher or the lower"
-          },
-          "nearest": {
-            "type": "boolean",
-            "example": true,
-            "description": "octave (T2 v2.0, R1): \"o próximo\", the key 7 white keys away; a farther one with the name is wrong"
-          },
-          "low": {
-            "type": "string",
-            "enum": [
-              "C",
-              "D",
-              "E",
-              "F",
-              "G",
-              "A",
-              "B"
-            ],
-            "description": "between: the neighbour below"
-          },
-          "high": {
-            "type": "string",
-            "enum": [
-              "C",
-              "D",
-              "E",
-              "F",
-              "G",
-              "A",
-              "B"
-            ],
-            "description": "between: the neighbour above"
-          },
-          "note": {
-            "description": "staff: the note to read on the staff",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PitchedNoteDto"
-              }
-            ]
-          },
-          "notes": {
-            "description": "staffPair: the two notes, side by side",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PitchedNoteDto"
-            }
-          },
-          "clefSign": {
-            "type": "string",
-            "enum": [
-              "treble",
-              "bass"
-            ],
-            "description": "staff, staffPair: which clef; treble when missing"
-          }
-        },
-        "required": [
-          "type"
-        ]
-      },
-      "SoundEventDto": {
-        "type": "object",
-        "properties": {
-          "at": {
-            "type": "number",
-            "example": 0,
-            "description": "Seconds from the start of the sound"
-          },
-          "duration": {
-            "type": "number",
-            "example": 1,
-            "description": "Seconds it lasts"
-          },
-          "gain": {
-            "type": "number",
-            "example": 0.8,
-            "description": "Force from 0 to 1 (volume)"
-          },
-          "pitch": {
-            "type": "string",
-            "example": "G4",
-            "description": "A pitched note, only to play it"
-          },
-          "instrument": {
-            "type": "string",
-            "enum": [
-              "piano",
-              "flute",
-              "guitar",
-              "violin",
-              "voice",
-              "xylophone"
-            ],
-            "description": "The instrument of the note"
-          },
-          "noise": {
-            "type": "string",
-            "enum": [
-              "claps",
-              "guiro",
-              "shaker",
-              "ocean",
-              "ratchet",
-              "snare",
-              "bassdrum"
-            ],
-            "description": "A noise without a note"
-          },
-          "synth": {
-            "type": "string",
-            "enum": [
-              "sine",
-              "triangle",
-              "square",
-              "sawtooth",
-              "noise",
-              "pinkNoise",
-              "brownNoise"
-            ],
-            "description": "T1 v2.0: a sound the app makes itself: a tone of this wave at `pitch`, or a noise (noise, pinkNoise, brownNoise)"
-          },
-          "levelDb": {
-            "type": "number",
-            "example": -12,
-            "description": "T1 v2.0: level relative to the comfortable reference, in dB (0 or less; `gain` is the same as a factor). A relative gain, never a sound pressure (dB SPL)"
-          },
-          "endLevelDb": {
-            "type": "number",
-            "example": 0,
-            "description": "T1 v2.0: the relative level (dB) the sound ends on, in a straight line in dB: it grows or fades"
-          }
-        },
-        "required": [
-          "at",
-          "duration",
-          "gain"
-        ]
-      },
-      "SoundDto": {
-        "type": "object",
-        "properties": {
-          "events": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SoundEventDto"
-            }
-          }
-        },
-        "required": [
-          "events"
-        ]
-      },
-      "ListenOptionDto": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "text",
-              "arrow",
-              "instrument",
-              "contour",
-              "bars",
-              "names",
-              "staff",
-              "key"
-            ]
-          },
-          "key": {
-            "type": "number",
-            "example": 67,
-            "description": "key (T2 v2.0, A5): a key of the question keyboard (MIDI number), numbered from the left"
-          },
-          "value": {
-            "type": "string",
-            "example": "sound1",
-            "description": "text, arrow, instrument: what the option says"
-          },
-          "heights": {
-            "example": [
-              0,
-              2,
-              1
-            ],
-            "description": "contour: note heights from 0",
-            "type": "array",
-            "items": {
-              "type": "number"
-            }
-          },
-          "lengths": {
-            "example": [
-              0.5,
-              1
-            ],
-            "description": "bars (T1 v2.0, TD): bars from the same start, as long as the sounds, in the order heard (seconds)",
-            "type": "array",
-            "items": {
-              "type": "number"
-            }
-          },
-          "letters": {
-            "type": "array",
-            "description": "names: the melody by note names",
-            "items": {
-              "type": "string",
-              "enum": [
-                "C",
-                "D",
-                "E",
-                "F",
-                "G",
-                "A",
-                "B"
-              ]
-            }
-          },
-          "notes": {
-            "description": "staff: 1 to 4 notes on a small staff",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PitchedNoteDto"
-            }
-          },
-          "clefSign": {
-            "type": "string",
-            "enum": [
-              "treble",
-              "bass"
-            ],
-            "description": "staff: the clef of the small staff; treble when missing"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "TrailQuestionDto": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "staff",
-              "staffText",
-              "name",
-              "find",
-              "keyChoice",
-              "listen",
-              "spot",
-              "sameNote",
-              "place",
-              "pairs",
-              "sequence",
-              "keySequence",
-              "statement",
-              "soundSequence"
-            ]
-          },
-          "index": {
-            "type": "number",
-            "example": 0,
-            "description": "Position in the round, from 0"
-          },
-          "note": {
-            "description": "staff, sameNote: the note drawn on the staff",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PitchedNoteDto"
-              }
-            ]
-          },
-          "options": {
-            "description": "staff, name: four note names in circle order",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/NoteDto"
-            }
-          },
-          "notes": {
-            "description": "staffText: one note, or two side by side; sequence: the notes to name, in order; keySequence: the notes to play, in order",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PitchedNoteDto"
-            }
-          },
-          "clef": {
-            "type": "boolean",
-            "description": "staffText: false when no clef is drawn: not taught yet (T3.1), or it is the question (whichClef)"
-          },
-          "cards": {
-            "description": "spot: the 4 cards; which one is wrong is not said",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SpotCardDto"
-            }
-          },
-          "staves": {
-            "description": "sameNote: the note of each small staff, on the clef the note is not on",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PitchedNoteDto"
-            }
-          },
-          "direction": {
-            "type": "string",
-            "enum": [
-              "up",
-              "down"
-            ],
-            "description": "sequence (T2, V5): the way the names go, said in the question"
-          },
-          "given": {
-            "type": "string",
-            "enum": [
-              "C",
-              "D",
-              "E",
-              "F",
-              "G",
-              "A",
-              "B"
-            ],
-            "description": "sequence (T2 v2.0, V5): the first name, given and fixed in the first place; it is not graded. Without a staff, `notes` is empty and `places` says how many names there are (the sounds come after the answer)"
-          },
-          "places": {
-            "type": "number",
-            "example": 4,
-            "description": "sequence (T2 v2.0, V5): how many places, the given one included; soundSequence (T1 v2.0): how many places there are to fill (2 or 3)"
-          },
-          "clefSign": {
-            "type": "string",
-            "enum": [
-              "treble",
-              "bass"
-            ],
-            "description": "staff, staffText, spot, place, sequence, listen (written): which clef; treble when missing. In compareClefs it is the clef of the first note"
-          },
-          "neighbour": {
-            "type": "string",
-            "enum": [
-              "above",
-              "below"
-            ],
-            "description": "staff (T4 v2.0): the name asked is of the place right above or below the note shown"
-          },
-          "silent": {
-            "type": "boolean",
-            "example": true,
-            "description": "staffText (T3 v2.0): nothing sounds, not even after the answer (a staff without a clef)"
-          },
-          "register": {
-            "type": "string",
-            "enum": [
-              "lower",
-              "higher"
-            ],
-            "description": "staffText, whichRegister (T3 v2.0): the note asked is the lower or the higher of the two with `letter`"
-          },
-          "reusable": {
-            "type": "boolean",
-            "example": true,
-            "description": "sequence (T3 v2.0): `names` is a bank of the 7 names, each one usable as many times as needed"
-          },
-          "write": {
-            "description": "place: what to write",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PlacePromptDto"
-              }
-            ]
-          },
-          "start": {
-            "type": "number",
-            "example": 2,
-            "description": "place: where the note starts, in steps above the bottom line (0)"
-          },
-          "minStep": {
-            "type": "number",
-            "example": -4,
-            "description": "place: the lowest step the note goes to"
-          },
-          "maxStep": {
-            "type": "number",
-            "example": 12,
-            "description": "place: the highest step the note goes to"
-          },
-          "pairCards": {
-            "description": "pairs: the 3 notes",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PairCardDto"
-            }
-          },
-          "names": {
-            "type": "array",
-            "description": "pairs: the 3 names, in another order; sequence: the names to choose from, 1 more than the notes",
-            "items": {
-              "type": "string",
-              "enum": [
-                "C",
-                "D",
-                "E",
-                "F",
-                "G",
-                "A",
-                "B"
-              ]
-            }
-          },
-          "partners": {
-            "description": "pairs: instead of the names, the same 3 notes on the other clef, in another order",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PairCardDto"
-            }
-          },
-          "choices": {
-            "example": [
-              "space2",
-              "line3",
-              "space3",
-              "line4"
-            ],
-            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same; whichOutside: aboveLine1, aboveSpace1... belowSpace2 (places outside the staff, from it); movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown, and three moves for four notes (upSameDown...); direction: ascending, descending; compareSame: lower, same, higher; keyOrder: note1Left, note1Right; clefLine: line1 to line5; keyChoice: 2, 3, key1, key2, yes, no",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "letter": {
-            "type": "string",
-            "enum": [
-              "C",
-              "D",
-              "E",
-              "F",
-              "G",
-              "A",
-              "B"
-            ],
-            "description": "keyChoice, staffText: the note asked for (\"Qual delas é o Mi?\"); whichClef: the name under the note"
-          },
-          "place": {
-            "type": "string",
-            "example": "line2",
-            "description": "staffText, noteAt: the line or space asked for"
-          },
-          "stimulus": {
-            "description": "name: what the question shows",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/NameStimulusDto"
-              }
-            ]
-          },
-          "keyboard": {
-            "description": "find, keySequence: the keyboard to tap; keyChoice: to look at; staffText, keyOrder: the keyboard both options draw, the keys of the two notes lit, low first",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/KeyboardViewDto"
-              }
-            ]
-          },
-          "prompt": {
-            "description": "find: what to tap",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/FindPromptDto"
-              }
-            ]
-          },
-          "taps": {
-            "type": "number",
-            "example": 1,
-            "description": "find: taps that answer the question (2 or 3 for \"todos os Dós\")"
-          },
-          "confirm": {
-            "type": "boolean",
-            "example": true,
-            "description": "find (T3 v2.0): a tap chooses a key without a sound, another tap changes it, and \"Pronto\" sends the answer; listen (T1 v2.0): an option is chosen first, then sent with \"Pronto\""
-          },
-          "naturalOnly": {
-            "type": "boolean",
-            "example": true,
-            "description": "find (T2 v2.0): a natural note is asked; a black key tapped is wrong, and the feedback says to look among the white keys"
-          },
-          "groupArea": {
-            "type": "boolean",
-            "example": true,
-            "description": "find (T2 v2.0): each whole group of black keys has a bigger area to tap above the keyboard, never over a white key"
-          },
-          "multiSelect": {
-            "type": "boolean",
-            "example": true,
-            "description": "find (T2 v2.0, R3): select every key asked for, unselect freely, and send a selection that is not empty; `taps` is 1 and nothing says how many"
-          },
-          "silentTaps": {
-            "type": "boolean",
-            "example": true,
-            "description": "keySequence (T3 v2.0): the keys tapped make no sound before \"Pronto\""
-          },
-          "ask": {
-            "type": "string",
-            "enum": [
-              "singable",
-              "whichNoise",
-              "whichMusical",
-              "onlyNoise",
-              "lower",
-              "higher",
-              "secondPitch",
-              "lowest",
-              "middleOne",
-              "highest",
-              "region",
-              "whichMiddle",
-              "direction",
-              "contour",
-              "path",
-              "shorter",
-              "longer",
-              "secondLength",
-              "shortest",
-              "longest",
-              "louder",
-              "softer",
-              "secondForce",
-              "dynamicsChange",
-              "whichGrew",
-              "whichFaded",
-              "instrument",
-              "whichInstrument",
-              "sameInstrument",
-              "whatChanged",
-              "staffMelody",
-              "staffNote",
-              "clefMelody",
-              "soundOfStaff",
-              "secondToWritten",
-              "lastNote",
-              "nextNote",
-              "whichNames",
-              "lastName",
-              "missingName",
-              "lastKey",
-              "t1HasPitch",
-              "t1WhichWithPitch",
-              "t1WhichWithoutPitch",
-              "t1OnlyWithPitch",
-              "t1OnlyWithoutPitch",
-              "t1Lower",
-              "t1Higher",
-              "t1SecondPitch",
-              "t1Lowest",
-              "t1Highest",
-              "t1Middle",
-              "t1Direction",
-              "t1PathTwo",
-              "t1PathThree",
-              "t1Compare",
-              "t1PathAll",
-              "t1Shorter",
-              "t1Longer",
-              "t1SecondLength",
-              "t1CompareLength",
-              "t1LengthBars",
-              "t1Shortest",
-              "t1Longest",
-              "t1MiddleLength",
-              "t1Louder",
-              "t1Softer",
-              "t1SecondLoudness",
-              "t1CompareLoudness",
-              "t1Swell",
-              "t1WhichInstrument",
-              "t1SameAsReference",
-              "t1OtherInstrument",
-              "t1OtherTimbre",
-              "t1MadeBy",
-              "t1WhatChanged",
-              "t1TwoChanged",
-              "lineOrSpace",
-              "whichLine",
-              "whichSpace",
-              "whichPlace",
-              "noteAt",
-              "compare",
-              "whichNote",
-              "isNote",
-              "isG",
-              "whichClef",
-              "whichLedger",
-              "whichOutside",
-              "movement",
-              "direction",
-              "compareSame",
-              "keyOrder",
-              "clefLine",
-              "whichRegister",
-              "compareClefs",
-              "countBlacks",
-              "countNotes",
-              "whichKey",
-              "isKey",
-              "pitchOrder",
-              "lengthOrder",
-              "path"
-            ],
-            "description": "listen, staffText, keyChoice: what the question asks; soundSequence: pitchOrder, lengthOrder or path"
-          },
-          "sounds": {
-            "description": "listen: one to three sounds (Som 1, Som 2, Som 3); soundSequence: the sound of each card (pitchOrder, lengthOrder) or the melody (path)",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SoundDto"
-            }
-          },
-          "arrows": {
-            "type": "array",
-            "description": "soundSequence (path): the arrows of the bank, in their order on the screen; each one may go to many places",
-            "items": {
-              "type": "string",
-              "enum": [
-                "up",
-                "same",
-                "down"
-              ]
-            }
-          },
-          "answers": {
-            "description": "listen: the answers to choose from",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ListenOptionDto"
-            }
-          },
-          "instrument": {
-            "type": "string",
-            "enum": [
-              "piano",
-              "flute",
-              "guitar",
-              "violin",
-              "voice",
-              "xylophone"
-            ],
-            "description": "listen, whichInstrument: the instrument asked for"
-          },
-          "startLetter": {
-            "type": "string",
-            "enum": [
-              "C",
-              "D",
-              "E",
-              "F",
-              "G",
-              "A",
-              "B"
-            ],
-            "description": "listen, T2.7 level 3: the first note of the melody"
-          },
-          "melodyKeys": {
-            "description": "listen, T2.7: the melody as keys, to light them after a mistake",
-            "type": "array",
-            "items": {
-              "type": "number"
-            }
-          },
-          "written": {
-            "description": "listen, T4.8: the staff of the question. soundOfStaff: the melody, not played before the answer; secondToWritten: the written note and the hidden one heard after it. T3 v2.0 lastNote: the melody heard, only its first note shown before the answer",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PitchedNoteDto"
-            }
-          },
-          "shown": {
-            "type": "number",
-            "example": 1,
-            "description": "listen, secondToWritten (T4.8) and lastNote (T3 v2.0): notes of `written` shown before the answer"
-          },
-          "mustHear": {
-            "type": "boolean",
-            "description": "listen, T3 v2.0: the answers open only after the sound has played to its end once, so a sound that did not play is never a mistake of the student"
-          },
-          "replayAfterAnswer": {
-            "type": "boolean",
-            "description": "listen, T3 v2.0: after any answer, right or wrong, the melody plays again with its notes lit"
-          },
-          "gapNames": {
-            "example": [
-              "E",
-              "F",
-              "",
-              "F"
-            ],
-            "description": "listen, missingName (T2 v2.0, A3): the names of the melody, the hidden one empty",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "soundRequired": {
-            "type": "boolean",
-            "description": "listen, soundSequence and sequence with a melody: the sound must really sound; with the app sound off the answers stay closed (no evidence of listening without sound)"
-          },
-          "evenTiming": {
-            "type": "boolean",
-            "description": "listen, T1 v2.0: every sound takes the time of the longest one on the screen, so no light or wait tells a length"
-          },
-          "reference": {
-            "type": "boolean",
-            "description": "listen, T1 v2.0 (BR): the first sound is the reference; the answers are the sounds after it"
-          },
-          "choose": {
-            "type": "number",
-            "minimum": 2,
-            "maximum": 2,
-            "description": "listen, T1 v2.0 (X2): choose exactly this many options and send them as `optionIndexes`"
-          },
-          "reviewOf": {
-            "type": "string",
-            "example": "T1.2",
-            "description": "T1 v2.0 (T1.7 levels 2 and 3): the part whose skill this review item takes up again"
-          },
-          "transfer": {
-            "type": "boolean",
-            "description": "listen, T1 v2.0 (O19): a melody kept for transfer, never heard before in the part"
-          },
-          "statements": {
-            "example": [
-              "flute.a",
-              "flute.b"
-            ],
-            "description": "statement (T1 v2.0, CC): the ids of the two sentences of a pair, in their order on the screen (the id never tells the right one)",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "kind",
-          "index"
-        ]
-      },
       "TrailRoundDto": {
         "type": "object",
         "properties": {
@@ -3538,6 +2405,10 @@
               "listen",
               "find",
               "lightning",
+              "spot",
+              "pairs",
+              "place",
+              "sequence",
               "mixed"
             ]
           },
@@ -3550,11 +2421,73 @@
             "example": 1
           },
           "questions": {
-            "description": "The 10 questions, without their answers",
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TrailQuestionDto"
-            }
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/FindQuestionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeyChoiceQuestionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/NameQuestionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/StaffQuestionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/StaffTextQuestionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/ListenQuestionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/SpotQuestionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/SameNoteQuestionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/PlaceQuestionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/PairsQuestionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeySequenceQuestionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/StatementQuestionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/SoundSequenceQuestionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/SequenceQuestionDto"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "find": "#/components/schemas/FindQuestionDto",
+                  "keyChoice": "#/components/schemas/KeyChoiceQuestionDto",
+                  "name": "#/components/schemas/NameQuestionDto",
+                  "staff": "#/components/schemas/StaffQuestionDto",
+                  "staffText": "#/components/schemas/StaffTextQuestionDto",
+                  "listen": "#/components/schemas/ListenQuestionDto",
+                  "spot": "#/components/schemas/SpotQuestionDto",
+                  "sameNote": "#/components/schemas/SameNoteQuestionDto",
+                  "place": "#/components/schemas/PlaceQuestionDto",
+                  "pairs": "#/components/schemas/PairsQuestionDto",
+                  "keySequence": "#/components/schemas/KeySequenceQuestionDto",
+                  "statement": "#/components/schemas/StatementQuestionDto",
+                  "soundSequence": "#/components/schemas/SoundSequenceQuestionDto",
+                  "sequence": "#/components/schemas/SequenceQuestionDto"
+                }
+              }
+            },
+            "description": "The 10 questions, without their answers"
           }
         },
         "required": [
@@ -3812,6 +2745,10 @@
               "listen",
               "find",
               "lightning",
+              "spot",
+              "pairs",
+              "place",
+              "sequence",
               "mixed"
             ]
           },
@@ -4313,516 +3250,81 @@
       "MixedQuestionDto": {
         "type": "object",
         "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "staff",
-              "staffText",
-              "name",
-              "find",
-              "keyChoice",
-              "listen",
-              "spot",
-              "sameNote",
-              "place",
-              "pairs",
-              "sequence",
-              "keySequence",
-              "statement",
-              "soundSequence"
-            ]
-          },
-          "index": {
-            "type": "number",
-            "example": 0,
-            "description": "Position in the round, from 0"
-          },
-          "note": {
-            "description": "staff, sameNote: the note drawn on the staff",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PitchedNoteDto"
-              }
-            ]
-          },
-          "options": {
-            "description": "staff, name: four note names in circle order",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/NoteDto"
-            }
-          },
-          "notes": {
-            "description": "staffText: one note, or two side by side; sequence: the notes to name, in order; keySequence: the notes to play, in order",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PitchedNoteDto"
-            }
-          },
-          "clef": {
-            "type": "boolean",
-            "description": "staffText: false when no clef is drawn: not taught yet (T3.1), or it is the question (whichClef)"
-          },
-          "cards": {
-            "description": "spot: the 4 cards; which one is wrong is not said",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SpotCardDto"
-            }
-          },
-          "staves": {
-            "description": "sameNote: the note of each small staff, on the clef the note is not on",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PitchedNoteDto"
-            }
-          },
-          "direction": {
-            "type": "string",
-            "enum": [
-              "up",
-              "down"
-            ],
-            "description": "sequence (T2, V5): the way the names go, said in the question"
-          },
-          "given": {
-            "type": "string",
-            "enum": [
-              "C",
-              "D",
-              "E",
-              "F",
-              "G",
-              "A",
-              "B"
-            ],
-            "description": "sequence (T2 v2.0, V5): the first name, given and fixed in the first place; it is not graded. Without a staff, `notes` is empty and `places` says how many names there are (the sounds come after the answer)"
-          },
-          "places": {
-            "type": "number",
-            "example": 4,
-            "description": "sequence (T2 v2.0, V5): how many places, the given one included; soundSequence (T1 v2.0): how many places there are to fill (2 or 3)"
-          },
-          "clefSign": {
-            "type": "string",
-            "enum": [
-              "treble",
-              "bass"
-            ],
-            "description": "staff, staffText, spot, place, sequence, listen (written): which clef; treble when missing. In compareClefs it is the clef of the first note"
-          },
-          "neighbour": {
-            "type": "string",
-            "enum": [
-              "above",
-              "below"
-            ],
-            "description": "staff (T4 v2.0): the name asked is of the place right above or below the note shown"
-          },
-          "silent": {
-            "type": "boolean",
-            "example": true,
-            "description": "staffText (T3 v2.0): nothing sounds, not even after the answer (a staff without a clef)"
-          },
-          "register": {
-            "type": "string",
-            "enum": [
-              "lower",
-              "higher"
-            ],
-            "description": "staffText, whichRegister (T3 v2.0): the note asked is the lower or the higher of the two with `letter`"
-          },
-          "reusable": {
-            "type": "boolean",
-            "example": true,
-            "description": "sequence (T3 v2.0): `names` is a bank of the 7 names, each one usable as many times as needed"
-          },
-          "write": {
-            "description": "place: what to write",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/PlacePromptDto"
-              }
-            ]
-          },
-          "start": {
-            "type": "number",
-            "example": 2,
-            "description": "place: where the note starts, in steps above the bottom line (0)"
-          },
-          "minStep": {
-            "type": "number",
-            "example": -4,
-            "description": "place: the lowest step the note goes to"
-          },
-          "maxStep": {
-            "type": "number",
-            "example": 12,
-            "description": "place: the highest step the note goes to"
-          },
-          "pairCards": {
-            "description": "pairs: the 3 notes",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PairCardDto"
-            }
-          },
-          "names": {
-            "type": "array",
-            "description": "pairs: the 3 names, in another order; sequence: the names to choose from, 1 more than the notes",
-            "items": {
-              "type": "string",
-              "enum": [
-                "C",
-                "D",
-                "E",
-                "F",
-                "G",
-                "A",
-                "B"
-              ]
-            }
-          },
-          "partners": {
-            "description": "pairs: instead of the names, the same 3 notes on the other clef, in another order",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PairCardDto"
-            }
-          },
-          "choices": {
-            "example": [
-              "space2",
-              "line3",
-              "space3",
-              "line4"
-            ],
-            "description": "staffText: line, space, line1 to line5, space1 to space4, note1, note2, lower, higher, yes, no, above1, above2, below1, below2 (ledger lines, from the staff), treble, bass, same; whichOutside: aboveLine1, aboveSpace1... belowSpace2 (places outside the staff, from it); movement: upUp, upSame, upDown, sameUp, sameDown, downUp, downSame, downDown, and three moves for four notes (upSameDown...); direction: ascending, descending; compareSame: lower, same, higher; keyOrder: note1Left, note1Right; clefLine: line1 to line5; keyChoice: 2, 3, key1, key2, yes, no",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "letter": {
-            "type": "string",
-            "enum": [
-              "C",
-              "D",
-              "E",
-              "F",
-              "G",
-              "A",
-              "B"
-            ],
-            "description": "keyChoice, staffText: the note asked for (\"Qual delas é o Mi?\"); whichClef: the name under the note"
-          },
-          "place": {
-            "type": "string",
-            "example": "line2",
-            "description": "staffText, noteAt: the line or space asked for"
-          },
-          "stimulus": {
-            "description": "name: what the question shows",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/NameStimulusDto"
-              }
-            ]
-          },
-          "keyboard": {
-            "description": "find, keySequence: the keyboard to tap; keyChoice: to look at; staffText, keyOrder: the keyboard both options draw, the keys of the two notes lit, low first",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/KeyboardViewDto"
-              }
-            ]
-          },
-          "prompt": {
-            "description": "find: what to tap",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/FindPromptDto"
-              }
-            ]
-          },
-          "taps": {
-            "type": "number",
-            "example": 1,
-            "description": "find: taps that answer the question (2 or 3 for \"todos os Dós\")"
-          },
-          "confirm": {
-            "type": "boolean",
-            "example": true,
-            "description": "find (T3 v2.0): a tap chooses a key without a sound, another tap changes it, and \"Pronto\" sends the answer; listen (T1 v2.0): an option is chosen first, then sent with \"Pronto\""
-          },
-          "naturalOnly": {
-            "type": "boolean",
-            "example": true,
-            "description": "find (T2 v2.0): a natural note is asked; a black key tapped is wrong, and the feedback says to look among the white keys"
-          },
-          "groupArea": {
-            "type": "boolean",
-            "example": true,
-            "description": "find (T2 v2.0): each whole group of black keys has a bigger area to tap above the keyboard, never over a white key"
-          },
-          "multiSelect": {
-            "type": "boolean",
-            "example": true,
-            "description": "find (T2 v2.0, R3): select every key asked for, unselect freely, and send a selection that is not empty; `taps` is 1 and nothing says how many"
-          },
-          "silentTaps": {
-            "type": "boolean",
-            "example": true,
-            "description": "keySequence (T3 v2.0): the keys tapped make no sound before \"Pronto\""
-          },
-          "ask": {
-            "type": "string",
-            "enum": [
-              "singable",
-              "whichNoise",
-              "whichMusical",
-              "onlyNoise",
-              "lower",
-              "higher",
-              "secondPitch",
-              "lowest",
-              "middleOne",
-              "highest",
-              "region",
-              "whichMiddle",
-              "direction",
-              "contour",
-              "path",
-              "shorter",
-              "longer",
-              "secondLength",
-              "shortest",
-              "longest",
-              "louder",
-              "softer",
-              "secondForce",
-              "dynamicsChange",
-              "whichGrew",
-              "whichFaded",
-              "instrument",
-              "whichInstrument",
-              "sameInstrument",
-              "whatChanged",
-              "staffMelody",
-              "staffNote",
-              "clefMelody",
-              "soundOfStaff",
-              "secondToWritten",
-              "lastNote",
-              "nextNote",
-              "whichNames",
-              "lastName",
-              "missingName",
-              "lastKey",
-              "t1HasPitch",
-              "t1WhichWithPitch",
-              "t1WhichWithoutPitch",
-              "t1OnlyWithPitch",
-              "t1OnlyWithoutPitch",
-              "t1Lower",
-              "t1Higher",
-              "t1SecondPitch",
-              "t1Lowest",
-              "t1Highest",
-              "t1Middle",
-              "t1Direction",
-              "t1PathTwo",
-              "t1PathThree",
-              "t1Compare",
-              "t1PathAll",
-              "t1Shorter",
-              "t1Longer",
-              "t1SecondLength",
-              "t1CompareLength",
-              "t1LengthBars",
-              "t1Shortest",
-              "t1Longest",
-              "t1MiddleLength",
-              "t1Louder",
-              "t1Softer",
-              "t1SecondLoudness",
-              "t1CompareLoudness",
-              "t1Swell",
-              "t1WhichInstrument",
-              "t1SameAsReference",
-              "t1OtherInstrument",
-              "t1OtherTimbre",
-              "t1MadeBy",
-              "t1WhatChanged",
-              "t1TwoChanged",
-              "lineOrSpace",
-              "whichLine",
-              "whichSpace",
-              "whichPlace",
-              "noteAt",
-              "compare",
-              "whichNote",
-              "isNote",
-              "isG",
-              "whichClef",
-              "whichLedger",
-              "whichOutside",
-              "movement",
-              "direction",
-              "compareSame",
-              "keyOrder",
-              "clefLine",
-              "whichRegister",
-              "compareClefs",
-              "countBlacks",
-              "countNotes",
-              "whichKey",
-              "isKey",
-              "pitchOrder",
-              "lengthOrder",
-              "path"
-            ],
-            "description": "listen, staffText, keyChoice: what the question asks; soundSequence: pitchOrder, lengthOrder or path"
-          },
-          "sounds": {
-            "description": "listen: one to three sounds (Som 1, Som 2, Som 3); soundSequence: the sound of each card (pitchOrder, lengthOrder) or the melody (path)",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SoundDto"
-            }
-          },
-          "arrows": {
-            "type": "array",
-            "description": "soundSequence (path): the arrows of the bank, in their order on the screen; each one may go to many places",
-            "items": {
-              "type": "string",
-              "enum": [
-                "up",
-                "same",
-                "down"
-              ]
-            }
-          },
-          "answers": {
-            "description": "listen: the answers to choose from",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ListenOptionDto"
-            }
-          },
-          "instrument": {
-            "type": "string",
-            "enum": [
-              "piano",
-              "flute",
-              "guitar",
-              "violin",
-              "voice",
-              "xylophone"
-            ],
-            "description": "listen, whichInstrument: the instrument asked for"
-          },
-          "startLetter": {
-            "type": "string",
-            "enum": [
-              "C",
-              "D",
-              "E",
-              "F",
-              "G",
-              "A",
-              "B"
-            ],
-            "description": "listen, T2.7 level 3: the first note of the melody"
-          },
-          "melodyKeys": {
-            "description": "listen, T2.7: the melody as keys, to light them after a mistake",
-            "type": "array",
-            "items": {
-              "type": "number"
-            }
-          },
-          "written": {
-            "description": "listen, T4.8: the staff of the question. soundOfStaff: the melody, not played before the answer; secondToWritten: the written note and the hidden one heard after it. T3 v2.0 lastNote: the melody heard, only its first note shown before the answer",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PitchedNoteDto"
-            }
-          },
-          "shown": {
-            "type": "number",
-            "example": 1,
-            "description": "listen, secondToWritten (T4.8) and lastNote (T3 v2.0): notes of `written` shown before the answer"
-          },
-          "mustHear": {
-            "type": "boolean",
-            "description": "listen, T3 v2.0: the answers open only after the sound has played to its end once, so a sound that did not play is never a mistake of the student"
-          },
-          "replayAfterAnswer": {
-            "type": "boolean",
-            "description": "listen, T3 v2.0: after any answer, right or wrong, the melody plays again with its notes lit"
-          },
-          "gapNames": {
-            "example": [
-              "E",
-              "F",
-              "",
-              "F"
-            ],
-            "description": "listen, missingName (T2 v2.0, A3): the names of the melody, the hidden one empty",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "soundRequired": {
-            "type": "boolean",
-            "description": "listen, soundSequence and sequence with a melody: the sound must really sound; with the app sound off the answers stay closed (no evidence of listening without sound)"
-          },
-          "evenTiming": {
-            "type": "boolean",
-            "description": "listen, T1 v2.0: every sound takes the time of the longest one on the screen, so no light or wait tells a length"
-          },
-          "reference": {
-            "type": "boolean",
-            "description": "listen, T1 v2.0 (BR): the first sound is the reference; the answers are the sounds after it"
-          },
-          "choose": {
-            "type": "number",
-            "minimum": 2,
-            "maximum": 2,
-            "description": "listen, T1 v2.0 (X2): choose exactly this many options and send them as `optionIndexes`"
-          },
-          "reviewOf": {
-            "type": "string",
-            "example": "T1.2",
-            "description": "T1 v2.0 (T1.7 levels 2 and 3): the part whose skill this review item takes up again"
-          },
-          "transfer": {
-            "type": "boolean",
-            "description": "listen, T1 v2.0 (O19): a melody kept for transfer, never heard before in the part"
-          },
-          "statements": {
-            "example": [
-              "flute.a",
-              "flute.b"
-            ],
-            "description": "statement (T1 v2.0, CC): the ids of the two sentences of a pair, in their order on the screen (the id never tells the right one)",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
           "substage": {
             "type": "string",
             "example": "T2.3",
             "description": "Part the question comes from"
+          },
+          "question": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FindQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/KeyChoiceQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/NameQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/StaffQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/StaffTextQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/ListenQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/SpotQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/SameNoteQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/PlaceQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/PairsQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/KeySequenceQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/StatementQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/SoundSequenceQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/SequenceQuestionDto"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "find": "#/components/schemas/FindQuestionDto",
+                "keyChoice": "#/components/schemas/KeyChoiceQuestionDto",
+                "name": "#/components/schemas/NameQuestionDto",
+                "staff": "#/components/schemas/StaffQuestionDto",
+                "staffText": "#/components/schemas/StaffTextQuestionDto",
+                "listen": "#/components/schemas/ListenQuestionDto",
+                "spot": "#/components/schemas/SpotQuestionDto",
+                "sameNote": "#/components/schemas/SameNoteQuestionDto",
+                "place": "#/components/schemas/PlaceQuestionDto",
+                "pairs": "#/components/schemas/PairsQuestionDto",
+                "keySequence": "#/components/schemas/KeySequenceQuestionDto",
+                "statement": "#/components/schemas/StatementQuestionDto",
+                "soundSequence": "#/components/schemas/SoundSequenceQuestionDto",
+                "sequence": "#/components/schemas/SequenceQuestionDto"
+              }
+            },
+            "description": "The question, without its answer"
           }
         },
         "required": [
-          "kind",
-          "index",
-          "substage"
+          "substage",
+          "question"
         ]
       },
       "MixedRoundDto": {
@@ -4942,7 +3444,30 @@
           "names": {
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "A",
+                "B"
+              ]
+            }
+          },
+          "order": {
+            "description": "T1 v2.0: the card or arrow in each place",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "optionIndexes": {
+            "description": "T1 v2.0 (X2): the options chosen together",
+            "type": "array",
+            "items": {
+              "type": "number"
             }
           }
         }
@@ -4973,12 +3498,70 @@
             ]
           },
           "question": {
-            "description": "The question missed, as it was asked",
-            "allOf": [
+            "oneOf": [
               {
-                "$ref": "#/components/schemas/TrailQuestionDto"
+                "$ref": "#/components/schemas/FindQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/KeyChoiceQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/NameQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/StaffQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/StaffTextQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/ListenQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/SpotQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/SameNoteQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/PlaceQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/PairsQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/KeySequenceQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/StatementQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/SoundSequenceQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/SequenceQuestionDto"
               }
-            ]
+            ],
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "find": "#/components/schemas/FindQuestionDto",
+                "keyChoice": "#/components/schemas/KeyChoiceQuestionDto",
+                "name": "#/components/schemas/NameQuestionDto",
+                "staff": "#/components/schemas/StaffQuestionDto",
+                "staffText": "#/components/schemas/StaffTextQuestionDto",
+                "listen": "#/components/schemas/ListenQuestionDto",
+                "spot": "#/components/schemas/SpotQuestionDto",
+                "sameNote": "#/components/schemas/SameNoteQuestionDto",
+                "place": "#/components/schemas/PlaceQuestionDto",
+                "pairs": "#/components/schemas/PairsQuestionDto",
+                "keySequence": "#/components/schemas/KeySequenceQuestionDto",
+                "statement": "#/components/schemas/StatementQuestionDto",
+                "soundSequence": "#/components/schemas/SoundSequenceQuestionDto",
+                "sequence": "#/components/schemas/SequenceQuestionDto"
+              }
+            },
+            "description": "The question missed, as it was asked"
           },
           "rightAnswer": {
             "description": "The right answer (the subject to train)",
@@ -5966,6 +4549,2452 @@
           "challengeSubstage",
           "challengePlayed",
           "enrolledCount"
+        ]
+      },
+      "NoteNameDto": {
+        "type": "object",
+        "properties": {
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ]
+          },
+          "accidental": {
+            "type": "number",
+            "enum": [
+              -2,
+              -1,
+              0,
+              1,
+              2
+            ],
+            "description": "-2 double flat, -1 flat, 0 natural, 1 sharp, 2 double sharp"
+          }
+        },
+        "required": [
+          "letter",
+          "accidental"
+        ]
+      },
+      "PitchDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "$ref": "#/components/schemas/NoteNameDto"
+          },
+          "octave": {
+            "type": "number",
+            "example": 4
+          }
+        },
+        "required": [
+          "note",
+          "octave"
+        ]
+      },
+      "KeyboardDto": {
+        "type": "object",
+        "properties": {
+          "first": {
+            "description": "First (lowest) white key",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchDto"
+              }
+            ]
+          },
+          "whiteKeys": {
+            "type": "number",
+            "example": 7,
+            "description": "7 = one octave, 14 = two"
+          },
+          "labels": {
+            "type": "boolean",
+            "description": "Note names written on the white keys"
+          },
+          "lit": {
+            "example": [
+              60
+            ],
+            "description": "Keys lit before the answer (never the answer)",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "minimap": {
+            "type": "boolean",
+            "description": "T4 v2.0: a small map of the whole keyboard with this stretch marked"
+          },
+          "reference": {
+            "type": "number",
+            "example": 60,
+            "description": "T3 v2.0: a white key marked as the reference of register"
+          }
+        },
+        "required": [
+          "first",
+          "whiteKeys",
+          "labels",
+          "lit"
+        ]
+      },
+      "FindQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "find"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "keyboard": {
+            "description": "The keyboard to tap",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KeyboardDto"
+              }
+            ]
+          },
+          "prompt": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GroupPromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/NeighborPromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/StepPromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/BetweenPromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/NotePromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/AllNotesPromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/OctavePromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/StaffPromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/StaffPairPromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/InsidePromptDto"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "group": "#/components/schemas/GroupPromptDto",
+                "neighbor": "#/components/schemas/NeighborPromptDto",
+                "step": "#/components/schemas/StepPromptDto",
+                "between": "#/components/schemas/BetweenPromptDto",
+                "note": "#/components/schemas/NotePromptDto",
+                "allNotes": "#/components/schemas/AllNotesPromptDto",
+                "octave": "#/components/schemas/OctavePromptDto",
+                "staff": "#/components/schemas/StaffPromptDto",
+                "staffPair": "#/components/schemas/StaffPairPromptDto",
+                "inside": "#/components/schemas/InsidePromptDto"
+              }
+            },
+            "description": "What to tap"
+          },
+          "taps": {
+            "type": "number",
+            "example": 1,
+            "description": "Taps that answer the question (2 or 3 for \"todos os Dós\")"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "T3 v2.0: a tap chooses a key in silence; \"Pronto\" sends it"
+          },
+          "naturalOnly": {
+            "type": "boolean",
+            "description": "T2 v2.0: the note asked for is natural (a black key is wrong)"
+          },
+          "groupArea": {
+            "type": "boolean",
+            "description": "T2 v2.0 (G1): each group of black keys has a bigger area to tap"
+          },
+          "multiSelect": {
+            "type": "boolean",
+            "description": "T2 v2.0 (R3): select every key asked for, then \"Pronto\""
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "keyboard",
+          "prompt",
+          "taps"
+        ]
+      },
+      "KeyChoiceQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "keyChoice"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "ask": {
+            "type": "string",
+            "enum": [
+              "countBlacks",
+              "countNotes",
+              "whichKey",
+              "isKey"
+            ]
+          },
+          "keyboard": {
+            "$ref": "#/components/schemas/KeyboardDto"
+          },
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "The note asked about (all but countBlacks)"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "2",
+                "3",
+                "key1",
+                "key2",
+                "yes",
+                "no"
+              ]
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "ask",
+          "keyboard",
+          "options"
+        ]
+      },
+      "NameQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "name"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "stimulus": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/KeyStimulusDto"
+              },
+              {
+                "$ref": "#/components/schemas/NeighbourStimulusDto"
+              },
+              {
+                "$ref": "#/components/schemas/BetweenStimulusDto"
+              },
+              {
+                "$ref": "#/components/schemas/GapStimulusDto"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "key": "#/components/schemas/KeyStimulusDto",
+                "after": "#/components/schemas/NeighbourStimulusDto",
+                "before": "#/components/schemas/NeighbourStimulusDto",
+                "between": "#/components/schemas/BetweenStimulusDto",
+                "gap": "#/components/schemas/GapStimulusDto"
+              }
+            },
+            "description": "What the question shows"
+          },
+          "options": {
+            "type": "array",
+            "description": "Four names, neighbours of the right one",
+            "items": {
+              "type": "string",
+              "enum": [
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "A",
+                "B"
+              ]
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "stimulus",
+          "options"
+        ]
+      },
+      "StaffQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "staff"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "note": {
+            "description": "The note drawn on the staff",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchDto"
+              }
+            ]
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "Clef of the staff; treble when missing"
+          },
+          "neighbour": {
+            "type": "string",
+            "enum": [
+              "above",
+              "below"
+            ],
+            "description": "T4 v2.0 (VIZ): the name of the place above or below"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "A",
+                "B"
+              ]
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "note",
+          "options"
+        ]
+      },
+      "StaffTextQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "staffText"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "ask": {
+            "type": "string",
+            "enum": [
+              "lineOrSpace",
+              "whichLine",
+              "whichSpace",
+              "whichPlace",
+              "noteAt",
+              "higher",
+              "lower",
+              "compare",
+              "whichNote",
+              "whichClef",
+              "whichLedger",
+              "whichOutside",
+              "movement",
+              "direction",
+              "compareSame",
+              "keyOrder",
+              "clefLine",
+              "whichRegister",
+              "compareClefs",
+              "isNote",
+              "isG"
+            ]
+          },
+          "clef": {
+            "type": "boolean",
+            "description": "False when no clef is drawn (T3.1, or the clef is the question)"
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "Clef of the staff; treble when missing"
+          },
+          "notes": {
+            "description": "One note, or two side by side",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          },
+          "place": {
+            "type": "string",
+            "enum": [
+              "line",
+              "space",
+              "line1",
+              "line2",
+              "line3",
+              "line4",
+              "line5",
+              "space1",
+              "space2",
+              "space3",
+              "space4",
+              "above1",
+              "above2",
+              "below1",
+              "below2",
+              "aboveLine1",
+              "aboveLine2",
+              "aboveSpace1",
+              "aboveSpace2",
+              "belowLine1",
+              "belowLine2",
+              "belowSpace1",
+              "belowSpace2",
+              "upUp",
+              "upSame",
+              "upDown",
+              "sameUp",
+              "sameDown",
+              "downUp",
+              "downSame",
+              "downDown",
+              "upUpUp",
+              "upUpSame",
+              "upUpDown",
+              "upSameUp",
+              "upSameSame",
+              "upSameDown",
+              "upDownUp",
+              "upDownSame",
+              "upDownDown",
+              "sameUpUp",
+              "sameUpSame",
+              "sameUpDown",
+              "sameSameUp",
+              "sameSameDown",
+              "sameDownUp",
+              "sameDownSame",
+              "sameDownDown",
+              "downUpUp",
+              "downUpSame",
+              "downUpDown",
+              "downSameUp",
+              "downSameSame",
+              "downSameDown",
+              "downDownUp",
+              "downDownSame",
+              "downDownDown",
+              "ascending",
+              "descending",
+              "note1Left",
+              "note1Right",
+              "treble",
+              "bass",
+              "note1",
+              "note2",
+              "same",
+              "lower",
+              "higher",
+              "yes",
+              "no"
+            ],
+            "description": "noteAt: the line or space asked for"
+          },
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "whichNote, isNote: the note asked for; whichClef: the name under it"
+          },
+          "silent": {
+            "type": "boolean",
+            "description": "T3 v2.0: nothing sounds, not even after the answer"
+          },
+          "keyboard": {
+            "description": "keyOrder: the keyboard both options draw",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KeyboardDto"
+              }
+            ]
+          },
+          "register": {
+            "type": "string",
+            "enum": [
+              "lower",
+              "higher"
+            ],
+            "description": "whichRegister: the one asked for"
+          },
+          "options": {
+            "type": "array",
+            "description": "The words that answer it",
+            "items": {
+              "type": "string",
+              "enum": [
+                "line",
+                "space",
+                "line1",
+                "line2",
+                "line3",
+                "line4",
+                "line5",
+                "space1",
+                "space2",
+                "space3",
+                "space4",
+                "above1",
+                "above2",
+                "below1",
+                "below2",
+                "aboveLine1",
+                "aboveLine2",
+                "aboveSpace1",
+                "aboveSpace2",
+                "belowLine1",
+                "belowLine2",
+                "belowSpace1",
+                "belowSpace2",
+                "upUp",
+                "upSame",
+                "upDown",
+                "sameUp",
+                "sameDown",
+                "downUp",
+                "downSame",
+                "downDown",
+                "upUpUp",
+                "upUpSame",
+                "upUpDown",
+                "upSameUp",
+                "upSameSame",
+                "upSameDown",
+                "upDownUp",
+                "upDownSame",
+                "upDownDown",
+                "sameUpUp",
+                "sameUpSame",
+                "sameUpDown",
+                "sameSameUp",
+                "sameSameDown",
+                "sameDownUp",
+                "sameDownSame",
+                "sameDownDown",
+                "downUpUp",
+                "downUpSame",
+                "downUpDown",
+                "downSameUp",
+                "downSameSame",
+                "downSameDown",
+                "downDownUp",
+                "downDownSame",
+                "downDownDown",
+                "ascending",
+                "descending",
+                "note1Left",
+                "note1Right",
+                "treble",
+                "bass",
+                "note1",
+                "note2",
+                "same",
+                "lower",
+                "higher",
+                "yes",
+                "no"
+              ]
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "ask",
+          "clef",
+          "notes",
+          "options"
+        ]
+      },
+      "SoundEventDto": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "number",
+            "example": 0,
+            "description": "Seconds from the start of the sound"
+          },
+          "duration": {
+            "type": "number",
+            "example": 1,
+            "description": "Seconds it lasts"
+          },
+          "gain": {
+            "type": "number",
+            "example": 0.8,
+            "description": "Force from 0 to 1 (volume)"
+          },
+          "pitch": {
+            "type": "string",
+            "example": "G4",
+            "description": "A pitched note, to play it"
+          },
+          "instrument": {
+            "type": "string",
+            "enum": [
+              "piano",
+              "flute",
+              "guitar",
+              "violin",
+              "voice",
+              "xylophone"
+            ],
+            "description": "The instrument of the note"
+          },
+          "noise": {
+            "type": "string",
+            "enum": [
+              "claps",
+              "guiro",
+              "shaker",
+              "ocean",
+              "ratchet",
+              "snare",
+              "bassdrum"
+            ],
+            "description": "A noise without a note"
+          },
+          "synth": {
+            "type": "string",
+            "enum": [
+              "sine",
+              "triangle",
+              "square",
+              "sawtooth",
+              "noise",
+              "pinkNoise",
+              "brownNoise"
+            ],
+            "description": "T1 v2.0: a sound the app makes (a tone, or a noise)"
+          },
+          "levelDb": {
+            "type": "number",
+            "example": -6,
+            "description": "T1 v2.0: level relative to the reference, in dB (0 or less)"
+          },
+          "endLevelDb": {
+            "type": "number",
+            "example": -18,
+            "description": "T1 v2.0: the level it ends on (dB): a sound that grows or fades"
+          }
+        },
+        "required": [
+          "at",
+          "duration",
+          "gain"
+        ]
+      },
+      "SoundDto": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoundEventDto"
+            }
+          }
+        },
+        "required": [
+          "events"
+        ]
+      },
+      "ListenQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "listen"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "prompt": {
+            "type": "string",
+            "enum": [
+              "singable",
+              "whichNoise",
+              "whichMusical",
+              "onlyNoise",
+              "lower",
+              "higher",
+              "secondPitch",
+              "lowest",
+              "middleOne",
+              "highest",
+              "region",
+              "whichMiddle",
+              "direction",
+              "contour",
+              "path",
+              "shorter",
+              "longer",
+              "secondLength",
+              "shortest",
+              "longest",
+              "louder",
+              "softer",
+              "secondForce",
+              "dynamicsChange",
+              "whichGrew",
+              "whichFaded",
+              "instrument",
+              "whichInstrument",
+              "sameInstrument",
+              "whatChanged",
+              "staffMelody",
+              "staffNote",
+              "clefMelody",
+              "soundOfStaff",
+              "secondToWritten",
+              "lastNote",
+              "nextNote",
+              "whichNames",
+              "lastName",
+              "missingName",
+              "lastKey",
+              "t1HasPitch",
+              "t1WhichWithPitch",
+              "t1WhichWithoutPitch",
+              "t1OnlyWithPitch",
+              "t1OnlyWithoutPitch",
+              "t1Lower",
+              "t1Higher",
+              "t1SecondPitch",
+              "t1Lowest",
+              "t1Highest",
+              "t1Middle",
+              "t1Direction",
+              "t1PathTwo",
+              "t1PathThree",
+              "t1Compare",
+              "t1PathAll",
+              "t1Shorter",
+              "t1Longer",
+              "t1SecondLength",
+              "t1CompareLength",
+              "t1LengthBars",
+              "t1Shortest",
+              "t1Longest",
+              "t1MiddleLength",
+              "t1Louder",
+              "t1Softer",
+              "t1SecondLoudness",
+              "t1CompareLoudness",
+              "t1Swell",
+              "t1WhichInstrument",
+              "t1SameAsReference",
+              "t1OtherInstrument",
+              "t1OtherTimbre",
+              "t1MadeBy",
+              "t1WhatChanged",
+              "t1TwoChanged"
+            ],
+            "description": "What the question asks"
+          },
+          "sounds": {
+            "description": "One to three sounds",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoundDto"
+            }
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TextOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/ArrowOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/InstrumentOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/ContourOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/BarsOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/NamesOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/StaffOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeyOptionDto"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "text": "#/components/schemas/TextOptionDto",
+                  "arrow": "#/components/schemas/ArrowOptionDto",
+                  "instrument": "#/components/schemas/InstrumentOptionDto",
+                  "contour": "#/components/schemas/ContourOptionDto",
+                  "bars": "#/components/schemas/BarsOptionDto",
+                  "names": "#/components/schemas/NamesOptionDto",
+                  "staff": "#/components/schemas/StaffOptionDto",
+                  "key": "#/components/schemas/KeyOptionDto"
+                }
+              }
+            },
+            "description": "The answers"
+          },
+          "instrument": {
+            "type": "string",
+            "enum": [
+              "piano",
+              "flute",
+              "guitar",
+              "violin",
+              "voice",
+              "xylophone"
+            ],
+            "description": "whichInstrument: the instrument asked for"
+          },
+          "reference": {
+            "type": "boolean",
+            "description": "T1 v2.0 (BR): the first sound is the reference"
+          },
+          "transfer": {
+            "type": "boolean",
+            "description": "T1 v2.0 (O19): a melody kept for transfer"
+          },
+          "startLetter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "T2.7: the first note, given by name"
+          },
+          "melodyKeys": {
+            "description": "T2.7: the melody as white keys (MIDI), lit after a wrong answer; it tells what the sound tells",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "written": {
+            "description": "T4.8: the staff of the question",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "Clef of written"
+          },
+          "shown": {
+            "type": "number",
+            "example": 1,
+            "description": "Notes of written shown before the answer; all when missing"
+          },
+          "mustHear": {
+            "type": "boolean",
+            "description": "T3 v2.0: the answers wait until the sound played to its end"
+          },
+          "replayAfterAnswer": {
+            "type": "boolean",
+            "description": "T3 v2.0: after the answer, the melody plays again with its notes lit"
+          },
+          "gapNames": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "A",
+                "B"
+              ],
+              "nullable": true
+            },
+            "description": "T2 v2.0 (A3): the names of the melody, null the hidden one"
+          },
+          "keyboard": {
+            "description": "T2 v2.0 (A5): the keyboard of the question",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KeyboardDto"
+              }
+            ]
+          },
+          "soundRequired": {
+            "type": "boolean",
+            "description": "T1 v2.0: counts only with the app sound on"
+          },
+          "evenTiming": {
+            "type": "boolean",
+            "description": "T1 v2.0: every sound takes the same time on screen"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "T1 v2.0: choose, then \"Pronto\""
+          },
+          "choose": {
+            "type": "number",
+            "example": 2,
+            "description": "T1 v2.0 (X2): how many options to choose"
+          },
+          "reviewOf": {
+            "type": "string",
+            "example": "T1.3",
+            "description": "T1 v2.0 (O21, O22): the part this review item takes up again"
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "prompt",
+          "sounds",
+          "options"
+        ]
+      },
+      "SpotCardDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "$ref": "#/components/schemas/PitchDto"
+          },
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ]
+          }
+        },
+        "required": [
+          "note",
+          "letter"
+        ]
+      },
+      "SpotQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "spot"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "Clef of the staff; treble when missing"
+          },
+          "options": {
+            "description": "The 4 cards; which one is wrong is not said",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpotCardDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "options"
+        ]
+      },
+      "SameNoteQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "sameNote"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "Clef of the note; the 2 staves are on the other one"
+          },
+          "note": {
+            "$ref": "#/components/schemas/PitchDto"
+          },
+          "options": {
+            "description": "The 2 small staves",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "note",
+          "options"
+        ]
+      },
+      "PlaceQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "place"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "Clef of the staff; treble when missing"
+          },
+          "prompt": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NotePlacePromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/KeyPlacePromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/StepPlacePromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/OtherClefPlacePromptDto"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "note": "#/components/schemas/NotePlacePromptDto",
+                "key": "#/components/schemas/KeyPlacePromptDto",
+                "step": "#/components/schemas/StepPlacePromptDto",
+                "otherClef": "#/components/schemas/OtherClefPlacePromptDto"
+              }
+            },
+            "description": "What to write"
+          },
+          "start": {
+            "type": "number",
+            "example": 2,
+            "description": "Where the note starts (never a right place), in steps above the bottom line"
+          },
+          "minStep": {
+            "type": "number",
+            "example": -4
+          },
+          "maxStep": {
+            "type": "number",
+            "example": 12
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "prompt",
+          "start",
+          "minStep",
+          "maxStep"
+        ]
+      },
+      "PairCardDto": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "$ref": "#/components/schemas/PitchDto"
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "Without it, treble"
+          }
+        },
+        "required": [
+          "note"
+        ]
+      },
+      "PairsQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pairs"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PairCardDto"
+            }
+          },
+          "names": {
+            "type": "array",
+            "description": "The 3 names, in another order; empty with partners",
+            "items": {
+              "type": "string",
+              "enum": [
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "A",
+                "B"
+              ]
+            }
+          },
+          "partners": {
+            "description": "The same 3 notes on the other clef",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PairCardDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "cards",
+          "names"
+        ]
+      },
+      "KeySequenceQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "keySequence"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "Clef of the staff; treble when missing"
+          },
+          "notes": {
+            "description": "The notes to play, in order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          },
+          "keyboard": {
+            "$ref": "#/components/schemas/KeyboardDto"
+          },
+          "silentTaps": {
+            "type": "boolean",
+            "description": "T3 v2.0: the keys make no sound before \"Pronto\""
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "notes",
+          "keyboard"
+        ]
+      },
+      "StatementQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "statement"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "options": {
+            "description": "Ids of the two sentences (their words are in packages/i18n)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "options"
+        ]
+      },
+      "SoundSequenceQuestionDto": {
+        "type": "object",
+        "properties": {
+          "reviewOf": {
+            "type": "string",
+            "example": "T1.3",
+            "description": "T1 v2.0 (O21, O22): the part this review item takes up again"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "soundSequence"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "ask": {
+            "type": "string",
+            "enum": [
+              "pitchOrder",
+              "lengthOrder",
+              "path"
+            ]
+          },
+          "sounds": {
+            "description": "One sound per card (order), or the melody (path)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoundDto"
+            }
+          },
+          "arrows": {
+            "type": "array",
+            "description": "path: the arrows of the bank",
+            "items": {
+              "type": "string",
+              "enum": [
+                "up",
+                "same",
+                "down"
+              ]
+            }
+          },
+          "places": {
+            "type": "number",
+            "example": 3,
+            "description": "How many places there are to fill"
+          },
+          "mustHear": {
+            "type": "boolean"
+          },
+          "soundRequired": {
+            "type": "boolean"
+          },
+          "evenTiming": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "ask",
+          "sounds",
+          "places"
+        ]
+      },
+      "StaffSequenceQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "sequence"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "Clef of the staff; treble when missing"
+          },
+          "notes": {
+            "description": "The notes to name, in order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          },
+          "cards": {
+            "type": "array",
+            "description": "The names to choose from; one does not fit",
+            "items": {
+              "type": "string",
+              "enum": [
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "A",
+                "B"
+              ]
+            }
+          },
+          "reusableCards": {
+            "type": "boolean",
+            "description": "T3 v2.0 (SN): each card can be used many times"
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "notes",
+          "cards"
+        ]
+      },
+      "NamesSequenceQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "sequence"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "given": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "The first name, given and fixed"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "The way the names go"
+          },
+          "places": {
+            "type": "number",
+            "example": 4,
+            "description": "Places, the given one included (the notes would tell the answer)"
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "A",
+                "B"
+              ]
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "given",
+          "direction",
+          "places",
+          "cards"
+        ]
+      },
+      "HeardSequenceQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "sequence"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "given": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "The first name, given"
+          },
+          "heard": {
+            "description": "The melody to hear",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SoundDto"
+              }
+            ]
+          },
+          "places": {
+            "type": "number",
+            "example": 5,
+            "description": "Places, the given one included"
+          },
+          "cards": {
+            "type": "array",
+            "description": "The bank of the 7 names",
+            "items": {
+              "type": "string",
+              "enum": [
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "A",
+                "B"
+              ]
+            }
+          },
+          "reusableCards": {
+            "type": "boolean"
+          },
+          "soundRequired": {
+            "type": "boolean",
+            "description": "Counts only with the app sound on"
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "given",
+          "heard",
+          "places",
+          "cards"
+        ]
+      },
+      "GroupPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "group"
+            ],
+            "description": "\"Toque num grupo de 2 (3) teclas pretas\""
+          },
+          "size": {
+            "type": "number",
+            "enum": [
+              2,
+              3
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "size"
+        ]
+      },
+      "NeighborPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "neighbor"
+            ],
+            "description": "\"Toque a branca logo à esquerda do grupo de 2\""
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right"
+            ]
+          },
+          "size": {
+            "type": "number",
+            "enum": [
+              2,
+              3
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "side",
+          "size"
+        ]
+      },
+      "StepPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "step"
+            ],
+            "description": "\"Toque a branca logo depois (antes) do Dó\""
+          },
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "letter",
+          "direction"
+        ]
+      },
+      "BetweenPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "between"
+            ],
+            "description": "\"Toque a nota que mora entre o Ré e o Fá\""
+          },
+          "low": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ]
+          },
+          "high": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "low",
+          "high"
+        ]
+      },
+      "NotePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "note"
+            ],
+            "description": "\"Toque o Mi\""
+          },
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "letter"
+        ]
+      },
+      "AllNotesPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "allNotes"
+            ],
+            "description": "\"Toque todos os Dós\""
+          },
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "letter"
+        ]
+      },
+      "OctavePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "octave"
+            ],
+            "description": "\"Toque outro Dó, mais agudo\""
+          },
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          },
+          "nearest": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "T2 v2.0 (R1): \"o próximo Dó\", 7 white keys away"
+          }
+        },
+        "required": [
+          "type",
+          "letter",
+          "direction"
+        ]
+      },
+      "StaffPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "staff"
+            ],
+            "description": "\"Toque esta nota no teclado\""
+          },
+          "note": {
+            "$ref": "#/components/schemas/PitchDto"
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "Without it, treble"
+          }
+        },
+        "required": [
+          "type",
+          "note"
+        ]
+      },
+      "StaffPairPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "staffPair"
+            ],
+            "description": "\"Toque a mais grave (aguda)\""
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "Without it, treble"
+          }
+        },
+        "required": [
+          "type",
+          "notes",
+          "direction"
+        ]
+      },
+      "InsideTwoPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "inside"
+            ],
+            "description": "\"Toque a branca entre as 2 pretas\""
+          },
+          "size": {
+            "type": "number",
+            "enum": [
+              2
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "size"
+        ]
+      },
+      "InsideThreePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "inside"
+            ],
+            "description": "T2 v2.0: between the 1st and 2nd (gap 1) or 2nd and 3rd (gap 2) blacks"
+          },
+          "size": {
+            "type": "number",
+            "enum": [
+              3
+            ]
+          },
+          "gap": {
+            "type": "number",
+            "enum": [
+              1,
+              2
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "size",
+          "gap"
+        ]
+      },
+      "KeyStimulusDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "key"
+            ],
+            "description": "A key lights up and sounds: \"Que nota é esta?\""
+          },
+          "keyboard": {
+            "$ref": "#/components/schemas/KeyboardDto"
+          }
+        },
+        "required": [
+          "type",
+          "keyboard"
+        ]
+      },
+      "NeighbourStimulusDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "after",
+              "before"
+            ],
+            "description": "\"Que nota vem depois (antes) do Mi?\""
+          },
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ]
+          },
+          "inOrder": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "T2 v2.0: \"na ordem das notas naturais\""
+          }
+        },
+        "required": [
+          "type",
+          "letter"
+        ]
+      },
+      "BetweenStimulusDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "between"
+            ],
+            "description": "\"Que nota mora entre o Ré e o Fá?\""
+          },
+          "low": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ]
+          },
+          "high": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "T2 v2.0: the way, said in the question"
+          }
+        },
+        "required": [
+          "type",
+          "low",
+          "high"
+        ]
+      },
+      "GapStimulusDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "gap"
+            ],
+            "description": "A run of names with a gap: \"Dó, Ré, __, Fá\""
+          },
+          "sequence": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "A",
+                "B"
+              ],
+              "nullable": true
+            },
+            "description": "null is the gap"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "sequence"
+        ]
+      },
+      "NotePlacePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "note"
+            ],
+            "description": "\"Ponha o Lá\" (any octave on the staff)"
+          },
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ]
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "above",
+              "below"
+            ],
+            "description": "\"... em cima (embaixo) da pauta\""
+          },
+          "register": {
+            "type": "string",
+            "enum": [
+              "lower",
+              "higher",
+              "middleC"
+            ],
+            "description": "T3 v2.0: one exact place"
+          }
+        },
+        "required": [
+          "type",
+          "letter"
+        ]
+      },
+      "KeyPlacePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "key"
+            ],
+            "description": "\"Ponha a nota desta tecla\""
+          },
+          "keyboard": {
+            "$ref": "#/components/schemas/KeyboardDto"
+          }
+        },
+        "required": [
+          "type",
+          "keyboard"
+        ]
+      },
+      "StepPlacePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "step"
+            ],
+            "description": "\"Ponha a nota logo acima (abaixo) desta\""
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          },
+          "reference": {
+            "$ref": "#/components/schemas/PitchDto"
+          }
+        },
+        "required": [
+          "type",
+          "direction",
+          "reference"
+        ]
+      },
+      "OtherClefPlacePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "otherClef"
+            ],
+            "description": "\"Escreva esta mesma nota na outra clave\""
+          },
+          "reference": {
+            "$ref": "#/components/schemas/PitchDto"
+          }
+        },
+        "required": [
+          "type",
+          "reference"
+        ]
+      },
+      "TextOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "withPitch",
+              "withoutPitch",
+              "isSame",
+              "isOther",
+              "sound1",
+              "sound2",
+              "sound3",
+              "low",
+              "middle",
+              "high",
+              "secondLower",
+              "secondHigher",
+              "equal",
+              "up",
+              "down",
+              "same",
+              "upDown",
+              "downUp",
+              "lastsLess",
+              "lastsMore",
+              "louder",
+              "softer",
+              "lastedLess",
+              "lastedMore",
+              "gotLouder",
+              "gotSofter",
+              "stayedSame",
+              "propPitch",
+              "propDuration",
+              "propIntensity",
+              "propTimbre",
+              "pitch",
+              "duration",
+              "dynamics",
+              "timbre"
+            ],
+            "description": "Words on the button"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "ArrowOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "arrow"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down",
+              "same",
+              "upDown",
+              "downUp"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "InstrumentOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "instrument"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "enum": [
+              "piano",
+              "flute",
+              "guitar",
+              "violin",
+              "voice",
+              "xylophone"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "ContourOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "contour"
+            ]
+          },
+          "value": {
+            "example": [
+              0,
+              2,
+              1
+            ],
+            "description": "Heights of the notes, from 0 (lowest)",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "BarsOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "bars"
+            ]
+          },
+          "value": {
+            "description": "T1 v2.0 (TD): bars as long as the sounds, in seconds",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "NamesOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "names"
+            ]
+          },
+          "value": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "A",
+                "B"
+              ]
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "StaffOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "staff"
+            ]
+          },
+          "value": {
+            "description": "1 to 4 notes on a small staff",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "Without it, treble"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "KeyOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "key"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "example": 64,
+            "description": "T2 v2.0 (A5): a key of the question keyboard (MIDI)"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "SequenceQuestionDto": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/StaffSequenceQuestionDto"
+          },
+          {
+            "$ref": "#/components/schemas/NamesSequenceQuestionDto"
+          },
+          {
+            "$ref": "#/components/schemas/HeardSequenceQuestionDto"
+          }
+        ]
+      },
+      "InsidePromptDto": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/InsideTwoPromptDto"
+          },
+          {
+            "$ref": "#/components/schemas/InsideThreePromptDto"
+          }
         ]
       }
     }

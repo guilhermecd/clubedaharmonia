@@ -1,7 +1,7 @@
 /**
  * T1 · O som, version 2.0 (sheet `docs/trilha/T1-o-som/FICHA.md` and its
  * `CONFIGURACAO.yaml`): the families of questions and the recipe of each level. Built part by part
- * (plan in `docs/implementacao-v2/fase-5-t1.md`, in the Git history); the official version since phase 6.
+ * (plan in `docs/implementacao-v2/fase-5-t1.md`); the official version since phase 6.
  *
  * Rules of the sheet kept here:
  * - every question that needs listening plays once to its end before the answers open
@@ -322,7 +322,7 @@ const CT: Family = {
 
 /**
  * The sentences of CC, original texts of the Clube (decision 7 of 19/12/2026; review in
- * `docs/implementacao-v2/fase-5-t1.md`, in the Git history): each pair has a right sentence and a wrong one about the
+ * `docs/implementacao-v2/fase-5-t1.md`): each pair has a right sentence and a wrong one about the
  * same idea. Their words are in `packages/i18n` (`statements.<pair>.a` and `.b`); which of the two
  * is right is only here, so the ids sent to the screen never tell it.
  */

@@ -39,7 +39,7 @@ export interface Family {
   /**
    * Competencies a question of this family evidences besides the ones of every question of the
    * level (`LevelSpec.evidencedByAll`): the sheet's "conforme item", by the table the owner
-   * approved (`docs/diferencas-T4-v2.md`, in the Git history). Without it, none.
+   * approved (`docs/diferencas-T4-v2.md`). Without it, none.
    */
   readonly evidence?: (question: TrailQuestion) => readonly string[];
   /**

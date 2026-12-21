@@ -2534,7 +2534,8 @@
       "graphicOnly": "avoid_identical_replay",
       "otherOptions": "on_demand",
       "stopOnNext": true,
-      "comparator": "full_original"
+      "comparator": "full_original",
+      "activeExperiment": false
     },
     "retention": {
       "experimental": true,
@@ -2567,6 +2568,140 @@
       "minAccuracyEach": 0.8,
       "essentialCoverage": true,
       "blocking": false
+    },
+    "cards": {
+      "O01": {
+        "title": "Ouça e marque pulsos",
+        "explanation": "Pulso é referência regular; conte intervalos, não ataques.",
+        "example": "Um som longo de dois tempos e dois sons de um tempo ocupam a mesma duração.",
+        "assessment": false
+      },
+      "O02": {
+        "title": "Olhe a figura",
+        "explanation": "Cabeça, haste e colchete distinguem formas.",
+        "example": "Cabeça vazia com haste = mínima.",
+        "assessment": false
+      },
+      "O03": {
+        "title": "Reconheça variações",
+        "explanation": "Colchetes ou barras representam os mesmos valores.",
+        "example": "Duas colcheias unidas por uma barra conservam meio tempo cada.",
+        "assessment": false
+      },
+      "O04": {
+        "title": "Oriente a haste",
+        "explanation": "Abaixo do centro sobe à direita; acima desce à esquerda; centro admite ambas.",
+        "example": "Uma nota isolada abaixo da terceira linha tem haste para cima.",
+        "assessment": false
+      },
+      "O05": {
+        "title": "Valores inteiros",
+        "explanation": "Nesta unidade, semínima=1; mínima=2; semibreve=4.",
+        "example": "Duas mínimas equivalem a semibreve.",
+        "assessment": false
+      },
+      "O06": {
+        "title": "Meio tempo",
+        "explanation": "Duas colcheias equivalem a uma semínima.",
+        "example": "1/2 + 1/2 = 1.",
+        "assessment": false
+      },
+      "O07": {
+        "title": "Quarto de tempo",
+        "explanation": "Quatro semicolcheias equivalem a uma semínima.",
+        "example": "Duas semicolcheias equivalem a uma colcheia.",
+        "assessment": false
+      },
+      "O08": {
+        "title": "Dobro e metade",
+        "explanation": "O valor dobra ou se reduz pela metade.",
+        "example": "Mínima é o dobro da semínima.",
+        "assessment": false
+      },
+      "O09": {
+        "title": "Compare grupos",
+        "explanation": "Some valores; não conte figuras.",
+        "example": "Quatro colcheias equivalem a uma mínima.",
+        "assessment": false
+      },
+      "O10": {
+        "title": "Silêncio também dura",
+        "explanation": "Cada figura tem pausa de valor nominal igual.",
+        "example": "Pausa de mínima apoia-se na terceira linha.",
+        "assessment": false
+      },
+      "O11": {
+        "title": "Compare pausas",
+        "explanation": "A duração do silêncio integra a soma.",
+        "example": "Pausa de semibreve vale quatro tempos nominais aqui.",
+        "assessment": false
+      },
+      "O12": {
+        "title": "Monte com inteiros",
+        "explanation": "Respeite quantidade e duração.",
+        "example": "Três tempos, duas peças: mínima + semínima.",
+        "assessment": false
+      },
+      "O13": {
+        "title": "Monte com meios",
+        "explanation": "Meios podem completar inteiros.",
+        "example": "Dois tempos, três peças: semínima + duas colcheias.",
+        "assessment": false
+      },
+      "O14": {
+        "title": "Inclua silêncio",
+        "explanation": "Use exatamente uma pausa quando solicitado.",
+        "example": "Três tempos, quatro peças: semínima + duas colcheias + pausa de semínima.",
+        "assessment": false
+      },
+      "O15": {
+        "title": "Ouça a duração",
+        "explanation": "Use pulsação de referência.",
+        "example": "Dois tempos sustentados correspondem à mínima.",
+        "assessment": false
+      },
+      "O16": {
+        "title": "Ouça subdivisões",
+        "explanation": "A ordem dos ataques muda o ritmo.",
+        "example": "S,B,S,S difere de B,S,S,S.",
+        "assessment": false
+      },
+      "O17": {
+        "title": "Reconstrua com pausa",
+        "explanation": "Silêncio ocupa posição temporal.",
+        "example": "S,R,B,S: ataque, silêncio, dois ataques, ataque.",
+        "assessment": false
+      },
+      "O18": {
+        "title": "Retome conceitos",
+        "explanation": "Recupere sem consultar o cartão.",
+        "example": "Exercite pulso, figura, haste, valores, proporção, pausa, montagem e escuta.",
+        "assessment": false
+      },
+      "O19": {
+        "title": "Transfira",
+        "explanation": "Resolva padrões inéditos em todas as partes.",
+        "example": "Use as três variantes sem decorar a posição das respostas.",
+        "assessment": false
+      }
+    },
+    "laboratory": {
+      "optional": true,
+      "scored": false,
+      "bpm": [
+        70,
+        80,
+        90
+      ],
+      "defaultBpm": 80,
+      "activities": [
+        "regularidade",
+        "pulsação e ataques",
+        "subdivisão 2/4",
+        "som e silêncio",
+        "montagem e reprodução"
+      ],
+      "motorAssessment": false
     }
   },
   "documentRevision": "2026-12-20-consolidacao"

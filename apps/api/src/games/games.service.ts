@@ -13,6 +13,7 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -30,7 +31,7 @@ import type { AnswerResultDto, SubmitAnswerDto } from './dto/answer.dto.js';
 import type { MixedRoundDto } from './dto/mixed-round.dto.js';
 import { mixedRoundDto, trailRoundDto } from './question-dto.mapper.js';
 import { ReviewService } from './review.service.js';
-import { type PlannedRound, type StoredQuestion, storedQuestions } from './stored-question.js';
+import { type PlannedRound, readStoredRound, storedQuestions } from './stored-question.js';
 
 /**
  * Opens rounds and grades answers. The questions are kept with the session, right answers
@@ -39,6 +40,8 @@ import { type PlannedRound, type StoredQuestion, storedQuestions } from './store
  */
 @Injectable()
 export class GamesService {
+  private readonly logger = new Logger(GamesService.name);
+
   constructor(
     private readonly sessions: GameSessionsRepository,
     private readonly answers: AnswersRepository,
@@ -163,9 +166,16 @@ export class GamesService {
       throw new ConflictException(`expected the answer to question ${session._count.answers}`);
     }
 
-    const questions = session.questions as StoredQuestion[] | null;
     // a trail round opened before its questions were kept cannot be graded any more
-    if (!questions) throw new ConflictException('this round is closed');
+    if (session.questions === null) throw new ConflictException('this round is closed');
+    const read = readStoredRound(session.questions);
+    if (!read.ok) {
+      // stored by an older version in a shape this one does not know: never graded by a guess;
+      // the round stays as it was (an abandoned round never counts)
+      this.logger.error(`game session ${session.id}: stored questions do not fit (${read.problem})`);
+      throw new ConflictException('this round can no longer be answered');
+    }
+    const questions = read.value;
     const planned = questions[dto.position];
     if (!planned) throw new ConflictException('no such question');
     const { question, substage, level } = planned;

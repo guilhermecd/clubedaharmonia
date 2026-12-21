@@ -15,13 +15,19 @@
       "source": "./src/index.ts",
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs"
+    },
+    "./stored": {
+      "source": "./src/stored.ts",
+      "types": "./dist/stored.d.mts",
+      "import": "./dist/stored.mjs"
     }
   },
   "files": [
     "dist"
   ],
   "dependencies": {
-    "@clube/theory": "workspace:*"
+    "@clube/theory": "workspace:*",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@clube/i18n": "workspace:*",

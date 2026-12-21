@@ -12,7 +12,8 @@ export type StageId = (typeof STAGE_IDS)[number];
 export type TrailBlock = 'A' | 'B' | 'C';
 
 /** Games a part can use. `mixed` is a review part that draws from several games. */
-export type TrailGame = 'listen' | 'find' | 'lightning' | 'spot' | 'pairs' | 'place' | 'sequence' | 'mixed';
+export const TRAIL_GAMES = ['listen', 'find', 'lightning', 'spot', 'pairs', 'place', 'sequence', 'mixed'] as const;
+export type TrailGame = (typeof TRAIL_GAMES)[number];
 
 /** A part of a stage ("sub-etapa" in the sheets, "parte" on the student's screen). */
 export interface Substage {

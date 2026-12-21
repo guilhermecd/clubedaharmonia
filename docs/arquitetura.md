@@ -114,6 +114,8 @@ atoms → molecules → organisms → templates → pages
   `PublicQuestion` à sua tela e o TypeScript aponta o tipo que ficar sem tela. Partes de uma tela
   grande vão numa subpasta (`listen/`).
 - O front não sorteia nem corrige: a API sorteia e corrige; o front mostra e dá o retorno.
+- As telas recebem a pergunta como o cliente gerado a entrega, que é o `PublicQuestion` de
+  `@clube/games`; não há conversão nem valor padrão escondido.
 
 ## 3. Áudio: relógio do som
 
@@ -131,8 +133,18 @@ fim, som desligado, som que falha) rodam em tempo real.
 2. `packages/games`: o tipo da pergunta (em `TrailQuestion` e `PublicQuestion`), o sorteio, a
    correção (`gradeAnswer`, `answerFits`), o assunto da Revisão (`reviewTarget`) e as evidências; a
    receita da etapa no motor v2 (`v2/rounds.ts`).
-3. API: o ramo do tipo em `questionDto` (`games/question-dto.mapper.ts`) e no DTO
-   (`dto/trail-question.dto.ts`), `answerHelp` e `componentsOf` (`games/answer-record.ts`) se a
-   resposta tiver partes; `pnpm openapi`.
-4. Front: `to-question.ts`, a tela em `src/games/`, uma linha em `question-views.tsx`, o erro do
-   fim em `round-mistakes.ts`, os textos em `packages/i18n`.
+   O contrato (`src/contracts/`): o tipo público sai do interno (`PublicQuestion`, os campos secretos
+   em `SECRET_FIELDS`, o ramo em `publicQuestion`) e o esquema do que fica gravado
+   (`stored-question.ts`, zod). Valores possíveis numa lista `as const`, usada por tipo, zod e Swagger.
+3. API: a classe do tipo em `games/dto/questions/questions.dto.ts` (peças comuns em `parts.dto.ts`),
+   na lista `QUESTION_DTOS`, e a linha em `contract.check.ts`; `answerHelp` e `componentsOf`
+   (`games/answer-record.ts`) se a resposta tiver partes; `pnpm openapi` (o CI confere que o
+   `openapi.json` está em dia). Nada de conversão campo a campo: a API manda o que `publicQuestion`
+   devolve.
+4. Front: a tela em `src/games/`, uma linha em `question-views.tsx`, o erro do fim em
+   `round-mistakes.ts`, os textos em `packages/i18n`. O cliente gerado já é o `PublicQuestion`.
+
+Se faltar uma peça, a compilação ou um teste aponta: `switch` exaustivo em `publicQuestion`,
+`contract.check.ts` (classe ≠ tipo público), `contract.spec.ts` (o que sai não cabe no Swagger),
+`contracts.test.ts` (zod ≠ domínio, segredo vazando) e `apps/web/src/api/contract.test.ts` (cliente
+≠ domínio). Detalhes em `docs/implementacao-v2/fase-6-2-contratos.md`.

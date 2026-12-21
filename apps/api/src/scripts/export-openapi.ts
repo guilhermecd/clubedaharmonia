@@ -9,7 +9,8 @@ import { buildOpenApiDocument } from '../setup-app.js';
  * without starting the server or connecting to the database.
  * The frontend generates its typed API client from this file.
  */
-const app = await NestFactory.create(AppModule, { preview: true, logger: false });
+// the app's settings are checked here too (JWT_SECRET...): say why, instead of failing silently
+const app = await NestFactory.create(AppModule, { preview: true, logger: ['error'] });
 const document = buildOpenApiDocument(app);
 writeFileSync('openapi.json', `${JSON.stringify(document, null, 2)}\n`);
 console.log(`openapi.json: ${Object.keys(document.paths).length} routes`);

@@ -1,4 +1,6 @@
-import type { PlannedQuestion, QuestionEvidence } from '@clube/games';
+import { type PlannedQuestion, type QuestionEvidence } from '@clube/games';
+import { type Parsed, plannedQuestionSchema, problemOf } from '@clube/games/stored';
+import { z } from 'zod';
 import type { GameMode } from '../generated/prisma/client.js';
 
 /** A question stored with its round: its part and, in the Revisão, its item. */
@@ -23,3 +25,14 @@ export interface PlannedRound {
 /** The questions of a round, as JSON for the database (right answers included: only the API reads them). */
 export const storedQuestions = (questions: readonly StoredQuestion[]) =>
   JSON.parse(JSON.stringify(questions)) as object;
+
+const storedRound = z.array(plannedQuestionSchema.extend({ reviewItemId: z.string().exactOptional() }));
+
+/**
+ * The questions of a round read back from `game_sessions.questions`: all of them, or the first
+ * that does not fit (a round stored by an older version), never a guess.
+ */
+export function readStoredRound(value: unknown): Parsed<StoredQuestion[]> {
+  const result = storedRound.safeParse(value);
+  return result.success ? { ok: true, value: result.data } : { ok: false, problem: problemOf(result.error) };
+}

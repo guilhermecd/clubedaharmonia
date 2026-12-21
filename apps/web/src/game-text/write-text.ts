@@ -1,4 +1,4 @@
-import type { PublicQuestion } from '@clube/games';
+import type { PublicQuestion, PublicStaffSequenceQuestion } from '@clube/games';
 import {
   type Clef,
   type Letter,
@@ -104,12 +104,10 @@ const partnerPlace = (t: TFunction, note: PitchedNote): string =>
     place: placeInClef(t, note, 'bass'),
   });
 
-type Sequence = Extract<PublicQuestion, { kind: 'sequence' }>;
-
 /** The feedback of Monte a sequência: how many names are right, and where the first note missed is. */
 export function sequenceFeedback(
   t: TFunction,
-  { notes, clefSign: clef = 'treble' }: Sequence,
+  { notes, clefSign: clef = 'treble' }: PublicStaffSequenceQuestion,
   { given, missed, right }: { given: readonly Letter[]; missed: number; right: readonly Letter[] },
   result: Result,
 ): { title: string; line: string } {

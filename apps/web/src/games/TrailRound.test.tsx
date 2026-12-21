@@ -6,6 +6,7 @@ import {
   drawEvidencedRound,
   gradeAnswer,
   hasOptions,
+  publicQuestion,
   TRAIL,
 } from '@clube/games';
 import { ptBR } from '@clube/i18n';
@@ -35,165 +36,6 @@ const student = { id: 's1', kind: 'student', name: null, nickname: 'Lia', email:
 const SESSION = '33333333-3333-4333-8333-333333333333';
 const ANSWERS = `POST /games/sessions/${SESSION}/answers`;
 
-/** What the API sends for a question: no answer in it (like the API's questionDto). */
-function dto(q: TrailQuestion) {
-  const pitched = (p: { note: { letter: string; accidental: number }; octave: number }) => ({
-    letter: p.note.letter,
-    accidental: p.note.accidental,
-    octave: p.octave,
-  });
-  const keyboard = (k: {
-    first: Parameters<typeof pitched>[0];
-    whiteKeys: number;
-    labels: boolean;
-    lit: readonly number[];
-  }) => ({
-    ...k,
-    first: pitched(k.first),
-  });
-  const names = (letters: readonly string[]) => letters.map((letter) => ({ letter, accidental: 0 }));
-  if (q.kind === 'find') {
-    const p = q.prompt;
-    const prompt =
-      p.type === 'staff'
-        ? { ...p, note: pitched(p.note) }
-        : p.type === 'staffPair'
-          ? { ...p, notes: p.notes.map(pitched) }
-          : p;
-    return {
-      kind: q.kind,
-      index: q.index,
-      keyboard: keyboard(q.keyboard),
-      prompt,
-      taps: q.taps,
-      ...(q.confirm ? { confirm: true } : {}),
-      ...(q.naturalOnly ? { naturalOnly: true } : {}),
-      ...(q.groupArea ? { groupArea: true } : {}),
-      ...(q.multiSelect ? { multiSelect: true } : {}),
-    };
-  }
-  if (q.kind === 'staff')
-    return { kind: q.kind, index: q.index, note: pitched(q.note), clefSign: q.clefSign, options: names(q.options) };
-  if (q.kind === 'spot') {
-    const { kind, index, clefSign } = q;
-    return { kind, index, clefSign, cards: q.options.map((c) => ({ note: pitched(c.note), letter: c.letter })) };
-  }
-  if (q.kind === 'sameNote') {
-    return { kind: q.kind, index: q.index, note: pitched(q.note), staves: q.options.map(pitched) };
-  }
-  if (q.kind === 'pairs') {
-    const { kind, index, names: written, partners } = q;
-    const cards = (list: typeof q.cards) => list.map((c) => ({ ...c, note: pitched(c.note) }));
-    return {
-      kind,
-      index,
-      names: written,
-      pairCards: cards(q.cards),
-      ...(partners ? { partners: cards(partners) } : {}),
-    };
-  }
-  if (q.kind === 'place') {
-    const { kind, index, clefSign, start, minStep, maxStep, prompt: p } = q;
-    const write = {
-      ...p,
-      ...('keyboard' in p ? { keyboard: keyboard(p.keyboard) } : {}),
-      ...('reference' in p ? { reference: pitched(p.reference) } : {}),
-    };
-    return { kind, index, clefSign, start, minStep, maxStep, write };
-  }
-  if (q.kind === 'staffText') {
-    const { kind, index, ask, clef, clefSign, place, letter } = q;
-    return { kind, index, ask, clef, clefSign, place, letter, notes: q.notes.map(pitched), choices: q.options };
-  }
-  if (q.kind === 'keyChoice') {
-    const { kind, index, ask, letter } = q;
-    return { kind, index, ask, letter, keyboard: keyboard(q.keyboard), choices: q.options };
-  }
-  if (q.kind === 'listen') {
-    return {
-      kind: q.kind,
-      index: q.index,
-      ask: q.prompt,
-      sounds: q.sounds,
-      answers: q.options.map((o) =>
-        o.kind === 'contour'
-          ? { kind: o.kind, heights: o.value }
-          : o.kind === 'bars'
-            ? { kind: o.kind, lengths: o.value }
-            : o.kind === 'names'
-              ? { kind: o.kind, letters: o.value }
-              : o.kind === 'key'
-                ? { kind: o.kind, key: o.value }
-                : o.kind === 'staff'
-                  ? { kind: o.kind, notes: o.value.map(pitched), ...(o.clefSign ? { clefSign: o.clefSign } : {}) }
-                  : { kind: o.kind, value: o.value },
-      ),
-      ...(q.written ? { written: q.written.map(pitched) } : {}),
-      ...(q.clefSign ? { clefSign: q.clefSign } : {}),
-      ...(q.shown !== undefined ? { shown: q.shown } : {}),
-      ...(q.mustHear ? { mustHear: true } : {}),
-      ...(q.replayAfterAnswer ? { replayAfterAnswer: true } : {}),
-      ...(q.instrument ? { instrument: q.instrument } : {}),
-      ...(q.startLetter ? { startLetter: q.startLetter } : {}),
-      ...(q.melodyKeys ? { melodyKeys: q.melodyKeys } : {}),
-      ...(q.gapNames ? { gapNames: q.gapNames.map((l) => l ?? '') } : {}),
-      ...(q.keyboard ? { keyboard: keyboard(q.keyboard) } : {}),
-      ...(q.soundRequired ? { soundRequired: true } : {}),
-      ...(q.evenTiming ? { evenTiming: true } : {}),
-      ...(q.reference ? { reference: true } : {}),
-      ...(q.transfer ? { transfer: true } : {}),
-      ...(q.choose ? { choose: q.choose } : {}),
-      ...(q.confirm ? { confirm: true } : {}),
-    };
-  }
-  if (q.kind === 'sequence' && q.given !== undefined) {
-    return {
-      kind: q.kind,
-      index: q.index,
-      notes: [],
-      names: q.cards,
-      given: q.given,
-      ...(q.direction ? { direction: q.direction } : {}),
-      places: q.notes.length,
-      ...(q.heard ? { sounds: [{ events: q.heard.events }], mustHear: true } : {}),
-      ...(q.soundRequired ? { soundRequired: true } : {}),
-      ...(q.reusableCards ? { reusable: true } : {}),
-    };
-  }
-  if (q.kind === 'sequence') {
-    const { kind, index, clefSign, notes, cards } = q;
-    return {
-      kind,
-      index,
-      clefSign,
-      notes: notes.map(pitched),
-      names: cards,
-      ...(q.reusableCards ? { reusable: true } : {}),
-    };
-  }
-  if (q.kind === 'keySequence') {
-    const { kind, index, clefSign, notes } = q;
-    return { kind, index, clefSign, notes: notes.map(pitched), keyboard: keyboard(q.keyboard) };
-  }
-  if (q.kind === 'statement') return { kind: q.kind, index: q.index, statements: q.options };
-  if (q.kind === 'soundSequence') {
-    const { answer: _answer, ...rest } = q;
-    return rest;
-  }
-  const st = q.stimulus;
-  return {
-    kind: q.kind,
-    index: q.index,
-    options: names(q.options),
-    stimulus:
-      st.type === 'key'
-        ? { type: st.type, keyboard: keyboard(st.keyboard) }
-        : st.type === 'gap'
-          ? { type: st.type, sequence: st.sequence.map((l) => l ?? '') }
-          : st,
-  };
-}
-
 /**
  * Fakes the API for one round: it grades with the shared rules, like the real one. The types of
  * a round come in any order: `fits` asks for a round that starts with the type of the test.
@@ -214,7 +56,15 @@ function serve(
   fakeApiRoutes({
     'POST /trail/rounds': [
       200,
-      { sessionId: SESSION, stage: 'T2', substage, game: 'find', level, levels: 3, questions: questions.map(dto) },
+      {
+        sessionId: SESSION,
+        stage: 'T2',
+        substage,
+        game: 'find',
+        level,
+        levels: 3,
+        questions: questions.map(publicQuestion),
+      },
     ],
     [ANSWERS]: (body) => {
       sent.push(body);

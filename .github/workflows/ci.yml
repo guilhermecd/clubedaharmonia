@@ -155,6 +155,15 @@ jobs:
       - name: Build
         run: pnpm build
 
+      # the Swagger kept in git (the front's client is generated from it) is the one the code makes
+      # (docs/implementacao-v2/fase-6-2-contratos.md)
+      - name: API contract up to date
+        # the app's settings are checked even without a server: the test values (no secret in them)
+        run: |
+          set -a; . apps/api/.env.test; set +a
+          pnpm --filter @clube/api openapi
+          git diff --exit-code -- apps/api/openapi.json
+
       # the app built for people never lets the sounds wait less (apps/web/src/audio/sound-clock.ts)
       - name: No test shortcut in the app
         run: '! grep -rl __clubeSoundTime apps/web/dist/assets'

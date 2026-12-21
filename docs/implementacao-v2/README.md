@@ -33,3 +33,4 @@ As fichas e os YAML aprovados (desde a fase 6, na pasta principal de cada etapa 
 | 4 · T2 v2.0 | `feat/t2-v2` | [fase-4-t2.md](fase-4-t2.md) | Integrada (PR #37); ativação desligada |
 | 5 · T1 v2.0 | `feat/t1-v2` | [fase-5-t1.md](fase-5-t1.md) | Integrada (PR #43); ativação desligada |
 | 6 · Oficialização da v2.0 e remoção da 1.0 | `feat/v2-oficial` | [fase-6-ativacao.md](fase-6-ativacao.md) | Em revisão; migração dos dados preparada, não executada |
+| 6.2 · Contratos de questões | `refactor/fase-6-2-question-contracts` | [fase-6-2-contratos.md](fase-6-2-contratos.md) | Em revisão |

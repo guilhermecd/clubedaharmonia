@@ -1,0 +1,166 @@
+/**
+ * What a question asks, when it has several shapes: Ache no instrumento (`FindPrompt`), the
+ * Relâmpago without a staff (`NameStimulus`) and Ponha na pauta (`PlacePrompt`).
+ */
+import { type Clef, LETTERS, type Letter } from '@clube/theory';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { CLEFS, KeyboardDto, PitchDto, UP_DOWN, oneOfBy, ref } from './parts.dto.js';
+
+// ---- Ache no instrumento
+
+export class GroupPromptDto {
+  @ApiProperty({ enum: ['group'], description: '"Toque num grupo de 2 (3) teclas pretas"' }) readonly type: 'group';
+  @ApiProperty({ enum: [2, 3] }) readonly size: 2 | 3;
+}
+export class NeighborPromptDto {
+  @ApiProperty({ enum: ['neighbor'], description: '"Toque a branca logo à esquerda do grupo de 2"' })
+  readonly type: 'neighbor';
+  @ApiProperty({ enum: ['left', 'right'] }) readonly side: 'left' | 'right';
+  @ApiProperty({ enum: [2, 3] }) readonly size: 2 | 3;
+}
+export class InsideTwoPromptDto {
+  @ApiProperty({ enum: ['inside'], description: '"Toque a branca entre as 2 pretas"' }) readonly type: 'inside';
+  @ApiProperty({ enum: [2] }) readonly size: 2;
+}
+export class InsideThreePromptDto {
+  @ApiProperty({
+    enum: ['inside'],
+    description: 'T2 v2.0: between the 1st and 2nd (gap 1) or 2nd and 3rd (gap 2) blacks',
+  })
+  readonly type: 'inside';
+  @ApiProperty({ enum: [3] }) readonly size: 3;
+  @ApiProperty({ enum: [1, 2] }) readonly gap: 1 | 2;
+}
+export class StepPromptDto {
+  @ApiProperty({ enum: ['step'], description: '"Toque a branca logo depois (antes) do Dó"' }) readonly type: 'step';
+  @ApiProperty({ enum: LETTERS }) readonly letter: Letter;
+  @ApiProperty({ enum: UP_DOWN }) readonly direction: 'up' | 'down';
+}
+export class BetweenPromptDto {
+  @ApiProperty({ enum: ['between'], description: '"Toque a nota que mora entre o Ré e o Fá"' })
+  readonly type: 'between';
+  @ApiProperty({ enum: LETTERS }) readonly low: Letter;
+  @ApiProperty({ enum: LETTERS }) readonly high: Letter;
+}
+export class NotePromptDto {
+  @ApiProperty({ enum: ['note'], description: '"Toque o Mi"' }) readonly type: 'note';
+  @ApiProperty({ enum: LETTERS }) readonly letter: Letter;
+}
+export class AllNotesPromptDto {
+  @ApiProperty({ enum: ['allNotes'], description: '"Toque todos os Dós"' }) readonly type: 'allNotes';
+  @ApiProperty({ enum: LETTERS }) readonly letter: Letter;
+}
+export class OctavePromptDto {
+  @ApiProperty({ enum: ['octave'], description: '"Toque outro Dó, mais agudo"' }) readonly type: 'octave';
+  @ApiProperty({ enum: LETTERS }) readonly letter: Letter;
+  @ApiProperty({ enum: UP_DOWN }) readonly direction: 'up' | 'down';
+  @ApiPropertyOptional({ enum: [true], description: 'T2 v2.0 (R1): "o próximo Dó", 7 white keys away' })
+  readonly nearest?: true;
+}
+export class StaffPromptDto {
+  @ApiProperty({ enum: ['staff'], description: '"Toque esta nota no teclado"' }) readonly type: 'staff';
+  @ApiProperty({ type: PitchDto }) readonly note: PitchDto;
+  @ApiPropertyOptional({ enum: CLEFS, description: 'Without it, treble' }) readonly clefSign?: Clef;
+}
+export class StaffPairPromptDto {
+  @ApiProperty({ enum: ['staffPair'], description: '"Toque a mais grave (aguda)"' }) readonly type: 'staffPair';
+  @ApiProperty({ type: [PitchDto] }) readonly notes: readonly PitchDto[];
+  @ApiProperty({ enum: UP_DOWN }) readonly direction: 'up' | 'down';
+  @ApiPropertyOptional({ enum: CLEFS, description: 'Without it, treble' }) readonly clefSign?: Clef;
+}
+
+/** The two shapes of `inside`, registered as one schema (`question-unions.ts`). */
+export const INSIDE_PROMPT = { name: 'InsidePromptDto', models: [InsideTwoPromptDto, InsideThreePromptDto] } as const;
+
+export const FIND_PROMPTS = {
+  group: GroupPromptDto,
+  neighbor: NeighborPromptDto,
+  step: StepPromptDto,
+  between: BetweenPromptDto,
+  note: NotePromptDto,
+  allNotes: AllNotesPromptDto,
+  octave: OctavePromptDto,
+  staff: StaffPromptDto,
+  staffPair: StaffPairPromptDto,
+} as const;
+export type FindPromptDto =
+  InstanceType<(typeof FIND_PROMPTS)[keyof typeof FIND_PROMPTS]> | InsideTwoPromptDto | InsideThreePromptDto;
+
+/** `oneOf` of the prompts, `inside` going to its own union. */
+export function findPromptSchema() {
+  const { oneOf, discriminator } = oneOfBy('type', FIND_PROMPTS);
+  return {
+    oneOf: [...oneOf, ref(INSIDE_PROMPT.name)],
+    discriminator: { ...discriminator, mapping: { ...discriminator.mapping, inside: ref(INSIDE_PROMPT.name).$ref } },
+  };
+}
+
+// ---- Relâmpago without a staff
+
+export class KeyStimulusDto {
+  @ApiProperty({ enum: ['key'], description: 'A key lights up and sounds: "Que nota é esta?"' }) readonly type: 'key';
+  @ApiProperty({ type: KeyboardDto }) readonly keyboard: KeyboardDto;
+}
+export class NeighbourStimulusDto {
+  @ApiProperty({ enum: ['after', 'before'], description: '"Que nota vem depois (antes) do Mi?"' })
+  readonly type: 'after' | 'before';
+  @ApiProperty({ enum: LETTERS }) readonly letter: Letter;
+  @ApiPropertyOptional({ enum: [true], description: 'T2 v2.0: "na ordem das notas naturais"' }) readonly inOrder?: true;
+}
+export class BetweenStimulusDto {
+  @ApiProperty({ enum: ['between'], description: '"Que nota mora entre o Ré e o Fá?"' }) readonly type: 'between';
+  @ApiProperty({ enum: LETTERS }) readonly low: Letter;
+  @ApiProperty({ enum: LETTERS }) readonly high: Letter;
+  @ApiPropertyOptional({ enum: UP_DOWN, description: 'T2 v2.0: the way, said in the question' })
+  readonly direction?: 'up' | 'down';
+}
+export class GapStimulusDto {
+  @ApiProperty({ enum: ['gap'], description: 'A run of names with a gap: "Dó, Ré, __, Fá"' }) readonly type: 'gap';
+  @ApiProperty({
+    type: 'array',
+    items: { type: 'string', enum: [...LETTERS], nullable: true },
+    description: 'null is the gap',
+  })
+  readonly sequence: readonly (Letter | null)[];
+  @ApiPropertyOptional({ enum: UP_DOWN }) readonly direction?: 'up' | 'down';
+}
+export const NAME_STIMULI = {
+  key: KeyStimulusDto,
+  after: NeighbourStimulusDto,
+  before: NeighbourStimulusDto,
+  between: BetweenStimulusDto,
+  gap: GapStimulusDto,
+} as const;
+export type NameStimulusDto = InstanceType<(typeof NAME_STIMULI)[keyof typeof NAME_STIMULI]>;
+
+// ---- Ponha na pauta
+
+export class NotePlacePromptDto {
+  @ApiProperty({ enum: ['note'], description: '"Ponha o Lá" (any octave on the staff)' }) readonly type: 'note';
+  @ApiProperty({ enum: LETTERS }) readonly letter: Letter;
+  @ApiPropertyOptional({ enum: ['above', 'below'], description: '"... em cima (embaixo) da pauta"' })
+  readonly side?: 'above' | 'below';
+  @ApiPropertyOptional({ enum: ['lower', 'higher', 'middleC'], description: 'T3 v2.0: one exact place' })
+  readonly register?: 'lower' | 'higher' | 'middleC';
+}
+export class KeyPlacePromptDto {
+  @ApiProperty({ enum: ['key'], description: '"Ponha a nota desta tecla"' }) readonly type: 'key';
+  @ApiProperty({ type: KeyboardDto }) readonly keyboard: KeyboardDto;
+}
+export class StepPlacePromptDto {
+  @ApiProperty({ enum: ['step'], description: '"Ponha a nota logo acima (abaixo) desta"' }) readonly type: 'step';
+  @ApiProperty({ enum: UP_DOWN }) readonly direction: 'up' | 'down';
+  @ApiProperty({ type: PitchDto }) readonly reference: PitchDto;
+}
+export class OtherClefPlacePromptDto {
+  @ApiProperty({ enum: ['otherClef'], description: '"Escreva esta mesma nota na outra clave"' })
+  readonly type: 'otherClef';
+  @ApiProperty({ type: PitchDto }) readonly reference: PitchDto;
+}
+export const PLACE_PROMPTS = {
+  note: NotePlacePromptDto,
+  key: KeyPlacePromptDto,
+  step: StepPlacePromptDto,
+  otherClef: OtherClefPlacePromptDto,
+} as const;
+export type PlacePromptDto = InstanceType<(typeof PLACE_PROMPTS)[keyof typeof PLACE_PROMPTS]>;

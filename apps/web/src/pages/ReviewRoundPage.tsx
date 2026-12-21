@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { useOpenReview, useReviewList } from '../api/generated';
 import { ModeResult, SoundGate } from '../components/organisms';
 import { needsSound } from '../game-text/review-text';
+import { mixedRound } from '../games/opened-round';
 import { TrailRound } from '../games/TrailRound';
 import { useSettings } from '../settings/useSettings';
 import { LoadingText } from '../components/atoms';
@@ -25,7 +26,7 @@ export function ReviewRoundPage() {
   return (
     <SoundGate needsSound={soundErrors > 0 && !quiet} exitTo="/student/review">
       <TrailRound
-        open={() => open.mutateAsync({ data: quiet ? { withoutSound: true } : {} })}
+        open={() => open.mutateAsync({ data: quiet ? { withoutSound: true } : {} }).then(mixedRound)}
         stageLabel={label}
         exitTo="/student/review"
         renderEnd={(end) => (

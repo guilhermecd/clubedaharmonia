@@ -1,0 +1,360 @@
+/**
+ * The check of a question read back from the database. Rounds keep their questions (with the
+ * answers) as JSON, and a Revisão item keeps the question it came from for weeks: a question
+ * stored by an older version may not have today's shape. Read back, a question goes through
+ * `parseTrailQuestion` before it is graded, shown or turned public; one that does not fit is
+ * reported, never guessed at, and the record stays as it is.
+ *
+ * Imported from `@clube/games/stored` (only the API), so the app does not carry zod.
+ */
+import { LETTERS } from '@clube/theory';
+import { z } from 'zod';
+import {
+  KEY_ANSWERS,
+  KEY_ASKS,
+  MOVES,
+  SOUND_SEQUENCE_ASKS,
+  STAFF_ANSWERS,
+  STAFF_TEXT_ASKS,
+  type StaffAnswer,
+  type TrailAnswer,
+  type TrailQuestion,
+  isCurrentQuestion,
+} from '../keyboard/questions';
+import type { PlannedQuestion } from '../keyboard/rounds';
+import { ARROW_WAYS, INSTRUMENTS, LISTEN_PROMPTS, NOISES, SYNTH_WAVES, TEXT_ANSWERS } from '../listen/questions';
+
+const optional = <T extends z.ZodType>(schema: T) => schema.exactOptional();
+const int = z.number().int();
+const letter = z.enum(LETTERS);
+const clef = z.enum(['treble', 'bass']);
+const upDown = z.enum(['up', 'down']);
+// `STAFF_ANSWERS` is built from the parts of the type (its test checks it is the whole type)
+const staffAnswer = z.enum(STAFF_ANSWERS as readonly [StaffAnswer, ...StaffAnswer[]]);
+
+const note = z.object({
+  letter,
+  accidental: z.union([z.literal(-2), z.literal(-1), z.literal(0), z.literal(1), z.literal(2)]),
+});
+const pitched = z.object({ note, octave: int });
+
+const keyboardView = z.object({
+  first: pitched,
+  whiteKeys: int,
+  labels: z.boolean(),
+  lit: z.array(int),
+  minimap: optional(z.boolean()),
+  reference: optional(int),
+});
+
+const soundEvent = z.object({
+  at: z.number(),
+  duration: z.number(),
+  gain: z.number(),
+  pitch: optional(z.string()),
+  instrument: optional(z.enum(INSTRUMENTS)),
+  noise: optional(z.enum(NOISES)),
+  synth: optional(z.enum(SYNTH_WAVES)),
+  levelDb: optional(z.number()),
+  endLevelDb: optional(z.number()),
+});
+const sound = z.object({ events: z.array(soundEvent) });
+
+const findPrompt = z.union([
+  z.object({ type: z.literal('group'), size: z.union([z.literal(2), z.literal(3)]) }),
+  z.object({
+    type: z.literal('neighbor'),
+    side: z.enum(['left', 'right']),
+    size: z.union([z.literal(2), z.literal(3)]),
+  }),
+  z.object({ type: z.literal('inside'), size: z.literal(3), gap: z.union([z.literal(1), z.literal(2)]) }),
+  z.object({ type: z.literal('inside'), size: z.literal(2) }),
+  z.object({ type: z.literal('step'), letter, direction: upDown }),
+  z.object({ type: z.literal('between'), low: letter, high: letter }),
+  z.object({ type: z.literal('note'), letter }),
+  z.object({ type: z.literal('allNotes'), letter }),
+  z.object({ type: z.literal('octave'), letter, direction: upDown, nearest: optional(z.literal(true)) }),
+  z.object({ type: z.literal('staff'), note: pitched, clefSign: optional(clef) }),
+  z.object({ type: z.literal('staffPair'), notes: z.array(pitched), direction: upDown, clefSign: optional(clef) }),
+]);
+
+const nameStimulus = z.union([
+  z.object({ type: z.literal('key'), keyboard: keyboardView }),
+  z.object({ type: z.enum(['after', 'before']), letter, inOrder: optional(z.literal(true)) }),
+  z.object({ type: z.literal('between'), low: letter, high: letter, direction: optional(upDown) }),
+  z.object({ type: z.literal('gap'), sequence: z.array(letter.nullable()), direction: optional(upDown) }),
+]);
+
+const placePrompt = z.union([
+  z.object({
+    type: z.literal('note'),
+    letter,
+    side: optional(z.enum(['above', 'below'])),
+    register: optional(z.enum(['lower', 'higher', 'middleC'])),
+  }),
+  z.object({ type: z.literal('key'), keyboard: keyboardView }),
+  z.object({ type: z.literal('step'), direction: upDown, reference: pitched }),
+  z.object({ type: z.literal('otherClef'), reference: pitched }),
+]);
+
+const listenOption = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('text'), value: z.enum(TEXT_ANSWERS) }),
+  z.object({ kind: z.literal('arrow'), value: z.enum(ARROW_WAYS) }),
+  z.object({ kind: z.literal('instrument'), value: z.enum(INSTRUMENTS) }),
+  z.object({ kind: z.literal('contour'), value: z.array(z.number()) }),
+  z.object({ kind: z.literal('bars'), value: z.array(z.number()) }),
+  z.object({ kind: z.literal('names'), value: z.array(letter) }),
+  z.object({ kind: z.literal('staff'), value: z.array(pitched), clefSign: optional(clef) }),
+  z.object({ kind: z.literal('key'), value: int }),
+]);
+
+const pairCard = z.object({ note: pitched, clefSign: optional(clef) });
+const flag = optional(z.boolean());
+
+/** What every Monte a sequência has. */
+const sequenceBase = {
+  kind: z.literal('sequence'),
+  index: int,
+  notes: z.array(pitched),
+  cards: z.array(letter),
+  answer: z.array(letter),
+  partialFromOne: flag,
+};
+/**
+ * Monte a sequência in its three shapes, the most specific first. The one on a staff is strict: a
+ * record with a given name but no way or no melody is invalid, never read as a staff sequence
+ * (that would count the given name).
+ */
+const sequence = z.union([
+  z.object({ ...sequenceBase, given: letter, heard: sound, reusableCards: flag, soundRequired: flag }),
+  z.object({ ...sequenceBase, given: letter, direction: upDown }),
+  z.strictObject({ ...sequenceBase, clefSign: optional(clef), reusableCards: flag }),
+]);
+
+/** Every kind of trail question as it is stored (with its answer). */
+const byKind = z.discriminatedUnion('kind', [
+  // found by its kind, then read in its shape
+  z.looseObject({ kind: z.literal('sequence') }).pipe(sequence),
+  z.object({
+    kind: z.literal('find'),
+    index: int,
+    keyboard: keyboardView,
+    prompt: findPrompt,
+    taps: int,
+    targets: z.array(int),
+    octaveIsPartial: flag,
+    confirm: flag,
+    naturalOnly: flag,
+    groupArea: flag,
+    multiSelect: flag,
+  }),
+  z.object({
+    kind: z.literal('keySequence'),
+    index: int,
+    clefSign: optional(clef),
+    notes: z.array(pitched),
+    keyboard: keyboardView,
+    targets: z.array(int),
+    silentTaps: flag,
+  }),
+  z.object({
+    kind: z.literal('name'),
+    index: int,
+    stimulus: nameStimulus,
+    options: z.array(letter),
+    correctIndex: int,
+  }),
+  z.object({
+    kind: z.literal('keyChoice'),
+    index: int,
+    ask: z.enum(KEY_ASKS),
+    keyboard: keyboardView,
+    letter: optional(letter),
+    options: z.array(z.enum(KEY_ANSWERS)),
+    correctIndex: int,
+  }),
+  z.object({
+    kind: z.literal('staff'),
+    index: int,
+    note: pitched,
+    clefSign: optional(clef),
+    neighbour: optional(z.enum(['above', 'below'])),
+    options: z.array(letter),
+    correctIndex: int,
+  }),
+  z.object({
+    kind: z.literal('staffText'),
+    index: int,
+    ask: z.enum(STAFF_TEXT_ASKS),
+    clef: z.boolean(),
+    clefSign: optional(clef),
+    notes: z.array(pitched),
+    place: optional(staffAnswer),
+    letter: optional(letter),
+    silent: flag,
+    keyboard: optional(keyboardView),
+    register: optional(z.enum(['lower', 'higher'])),
+    options: z.array(staffAnswer),
+    correctIndex: int,
+  }),
+  z.object({
+    kind: z.literal('listen'),
+    index: int,
+    prompt: z.enum(LISTEN_PROMPTS),
+    sounds: z.array(sound),
+    options: z.array(listenOption),
+    correctIndex: int,
+    instrument: optional(z.enum(INSTRUMENTS)),
+    reference: flag,
+    transfer: flag,
+    startLetter: optional(letter),
+    melodyKeys: optional(z.array(int)),
+    written: optional(z.array(pitched)),
+    clefSign: optional(clef),
+    shown: optional(int),
+    mustHear: flag,
+    replayAfterAnswer: flag,
+    gapNames: optional(z.array(letter.nullable())),
+    keyboard: optional(keyboardView),
+    soundRequired: flag,
+    evenTiming: flag,
+    confirm: flag,
+    choose: optional(int),
+    reviewOf: optional(z.string()),
+    correctSet: optional(z.array(int)),
+  }),
+  z.object({
+    kind: z.literal('spot'),
+    index: int,
+    clefSign: optional(clef),
+    options: z.array(z.object({ note: pitched, letter })),
+    correctIndex: int,
+  }),
+  z.object({
+    kind: z.literal('sameNote'),
+    index: int,
+    clefSign: optional(clef),
+    note: pitched,
+    options: z.array(pitched),
+    correctIndex: int,
+  }),
+  z.object({
+    kind: z.literal('place'),
+    index: int,
+    clefSign: optional(clef),
+    prompt: placePrompt,
+    start: int,
+    minStep: int,
+    maxStep: int,
+    targets: z.array(int),
+  }),
+  z.object({
+    kind: z.literal('pairs'),
+    index: int,
+    cards: z.array(pairCard),
+    names: z.array(letter),
+    partners: optional(z.array(pairCard)),
+    matches: z.array(int),
+  }),
+  z.object({
+    kind: z.literal('statement'),
+    index: int,
+    options: z.array(z.string()),
+    correctIndex: int,
+  }),
+  z.object({
+    reviewOf: optional(z.string()),
+    kind: z.literal('soundSequence'),
+    index: int,
+    ask: z.enum(SOUND_SEQUENCE_ASKS),
+    sounds: z.array(sound),
+    arrows: optional(z.array(z.enum(MOVES))),
+    places: int,
+    answer: z.array(int),
+    mustHear: flag,
+    soundRequired: flag,
+    evenTiming: flag,
+  }),
+]);
+/** A stored trail question: by its kind, and Monte a sequência by its shape. */
+const trailQuestion = byKind;
+
+const evidence = z.object({
+  objective: z.string(),
+  family: z.string(),
+  origin: optional(z.string()),
+  competencies: z.array(z.string()),
+  modality: optional(z.enum(['visual', 'auditory', 'conceptual'])),
+  preparatory: flag,
+});
+
+/** A question of a round as stored with it: the question, its part and level, its evidence. */
+export const plannedQuestionSchema = z.object({
+  substage: z.string(),
+  level: int,
+  question: trailQuestion,
+  evidence: optional(evidence),
+});
+
+/** An answer as stored (the last wrong answer of a Revisão item). */
+const trailAnswer = z.union([
+  z.object({ optionIndex: int }),
+  z.object({ keys: z.array(int) }),
+  z.object({ step: int }),
+  z.object({ pairs: z.array(int) }),
+  z.object({ names: z.array(letter) }),
+  z.object({ order: z.array(int) }),
+  z.object({ optionIndexes: z.array(int) }),
+]);
+export const trailAnswerSchema = trailAnswer;
+
+/** The schema of a stored trail question (exported for the API's own stored shapes). */
+export const trailQuestionSchema = trailQuestion;
+
+/** What reading a stored record gives: the value, or why it cannot be used. */
+export type Parsed<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly problem: string };
+
+/** The first problem zod found, with its path ("3.question.options.1: Invalid option"). */
+export function problemOf(error: z.ZodError): string {
+  const first = error.issues[0];
+  return first ? `${first.path.join('.') || '(root)'}: ${first.message}` : 'invalid';
+}
+
+/**
+ * A trail question read back from the database. Fields it does not know are left out (they
+ * could be old secrets); a missing or wrong field makes it not usable, with the reason.
+ */
+export function parseTrailQuestion(value: unknown): Parsed<TrailQuestion> {
+  const result = trailQuestion.safeParse(value);
+  return result.success ? { ok: true, value: result.data } : { ok: false, problem: problemOf(result.error) };
+}
+
+/** The questions of a round read back: all of them, or the first that does not fit. */
+export function parsePlannedQuestions(value: unknown): Parsed<PlannedQuestion[]> {
+  const result = z.array(plannedQuestionSchema).safeParse(value);
+  return result.success ? { ok: true, value: result.data } : { ok: false, problem: problemOf(result.error) };
+}
+
+/**
+ * What a stored question is today: one the app shows and grades, one of a game or ask that left
+ * the app (version 1.0: kept in the history, never offered again), or one that does not fit
+ * (reported with its reason, never guessed at).
+ */
+export type StoredRead =
+  | { readonly status: 'current'; readonly question: TrailQuestion }
+  | { readonly status: 'retired' }
+  | { readonly status: 'invalid'; readonly problem: string };
+
+/** Reads a question kept in the database (a Revisão item, a round). */
+export function readStoredQuestion(value: unknown): StoredRead {
+  const kind = typeof value === 'object' && value !== null && 'kind' in value ? value.kind : undefined;
+  if (typeof kind === 'string' && !isCurrentQuestion(value)) return { status: 'retired' };
+  const read = parseTrailQuestion(value);
+  return read.ok ? { status: 'current', question: read.value } : { status: 'invalid', problem: read.problem };
+}
+
+/** The answer stored with a Revisão item, or why it cannot be used. */
+export function parseTrailAnswer(value: unknown): Parsed<TrailAnswer> {
+  const result = trailAnswer.safeParse(value);
+  return result.success ? { ok: true, value: result.data } : { ok: false, problem: problemOf(result.error) };
+}

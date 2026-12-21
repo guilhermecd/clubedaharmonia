@@ -85,7 +85,7 @@ describe('questions to hear', () => {
     for (const q of drawEvidencedRound(substage, level, 11)) {
       if (q.modality !== 'auditory') continue;
       const heard = q.question.kind === 'listen' || q.question.kind === 'soundSequence';
-      const melody = q.question.kind === 'sequence' && q.question.heard !== undefined;
+      const melody = q.question.kind === 'sequence' && 'heard' in q.question;
       if (heard || melody) expect((q.question as { soundRequired?: boolean }).soundRequired, q.family).toBe(true);
     }
   });

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
 import { type StartPracticeDtoGame, type StartPracticeDtoStage, useOpenPractice } from '../api/generated';
 import { ModeResult, SoundGate } from '../components/organisms';
+import { mixedRound } from '../games/opened-round';
 import { TrailRound } from '../games/TrailRound';
 
 /** A Treino livre round: 10 questions of one game from the open parts of a stage. */
@@ -17,7 +18,7 @@ export function PracticeRoundPage() {
   return (
     <SoundGate needsSound={game === 'listen'} exitTo="/student/practice">
       <TrailRound
-        open={() => open.mutateAsync({ data: { stage, game } })}
+        open={() => open.mutateAsync({ data: { stage, game } }).then(mixedRound)}
         stageLabel={label}
         exitTo="/student/practice"
         renderEnd={(end) => (

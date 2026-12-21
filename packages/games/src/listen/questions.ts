@@ -63,85 +63,87 @@ export interface Sound {
 }
 
 /** What the question asks, one text each. */
-export type ListenPrompt =
-  | 'singable' // T1.1 "Dá para cantar este som?"
-  | 'whichNoise' // two sounds: "Qual dos dois é barulho?"
-  | 'whichMusical' // two sounds: "Qual dos dois dá para cantar?"
-  | 'onlyNoise' // three sounds: "Qual é o único barulho?"
-  | 'lower' // T1.2 "Qual som é mais grave?"
-  | 'higher' // "Qual som é mais agudo?"
-  | 'secondPitch' // "O segundo é mais grave ou mais agudo que o primeiro?"
-  | 'lowest' // T1.2 level 5, three sounds
-  | 'middleOne' // "Qual é o do meio?"
-  | 'highest'
-  | 'region' // T1.2 level 6 "É grave, médio ou agudo?"
-  | 'whichMiddle' // three sounds, one of each region: "Qual é o médio?"
-  | 'direction' // T1.3 "O som subiu ou desceu?"
-  | 'contour' // "Qual desenho mostra o caminho do som?"
-  | 'path' // T1.3 level 4 "Que caminho o som fez?"
-  | 'shorter' // T1.4
-  | 'longer'
-  | 'secondLength' // "O segundo dura menos ou mais que o primeiro?"
-  | 'shortest' // T1.4 level 4, three sounds
-  | 'longest'
-  | 'louder' // T1.5
-  | 'softer'
-  | 'secondForce' // "O segundo é mais forte ou mais fraco que o primeiro?"
-  | 'dynamicsChange' // T1.5 level 3 "Ficou mais forte ou mais fraco?"
-  | 'whichGrew' // two sounds: "Qual foi ficando mais forte?"
-  | 'whichFaded' // "Qual foi ficando mais fraco?"
-  | 'instrument' // T1.6
-  | 'whichInstrument' // two sounds: "Qual dos dois é o violão?" (`instrument`)
-  | 'sameInstrument' // "Os dois sons são do mesmo instrumento?"
-  | 'whatChanged' // T1.7
-  | 'staffMelody' // T3.7 "Qual pauta mostra esta melodia?"
-  | 'staffNote' // T3.7 level 2, after the Dó central
-  | 'clefMelody' // T4.8 AP: "Qual pauta mostra esta melodia?", staves on either clef
-  | 'soundOfStaff' // T4.8 PA: "Qual som é a melodia desta pauta?"
-  | 'secondToWritten' // T4.8 AR: the written note sounds, then a hidden one
-  | 'lastNote' // T3 v2.0 AF: the first note written, the melody heard: "Qual é a última nota?"
-  | 'nextNote' // T3 v2.0 AR: "Qual pauta mostra as duas notas que você ouviu?"
-  | 'whichNames' // T2 v2.0 A1: "Começa no Ré. Qual sequência você ouviu?"
-  | 'lastName' // T2 v2.0 A2: "Começa no Fá. Qual foi a última nota?"
-  | 'missingName' // T2 v2.0 A3: "Começa no Mi. Ouça e escolha o nome que falta."
-  | 'lastKey' // T2 v2.0 A5: "Ouça a melodia. Qual tecla é a última?"
+export const LISTEN_PROMPTS = [
+  'singable', // T1.1 "Dá para cantar este som?"
+  'whichNoise', // two sounds: "Qual dos dois é barulho?"
+  'whichMusical', // two sounds: "Qual dos dois dá para cantar?"
+  'onlyNoise', // three sounds: "Qual é o único barulho?"
+  'lower', // T1.2 "Qual som é mais grave?"
+  'higher', // "Qual som é mais agudo?"
+  'secondPitch', // "O segundo é mais grave ou mais agudo que o primeiro?"
+  'lowest', // T1.2 level 5, three sounds
+  'middleOne', // "Qual é o do meio?"
+  'highest',
+  'region', // T1.2 level 6 "É grave, médio ou agudo?"
+  'whichMiddle', // three sounds, one of each region: "Qual é o médio?"
+  'direction', // T1.3 "O som subiu ou desceu?"
+  'contour', // "Qual desenho mostra o caminho do som?"
+  'path', // T1.3 level 4 "Que caminho o som fez?"
+  'shorter', // T1.4
+  'longer',
+  'secondLength', // "O segundo dura menos ou mais que o primeiro?"
+  'shortest', // T1.4 level 4, three sounds
+  'longest',
+  'louder', // T1.5
+  'softer',
+  'secondForce', // "O segundo é mais forte ou mais fraco que o primeiro?"
+  'dynamicsChange', // T1.5 level 3 "Ficou mais forte ou mais fraco?"
+  'whichGrew', // two sounds: "Qual foi ficando mais forte?"
+  'whichFaded', // "Qual foi ficando mais fraco?"
+  'instrument', // T1.6
+  'whichInstrument', // two sounds: "Qual dos dois é o violão?" (`instrument`)
+  'sameInstrument', // "Os dois sons são do mesmo instrumento?"
+  'whatChanged', // T1.7
+  'staffMelody', // T3.7 "Qual pauta mostra esta melodia?"
+  'staffNote', // T3.7 level 2, after the Dó central
+  'clefMelody', // T4.8 AP: "Qual pauta mostra esta melodia?", staves on either clef
+  'soundOfStaff', // T4.8 PA: "Qual som é a melodia desta pauta?"
+  'secondToWritten', // T4.8 AR: the written note sounds, then a hidden one
+  'lastNote', // T3 v2.0 AF: the first note written, the melody heard: "Qual é a última nota?"
+  'nextNote', // T3 v2.0 AR: "Qual pauta mostra as duas notas que você ouviu?"
+  'whichNames', // T2 v2.0 A1: "Começa no Ré. Qual sequência você ouviu?"
+  'lastName', // T2 v2.0 A2: "Começa no Fá. Qual foi a última nota?"
+  'missingName', // T2 v2.0 A3: "Começa no Mi. Ouça e escolha o nome que falta."
+  'lastKey', // T2 v2.0 A5: "Ouça a melodia. Qual tecla é a última?"
   // T1 v2.0 (sheet 2.0, families in brackets)
-  | 't1HasPitch' // [CL] "Você percebe uma nota bem definida neste som?"
-  | 't1WhichWithPitch' // [CP] "Qual dos dois sons tem uma nota definida?"
-  | 't1WhichWithoutPitch' // [CP] "...nenhuma nota claramente definida?"
-  | 't1OnlyWithPitch' // [CT] "Qual dos três sons é o único com nota bem definida?"
-  | 't1OnlyWithoutPitch' // [CT] "...o único sem nota bem definida?"
-  | 't1Lower' // [AG] "Qual som é mais grave?"
-  | 't1Higher' // [AA] "Qual som é mais agudo?"
-  | 't1SecondPitch' // [AR] "O segundo som é mais grave ou mais agudo?"
-  | 't1Lowest' // [ATG] "Qual é o mais grave dos três?"
-  | 't1Highest' // [ATA] "Qual é o mais agudo dos três?"
-  | 't1Middle' // [ATM] "Qual tem altura entre a dos outros dois?"
-  | 't1Direction' // [DV] "O som subiu ou desceu?"
-  | 't1PathTwo' // [DG] "Qual desenho representa o caminho?"
-  | 't1PathThree' // [DM] "Qual desenho mostra a sequência?"
-  | 't1Compare' // [DI] "O segundo som ficou mais grave, igual ou mais agudo?"
-  | 't1PathAll' // [DC] "Qual desenho mostra todos os movimentos?"
-  | 't1Shorter' // [TC] "Qual som dura menos?"
-  | 't1Longer' // [TL] "Qual som dura mais?"
-  | 't1SecondLength' // [TR] "O segundo som durou menos ou mais?"
-  | 't1CompareLength' // [TI] "O segundo som durou menos, igual ou mais?"
-  | 't1LengthBars' // [TD] "Qual desenho combina com a duração dos sons?"
-  | 't1Shortest' // [TTM] "Qual dos três sons dura menos?"
-  | 't1Longest' // [TTX] "Qual dos três sons dura mais?"
-  | 't1MiddleLength' // [TTI] "Qual dura mais que um e menos que o outro?"
-  | 't1Louder' // [IF] "Qual som é mais forte?"
-  | 't1Softer' // [IW] "Qual som é mais fraco?"
-  | 't1SecondLoudness' // [IR] "O segundo som é mais forte ou mais fraco?"
-  | 't1CompareLoudness' // [II] "O segundo som é mais fraco, igual ou mais forte?"
-  | 't1Swell' // [IE] "O som ficou mais forte, mais fraco ou continuou igual?"
-  | 't1WhichInstrument' // [B2, B4] "Que instrumento você ouviu?"
-  | 't1SameAsReference' // [BR] "Qual som é do mesmo instrumento que a referência?"
-  | 't1OtherInstrument' // [BD] "Qual som é de um instrumento diferente dos outros dois?"
-  | 't1OtherTimbre' // [BT] "Qual dos três sons tem uma característica de timbre diferente?"
-  | 't1MadeBy' // [BC] "Qual dos dois sons foi feito pelo [instrumento]?"
-  | 't1WhatChanged' // [X1] "O que mudou de um som para o outro?"
-  | 't1TwoChanged'; // [X2] "Quais duas características mudaram?"
+  't1HasPitch', // [CL] "Você percebe uma nota bem definida neste som?"
+  't1WhichWithPitch', // [CP] "Qual dos dois sons tem uma nota definida?"
+  't1WhichWithoutPitch', // [CP] "...nenhuma nota claramente definida?"
+  't1OnlyWithPitch', // [CT] "Qual dos três sons é o único com nota bem definida?"
+  't1OnlyWithoutPitch', // [CT] "...o único sem nota bem definida?"
+  't1Lower', // [AG] "Qual som é mais grave?"
+  't1Higher', // [AA] "Qual som é mais agudo?"
+  't1SecondPitch', // [AR] "O segundo som é mais grave ou mais agudo?"
+  't1Lowest', // [ATG] "Qual é o mais grave dos três?"
+  't1Highest', // [ATA] "Qual é o mais agudo dos três?"
+  't1Middle', // [ATM] "Qual tem altura entre a dos outros dois?"
+  't1Direction', // [DV] "O som subiu ou desceu?"
+  't1PathTwo', // [DG] "Qual desenho representa o caminho?"
+  't1PathThree', // [DM] "Qual desenho mostra a sequência?"
+  't1Compare', // [DI] "O segundo som ficou mais grave, igual ou mais agudo?"
+  't1PathAll', // [DC] "Qual desenho mostra todos os movimentos?"
+  't1Shorter', // [TC] "Qual som dura menos?"
+  't1Longer', // [TL] "Qual som dura mais?"
+  't1SecondLength', // [TR] "O segundo som durou menos ou mais?"
+  't1CompareLength', // [TI] "O segundo som durou menos, igual ou mais?"
+  't1LengthBars', // [TD] "Qual desenho combina com a duração dos sons?"
+  't1Shortest', // [TTM] "Qual dos três sons dura menos?"
+  't1Longest', // [TTX] "Qual dos três sons dura mais?"
+  't1MiddleLength', // [TTI] "Qual dura mais que um e menos que o outro?"
+  't1Louder', // [IF] "Qual som é mais forte?"
+  't1Softer', // [IW] "Qual som é mais fraco?"
+  't1SecondLoudness', // [IR] "O segundo som é mais forte ou mais fraco?"
+  't1CompareLoudness', // [II] "O segundo som é mais fraco, igual ou mais forte?"
+  't1Swell', // [IE] "O som ficou mais forte, mais fraco ou continuou igual?"
+  't1WhichInstrument', // [B2, B4] "Que instrumento você ouviu?"
+  't1SameAsReference', // [BR] "Qual som é do mesmo instrumento que a referência?"
+  't1OtherInstrument', // [BD] "Qual som é de um instrumento diferente dos outros dois?"
+  't1OtherTimbre', // [BT] "Qual dos três sons tem uma característica de timbre diferente?"
+  't1MadeBy', // [BC] "Qual dos dois sons foi feito pelo [instrumento]?"
+  't1WhatChanged', // [X1] "O que mudou de um som para o outro?"
+  't1TwoChanged', // [X2] "Quais duas características mudaram?"
+] as const;
+export type ListenPrompt = (typeof LISTEN_PROMPTS)[number];
 
 /** Text answers, each with its own words on the screen. */
 export const TEXT_ANSWERS = [
@@ -193,7 +195,8 @@ export const TEXT_ANSWERS = [
 export type TextAnswer = (typeof TEXT_ANSWERS)[number];
 
 /** The way a sound goes, as arrows on the buttons. */
-export type ArrowWay = 'up' | 'down' | 'same' | 'upDown' | 'downUp';
+export const ARROW_WAYS = ['up', 'down', 'same', 'upDown', 'downUp'] as const;
+export type ArrowWay = (typeof ARROW_WAYS)[number];
 
 /** An answer option: words, arrows, an instrument (figure and name), a line drawing, note names, or a staff. */
 export type ListenOption =

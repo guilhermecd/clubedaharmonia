@@ -15,3 +15,4 @@ export * from './listen';
 export * from './modes';
 export * from './recipe';
 export * from './v2';
+export * from './contracts/public-question';

@@ -54,23 +54,31 @@ describe('stage T2, version 2.0', () => {
       expect(await prisma.gameSession.findUnique({ where: { id: round.sessionId } })).toMatchObject({
         contentVersion: '2.0',
       });
-      for (const q of round.questions as unknown as Record<string, unknown>[]) {
+      for (const q of round.questions) {
         // 8 white keys, no names on them (N1: the keyboard of the lit key); T2.5: names only, no keyboard
-        const keys = q.kind === 'name' ? (q.stimulus as Record<string, unknown>) : q;
+        const keys = q.kind === 'name' ? q.stimulus : q;
         if (part === 'T2.8') {
           // a mix of T2.1–T2.7: each question checked at its origin's tests
         } else if (part === 'T2.7') {
           // heard to its end before answering; A5 on 8 white keys, A4 with the bank of the 7 names
-          expect(q).toMatchObject({ mustHear: true, sounds: [{ events: expect.any(Array) }] });
-          if (q.ask === 'lastKey') expect(q).toMatchObject({ keyboard: { whiteKeys: 8, labels: false } });
-          if (q.kind === 'sequence') expect(q).toMatchObject({ notes: [], reusable: true, given: expect.any(String) });
+          if (q.kind === 'sequence') {
+            // A4: the melody, from the given name, and the bank of the 7 names; never its notes
+            expect(q).toMatchObject({
+              heard: { events: expect.any(Array) },
+              reusableCards: true,
+              given: expect.any(String),
+            });
+            expect(q).not.toHaveProperty('notes');
+          } else expect(q).toMatchObject({ kind: 'listen', mustHear: true, sounds: [{ events: expect.any(Array) }] });
+          if (q.kind === 'listen' && q.prompt === 'lastKey')
+            expect(q).toMatchObject({ keyboard: { whiteKeys: 8, labels: false } });
         } else if (part === 'T2.5') expect(keys).not.toHaveProperty('keyboard');
         else expect(keys).toMatchObject({ keyboard: { whiteKeys: part === 'T2.6' ? 15 : 8, labels: false } });
         // a natural note is asked from T2.2 on; T2.1 asks for groups (with their bigger area) and places
         if (q.kind === 'find' && part !== 'T2.8') {
           if (part === 'T2.1') expect(q).not.toHaveProperty('naturalOnly');
           else expect(q).toMatchObject({ naturalOnly: true });
-          if ((q.prompt as { type: string }).type === 'group') expect(q).toMatchObject({ groupArea: true });
+          if (q.prompt.type === 'group') expect(q).toMatchObject({ groupArea: true });
           else expect(q).not.toHaveProperty('groupArea');
         }
       }
@@ -138,14 +146,15 @@ describe('stage T2, version 2.0', () => {
     const { token, classroomId, teacherId } = await teacherWithClassroom(app, 't2v2-v5');
     const user = { id: teacherId, kind: 'teacher' } as never;
     const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T2.5', 3, 7);
-    const questions = round.questions as unknown as Record<string, unknown>[];
-    const position = questions.findIndex((q) => q.kind === 'sequence');
-    const q = questions[position] as { notes: unknown[]; names: string[]; given: string; places: number };
+    const position = round.questions.findIndex((q) => q.kind === 'sequence');
+    const q = round.questions[position]!;
+    if (q.kind !== 'sequence' || !('direction' in q)) throw new Error('V5');
     // no staff and no notes: only the given name, the way, how many places and the cards
-    expect(q).toMatchObject({ notes: [], given: expect.any(String), places: expect.any(Number) });
-    expect(['up', 'down']).toContain((q as unknown as { direction: string }).direction);
-    expect(q.names).toHaveLength(q.places);
-    expect(q.names).not.toContain(q.given);
+    expect(q).not.toHaveProperty('notes');
+    expect(q).toMatchObject({ given: expect.any(String), places: expect.any(Number) });
+    expect(['up', 'down']).toContain(q.direction);
+    expect(q.cards).toHaveLength(q.places);
+    expect(q.cards).not.toContain(q.given);
     if (position > 0) await answerRound(app, token, round.sessionId, position, position);
     // the right order from the stored round, then the last two places swapped
     const session = await prisma.gameSession.findUniqueOrThrow({ where: { id: round.sessionId } });
@@ -261,8 +270,8 @@ describe('stage T2, version 2.0', () => {
       const stored = (session.questions as unknown as { question: { options: unknown[] } }[]).map((q) => q.question);
       const at = stored.findIndex((q) => q.options.length === 2);
       // the screen gets the same number of options as the stored question
-      for (const [i, q] of (round.questions as unknown as { answers: unknown[] }[]).entries()) {
-        expect(q.answers).toHaveLength(stored[i]!.options.length);
+      for (const [i, q] of round.questions.entries()) {
+        if (q.kind === 'listen') expect(q.options).toHaveLength(stored[i]!.options.length);
       }
       if (at >= 0) found = { sessionId: round.sessionId, at, count: 2 };
     }

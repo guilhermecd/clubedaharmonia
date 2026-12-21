@@ -64,10 +64,10 @@ describe('settings', () => {
     const { body: quiet } = await open({ withoutSound: true }).expect(200);
     // the Si of T3.4, in any type of question about it
     expect(quiet.questions).toHaveLength(1);
-    expect(quiet.questions[0].kind).toMatch(/^(staff|staffText|place)$/);
+    expect(quiet.questions[0].question.kind).toMatch(/^(staff|staffText|place)$/);
     const { body: all } = await open({}).expect(200);
     // the Si again in any type of question about it: on the staff, or written on it
-    expect(all.questions.map((q: { kind: string }) => q.kind)).toEqual([
+    expect(all.questions.map((q: { question: { kind: string } }) => q.question.kind)).toEqual([
       'listen',
       expect.stringMatching(/^(staff|staffText|place)$/),
     ]);

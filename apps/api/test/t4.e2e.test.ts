@@ -199,7 +199,7 @@ describe('stage T4', () => {
     const user = { id: teacherId, kind: 'teacher' } as never;
     const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T4.1', 1, seed);
     const question = round.questions[0]!;
-    expect(question).toMatchObject({ ask: 'whichClef', clef: false, choices: ['treble', 'bass'] });
+    expect(question).toMatchObject({ ask: 'whichClef', clef: false, options: ['treble', 'bass'] });
     expect(question).not.toHaveProperty('clefSign');
     const { body } = await api(app)
       .post(`/games/sessions/${round.sessionId}/answers`)
@@ -219,8 +219,10 @@ describe('stage T4', () => {
     const user = { id: teacherId, kind: 'teacher' } as never;
     const round = await app.get(GamesService).openTrialRound(user, classroomId, 'T4.4', 1, seed);
     expect(round.questions[0]).toMatchObject({ kind: 'spot', clefSign: 'bass' });
-    expect(round.questions[0]!.cards).toHaveLength(4);
-    expect(round.questions[0]).not.toHaveProperty('correctIndex');
+    const sent = round.questions[0]!;
+    if (sent.kind !== 'spot') throw new Error('spot');
+    expect(sent.options).toHaveLength(4);
+    expect(sent).not.toHaveProperty('correctIndex');
     const answer = (optionIndex: number) =>
       api(app)
         .post(`/games/sessions/${round.sessionId}/answers`)
@@ -259,6 +261,7 @@ describe('stage T4', () => {
     const { drawn, question, answer, stored } = await openAt('p8', 'T4.5', 2, (q) => q.kind === 'pairs');
     if (drawn.kind !== 'pairs') throw new Error('pairs');
     expect(question).toMatchObject({ kind: 'pairs', names: [] });
+    if (question.kind !== 'pairs') throw new Error('pairs');
     expect(question.partners!.map((card) => card.clefSign)).toEqual(['bass', 'bass', 'bass']);
     const { body } = await answer(answerTo(drawn, false)).expect(200);
     expect(body).toMatchObject({ isCorrect: false, correctPairs: drawn.matches });
@@ -267,11 +270,12 @@ describe('stage T4', () => {
 
   it('"Qual pauta mostra a mesma nota?" and the two clefs compared', async () => {
     const same = await openAt('p9', 'T4.5', 2, (q) => q.kind === 'sameNote');
-    expect(same.question.staves).toHaveLength(2);
+    if (same.question.kind !== 'sameNote') throw new Error('sameNote');
+    expect(same.question.options).toHaveLength(2);
     const { body } = await same.answer(answerTo(same.drawn, true)).expect(200);
     expect(body).toMatchObject({ isCorrect: true });
     const compared = await openAt('p10', 'T4.5', 2, (q) => q.kind === 'staffText');
-    expect(compared.question).toMatchObject({ ask: 'compareClefs', choices: ['same', 'lower', 'higher'] });
+    expect(compared.question).toMatchObject({ ask: 'compareClefs', options: ['same', 'lower', 'higher'] });
   });
 
   it('Ponha na pauta: the answer is a place; the right name in another octave is ~ and does not count', async () => {
@@ -282,7 +286,8 @@ describe('stage T4', () => {
       (q) => q.kind === 'place' && q.prompt.type === 'note' && q.prompt.side === 'above' && q.clefSign === 'bass',
     );
     const [step] = (drawn as PlaceQuestion).targets as [number];
-    expect(question).toMatchObject({ kind: 'place', clefSign: 'bass', write: { type: 'note', side: 'above' } });
+    expect(question).toMatchObject({ kind: 'place', clefSign: 'bass', prompt: { type: 'note', side: 'above' } });
+    if (question.kind !== 'place' || question.prompt.type !== 'note') throw new Error('place');
     expect(question).not.toHaveProperty('targets');
     await answer({ step: 13 }).expect(400);
     await answer({ optionIndex: 0 }).expect(400);
@@ -290,14 +295,15 @@ describe('stage T4', () => {
     expect(body).toMatchObject({ isCorrect: false, result: 'partial', correctSteps: [step], correctCount: 0 });
     expect(await stored()).toMatchObject({
       answer: { step: step - 7, result: 'partial' },
-      note: { letter: question.write!.letter, clef: 'bass' },
+      note: { letter: question.prompt.letter, clef: 'bass' },
     });
   });
 
   it('Pares: the answer is the name of each card; 1 pair right is ~, about the first note missed', async () => {
     const { drawn, question, answer, stored } = await openAt('p7', 'T4.5', 1, (q) => q.kind === 'pairs');
     const { matches, cards } = drawn as PairsQuestion;
-    expect(question.pairCards).toHaveLength(3);
+    if (question.kind !== 'pairs') throw new Error('pairs');
+    expect(question.cards).toHaveLength(3);
     expect(question.names).toHaveLength(3);
     expect(question).not.toHaveProperty('matches');
     await answer({ pairs: [0, 0, 1] }).expect(400);
@@ -346,7 +352,8 @@ describe('stage T4', () => {
   it('Monte a sequÃªncia: the answer is the names in order; half of them right is ~, about the first note missed', async () => {
     const { drawn, question, answer, stored } = await openAt('p10', 'T4.7', 1, (q) => q.kind === 'sequence');
     const { notes, cards, answer: names } = drawn as SequenceQuestion;
-    expect(question).toMatchObject({ kind: 'sequence', clefSign: 'bass', names: cards });
+    expect(question).toMatchObject({ kind: 'sequence', clefSign: 'bass', cards });
+    if (question.kind !== 'sequence' || !('notes' in question)) throw new Error('staff sequence');
     expect(question.notes).toHaveLength(3);
     expect(question).not.toHaveProperty('answer');
     await answer({ names: names.slice(0, 2) }).expect(400);

@@ -1,5 +1,10 @@
-import { type Sound, missedNote } from '@clube/games';
-import { type Letter, midiOf, parsePitchedNote, pitchedNote, whiteKeyNote } from '@clube/theory';
+import {
+  type PublicHeardSequenceQuestion,
+  type PublicNamesSequenceQuestion,
+  type PublicStaffSequenceQuestion,
+  missedNote,
+} from '@clube/games';
+import { midiOf, parsePitchedNote, pitchedNote, whiteKeyNote } from '@clube/theory';
 import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PianoKeyboard, SoundButtons, Staff, useSequenceBoard } from '../components/molecules';
@@ -16,12 +21,16 @@ import { runKeys } from './text-keyboard';
 import { soundMs } from '../audio/sound-clock';
 
 /** Monte a sequência: the names of the notes on the staff, in order. After the answer they all sound, each one lit. */
-export function SequenceView(props: QuestionViewProps<'sequence'>) {
+export function SequenceView({ question, ...props }: QuestionViewProps<'sequence'>) {
   // the places are empty again at every question
-  if (props.question.heard) return <HeardSequenceView key={props.game.current} {...props} />;
-  if (props.question.given !== undefined) return <NamesSequenceView key={props.game.current} {...props} />;
-  return <SequenceQuestionView key={props.game.current} {...props} />;
+  const key = props.game.current;
+  if ('heard' in question) return <HeardSequenceView key={key} {...props} question={question} />;
+  if ('given' in question) return <NamesSequenceView key={key} {...props} question={question} />;
+  return <SequenceQuestionView key={key} {...props} question={question} />;
 }
+
+/** The props of one of the three shapes of Monte a sequência. */
+type ShapeProps<Q> = Omit<QuestionViewProps<'sequence'>, 'question'> & { question: Q };
 
 /**
  * T2 v2.0 (A4): a melody heard from the given first name, rebuilt with the bank of the 7 names
@@ -29,11 +38,11 @@ export function SequenceView(props: QuestionViewProps<'sequence'>) {
  * the cards make no sound. After "Pronto" it plays again, lit key by key on a keyboard with the
  * names. A sound that failed only asks to play again: never a mistake.
  */
-function HeardSequenceView({ question, game, paused, errorLine, frame }: QuestionViewProps<'sequence'>) {
+function HeardSequenceView({ question, game, paused, errorLine, frame }: ShapeProps<PublicHeardSequenceQuestion>) {
   const { t } = useTranslation();
   const { grade, current } = game;
-  const { cards, given = 'C' } = question;
-  const heard = question.heard as Sound;
+  const { cards, given, heard } = question;
+  // one key per note, lit by its event's index: every event of an A4 melody is a pitched note
   const keys = heard.events.map((e) => midiOfPitch(e.pitch!));
   const sounds = useMemo(() => [heard], [heard]);
   // plays once to its end before the cards open; with the sound off nothing is heard (soundRequired)
@@ -42,7 +51,7 @@ function HeardSequenceView({ question, game, paused, errorLine, frame }: Questio
     soundRequired: question.soundRequired,
   });
   const lit = litEvent;
-  const right = grade?.result.correctNames as readonly Letter[] | undefined;
+  const right = grade?.result.correctNames;
   const answered = grade && 'names' in grade.answer ? grade.answer.names : undefined;
   // after "Pronto", the melody again, lit on the keyboard
   const graded = Boolean(right);
@@ -56,7 +65,7 @@ function HeardSequenceView({ question, game, paused, errorLine, frame }: Questio
   const locked = waiting && !grade;
   const board = useSequenceBoard({
     cards: cards.map(letterName),
-    places: question.notes.length - 1,
+    places: question.places - 1,
     fixed: letterName(given),
     reusable: true,
     disabled: locked || game.pending !== undefined || paused,
@@ -69,7 +78,7 @@ function HeardSequenceView({ question, game, paused, errorLine, frame }: Questio
   const sequence = right?.map(letterName).join(', ') ?? '';
   const feedback = grade && right && answered && heardFeedback(resultOf(grade.result));
   function heardFeedback(result: ReturnType<typeof resultOf>) {
-    const total = question.notes.length - 1;
+    const total = question.places - 1;
     const hits = right!.filter((name, i) => i > 0 && answered![i] === name).length;
     if (result === 'correct') return { title: t('staff.correct'), line: t('sequence.heardRight', { sequence }) };
     return {
@@ -140,12 +149,12 @@ function melodyKeysView(keys: readonly number[]) {
  * others in order, the way said. Nothing sounds before "Pronto": then the right run sounds, lit
  * one by one on a keyboard with the names.
  */
-function NamesSequenceView({ question, game, paused, errorLine, frame }: QuestionViewProps<'sequence'>) {
+function NamesSequenceView({ question, game, paused, errorLine, frame }: ShapeProps<PublicNamesSequenceQuestion>) {
   const { t } = useTranslation();
   const { grade, current } = game;
-  const { cards, given = 'C', direction = 'up' } = question;
+  const { cards, given, direction } = question;
   const { litEvent, playStaffNotes } = useStaffPlayer([], current);
-  const right = grade?.result.correctNames as readonly Letter[] | undefined;
+  const right = grade?.result.correctNames;
   const answered = grade && 'names' in grade.answer ? grade.answer.names : undefined;
   const run = right ? runKeys(right, direction) : undefined;
   const play = () => run && void playStaffNotes(run.notes);
@@ -158,14 +167,14 @@ function NamesSequenceView({ question, game, paused, errorLine, frame }: Questio
   }, [graded]);
   const board = useSequenceBoard({
     cards: cards.map(letterName),
-    places: question.notes.length - 1,
+    places: question.places - 1,
     fixed: letterName(given),
     disabled: game.pending !== undefined || paused,
     answer: right?.slice(1).map(letterName),
     onReady: (order) => game.answer({ names: [given, ...order.map((card) => cards[card]!)] }),
   });
   const way = wayName(t, direction);
-  const count = question.notes.length;
+  const count = question.places;
   const feedback = grade && right && answered && namesFeedback(resultOf(grade.result));
   function namesFeedback(result: ReturnType<typeof resultOf>) {
     const total = count - 1;
@@ -218,13 +227,13 @@ function NamesSequenceView({ question, game, paused, errorLine, frame }: Questio
   );
 }
 
-function SequenceQuestionView({ question, game, paused, errorLine, frame }: QuestionViewProps<'sequence'>) {
+function SequenceQuestionView({ question, game, paused, errorLine, frame }: ShapeProps<PublicStaffSequenceQuestion>) {
   const { t } = useTranslation();
   const { grade, current } = game;
   const { notes, cards, clefSign: clef = 'treble' } = question;
   const { litEvent, playStaffNotes } = useStaffPlayer([], current);
   const play = () => void playStaffNotes(notes);
-  const right = grade?.result.correctNames as typeof cards | undefined;
+  const right = grade?.result.correctNames;
   const given = grade && 'names' in grade.answer ? grade.answer.names : undefined;
   const board = useSequenceBoard({
     cards: cards.map(letterName),

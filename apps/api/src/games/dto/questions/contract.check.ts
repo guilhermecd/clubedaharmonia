@@ -1,0 +1,65 @@
+/**
+ * The classes Swagger documents have exactly the shape of the public questions of
+ * `@clube/games`: a field added, missing or of another type in either one does not compile.
+ * (The app checks the other half: the generated client fits the same types.)
+ */
+import type {
+  FindPrompt,
+  ListenOption,
+  NameStimulus,
+  PlacePrompt,
+  PublicFindQuestion,
+  PublicHeardSequenceQuestion,
+  PublicKeyChoiceQuestion,
+  PublicKeySequenceQuestion,
+  PublicListenQuestion,
+  PublicNameQuestion,
+  PublicNamesSequenceQuestion,
+  PublicPairsQuestion,
+  PublicPlaceQuestion,
+  PublicQuestion,
+  PublicSameNoteQuestion,
+  PublicSoundSequenceQuestion,
+  PublicSpotQuestion,
+  PublicStaffQuestion,
+  PublicStaffSequenceQuestion,
+  PublicStaffTextQuestion,
+  PublicStatementQuestion,
+} from '@clube/games';
+import type { ListenOptionDto } from './parts.dto.js';
+import type { FindPromptDto, NameStimulusDto, PlacePromptDto } from './prompts.dto.js';
+import type * as Q from './questions.dto.js';
+
+type DeepMutable<T> = T extends readonly (infer U)[]
+  ? DeepMutable<U>[]
+  : T extends object
+    ? { -readonly [K in keyof T]: DeepMutable<T[K]> }
+    : T;
+/** True only when A and B are the same type (readonly aside). */
+type Same<A, B> =
+  (<T>() => T extends DeepMutable<A> ? 1 : 2) extends <T>() => T extends DeepMutable<B> ? 1 : 2 ? true : false;
+
+export const CONTRACT: Record<string, true> = {
+  find: true satisfies Same<Q.FindQuestionDto, PublicFindQuestion>,
+  keyChoice: true satisfies Same<Q.KeyChoiceQuestionDto, PublicKeyChoiceQuestion>,
+  name: true satisfies Same<Q.NameQuestionDto, PublicNameQuestion>,
+  staff: true satisfies Same<Q.StaffQuestionDto, PublicStaffQuestion>,
+  staffText: true satisfies Same<Q.StaffTextQuestionDto, PublicStaffTextQuestion>,
+  listen: true satisfies Same<Q.ListenQuestionDto, PublicListenQuestion>,
+  spot: true satisfies Same<Q.SpotQuestionDto, PublicSpotQuestion>,
+  sameNote: true satisfies Same<Q.SameNoteQuestionDto, PublicSameNoteQuestion>,
+  place: true satisfies Same<Q.PlaceQuestionDto, PublicPlaceQuestion>,
+  pairs: true satisfies Same<Q.PairsQuestionDto, PublicPairsQuestion>,
+  staffSequence: true satisfies Same<Q.StaffSequenceQuestionDto, PublicStaffSequenceQuestion>,
+  namesSequence: true satisfies Same<Q.NamesSequenceQuestionDto, PublicNamesSequenceQuestion>,
+  heardSequence: true satisfies Same<Q.HeardSequenceQuestionDto, PublicHeardSequenceQuestion>,
+  keySequence: true satisfies Same<Q.KeySequenceQuestionDto, PublicKeySequenceQuestion>,
+  statement: true satisfies Same<Q.StatementQuestionDto, PublicStatementQuestion>,
+  soundSequence: true satisfies Same<Q.SoundSequenceQuestionDto, PublicSoundSequenceQuestion>,
+  findPrompt: true satisfies Same<FindPromptDto, FindPrompt>,
+  nameStimulus: true satisfies Same<NameStimulusDto, NameStimulus>,
+  placePrompt: true satisfies Same<PlacePromptDto, PlacePrompt>,
+  listenOption: true satisfies Same<ListenOptionDto, ListenOption>,
+  // every kind has its class
+  all: true satisfies Same<Q.QuestionDto, PublicQuestion>,
+};

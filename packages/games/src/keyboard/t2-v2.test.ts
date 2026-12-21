@@ -8,7 +8,8 @@ import {
   type ListenQuestion,
   type LevelSpec,
   type NameQuestion,
-  type SequenceQuestion,
+  type HeardSequenceQuestion,
+  type NamesSequenceQuestion,
   type TrailQuestion,
   type V2Question,
   answerFits,
@@ -668,7 +669,7 @@ describe('T2.5 · Antes e depois (O09–O11)', () => {
   it('O11 V5: the first name given, the others in order with no skip, one card that fits nowhere', () => {
     const seen = new Set<string>();
     for (const questions of rounds('T2.5', 3)) {
-      const v5 = of<SequenceQuestion>(questions, 'V5');
+      const v5 = of<NamesSequenceQuestion>(questions, 'V5');
       expect(v5).toHaveLength(3);
       for (const q of v5) {
         const by = q.direction === 'up' ? 1 : -1;
@@ -696,7 +697,7 @@ describe('T2.5 · Antes e depois (O09–O11)', () => {
   });
 
   it('V5 grade: ✓ all the places after the given one, ~ some, ✗ none; the given name never counts', () => {
-    const q: SequenceQuestion = {
+    const q: NamesSequenceQuestion = {
       kind: 'sequence',
       index: 0,
       notes: [],
@@ -721,10 +722,10 @@ describe('T2.5 · Antes e depois (O09–O11)', () => {
     let right = 0;
     let all = 0;
     for (const questions of rounds('T2.5', 3)) {
-      for (const q of of<SequenceQuestion>(questions, 'V5')) {
+      for (const q of of<NamesSequenceQuestion>(questions, 'V5')) {
         const sorted = [...q.cards].sort((a, b) => NAMES.indexOf(a) - NAMES.indexOf(b)).slice(0, q.answer.length - 1);
         all++;
-        if (gradeAnswer(q, { names: [q.given!, ...sorted] }).result === 'correct') right++;
+        if (gradeAnswer(q, { names: [q.given, ...sorted] }).result === 'correct') right++;
       }
     }
     // far from systematic: about one in five, the runs that go up from inside the line by chance
@@ -977,7 +978,10 @@ describe('T2.7 · Ouça e descubra as notas (O14, O15, O16)', () => {
     for (const level of [1, 2, 3]) {
       for (const questions of rounds('T2.7', level).slice(0, 100)) {
         for (const { question } of questions) {
-          const heard = question.kind === 'sequence' ? question.heard! : (question as ListenQuestion).sounds[0]!;
+          const heard =
+            question.kind === 'sequence'
+              ? (question as HeardSequenceQuestion).heard
+              : (question as ListenQuestion).sounds[0]!;
           const keys = heard.events.map((e) => midiOf(parsePitchedNote(e.pitch!)));
           for (const k of keys) {
             expect(k).toBeGreaterThanOrEqual(60);
@@ -1100,7 +1104,7 @@ describe('T2.7 · Ouça e descubra as notas (O14, O15, O16)', () => {
 
   it('O16 A4: 4–5 notes, first name given, bank of 7 reusable; a repeat, a turn and the Si–Dó in every round', () => {
     for (const questions of rounds('T2.7', 3)) {
-      const a4 = of<SequenceQuestion>(questions, 'A4');
+      const a4 = of<HeardSequenceQuestion>(questions, 'A4');
       expect(a4.some((q) => repeatsIn(q.answer))).toBe(true);
       expect(a4.some((q) => turnsIn(q.answer))).toBe(true);
       expect(
@@ -1206,8 +1210,8 @@ describe('T2.7 · Ouça e descubra as notas (O14, O15, O16)', () => {
             add('A5 the highest', q.correctIndex === 2);
           }
           if (family === 'A4') {
-            const q = question as SequenceQuestion;
-            const up = q.answer.map((_, i) => W[(W.indexOf(q.given!) + i) % 7]!);
+            const q = question as NamesSequenceQuestion;
+            const up = q.answer.map((_, i) => W[(W.indexOf(q.given) + i) % 7]!);
             add('A4 up from the given name', gradeAnswer(q, { names: up as never }).result === 'correct');
           }
         }

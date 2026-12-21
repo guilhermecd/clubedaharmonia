@@ -7,7 +7,7 @@ import {
   type ListenQuestion,
   type KeySequenceQuestion,
   type PlaceQuestion,
-  type SequenceQuestion,
+  type StaffSequenceQuestion,
   type StaffQuestion,
   type StaffTextQuestion,
   type TrailQuestion,
@@ -420,7 +420,7 @@ describe('T3 v2.0 · T3.4 As notas da pauta (O06, O07)', () => {
     const leaps = new Set<number>();
     const contours = new Set<string>();
     for (const questions of rounds('T3.4', 2)) {
-      const sn = questions.filter((x) => x.family === 'SN').map((x) => x.question as SequenceQuestion);
+      const sn = questions.filter((x) => x.family === 'SN').map((x) => x.question as StaffSequenceQuestion);
       for (const q of sn) {
         expect([3, 4]).toContain(q.notes.length);
         expect(q.cards).toEqual(['C', 'D', 'E', 'F', 'G', 'A', 'B']);

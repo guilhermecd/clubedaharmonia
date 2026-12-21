@@ -1,0 +1,317 @@
+/**
+ * A question as the device gets it: one class for each kind, never its answer. Each class has
+ * the shape of its public type in `@clube/games` (`contract.check.ts`), and the round lists them
+ * as `oneOf` by `kind` (`question-unions.ts`). A new kind adds its class here and its line in
+ * `QUESTION_DTOS`.
+ */
+import {
+  INSTRUMENTS,
+  type Instrument,
+  KEY_ANSWERS,
+  KEY_ASKS,
+  type KeyAnswer,
+  type KeyAsk,
+  LISTEN_PROMPTS,
+  type ListenPrompt,
+  MOVES,
+  type Move,
+  SOUND_SEQUENCE_ASKS,
+  STAFF_ANSWERS,
+  STAFF_TEXT_ASKS,
+  type SoundSequenceAsk,
+  type StaffAnswer,
+  type StaffTextAsk,
+} from '@clube/games';
+import { type Clef, LETTERS, type Letter } from '@clube/theory';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  CLEFS,
+  KeyboardDto,
+  LISTEN_OPTIONS,
+  type ListenOptionDto,
+  PairCardDto,
+  PitchDto,
+  SoundDto,
+  SpotCardDto,
+  UP_DOWN,
+  oneOfBy,
+} from './parts.dto.js';
+import {
+  type FindPromptDto,
+  NAME_STIMULI,
+  type NameStimulusDto,
+  PLACE_PROMPTS,
+  type PlacePromptDto,
+  findPromptSchema,
+} from './prompts.dto.js';
+
+const INDEX = { example: 0, description: 'Position in the round, from 0' };
+const CLEF = { enum: CLEFS, description: 'Clef of the staff; treble when missing' };
+
+/** Ache no instrumento: tap a key, a group, or every key with a name. */
+export class FindQuestionDto {
+  @ApiProperty({ enum: ['find'] }) readonly kind: 'find';
+  @ApiProperty(INDEX) readonly index: number;
+  @ApiProperty({ type: KeyboardDto, description: 'The keyboard to tap' }) readonly keyboard: KeyboardDto;
+  @ApiProperty({ ...findPromptSchema(), description: 'What to tap' }) readonly prompt: FindPromptDto;
+  @ApiProperty({ example: 1, description: 'Taps that answer the question (2 or 3 for "todos os Dós")' })
+  readonly taps: number;
+  @ApiPropertyOptional({ description: 'T3 v2.0: a tap chooses a key in silence; "Pronto" sends it' })
+  readonly confirm?: boolean;
+  @ApiPropertyOptional({ description: 'T2 v2.0: the note asked for is natural (a black key is wrong)' })
+  readonly naturalOnly?: boolean;
+  @ApiPropertyOptional({ description: 'T2 v2.0 (G1): each group of black keys has a bigger area to tap' })
+  readonly groupArea?: boolean;
+  @ApiPropertyOptional({ description: 'T2 v2.0 (R3): select every key asked for, then "Pronto"' })
+  readonly multiSelect?: boolean;
+}
+
+/** A keyboard to look at, not to tap, with 2 answers. */
+export class KeyChoiceQuestionDto {
+  @ApiProperty({ enum: ['keyChoice'] }) readonly kind: 'keyChoice';
+  @ApiProperty(INDEX) readonly index: number;
+  @ApiProperty({ enum: KEY_ASKS }) readonly ask: KeyAsk;
+  @ApiProperty({ type: KeyboardDto }) readonly keyboard: KeyboardDto;
+  @ApiPropertyOptional({ enum: LETTERS, description: 'The note asked about (all but countBlacks)' })
+  readonly letter?: Letter;
+  @ApiProperty({ enum: KEY_ANSWERS, isArray: true }) readonly options: readonly KeyAnswer[];
+}
+
+/** Relâmpago without a staff: 4 names. */
+export class NameQuestionDto {
+  @ApiProperty({ enum: ['name'] }) readonly kind: 'name';
+  @ApiProperty(INDEX) readonly index: number;
+  @ApiProperty({ ...oneOfBy('type', NAME_STIMULI), description: 'What the question shows' })
+  readonly stimulus: NameStimulusDto;
+  @ApiProperty({ enum: LETTERS, isArray: true, description: 'Four names, neighbours of the right one' })
+  readonly options: readonly Letter[];
+}
+
+/** Relâmpago on the staff: 4 names. */
+export class StaffQuestionDto {
+  @ApiProperty({ enum: ['staff'] }) readonly kind: 'staff';
+  @ApiProperty(INDEX) readonly index: number;
+  @ApiProperty({ type: PitchDto, description: 'The note drawn on the staff' }) readonly note: PitchDto;
+  @ApiPropertyOptional(CLEF) readonly clefSign?: Clef;
+  @ApiPropertyOptional({ enum: ['above', 'below'], description: 'T4 v2.0 (VIZ): the name of the place above or below' })
+  readonly neighbour?: 'above' | 'below';
+  @ApiProperty({ enum: LETTERS, isArray: true }) readonly options: readonly Letter[];
+}
+
+/** Relâmpago on the staff with words as answers. */
+export class StaffTextQuestionDto {
+  @ApiProperty({ enum: ['staffText'] }) readonly kind: 'staffText';
+  @ApiProperty(INDEX) readonly index: number;
+  @ApiProperty({ enum: STAFF_TEXT_ASKS }) readonly ask: StaffTextAsk;
+  @ApiProperty({ description: 'False when no clef is drawn (T3.1, or the clef is the question)' })
+  readonly clef: boolean;
+  @ApiPropertyOptional(CLEF) readonly clefSign?: Clef;
+  @ApiProperty({ type: [PitchDto], description: 'One note, or two side by side' }) readonly notes: readonly PitchDto[];
+  @ApiPropertyOptional({ enum: STAFF_ANSWERS, description: 'noteAt: the line or space asked for' })
+  readonly place?: StaffAnswer;
+  @ApiPropertyOptional({
+    enum: LETTERS,
+    description: 'whichNote, isNote: the note asked for; whichClef: the name under it',
+  })
+  readonly letter?: Letter;
+  @ApiPropertyOptional({ description: 'T3 v2.0: nothing sounds, not even after the answer' }) readonly silent?: boolean;
+  @ApiPropertyOptional({ type: KeyboardDto, description: 'keyOrder: the keyboard both options draw' })
+  readonly keyboard?: KeyboardDto;
+  @ApiPropertyOptional({ enum: ['lower', 'higher'], description: 'whichRegister: the one asked for' })
+  readonly register?: 'lower' | 'higher';
+  @ApiProperty({ enum: STAFF_ANSWERS, isArray: true, description: 'The words that answer it' })
+  readonly options: readonly StaffAnswer[];
+}
+
+/** Ouça e responda. */
+export class ListenQuestionDto {
+  @ApiProperty({ enum: ['listen'] }) readonly kind: 'listen';
+  @ApiProperty(INDEX) readonly index: number;
+  @ApiProperty({ enum: LISTEN_PROMPTS, description: 'What the question asks' }) readonly prompt: ListenPrompt;
+  @ApiProperty({ type: [SoundDto], description: 'One to three sounds' }) readonly sounds: readonly SoundDto[];
+  @ApiProperty({ type: 'array', items: oneOfBy('kind', LISTEN_OPTIONS), description: 'The answers' })
+  readonly options: readonly ListenOptionDto[];
+  @ApiPropertyOptional({ enum: INSTRUMENTS, description: 'whichInstrument: the instrument asked for' })
+  readonly instrument?: Instrument;
+  @ApiPropertyOptional({ description: 'T1 v2.0 (BR): the first sound is the reference' }) readonly reference?: boolean;
+  @ApiPropertyOptional({ description: 'T1 v2.0 (O19): a melody kept for transfer' }) readonly transfer?: boolean;
+  @ApiPropertyOptional({ enum: LETTERS, description: 'T2.7: the first note, given by name' })
+  readonly startLetter?: Letter;
+  @ApiPropertyOptional({
+    type: [Number],
+    description: 'T2.7: the melody as white keys (MIDI), lit after a wrong answer; it tells what the sound tells',
+  })
+  readonly melodyKeys?: readonly number[];
+  @ApiPropertyOptional({ type: [PitchDto], description: 'T4.8: the staff of the question' })
+  readonly written?: readonly PitchDto[];
+  @ApiPropertyOptional({ enum: CLEFS, description: 'Clef of written' }) readonly clefSign?: Clef;
+  @ApiPropertyOptional({ example: 1, description: 'Notes of written shown before the answer; all when missing' })
+  readonly shown?: number;
+  @ApiPropertyOptional({ description: 'T3 v2.0: the answers wait until the sound played to its end' })
+  readonly mustHear?: boolean;
+  @ApiPropertyOptional({ description: 'T3 v2.0: after the answer, the melody plays again with its notes lit' })
+  readonly replayAfterAnswer?: boolean;
+  @ApiPropertyOptional({
+    type: 'array',
+    items: { type: 'string', enum: [...LETTERS], nullable: true },
+    description: 'T2 v2.0 (A3): the names of the melody, null the hidden one',
+  })
+  readonly gapNames?: readonly (Letter | null)[];
+  @ApiPropertyOptional({ type: KeyboardDto, description: 'T2 v2.0 (A5): the keyboard of the question' })
+  readonly keyboard?: KeyboardDto;
+  @ApiPropertyOptional({ description: 'T1 v2.0: counts only with the app sound on' }) readonly soundRequired?: boolean;
+  @ApiPropertyOptional({ description: 'T1 v2.0: every sound takes the same time on screen' })
+  readonly evenTiming?: boolean;
+  @ApiPropertyOptional({ description: 'T1 v2.0: choose, then "Pronto"' }) readonly confirm?: boolean;
+  @ApiPropertyOptional({ example: 2, description: 'T1 v2.0 (X2): how many options to choose' })
+  readonly choose?: number;
+  @ApiPropertyOptional({ example: 'T1.3', description: 'T1 v2.0 (O21, O22): the part this review item takes up again' })
+  readonly reviewOf?: string;
+}
+
+/** Ache o erro: 4 cards, one with the wrong name. */
+export class SpotQuestionDto {
+  @ApiProperty({ enum: ['spot'] }) readonly kind: 'spot';
+  @ApiProperty(INDEX) readonly index: number;
+  @ApiPropertyOptional(CLEF) readonly clefSign?: Clef;
+  @ApiProperty({ type: [SpotCardDto], description: 'The 4 cards; which one is wrong is not said' })
+  readonly options: readonly SpotCardDto[];
+}
+
+/** "Qual pauta mostra a mesma nota?": a note on one clef, 2 small staves on the other. */
+export class SameNoteQuestionDto {
+  @ApiProperty({ enum: ['sameNote'] }) readonly kind: 'sameNote';
+  @ApiProperty(INDEX) readonly index: number;
+  @ApiPropertyOptional({ enum: CLEFS, description: 'Clef of the note; the 2 staves are on the other one' })
+  readonly clefSign?: Clef;
+  @ApiProperty({ type: PitchDto }) readonly note: PitchDto;
+  @ApiProperty({ type: [PitchDto], description: 'The 2 small staves' }) readonly options: readonly PitchDto[];
+}
+
+/** Ponha na pauta: the student moves a note up and down the staff. */
+export class PlaceQuestionDto {
+  @ApiProperty({ enum: ['place'] }) readonly kind: 'place';
+  @ApiProperty(INDEX) readonly index: number;
+  @ApiPropertyOptional(CLEF) readonly clefSign?: Clef;
+  @ApiProperty({ ...oneOfBy('type', PLACE_PROMPTS), description: 'What to write' }) readonly prompt: PlacePromptDto;
+  @ApiProperty({
+    example: 2,
+    description: 'Where the note starts (never a right place), in steps above the bottom line',
+  })
+  readonly start: number;
+  @ApiProperty({ example: -4 }) readonly minStep: number;
+  @ApiProperty({ example: 12 }) readonly maxStep: number;
+}
+
+/** Pares: link each of 3 notes to its name, or to the same note on the other clef. */
+export class PairsQuestionDto {
+  @ApiProperty({ enum: ['pairs'] }) readonly kind: 'pairs';
+  @ApiProperty(INDEX) readonly index: number;
+  @ApiProperty({ type: [PairCardDto] }) readonly cards: readonly PairCardDto[];
+  @ApiProperty({ enum: LETTERS, isArray: true, description: 'The 3 names, in another order; empty with partners' })
+  readonly names: readonly Letter[];
+  @ApiPropertyOptional({ type: [PairCardDto], description: 'The same 3 notes on the other clef' })
+  readonly partners?: readonly PairCardDto[];
+}
+
+/** Monte a sequência on the staff: the names of the notes, in order. */
+export class StaffSequenceQuestionDto {
+  @ApiProperty({ enum: ['sequence'] }) readonly kind: 'sequence';
+  @ApiProperty(INDEX) readonly index: number;
+  @ApiPropertyOptional(CLEF) readonly clefSign?: Clef;
+  @ApiProperty({ type: [PitchDto], description: 'The notes to name, in order' }) readonly notes: readonly PitchDto[];
+  @ApiProperty({ enum: LETTERS, isArray: true, description: 'The names to choose from; one does not fit' })
+  readonly cards: readonly Letter[];
+  @ApiPropertyOptional({ description: 'T3 v2.0 (SN): each card can be used many times' })
+  readonly reusableCards?: boolean;
+}
+
+/** T2 v2.0 (V5): names only, no staff; the first name given. */
+export class NamesSequenceQuestionDto {
+  @ApiProperty({ enum: ['sequence'] }) readonly kind: 'sequence';
+  @ApiProperty(INDEX) readonly index: number;
+  @ApiProperty({ enum: LETTERS, description: 'The first name, given and fixed' }) readonly given: Letter;
+  @ApiProperty({ enum: UP_DOWN, description: 'The way the names go' }) readonly direction: 'up' | 'down';
+  @ApiProperty({ example: 4, description: 'Places, the given one included (the notes would tell the answer)' })
+  readonly places: number;
+  @ApiProperty({ enum: LETTERS, isArray: true }) readonly cards: readonly Letter[];
+}
+
+/** T2 v2.0 (A4): the melody heard from the given first name, rebuilt with the 7 names. */
+export class HeardSequenceQuestionDto {
+  @ApiProperty({ enum: ['sequence'] }) readonly kind: 'sequence';
+  @ApiProperty(INDEX) readonly index: number;
+  @ApiProperty({ enum: LETTERS, description: 'The first name, given' }) readonly given: Letter;
+  @ApiProperty({ type: SoundDto, description: 'The melody to hear' }) readonly heard: SoundDto;
+  @ApiProperty({ example: 5, description: 'Places, the given one included' }) readonly places: number;
+  @ApiProperty({ enum: LETTERS, isArray: true, description: 'The bank of the 7 names' })
+  readonly cards: readonly Letter[];
+  @ApiPropertyOptional() readonly reusableCards?: boolean;
+  @ApiPropertyOptional({ description: 'Counts only with the app sound on' }) readonly soundRequired?: boolean;
+}
+
+/** T4 v2.0 · Monte a sequência no teclado: a melody on the staff, its keys tapped in order. */
+export class KeySequenceQuestionDto {
+  @ApiProperty({ enum: ['keySequence'] }) readonly kind: 'keySequence';
+  @ApiProperty(INDEX) readonly index: number;
+  @ApiPropertyOptional(CLEF) readonly clefSign?: Clef;
+  @ApiProperty({ type: [PitchDto], description: 'The notes to play, in order' }) readonly notes: readonly PitchDto[];
+  @ApiProperty({ type: KeyboardDto }) readonly keyboard: KeyboardDto;
+  @ApiPropertyOptional({ description: 'T3 v2.0: the keys make no sound before "Pronto"' })
+  readonly silentTaps?: boolean;
+}
+
+/** T1 v2.0 (CC): two sentences about sounds, one right. */
+export class StatementQuestionDto {
+  @ApiProperty({ enum: ['statement'] }) readonly kind: 'statement';
+  @ApiProperty(INDEX) readonly index: number;
+  @ApiProperty({ type: [String], description: 'Ids of the two sentences (their words are in packages/i18n)' })
+  readonly options: readonly string[];
+}
+
+/** T1 v2.0, Monte a sequência with sounds: cards to order, or arrows for the path of a melody. */
+export class SoundSequenceQuestionDto {
+  @ApiPropertyOptional({ example: 'T1.3', description: 'T1 v2.0 (O21, O22): the part this review item takes up again' })
+  readonly reviewOf?: string;
+  @ApiProperty({ enum: ['soundSequence'] }) readonly kind: 'soundSequence';
+  @ApiProperty(INDEX) readonly index: number;
+  @ApiProperty({ enum: SOUND_SEQUENCE_ASKS }) readonly ask: SoundSequenceAsk;
+  @ApiProperty({ type: [SoundDto], description: 'One sound per card (order), or the melody (path)' })
+  readonly sounds: readonly SoundDto[];
+  @ApiPropertyOptional({ enum: MOVES, isArray: true, description: 'path: the arrows of the bank' })
+  readonly arrows?: readonly Move[];
+  @ApiProperty({ example: 3, description: 'How many places there are to fill' }) readonly places: number;
+  @ApiPropertyOptional() readonly mustHear?: boolean;
+  @ApiPropertyOptional() readonly soundRequired?: boolean;
+  @ApiPropertyOptional() readonly evenTiming?: boolean;
+}
+
+/** The three shapes of Monte a sequência, registered as one schema (`question-unions.ts`). */
+export const SEQUENCE_QUESTION = {
+  name: 'SequenceQuestionDto',
+  models: [StaffSequenceQuestionDto, NamesSequenceQuestionDto, HeardSequenceQuestionDto],
+} as const;
+
+/** Every kind of question and its class; `sequence` is the union of its three shapes. */
+export const QUESTION_DTOS = {
+  find: FindQuestionDto,
+  keyChoice: KeyChoiceQuestionDto,
+  name: NameQuestionDto,
+  staff: StaffQuestionDto,
+  staffText: StaffTextQuestionDto,
+  listen: ListenQuestionDto,
+  spot: SpotQuestionDto,
+  sameNote: SameNoteQuestionDto,
+  place: PlaceQuestionDto,
+  pairs: PairsQuestionDto,
+  keySequence: KeySequenceQuestionDto,
+  statement: StatementQuestionDto,
+  soundSequence: SoundSequenceQuestionDto,
+} as const;
+
+/** A question as the device gets it. */
+export type QuestionDto =
+  | InstanceType<(typeof QUESTION_DTOS)[keyof typeof QUESTION_DTOS]>
+  | StaffSequenceQuestionDto
+  | NamesSequenceQuestionDto
+  | HeardSequenceQuestionDto;

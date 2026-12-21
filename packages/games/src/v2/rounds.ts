@@ -241,7 +241,7 @@ function placesOfAnswers(random: Random, slots: readonly PlannedSlot<Family>[], 
  */
 function needsSound(question: TrailQuestion): TrailQuestion {
   if (question.kind === 'listen' || question.kind === 'soundSequence') return { ...question, soundRequired: true };
-  if (question.kind === 'sequence' && question.heard) return { ...question, soundRequired: true };
+  if (question.kind === 'sequence' && 'heard' in question) return { ...question, soundRequired: true };
   return question;
 }
 

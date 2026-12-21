@@ -47,7 +47,7 @@ A seleção depende de fatos sobre o código. Os testes de `tools/ci/src/select.
 - **`changes`**: escolhe a faixa e escreve o motivo no resumo da execução.
 - **`quick`**: verificações que não precisam de instalação.
 - **`yaml`**: só na faixa `yaml`.
-- **`verify`**: instalação, build, lint, formatação, tipos, testes de unidade e da API (Postgres temporário).
+- **`verify`**: instalação, build, `openapi.json` em dia (regenerado e comparado), lint, formatação, tipos, testes de unidade e da API (Postgres temporário).
 - **`e2e (1/3)`, `(2/3)`, `(3/3)`**: Playwright na própria máquina do GitHub, com o Chromium da versão do lockfile.
   - Cada parte corresponde a um tamanho de tela (phone, phone-360, desktop), porque o Playwright divide a lista de testes em ordem, projeto por projeto. Assim os testes de escuta, mais lentos, ficam repartidos igualmente.
   - A parte 1 confere que as três partes juntas são exatamente a suíte escolhida, cada teste uma vez.

@@ -2,7 +2,7 @@ import { type PublicQuestion, type TrailAnswer, findSubstage, gameOf } from '@cl
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { type AnswerResultDto, type TrailQuestionDto, useSubmitAnswer } from '../api/generated';
+import { type AnswerResultDto, useSubmitAnswer } from '../api/generated';
 import { preloadPiano } from '../audio/piano';
 import { Alert, Button } from '../components/atoms';
 import { RoundBar } from '../components/molecules';
@@ -13,7 +13,7 @@ import { QuestionScreen } from './question-views';
 import type { RoundEnd } from './round-end';
 import { roundMistakes } from './round-mistakes';
 import { toAnswerDto } from './to-answer-dto';
-import { toQuestion } from './to-question';
+import type { OpenedRound } from './opened-round';
 
 /**
  * A round of the trail, whatever the part asks: a note on the staff, a lit key or a text
@@ -29,7 +29,7 @@ export function TrailRound({
   exitTo,
   renderEnd,
 }: {
-  open: () => Promise<{ sessionId: string; questions: (TrailQuestionDto & { substage?: string })[] }>;
+  open: () => Promise<OpenedRound>;
   /** A small line above the question ("Modo professor..."). */
   note?: string;
   stageLabel: string;
@@ -43,13 +43,13 @@ export function TrailRound({
   const submit = useSubmitAnswer();
   const [exitOpen, setExitOpen] = useState(false);
   // the part of each question (mixed rounds), to tell sound errors by part
-  const [parts, setParts] = useState<(string | undefined)[]>([]);
+  const [parts, setParts] = useState<readonly (string | undefined)[]>([]);
   const game = useRound<PublicQuestion, TrailAnswer, AnswerResultDto>({
     open: async () => {
       preloadPiano();
       const opened = await open();
-      setParts(opened.questions.map((q) => q.substage));
-      return { sessionId: opened.sessionId, questions: opened.questions.map(toQuestion) };
+      setParts(opened.parts ?? []);
+      return { sessionId: opened.sessionId, questions: [...opened.questions] };
     },
     submit: ({ sessionId, position, answer, timeMs }) =>
       submit.mutateAsync({

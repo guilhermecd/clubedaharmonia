@@ -7,10 +7,9 @@ import {
   optionSetRight,
   soundSequenceRight,
 } from '@clube/games';
-import { type Letter, type PitchedNote, noteAtStep } from '@clube/theory';
+import { type PitchedNote, noteAtStep } from '@clube/theory';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { SubmitAnswerDto } from './dto/answer.dto.js';
-import { pitched } from './question-dto.mapper.js';
 import type { StoredQuestion } from './stored-question.js';
 
 /*
@@ -35,7 +34,7 @@ export function trailAnswer({
   if (optionIndex !== undefined) return { optionIndex };
   if (step !== undefined) return { step };
   if (pairs !== undefined) return { pairs };
-  return names !== undefined ? { names: names as Letter[] } : undefined;
+  return names !== undefined ? { names } : undefined;
 }
 
 /** What the API expects as the answer to a question, for whoever sent something else. */
@@ -78,6 +77,9 @@ function noteRead(q: TrailQuestion, answer: TrailAnswer): PitchedNote | undefine
   return undefined;
 }
 
+/** A note as the weekly report counts it (flat: letter, accidental, octave). */
+const pitched = (p: PitchedNote) => ({ letter: p.note.letter, accidental: p.note.accidental, octave: p.octave });
+
 /**
  * What is stored in `answers.question`: the whole question with its answer. Questions that
  * read a note on the staff keep it at the top as `note`, which the weekly report counts; on the
@@ -110,11 +112,11 @@ export function componentsOf(question: TrailQuestion, answer: TrailAnswer) {
   }
   // T3 v2.0 (SN): the names right in their place, out of all (a name has no octave to count apart)
   // T2 v2.0 (V5): the places after the given name, right in their place, out of those
-  if (question.kind === 'sequence' && question.given !== undefined && 'names' in answer) {
+  if (question.kind === 'sequence' && 'given' in question && 'names' in answer) {
     const right = question.answer.filter((name, i) => i > 0 && answer.names[i] === name).length;
     return { components: { right, total: question.answer.length - 1 } };
   }
-  if (question.kind === 'sequence' && question.reusableCards && 'names' in answer) {
+  if (question.kind === 'sequence' && 'reusableCards' in question && question.reusableCards && 'names' in answer) {
     const right = question.answer.filter((name, i) => answer.names[i] === name).length;
     return { components: { right, total: question.answer.length } };
   }

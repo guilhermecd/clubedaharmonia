@@ -1,8 +1,7 @@
+import { LETTERS, type Letter } from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ArrayMaxSize, ArrayMinSize, IsArray, IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
 import { TrailOutcomeDto } from '../../trail/dto/trail-outcome.dto.js';
-
-const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 
 export class NoteDto {
   @ApiProperty({ enum: LETTERS, example: 'A' })
@@ -90,7 +89,7 @@ export class SubmitAnswerDto {
   @ArrayMinSize(3)
   @ArrayMaxSize(5)
   @IsIn(LETTERS, { each: true })
-  names?: string[];
+  names?: Letter[];
 
   @ApiPropertyOptional({
     type: [Number],
@@ -156,7 +155,7 @@ export class AnswerResultDto {
   correctPairs?: number[];
 
   @ApiPropertyOptional({ enum: LETTERS, isArray: true, description: 'Monte a sequência: the names in order' })
-  correctNames?: string[];
+  correctNames?: Letter[];
 
   @ApiPropertyOptional({
     type: [Number],

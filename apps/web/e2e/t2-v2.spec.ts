@@ -7,7 +7,7 @@ import { fits, nextWhite, playRound, tryRound } from './support/trial';
 
 /** A wrong answer: the next option, or a white key that is not the right one. */
 function wrongAnswer(question: TrailQuestion, answer: TrailAnswer): TrailAnswer {
-  if ('names' in answer && question.kind === 'sequence' && question.reusableCards) {
+  if ('names' in answer && question.kind === 'sequence' && 'heard' in question) {
     // A4: the given first name, then in every place another name (3 names away)
     const names = 'CDEFGAB';
     return { names: answer.names.map((n, i) => (i === 0 ? n : (names[(names.indexOf(n) + 3) % 7] as typeof n))) };
@@ -447,8 +447,8 @@ test('T2.7 A4: the bank of names reused; ~ with some places right', async ({ pag
   const { sessionId } = await tryRound(page, request, info, 'T2.7', 3, 3);
   const found = await upTo(page, sessionId, (q) => q.kind === 'sequence');
   const q = found?.question;
-  if (q?.kind !== 'sequence' || !found || !('names' in found.answer)) throw new Error('an A4');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText(`Começa no ${SOLFEGE[q.given!]}`);
+  if (q?.kind !== 'sequence' || !('heard' in q) || !found || !('names' in found.answer)) throw new Error('an A4');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(`Começa no ${SOLFEGE[q.given]}`);
   // the 2nd place right, then the given name again in the others: a name can repeat
   const names = found.answer.names;
   const sent = names.map((n, i) => (i <= 1 ? n : names[0]!));

@@ -2,7 +2,7 @@
  * T2 · Notas no teclado, version 2.0 (sheet
  * `docs/trilha/T2-notas-no-teclado/FICHA.md`, §3 to §8, and its
  * `CONFIGURACAO.yaml`): the families of questions and the recipe of each level. Built part by
- * part (plan in `docs/implementacao-v2/fase-4-t2.md`); the official version since phase 6.
+ * part (plan in `docs/implementacao-v2/fase-4-t2.md`, in the Git history); the official version since phase 6.
  *
  * Rules of the sheet kept here:
  * - keyboards of 8 white keys inside Dó3–Si5, starting on Dó, Mi, Fá or Si (never cutting a group
@@ -15,7 +15,7 @@
  * - T2-O02 asks only about the Dó: the sheet's approved exception to "the same name at most twice
  *   in a row" (`fixedTargetName`), and nothing else is lifted.
  *
- * Competencies (decisions of 18/12/2026, `fase-4-t2.md` §1): the T2 YAML has no list of possible
+ * Competencies (decisions of 18/12/2026, `fase-4-t2.md` §1, in the Git history): the T2 YAML has no list of possible
  * competencies per family, so each family records what the approved table gives it, and that
  * table is also its upper bound (`possibleCompetencies`). G1–G3 are preparatory evidence of C06
  * (orientation by the groups of black keys, not knowledge of names): documented here and in the

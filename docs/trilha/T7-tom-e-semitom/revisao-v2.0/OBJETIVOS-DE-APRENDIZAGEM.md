@@ -71,7 +71,7 @@ Critério de passagem de cada objetivo: ≥8 ✓/10 válidos independentes, roda
 | T7.9 | L4 (T7.9.N2) | L7 (T7.9.N3) | L8 (T7.9.N3) | L9 (T7.9.N3) |
 | T7.10 | Q1 (T7.10.N1) | Q4 (T7.10.N2) | Q4 (T7.10.N2) | Q5 (T7.10.N2) |
 
-CP experimental e dimensões essenciais: [matriz v0.8](../../../metodologia/MATRIZ-COMPETENCIAS-T1-T7-v0.8.md). L4/L7 separados de comparação e correspondência; uma evidência por item. Ver ficha para alcance, gabaritos, correção e apoio.
+CP experimental e dimensões essenciais: matriz v0.8. L4/L7 separados de comparação e correspondência; uma evidência por item. Ver ficha para alcance, gabaritos, correção e apoio.
 
 
 ## Compatibilização documental pós-PR #29

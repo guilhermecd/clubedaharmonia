@@ -7,7 +7,7 @@ import { answerRound, createTestApp, resetDatabase, teacherWithClassroom } from 
 
 /**
  * Competencies the approved table records beyond what the matrix v0.7 gives the objective, to
- * harmonize in the documents (docs/implementacao-v2/fase-3-t3.md): CP reads C01 in O08, SK
+ * harmonize in the documents (docs/implementacao-v2/fase-3-t3.md, in the Git history): CP reads C01 in O08, SK
  * reproduces the melody (C02) in O12.
  */
 const DIVERGENCES = ['T3-O08:CP:C01', 'T3-O12:SK:C02'];

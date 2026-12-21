@@ -399,7 +399,7 @@ const EQ: Family = {
 };
 
 const COMPARED: readonly StaffAnswer[] = ['same', 'lower', 'higher'];
-/** How far apart the two notes of CMP-H are, in places (a choice of the code, see diferencas-T4-v2). */
+/** How far apart the two notes of CMP-H are, in places (a choice of the code, see docs/diferencas-T4-v2.md in the Git history). */
 const COMPARE_MAX_DISTANCE = 4;
 
 /**

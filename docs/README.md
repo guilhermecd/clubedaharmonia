@@ -17,16 +17,18 @@
 - [Pesquisa D18 (23 referências)](referencias/D18-PESQUISA-PEDAGOGICA-EXTERNA-v1.0.md)
 - [Contexto e regras](planejamento/2a-contexto.md)
 - [Plano T6–T12](planejamento/2b-plano-T6-a-T12.md)
-- [Plano original da fase 1 (histórico)](planejamento/2d-fase-1-plano-original.md)
-- [Orientações iniciais (histórico)](planejamento/0-LEIA-PRIMEIRO.md)
 - [Mapa das referências bibliográficas](referencias/2c-mapa-dos-livros.md)
 
 ## Desenvolvimento e validação
 
+- [Arquitetura do código](arquitetura.md) (referência normativa)
+- [CI](ci.md)
 - [Publicação](publicar.md)
+- [Registro de implementação](implementacao-v2/README.md)
+- [Auditoria da fase 6.1](auditoria-fase-6-1.md)
 - [Roteiro de teste com professores](roteiro-teste-professores.md)
-- [Diferenças e revisões existentes](./)
-- [Telas](telas/)
+
+Versões anteriores de documentos, registros de fases encerradas e fotos de telas antigas saíram em 21/12/2026; ficam no histórico do Git.
 
 ## Organização e governança
 

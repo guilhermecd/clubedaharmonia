@@ -6,14 +6,14 @@
 - [Configuração estruturada (YAML)](CONFIGURACAO.yaml)
 - [Conferência](CONFERENCIA.md)
 - [Registro de decisões da etapa](REGISTRO-DE-DECISOES.md)
-- [Matriz v0.5 (marco da T4)](../../metodologia/revisoes/MATRIZ-COMPETENCIAS-T1-T6-v0.5.md)
-- [Metodologia v2.3 (marco da T4)](../../metodologia/revisoes/METODOLOGIA-CLUBE-DA-HARMONIA-v2.3.md)
-- [Registro geral v2.3 (marco da T4)](../../validacao/revisoes/REGISTRO-DE-DECISOES-v2.3.md)
+- Matriz v0.5 (marco da T4)
+- Metodologia v2.3 (marco da T4)
+- Registro geral v2.3 (marco da T4)
 
 `CONFIGURACAO.yaml` é a fonte dos dados estruturados; o teste `packages/games/src/trail/versions.test.ts` confere que partes, níveis, objetivos e rodadas mínimas do código batem com ele.
 
 **Versão 1.0 (histórica):** a ficha e o YAML da 1.0 saíram desta pasta e continuam no histórico do Git (tag `v1.0-final`). Rodadas, respostas e conclusões feitas na 1.0 ficam gravadas com `content_version = '1.0'` e não viram evidência da 2.0. A T4.8 manteve o código e trocou o conteúdo (hastes → Ouça nas duas claves): quem concluiu as hastes continua com a parte concluída, registrada na 1.0, sem nova evidência auditiva.
 
-[Índice da trilha](../README.md) · [Metodologia](../../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA.md) · [Registro geral de decisões](../../validacao/REGISTRO-DE-DECISOES.md)
+[Índice da trilha](../README.md) · [Metodologia](../../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.4.md) · [Registro geral de decisões](../../validacao/REGISTRO-DE-DECISOES-v3.4.md)
 
 Adicionar fundamentação, objetivos, auditoria e validação em arquivos próprios quando houver conteúdo efetivo; enquanto estiverem na ficha, não duplicá-los.

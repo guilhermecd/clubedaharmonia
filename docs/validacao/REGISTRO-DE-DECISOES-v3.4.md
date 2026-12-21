@@ -1,6 +1,6 @@
 # Versão sucessora — integração T9
 
-19/12/2026. Predecessor: [REGISTRO-DE-DECISOES-v3.3.md](REGISTRO-DE-DECISOES-v3.3.md). Texto anterior preservado; extensão T9 prevalece para a etapa e totais atuais.
+19/12/2026. Predecessor: REGISTRO-DE-DECISOES-v3.3.md. Texto anterior preservado; extensão T9 prevalece para a etapa e totais atuais.
 
 # Versão sucessora — integração T8
 
@@ -8,7 +8,7 @@
 
 # Registro geral de decisões — v3.2
 
-18/12/2026. Estado vigente: CT-D/P, D18-P/F e T7-R01–R12 aprovadas. [v3.1](REGISTRO-DE-DECISOES-v3.1.md) preservada. Aprovação não equivale a validação/implantação.
+18/12/2026. Estado vigente: CT-D/P, D18-P/F e T7-R01–R12 aprovadas. v3.1 preservada. Aprovação não equivale a validação/implantação.
 
 ## 1. Decisões transversais vigentes
 
@@ -126,11 +126,11 @@ INC-01 alterações T7, INC-02 Guest, INC-03 variedade e exceções, INC-04 audi
 | D18-F05 | Questões de referência e protocolo V1–V5 |
 | D18-F06 | Integração documental, preservação das fichas e versões |
 
-Especificação integral e limites em [REGISTRO-APROVACAO-D18.md](REGISTRO-APROVACAO-D18.md). [Estudo v1.0](../referencias/D18-PESQUISA-PEDAGOGICA-EXTERNA-v1.0.md) preservado como registro histórico (23 referências); seus estados anteriores não são vigentes. [Metodologia v3.1](../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.1.md) e [plano v1.1](PLANO-VALIDACAO-T1-T6-v1.1.md) integram a aprovação. Matriz v0.7, 106 objetivos, receitas, fichas e YAMLs T1–T6 inalterados. D11/D17 e demais CT-D/P preservadas, sem extensão automática do feedback enxuto a T1–T4. Nenhum novo bloqueio ou afirmação de eficácia. Pausa/retomada é investigação, não autorização de implementação. Desenvolvimento, migração e ativação são processos separados. D19 continua aberta. Predecessores e código preservados; publicação em PR sem merge automático.
+Especificação integral e limites em [REGISTRO-APROVACAO-D18.md](REGISTRO-APROVACAO-D18.md). [Estudo v1.0](../referencias/D18-PESQUISA-PEDAGOGICA-EXTERNA-v1.0.md) preservado como registro histórico (23 referências); seus estados anteriores não são vigentes. Metodologia v3.1 e plano v1.1 integram a aprovação. Matriz v0.7, 106 objetivos, receitas, fichas e YAMLs T1–T6 inalterados. D11/D17 e demais CT-D/P preservadas, sem extensão automática do feedback enxuto a T1–T4. Nenhum novo bloqueio ou afirmação de eficácia. Pausa/retomada é investigação, não autorização de implementação. Desenvolvimento, migração e ativação são processos separados. D19 continua aberta. Predecessores e código preservados; publicação em PR sem merge automático.
 
 ## 7. Integração T7 — T7-R01–R12
 
-Aprovação de Guilherme em 18/12/2026: “Seguimos então”, em resposta às doze propostas. [Registro local](../trilha/T7-tom-e-semitom/revisao-v2.0/REGISTRO-DE-DECISOES.md). D00–D05 mantidas; R01 arquitetura; R02 adequação v3.1; R03 C17–C19; R04 laboratório opcional; R05 apoio gradual; R06 híbrido 24 vs D11 35; R07 dez partes e duas escutas em cada revisão; R08 origem/CP/modalidades; R09 recuperação opcional; R10 contrato; R11 V1–V5; R12 versionamento. D11/D17 vigentes, piloto não ativado. D05/D16 experimentais, D18 integrada, D19 T8–T12 aberta. D20/D21 organização/YAML separado preservadas conforme histórico. Totais T1–T7: 60 partes, 129 objetivos, 133 receitas, 196/136 rodadas, 19 competências, oito mecânicas. CT e D18 anteriores descrevem escopo histórico T1–T6. [Referencial v3.2](../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.2.md), [matriz v0.8](../metodologia/MATRIZ-COMPETENCIAS-T1-T7-v0.8.md), [validação v1.2](PLANO-VALIDACAO-T1-T7-v1.2.md), [contrato v1.1](../metodologia/CONTRATO-PEDAGOGICO-DOS-JOGOS-v1.1.md). V1–V5, compatibilização, eventual dia 30 C17–C19 e experimento feedback T7 pendentes. Nenhum merge automático ou código.
+Aprovação de Guilherme em 18/12/2026: “Seguimos então”, em resposta às doze propostas. [Registro local](../trilha/T7-tom-e-semitom/revisao-v2.0/REGISTRO-DE-DECISOES.md). D00–D05 mantidas; R01 arquitetura; R02 adequação v3.1; R03 C17–C19; R04 laboratório opcional; R05 apoio gradual; R06 híbrido 24 vs D11 35; R07 dez partes e duas escutas em cada revisão; R08 origem/CP/modalidades; R09 recuperação opcional; R10 contrato; R11 V1–V5; R12 versionamento. D11/D17 vigentes, piloto não ativado. D05/D16 experimentais, D18 integrada, D19 T8–T12 aberta. D20/D21 organização/YAML separado preservadas conforme histórico. Totais T1–T7: 60 partes, 129 objetivos, 133 receitas, 196/136 rodadas, 19 competências, oito mecânicas. CT e D18 anteriores descrevem escopo histórico T1–T6. Referencial v3.2, matriz v0.8, validação v1.2, contrato v1.1. V1–V5, compatibilização, eventual dia 30 C17–C19 e experimento feedback T7 pendentes. Nenhum merge automático ou código.
 
 
 ## Compatibilização pós-PR #29

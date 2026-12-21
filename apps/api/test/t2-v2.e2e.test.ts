@@ -12,7 +12,7 @@ import { answerRound, answerTo, api, createTestApp, resetDatabase, teacherWithCl
 
 /**
  * T2 version 2.0, the official version since phase 6.
- * Competencies by the table approved on 18/12/2026 (docs/implementacao-v2/fase-4-t2.md §1).
+ * Competencies by the table approved on 18/12/2026 (docs/implementacao-v2/fase-4-t2.md §1, in the Git history).
  */
 describe('stage T2, version 2.0', () => {
   let app: INestApplication;

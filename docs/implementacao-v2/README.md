@@ -1,6 +1,6 @@
 # Registro de implementação — adequação T1–T4 à v2.0
 
-Acompanha a execução do [diagnóstico](../diagnostico-adequacao-T1-T4.md), aprovado por Guilherme em 18/12/2026 com as decisões abaixo. Cada fase tem uma branch, um Pull Request e um arquivo próprio aqui, com: requisitos pedagógicos, o que foi reaproveitado, alterações, arquivos, testes executados, resultados, divergências, pendências e riscos.
+Acompanha a execução do diagnóstico de adequação, aprovado por Guilherme em 18/12/2026 com as decisões abaixo. Cada fase tem uma branch e um Pull Request. Os registros das fases já encerradas (diagnóstico e fases 0 a 5) saíram da pasta em 21/12/2026 e ficam no histórico do Git; os que continuam aqui trazem requisitos pedagógicos, o que foi reaproveitado, alterações, arquivos, testes executados, resultados, divergências, pendências e riscos.
 
 As fichas e os YAML aprovados (desde a fase 6, na pasta principal de cada etapa da T1 à T4: `docs/trilha/<etapa>/`) são a fonte do conteúdo e não são alterados para acomodar limitações técnicas. Inconsistências ou exigências simultaneamente inviáveis ficam registradas aqui e vão para aprovação.
 
@@ -25,12 +25,12 @@ As fichas e os YAML aprovados (desde a fase 6, na pasta principal de cada etapa 
 
 | Fase | Branch | Registro | Estado |
 |---|---|---|---|
-| Diagnóstico | `docs/adequacao-v2-diagnostico` | [diagnóstico](../diagnostico-adequacao-T1-T4.md) | Aprovado |
-| 0 · E2E | `fix/e2e-t4` | [fase-0-e2e.md](fase-0-e2e.md) | Integrada (PR #26); teste de regressão do Si5 na fase 2 |
-| 1 · Infraestrutura | `feat/v2-infra` | [fase-1-infra.md](fase-1-infra.md) | Integrada (PR #27) |
-| 2 · T4 v2.0 | `feat/t4-v2` | [fase-2-t4.md](fase-2-t4.md) | Integrada (PR #31); ativação desligada |
-| 3 · T3 v2.0 | `feat/t3-v2` | [fase-3-t3.md](fase-3-t3.md) | Integrada (PR #35); ativação desligada |
-| 4 · T2 v2.0 | `feat/t2-v2` | [fase-4-t2.md](fase-4-t2.md) | Integrada (PR #37); ativação desligada |
-| 5 · T1 v2.0 | `feat/t1-v2` | [fase-5-t1.md](fase-5-t1.md) | Integrada (PR #43); ativação desligada |
-| 6 · Oficialização da v2.0 e remoção da 1.0 | `feat/v2-oficial` | [fase-6-ativacao.md](fase-6-ativacao.md) | Em revisão; migração dos dados preparada, não executada |
-| 6.2 · Contratos de questões | `refactor/fase-6-2-question-contracts` | [fase-6-2-contratos.md](fase-6-2-contratos.md) | Em revisão |
+| Diagnóstico | `docs/adequacao-v2-diagnostico` | no Git | Aprovado |
+| 0 · E2E | `fix/e2e-t4` | no Git | Integrada (PR #26); teste de regressão do Si5 na fase 2 |
+| 1 · Infraestrutura | `feat/v2-infra` | no Git | Integrada (PR #27) |
+| 2 · T4 v2.0 | `feat/t4-v2` | no Git | Integrada (PR #31); ativação desligada |
+| 3 · T3 v2.0 | `feat/t3-v2` | no Git | Integrada (PR #35); ativação desligada |
+| 4 · T2 v2.0 | `feat/t2-v2` | no Git | Integrada (PR #37); ativação desligada |
+| 5 · T1 v2.0 | `feat/t1-v2` | no Git | Integrada (PR #43); ativação desligada |
+| 6 · Oficialização da v2.0 e remoção da 1.0 | `feat/v2-oficial` | [fase-6-ativacao.md](fase-6-ativacao.md) | Integrada (PR #47); migração conferida em homologação; a reversão fica em `reversao/` |
+| 6.2 · Contratos de questões | `refactor/fase-6-2-question-contracts` | [fase-6-2-contratos.md](fase-6-2-contratos.md) | Integrada (PR #52) |

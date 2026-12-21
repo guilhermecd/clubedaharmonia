@@ -15,7 +15,7 @@ A autoauditoria ([AUDITORIA](AUDITORIA.md)) e a conferência ([CONFERENCIA](CONF
 
 ## 2. C22 na matriz geral
 
-A C22 deixa de ser "proposta local" e entra na [matriz de competências v0.11](../../metodologia/MATRIZ-COMPETENCIAS-T1-T10-v0.11.md) como a 22ª competência, com ID estável. A harmonização segue o modelo da C20 (T8) e da C21 (T9):
+A C22 deixa de ser "proposta local" e entra na matriz de competências v0.11 como a 22ª competência, com ID estável. A harmonização segue o modelo da C20 (T8) e da C21 (T9):
 
 - **C22 — Compreensão, construção e percepção de intervalos simples.** Dimensões `a` apresentação e direção (O01–O02), `b` número (O03–O04), `c` distância e independência número/altura (O05–O06), `d` justos, maiores e menores (O07–O11), `e` aumentados, diminutos e enarmonia (O12–O14), `f` construção (O15–O17), `g` inversão (O18–O19), `h` percepção (O20–O24), `i` aplicação em contexto (O25–O26). O27–O28 (revisão) conservam o objetivo de origem, sem crédito automático.
 - As dimensões `a`–`i` são subdivisões da C22, **não novos IDs gerais**.

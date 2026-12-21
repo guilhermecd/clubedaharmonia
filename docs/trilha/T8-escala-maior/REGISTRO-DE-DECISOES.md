@@ -57,3 +57,35 @@
 - T8-C10 — Planejamento experimental C20: aprovada.
 - T8-C11 — Estrutura e versionamento documental: aprovada.
 - T8-C12 — Encerramento da auditoria pedagógica: aprovada.
+
+## Classificação na consolidação candidata 21/12/2026
+
+As 52 decisões anteriores permanecem aprovadas em sua origem; nenhuma revogada. Esta revisão é uma proposta documental sujeita a revisão do proprietário no PR, não aprovação humana ou autorização de implantação.
+
+| IDs anteriores | Classificação e encaminhamento |
+|---|---|
+| P01–P07, P10–P12 | Preservadas: escopo, cinco escalas, grafia, graus, tônica, tetracordes informais, C20, experiência opcional e fronteiras. |
+| P08–P09 | Preservadas com esclarecimento: escuta guiada desde início, evidência independente separada, pitch_path variante find. |
+| A01–A12 | Preservadas: arquitetura pedagógica, objetivos, sequência de cinco escalas, C20, claves, áudio, laboratório, D11/híbrido/recuperação. A08 não passa a cobrar percepção da tônica. |
+| E01–E03, E05 | Preservadas no alvo e nas cotas; proposta de explicitação/atualização em EM11/EM25, ver R02–R03. |
+| E04, E06–E08 | Preservadas; esclarecer partidas, grafia e cobertura. |
+| E09–E10 | Preservadas com parâmetros provisórios e bloqueio de resposta até estímulo indispensável, sem inferência de atenção. |
+| E11–E16 | Preservadas; esclarecer gabaritos, revisão, evidência, laboratório, feedback e QA. |
+| C01–C05 | Preservadas; operacionalização das ambiguidades, EM61 e alcances. |
+| C06–C10 | Preservadas; classificação de carga provisória, exceções locais, cobertura, controle auditivo e CP experimental. |
+| C11–C12 | Preservadas; fonte única e conferência, nova revisão sem declarar validação encerrada. |
+
+### Novas propostas e esclarecimentos
+
+| ID | Estado | Decisão e impacto |
+|---|---|---|
+| T8-R01 | esclarecimento candidato | Manter 10 partes, 22 objetivos, 61 famílias, 24 receitas, 33/23 e sete mecânicas; pitch_path é variante. D11/D17 preservadas. |
+| T8-R02 | atualização candidata | EM11 muda de lightning para sequence com uma fórmula integral e duas lacunas. Mesmo objetivo, ID e cota; fecha lacuna de produção integral, mede carga em V3. Não ativar sem revisão do PR. |
+| T8-R03 | atualização candidata | EM25 uma produção nominal integral e um segmento regular; na revisão C segmento. Mesmo ID/cota, banco reutilizável sem pistas de número de acidentes. |
+| T8-R04 | esclarecimento candidato | EM24 alvo singular, ambos acidentes na escala de dois sinais; N2 retoma dois itens da anterior do tipo; cinco escalas em descida dois itens cada, integral em rodízio; CP não compensado por segmentos. |
+| T8-R05 | esclarecimento candidato | Resolver origens A/B/C no YAML; C conserva as alternativas Sol/Ré e Fá/Si♭, com mapeamento por escala. |
+| T8-R06 | esclarecimento candidato | Cartões por nível, áudio guiado nas primeiras partes; T8.3 apresenta cinco escalas prontas para evitar tônica sempre Dó, sem exigir construção antecipada; tônica perceptiva/resolução, tetracordes e nomes tradicionais opcionais, sem novos objetivos obrigatórios. |
+| T8-R07 | proposta inativa | Detalhar laboratório existente: cinco escalas, modos de apoio, comparação, criação até 12 alturas; Lá/Mi♭ somente após aprovação de catálogo; sem domínio automático. |
+| T8-R08 | esclarecimento candidato | Reutilizar mustHear/soundRequired, relógio e contratos; validar todas as opções necessárias, sem registro auditivo por mera reprodução. |
+| T8-R09 | esclarecimento candidato | Definir requisitos de geração, correção, acessibilidade, QA e fronteira T9–T12, sem código, ativação ou mudança de progressão. |
+| T8-R10 | pendência | V1–V5, calibração e renderização, viabilidade de CP, carga EM11/25 e caminho completo; avaliação técnica na Fase 10. |

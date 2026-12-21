@@ -1,17 +1,19 @@
 # T8 — Escala maior
 
-18/12/2026. Especificação pedagógica aprovada em quatro fases (52 decisões), proposta de integração documental. Não implementada, V1–V5 pendentes.
+18/12/2026: v1.0 aprovada em quatro fases, 52 decisões. 21/12/2026: consolidação candidata v1.1 para revisão documental do proprietário, base 70f30a5916ba25d0810f2a0e5ce2a347f00d2990. Não implementada/ativa; V1–V5 pendentes. Fase 10. Mantém 10 partes, 22 níveis/objetivos, 61 famílias, 24 receitas, 33/23 rodadas D11/híbrido inativo, C20, sete mecânicas e variante pitch_path. EM11/EM25 e origens da revisão: propostas explícitas, não alteração silenciosa de aprovações.
 
-10 partes, 22 objetivos, 61 famílias, 24 receitas, 33/23 rodadas D11/híbrido experimental. C20, sete mecânicas existentes.
+- [FICHA.md](FICHA.md)
+- [CONFIGURACAO.yaml](CONFIGURACAO.yaml)
+- [FUNDAMENTACAO.md](FUNDAMENTACAO.md)
+- [OBJETIVOS-DE-APRENDIZAGEM.md](OBJETIVOS-DE-APRENDIZAGEM.md)
+- [REGISTRO-DE-DECISOES.md](REGISTRO-DE-DECISOES.md)
+- [CONFERENCIA.md](CONFERENCIA.md)
+- [EVIDENCIAS-POR-FAMILIA.md](EVIDENCIAS-POR-FAMILIA.md)
+- [ITENS-DE-REFERENCIA.md](ITENS-DE-REFERENCIA.md)
+- [AUDITORIA.md](AUDITORIA.md)
+- [VALIDACAO-PEDAGOGICA.md](VALIDACAO-PEDAGOGICA.md)
+- [TRANSICAO-T9.md](TRANSICAO-T9.md)
+- [CARTOES-PEDAGOGICOS.md](CARTOES-PEDAGOGICOS.md)
+- [Figuras](figuras/README.md)
 
-- [FICHA](FICHA.md)
-- [FUNDAMENTACAO](FUNDAMENTACAO.md)
-- [OBJETIVOS-DE-APRENDIZAGEM](OBJETIVOS-DE-APRENDIZAGEM.md)
-- [EVIDENCIAS-POR-FAMILIA](EVIDENCIAS-POR-FAMILIA.md)
-- [ITENS-DE-REFERENCIA](ITENS-DE-REFERENCIA.md)
-- [REGISTRO-DE-DECISOES](REGISTRO-DE-DECISOES.md)
-- [CONFERENCIA](CONFERENCIA.md)
-- [AUDITORIA](AUDITORIA.md)
-- [VALIDACAO-PEDAGOGICA](VALIDACAO-PEDAGOGICA.md)
-- [TRANSICAO-T9](TRANSICAO-T9.md)
-- [Configuração pedagógica](CONFIGURACAO.yaml)
+[Metodologia v3.4](../../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.4.md) · [Matriz v0.12](../../metodologia/MATRIZ-COMPETENCIAS-T1-T11-v0.12.md) · [Contrato v1.3](../../metodologia/CONTRATO-PEDAGOGICO-DOS-JOGOS-v1.3.md) · [Validação](../../validacao/PLANO-VALIDACAO-T1-T9-v1.4.md) · [Laboratório](../../metodologia/LABORATORIO-DE-ESCALAS.md). Fonte única conforme PR #54. Histórico no Git; ficha normativa para questões, YAML para dados estruturados candidatos. Sem código, migração, implantação, merge ou ativação.

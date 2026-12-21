@@ -13,8 +13,8 @@ test('Ache o erro: find the wrong card, miss it, and go on', async ({ page, requ
   for (const [i, question] of questions.entries()) {
     await expect(page.getByRole('progressbar', { name: `Pergunta ${i + 1} de 10` })).toBeVisible();
     const buttons = page.getByRole('region', { name: 'Respostas' }).getByRole('button');
-    if (question.cards) {
-      const wrongCard = question.cards.findIndex((card) => card.letter !== card.note.letter);
+    if (question.kind === 'spot') {
+      const wrongCard = question.options.findIndex((card) => card.letter !== card.note.note.letter);
       const right = seen++ === 0;
       await expect(page.getByRole('heading', { name: ptBR.staff.spot.question })).toBeVisible();
       await expect(buttons).toHaveCount(4);
@@ -40,14 +40,15 @@ test('Pares: link the 3 pairs, then miss a board, and go on', async ({ page, req
   const questions = await tryPart(page, request, info, 'T4.5');
   const feedback = page.getByRole('status');
   let seen = 0;
-  for (const [i, { pairCards, names }] of questions.entries()) {
+  for (const [i, question] of questions.entries()) {
     await expect(page.getByRole('progressbar', { name: `Pergunta ${i + 1} de 10` })).toBeVisible();
     const answers = page.getByRole('region', { name: 'Respostas' });
-    if (pairCards && names) {
+    if (question.kind === 'pairs') {
+      const { cards: pairCards, names } = question;
       const right = seen++ === 0;
       const cards = answers.locator('[data-look]');
       const ready = page.getByRole('button', { name: ptBR.staff.pairs.ready });
-      const matches = pairCards.map((card) => names.indexOf(card.note.letter));
+      const matches = pairCards.map((card) => names.indexOf(card.note.note.letter));
       const pairs = right ? matches : [matches[1]!, matches[2]!, matches[0]!];
       for (const [card, name] of pairs.entries()) {
         await expect(ready).toBeDisabled();
@@ -73,7 +74,9 @@ test('Ponha na pauta: every question fits the screen, and the note is sent with 
   request,
 }, info) => {
   const questions = await tryPart(page, request, info, 'T4.6', 2);
-  for (const [i, { start, minStep, maxStep }] of questions.entries()) {
+  for (const [i, question] of questions.entries()) {
+    if (question.kind !== 'place') throw new Error(`T4.6 level 2 sends no ${question.kind}`);
+    const { start, minStep, maxStep } = question;
     // at the end of the staff, the arrow that goes on is off
     const up = start === minStep || (i % 2 === 1 && start !== maxStep);
     await expect(page.getByRole('progressbar', { name: `Pergunta ${i + 1} de 10` })).toBeVisible();
@@ -104,13 +107,14 @@ test('Pares, level 2: links the same note on the two clefs, and answers the othe
 }, info) => {
   const questions = await tryPart(page, request, info, 'T4.5', 2);
   const seen = new Set<string>();
-  for (const { kind, pairCards, partners } of questions) {
-    seen.add(kind);
-    if (kind === 'pairs') {
+  for (const question of questions) {
+    seen.add(question.kind);
+    if (question.kind === 'pairs') {
       const cards = page.locator('button[data-look]');
-      for (const [i, { note }] of pairCards!.entries()) {
+      const partners = question.partners!;
+      for (const [i, { note }] of question.cards.entries()) {
         await cards.nth(i).click();
-        await cards.nth(3 + partners!.findIndex((p) => p.note.letter === note.letter)).click();
+        await cards.nth(3 + partners.findIndex((p) => p.note.note.letter === note.note.letter)).click();
       }
       await page.getByRole('button', { name: ptBR.staff.pairs.ready }).click();
       await expect(page.getByRole('status')).toContainText(ptBR.staff.pairs.rightLine);

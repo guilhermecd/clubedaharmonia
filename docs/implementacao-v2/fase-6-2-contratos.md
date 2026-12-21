@@ -201,7 +201,7 @@ Durante o trabalho, só o que mudava; no fim, tudo uma vez.
 |---|---|
 | `pnpm lint`, `pnpm format:check`, `pnpm typecheck` | ok |
 | `pnpm test` (i18n 3, theory 51, games 763, web 233, API 388: unitários e ponta a ponta, inclusive `transactions.e2e`) | 1.438 passaram, 145 s |
-| Playwright (celular 390, celular 360, computador), 4 workers | ver o PR |
+| Playwright (celular 390, celular 360, computador), 4 workers | 649 passaram, 14 pulados (a primeira rodada achou 3 testes do `t4.spec.ts` × 3 tamanhos lendo os nomes antigos; corrigidos, e o apoio dos testes passou a usar `PublicQuestion`, então a compilação acusa o próximo) |
 
 Testes novos: `contracts.test.ts` (151), `contract.spec.ts` (141), `stored-records.e2e.test.ts` (3),
 `src/api/contract.test.ts` (tipos), retirada da T2.7 1.0 por `prompt`, Revisão da sequência sem

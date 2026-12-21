@@ -3,23 +3,11 @@ import { type PitchedNote, diatonicShift, midiOf } from '@clube/theory';
 import { ptBR } from '@clube/i18n';
 import { type APIRequestContext, type Page, type TestInfo, expect } from '@playwright/test';
 import { E2E_API_URL } from '../../playwright.config';
-import { type TrailAnswer, type TrailQuestion } from '@clube/games';
+import { type PublicQuestion, type TrailAnswer, type TrailQuestion } from '@clube/games';
 import { giveAnswer, rightAnswers } from './answers';
 
-/** A question as the API sends it (the fields these tests read). */
-export interface Question {
-  kind: string;
-  cards?: { note: { letter: string }; letter: string }[];
-  pairCards?: { note: { letter: string } }[];
-  partners?: { note: { letter: string } }[];
-  ask?: string;
-  names?: string[];
-  notes?: { letter: string }[];
-  prompt?: { type?: string; clefSign?: string; note?: { letter: string; octave: number } };
-  start?: number;
-  minStep?: number;
-  maxStep?: number;
-}
+/** A question as the API sends it: the contract of `@clube/games`, as the screens get it. */
+export type Question = PublicQuestion;
 
 /**
  * Tells apart the e-mails of tests that start at the same moment: several tests of one part run

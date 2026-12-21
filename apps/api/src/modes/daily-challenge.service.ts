@@ -102,10 +102,12 @@ export class DailyChallengeService {
   /**
    * The part of the day's challenge. The first student to open it fixes it for the day; until
    * then it comes from the stages every student of the class has opened (level 1, so all can).
+   * A part fixed earlier in a stage no longer open here (`STAGE_AVAILABILITY` changed) is left
+   * aside, kept as it was in its tries: the day's challenge comes from the open stages.
    */
   async challengeSubstage(classroomsId: string, date: string): Promise<string | null> {
     const first = await this.sessions.firstChallengePart(classroomsId, date);
-    if (first) return first;
+    if (first && this.catalog.findSubstage(first)) return first;
     const [students, rows, released] = await Promise.all([
       this.enrollments.studentIds(classroomsId),
       this.progressRows.stagesOfClass(classroomsId),

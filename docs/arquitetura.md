@@ -169,6 +169,11 @@ Se faltar uma peça, a compilação ou um teste aponta: `switch` exaustivo em `p
 - **Uma etapa não aberta é "em breve"** (`trailFor`), sem partes. Assim nada dela pode ser liberado, passado como tarefa, jogado ou entrar em relatório, sem exceção por etapa.
 - **A API lê a trilha só pelo `StageCatalog`** (`apps/api/src/trail/stage-catalog.ts`); o ESLint barra o acesso direto ao catálogo de `@clube/games`.
 - **O front mostra o que a API diz** (`GET /trail/availability`, `useOpenTrail`); `findSubstage` sem trilha serve só para o conteúdo (título, jogo, níveis).
+- **Trava contra engano:** `implemented` só é aceito se todas as origens de `WEB_ORIGIN` forem de desenvolvimento (localhost) ou da homologação (`HOMOLOGATION_ORIGINS` em `apps/api/src/config/env.ts`). Caso contrário, a API não sobe e a versão que está no ar continua.
+- **Mudança de política** (uma etapa deixa de estar aberta): nada é apagado.
+  - Os erros dela ficam gravados, mas saem da Revisão e da contagem até ela abrir de novo.
+  - Uma rodada dela começada antes não aceita mais respostas (409) e conta como abandonada.
+  - Se o Desafio do dia estava numa parte dela, o desafio passa a vir de uma etapa aberta; as tentativas já feitas ficam.
 - **Um fluxo só por etapa:** na homologação, a etapa funciona como as autorizadas, sem modo paralelo.
 - **Aberta na homologação não é aprovada:** as validações pedagógicas seguem registradas na ficha da etapa.
 

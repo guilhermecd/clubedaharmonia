@@ -185,6 +185,9 @@ export class GamesService {
     const planned = questions[dto.position];
     if (!planned) throw new ConflictException('no such question');
     const { question, substage, level } = planned;
+    // a stage closed in this environment since the round was drawn (STAGE_AVAILABILITY changed):
+    // the round stays as it was, with its answers, and counts as abandoned
+    if (!this.catalog.findSubstage(substage)) throw new ConflictException('this round is closed');
     const answer = trailAnswer(dto);
     if (!answer || !answerFits(question, answer)) {
       throw new BadRequestException(answerHelp(question));

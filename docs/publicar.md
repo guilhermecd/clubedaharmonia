@@ -35,7 +35,7 @@ Depois disso, **não cole o `app.yaml` inteiro de novo**: os textos de exemplo a
 
 **Etapas abertas por ambiente** (a API decide; o site só mostra o que ela diz): no componente **api**, a variável `STAGE_AVAILABILITY`, em Run time.
 - **Homologação:** `implemented`. Toda etapa construída (hoje T1 a T5) funciona como as outras em todos os fluxos: trilha, liberação, tarefas, Treino livre, Desafio do dia, Revisão e relatórios.
-- **Produção:** `authorized`, que também é o valor quando a variável falta. Só abrem as etapas autorizadas pelo dono, listadas em `AUTHORIZED_STAGES` (`packages/games/src/trail/stages.ts`).
+- **Produção:** `authorized`, que também é o valor quando a variável falta. Com `implemented` num site que não é o da homologação, a API se recusa a subir e a versão anterior continua no ar. Só abrem as etapas autorizadas pelo dono, listadas em `AUTHORIZED_STAGES` (`packages/games/src/trail/stages.ts`).
 - O componente **web** não tem variável para isso. Se existirem `PREVIEW_PARTS` (api) ou `VITE_PREVIEW_PARTS` (web), de uma versão anterior, apague as duas.
 
 ## 4. Conferir

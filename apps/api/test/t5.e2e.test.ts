@@ -129,6 +129,69 @@ describe('stage T5 (built: open in homologação, closed in production)', () => 
     });
   });
 
+  describe('a change of policy (homologação → production): history kept, nothing closed offered', () => {
+    it('the errors of T5 stay recorded but leave the Revisão, and come back if T5 opens again', async () => {
+      const { student } = await classAtT5('t5-shift-review');
+      homologation();
+      await get('/trail', student.token).expect(200);
+      const round = await post('/trail/rounds', student.token, { substage: 'T5.1', cardSeen: true }).expect(200);
+      await answerRound(app, student.token, round.body.sessionId, 2);
+      const kept = await prisma.reviewItem.count({ where: { stage: 'T5' } });
+      expect(kept).toBeGreaterThan(0);
+      vi.restoreAllMocks();
+      expect((await get('/review', student.token).expect(200)).body.items).toEqual([]);
+      expect((await get('/students/me/summary', student.token).expect(200)).body.reviewCount).toBe(0);
+      await post('/review/rounds', student.token, {}).expect(409);
+      // the record and its answers are untouched
+      expect(await prisma.reviewItem.count({ where: { stage: 'T5' } })).toBe(kept);
+      expect(await prisma.answer.count({ where: { gameSessionsId: round.body.sessionId } })).toBe(10);
+      homologation();
+      expect((await get('/review', student.token).expect(200)).body.items).toHaveLength(kept);
+    });
+
+    it('a round of T5 begun in homologação cannot be answered on in production, and stays as it was', async () => {
+      const { student } = await classAtT5('t5-shift-round');
+      homologation();
+      await get('/trail', student.token).expect(200);
+      const round = await post('/trail/rounds', student.token, { substage: 'T5.1', cardSeen: true }).expect(200);
+      const sessionId = round.body.sessionId as string;
+      await answerRound(app, student.token, sessionId, 3, 3);
+      const progress = await prisma.stageProgress.findMany({ where: { stage: 'T5' } });
+      vi.restoreAllMocks();
+      const [question] = (await questionsOf(app, sessionId)).slice(3);
+      await post(`/games/sessions/${sessionId}/answers`, student.token, {
+        position: 3,
+        ...answerTo(question!, true),
+      }).expect(409);
+      // nothing deleted, nothing counted
+      expect(await prisma.gameSession.findUnique({ where: { id: sessionId } })).toMatchObject({ finishedAt: null });
+      expect(await prisma.answer.count({ where: { gameSessionsId: sessionId } })).toBe(3);
+      expect(await prisma.stageProgress.findMany({ where: { stage: 'T5' } })).toEqual(progress);
+    });
+
+    it('a Desafio do dia fixed on T5 in homologação gives way, in production, to one of an open stage', async () => {
+      const { token, classroomId, inviteCode } = await teacherWithClassroom(app, 't5-shift-challenge');
+      const lia = await joinAsStudent(app, inviteCode, 'Lia');
+      const bia = await joinAsStudent(app, inviteCode, 'Bia');
+      homologation();
+      await api(app)
+        .put(`/classrooms/${classroomId}/trail/released`)
+        .auth(token, { type: 'bearer' })
+        .send({ substages: ['T5.6'], released: true })
+        .expect(200);
+      const fixed = await post('/daily-challenge/rounds', lia.token, {}).expect(200);
+      expect((await get('/daily-challenge', lia.token).expect(200)).body.substage).toMatch(/^T5\./);
+      vi.restoreAllMocks();
+      const today = await get('/daily-challenge', bia.token).expect(200);
+      expect(today.body.substage).toMatch(/^T[1-4]\./);
+      expect(today.body.game).not.toBeNull();
+      await post('/daily-challenge/rounds', bia.token, {}).expect(200);
+      // Lia's try stays hers: played today, not offered again
+      expect((await get('/daily-challenge', lia.token).expect(200)).body.played).not.toBeNull();
+      expect(await prisma.gameSession.count({ where: { id: fixed.body.sessionId } })).toBe(1);
+    });
+  });
+
   describe('in homologação (every stage built), T5 works like T1 to T4', () => {
     beforeEach(() => homologation());
 

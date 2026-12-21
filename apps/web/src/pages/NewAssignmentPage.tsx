@@ -8,6 +8,7 @@ import {
   useCreateAssignment,
   useGetAssignmentDraft,
 } from '../api/generated';
+import { taskStages, useOpenTrail } from '../api/open-trail';
 import { useAuth } from '../auth/AuthProvider';
 import { Alert } from '../components/atoms';
 import { AssignmentForm, AssignmentPreview, type TaskStage, defaultDueDate } from '../components/organisms';
@@ -21,6 +22,7 @@ export function NewAssignmentPage() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const [stage, setStage] = useState<TaskStage>('T2');
+  const trail = useOpenTrail();
   const [preview, setPreview] = useState<{ substages: string[]; dueDate: string } | null>(null);
   const draft = useGetAssignmentDraft(classroomId, { stage });
   const backTo = `/teacher/classrooms/${classroomId}`;
@@ -40,9 +42,10 @@ export function NewAssignmentPage() {
   return (
     <TeacherTemplate title={t('teaching.task.title')}>
       {draft.isError && <Alert>{t('classroom.notFound')}</Alert>}
-      {draft.data && (
+      {draft.data && trail && (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,65ch)_minmax(0,45ch)]">
           <AssignmentForm
+            stages={taskStages(trail)}
             // a new stage starts a new form: its parts come checked again
             key={draft.data.stage}
             draft={draft.data}

@@ -3,6 +3,7 @@ import { parseTrailAnswer, readStoredQuestion } from '@clube/games/stored';
 import { Injectable, Logger } from '@nestjs/common';
 import type { GameMode, ReviewItem } from '../generated/prisma/client.js';
 import { ReviewItemsRepository } from '../repositories/review-items.repository.js';
+import { StageCatalog } from '../trail/stage-catalog.js';
 
 /** Right answers in the Revisão that take an error off the list. */
 export const REVIEW_HITS_TO_CLEAR = 2;
@@ -30,7 +31,10 @@ export interface OpenReviewItem extends Omit<ReviewItem, 'question' | 'lastAnswe
 export class ReviewService {
   private readonly logger = new Logger(ReviewService.name);
 
-  constructor(private readonly items: ReviewItemsRepository) {}
+  constructor(
+    private readonly items: ReviewItemsRepository,
+    private readonly catalog: StageCatalog,
+  ) {}
 
   /**
    * Keeps the list up to date after an answer. `reviewItemId` is the item a Revisão question
@@ -71,11 +75,15 @@ export class ReviewService {
    * The errors still on the list, most missed first, their question checked. An error kept from
    * content 1.0 whose question left the app (the stems of T4.8, the melody of T2.7) stays in the
    * history as it was, but is never offered again; one whose record does not fit is not offered
-   * either, and is reported: the record is never changed or deleted here.
+   * either, and is reported: the record is never changed or deleted here. An error of a stage not
+   * open in this environment (`STAGE_AVAILABILITY`) is kept as it is and comes back if the stage
+   * opens again; meanwhile it is neither offered nor counted.
    */
   async openItems(studentId: string, classroomsId: string): Promise<OpenReviewItem[]> {
     const items = await this.items.open(studentId, classroomsId);
+    const open = new Set<string>(this.catalog.available());
     return items.flatMap((item): OpenReviewItem[] => {
+      if (!open.has(item.stage)) return [];
       const read = readStoredQuestion(item.question);
       if (read.status === 'retired') return [];
       const last = parseTrailAnswer(item.lastAnswer);

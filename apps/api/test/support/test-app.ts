@@ -1,8 +1,10 @@
 import 'reflect-metadata';
-import { type TrailAnswer, type TrailQuestion, fillExample, hasOptions } from '@clube/games';
+import { type StageAvailability, type TrailAnswer, type TrailQuestion, fillExample, hasOptions } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
+import { vi } from 'vitest';
 import { AppModule } from '../../src/app.module.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 import { setupApp } from '../../src/setup-app.js';
@@ -147,4 +149,16 @@ export async function openRoundOfV1(
     },
   });
   return { sessionId: round.id };
+}
+
+/**
+ * The stages open in this test, as the API configuration would set them (`STAGE_AVAILABILITY`):
+ * the tests run with production's (`authorized`, in `.env.test`); `implemented` is homologação's.
+ * Undone by `vi.restoreAllMocks()`.
+ */
+export function stageAvailability(app: INestApplication, policy: StageAvailability): void {
+  const config = app.get(ConfigService);
+  const get = config.get.bind(config) as (key: string, options?: object) => unknown;
+  vi.spyOn(config, 'get').mockImplementation(((key: string, options?: object) =>
+    key === 'STAGE_AVAILABILITY' ? policy : get(key, options)) as never);
 }

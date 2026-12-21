@@ -41,9 +41,9 @@ export function partsWithGame(stage: Stage, game: TrailGame): string[] {
     .map((s) => s.id);
 }
 
-/** The games of Treino livre a stage has (playable parts only). */
-export function practiceGamesOf(stageId: string): PracticeGame[] {
-  const stage = findStage(stageId);
+/** The games of Treino livre a stage of a trail has (playable parts only). */
+export function practiceGamesOf(stageId: string, trail: readonly Stage[]): PracticeGame[] {
+  const stage = findStage(stageId, trail);
   if (!stage) return [];
   return PRACTICE_GAMES.filter((g) => partsWithGame(stage, g).length > 0);
 }
@@ -321,9 +321,13 @@ export function challengeSeed(classroomId: string, date: string): number {
  * The part of a Desafio do dia, among the parts of the stages the whole class has opened:
  * the latest of those stages, one of its playable parts (not its review), chosen by the seed.
  */
-export function challengePart(commonStages: readonly string[], seed: number): string | undefined {
+export function challengePart(
+  trail: readonly Stage[],
+  commonStages: readonly string[],
+  seed: number,
+): string | undefined {
   const random = seededRandom(seed);
-  const stages = commonStages.map(findStage).filter((s): s is Stage => s !== undefined);
+  const stages = commonStages.map((id) => findStage(id, trail)).filter((s): s is Stage => s !== undefined);
   for (const stage of stages.reverse()) {
     const parts = stage.substages.filter((s) => s.game !== 'mixed' && s.assetsReady && isPlayableSubstage(s.id));
     if (parts.length > 0) return pick(random, parts).id;

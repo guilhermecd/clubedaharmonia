@@ -3,9 +3,9 @@ import { expect, test } from '@playwright/test';
 import { fits, playRound, tryPart, tryRound } from './support/trial';
 
 /*
- * T5 · Figuras e pausas, still in preview: played as a teacher trying the parts (the test API
- * runs with PREVIEW_PARTS). One round all right on the screen for each mechanic, the mistakes of
- * the two built answers, and the cards of a part.
+ * T5 · Figuras e pausas, open as in homologação (the test API runs with
+ * STAGE_AVAILABILITY=implemented). One round all right on the screen for each mechanic, the
+ * mistakes of the two built answers, the cards of a part, and a student reaching it on the trail.
  */
 
 const LEVELS: readonly [string, number, string][] = [

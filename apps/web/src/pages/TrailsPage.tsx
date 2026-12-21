@@ -1,13 +1,13 @@
-import { type Stage, type Substage, isPlayableSubstage, minimumRounds, readySubstages } from '@clube/games';
+import { type Stage, type Substage, minimumRounds, readySubstages } from '@clube/games';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
-import { ButtonLink, Pill } from '../components/atoms';
+import { useOpenTrail } from '../api/open-trail';
+import { ButtonLink, LoadingText, Pill } from '../components/atoms';
 import { type Column, DataTable, TrailPanel } from '../components/organisms';
 import { TeacherTemplate } from '../components/templates';
 import { gameName, stageTitle, substageTitle } from '../game-text/trail-text';
-import { TRAILS, trailName } from '../game-text/trails';
-import { PREVIEW_PARTS } from '../preview';
+import { trailName, trailsOf } from '../game-text/trails';
 import { tryLevelPath } from './trial-paths';
 
 type Row = { id: string; stage: Stage; part?: Substage };
@@ -16,11 +16,10 @@ type Row = { id: string; stage: Stage; part?: Substage };
  * "Trilhas": what exists in the app, to consult and to try, with or without a class. Releasing to
  * students is done inside each class.
  */
-/** A part still being built that a teacher may try here (where the build allows it). */
-const previewable = (part: Substage): boolean => PREVIEW_PARTS && !part.assetsReady && isPlayableSubstage(part.id);
-
 export function TrailsPage() {
   const { t } = useTranslation();
+  // the stages open here, as the API says
+  const openTrail = useOpenTrail();
   // back from trying a part, its stage is still open
   const [search] = useSearchParams();
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set(search.getAll('stage')));
@@ -61,10 +60,9 @@ export function TrailsPage() {
       header: t('trails.columnStatus'),
       cell: ({ stage, part }) => {
         const ready = part ? part.assetsReady : readySubstages(stage).length > 0;
-        const preview = !ready && (part ? previewable(part) : stage.substages.some(previewable));
         return (
           <Pill tone={ready ? 'done' : 'neutral'} className="text-base!">
-            {t(ready ? 'trails.ready' : preview ? 'trails.preview' : 'trails.comingSoon')}
+            {t(ready ? 'trails.ready' : 'trails.comingSoon')}
           </Pill>
         );
       },
@@ -75,7 +73,7 @@ export function TrailsPage() {
       hideHeader: true,
       align: 'right',
       cell: ({ part }) =>
-        part && (part.assetsReady || previewable(part)) ? (
+        part?.assetsReady ? (
           <ButtonLink
             to={tryLevelPath(undefined, part.id)}
             aria-label={t('trial.tryPart', { part: part.id })}
@@ -89,32 +87,34 @@ export function TrailsPage() {
 
   return (
     <TeacherTemplate title={t('trails.title')} subtitle={t('trails.subtitle')}>
-      {TRAILS.map((trail) => (
-        <TrailPanel
-          key={trail.number}
-          trail={trail}
-          detail={
-            trail.stages.length === 0
-              ? t('trails.noStagesShort')
-              : `${t('trails.stages', { count: trail.stages.length })} · ${t('trails.readyCount', {
-                  count: trail.stages.filter((s) => readySubstages(s).length > 0).length,
-                })}`
-          }
-        >
-          <DataTable
-            rows={trail.stages.map((stage): Row => ({ id: stage.id, stage }))}
-            columns={columns}
-            getRowId={(r) => r.id}
-            caption={trailName(t, trail)}
-            empty={null}
-            childRows={{
-              of: ({ stage, part }) => (part ? [] : stage.substages.map((p): Row => ({ id: p.id, stage, part: p }))),
-              isOpen: (r) => open.has(r.id),
-              onToggle: (r) => toggle(r.id),
-            }}
-          />
-        </TrailPanel>
-      ))}
+      {!openTrail && <LoadingText />}
+      {openTrail &&
+        trailsOf(openTrail).map((trail) => (
+          <TrailPanel
+            key={trail.number}
+            trail={trail}
+            detail={
+              trail.stages.length === 0
+                ? t('trails.noStagesShort')
+                : `${t('trails.stages', { count: trail.stages.length })} · ${t('trails.readyCount', {
+                    count: trail.stages.filter((s) => readySubstages(s).length > 0).length,
+                  })}`
+            }
+          >
+            <DataTable
+              rows={trail.stages.map((stage): Row => ({ id: stage.id, stage }))}
+              columns={columns}
+              getRowId={(r) => r.id}
+              caption={trailName(t, trail)}
+              empty={null}
+              childRows={{
+                of: ({ stage, part }) => (part ? [] : stage.substages.map((p): Row => ({ id: p.id, stage, part: p }))),
+                isOpen: (r) => open.has(r.id),
+                onToggle: (r) => toggle(r.id),
+              }}
+            />
+          </TrailPanel>
+        ))}
     </TeacherTemplate>
   );
 }

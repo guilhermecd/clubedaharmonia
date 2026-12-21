@@ -4,7 +4,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { session } from '../auth/session';
-import { fakeApiRoutes, renderAt, teacherUser } from '../testing/render';
+import { AVAILABILITY, fakeApiRoutes, renderAt, teacherUser } from '../testing/render';
 
 const CLASS = 'c1';
 const T = ptBR.teaching.trail;
@@ -147,19 +147,28 @@ describe('Trilhas: to consult and to try', () => {
     const user = userEvent.setup();
     renderAt('/teacher/trails');
     expect(await screen.findByRole('heading', { level: 1, name: ptBR.trails.title })).toBeInTheDocument();
-    expect(screen.getByText('12 etapas · 4 prontas')).toBeInTheDocument();
+    expect(await screen.findByText('12 etapas · 4 prontas')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'T2 · Notas no teclado' }));
     expect(screen.getAllByRole('rowheader', { name: /^T2\.\d / })).toHaveLength(8);
     expect(screen.getAllByRole('link', { name: /^Experimentar a T2\.\d$/ })).toHaveLength(8);
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 
-  it('a stage being built (T5): its parts to try, marked as a preview (development and homologação)', async () => {
-    fakeApiRoutes({ 'GET /classrooms': [200, []] });
+  it('in homologação (the API opens every built stage), T5 is ready to try like the others', async () => {
+    fakeApiRoutes({ 'GET /classrooms': [200, []], [AVAILABILITY]: [200, { stages: ['T1', 'T2', 'T3', 'T4', 'T5'] }] });
     const user = userEvent.setup();
     renderAt('/teacher/trails');
-    await user.click(await screen.findByRole('button', { name: 'T5 · Figuras e pausas' }));
+    expect(await screen.findByText('12 etapas · 5 prontas')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'T5 · Figuras e pausas' }));
     expect(screen.getAllByRole('link', { name: /^Experimentar a T5\.\d$/ })).toHaveLength(8);
-    expect(screen.getAllByText(ptBR.trails.preview).length).toBeGreaterThanOrEqual(8);
+  });
+
+  it('in production (T5 not authorized), T5 is "em breve", with nothing to try', async () => {
+    fakeApiRoutes({ 'GET /classrooms': [200, []] });
+    renderAt('/teacher/trails');
+    expect(await screen.findByText('12 etapas · 4 prontas')).toBeInTheDocument();
+    // like T6: no part to open, nothing to try
+    expect(screen.queryByRole('button', { name: 'T5 · Figuras e pausas' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^Experimentar a T5/ })).not.toBeInTheDocument();
   });
 });

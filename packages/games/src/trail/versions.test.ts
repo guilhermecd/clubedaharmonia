@@ -7,6 +7,7 @@ import { levelSpec } from '../v2';
 import {
   NEW_PROGRESS,
   REVISED_STAGES,
+  TRAIL,
   type PartShape,
   type ProgressionModel,
   type RevisedStageId,
@@ -97,7 +98,7 @@ function playToTheEnd(parts: readonly PartShape[], model: ProgressionModel): num
 }
 
 /** The parts of a stage as the app plays them. */
-const partsOf = (stage: RevisedStageId) => findStage(stage)!.substages;
+const partsOf = (stage: RevisedStageId) => findStage(stage, TRAIL)!.substages;
 /** The objective of each level of a part, level 1 first, from its recipes. */
 const objectivesOf = (part: PartShape) =>
   Array.from({ length: part.levels }, (_, i) => levelSpec(part.id, i + 1)?.objective);

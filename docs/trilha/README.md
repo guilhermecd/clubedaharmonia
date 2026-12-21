@@ -4,7 +4,7 @@
 - [T2-notas-no-teclado](T2-notas-no-teclado/README.md) — v2.0 oficial desde a fase 6 (20/12/2026); V1–V5 pendentes.
 - [T3-pauta-e-clave-de-sol](T3-pauta-e-clave-de-sol/README.md) — v2.0 oficial desde a fase 6 (20/12/2026); V1–V5 pendentes.
 - [T4-clave-de-fa-e-linhas-suplementares](T4-clave-de-fa-e-linhas-suplementares/README.md) — v2.0 oficial desde a fase 6 (20/12/2026); V1–V5 pendentes.
-- [T5-figuras-e-pausas](T5-figuras-e-pausas/README.md) — v2.0 implementada em pré-visualização (só o professor experimenta); não ativa para alunos.
+- [T5-figuras-e-pausas](T5-figuras-e-pausas/README.md) — v2.0 implementada: aberta na homologação, fechada em produção (não autorizada); V1–V5 pendentes.
 - [T6-compasso-simples](T6-compasso-simples/README.md) — Candidata v2.1 consolidada; não implementada/ativa.
 
 - [T7 — Tom e semitom](T7-tom-e-semitom/README.md) — v2.0 aprovada, consolidada documentalmente; histórico no Git, V1–V5 e implementação pendentes.

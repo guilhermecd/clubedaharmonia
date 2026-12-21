@@ -1,4 +1,4 @@
-import { TRAIL, TRAIL_RULES, nextClosedPart } from '@clube/games';
+import { TRAIL_RULES, nextClosedPart } from '@clube/games';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ClassroomsService } from '../classrooms/classrooms.service.js';
 import { dueDateOf, isFor, runningFrom } from '../common/assignments.js';
@@ -10,6 +10,7 @@ import { AssignmentsRepository } from '../repositories/assignments.repository.js
 import { EnrollmentsRepository } from '../repositories/enrollments.repository.js';
 import { GameSessionsRepository } from '../repositories/game-sessions.repository.js';
 import { currentStageIndex, stageSummary } from '../trail/trail-map.js';
+import { StageCatalog } from '../trail/stage-catalog.js';
 import { ClassProgressService, rowsWithStart } from './class-progress.service.js';
 import type { StudentReportDto, StudentRoundDto } from './dto/teaching.dto.js';
 
@@ -26,6 +27,7 @@ export class StudentReportService {
     private readonly enrollments: EnrollmentsRepository,
     private readonly sessions: GameSessionsRepository,
     private readonly assignments: AssignmentsRepository,
+    private readonly catalog: StageCatalog,
   ) {}
 
   /** One student of the class: where they are, the task, this week, the Revisão and the last rounds. */
@@ -48,13 +50,14 @@ export class StudentReportService {
       this.review.openItems(studentId, classroomId),
       this.assignments.running(classroomId, runningFrom(now)),
     ]);
-    const rows = rowsWithStart(rawRows);
+    const trail = this.catalog.trail();
+    const rows = rowsWithStart(trail, rawRows);
     const task = running.find((a) => isFor(a, studentId));
 
-    const stages = TRAIL.map((stage) => stageSummary(stage, rows));
+    const stages = trail.map((stage) => stageSummary(stage, rows));
     const index = currentStageIndex(stages, rows, task?.stage ?? undefined);
     const open = stages[index];
-    const placeId = open?.currentNumber ? TRAIL[index]!.substages[open.currentNumber - 1]!.id : null;
+    const placeId = open?.currentNumber ? trail[index]!.substages[open.currentNumber - 1]!.id : null;
     const placeRow = rows.find((r) => r.substage === placeId);
 
     const seconds = weekSessions.reduce((sum, s) => {
@@ -94,7 +97,7 @@ export class StudentReportService {
       reviewCount: reviewItems.length,
       mostMissed: reviewItems.slice(0, MOST_MISSED).map(toReviewItemDto),
       rounds,
-      nextSubstage: nextClosedPart(new Set(rows.map((r) => r.substage)), placeId)?.id ?? null,
+      nextSubstage: nextClosedPart(trail, new Set(rows.map((r) => r.substage)), placeId)?.id ?? null,
     };
   }
 }

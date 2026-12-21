@@ -1,4 +1,3 @@
-import { findSubstage } from '@clube/games';
 import type { AssignmentWithStudents } from '../repositories/assignments.repository.js';
 import { addDays, localDate, startOfLocalDay } from '../reports/week.js';
 
@@ -25,11 +24,13 @@ export function isFor(assignment: AssignmentWithStudents, studentId: string): bo
   return assignment.allStudents || assignment.students.some((s) => s.studentId === studentId);
 }
 
-/** Parts of an assignment in trail order. */
+/** Parts of an assignment in trail order (by their codes: "T2.10" after "T2.9", T10 after T9). */
 export function inTrailOrder(substages: readonly string[]): string[] {
   const order = (id: string) => {
-    const found = findSubstage(id);
-    return found ? Number(found.stage.id.slice(1)) * 100 + found.index : Number.MAX_SAFE_INTEGER;
+    const [stage, part] = id.slice(1).split('.').map(Number);
+    return stage !== undefined && part !== undefined && /^T\d+\.\d+$/.test(id)
+      ? stage * 100 + part
+      : Number.MAX_SAFE_INTEGER;
   };
   return [...substages].sort((a, b) => order(a) - order(b));
 }

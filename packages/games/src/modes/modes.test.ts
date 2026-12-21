@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { gradeAnswer } from '../keyboard/questions';
 import { noteAsked } from '../keyboard/rounds';
 import { drawTrailRound } from '../v2';
+import { TRAIL } from '../trail';
 import {
   challengePart,
   drawMixedRound,
@@ -17,10 +18,10 @@ import {
 
 describe('Treino livre', () => {
   it('lists the games each stage has', () => {
-    expect(practiceGamesOf('T2')).toEqual(['find', 'lightning', 'listen', 'sequence']);
-    expect(practiceGamesOf('T3')).toEqual(['find', 'lightning', 'listen', 'place', 'sequence']);
-    expect(practiceGamesOf('T4')).toEqual(['find', 'lightning', 'listen', 'spot', 'pairs', 'place', 'sequence']);
-    expect(practiceGamesOf('T9')).toEqual([]);
+    expect(practiceGamesOf('T2', TRAIL)).toEqual(['find', 'lightning', 'listen', 'sequence']);
+    expect(practiceGamesOf('T3', TRAIL)).toEqual(['find', 'lightning', 'listen', 'place', 'sequence']);
+    expect(practiceGamesOf('T4', TRAIL)).toEqual(['find', 'lightning', 'listen', 'spot', 'pairs', 'place', 'sequence']);
+    expect(practiceGamesOf('T9', TRAIL)).toEqual([]);
   });
 
   it('draws 10 questions from the parts, the same for the same seed, numbered in order', () => {
@@ -63,9 +64,9 @@ describe('Desafio do dia', () => {
   });
 
   it('picks a part of the latest stage the whole class opened', () => {
-    expect(challengePart(['T1', 'T2'], 5)).toMatch(/^T2\.[1-7]$/);
-    expect(challengePart(['T1'], 5)).toMatch(/^T1\./);
-    expect(challengePart([], 5)).toBeUndefined();
+    expect(challengePart(TRAIL, ['T1', 'T2'], 5)).toMatch(/^T2\.[1-7]$/);
+    expect(challengePart(TRAIL, ['T1'], 5)).toMatch(/^T1\./);
+    expect(challengePart(TRAIL, [], 5)).toBeUndefined();
   });
 
   it('turns the day in São Paulo, not in UTC', () => {

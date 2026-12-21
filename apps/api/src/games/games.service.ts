@@ -1,7 +1,6 @@
 import {
   CONTENT_VERSION,
   answerFits,
-  findSubstage,
   gradeAnswer,
   isPlayableLevel,
   isPlayableSubstage,
@@ -19,16 +18,15 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { ClassroomsService } from '../classrooms/classrooms.service.js';
 import type { AuthUser } from '../common/auth/auth-user.js';
 import { isUniqueViolation } from '../prisma/prisma-errors.js';
-import type { Env } from '../config/env.js';
 import { TransactionHost } from '../prisma/transaction-host.js';
 import { AnswersRepository } from '../repositories/answers.repository.js';
 import { GameSessionsRepository } from '../repositories/game-sessions.repository.js';
 import type { TrailRoundDto } from '../trail/dto/trail.dto.js';
 import { TrailService } from '../trail/trail.service.js';
+import { StageCatalog } from '../trail/stage-catalog.js';
 import { answerHelp, evidenceOf, questionJson, trailAnswer } from './answer-record.js';
 import type { AnswerResultDto, SubmitAnswerDto } from './dto/answer.dto.js';
 import type { MixedRoundDto } from './dto/mixed-round.dto.js';
@@ -52,7 +50,7 @@ export class GamesService {
     private readonly trail: TrailService,
     private readonly classrooms: ClassroomsService,
     private readonly transaction: TransactionHost,
-    private readonly config: ConfigService<Env, true>,
+    private readonly catalog: StageCatalog,
   ) {}
 
   /**
@@ -95,7 +93,7 @@ export class GamesService {
    * Opens a round for a teacher to try a part, at the level they choose, open to the class or
    * not. The session is marked as a trial and tied to no class, so nothing of the class ever
    * counts it: reports, trail progress, Revisão, Desafio do dia.
-   * The route accepts a fixed seed only where parts can be previewed (`PREVIEW_PARTS`).
+   * Only a part open in this environment (`StageCatalog`), like every other flow.
    */
   async openTrialRound(
     user: AuthUser,
@@ -105,14 +103,13 @@ export class GamesService {
     seed: number = newSeed(),
     variant?: VariantName,
   ): Promise<TrailRoundDto> {
-    const preview = this.config.get('PREVIEW_PARTS', { infer: true });
     // from Trilhas there is no class; from a class, it must be theirs
     if (classroomId) await this.classrooms.findManaged(user, classroomId);
-    const found = findSubstage(substageId);
+    const found = this.catalog.findSubstage(substageId);
     if (!found) throw new NotFoundException('no such part');
     const { stage, substage } = found;
-    const ready = substage.assetsReady || preview;
-    if (!ready || !isPlayableSubstage(substage.id)) throw new ConflictException('this part is not ready yet');
+    if (!substage.assetsReady || !isPlayableSubstage(substage.id))
+      throw new ConflictException('this part is not ready yet');
     if (level > substage.levels) throw new BadRequestException(`${substage.id} has ${substage.levels} level(s)`);
     if (!isPlayableLevel(substage.id, level)) throw new ConflictException('this level is not ready yet');
     // T5-O19: the variant a student meets after 0, 1 or 2 good rounds, without recording any
@@ -188,6 +185,9 @@ export class GamesService {
     const planned = questions[dto.position];
     if (!planned) throw new ConflictException('no such question');
     const { question, substage, level } = planned;
+    // a stage closed in this environment since the round was drawn (STAGE_AVAILABILITY changed):
+    // the round stays as it was, with its answers, and counts as abandoned
+    if (!this.catalog.findSubstage(substage)) throw new ConflictException('this round is closed');
     const answer = trailAnswer(dto);
     if (!answer || !answerFits(question, answer)) {
       throw new BadRequestException(answerHelp(question));

@@ -13,11 +13,13 @@ import { CurrentUser, Roles } from '../common/auth/decorators.js';
 import {
   ReleaseTrailDto,
   ReleasedPartsDto,
+  StageAvailabilityDto,
   StageDetailDto,
   TrailDto,
   UnlockResultDto,
   UnlockTrailDto,
 } from './dto/trail.dto.js';
+import { StageCatalog } from './stage-catalog.js';
 import { TrailReleaseService } from './trail-release.service.js';
 import { TrailService } from './trail.service.js';
 
@@ -28,7 +30,17 @@ export class TrailController {
   constructor(
     private readonly trail: TrailService,
     private readonly release: TrailReleaseService,
+    private readonly catalog: StageCatalog,
   ) {}
+
+  @Get('trail/availability')
+  @ApiOperation({
+    summary: 'The stages open in this environment (decided by the API configuration, never by the client)',
+  })
+  @ApiOkResponse({ type: StageAvailabilityDto })
+  getAvailability(): StageAvailabilityDto {
+    return { stages: this.catalog.available() };
+  }
 
   @Roles('student')
   @Get('trail')

@@ -1,5 +1,5 @@
 # T5 — Figuras e pausas
-Consolidação documental da v2.0 aprovada em 18/12/2026, submetida à revisão em 20/12/2026. **Implementada em pré-visualização (fase 7, [registro](IMPLEMENTACAO.md)); não ativa para alunos.** 8 partes, 19 níveis/objetivos, 34 famílias, 6 mecânicas, 28 rodadas D11 / 20 piloto híbrido inativo. D17 acumulativa; avaliação independente, CP experimental. Histórico original: [v2.0 aprovada](https://github.com/guilhermecd/clubedaharmonia/tree/ab037bc5e061a385f13a5bbe6a68cfdc734378de/docs/trilha/T5-figuras-e-pausas/revisao-v2.0/).
+Consolidação documental da v2.0 aprovada em 18/12/2026, submetida à revisão em 20/12/2026. **Implementada (fase 7, [registro](IMPLEMENTACAO.md)): aberta na homologação como as demais etapas; fechada em produção (não autorizada).** 8 partes, 19 níveis/objetivos, 34 famílias, 6 mecânicas, 28 rodadas D11 / 20 piloto híbrido inativo. D17 acumulativa; avaliação independente, CP experimental. Histórico original: [v2.0 aprovada](https://github.com/guilhermecd/clubedaharmonia/tree/ab037bc5e061a385f13a5bbe6a68cfdc734378de/docs/trilha/T5-figuras-e-pausas/revisao-v2.0/).
  
 | Documento | Finalidade |
 |---|---|

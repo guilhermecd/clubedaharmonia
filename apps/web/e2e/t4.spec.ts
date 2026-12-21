@@ -358,7 +358,7 @@ test('Leia e toque, level 2: says which way the Dó central is, until it is on t
   else expect(seen.size).toBeGreaterThan(0);
 });
 
-test('Revisão: the 3rd good round of level 2 finishes the T4', async ({ page, request }, info) => {
+test('Revisão: the 3rd good round of level 2 finishes the T4, and the T5 opens', async ({ page, request }, info) => {
   test.slow();
   const api = async (path: string, data: object, token?: string) => {
     const headers = token ? { Authorization: `Bearer ${token}` } : {};
@@ -392,6 +392,8 @@ test('Revisão: the 3rd good round of level 2 finishes the T4', async ({ page, r
   expect(level).toBe(2);
   await playRound(page, info, sessionId);
   await expect(page.getByText('T4 concluída')).toBeVisible();
-  // the next stage has no parts yet
-  await expect(page.getByText('A T5 chega em breve.')).toBeVisible();
+  // the test API opens every built stage, as homologação: T5 opens, as any next stage (in
+  // production, where T5 is not authorized, it would be "A T5 chega em breve.")
+  await expect(page.getByRole('heading', { name: 'Você abriu a T5!' })).toBeVisible();
+  await expect(page.getByText(ptBR.trail.stages.T5).first()).toBeVisible();
 });

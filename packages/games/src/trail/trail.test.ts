@@ -124,13 +124,13 @@ describe('teacher helpers', () => {
   });
 
   it('the next part to open is the first one of the trail not open yet', () => {
-    expect(nextClosedPart(new Set(['T1.1']))?.id).toBe('T1.2');
-    expect(nextClosedPart(new Set(['T1.1', 'T1.2', 'T3.1']))?.id).toBe('T1.3');
+    expect(nextClosedPart(TRAIL, new Set(['T1.1']))?.id).toBe('T1.2');
+    expect(nextClosedPart(TRAIL, new Set(['T1.1', 'T1.2', 'T3.1']))?.id).toBe('T1.3');
     const t1 = readySubstages(T1).map((s) => s.id);
-    expect(nextClosedPart(new Set(t1))?.id).toBe('T2.1');
+    expect(nextClosedPart(TRAIL, new Set(t1))?.id).toBe('T2.1');
     // opened by hand ahead of the trail: goes on from there, then back to what was skipped
-    expect(nextClosedPart(new Set(['T1.1', 'T2.1']), 'T2.1')?.id).toBe('T2.2');
-    expect(nextClosedPart(new Set(['T1.1', 'T3.8']), 'T3.8')?.id).toBe('T4.1');
-    expect(nextClosedPart(new Set(['T1.1', 'T4.9']), 'T4.9')?.id).toBe('T1.2');
+    expect(nextClosedPart(TRAIL, new Set(['T1.1', 'T2.1']), 'T2.1')?.id).toBe('T2.2');
+    expect(nextClosedPart(TRAIL, new Set(['T1.1', 'T3.8']), 'T3.8')?.id).toBe('T4.1');
+    expect(nextClosedPart(TRAIL, new Set(['T1.1', 'T4.9']), 'T4.9')?.id).toBe('T1.2');
   });
 });

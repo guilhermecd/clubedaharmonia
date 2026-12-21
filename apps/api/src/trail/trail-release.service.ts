@@ -1,4 +1,4 @@
-import { type Stage, type Substage, TRAIL, findStage, findSubstage, readySubstages } from '@clube/games';
+import { type Stage, type Substage, readySubstages } from '@clube/games';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { ClassroomsService } from '../classrooms/classrooms.service.js';
 import type { AuthUser } from '../common/auth/auth-user.js';
@@ -6,6 +6,7 @@ import { TransactionHost } from '../prisma/transaction-host.js';
 import { EnrollmentsRepository } from '../repositories/enrollments.repository.js';
 import { StageProgressRepository } from '../repositories/stage-progress.repository.js';
 import { TrailReleasesRepository } from '../repositories/trail-releases.repository.js';
+import { StageCatalog } from './stage-catalog.js';
 import type { ReleaseTrailDto, ReleasedPartsDto, UnlockResultDto, UnlockTrailDto } from './dto/trail.dto.js';
 
 /** Opening again this soon undoes the closing: the part keeps the date it had. */
@@ -23,6 +24,7 @@ export class TrailReleaseService {
     private readonly progressRows: StageProgressRepository,
     private readonly releases: TrailReleasesRepository,
     private readonly transaction: TransactionHost,
+    private readonly catalog: StageCatalog,
   ) {}
 
   /**
@@ -36,10 +38,10 @@ export class TrailReleaseService {
     }
     let target: { stage: Stage; substage: Substage } | undefined;
     if (dto.substage) {
-      const found = findSubstage(dto.substage);
+      const found = this.catalog.findSubstage(dto.substage);
       if (found) target = { stage: found.stage, substage: found.substage };
     } else {
-      const stage = findStage(dto.stage!);
+      const stage = this.catalog.findStage(dto.stage!);
       const first = stage ? readySubstages(stage)[0] : undefined;
       if (stage && first) target = { stage, substage: first };
     }
@@ -80,7 +82,7 @@ export class TrailReleaseService {
   ): Promise<ReleasedPartsDto> {
     await this.classrooms.findManaged(user, classroomId);
     const parts = [...new Set(dto.substages)].map((id) => {
-      const found = findSubstage(id);
+      const found = this.catalog.findSubstage(id);
       if (!found) throw new NotFoundException('no such part');
       if (!found.substage.assetsReady) throw new BadRequestException(`${id} is not ready yet`);
       return { substage: id, stage: found.stage.id };
@@ -96,6 +98,11 @@ export class TrailReleaseService {
       );
     }
     const released = await this.releases.releasedParts(classroomId);
-    return { substages: TRAIL.flatMap((s) => s.substages.map((p) => p.id)).filter((id) => released.has(id)) };
+    return {
+      substages: this.catalog
+        .trail()
+        .flatMap((s) => s.substages.map((p) => p.id))
+        .filter((id) => released.has(id)),
+    };
   }
 }

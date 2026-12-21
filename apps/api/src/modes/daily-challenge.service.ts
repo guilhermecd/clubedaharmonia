@@ -1,12 +1,4 @@
-import {
-  TRAIL,
-  TRAIL_RULES,
-  challengePart,
-  challengeSeed,
-  findSubstage,
-  plannedTrailRound,
-  saoPauloDate,
-} from '@clube/games';
+import { TRAIL_RULES, challengePart, challengeSeed, plannedTrailRound, saoPauloDate } from '@clube/games';
 import { ConflictException, Injectable } from '@nestjs/common';
 import { ClassroomsService } from '../classrooms/classrooms.service.js';
 import type { AuthUser } from '../common/auth/auth-user.js';
@@ -18,6 +10,7 @@ import { GamesService } from '../games/games.service.js';
 import { EnrollmentsRepository } from '../repositories/enrollments.repository.js';
 import { GameSessionsRepository, challengeDay } from '../repositories/game-sessions.repository.js';
 import { StageProgressRepository } from '../repositories/stage-progress.repository.js';
+import { StageCatalog } from '../trail/stage-catalog.js';
 import { TrailReleasesRepository } from '../repositories/trail-releases.repository.js';
 import type { ClassTodayDto } from '../teaching/dto/teaching.dto.js';
 import type { DailyChallengeDto } from './dto/modes.dto.js';
@@ -35,6 +28,7 @@ export class DailyChallengeService {
     private readonly sessions: GameSessionsRepository,
     private readonly progressRows: StageProgressRepository,
     private readonly releases: TrailReleasesRepository,
+    private readonly catalog: StageCatalog,
   ) {}
 
   /** Today's challenge of the student's class, and the student's try if there is one. */
@@ -49,7 +43,7 @@ export class DailyChallengeService {
     return {
       date,
       substage,
-      game: substage ? findSubstage(substage)!.substage.game : null,
+      game: substage ? (this.catalog.findSubstage(substage)?.substage.game ?? null) : null,
       questionCount: TRAIL_RULES.questionsPerRound,
       classmatesPlayed,
       played: mine
@@ -73,7 +67,8 @@ export class DailyChallengeService {
       throw new ConflictException('the challenge of today was already played');
     }
     const seed = challengeSeed(classroomsId, date);
-    const found = findSubstage(substage)!;
+    const found = this.catalog.findSubstage(substage);
+    if (!found) throw new ConflictException('there is no challenge for this class yet');
     try {
       return await this.games.openPlannedRound(user, {
         classroomsId,
@@ -107,10 +102,12 @@ export class DailyChallengeService {
   /**
    * The part of the day's challenge. The first student to open it fixes it for the day; until
    * then it comes from the stages every student of the class has opened (level 1, so all can).
+   * A part fixed earlier in a stage no longer open here (`STAGE_AVAILABILITY` changed) is left
+   * aside, kept as it was in its tries: the day's challenge comes from the open stages.
    */
   async challengeSubstage(classroomsId: string, date: string): Promise<string | null> {
     const first = await this.sessions.firstChallengePart(classroomsId, date);
-    if (first) return first;
+    if (first && this.catalog.findSubstage(first)) return first;
     const [students, rows, released] = await Promise.all([
       this.enrollments.studentIds(classroomsId),
       this.progressRows.stagesOfClass(classroomsId),
@@ -119,11 +116,15 @@ export class DailyChallengeService {
     const byStudent = new Map<string, Set<string>>();
     for (const r of rows.filter(isOwn))
       byStudent.set(r.studentId, (byStudent.get(r.studentId) ?? new Set()).add(r.stage));
-    const forAll = new Set([...released.keys()].map((id) => findSubstage(id)?.stage.id));
+    const forAll = new Set([...released.keys()].map((id) => this.catalog.findSubstage(id)?.stage.id));
     // a student who has not played yet has the first stage open
-    const common = TRAIL.map((s) => s.id).filter(
-      (stage) => forAll.has(stage) || students.every((id) => (byStudent.get(id) ?? new Set([TRAIL[0]!.id])).has(stage)),
-    );
-    return challengePart(common, challengeSeed(classroomsId, date)) ?? null;
+    const trail = this.catalog.trail();
+    const common = trail
+      .map((s) => s.id)
+      .filter(
+        (stage) =>
+          forAll.has(stage) || students.every((id) => (byStudent.get(id) ?? new Set([trail[0]!.id])).has(stage)),
+      );
+    return challengePart(trail, common, challengeSeed(classroomsId, date)) ?? null;
   }
 }

@@ -54,7 +54,7 @@ export async function tryRound(
     localStorage.setItem('clube.session', session);
     localStorage.setItem('clube.volumeChecked', '1');
   }, JSON.stringify(teacher));
-  // a fixed seed plays a known round (the test API runs with PREVIEW_PARTS)
+  // a fixed seed plays a known round (the test API runs with STAGE_AVAILABILITY=implemented)
   if (seed !== undefined) {
     await page.route('**/trial-rounds', (route) =>
       route.continue({ postData: JSON.stringify({ ...route.request().postDataJSON(), seed }) }),

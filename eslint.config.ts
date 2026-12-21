@@ -19,6 +19,27 @@ const DATABASE_ONLY_IN_REPOSITORIES = [
   },
 ];
 
+/**
+ * Which stages are open depends on the environment (`StageCatalog`, `STAGE_AVAILABILITY`): the API
+ * reads the trail only from it, never the trail of `packages/games` (production's, or every built one).
+ */
+const TRAIL_ONLY_IN_CATALOG = [
+  {
+    name: '@clube/games',
+    importNames: [
+      'TRAIL',
+      'STAGES',
+      'AUTHORIZED_STAGES',
+      'availableStages',
+      'trailFor',
+      'findStage',
+      'findSubstage',
+      'nextStage',
+    ],
+    message: 'Read the stages open here from StageCatalog (apps/api/src/trail/stage-catalog.ts; docs/arquitetura.md).',
+  },
+];
+
 export default tseslint.config(
   {
     ignores: [
@@ -67,12 +88,20 @@ export default tseslint.config(
     rules: { '@typescript-eslint/consistent-type-imports': 'off' },
   },
   {
+    // the stages open in this environment come from StageCatalog only (the specific blocks below repeat it)
+    files: ['apps/api/src/**/*.ts'],
+    ignores: ['apps/api/src/trail/stage-catalog.ts', 'apps/api/src/**/*.spec.ts', 'apps/api/src/scripts/**'],
+    rules: { 'no-restricted-imports': ['error', { paths: TRAIL_ONLY_IN_CATALOG }] },
+  },
+  {
     // layers of the API (docs/arquitetura.md): only the repositories query the database; services
     // may use its types, never its client
     files: ['apps/api/src/**/*.service.ts', 'apps/api/src/common/**/*.ts', 'apps/api/src/**/*.mapper.ts'],
     // the database module itself: the client and the transaction the repositories share
     ignores: ['apps/api/src/prisma/**'],
-    rules: { 'no-restricted-imports': ['error', { patterns: DATABASE_ONLY_IN_REPOSITORIES }] },
+    rules: {
+      'no-restricted-imports': ['error', { paths: TRAIL_ONLY_IN_CATALOG, patterns: DATABASE_ONLY_IN_REPOSITORIES }],
+    },
   },
   {
     // controllers: HTTP, DTOs and Swagger; the work is the services'
@@ -81,6 +110,7 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
+          paths: TRAIL_ONLY_IN_CATALOG,
           patterns: [
             ...DATABASE_ONLY_IN_REPOSITORIES,
             {

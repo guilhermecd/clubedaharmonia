@@ -1,7 +1,8 @@
-import type { TrailQuestion } from '@clube/games';
+import { AUTHORIZED_STAGES, type TrailQuestion } from '@clube/games';
 import { describe, expect, it } from 'vitest';
 import type { ReviewItem } from '../generated/prisma/client.js';
 import type { ReviewItemsRepository, ReviewKey } from '../repositories/review-items.repository.js';
+import type { StageCatalog } from '../trail/stage-catalog.js';
 import { REVIEW_HITS_TO_CLEAR, ReviewService } from './review.service.js';
 
 /** The Revisão in memory: the service's rules without a database. */
@@ -61,7 +62,15 @@ const right = { ...wrong, answer: { optionIndex: 3 }, isCorrect: true };
 
 function setup() {
   const items = new FakeReviewItems();
-  return { items, review: new ReviewService(items as unknown as ReviewItemsRepository) };
+  return {
+    items,
+    review: new ReviewService(
+      items as unknown as ReviewItemsRepository,
+      {
+        available: () => [...AUTHORIZED_STAGES],
+      } as unknown as StageCatalog,
+    ),
+  };
 }
 const trail = { studentId: 's1', classroomsId: 'c1', mode: 'trail' as const };
 const inReview = { ...trail, mode: 'review' as const };

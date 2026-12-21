@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import {
   type TrailQuestion,
+  TRAIL,
   challengePart,
   challengeSeed,
   drawTrailRound,
@@ -256,7 +257,7 @@ try {
   // today's challenge, played by 3 classmates (Lia has not played it yet)
   const today = saoPauloDate(now);
   const seed = challengeSeed(classroom.id, today);
-  const substage = challengePart(['T1'], seed)!;
+  const substage = challengePart(TRAIL, ['T1'], seed)!;
   const questions = drawTrailRound(substage, 1, seed).map((question) => ({ substage, level: 1, question }));
   for (const [nickname, correct] of [
     ['Teo', 9],

@@ -1,4 +1,4 @@
-import { estimateParts, findStage, findSubstage, minimumRounds, saoPauloDate } from '@clube/games';
+import { estimateParts, minimumRounds, saoPauloDate } from '@clube/games';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { ClassroomsService } from '../classrooms/classrooms.service.js';
 import {
@@ -15,6 +15,7 @@ import { TransactionHost } from '../prisma/transaction-host.js';
 import { type AssignmentWithStudents, AssignmentsRepository } from '../repositories/assignments.repository.js';
 import type { EnrolledStudent } from '../repositories/enrollments.repository.js';
 import { GameSessionsRepository } from '../repositories/game-sessions.repository.js';
+import { StageCatalog } from '../trail/stage-catalog.js';
 import { TrailReleaseService } from '../trail/trail-release.service.js';
 import { ClassProgressService, type ProgressRow } from './class-progress.service.js';
 import type {
@@ -40,12 +41,13 @@ export class AssignmentsService {
     private readonly assignments: AssignmentsRepository,
     private readonly sessions: GameSessionsRepository,
     private readonly transaction: TransactionHost,
+    private readonly catalog: StageCatalog,
   ) {}
 
   /** The parts of a stage for the task form: which the whole class has done, and the students. */
   async draft(user: AuthUser, classroomId: string, stageId: string): Promise<AssignmentDraftDto> {
     await this.classrooms.findManaged(user, classroomId);
-    const stage = findStage(stageId);
+    const stage = this.catalog.findStage(stageId);
     if (!stage) throw new NotFoundException('no such stage');
     const students = await this.classProgress.enrolled(classroomId);
     const rows = await this.classProgress.rowsOf(
@@ -84,10 +86,11 @@ export class AssignmentsService {
     now = new Date(),
   ): Promise<CreatedAssignmentDto> {
     await this.classrooms.findManaged(user, classroomId);
-    const stage = findStage(dto.stage)!;
+    const stage = this.catalog.findStage(dto.stage);
+    if (!stage) throw new NotFoundException('no such stage');
     const parts = inTrailOrder([...new Set(dto.substages)]);
     for (const id of parts) {
-      const found = findSubstage(id);
+      const found = this.catalog.findSubstage(id);
       if (!found || found.stage.id !== stage.id) throw new BadRequestException(`${id} is not a part of ${stage.id}`);
       if (!found.substage.assetsReady) throw new BadRequestException(`${id} is not ready yet`);
     }

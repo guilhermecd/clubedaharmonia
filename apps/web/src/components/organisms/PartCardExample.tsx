@@ -8,6 +8,7 @@ import { useListen } from '../../settings/sound-notice';
 import { Icon } from '../atoms';
 import { PianoKeyboard } from '../molecules';
 import { ClefCardExample } from './ClefCardExample';
+import { RhythmCardExample } from './RhythmCardExample';
 import { StaffCardExample } from './StaffCardExample';
 
 const note = (pitch: string): Sound => ({ events: [{ at: 0, duration: 1.5, gain: 0.8, pitch, instrument: 'piano' }] });
@@ -166,5 +167,6 @@ export function PartCardExample({ substage }: { substage: string }) {
   if (substage === 'T2.5') return <KeyboardNamesExample from="E3" label="keyboardOrder" />;
   if (substage === 'T2.6') return <KeyboardNamesExample from="C4" label="keyboardOctave" octave />;
   if (substage.startsWith('T4.')) return <ClefCardExample substage={substage} />;
+  if (substage.startsWith('T5.')) return <RhythmCardExample substage={substage} />;
   return substage.startsWith('T3.') ? <StaffCardExample substage={substage} /> : <CardSounds substage={substage} />;
 }

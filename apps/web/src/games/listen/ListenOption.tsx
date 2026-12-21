@@ -2,10 +2,10 @@ import type { ListenOption as Option } from '@clube/games';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../../components/atoms';
-import { BarsDrawing, ContourDrawing, Staff, WayArrows } from '../../components/molecules';
+import { BarsDrawing, ContourDrawing, RhythmLine, Staff, WayArrows } from '../../components/molecules';
 
 /** Kinds of answers drawn (a staff, arrows, bars, a contour, an instrument) rather than written. */
-const DRAWN = new Set<Option['kind']>(['instrument', 'contour', 'bars', 'staff', 'arrow']);
+const DRAWN = new Set<Option['kind']>(['instrument', 'contour', 'bars', 'staff', 'arrow', 'figure', 'rhythm']);
 
 /** True for an answer drawn inside its button (`ListenOption`); the others show their label. */
 export const isDrawn = (option: Option) => DRAWN.has(option.kind);
@@ -59,6 +59,22 @@ export function ListenOption({
           {/* the full label is the button's name */}
           {numbered ? index + 1 : t('listen.staffOption', { number: index + 1 })}
         </span>
+      </span>
+    );
+  }
+  // T5: a figure or a line of figures, with its mark after the answer
+  if (o.kind === 'figure' || o.kind === 'rhythm') {
+    const groups = o.kind === 'figure' ? [{ figure: o.value, rest: false, count: 1 }] : o.value;
+    return (
+      <span className="flex w-full flex-col items-center gap-1" aria-hidden="true">
+        <RhythmLine option size={o.kind === 'rhythm' ? 'piece' : 'option'} groups={groups} label="" />
+        {(right || chosenWrong || o.kind === 'rhythm') && (
+          <span className="flex items-center gap-1 text-lg leading-6">
+            {right && <Icon name="check" size={20} />}
+            {chosenWrong && <Icon name="cross" size={20} />}
+            {o.kind === 'rhythm' && index + 1}
+          </span>
+        )}
       </span>
     );
   }

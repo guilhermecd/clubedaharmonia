@@ -6,6 +6,7 @@ import type { Mistake } from '../components/organisms';
 import { findMistake, keyChoiceMistake, letterName } from '../game-text/keyboard-text';
 import { listenQuestionText, optionLabel } from '../game-text/listen-text';
 import { optionWords } from '../game-text/option-words';
+import { rhythmOptionWords } from '../game-text/rhythm-text';
 import { noteOfStaffText } from '../game-text/staff-game-text';
 import { gameName, substageTitle } from '../game-text/trail-text';
 import { noteName } from '../game-text/note-name';
@@ -76,6 +77,19 @@ export function roundMistakes(
       return names[at] && given ? [{ right: letterName(names[at]), chosen: letterName(given) }] : [];
     }
     if (q.kind === 'find') return [];
+    // T5: a figure, a name or a length says what was missed; a card, a board or a line built does not
+    if (q.kind === 'rhythm') {
+      const right = q.options[g.result.correctIndex ?? -1];
+      const chosen = 'optionIndex' in g.answer ? q.options[g.answer.optionIndex] : undefined;
+      if (!right || !chosen) return [];
+      const part = parts[i] ?? substage;
+      const words = { right: rhythmOptionWords(t, right), chosen: rhythmOptionWords(t, chosen) };
+      return [{ ...words, ...(part ? { subject: substageTitle(t, part) } : {}) }];
+    }
+    if (q.kind === 'rhythmSpot') return [{ right: '', chosen: '', subject: gameName(t, 'spot') }];
+    if (q.kind === 'rhythmPairs') return [{ right: '', chosen: '', subject: gameName(t, 'pairs') }];
+    if (q.kind === 'fill') return [{ right: '', chosen: '', subject: gameName(t, 'fill') }];
+    if (q.kind === 'rhythmSequence') return [{ right: '', chosen: '', subject: gameName(t, 'sequence') }];
     const rightAt = g.result.correctIndex ?? -1;
     const chosenAt = 'optionIndex' in g.answer ? g.answer.optionIndex : -1;
     if (q.kind === 'keyChoice') return [keyChoiceMistake(t, q, q.options[rightAt]!, q.options[chosenAt]!)];

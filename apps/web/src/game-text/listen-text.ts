@@ -4,6 +4,7 @@ import { type Letter, type PitchedNote, diatonicIndex, staffPosition } from '@cl
 import type { TFunction } from 'i18next';
 import { keyName, letterName } from './keyboard-text';
 import { staffNoteWithPlace } from './staff-game-text';
+import { isT5Listen, t5ListenLine, t5ListenTitle, t5OptionLabel } from './rhythm-text';
 import { positionText } from './staff-text';
 import { barsLabel, movesOf, pathFeedback, t1Feedback, withReview } from './t1-text';
 import { substageTitle } from './trail-text';
@@ -69,6 +70,11 @@ export function optionLabel(t: TFunction, option: ListenOption): string {
         ? tr('listen.staffGoesOn', { clef: clefName(t, option.clefSign), shape })
         : tr('listen.staffGoes', { shape });
     }
+    // T5: a length, a figure or a line (its number is added where the options are listed)
+    case 'beats':
+    case 'figure':
+    case 'rhythm':
+      return t5OptionLabel(t, option);
   }
 }
 
@@ -94,6 +100,13 @@ const isT2Heard = (prompt: string): prompt is (typeof T2_HEARD)[number] =>
 /** The question and its help line. */
 export function listenQuestionText(t: TFunction, q: PublicListen): { title: string; hint?: string } {
   const tr = t as unknown as Translate;
+  // T5: the pulse of the 4 clicks first (REG has no count-in: its clicks are the question)
+  if (isT5Listen(q)) {
+    return {
+      title: t5ListenTitle(t, q),
+      hint: tr(q.prompt === 't5Regular' ? 'rhythm.hints.regular' : 'rhythm.hints.listen'),
+    };
+  }
   if (isT2Heard(q.prompt)) {
     const note = letterName(q.startLetter ?? 'C');
     const title = tr(`listen.questions.${q.prompt}`, { note });
@@ -239,6 +252,20 @@ export function listenFeedback(
       return correct
         ? { title: yes, line: f(`${about}Line`, { number }) }
         : { title: f('wasSound', { number }), line: f(`${about}Again`) };
+    }
+    // T5: how long it lasted, or which sound or line it was
+    case 't5CountBeats':
+    case 't5WhichLasts':
+    case 't5CompareLength':
+    case 't5Regular':
+    case 't5WhichFigure':
+    case 't5WhichSound':
+    case 't5WhichLine':
+    case 't5SoundOfLine': {
+      const line = t5ListenLine(t, q, q.options.indexOf(right));
+      return correct
+        ? { title: yes, line }
+        : { title: tr('rhythm.feedback.wrong'), line: `${line} ${tr('rhythm.feedback.listenAgain')}` };
     }
     case 'secondPitch':
     case 'secondLength':

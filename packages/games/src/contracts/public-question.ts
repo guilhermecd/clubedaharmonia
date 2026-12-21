@@ -1,0 +1,175 @@
+/**
+ * What the device gets of a question: everything the student needs to answer, nothing that
+ * tells the answer. The one place where a question loses its secrets (`publicQuestion`), and the
+ * contract the API documents in Swagger and the app receives (CLAUDE.md, "Contratos das perguntas").
+ *
+ * The sound of a listening question and the notes of a reading question go as they are: they are
+ * the stimulus (the student hears or reads them to answer), so they are not secrets.
+ */
+import type { Clef, Letter, PitchedNote } from '@clube/theory';
+import type {
+  FindQuestion,
+  KeyChoiceQuestion,
+  KeySequenceQuestion,
+  NameQuestion,
+  PairsQuestion,
+  PlaceQuestion,
+  SameNoteQuestion,
+  SequenceQuestion,
+  SoundSequenceQuestion,
+  SpotQuestion,
+  StaffQuestion,
+  StaffTextQuestion,
+  StatementQuestion,
+  TrailQuestion,
+} from '../keyboard/questions';
+import type { ListenQuestion, Sound } from '../listen/questions';
+
+/** Ache no instrumento. `octaveIsPartial` is how the API grades, not something to show. */
+export type PublicFindQuestion = Omit<FindQuestion, 'targets' | 'octaveIsPartial'>;
+export type PublicKeyChoiceQuestion = Omit<KeyChoiceQuestion, 'correctIndex'>;
+export type PublicNameQuestion = Omit<NameQuestion, 'correctIndex'>;
+export type PublicStaffQuestion = Omit<StaffQuestion, 'correctIndex'>;
+export type PublicStaffTextQuestion = Omit<StaffTextQuestion, 'correctIndex'>;
+export type PublicListenQuestion = Omit<ListenQuestion, 'correctIndex' | 'correctSet'>;
+export type PublicSpotQuestion = Omit<SpotQuestion, 'correctIndex'>;
+export type PublicSameNoteQuestion = Omit<SameNoteQuestion, 'correctIndex'>;
+export type PublicPlaceQuestion = Omit<PlaceQuestion, 'targets'>;
+export type PublicPairsQuestion = Omit<PairsQuestion, 'matches'>;
+export type PublicKeySequenceQuestion = Omit<KeySequenceQuestion, 'targets'>;
+export type PublicStatementQuestion = Omit<StatementQuestion, 'correctIndex'>;
+export type PublicSoundSequenceQuestion = Omit<SoundSequenceQuestion, 'answer'>;
+
+/** Monte a sequência on the staff: the notes are read to answer. */
+export interface PublicStaffSequenceQuestion {
+  readonly kind: 'sequence';
+  readonly index: number;
+  readonly clefSign?: Clef;
+  readonly notes: readonly PitchedNote[];
+  readonly cards: readonly Letter[];
+  readonly reusableCards?: boolean;
+}
+
+/**
+ * T2 v2.0 (V5): names only, no staff. The notes would be the answer, so only how many places
+ * there are (the given first name counts as one).
+ */
+export interface PublicNamesSequenceQuestion {
+  readonly kind: 'sequence';
+  readonly index: number;
+  readonly given: Letter;
+  readonly direction: 'up' | 'down';
+  readonly places: number;
+  readonly cards: readonly Letter[];
+}
+
+/** T2 v2.0 (A4): the melody heard from the given first name, rebuilt with the bank of the 7 names. */
+export interface PublicHeardSequenceQuestion {
+  readonly kind: 'sequence';
+  readonly index: number;
+  readonly given: Letter;
+  readonly heard: Sound;
+  readonly places: number;
+  readonly cards: readonly Letter[];
+  readonly reusableCards?: boolean;
+  readonly soundRequired?: boolean;
+}
+
+export type PublicSequenceQuestion =
+  PublicStaffSequenceQuestion | PublicNamesSequenceQuestion | PublicHeardSequenceQuestion;
+
+/** A question as the device gets it, one shape for each kind. */
+export type PublicQuestion =
+  | PublicFindQuestion
+  | PublicKeyChoiceQuestion
+  | PublicNameQuestion
+  | PublicStaffQuestion
+  | PublicStaffTextQuestion
+  | PublicListenQuestion
+  | PublicSpotQuestion
+  | PublicSameNoteQuestion
+  | PublicPlaceQuestion
+  | PublicPairsQuestion
+  | PublicSequenceQuestion
+  | PublicKeySequenceQuestion
+  | PublicStatementQuestion
+  | PublicSoundSequenceQuestion;
+
+/** The kinds of question, as the device gets them. */
+export type PublicKind = PublicQuestion['kind'];
+
+/** Every field that may tell the answer, by kind. `answer-protection.test.ts` checks none goes out. */
+export const SECRET_FIELDS = {
+  find: ['targets', 'octaveIsPartial'],
+  keyChoice: ['correctIndex'],
+  name: ['correctIndex'],
+  staff: ['correctIndex'],
+  staffText: ['correctIndex'],
+  listen: ['correctIndex', 'correctSet'],
+  spot: ['correctIndex'],
+  sameNote: ['correctIndex'],
+  place: ['targets'],
+  pairs: ['matches'],
+  sequence: ['answer', 'partialFromOne'],
+  keySequence: ['targets'],
+  statement: ['correctIndex'],
+  soundSequence: ['answer'],
+} as const satisfies { readonly [K in TrailQuestion['kind']]: readonly string[] };
+
+/** Drops the named fields (the secrets of the kind). */
+function without<Q extends object, F extends keyof Q>(question: Q, fields: readonly F[]): Omit<Q, F> {
+  const rest: Partial<Q> = { ...question };
+  for (const field of fields) delete rest[field];
+  return rest as Omit<Q, F>;
+}
+
+function publicSequence(q: SequenceQuestion): PublicSequenceQuestion {
+  const { kind, index, cards } = q;
+  // the notes would tell the answer when there is no staff: only how many places there are
+  if ('heard' in q) {
+    const reusable = q.reusableCards ? { reusableCards: true } : {};
+    const sound = q.soundRequired ? { soundRequired: true } : {};
+    return { kind, index, given: q.given, heard: q.heard, places: q.notes.length, cards, ...reusable, ...sound };
+  }
+  if ('given' in q) return { kind, index, given: q.given, direction: q.direction, places: q.notes.length, cards };
+  const clef = q.clefSign ? { clefSign: q.clefSign } : {};
+  const reusable = q.reusableCards ? { reusableCards: true } : {};
+  return { kind, index, notes: q.notes, cards, ...clef, ...reusable };
+}
+
+/**
+ * Removes everything that tells the answer: the only way a question goes to the device. A new
+ * kind of question adds its case here; the TypeScript points to the kind without one.
+ */
+export function publicQuestion(q: TrailQuestion): PublicQuestion {
+  switch (q.kind) {
+    case 'find':
+      return without(q, SECRET_FIELDS.find);
+    case 'keyChoice':
+      return without(q, SECRET_FIELDS.keyChoice);
+    case 'name':
+      return without(q, SECRET_FIELDS.name);
+    case 'staff':
+      return without(q, SECRET_FIELDS.staff);
+    case 'staffText':
+      return without(q, SECRET_FIELDS.staffText);
+    case 'listen':
+      return without(q, SECRET_FIELDS.listen);
+    case 'spot':
+      return without(q, SECRET_FIELDS.spot);
+    case 'sameNote':
+      return without(q, SECRET_FIELDS.sameNote);
+    case 'place':
+      return without(q, SECRET_FIELDS.place);
+    case 'pairs':
+      return without(q, SECRET_FIELDS.pairs);
+    case 'sequence':
+      return publicSequence(q);
+    case 'keySequence':
+      return without(q, SECRET_FIELDS.keySequence);
+    case 'statement':
+      return without(q, SECRET_FIELDS.statement);
+    case 'soundSequence':
+      return without(q, SECRET_FIELDS.soundSequence);
+  }
+}

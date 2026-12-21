@@ -107,6 +107,9 @@ importers:
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@nestjs/cli':
         specifier: ^12.0.15
@@ -216,7 +219,7 @@ importers:
         version: 31.2.0(@noble/hashes@1.8.2)
       orval:
         specifier: ^8.53.0
-        version: 8.53.0(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(effect@3.20.0)(prettier@3.10.2)(typedoc@0.28.20(typescript@5.9.3))(valibot@1.4.2(typescript@5.9.3))(zod@4.6.7)
+        version: 8.53.0(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(effect@3.22.6)(prettier@3.10.2)(typedoc@0.28.20(typescript@5.9.3))(valibot@1.4.2(typescript@5.9.3))(zod@4.6.7)
       pg:
         specifier: ^8.23.1
         version: 8.23.1
@@ -238,6 +241,9 @@ importers:
       '@clube/theory':
         specifier: workspace:*
         version: link:../theory
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@clube/i18n':
         specifier: workspace:*
@@ -2707,6 +2713,9 @@ packages:
 
   effect@3.20.0:
     resolution: {integrity: sha512-qMLfDJscrNG8p/aw+IkT9W7fgj50Z4wG5bLBy0Txsxz8iUHjDIkOgO3SV0WZfnQbNG2VJYb0b+rDLMrhM4+Krw==}
+
+  effect@3.22.6:
+    resolution: {integrity: sha512-9BPRUonaI5QXfm7Ce64XuNtLGuCnOnc/1WtNohCArIPm2MWI9B4X7H4rbcF1hGxRb7pC0l9+7qoftkOfW0zfeg==}
 
   electron-to-chromium@1.5.506:
     resolution: {integrity: sha512-JhFskueBono6E/zOUXtRaCigBZ/jMcHXk5xhm3yIoQxTTSjmtff89uj8JbI7xUxRYuTJ5FhArUlfqF1MkD+wjw==}
@@ -5422,11 +5431,11 @@ snapshots:
       oxc-parser: 0.159.0
       tinyglobby: 0.2.17
 
-  '@orval/effect@8.53.0(effect@3.20.0)':
+  '@orval/effect@8.53.0(effect@3.22.6)':
     dependencies:
       '@orval/core': 8.53.0
     optionalDependencies:
-      effect: 3.20.0
+      effect: 3.22.6
     transitivePeerDependencies:
       - '@faker-js/faker'
       - '@modelcontextprotocol/server'
@@ -7135,6 +7144,12 @@ snapshots:
       '@standard-schema/spec': 1.1.0
       fast-check: 3.23.2
 
+  effect@3.22.6:
+    dependencies:
+      '@standard-schema/spec': 1.1.0
+      fast-check: 3.23.2
+    optional: true
+
   electron-to-chromium@1.5.506: {}
 
   elkjs@0.11.1: {}
@@ -8266,13 +8281,13 @@ snapshots:
       stdin-discarder: 0.3.2
       string-width: 8.3.0
 
-  orval@8.53.0(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(effect@3.20.0)(prettier@3.10.2)(typedoc@0.28.20(typescript@5.9.3))(valibot@1.4.2(typescript@5.9.3))(zod@4.6.7):
+  orval@8.53.0(@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1))(effect@3.22.6)(prettier@3.10.2)(typedoc@0.28.20(typescript@5.9.3))(valibot@1.4.2(typescript@5.9.3))(zod@4.6.7):
     dependencies:
       '@commander-js/extra-typings': 15.1.0(commander@15.1.0)
       '@orval/angular': 8.53.0
       '@orval/axios': 8.53.0
       '@orval/core': 8.53.0
-      '@orval/effect': 8.53.0(effect@3.20.0)
+      '@orval/effect': 8.53.0(effect@3.22.6)
       '@orval/fetch': 8.53.0
       '@orval/hono': 8.53.0(zod@4.6.7)
       '@orval/mcp': 8.53.0(zod@4.6.7)

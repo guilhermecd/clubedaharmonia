@@ -16,7 +16,7 @@ import {
   type PairsQuestion,
   type PlaceQuestion,
   type SameNoteQuestion,
-  type SequenceQuestion,
+  type StaffSequenceQuestion,
   type SpotQuestion,
   type StaffQuestion,
   type StaffTextQuestion,
@@ -117,7 +117,7 @@ function expectSpot(q: SpotQuestion, pool: readonly PitchedNote[]) {
   for (const c of q.options) expect(inRange(c.note, pool)).toBe(true);
 }
 
-function expectSequence(q: SequenceQuestion, pool: readonly PitchedNote[]) {
+function expectSequence(q: StaffSequenceQuestion, pool: readonly PitchedNote[]) {
   expect([3, 4]).toContain(q.notes.length);
   q.notes.forEach((n, i) => {
     expect(inRange(n, pool)).toBe(true);
@@ -195,7 +195,7 @@ describe('T4 v2.0 · T4.2 As notas na clave de fá', () => {
         expect(new Set(q.options).size).toBe(4);
         expect(q.options).toEqual(MOVEMENTS.filter((m) => q.options.includes(m)));
       }
-      const sequences = byFamily(questions, 'SEQ-N') as SequenceQuestion[];
+      const sequences = byFamily(questions, 'SEQ-N') as StaffSequenceQuestion[];
       for (const q of sequences) expectSequence(q, pool);
       // one with a repeated note, one without
       const repeats = sequences.map((q) => q.notes.some((n, i) => i > 0 && sci(n) === sci(q.notes[i - 1]!)));
@@ -205,7 +205,7 @@ describe('T4 v2.0 · T4.2 As notas na clave de fá', () => {
   });
 
   it('a sequence with one name right in its place is ~ (version 2.0); none is ✗', () => {
-    const q = drawEvidencedRound('T4.2', 2, 1).find((x) => x.family === 'SEQ-N')!.question as SequenceQuestion;
+    const q = drawEvidencedRound('T4.2', 2, 1).find((x) => x.family === 'SEQ-N')!.question as StaffSequenceQuestion;
     const wrongAt = (keep: number) =>
       q.answer.map((name, i) => (i < keep ? name : q.cards.find((c) => c !== name && !q.answer.includes(c))!));
     expect(gradeAnswer(q, { names: wrongAt(1) }).result).toBe('partial');
@@ -573,7 +573,7 @@ describe('T4 v2.0 · T4.7 Leia e toque', () => {
         const seqs = byFamily(questions, 'SEQ');
         expect(seqs.filter((q) => q.kind === 'sequence')).toHaveLength(1);
         expect(seqs.filter((q) => q.kind === 'keySequence')).toHaveLength(2);
-        for (const q of seqs as (SequenceQuestion | KeySequenceQuestion)[]) {
+        for (const q of seqs as (StaffSequenceQuestion | KeySequenceQuestion)[]) {
           const clef = clefOf(q);
           expect([3, 4]).toContain(q.notes.length);
           q.notes.forEach((n, i) => {

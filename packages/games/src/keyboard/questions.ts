@@ -156,14 +156,17 @@ export interface NameQuestion {
 }
 
 /** What a question about lit keys asks, answered with buttons. */
-export type KeyAsk =
-  | 'countBlacks' // a group lights up: "Quantas pretas tem este grupo?"
-  | 'countNotes' // "Quantos Dós tem este teclado?"
-  | 'whichKey' // two keys light up: "Qual delas é o Mi?"
-  | 'isKey'; // one key lights up: "Esta tecla é o Dó?"
+export const KEY_ASKS = [
+  'countBlacks', // a group lights up: "Quantas pretas tem este grupo?"
+  'countNotes', // "Quantos Dós tem este teclado?"
+  'whichKey', // two keys light up: "Qual delas é o Mi?"
+  'isKey', // one key lights up: "Esta tecla é o Dó?"
+] as const;
+export type KeyAsk = (typeof KEY_ASKS)[number];
 
 /** Words that answer it. "Tecla 1" is always the one on the left. */
-export type KeyAnswer = '2' | '3' | 'key1' | 'key2' | 'yes' | 'no';
+export const KEY_ANSWERS = ['2', '3', 'key1', 'key2', 'yes', 'no'] as const;
+export type KeyAnswer = (typeof KEY_ANSWERS)[number];
 
 /** A keyboard to look at, not to tap, with 2 answers. */
 export interface KeyChoiceQuestion {
@@ -194,28 +197,30 @@ export interface StaffQuestion {
 }
 
 /** What a question with words as answers asks about the staff (T3.1 to T3.5, T4.1 to T4.4). */
-export type StaffTextAsk =
-  | 'lineOrSpace' // "A nota está numa linha ou num espaço?"
-  | 'whichLine' // "Em que linha está a nota?"
-  | 'whichSpace' // "Em que espaço está a nota?"
-  | 'whichPlace' // "Onde está a nota?"
-  | 'noteAt' // two notes: "Qual está na 2ª linha?" (`place`)
-  | 'higher' // two notes: "Qual nota é mais aguda?"
-  | 'lower' // two notes: "Qual nota é mais grave?"
-  | 'compare' // two notes: "A Nota 2 é mais grave ou mais aguda que a Nota 1?"
-  | 'whichNote' // two notes: "Qual delas é o Ré?" (`letter`)
-  | 'whichClef' // a staff without its clef, with the name under the note: "Qual é a clave?"
-  | 'whichLedger' // "Em que linha suplementar está a nota?"
-  | 'whichOutside' // T4 v2.0 (SUP): "Onde está a nota?", lines and spaces outside the staff (`aboveSpace1`)
-  | 'movement' // T4 v2.0 (REL): three notes, "Como a melodia andou?" (`upUp`, `downSame`...); T3 v2.0 (TR): also four (`upSameDown`)
-  | 'direction' // T3 v2.0 (DR): two notes, "A melodia sobe ou desce?" (`ascending`, `descending`)
-  | 'compareSame' // T3 v2.0 (CI): two notes on the same clef, "A Nota 2 é igual, mais grave ou mais aguda que a Nota 1?"
-  | 'keyOrder' // T3 v2.0 (CT): two notes, "Qual teclado mostra as notas na mesma ordem?" (two keyboards as options)
-  | 'clefLine' // T3 v2.0 (SG): a staff with the clef and no note, "Em que linha a clave de sol marca o Sol?"
-  | 'whichRegister' // T3 v2.0 (RG): two notes with the same name (`letter`), "Qual delas é o Mi mais agudo?" (`register`)
-  | 'compareClefs' // Nota 1 on `clefSign`, Nota 2 on the other clef: "A Nota 2 é igual, mais grave ou mais aguda…?"
-  | 'isNote' // "Esta nota é o Mi?" (`letter`)
-  | 'isG'; // `isNote` of the Sol, as rounds before 2026-12-14 stored it
+export const STAFF_TEXT_ASKS = [
+  'lineOrSpace', // "A nota está numa linha ou num espaço?"
+  'whichLine', // "Em que linha está a nota?"
+  'whichSpace', // "Em que espaço está a nota?"
+  'whichPlace', // "Onde está a nota?"
+  'noteAt', // two notes: "Qual está na 2ª linha?" (`place`)
+  'higher', // two notes: "Qual nota é mais aguda?"
+  'lower', // two notes: "Qual nota é mais grave?"
+  'compare', // two notes: "A Nota 2 é mais grave ou mais aguda que a Nota 1?"
+  'whichNote', // two notes: "Qual delas é o Ré?" (`letter`)
+  'whichClef', // a staff without its clef, with the name under the note: "Qual é a clave?"
+  'whichLedger', // "Em que linha suplementar está a nota?"
+  'whichOutside', // T4 v2.0 (SUP): "Onde está a nota?", lines and spaces outside the staff (`aboveSpace1`)
+  'movement', // T4 v2.0 (REL): three notes, "Como a melodia andou?" (`upUp`, `downSame`...); T3 v2.0 (TR): also four (`upSameDown`)
+  'direction', // T3 v2.0 (DR): two notes, "A melodia sobe ou desce?" (`ascending`, `descending`)
+  'compareSame', // T3 v2.0 (CI): two notes on the same clef, "A Nota 2 é igual, mais grave ou mais aguda que a Nota 1?"
+  'keyOrder', // T3 v2.0 (CT): two notes, "Qual teclado mostra as notas na mesma ordem?" (two keyboards as options)
+  'clefLine', // T3 v2.0 (SG): a staff with the clef and no note, "Em que linha a clave de sol marca o Sol?"
+  'whichRegister', // T3 v2.0 (RG): two notes with the same name (`letter`), "Qual delas é o Mi mais agudo?" (`register`)
+  'compareClefs', // Nota 1 on `clefSign`, Nota 2 on the other clef: "A Nota 2 é igual, mais grave ou mais aguda…?"
+  'isNote', // "Esta nota é o Mi?" (`letter`)
+  'isG', // `isNote` of the Sol, as rounds before 2026-12-14 stored it
+] as const;
+export type StaffTextAsk = (typeof STAFF_TEXT_ASKS)[number];
 
 /**
  * Words that answer a staff question; lines and spaces are counted from the bottom, ledger
@@ -262,6 +267,41 @@ export type Movement3 = Exclude<
  * "1" on the left key (Nota 1 is the lower one); `note1Right`: on the right key.
  */
 export type KeyOrder = 'note1Left' | 'note1Right';
+
+const ways = ['up', 'same', 'down'] as const;
+const Ways = ['Up', 'Same', 'Down'] as const;
+
+/**
+ * Every word that answers a staff question, for the contract and the check of stored rounds.
+ * Built from the same parts as `StaffAnswer`; `staff-answers.test.ts` checks it is the whole type.
+ */
+export const STAFF_ANSWERS: readonly StaffAnswer[] = [
+  'line',
+  'space',
+  ...([1, 2, 3, 4, 5] as const).map((n) => `line${n}` as const),
+  ...([1, 2, 3, 4] as const).map((n) => `space${n}` as const),
+  ...(['above', 'below'] as const).flatMap((side) => ([1, 2] as const).map((n) => `${side}${n}` as const)),
+  ...(['above', 'below'] as const).flatMap((side) =>
+    (['Line', 'Space'] as const).flatMap((what) => ([1, 2] as const).map((n) => `${side}${what}${n}` as const)),
+  ),
+  ...ways.flatMap((a) => Ways.map((b) => `${a}${b}` as const)).filter((m): m is Movement => m !== 'sameSame'),
+  ...ways
+    .flatMap((a) => Ways.flatMap((b) => Ways.map((c) => `${a}${b}${c}` as const)))
+    .filter((m): m is Movement3 => m !== 'sameSameSame'),
+  'ascending',
+  'descending',
+  'note1Left',
+  'note1Right',
+  'treble',
+  'bass',
+  'note1',
+  'note2',
+  'same',
+  'lower',
+  'higher',
+  'yes',
+  'no',
+];
 
 /** Relâmpago on the staff with words as answers. */
 export interface StaffTextQuestion {
@@ -380,17 +420,12 @@ export interface PairsQuestion {
   readonly matches: readonly number[];
 }
 
-/**
- * Monte a sequência: notes on a staff, one empty place for each and cards with names, one more
- * than the places. The student puts the names in order.
- */
-export interface SequenceQuestion {
+/** What every Monte a sequência has: the notes, the cards and the names in order. */
+interface SequenceBase {
   readonly kind: 'sequence';
   readonly index: number;
-  /** Clef of the staff; without it, treble. */
-  readonly clefSign?: Clef;
   readonly notes: readonly PitchedNote[];
-  /** The names to choose from, shuffled; one of them does not fit. */
+  /** The names to choose from, shuffled; one of them does not fit (or the bank of the 7). */
   readonly cards: readonly Letter[];
   /** The names in order. Secret until the answer. */
   readonly answer: readonly Letter[];
@@ -399,28 +434,48 @@ export interface SequenceQuestion {
    * version 1.0), ~ with half of them or more.
    */
   readonly partialFromOne?: boolean;
+}
+
+/**
+ * Monte a sequência on a staff: one empty place for each note and cards with names, one more
+ * than the places. The student puts the names in order.
+ */
+export interface StaffSequenceQuestion extends SequenceBase {
+  /** Clef of the staff; without it, treble. */
+  readonly clefSign?: Clef;
   /**
    * T3 v2.0 (SN): the cards are a bank of names (the 7, in order), each one usable as many times
    * as needed; without it, each card goes to one place only.
    */
   readonly reusableCards?: boolean;
-  /**
-   * T2 v2.0 (V5): no staff. The first name is given and fixed in the first place (`answer[0]`);
-   * it is no evidence and does not count, so the grade is over the other places. `notes` are the
-   * sounds, played only after the answer.
-   */
-  readonly given?: Letter;
-  /** T2 v2.0 (V5): the way the names go, said in the question. */
-  readonly direction?: 'up' | 'down';
-  /**
-   * T2 v2.0 (A4): the melody heard, from the given first note; the cards are the bank of the 7
-   * names (`reusableCards`), silent until "Pronto". The answers wait until it has played to its
-   * end once (a sound that failed is never a mistake).
-   */
-  readonly heard?: Sound;
+}
+
+/**
+ * T2 v2.0 (V5): no staff. The first name is given and fixed in the first place (`answer[0]`);
+ * it is no evidence and does not count, so the grade is over the other places. `notes` are the
+ * sounds, played only after the answer.
+ */
+export interface NamesSequenceQuestion extends SequenceBase {
+  readonly given: Letter;
+  /** The way the names go, said in the question. */
+  readonly direction: 'up' | 'down';
+}
+
+/**
+ * T2 v2.0 (A4): the melody heard, from the given first note; the cards are the bank of the 7
+ * names (`reusableCards`), silent until "Pronto". The answers wait until it has played to its
+ * end once (a sound that failed is never a mistake). The given name does not count, as in V5.
+ */
+export interface HeardSequenceQuestion extends SequenceBase {
+  readonly given: Letter;
+  readonly heard: Sound;
+  readonly reusableCards?: boolean;
   /** The melody counts only with the app's sound on (see `ListenQuestion.soundRequired`). */
   readonly soundRequired?: boolean;
 }
+
+/** Monte a sequência, in one of its three shapes. */
+export type SequenceQuestion = StaffSequenceQuestion | NamesSequenceQuestion | HeardSequenceQuestion;
 
 /**
  * T1 v2.0 (CC, Relâmpago): two sentences about sounds, one of them right. Conceptual knowledge
@@ -435,8 +490,13 @@ export interface StatementQuestion {
 }
 
 /** Any question of a trail round. */
+/** The orders of a Monte a sequência with sounds. */
+export const SOUND_SEQUENCE_ASKS = ['pitchOrder', 'lengthOrder', 'path'] as const;
+export type SoundSequenceAsk = (typeof SOUND_SEQUENCE_ASKS)[number];
+
 /** T1 v2.0: the ways a sound goes from one note to the next, on the arrows of DO. */
-export type Move = 'up' | 'same' | 'down';
+export const MOVES = ['up', 'same', 'down'] as const;
+export type Move = (typeof MOVES)[number];
 
 /**
  * T1 v2.0, Monte a sequência with sounds:
@@ -452,7 +512,7 @@ export interface SoundSequenceQuestion {
   readonly reviewOf?: string;
   readonly kind: 'soundSequence';
   readonly index: number;
-  readonly ask: 'pitchOrder' | 'lengthOrder' | 'path';
+  readonly ask: SoundSequenceAsk;
   readonly sounds: readonly Sound[];
   /** `path`: the arrows of the bank, in this order on the screen. */
   readonly arrows?: readonly Move[];
@@ -514,14 +574,18 @@ const ASKS_OF_V1: Readonly<Record<string, readonly string[]>> = {
 };
 
 /**
- * True for a stored question the app can still show and grade. Questions kept from version 1.0
+ * False for a stored question of a game or ask that left the app; its shape is checked apart
+ * (`readStoredQuestion`, `@clube/games/stored`). True for one the app can still show and grade. Questions kept from version 1.0
  * whose kind or ask left the app (the stems of T4.8, the melody up or down of T2.7) stay
  * in the history as they were, but are never offered again (Revisão, the teacher's lists).
  */
-export function isCurrentQuestion(q: unknown): q is TrailQuestion {
-  const { kind, ask } = (q ?? {}) as { kind?: unknown; ask?: unknown };
+export function isCurrentQuestion(q: unknown): boolean {
+  if (typeof q !== 'object' || q === null) return false;
+  const kind = 'kind' in q ? q.kind : undefined;
   if (!(QUESTION_KINDS as readonly unknown[]).includes(kind)) return false;
-  return !ASKS_OF_V1[String(kind)]?.includes(String(ask));
+  // a listening question keeps what it asks in `prompt`; a staff question, in `ask`
+  const asked = kind === 'listen' ? ('prompt' in q ? q.prompt : undefined) : 'ask' in q ? q.ask : undefined;
+  return !ASKS_OF_V1[String(kind)]?.includes(String(asked));
 }
 
 /** The questions answered by choosing one of the options. */
@@ -608,16 +672,15 @@ export function answerFits(question: TrailQuestion, answer: TrailAnswer): boolea
   }
   if (question.kind === 'sequence') {
     if (!('names' in answer) || answer.names.length !== question.notes.length) return false;
-    // V5: the given name stays in the first place; the cards fill the others
-    if (question.given !== undefined) {
-      const { given, ...rest } = question;
-      if (answer.names[0] !== given) return false;
-      return answerFits({ ...rest, notes: rest.notes.slice(1) }, { names: answer.names.slice(1) });
-    }
-    if (question.reusableCards) return answer.names.every((name) => question.cards.includes(name));
+    // V5 and A4: the given name stays in the first place; the cards fill the others
+    const given = 'given' in question;
+    if (given && answer.names[0] !== question.given) return false;
+    const placed = given ? answer.names.slice(1) : answer.names;
+    if ('reusableCards' in question && question.reusableCards)
+      return placed.every((name) => question.cards.includes(name));
     // each card goes to one place only
     const left = [...question.cards];
-    return answer.names.every((name) => {
+    return placed.every((name) => {
       const at = left.indexOf(name);
       if (at >= 0) left.splice(at, 1);
       return at >= 0;
@@ -647,8 +710,8 @@ export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): Trail
   }
   if (question.kind === 'sequence') {
     const names = 'names' in answer ? answer.names : [];
-    // V5: the given first name is not graded
-    const from = question.given === undefined ? 0 : 1;
+    // V5 and A4: the given first name is not graded
+    const from = 'given' in question ? 1 : 0;
     const right = question.answer.filter((name, i) => i >= from && names[i] === name).length;
     const length = question.answer.length - from;
     const partial = question.partialFromOne ? right >= 1 : right >= length / 2;
@@ -790,43 +853,4 @@ function groupsOf(keys: readonly number[]): number[][] {
     else groups.push([key]);
   }
   return groups;
-}
-
-/** A question as the device gets it: everything but the right answer. */
-export type PublicQuestion =
-  | Omit<FindQuestion, 'targets'>
-  | Omit<KeyChoiceQuestion, 'correctIndex'>
-  | Omit<NameQuestion, 'correctIndex'>
-  | Omit<StaffQuestion, 'correctIndex'>
-  | Omit<StaffTextQuestion, 'correctIndex'>
-  | Omit<ListenQuestion, 'correctIndex' | 'correctSet'>
-  | Omit<SpotQuestion, 'correctIndex'>
-  | Omit<SameNoteQuestion, 'correctIndex'>
-  | Omit<PlaceQuestion, 'targets'>
-  | Omit<PairsQuestion, 'matches'>
-  | Omit<SequenceQuestion, 'answer'>
-  | Omit<KeySequenceQuestion, 'targets'>
-  | Omit<StatementQuestion, 'correctIndex'>
-  | Omit<SoundSequenceQuestion, 'answer'>;
-
-/** Removes the right answer from a question. */
-export function publicQuestion(question: TrailQuestion): PublicQuestion {
-  if (question.kind === 'find' || question.kind === 'place' || question.kind === 'keySequence') {
-    const { targets: _targets, ...rest } = question;
-    return rest;
-  }
-  if (question.kind === 'pairs') {
-    const { matches: _matches, ...rest } = question;
-    return rest;
-  }
-  if (question.kind === 'sequence' || question.kind === 'soundSequence') {
-    const { answer: _answer, ...rest } = question;
-    return rest;
-  }
-  if (question.kind === 'listen') {
-    const { correctIndex: _correct, correctSet: _set, ...rest } = question;
-    return rest;
-  }
-  const { correctIndex: _correct, ...rest } = question;
-  return rest;
 }

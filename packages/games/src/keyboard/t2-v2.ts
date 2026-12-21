@@ -1183,7 +1183,7 @@ const o15Round = (questions: readonly V2Question[]) => {
 /** The name a question of T2 asks about (its answer, or the name asked), for the rule of repeats. */
 export function targetName(q: TrailQuestion): Letter | undefined {
   if (q.kind === 'name') return q.options[q.correctIndex];
-  if (q.kind === 'sequence') return q.given;
+  if (q.kind === 'sequence') return 'given' in q ? q.given : undefined;
   if (q.kind === 'keyChoice') return q.letter;
   if (q.kind !== 'find') return undefined;
   if (q.prompt.type === 'note' || q.prompt.type === 'octave' || q.prompt.type === 'allNotes') return q.prompt.letter;

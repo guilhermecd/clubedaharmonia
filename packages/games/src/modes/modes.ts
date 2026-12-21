@@ -118,7 +118,8 @@ export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
       return `${staffOf(card)}:${toScientificPitch(card.note)}`;
     }
     case 'sequence':
-      return `${staffOf(q)}:${toScientificPitch(q.notes[missedNote(q.answer, answer)]!)}`;
+      // a sequence without a staff (V5, A4) keeps the treble subject it always had
+      return `${staffOf('clefSign' in q ? q : {})}:${toScientificPitch(q.notes[missedNote(q.answer, answer)]!)}`;
     case 'keySequence': {
       // the first key missed
       const keys = answer && 'keys' in answer ? answer.keys : [];

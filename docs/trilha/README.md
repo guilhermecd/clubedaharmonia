@@ -5,7 +5,7 @@
 - [T3-pauta-e-clave-de-sol](T3-pauta-e-clave-de-sol/README.md) — v2.0 oficial desde a fase 6 (20/12/2026); V1–V5 pendentes.
 - [T4-clave-de-fa-e-linhas-suplementares](T4-clave-de-fa-e-linhas-suplementares/README.md) — v2.0 oficial desde a fase 6 (20/12/2026); V1–V5 pendentes.
 - [T5-figuras-e-pausas](T5-figuras-e-pausas/README.md) — v2.0 consolidada documentalmente; não implementada nem ativa.
-- [T6-compasso-simples](T6-compasso-simples/README.md) — Ficha elaborada; aguardando revisão e validação.
+- [T6-compasso-simples](T6-compasso-simples/README.md) — Candidata v2.1 consolidada; não implementada/ativa.
 
 - [T7-tom-e-semitom — revisão v2.0](T7-tom-e-semitom/revisao-v2.0/README.md) — Aprovada documentalmente; [original v1.1](T7-tom-e-semitom/README.md) preservado; validação e implementação pendentes.
 
@@ -16,7 +16,7 @@
 
 - [T12 — Tríades e cifras](T12-triades-e-cifras/README.md) — Especificação pedagógica candidata, não implementada/ativa; V1–V5 pendentes. [Encerramento da Trilha 1](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md).
 
-T1–T4: a v2.0 foi promovida para a pasta principal de cada etapa na [fase 6](../implementacao-v2/fase-6-ativacao.md); a 1.0 fica no histórico do Git (tag `v1.0-final`). T5: a v2.0 foi consolidada na pasta principal. T6 e T7: as versões aprovadas continuam em `revisao-v2.0/`, e as especificações no diretório pai são preservadas, não substituídas automaticamente.
+As versões pedagógicas aprovadas T1–T4 estão em `revisao-v2.0/` de cada etapa; as especificações no diretório pai são preservadas, não substituídas automaticamente.
 
 ## Configuração
 
@@ -43,3 +43,6 @@ Totais atuais projetados: 100 partes, 224 níveis, 227 objetivos, 236 receitas, 
 Totais projetados: 111 partes, 248 níveis, 251 objetivos, 264 receitas, 24 competências (C24 candidata), 371 rodadas D11 e 260 no híbrido experimental inativo. [Matriz v0.13, extensão da v0.12](../metodologia/MATRIZ-COMPETENCIAS-T1-T12-v0.13.md). [Decisões locais](T12-triades-e-cifras/REGISTRO-DE-DECISOES.md) e [encerramento](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md). V1–V5 pendentes; não implica implementação, ativação, certificação ou alteração de etapas anteriores.
  
 A T5 v2.0 possui fonte documental consolidada na pasta principal; as duas variantes adicionais de revisão não alteram os totais de níveis ou rodadas. Fase 6 permanece em PR separado na base consultada.
+
+
+T6 candidata v2.1 propõe +3 níveis/objetivos/receitas/rodadas D11 e híbrido em relação à v2.0. Não atualizar totais oficiais antes de aprovação. [T6](T6-compasso-simples/README.md).

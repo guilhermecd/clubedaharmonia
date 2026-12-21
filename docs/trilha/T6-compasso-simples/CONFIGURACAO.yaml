@@ -1,115 +1,1021 @@
 stage: T6
 title: Compasso simples
-status: ficha_escrita
+status: consolidacao_candidata_validacao_pendente
 parts: 9
-levels: 17
-minimumRounds: 27
-minimumQuestions: 270
-games: [lightning, listen, spot, fill]
-# fill = Monte o compasso (variante de Complete os tempos)
+levels: 20
+minimumRounds: 30
+minimumQuestions: 300
+familyCount: 46
+recipeCount: 22
+games:
+- lightning
+- listen
+- spot
+- fill
+- sequence
 substages:
-  - id: T6.1
-    title: O compasso e as barras
-    game: lightning
-    levels: 1
-    minimumRounds: 2
-    objectives: [identificar_barras_e_contar_compassos]
-    recipes: [{B1: 4, B2: 3, B3: 3}]
-  - id: T6.2
-    title: Tempo forte e tempos fracos
-    game: listen
-    extraGames: [lightning]
-    levels: 2
-    minimumRounds: 3
-    objectives: [localizar_acento, interpretar_agrupamento]
-    recipes: [{A1: 4, A2: 4, A3: 2}, {A4: 4, A5: 3, A6: 3}]
-  - id: T6.3
-    title: Fórmula de compasso
-    game: lightning
-    levels: 2
-    minimumRounds: 3
-    objectives: [interpretar_formula, relacionar_compasso_e_subdivisao]
-    recipes: [{F1: 4, F2: 3, F3: 3}, {F4: 4, F5: 3, F6: 3}]
-  - id: T6.4
-    title: Monte o compasso
-    game: fill
-    extraGames: [lightning]
-    variant: measure
-    levels: 3
-    minimumRounds: 4
-    objectives: [completar_inteiros, completar_meios_tempos, completar_com_pausas]
-    recipes: [{M1: 4, M2: 3, M3: 3}, {M1: 4, M2: 3, M3: 3}, {M1: 4, M2: 3, M3: 3}]
-  - id: T6.5
-    title: O compasso está correto?
-    game: spot
-    extraGames: [lightning]
-    levels: 1
-    minimumRounds: 2
-    objectives: [identificar_e_quantificar_erro_de_duracao]
-    recipes: [{E1: 4, E2: 3, E3: 3}]
-  - id: T6.6
-    title: Ligadura de prolongamento
-    game: lightning
-    extraGames: [listen, spot]
-    levels: 2
-    minimumRounds: 3
-    objectives: [somar_e_ouvir_ligadura, interpretar_ligadura_entre_compassos]
-    recipes: [{L1: 3, L2: 4, L3: 3}, {L4: 3, L5: 4, L6: 3}]
-  - id: T6.7
-    title: Ponto de aumento
-    game: lightning
-    extraGames: [fill, listen]
-    levels: 2
-    minimumRounds: 3
-    objectives: [determinar_valor_pontuado, aplicar_ponto_no_compasso]
-    recipes: [{P1: 2, P2: 2, P3: 2, P4: 4}, {P5: 3, P6: 4, P7: 3}]
-  - id: T6.8
-    title: Ouça o compasso
-    game: listen
-    levels: 2
-    minimumRounds: 3
-    objectives: [distinguir_binario_ternario, distinguir_binario_ternario_quaternario]
-    recipes: [{O1: 4, O2: 4, O3: 2}, {O1: 4, O2: 3, O3: 3}]
-  - id: T6.9
-    title: Revisão
-    game: mixed
-    levels: 2
-    minimumRounds: 4
-    finalRoundsToPass: 3
-    objectives: [integrar_compasso, transferir_conhecimentos_da_etapa]
-    recipes:
-      - {F4: 3, O1: 2, M1: 2, E1: 3}
-      - A: {P5: 3, L4: 3, O1: 2, E1: 2}
-        B: {P3: 3, L5: 2, M1: 2, E1: 3}
-        C: {F4: 3, P6: 3, O1: 2, E1: 2}
-    finalRecipeOrder: [A, B, C]
+- id: T6.1
+  title: O compasso e as barras
+  game: lightning
+  levels: 1
+  minimumRounds: 2
+  objectives:
+  - identificar_barras_e_contar_compassos
+  recipes:
+  - B1: 4
+    B2: 3
+    B3: 3
+  minimumRoundsPilot: 1
+- id: T6.2
+  title: Tempo forte e tempos fracos
+  game: listen
+  extraGames:
+  - lightning
+  levels: 2
+  minimumRounds: 3
+  objectives:
+  - localizar_acento
+  - interpretar_agrupamento
+  recipes:
+  - A1: 4
+    A2: 4
+    A3: 2
+  - A4: 4
+    A5: 3
+    A6: 3
+  minimumRoundsPilot: 2
+- id: T6.3
+  title: Fórmula e unidades
+  game: lightning
+  levels: 3
+  minimumRounds: 4
+  objectives:
+  - interpretar_formula
+  - relacionar_compasso_e_subdivisao
+  - generalizar_unidades_compasso_simples
+  recipes:
+  - F1: 4
+    F2: 3
+    F3: 3
+  - F4: 4
+    F5: 3
+    F6: 3
+  - F7: 4
+    F8: 3
+    F9: 3
+  minimumRoundsPilot: 3
+- id: T6.4
+  title: Monte o compasso
+  game: fill
+  extraGames:
+  - lightning
+  variant: measure
+  levels: 3
+  minimumRounds: 4
+  objectives:
+  - completar_inteiros
+  - completar_meios_tempos
+  - completar_com_pausas
+  recipes:
+  - M1: 4
+    M2: 3
+    M3: 3
+  - M1: 4
+    M2: 3
+    M3: 3
+  - M1: 4
+    M2: 3
+    M3: 3
+  minimumRoundsPilot: 3
+- id: T6.5
+  title: O compasso está correto?
+  game: spot
+  extraGames:
+  - lightning
+  levels: 2
+  minimumRounds: 3
+  objectives:
+  - identificar_e_quantificar_erro_de_duracao
+  - organizar_grafia_metrica
+  recipes:
+  - E1: 4
+    E2: 3
+    E3: 3
+  - E4: 4
+    E5: 3
+    E6: 3
+  minimumRoundsPilot: 2
+- id: T6.6
+  title: Ligadura de prolongamento
+  game: lightning
+  extraGames:
+  - listen
+  - spot
+  levels: 2
+  minimumRounds: 3
+  objectives:
+  - somar_e_ouvir_ligadura
+  - interpretar_ligadura_entre_compassos
+  recipes:
+  - L1: 3
+    L2: 4
+    L3: 3
+  - L4: 3
+    L5: 4
+    L6: 3
+  minimumRoundsPilot: 2
+- id: T6.7
+  title: Ponto de aumento
+  game: lightning
+  extraGames:
+  - fill
+  - listen
+  levels: 2
+  minimumRounds: 3
+  objectives:
+  - determinar_valor_pontuado
+  - aplicar_ponto_no_compasso
+  recipes:
+  - P1: 2
+    P2: 2
+    P3: 2
+    P4: 4
+  - P5: 3
+    P6: 4
+    P7: 3
+  minimumRoundsPilot: 2
+- id: T6.8
+  title: Ouça e reconstrua
+  game: listen
+  extraGames:
+  - sequence
+  levels: 3
+  minimumRounds: 4
+  objectives:
+  - distinguir_binario_ternario
+  - distinguir_binario_ternario_quaternario
+  - reconstruir_ritmo_em_metrica
+  recipes:
+  - O1: 4
+    O2: 4
+    O3: 2
+  - O1: 4
+    O2: 3
+    O3: 3
+  - O4: 4
+    O5: 3
+    O6: 3
+  minimumRoundsPilot: 3
+- id: T6.9
+  title: Revisão
+  game: mixed
+  levels: 2
+  minimumRounds: 4
+  finalRoundsToPass: 3
+  objectives:
+  - integrar_compasso
+  - transferir_conhecimentos_da_etapa
+  recipes:
+  - B2: 1
+    A6: 1
+    F7: 1
+    F6: 1
+    M1: 2
+    E4: 1
+    L2: 1
+    P2: 1
+    O4: 1
+  - A:
+      B2: 1
+      A4: 1
+      F8: 1
+      M1: 1
+      E5: 1
+      L4: 1
+      P5: 2
+      P6: 1
+      O1: 1
+    B:
+      B3: 1
+      A6: 1
+      F9: 1
+      M1: 1
+      E6: 1
+      L5: 1
+      L6: 1
+      P7: 1
+      P6: 1
+      O5: 1
+    C:
+      B1: 1
+      A5: 1
+      F4: 1
+      F6: 1
+      M1: 1
+      E1: 1
+      L4: 1
+      P3: 1
+      P6: 1
+      O6: 1
+  finalRecipeOrder:
+  - A
+  - B
+  - C
+  finalRecipeOrderPilot:
+  - A
+  - B
+  minimumRoundsPilot: 3
 rules:
   questionsPerRound: 10
   passScore: 8
   roundsOnLastLevel: 2
   finalReviewRounds: 3
   partialCountsAsCorrect: false
-  beatUnit: quarter
-  timeSignatures: ['2/4', '3/4', '4/4']
+  beatUnit: quarter # núcleo de soma
+  timeSignatures:
+  - 2/4
+  - 3/4
+  - 4/4
   durationUnit: sixteenth
-  measureUnits: {'2/4': 8, '3/4': 12, '4/4': 16}
-  baseNoteUnits: [16, 8, 4, 2]
-  restUnits: [8, 4, 2]
-  dottedNoteUnits: [12, 6]
+  measureUnits:
+    2/4: 8
+    3/4: 12
+    4/4: 16
+  baseNoteUnits:
+  - 16
+  - 8
+  - 4
+  - 2
+  restUnits:
+  - 8
+  - 4
+  - 2
+  dottedNoteUnits:
+  - 12
+  - 6
   sixteenthNotesInAssessment: false
-  allowFullMeasureRestInAssessment: false
+  allowFullMeasureRestInAssessment: false # aritmética; E6 contextual
   bpm: 80
-  countInBeats: 2  # neutros na escuta métrica; outros estímulos podem usar cartão T5
+  countInBeats: 2
   meterStimulusBeats: 12
-  accentPatterns: {'2/4': [1.0, 0.4], '3/4': [1.0, 0.4, 0.4], '4/4': [1.0, 0.4, 0.7, 0.4]}
+  accentPatterns:
+    2/4:
+    - 1.0
+    - 0.4
+    3/4:
+    - 1.0
+    - 0.4
+    - 0.4
+    4/4:
+    - 1.0
+    - 0.4
+    - 0.7
+    - 0.4
   maxSameTypeConsecutive: 3
   maxYesNoPerRound: 0
-  typesPerRound: [3, 4]
-  maxCorrectPositionShare: 0.4
-  binaryPositionShare: 0.5
+  typesPerRound:
+  - 3
+  - 4
   maxLongQuestionPerRound: 3
   maxMainLongQuestionPerRound: 4
   maxListenInReview: 2
   allowEquivalentFillAnswers: true
   maxVisibleMeasurePieces: 6
   noTimedRhythmInput: true
+  goodRoundsAccumulated: true
+  positionBalance:
+    maxDifferenceWhenFeasible: 1
+    rotateRemainders: true
+    groupByOptionCount: true
+    respectSemanticOrder: true
+  pilot:
+    authorized: false
+    predecessorModelAuthorized: true
+    deployed: false
+    roundsRegular: 1
+    finalReviewRounds: 2
+    finalRecipeOrder:
+    - A
+    - B
+  reviewFamilyCountException:
+  - 9
+  - 10
+  review:
+    minGames: 3
+    exactListenItems: 2 # itens soundRequired, inclusive sequence O6
+    requireRestFill: true
+    requireAllThreeMetersInFinal: true
+    arityCounts:
+      initial: {2: 1, 3: 4, 4: 3, fill: 2, sequence: 0}
+      A: {2: 1, 3: 2, 4: 4, fill: 3, sequence: 0}
+      B: {2: 1, 3: 3, 4: 5, fill: 1, sequence: 0}
+      C: {2: 1, 3: 3, 4: 4, fill: 1, sequence: 1}
+    originLevelQuotasAdapted: true
+    advanceOnlyOnGoodRound: true
+    retrySameRecipeWithNewItems: true
+    O1Options:
+      A: [2/4, 4/4]
+    F6Subtypes:
+      initial: binary_subdivision
+      C: alternate_subdivision_denominator
+    F9Subtypes:
+      B: explicit_reference_denominator
+    M1Catalog:
+      initial:
+      - R plus I_or_H
+      A:
+      - R
+      B:
+      - R
+      C:
+      - R
+  F6RequiredSubtypes:
+  - binary_subdivision
+  - two_eighths_per_beat
+  - denominator_quarter
+  A3SameGroupLength: 4
+  invalidItemPolicy: replace_or_inconclusive
+  revealHelpPolicy: guided_replace
+  feedbackExperiment:
+    authorized: true
+    deployed: false
+    comparator: full
+    variant: correct_and_chosen_if_useful_others_on_demand
+    stopOnNext: true
+    separateFromProgression: true
+  mastery:
+    experimental: true
+    blocking: false
+    minItems: 10
+    minMoments: 2
+    minItemsEachMoment: 5
+    minCorrectShareEach: 0.8
+    predefinedBlocks: true
+    C14Coverage:
+    - a
+    - b
+    - c
+    - d
+    - e
+    - f
+    C14Meters:
+    - 2/4
+    - 3/4
+    - 4/4
+    C14Contrast:
+    - 2/4
+    - 4/4
+version: '2.1-candidate'
+active: false
+minimumRoundsPilot: 21
+minimumQuestionsPilot: 210
+fillCatalog:
+- id: I1
+  timeSignature: 3/4
+  prefixUnits: []
+  newPieces: 2
+  newRests: 0
+  newDottedNotes: 0
+- id: I2
+  timeSignature: 4/4
+  prefixUnits: []
+  newPieces: 2
+  newRests: 0
+  newDottedNotes: 0
+- id: I3
+  timeSignature: 4/4
+  prefixUnits: []
+  newPieces: 3
+  newRests: 0
+  newDottedNotes: 0
+- id: I4
+  timeSignature: 4/4
+  prefixUnits:
+  - 4
+  newPieces: 2
+  newRests: 0
+  newDottedNotes: 0
+- id: I5
+  timeSignature: 3/4
+  prefixUnits:
+  - 4
+  newPieces: 1
+  newRests: 0
+  newDottedNotes: 0
+- id: I6
+  timeSignature: 2/4
+  prefixUnits: []
+  newPieces: 1
+  newRests: 0
+  newDottedNotes: 0
+- id: I7
+  timeSignature: 4/4
+  prefixUnits:
+  - 4
+  - 4
+  newPieces: 1
+  newRests: 0
+  newDottedNotes: 0
+- id: I8
+  timeSignature: 4/4
+  prefixUnits: []
+  newPieces: 1
+  newRests: 0
+  newDottedNotes: 0
+- id: H1
+  timeSignature: 2/4
+  prefixUnits: []
+  newPieces: 3
+  newRests: 0
+  newDottedNotes: 0
+- id: H2
+  timeSignature: 2/4
+  prefixUnits:
+  - 4
+  newPieces: 2
+  newRests: 0
+  newDottedNotes: 0
+- id: H3
+  timeSignature: 3/4
+  prefixUnits: []
+  newPieces: 4
+  newRests: 0
+  newDottedNotes: 0
+- id: H4
+  timeSignature: 3/4
+  prefixUnits:
+  - 8
+  newPieces: 2
+  newRests: 0
+  newDottedNotes: 0
+- id: H5
+  timeSignature: 3/4
+  prefixUnits:
+  - 4
+  newPieces: 3
+  newRests: 0
+  newDottedNotes: 0
+- id: H6
+  timeSignature: 4/4
+  prefixUnits:
+  - 4
+  newPieces: 4
+  newRests: 0
+  newDottedNotes: 0
+- id: H7
+  timeSignature: 4/4
+  prefixUnits:
+  - 8
+  newPieces: 3
+  newRests: 0
+  newDottedNotes: 0
+- id: H8
+  timeSignature: 4/4
+  prefixUnits: []
+  newPieces: 5
+  newRests: 0
+  newDottedNotes: 0
+- id: H9
+  timeSignature: 4/4
+  prefixUnits:
+  - 4
+  - 8
+  newPieces: 2
+  newRests: 0
+  newDottedNotes: 0
+- id: R1
+  timeSignature: 2/4
+  prefixUnits: []
+  newPieces: 3
+  newRests: 1
+  newDottedNotes: 0
+- id: R2
+  timeSignature: 2/4
+  prefixUnits:
+  - 4
+  newPieces: 2
+  newRests: 1
+  newDottedNotes: 0
+- id: R3
+  timeSignature: 3/4
+  prefixUnits: []
+  newPieces: 2
+  newRests: 1
+  newDottedNotes: 0
+- id: R4
+  timeSignature: 3/4
+  prefixUnits: []
+  newPieces: 3
+  newRests: 1
+  newDottedNotes: 0
+- id: R5
+  timeSignature: 3/4
+  prefixUnits:
+  - 4
+  newPieces: 3
+  newRests: 1
+  newDottedNotes: 0
+- id: R6
+  timeSignature: 4/4
+  prefixUnits: []
+  newPieces: 3
+  newRests: 1
+  newDottedNotes: 0
+- id: R7
+  timeSignature: 4/4
+  prefixUnits:
+  - 8
+  newPieces: 3
+  newRests: 1
+  newDottedNotes: 0
+- id: R8
+  timeSignature: 4/4
+  prefixUnits:
+  - 4
+  newPieces: 2
+  newRests: 1
+  newDottedNotes: 0
+- id: R9
+  timeSignature: 4/4
+  prefixUnits:
+  - 4
+  newPieces: 4
+  newRests: 1
+  newDottedNotes: 0
+- id: P01
+  timeSignature: 2/4
+  prefixUnits: []
+  newPieces: 2
+  newRests: 0
+  newDottedNotes: 1
+- id: P02
+  timeSignature: 3/4
+  prefixUnits: []
+  newPieces: 1
+  newRests: 0
+  newDottedNotes: 1
+- id: P03
+  timeSignature: 3/4
+  prefixUnits:
+  - 4
+  newPieces: 2
+  newRests: 0
+  newDottedNotes: 1
+- id: P04
+  timeSignature: 4/4
+  prefixUnits: []
+  newPieces: 2
+  newRests: 0
+  newDottedNotes: 1
+- id: P05
+  timeSignature: 4/4
+  prefixUnits:
+  - 4
+  newPieces: 1
+  newRests: 0
+  newDottedNotes: 1
+- id: P06
+  timeSignature: 4/4
+  prefixUnits:
+  - 8
+  newPieces: 2
+  newRests: 0
+  newDottedNotes: 1
+- id: P07
+  timeSignature: 4/4
+  prefixUnits: []
+  newPieces: 3
+  newRests: 0
+  newDottedNotes: 1
+- id: P08
+  timeSignature: 4/4
+  prefixUnits:
+  - 4
+  newPieces: 3
+  newRests: 0
+  newDottedNotes: 1
+
+# Extensões pedagógicas não ativas; não API.
+generalization:
+  assessedSymbolicDenominators: [2, 4, 8]
+  simpleNumerators: [2, 3, 4]
+  unitWholeNoteDenominators: {2: half, 4: quarter, 8: eighth}
+  capacityInSixteenths: numerator_times_16_div_denominator
+  commonTime: 4/4
+  cutTime: 2/2
+  fullMeasureRestContextualFamily: E6
+  compoundIntroOnly: 6/8
+  anacrusisIntroOnly: true
+  F7: {options: 3, coverDenominators: [2, 4, 8]}
+  F8: {options: 3, minNonQuarterDenominator: 2, singleFigureOnlyWhenExact: true}
+  F9: {options: 3, subtypes: [common_time, cut_time, explicit_reference_denominator]}
+  E4: {options: 4, measures: 2, minPieces: 5, maxPieces: 8, uniqueBoundary: true}
+  E5: {options: 4, requiredGrouping: two_eighths_each_beat, allThreeCoreMeters: true}
+  E6: {options: 4, meters: [2/4, 3/4, 4/4], noArithmeticPiece: true}
+  O4: {options: 3, measures: 2, meters: [3/4, 4/4], target: silent_beat_second_measure}
+  O5: {options: 3, measures: 1, meters: [2/4, 3/4, 4/4], uniqueSignature: true}
+  O6: {game: sequence, meters: [3/4, 4/4], cards: [3, 4], distractors: 1, internalRests: 1, correction: semantic_signature, partial: ceil_half_positions}
+contextualAudio:
+  bpmInitial: 80
+  bpmTransferCandidate: [70, 90]
+  preparationNeutralClicks: 2
+  terminalNeutralMarker: true
+  separatePulseAndNote: true
+  revealTemporalAnswerBeforeResponse: false
+  signature: ordered_onset_duration_attack_or_rest
+  requireCompletePlaybackBeforeAnswer: true
+  replayFree: true
+  failure: invalid_replace_or_inconclusive
+laboratory:
+  extensionOf: T5
+  scored: false
+  motorAssessment: false
+  bpmMin: 60
+  bpmMax: 120
+  bpmStep: 10
+  bpmInitial: 80
+  metersCore: [2/4, 3/4, 4/4]
+  metersAfterGeneralization: [2/2, 3/2, 4/2, 2/8, 3/8, 4/8]
+  compoundDemonstrationAfterDot: 6/8
+  controls: [metronome, subdivision, accent, add_remove_reorder, bar_insert_remove, replay, compare, clear]
+familyContracts:
+  B1:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.1.N1"
+    possibleCompetence: "C14.a"
+    operation: "Reconhecer barra simples/final"
+    correction: unique_selection
+  B2:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.1.N1"
+    possibleCompetence: "C14.a"
+    operation: "Contar grupos completos"
+    correction: unique_selection
+  B3:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.1.N1"
+    possibleCompetence: "C14.a"
+    operation: "Localizar divisão entre grupos"
+    correction: unique_selection
+  A1:
+    game: listen
+    modality: "A"
+    soundRequired: true
+    origin: "T6.2.N1"
+    possibleCompetence: "C04"
+    operation: "Localizar maior intensidade"
+    correction: unique_selection
+  A2:
+    game: listen
+    modality: "A"
+    soundRequired: true
+    origin: "T6.2.N1"
+    possibleCompetence: "C04"
+    operation: "Comparar intensidade"
+    correction: unique_selection
+  A3:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.2.N1"
+    possibleCompetence: "C14.b"
+    operation: "Localizar acento métrico inicial"
+    correction: unique_selection
+  A4:
+    game: listen
+    modality: "A"
+    soundRequired: true
+    origin: "T6.2.N2"
+    possibleCompetence: "C14.b/f"
+    operation: "Contar recorrência do acento principal"
+    correction: unique_selection
+  A5:
+    game: listen
+    modality: "A"
+    soundRequired: true
+    origin: "T6.2.N2"
+    possibleCompetence: "C14.b/f"
+    operation: "Associar agrupamento a diagrama"
+    correction: unique_selection
+  A6:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.2.N2"
+    possibleCompetence: "C14.b"
+    operation: "Interpretar grupo e acento secundário"
+    correction: unique_selection
+  F1:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.3.N1"
+    possibleCompetence: "C14.c"
+    operation: "Interpretar numerador simples"
+    correction: unique_selection
+  F2:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.3.N1"
+    possibleCompetence: "C14.c"
+    operation: "Escolher fórmula com UT informada"
+    correction: unique_selection
+  F3:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.3.N1"
+    possibleCompetence: "C14.c"
+    operation: "Classificar número de tempos"
+    correction: unique_selection
+  F4:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.3.N2"
+    possibleCompetence: "C14.c"
+    operation: "Associar soma à fórmula delimitada"
+    correction: unique_selection
+  F5:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.3.N2"
+    possibleCompetence: "C14.c/e"
+    operation: "Escolher compasso de capacidade indicada"
+    correction: unique_selection
+  F6:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.3.N2"
+    possibleCompetence: "C14.c/d"
+    operation: "Subdivisão ou denominador conforme subtipo"
+    correction: unique_selection
+  F7:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.3.N3"
+    possibleCompetence: "C14.c"
+    operation: "Identificar unidade de tempo"
+    correction: unique_selection
+  F8:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.3.N3"
+    possibleCompetence: "C14.c/e"
+    operation: "Determinar capacidade/UC"
+    correction: unique_selection
+  F9:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.3.N3"
+    possibleCompetence: "C14.c"
+    operation: "Relacionar sinais e fórmula"
+    correction: unique_selection
+  M1:
+    game: fill
+    modality: "V+P"
+    soundRequired: false
+    origin: "T6.4.N1/T6.4.N2/T6.4.N3"
+    possibleCompetence: "C13/C14.e"
+    operation: "Completar por soma e composição"
+    correction: fill_sum_composition
+  M2:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.4.N1/T6.4.N2/T6.4.N3"
+    possibleCompetence: "C14.e"
+    operation: "Selecionar peça faltante"
+    correction: unique_selection
+  M3:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.4.N1/T6.4.N2/T6.4.N3"
+    possibleCompetence: "C14.e"
+    operation: "Quantificar lacuna"
+    correction: unique_selection
+  E1:
+    game: spot
+    modality: "V"
+    soundRequired: false
+    origin: "T6.5.N1"
+    possibleCompetence: "C14.e"
+    operation: "Identificar soma errada"
+    correction: unique_selection
+  E2:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.5.N1"
+    possibleCompetence: "C14.e"
+    operation: "Quantificar excesso"
+    correction: unique_selection
+  E3:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.5.N1"
+    possibleCompetence: "C14.e"
+    operation: "Quantificar falta"
+    correction: unique_selection
+  E4:
+    game: lightning
+    modality: "V+P"
+    soundRequired: false
+    origin: "T6.5.N2"
+    possibleCompetence: "C14.a/e"
+    operation: "Inserir barra pela fronteira de soma"
+    correction: unique_selection
+  E5:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.5.N2"
+    possibleCompetence: "C14.d"
+    operation: "Reconhecer agrupamento explicitamente pedido"
+    correction: unique_selection
+  E6:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.5.N2"
+    possibleCompetence: "C14.e"
+    operation: "Interpretar silêncio integral"
+    correction: unique_selection
+  L1:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.6.N1"
+    possibleCompetence: "C11"
+    operation: "Somar duração ligada"
+    correction: unique_selection
+  L2:
+    game: listen
+    modality: "A"
+    soundRequired: true
+    origin: "T6.6.N1"
+    possibleCompetence: "C12"
+    operation: "Distinguir sustentação/reataque"
+    correction: unique_selection
+  L3:
+    game: spot
+    modality: "V"
+    soundRequired: false
+    origin: "T6.6.N1"
+    possibleCompetence: "C11"
+    operation: "Identificar curva que não prolonga"
+    correction: unique_selection
+  L4:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.6.N2"
+    possibleCompetence: "C11"
+    operation: "Somar ligação através da barra"
+    correction: unique_selection
+  L5:
+    game: listen
+    modality: "A"
+    soundRequired: true
+    origin: "T6.6.N2"
+    possibleCompetence: "C12"
+    operation: "Distinguir ataque na barra"
+    correction: unique_selection
+  L6:
+    game: spot
+    modality: "V"
+    soundRequired: false
+    origin: "T6.6.N2"
+    possibleCompetence: "C11"
+    operation: "Detectar ligadura inválida entre compassos"
+    correction: unique_selection
+  P1:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.7.N1"
+    possibleCompetence: "C11"
+    operation: "Calcular acréscimo do ponto"
+    correction: unique_selection
+  P2:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.7.N1"
+    possibleCompetence: "C11"
+    operation: "Calcular total pontuado"
+    correction: unique_selection
+  P3:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.7.N1"
+    possibleCompetence: "C11"
+    operation: "Relacionar escritas equivalentes de som contínuo"
+    correction: unique_selection
+  P4:
+    game: listen
+    modality: "A"
+    soundRequired: true
+    origin: "T6.7.N1"
+    possibleCompetence: "C12"
+    operation: "Relacionar figura pontuada ao áudio"
+    correction: unique_selection
+  P5:
+    game: fill
+    modality: "V+P"
+    soundRequired: false
+    origin: "T6.7.N2"
+    possibleCompetence: "C13/C14.e"
+    operation: "Completar com ponto"
+    correction: fill_sum_composition
+  P6:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.7.N2"
+    possibleCompetence: "C14.e"
+    operation: "Selecionar peça faltante"
+    correction: unique_selection
+  P7:
+    game: lightning
+    modality: "V"
+    soundRequired: false
+    origin: "T6.7.N2"
+    possibleCompetence: "C11"
+    operation: "Equivalência dentro de compasso"
+    correction: unique_selection
+  O1:
+    game: listen
+    modality: "A"
+    soundRequired: true
+    origin: "T6.8.N1/T6.8.N2"
+    possibleCompetence: "C14.f"
+    operation: "Classificar agrupamento controlado"
+    correction: unique_selection
+  O2:
+    game: listen
+    modality: "A"
+    soundRequired: true
+    origin: "T6.8.N1/T6.8.N2"
+    possibleCompetence: "C14.f"
+    operation: "Escolher áudio do padrão pedido"
+    correction: unique_selection
+  O3:
+    game: listen
+    modality: "A"
+    soundRequired: true
+    origin: "T6.8.N1/T6.8.N2"
+    possibleCompetence: "C14.f"
+    operation: "Associar áudio a diagrama"
+    correction: unique_selection
+  O4:
+    game: listen
+    modality: "A"
+    soundRequired: true
+    origin: "T6.8.N3"
+    possibleCompetence: "C12/C14.f"
+    operation: "Localizar silêncio no compasso"
+    correction: unique_selection
+  O5:
+    game: listen
+    modality: "A"
+    soundRequired: true
+    origin: "T6.8.N3"
+    possibleCompetence: "C12"
+    operation: "Associar áudio à notação"
+    correction: unique_selection
+  O6:
+    game: sequence
+    modality: "A+P"
+    soundRequired: true
+    origin: "T6.8.N3"
+    possibleCompetence: "C12/C13"
+    operation: "Reconstruir assinatura"
+    correction: semantic_signature
+evidencePolicy:
+  oneItemOnce: true
+  conditionalCompetence: true
+  recordOriginBeforeResponse: true
+  effectivePlaybackRequired: true
+  guidedNotIndependent: true
+  invalidReplaceOrInconclusive: true
+  recoveryOptional: true
+  spacedDaysCandidate: [1, 3, 7, 14]
+  manualReleaseNotMastery: true
+  CPBlocking: false
+  experimentalCoverageExtensions: [unit_generalization, bar_insertion, contextual_rest, contextual_rhythm]

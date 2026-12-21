@@ -14,7 +14,8 @@ import { Alert, Icon, LoadingText } from '../components/atoms';
 import { type Notice, UndoNotice } from '../components/molecules';
 import { ClassTrailLegend, ClassTrailTable, ReleaseTable, type ReleaseTarget } from '../components/organisms';
 import { TeacherTemplate } from '../components/templates';
-import { TRAILS } from '../game-text/trails';
+import { useOpenTrail } from '../api/open-trail';
+import { trailsOf } from '../game-text/trails';
 
 /** The trail with these parts released or closed, before the API answers. */
 function withReleased(trail: ClassTrailDto, substages: readonly string[], released: boolean): ClassTrailDto {
@@ -37,6 +38,8 @@ export function ClassTrailPage() {
   const queryClient = useQueryClient();
   const queryKey = getGetClassTrailQueryKey(classroomId);
   const trail = useGetClassTrail(classroomId);
+  // the stages open here, as the API says (the class's trail comes with them)
+  const openTrail = useOpenTrail();
   const [search, setSearch] = useSearchParams();
   const [openStages, setOpenStages] = useState<ReadonlySet<string>>(() => new Set(search.getAll('stage')));
   const [showStudents, setShowStudents] = useState(false);
@@ -121,10 +124,10 @@ export function ClassTrailPage() {
   return (
     <TeacherTemplate title={t('teaching.trail.title')} subtitle={t('teaching.trail.subtitle')}>
       {trail.isError && !trail.data && <Alert>{t('teaching.trail.loadError')}</Alert>}
-      {trail.isPending && <LoadingText />}
-      {trail.data && (
+      {(trail.isPending || !openTrail) && <LoadingText />}
+      {trail.data && openTrail && (
         <>
-          {TRAILS.map((tr) => (
+          {trailsOf(openTrail).map((tr) => (
             <ReleaseTable
               key={tr.number}
               classroomId={classroomId}

@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { session } from '../auth/session';
 import { levelText } from '../game-text/trail-text';
 import i18n from '../i18n';
-import { fakeApiRoutes, renderAt, teacherUser } from '../testing/render';
+import { AVAILABILITY, fakeApiRoutes, renderAt, teacherUser } from '../testing/render';
 
 vi.mock('../audio/piano', () => ({
   playNote: vi.fn(async () => {}),
@@ -101,9 +101,10 @@ describe('the teacher tries the trail', () => {
   });
 
   it('level 1 comes chosen; a part with a card shows it before the round', async () => {
+    fakeApiRoutes({});
     const user = userEvent.setup();
     const router = renderAt(`/teacher/classrooms/${CLASS}/try/T2.3`);
-    expect(screen.getAllByRole('radio')).toHaveLength(3);
+    expect(await screen.findAllByRole('radio')).toHaveLength(3);
     expect(screen.getByRole('radio', { name: /^Nível 1/ })).toBeChecked();
     await user.click(screen.getByRole('radio', { name: /^Nível 3/ }));
     await user.click(screen.getByRole('button', { name: 'Continuar' }));
@@ -115,11 +116,11 @@ describe('the teacher tries the trail', () => {
     expect(router.state.location.search).toBe('?level=3');
   });
 
-  it('T5-O19 (in preview): each variant is a choice of its own, kept in the address of the round', async () => {
-    fakeApiRoutes({ [OPEN]: [500, {}] });
+  it('T5-O19 (homologação): each variant is a choice of its own, kept in the address of the round', async () => {
+    fakeApiRoutes({ [OPEN]: [500, {}], [AVAILABILITY]: [200, { stages: ['T1', 'T2', 'T3', 'T4', 'T5'] }] });
     const user = userEvent.setup();
     const router = renderAt(`/teacher/classrooms/${CLASS}/try/T5.8`);
-    expect(screen.getAllByRole('radio').map((r) => r.getAttribute('value'))).toEqual(['1', '2A', '2B', '2C']);
+    expect((await screen.findAllByRole('radio')).map((r) => r.getAttribute('value'))).toEqual(['1', '2A', '2B', '2C']);
     await user.click(screen.getByRole('radio', { name: /^Nível 2 · variante B/ }));
     await user.click(screen.getByRole('button', { name: 'Continuar' }));
     expect(router.state.location.search).toBe('?level=2&variant=B');
@@ -132,7 +133,7 @@ describe('the teacher tries the trail', () => {
     fakeApiRoutes({ [OPEN]: [500, {}] });
     const user = userEvent.setup();
     const router = renderAt(`/teacher/classrooms/${CLASS}/try/T3.4`);
-    await user.click(screen.getByRole('button', { name: 'Começar' }));
+    await user.click(await screen.findByRole('button', { name: 'Começar' }));
     expect(router.state.location.pathname).toBe(`/teacher/classrooms/${CLASS}/try/T3.4/play`);
   });
 
@@ -210,7 +211,7 @@ describe('the teacher tries the trail', () => {
     fakeApiRoutes({ [OPEN]: [500, {}] });
     const user = userEvent.setup();
     const router = renderAt(`/teacher/classrooms/${CLASS}/try/T2.3?level=2&again=1`);
-    expect(screen.getByRole('radio', { name: /^Nível 2/ })).toBeChecked();
+    expect(await screen.findByRole('radio', { name: /^Nível 2/ })).toBeChecked();
     await user.click(screen.getByRole('button', { name: 'Começar' }));
     expect(router.state.location.pathname).toBe(`/teacher/classrooms/${CLASS}/try/T2.3/play`);
   });

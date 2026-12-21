@@ -651,7 +651,7 @@
             "description": "The part has no such level"
           },
           "403": {
-            "description": "Only teachers; a fixed seed only where parts can be previewed"
+            "description": "Only teachers; a fixed seed only where every built stage is open"
           },
           "404": {
             "description": "Classroom not found (or not theirs), or no such part"
@@ -700,7 +700,7 @@
             "description": "The part has no such level"
           },
           "403": {
-            "description": "Only teachers; a fixed seed only where parts can be previewed"
+            "description": "Only teachers; a fixed seed only where every built stage is open"
           },
           "404": {
             "description": "No such part"
@@ -715,6 +715,33 @@
           }
         ],
         "summary": "The same, from Trilhas: the teacher tries a ready part without a class, even before creating one",
+        "tags": [
+          "trail"
+        ]
+      }
+    },
+    "/trail/availability": {
+      "get": {
+        "operationId": "getAvailability",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StageAvailabilityDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The stages open in this environment (decided by the API configuration, never by the client)",
         "tags": [
           "trail"
         ]
@@ -2540,7 +2567,7 @@
             "example": 12345,
             "minimum": 1,
             "maximum": 2147483647,
-            "description": "Fixed seed, to play a known round again (tests and checks). Only where parts can be previewed (PREVIEW_PARTS); never on student rounds"
+            "description": "Fixed seed, to play a known round again (tests and checks). Only where every built stage is open (STAGE_AVAILABILITY=implemented: homologação, development); never in production nor on student rounds"
           },
           "variant": {
             "type": "string",
@@ -2556,6 +2583,41 @@
         "required": [
           "substage",
           "level"
+        ]
+      },
+      "StageAvailabilityDto": {
+        "type": "object",
+        "properties": {
+          "stages": {
+            "type": "array",
+            "example": [
+              "T1",
+              "T2",
+              "T3",
+              "T4"
+            ],
+            "description": "Stages open here, in trail order; the others are \"em breve\". Production: only those authorized; homologação: every stage built",
+            "items": {
+              "type": "string",
+              "enum": [
+                "T1",
+                "T2",
+                "T3",
+                "T4",
+                "T5",
+                "T6",
+                "T7",
+                "T8",
+                "T9",
+                "T10",
+                "T11",
+                "T12"
+              ]
+            }
+          }
+        },
+        "required": [
+          "stages"
         ]
       },
       "TrailStageDto": {

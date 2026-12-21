@@ -20,6 +20,18 @@ import type { QuestionDto } from '../../games/dto/questions/questions.dto.js';
 export * from './trail-outcome.dto.js';
 
 const STAGES = [...STAGE_IDS];
+
+/** The stages open in this environment: what the app may show and the API lets play. */
+export class StageAvailabilityDto {
+  @ApiProperty({
+    enum: STAGES,
+    isArray: true,
+    example: ['T1', 'T2', 'T3', 'T4'],
+    description:
+      'Stages open here, in trail order; the others are "em breve". Production: only those authorized; homologação: every stage built',
+  })
+  stages: string[];
+}
 const SUBSTAGE_PATTERN = /^T\d{1,2}\.\d{1,2}$/;
 
 /** State of a stage on the student's map. */
@@ -190,7 +202,7 @@ export class StartTrialRoundDto {
     minimum: 1,
     maximum: 2147483647,
     description:
-      'Fixed seed, to play a known round again (tests and checks). Only where parts can be previewed (PREVIEW_PARTS); never on student rounds',
+      'Fixed seed, to play a known round again (tests and checks). Only where every built stage is open (STAGE_AVAILABILITY=implemented: homologação, development); never in production nor on student rounds',
   })
   @IsOptional()
   @IsInt()

@@ -21,7 +21,9 @@ import {
 } from '@clube/theory';
 import { describe, expect, it } from 'vitest';
 import {
-  STAGES_IN_PROGRESS,
+  AUTHORIZED_STAGES,
+  availableStages,
+  trailFor,
   TRAIL,
   type TrailQuestion,
   T5_FAMILIES,
@@ -131,13 +133,19 @@ describe('T5 follows its sheet', () => {
     }
   });
 
-  it('is in preview only: the trail of the students does not reach it', () => {
+  it('built and open where every built stage is (homologação), closed in production (not authorized)', () => {
     expect(findSubstage('T5.1')?.stage.id).toBe('T5');
-    // no route opens a part that is not ready: not to a class, a student or a task
-    expect(T5.substages.every((s) => !s.assetsReady)).toBe(true);
-    expect(STAGES_IN_PROGRESS).toContain(T5);
+    expect(T5.substages.every((s) => s.assetsReady)).toBe(true);
+    expect(availableStages('implemented')).toContain('T5');
+    expect(trailFor(availableStages('implemented')).find((s) => s.id === 'T5')).toBe(T5);
+    // production: "em breve", with no part to release, assign, play or report
+    expect(AUTHORIZED_STAGES).not.toContain('T5');
+    expect(availableStages('authorized')).not.toContain('T5');
     expect(TRAIL.find((s) => s.id === 'T5')?.substages).toEqual([]);
+    expect(findSubstage('T5.1', TRAIL)).toBeUndefined();
+    // the pedagogical state does not change with it
     expect(sheet.active).toBe(false);
+    expect(sheet.rules.pilot.deployed).toBe(false);
   });
 
   it('the catalogues of Complete os tempos have 27, 44 and 223 ordered solutions', () => {

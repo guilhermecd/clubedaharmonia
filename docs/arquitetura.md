@@ -161,6 +161,17 @@ Se faltar uma peça, a compilação ou um teste aponta: `switch` exaustivo em `p
 `contracts.test.ts` (zod ≠ domínio, segredo vazando) e `apps/web/src/api/contract.test.ts` (cliente
 ≠ domínio). Detalhes em `docs/implementacao-v2/fase-6-2-contratos.md`.
 
+### Etapas abertas por ambiente
+
+- **O código traz as etapas construídas** (`STAGES` em `packages/games/src/trail/stages.ts`).
+- **A produção abre só as autorizadas pelo dono** (`AUTHORIZED_STAGES`). Autorizar uma etapa é acrescentá-la a essa lista, num PR próprio.
+- **Quem escolhe a política é a configuração da API,** nunca o cliente: `STAGE_AVAILABILITY` = `authorized` (padrão, produção) ou `implemented` (homologação e desenvolvimento, todas as construídas).
+- **Uma etapa não aberta é "em breve"** (`trailFor`), sem partes. Assim nada dela pode ser liberado, passado como tarefa, jogado ou entrar em relatório, sem exceção por etapa.
+- **A API lê a trilha só pelo `StageCatalog`** (`apps/api/src/trail/stage-catalog.ts`); o ESLint barra o acesso direto ao catálogo de `@clube/games`.
+- **O front mostra o que a API diz** (`GET /trail/availability`, `useOpenTrail`); `findSubstage` sem trilha serve só para o conteúdo (título, jogo, níveis).
+- **Um fluxo só por etapa:** na homologação, a etapa funciona como as autorizadas, sem modo paralelo.
+- **Aberta na homologação não é aprovada:** as validações pedagógicas seguem registradas na ficha da etapa.
+
 ## 5. Contratos, segurança e histórico
 
 - A fonte dos tipos internos e públicos é `packages/games`. Usar união discriminada por tipo de questão, composição de partes comuns e listas de valores compartilhadas. Não reintroduzir DTO universal com campos opcionais de tipos incompatíveis.

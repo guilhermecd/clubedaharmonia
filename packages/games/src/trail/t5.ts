@@ -2,12 +2,11 @@ import type { Stage } from './types';
 
 /**
  * T5 · Figuras e pausas (sheet `docs/trilha/T5-figuras-e-pausas/FICHA.md`, version 2.0): 8
- * parts, 19 levels, all built. Kept in preview until the owner opens it: in
- * `STAGES_IN_PROGRESS` and with `assetsReady` false, so no route opens it to a class, a student
- * or a task, and a teacher tries it only where parts can be previewed (`PREVIEW_PARTS`).
- * Opening it: `assetsReady` true in every part and T5 in `TRAIL` in place of "em breve".
+ * parts, 19 levels, all built. Built is not authorized: it is open only where the environment
+ * opens every built stage (homologação, development), never in production until it enters
+ * `AUTHORIZED_STAGES` (`stages.ts`). Validations V1–V5 still pending.
  */
-const READY = false;
+const READY = true;
 export const T5: Stage = {
   id: 'T5',
   block: 'B',

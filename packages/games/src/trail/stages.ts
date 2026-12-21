@@ -16,13 +16,13 @@ import {
 /** Stages without a sheet yet: on the map with code and title only, "em breve". */
 const comingSoon = (id: StageId, block: Stage['block']): Stage => ({ id, block, games: [], substages: [] });
 
-/** The 12 stages of phase 1, in order. */
-export const TRAIL: readonly Stage[] = [
+/** The 12 stages of phase 1, in order, as built in the code (a stage with no part yet is "em breve"). */
+export const STAGES: readonly Stage[] = [
   T1,
   T2,
   T3,
   T4,
-  comingSoon('T5', 'B'),
+  T5,
   comingSoon('T6', 'B'),
   comingSoon('T7', 'C'),
   comingSoon('T8', 'C'),
@@ -33,29 +33,64 @@ export const TRAIL: readonly Stage[] = [
 ];
 
 /**
- * Stages being built: on the map they are still "em breve" (above), and only `findSubstage`
- * knows their parts, so a teacher can try them where the API allows it (`PREVIEW_PARTS`).
+ * The stages authorized for production by the owner: the only ones open there. Opening one more
+ * in production is adding it here (built is not authorized: T5 is built and waits for V1–V5).
  */
-export const STAGES_IN_PROGRESS: readonly Stage[] = [T5];
+export const AUTHORIZED_STAGES: readonly StageId[] = ['T1', 'T2', 'T3', 'T4'];
 
-/** The stage with this code, or undefined. */
-export function findStage(id: string): Stage | undefined {
-  return TRAIL.find((stage) => stage.id === id);
+/**
+ * Which stages an environment opens, chosen by the API's configuration (`STAGE_AVAILABILITY`):
+ * `authorized`, production: only `AUTHORIZED_STAGES`; `implemented`, homologação and
+ * development: every stage with a part built, working like the others in every flow (trail,
+ * release, tasks, Treino livre, Desafio do dia, reports). Open in homologação is not approved.
+ */
+export const STAGE_AVAILABILITIES = ['authorized', 'implemented'] as const;
+export type StageAvailability = (typeof STAGE_AVAILABILITIES)[number];
+
+/** The stages open under a policy, in trail order. */
+export function availableStages(policy: StageAvailability): StageId[] {
+  return STAGES.filter((stage) =>
+    policy === 'implemented' ? stage.substages.length > 0 : AUTHORIZED_STAGES.includes(stage.id),
+  ).map((stage) => stage.id);
 }
 
-/** The part with this code ("T2.3") and its stage, or undefined. */
-export function findSubstage(id: string): { stage: Stage; substage: Substage; index: number } | undefined {
-  for (const stage of [...TRAIL, ...STAGES_IN_PROGRESS]) {
+/**
+ * The trail with only these stages open: every other one shows as "em breve", with no part, so
+ * nothing about it can be released, assigned, played or reported. The one trail every flow of an
+ * environment reads (the API's `StageCatalog`; the app asks the API which stages are open).
+ */
+export function trailFor(open: Iterable<StageId>): readonly Stage[] {
+  const ids = new Set(open);
+  return STAGES.map((stage) => (ids.has(stage.id) ? stage : comingSoon(stage.id, stage.block)));
+}
+
+/** The trail of production (`AUTHORIZED_STAGES` open), for what has no environment: tests, scripts. */
+export const TRAIL: readonly Stage[] = trailFor(AUTHORIZED_STAGES);
+
+/** The stage with this code in a trail, or undefined. */
+export function findStage(id: string, trail: readonly Stage[]): Stage | undefined {
+  return trail.find((stage) => stage.id === id);
+}
+
+/**
+ * The part with this code ("T2.3") and its stage in a trail, or undefined. Without a trail, any
+ * built part: only for its content (title, game, levels), never to decide whether it is open.
+ */
+export function findSubstage(
+  id: string,
+  trail: readonly Stage[] = STAGES,
+): { stage: Stage; substage: Substage; index: number } | undefined {
+  for (const stage of trail) {
     const index = stage.substages.findIndex((s) => s.id === id);
     if (index >= 0) return { stage, substage: stage.substages[index]!, index };
   }
   return undefined;
 }
 
-/** The stage after this one, or undefined after T12. */
-export function nextStage(id: string): Stage | undefined {
-  const index = TRAIL.findIndex((stage) => stage.id === id);
-  return index >= 0 ? TRAIL[index + 1] : undefined;
+/** The stage after this one in a trail, or undefined after T12. */
+export function nextStage(id: string, trail: readonly Stage[]): Stage | undefined {
+  const index = trail.findIndex((stage) => stage.id === id);
+  return index >= 0 ? trail[index + 1] : undefined;
 }
 
 /**
@@ -107,8 +142,12 @@ export function estimateParts(substageIds: readonly string[]): PartsEstimate {
  * The next part a teacher can open for a student: the first closed part after the one they
  * are on (`currentId`), else the first closed one of the trail. Undefined when all are open.
  */
-export function nextClosedPart(openIds: ReadonlySet<string>, currentId?: string | null): Substage | undefined {
-  const ready = TRAIL.flatMap(readySubstages);
+export function nextClosedPart(
+  trail: readonly Stage[],
+  openIds: ReadonlySet<string>,
+  currentId?: string | null,
+): Substage | undefined {
+  const ready = trail.flatMap(readySubstages);
   const after = ready.findIndex((s) => s.id === currentId) + 1;
   return [...ready.slice(after), ...ready.slice(0, after)].find((s) => !openIds.has(s.id));
 }

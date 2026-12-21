@@ -1,12 +1,9 @@
 import {
   type PracticeGame,
   PRACTICE_GAMES,
-  TRAIL,
   TRAIL_RULES,
   drawMixedRound,
   drawReviewRound,
-  findStage,
-  findSubstage,
   newSeed,
   partsWithGame,
   saoPauloDate,
@@ -21,6 +18,7 @@ import { ReviewService } from '../games/review.service.js';
 import type { StoredQuestion } from '../games/stored-question.js';
 import { EnrollmentsRepository } from '../repositories/enrollments.repository.js';
 import { GameSessionsRepository } from '../repositories/game-sessions.repository.js';
+import { StageCatalog } from '../trail/stage-catalog.js';
 import { TrailService } from '../trail/trail.service.js';
 import type { PracticeOptionsDto, ReviewListDto, StudentSummaryDto } from './dto/modes.dto.js';
 import { toReviewItemDto } from './review-item.mapper.js';
@@ -43,6 +41,7 @@ export class ModesService {
     private readonly review: ReviewService,
     private readonly enrollments: EnrollmentsRepository,
     private readonly sessions: GameSessionsRepository,
+    private readonly catalog: StageCatalog,
   ) {}
 
   // ---- Treino livre
@@ -52,7 +51,7 @@ export class ModesService {
     const classroomsId = await studentClassroom(this.enrollments, user);
     const opened = new Set((await this.trail.progress(user.id, classroomsId)).map((r) => r.substage));
     return {
-      stages: TRAIL.map((stage) => {
+      stages: this.catalog.trail().map((stage) => {
         const open = stage.substages.some((s) => opened.has(s.id));
         return {
           stage: stage.id,
@@ -73,12 +72,13 @@ export class ModesService {
    */
   async openPractice(user: AuthUser, stageId: string, game: PracticeGame): Promise<MixedRoundDto> {
     const classroomsId = await studentClassroom(this.enrollments, user);
-    const stage = findStage(stageId)!;
+    const stage = this.catalog.findStage(stageId);
+    if (!stage) throw new ConflictException('no open part of this stage uses this game');
     const rows = new Map((await this.trail.progress(user.id, classroomsId)).map((r) => [r.substage, r]));
     const parts = partsWithGame(stage, game).flatMap((id) => {
       const row = rows.get(id);
       if (!row) return [];
-      const levels = findSubstage(id)!.substage.levels;
+      const levels = this.catalog.findSubstage(id)!.substage.levels;
       return [{ substage: id, level: row.completedAt ? levels : Math.min(row.level, levels) }];
     });
     if (parts.length === 0) throw new ConflictException('no open part of this stage uses this game');

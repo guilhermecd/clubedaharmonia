@@ -23,8 +23,8 @@ export default defineConfig({
     {
       command: 'pnpm --filter @clube/api build && pnpm --filter @clube/api serve:web-e2e',
       url: `${E2E_API_URL}/health`,
-      // the parts of the trail still being built are tested as a teacher trying them
-      env: { PREVIEW_PARTS: 'true' },
+      // like homologação: every built stage open (T5 too), and fixed seeds for the trials
+      env: { STAGE_AVAILABILITY: 'implemented' },
       reuseExistingServer: false,
       timeout: 180_000,
     },

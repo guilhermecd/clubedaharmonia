@@ -1,4 +1,4 @@
-import { type StageId, TRAIL, readySubstages, saoPauloDate } from '@clube/games';
+import { type StageId, saoPauloDate } from '@clube/games';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AssignmentDraftDto, CreateAssignmentDto } from '../../api/generated';
@@ -6,8 +6,6 @@ import { stageTitle, substageTitle } from '../../game-text/trail-text';
 import { Alert, Button } from '../atoms';
 import { CheckboxField, FormField, SegmentedControl, SelectField } from '../molecules';
 
-/** Stages a teacher can give as a task now (those with parts in the app). */
-export const TASK_STAGES: readonly StageId[] = TRAIL.filter((s) => readySubstages(s).length > 0).map((s) => s.id);
 export type TaskStage = StageId;
 
 /** A week from today (São Paulo), the default due day. */
@@ -24,6 +22,7 @@ type Who = 'all' | 'some';
  */
 export function AssignmentForm({
   draft,
+  stages,
   stage,
   onStageChange,
   onChange,
@@ -33,6 +32,8 @@ export function AssignmentForm({
   failed,
 }: {
   draft: AssignmentDraftDto;
+  /** The stages with parts open here, as the API says (`taskStages`). */
+  stages: readonly TaskStage[];
   stage: TaskStage;
   onStageChange: (stage: TaskStage) => void;
   /** Every change, for the preview next to the form. */
@@ -86,7 +87,7 @@ export function AssignmentForm({
         value={stage}
         onChange={(e) => onStageChange(e.target.value as TaskStage)}
       >
-        {TASK_STAGES.map((s) => (
+        {stages.map((s) => (
           <option key={s} value={s}>
             {t('teaching.task.stageOption', { stage: s, title: stageTitle(t, s) })}
           </option>

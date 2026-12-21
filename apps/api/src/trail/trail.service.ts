@@ -1,13 +1,9 @@
 import {
   NEW_PROGRESS,
-  TRAIL,
   TRAIL_RULES,
   CONTENT_VERSION,
   type Substage,
   applyRound,
-  findStage,
-  findSubstage,
-  nextStage,
   readySubstages,
   roundsNeededOnLastLevel,
 } from '@clube/games';
@@ -25,6 +21,7 @@ import { StageProgressRepository } from '../repositories/stage-progress.reposito
 import { TrailReleasesRepository } from '../repositories/trail-releases.repository.js';
 import { UsersRepository } from '../repositories/users.repository.js';
 import type { StageDetailDto, StudentAssignmentDto, SubstageDto, TrailDto, TrailOutcomeDto } from './dto/trail.dto.js';
+import { StageCatalog } from './stage-catalog.js';
 import { currentStageIndex, existingLevel, isPlayable, stageSummary } from './trail-map.js';
 
 /** Where to start a trail round: everything the game session needs. */
@@ -71,13 +68,15 @@ export class TrailService {
     private readonly assignments: AssignmentsRepository,
     private readonly sessions: GameSessionsRepository,
     private readonly users: UsersRepository,
+    private readonly catalog: StageCatalog,
   ) {}
 
   /** The map of the 12 stages and the student's current part. */
   async getTrail(user: AuthUser): Promise<TrailDto> {
     const classroomsId = await studentClassroom(this.enrollments, user);
     const rows = await this.progress(user.id, classroomsId);
-    const stages = TRAIL.map((stage) => stageSummary(stage, rows));
+    const trail = this.catalog.trail();
+    const stages = trail.map((stage) => stageSummary(stage, rows));
     const assignment = await this.studentAssignment(user.id, classroomsId, rows);
     const index = currentStageIndex(stages, rows, assignment?.stage);
     const open = stages[index];
@@ -86,7 +85,7 @@ export class TrailService {
         ? {
             stage: open.stage,
             stageNumber: index + 1,
-            substage: TRAIL[index]!.substages[open.currentNumber - 1]!.id,
+            substage: trail[index]!.substages[open.currentNumber - 1]!.id,
             substageNumber: open.currentNumber,
             substageCount: open.substageCount,
             doneCount: open.doneCount,
@@ -117,7 +116,7 @@ export class TrailService {
 
   /** The parts of one stage, with the student's place in each. */
   async getStage(user: AuthUser, stageId: string): Promise<StageDetailDto> {
-    const stage = findStage(stageId);
+    const stage = this.catalog.findStage(stageId);
     if (!stage) throw new NotFoundException('no such stage');
     const classroomsId = await studentClassroom(this.enrollments, user);
     const rows = await this.progress(user.id, classroomsId);
@@ -141,7 +140,7 @@ export class TrailService {
     });
     return {
       stage: stage.id,
-      stageNumber: TRAIL.indexOf(stage) + 1,
+      stageNumber: this.catalog.trail().indexOf(stage) + 1,
       state: stageSummary(stage, rows).state,
       substages,
     };
@@ -152,7 +151,7 @@ export class TrailService {
    * The level is always the API's choice, never the device's. Marks the card as seen.
    */
   async planRound(user: AuthUser, substageId: string, cardSeen: boolean): Promise<TrailRoundPlan> {
-    const found = findSubstage(substageId);
+    const found = this.catalog.findSubstage(substageId);
     if (!found) throw new NotFoundException('no such part');
     const classroomsId = await studentClassroom(this.enrollments, user);
     await this.ensureStarted(user.id, classroomsId);
@@ -188,7 +187,7 @@ export class TrailService {
    * Runs inside the transaction of the last answer (`GamesService.submitAnswer`).
    */
   async applyFinishedRound(session: FinishedTrailSession): Promise<TrailOutcomeDto> {
-    const found = session.substage ? findSubstage(session.substage) : undefined;
+    const found = session.substage ? this.catalog.findSubstage(session.substage) : undefined;
     if (!found || !session.classroomsId) throw new ConflictException('not a trail round');
     const { stage, substage } = found;
     const key = { studentId: session.studentId, classroomsId: session.classroomsId, substage: substage.id };
@@ -214,7 +213,7 @@ export class TrailService {
       }
     }
 
-    const next = nextStage(stage.id);
+    const next = this.catalog.nextStage(stage.id);
     const nextReady = next ? readySubstages(next)[0] : undefined;
     if (stageDone && nextReady) await this.open(session.studentId, session.classroomsId, nextReady.id, next!.id);
 
@@ -271,8 +270,9 @@ export class TrailService {
 
   /** Every student starts with the first ready part of T1 open. */
   private async ensureStarted(studentId: string, classroomsId: string): Promise<void> {
-    const first = readySubstages(TRAIL[0]!)[0]!;
-    await this.progressRows.addIfAbsent([{ studentId, classroomsId, stage: TRAIL[0]!.id, substage: first.id }]);
+    const start = this.catalog.trail()[0]!;
+    const first = readySubstages(start)[0]!;
+    await this.progressRows.addIfAbsent([{ studentId, classroomsId, stage: start.id, substage: first.id }]);
   }
 
   /**
@@ -283,9 +283,9 @@ export class TrailService {
     const done = new Set(rows.filter((r) => r.completedAt).map((r) => r.substage));
     const own = new Set(rows.filter(isOwn).map((r) => r.substage));
     let opened = false;
-    for (const stage of TRAIL) {
+    for (const stage of this.catalog.trail()) {
       const ready = readySubstages(stage);
-      const next = nextStage(stage.id);
+      const next = this.catalog.nextStage(stage.id);
       const first = next && readySubstages(next)[0];
       if (!first || ready.length === 0 || own.has(first.id) || !ready.every((s) => done.has(s.id))) continue;
       await this.open(studentId, classroomsId, first.id, next.id);

@@ -1,5 +1,4 @@
 import { Body, Controller, ForbiddenException, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -13,7 +12,7 @@ import {
 import type { AuthUser } from '../common/auth/auth-user.js';
 import { CurrentUser, Roles } from '../common/auth/decorators.js';
 import { StartTrialRoundDto, TrailRoundDto } from '../trail/dto/trail.dto.js';
-import type { Env } from '../config/env.js';
+import { StageCatalog } from '../trail/stage-catalog.js';
 import { GamesService } from './games.service.js';
 
 @ApiTags('trail')
@@ -22,16 +21,17 @@ import { GamesService } from './games.service.js';
 export class TrialRoundsController {
   constructor(
     private readonly games: GamesService,
-    private readonly config: ConfigService<Env, true>,
+    private readonly catalog: StageCatalog,
   ) {}
 
   /**
-   * A fixed seed plays a known round again (tests and checks): only where parts can be previewed
-   * (`PREVIEW_PARTS`), never in production. Student rounds have no such field.
+   * A fixed seed plays a known round again (tests and checks): only where every built stage is
+   * open (`STAGE_AVAILABILITY=implemented`: homologação, development), never in production.
+   * Student rounds have no such field.
    */
   private open(user: AuthUser, classroomId: string | undefined, body: StartTrialRoundDto): Promise<TrailRoundDto> {
-    if (body.seed !== undefined && !this.config.get('PREVIEW_PARTS', { infer: true })) {
-      throw new ForbiddenException('a fixed seed only where parts can be previewed');
+    if (body.seed !== undefined && this.catalog.policy() !== 'implemented') {
+      throw new ForbiddenException('a fixed seed only where every built stage is open');
     }
     return this.games.openTrialRound(user, classroomId, body.substage, body.level, body.seed, body.variant);
   }
@@ -46,7 +46,7 @@ export class TrialRoundsController {
   @ApiOkResponse({ type: TrailRoundDto })
   @ApiBadRequestResponse({ description: 'The part has no such level' })
   @ApiForbiddenResponse({
-    description: 'Only teachers; a fixed seed only where parts can be previewed',
+    description: 'Only teachers; a fixed seed only where every built stage is open',
   })
   @ApiNotFoundResponse({ description: 'Classroom not found (or not theirs), or no such part' })
   @ApiConflictResponse({ description: 'The part is not ready yet' })
@@ -67,7 +67,7 @@ export class TrialRoundsController {
   @ApiOkResponse({ type: TrailRoundDto })
   @ApiBadRequestResponse({ description: 'The part has no such level' })
   @ApiForbiddenResponse({
-    description: 'Only teachers; a fixed seed only where parts can be previewed',
+    description: 'Only teachers; a fixed seed only where every built stage is open',
   })
   @ApiNotFoundResponse({ description: 'No such part' })
   @ApiConflictResponse({ description: 'The part is not ready yet' })

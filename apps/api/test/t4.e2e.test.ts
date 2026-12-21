@@ -2,18 +2,14 @@
   type PairsQuestion,
   type PlaceQuestion,
   type SequenceQuestion,
-  type Stage,
   type TrailQuestion,
   T3,
   T4,
-  STAGES_IN_PROGRESS,
-  TRAIL,
   drawTrailRound,
   levelSpec,
   T4_OBJECTIVE_COMPETENCIES,
 } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { afterAll, beforeAll, beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { GamesService } from '../src/games/games.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
@@ -38,70 +34,11 @@ describe('stage T4', () => {
   afterEach(() => vi.restoreAllMocks());
   afterAll(() => app.close());
 
-  const preview = () => {
-    const config = app.get(ConfigService);
-    const get = config.get.bind(config) as (key: string, options?: object) => unknown;
-    vi.spyOn(config, 'get').mockImplementation(((key: string, options?: object) =>
-      key === 'PREVIEW_PARTS' ? true : get(key, options)) as never);
-  };
   const tryPart = (token: string, classroomId: string, substage: string, level = 1) =>
     api(app)
       .post(`/classrooms/${classroomId}/trail/trial-rounds`)
       .auth(token, { type: 'bearer' })
       .send({ substage, level });
-
-  describe('a stage being built (T4 before it opened, or closed again)', () => {
-    const open = TRAIL[3]!;
-    const stages = TRAIL as Stage[];
-    const ready = T4.substages.map((s) => s.assetsReady);
-    const setReady = (value: (i: number) => boolean) =>
-      T4.substages.forEach((s, i) => Object.assign(s, { assetsReady: value(i) }));
-    // a stage being built is "em breve" on the map and known only to findSubstage (T5 on, today)
-    const building = STAGES_IN_PROGRESS as Stage[];
-    beforeEach(() => {
-      stages[3] = { id: 'T4', block: 'A', games: [], substages: [] };
-      building.push(open);
-      setReady(() => false);
-    });
-    afterEach(() => {
-      stages[3] = open;
-      building.pop();
-      setReady((i) => ready[i]!);
-    });
-
-    it('is closed to the class, the student and the teacher', async () => {
-      const { token, classroomId, inviteCode } = await teacherWithClassroom(app, 'p1');
-      const student = await joinAsStudent(app, inviteCode, 'Lia');
-      await tryPart(token, classroomId, 'T4.1').expect(409);
-      await api(app)
-        .put(`/classrooms/${classroomId}/trail/released`)
-        .auth(token, { type: 'bearer' })
-        .send({ substages: ['T4.1'], released: true })
-        .expect(400);
-      const round = await api(app)
-        .post('/trail/rounds')
-        .auth(student.token, { type: 'bearer' })
-        .send({ substage: 'T4.1', cardSeen: true });
-      expect(round.status).toBeGreaterThanOrEqual(400);
-    });
-
-    it('with the preview on, a teacher can try it', async () => {
-      preview();
-      const { token, classroomId } = await teacherWithClassroom(app, 'p0');
-      await tryPart(token, classroomId, 'T4.1').expect(200);
-    });
-
-    it('who played it before it closed again still opens the map', async () => {
-      const { token: teacher, classroomId, inviteCode } = await teacherWithClassroom(app, 'p16');
-      const { token, studentId } = await joinAsStudent(app, inviteCode, 'Lia');
-      await prisma.stageProgress.create({
-        data: { studentId, classroomsId: classroomId, stage: 'T4', substage: 'T4.1' },
-      });
-      await api(app).get('/trail').auth(token, { type: 'bearer' }).expect(200);
-      await api(app).get('/practice').auth(token, { type: 'bearer' }).expect(200);
-      await api(app).get(`/classrooms/${classroomId}/trail`).auth(teacher, { type: 'bearer' }).expect(200);
-    });
-  });
 
   it('a teacher tries every part, and no answer is sent', async () => {
     const { token, classroomId } = await teacherWithClassroom(app, 'p2');

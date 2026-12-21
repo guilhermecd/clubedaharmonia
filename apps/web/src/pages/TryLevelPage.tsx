@@ -1,12 +1,12 @@
-import { VARIANT_NAMES, type VariantName, findSubstage, isPlayableSubstage, levelsOf, variantsOf } from '@clube/games';
+import { VARIANT_NAMES, type VariantName, findSubstage, variantsOf } from '@clube/games';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
-import { Alert, Button } from '../components/atoms';
+import { useOpenTrail } from '../api/open-trail';
+import { Alert, Button, LoadingText } from '../components/atoms';
 import { RadioCard } from '../components/molecules';
 import { TeacherTemplate } from '../components/templates';
 import { gameName, levelText, substageTitle } from '../game-text/trail-text';
-import { PREVIEW_PARTS } from '../preview';
 import { stageOf } from './trail-paths';
 import { levelFrom, trialLevels, trialExitPath, tryCardPath, tryPlayPath, variantFrom } from './trial-paths';
 
@@ -16,7 +16,9 @@ export function TryLevelPage() {
   const navigate = useNavigate();
   const { classroomId, substage = '' } = useParams();
   const [search] = useSearchParams();
-  const part = findSubstage(substage)?.substage;
+  // only a part open here, as the API says (the API refuses the others anyway)
+  const openTrail = useOpenTrail();
+  const part = openTrail && findSubstage(substage, openTrail)?.substage;
   const levels = trialLevels(substage);
   // a level and, in a level played in variants (T5-O19: A, B, C), which one
   const [choice, setChoice] = useState<{ level: number; variant?: VariantName | undefined }>(() => {
@@ -31,9 +33,14 @@ export function TryLevelPage() {
     label: t(classroomId ? 'teaching.trail.title' : 'trails.title'),
   };
 
-  // where the build allows it, parts still being built can be tried too (the API needs PREVIEW_PARTS)
-  const preview = PREVIEW_PARTS && isPlayableSubstage(substage);
-  if (!part || !(part.assetsReady || preview)) {
+  if (!openTrail) {
+    return (
+      <TeacherTemplate title={substage} back={back}>
+        <LoadingText />
+      </TeacherTemplate>
+    );
+  }
+  if (!part?.assetsReady) {
     return (
       <TeacherTemplate title={substage} back={back}>
         <Alert>{t('trial.notFound')}</Alert>
@@ -54,7 +61,7 @@ export function TryLevelPage() {
       >
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-3 text-xl leading-7 font-bold">{t('trial.chooseLevel')}</legend>
-          {Array.from({ length: part.assetsReady ? levels : levelsOf(part.id) }, (_, i) => i + 1).flatMap((n) => {
+          {Array.from({ length: levels }, (_, i) => i + 1).flatMap((n) => {
             const variants = VARIANT_NAMES.slice(0, variantsOf(part.id, n));
             return (variants.length > 0 ? variants : [undefined]).map((variant) => (
               <RadioCard

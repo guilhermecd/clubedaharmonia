@@ -1,4 +1,4 @@
-import { type Stage, type Substage, TRAIL, isPlayableSubstage, readySubstages } from '@clube/games';
+import { type Stage, type Substage, isPlayableSubstage, readySubstages } from '@clube/games';
 import type { PartRow } from '../common/open-parts.js';
 import type { StageState, TrailStageDto } from './dto/trail.dto.js';
 
@@ -31,7 +31,8 @@ export function currentStageIndex(
   let latest: { index: number; at: number } | undefined;
   for (const row of rows) {
     if (row.unlockedBy === 'trail' || row.completedAt) continue;
-    const index = TRAIL.findIndex((stage) => stage.substages.some((s) => s.id === row.substage));
+    // the stage of a part is in its code: "T2.3" is in T2
+    const index = stages.findIndex((s) => s.stage === row.substage.split('.')[0]);
     if (stages[index]?.state !== 'open' || stages[index]?.currentNumber === null) continue;
     const at = row.createdAt.getTime();
     if (!latest || at > latest.at || (at === latest.at && index < latest.index)) latest = { index, at };

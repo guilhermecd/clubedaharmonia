@@ -50,9 +50,21 @@ const SHEET_RULES = YAML.rules as { fixedTargetNameException: string[]; keyboard
 const sheetLevel = (objective: string) =>
   SHEET_PARTS.flatMap((p) => p.levelSpecs).find((l) => l.objectiveId === objective)!;
 
-/** Every round of a level for many seeds and the first 4 rounds of a student. */
-const rounds = (part: string, level: number): V2Question[][] =>
-  Array.from({ length: SEEDS }, (_, i) => drawEvidencedRound(part, level, i + 1, (i + 1) % 4));
+const drawn = new Map<string, readonly V2Question[][]>();
+/**
+ * Every round of a level for many seeds and the first 4 rounds of a student. A draw depends only
+ * on its seed, so each level is drawn once for the whole file (drawing it again in every test
+ * made the T2.7 tests take 4 to 6 s each, near the 5 s limit).
+ */
+const rounds = (part: string, level: number): readonly V2Question[][] => {
+  const key = `${part} ${level}`;
+  let all = drawn.get(key);
+  if (!all) {
+    all = Array.from({ length: SEEDS }, (_, i) => drawEvidencedRound(part, level, i + 1, (i + 1) % 4));
+    drawn.set(key, all);
+  }
+  return all;
+};
 
 const of = <Q extends TrailQuestion>(questions: readonly V2Question[], family: string) =>
   questions.filter((q) => q.family === family).map((q) => q.question as Q);

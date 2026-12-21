@@ -94,8 +94,6 @@ export type ListenPrompt =
   | 'whichInstrument' // two sounds: "Qual dos dois é o violão?" (`instrument`)
   | 'sameInstrument' // "Os dois sons são do mesmo instrumento?"
   | 'whatChanged' // T1.7
-  | 'melodyDirection' // T2.7 "A melodia subiu ou desceu?"
-  | 'whichMelody' // T2.7 level 3 "Qual foi a melodia?"
   | 'staffMelody' // T3.7 "Qual pauta mostra esta melodia?"
   | 'staffNote' // T3.7 level 2, after the Dó central
   | 'clefMelody' // T4.8 AP: "Qual pauta mostra esta melodia?", staves on either clef

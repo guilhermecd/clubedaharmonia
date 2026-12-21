@@ -32,7 +32,7 @@ Branch `feat/v2-oficial`, a partir da `main` em `a5efb05` (20/12/2026). A v2.0 d
 3. **Até a migração, a 1.0 em andamento espera.** Antes da migração, uma parte da 1.0 em andamento não abre rodada (409 `this part is waiting for the move to content 2.0`) e o aluno vê um aviso. Alternativa descartada: migrar a linha "na hora" ao abrir a rodada, porque isso seria migração de dados sem autorização.
 4. **Rodada 1.0 aberta é rodada abandonada.** Responder a ela dá 409. Ela fica gravada como está e não conta (rodada abandonada nunca conta, regra da trilha).
 5. **Conclusões da 1.0 ficam 1.0.** Uma parte concluída na 1.0 continua concluída e continua abrindo a seguinte (`keptCompleted`). Nenhuma competência ou objetivo retroativo.
-6. **T4.8:** quem concluiu as hastes na 1.0 mantém a conclusão. A "Ouça nas duas claves" é oferecida, não exigida (`newContentOffered` no relatório da migração). A tela que oferece a parte nova ainda não existe (seção 8).
+6. **T4.8:** quem concluiu as hastes na 1.0 mantém a conclusão. A "Ouça nas duas claves" é oferecida, não exigida (`newContentOffered` no relatório da migração). Não haverá tela convidando para a parte nova (decidido em 21/12/2026).
 7. **Revisão:** erros antigos de perguntas que saíram do app (hastes) não são apagados. Ficam no histórico e não são oferecidos (`isCurrentQuestion`). Os demais erros da 1.0 continuam na Revisão, porque o tipo de pergunta existe na 2.0.
 8. **Cartão da T4.8, escrito a partir da ficha oficial** (T4-O12, "Cartão e prática guiada: Ouvir a referência; comparar a escrita do Dó central e melodias em cada clave"). Título "Ouça nas duas claves" (o da parte). Texto: "Comece pelo Dó central: na clave de sol, ele fica embaixo da pauta; na de fá, em cima. A mesma melodia pode ser escrita nas duas claves. Ouça e siga as notas." O exemplo toca Dó, Ré, Mi, Ré a partir do Dó central, escrita nas duas claves, com as notas acendendo. A melodia fica dentro de Lá3–Mi4 (a faixa em que a ficha admite as duas claves juntas) e só usa vizinhas e repetição. Não revela resposta de nenhuma pergunta e não usa número de oitava. É texto novo: entra na validação V1–V5 com o resto da etapa.
 9. **`lightning/treble-reading.ts` fica:** é o Relâmpago anterior à trilha, usado pela semente de demonstração e por textos do front, não exclusivo da 1.0.
@@ -158,8 +158,10 @@ Na validação V1–V5 da T4 entra também o texto novo do cartão da T4.8 (deci
 
 **Técnicas, registradas para depois (fora do escopo autorizado):**
 
-5. Tela que oferece a T4.8 nova a quem concluiu as hastes na 1.0 (`newContentOffered`). Hoje a parte aparece concluída e o aluno não é convidado a jogar a 2.0.
-6. Enter para enviar no computador (hoje, toque ou clique em Pronto).
-7. Laboratório dos sons, recuperação guiada e substituição de questões (D8, D9).
-8. CI: cenários 6 e 7 de `docs/ci.md`.
-9. Perguntas de escuta da 1.0 da T2.7 (`melodyDirection`, `whichMelody`): nenhum sorteio da 2.0 as usa, mas ficam no DTO e no texto do front porque erros antigos delas ainda podem estar na Revisão. Para tirá-las, primeiro incluí-las em `isCurrentQuestion` como perguntas que saíram, como foi feito com as hastes.
+5. Enter para enviar no computador (hoje, toque ou clique em Pronto).
+6. Laboratório dos sons, recuperação guiada e substituição de questões (D8, D9).
+7. CI: cenários 6 e 7 de `docs/ci.md`.
+**Decidido em 21/12/2026 (Guilherme: nada da 1.0 no app):**
+
+- As perguntas de escuta da 1.0 da T2.7 (`melodyDirection`, `whichMelody`) saíram do código, do DTO e dos textos. Erros antigos delas ficam no histórico e nunca voltam à Revisão nem às listas do professor (`isCurrentQuestion`), como as hastes.
+- Não haverá tela convidando quem concluiu as hastes na 1.0 a jogar a nova T4.8: a conclusão antiga continua valendo.

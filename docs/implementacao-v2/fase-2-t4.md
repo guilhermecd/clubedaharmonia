@@ -114,7 +114,7 @@ Todos os níveis da 2.0 da T4 (14 objetivos, 15 níveis) estão construídos e *
 1. **Audibilidade** dos graves (Sol2–Dó3) em celulares reais.
 2. **Treino livre, Desafio do dia e Revisão dos erros** ainda sorteiam a 1.0 (inclusive as hastes da T4.8). Decidir o que cada um usa depois da ativação.
 3. **Tipo de jogo da T4.8** nas listas da API (`game: 'spot'` da 1.0): muda para escuta junto com a ativação.
-4. **"Nova T4.8 oferecida"** a quem concluiu as hastes: a simulação marca, mas a tela que oferece ainda não existe.
+4. **"Nova T4.8 oferecida"** a quem concluiu as hastes: a simulação marca; a tela que convidaria foi descartada em 21/12/2026 (a conclusão antiga continua valendo).
 5. **Migração real:** backup, execução com `run_id`, reversão e autorização; nada roda em produção sem ela.
 6. **Conversão do YAML para o esquema canônico** (aguarda o PR `docs/esquema-canonico`).
 7. **Divergência ficha × matriz** em TRA (C08 em O09) a harmonizar nos documentos.

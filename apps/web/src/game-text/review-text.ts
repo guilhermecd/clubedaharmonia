@@ -1,8 +1,7 @@
-import { type PublicQuestion, missedCard, missedNote } from '@clube/games';
+import { type PublicQuestion, type PublicStaffSequenceQuestion, missedCard, missedNote } from '@clube/games';
 import { type Clef, type Letter, type PitchedNote, noteAtStep } from '@clube/theory';
 import type { TFunction } from 'i18next';
 import type { ReviewItemDto } from '../api/generated';
-import { toQuestion } from '../games/to-question';
 import { listenQuestionText, optionLabel } from './listen-text';
 import { findPromptText, keyName, letterName, nameQuestionText, noteToTap } from './keyboard-text';
 import { reportNoteLabel } from './report-text';
@@ -42,7 +41,7 @@ const onStaff = (t: TFunction, p: PitchedNote, clef?: Clef) =>
 
 /** The note to write, or the first one of the board or of the sequence with a wrong name, and the name given to it. */
 function writtenNote(
-  q: Extract<PublicQuestion, { kind: 'place' | 'pairs' | 'sequence' }>,
+  q: Extract<PublicQuestion, { kind: 'place' | 'pairs' }> | PublicStaffSequenceQuestion,
   { rightAnswer, lastAnswer }: ReviewItemDto,
 ): { note: PitchedNote; clef: Clef | undefined; given: Letter | undefined } {
   if (q.kind === 'place') {
@@ -51,8 +50,8 @@ function writtenNote(
     return { note, clef: q.clefSign, given: at(lastAnswer.step ?? rightAnswer.step ?? 0).note.letter };
   }
   if (q.kind === 'sequence') {
-    const names = (lastAnswer.names ?? []) as Letter[];
-    const at = missedNote((rightAnswer.names ?? []) as Letter[], { names });
+    const names = lastAnswer.names ?? [];
+    const at = missedNote(rightAnswer.names ?? [], { names });
     return { note: q.notes[at]!, clef: q.clefSign, given: names[at] };
   }
   const pairs = lastAnswer.pairs ?? [];
@@ -64,7 +63,7 @@ function writtenNote(
 
 /** The words of an error on the Revisão list; `forTeacher`: about the student ("Tocou o Dó"), not to them. */
 export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = false): ReviewItemText {
-  const q = toQuestion(item.question);
+  const q: PublicQuestion = item.question;
   const tr = t as unknown as (key: string, options?: Record<string, unknown>) => string;
   const title = substageTitle(t, item.substage);
   const said = forTeacher ? 'modes.review.student' : 'modes.review';
@@ -132,6 +131,15 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
   if (q.kind === 'staffText') {
     const note = noteOfStaffText(q, item.rightAnswer.optionIndex ?? 0);
     return { label, origin, subject: onStaff(t, note, q.clefSign), lastAnswer: missed };
+  }
+  // T2 v2.0 (V5, A4): a run of names without a staff, the subject is the name missed
+  if (q.kind === 'sequence' && !('notes' in q)) {
+    const right = item.rightAnswer.names ?? [];
+    const names = item.lastAnswer.names ?? [];
+    const at = missedNote(right, { names });
+    const chosen = names[at];
+    const lastAnswer = chosen ? tr(`${said}.youChose`, { answer: letterName(chosen) }) + times : missed;
+    return { label, origin, subject: letterName(right[at] ?? q.given), lastAnswer };
   }
   if (q.kind === 'place' || q.kind === 'pairs' || q.kind === 'sequence') {
     const { note, clef, given } = writtenNote(q, item);

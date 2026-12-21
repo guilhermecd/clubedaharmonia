@@ -1,4 +1,4 @@
-import { drawTrebleReadingRound } from '@clube/games';
+import { drawTrebleReadingRound, publicQuestion } from '@clube/games';
 import { ptBR } from '@clube/i18n';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -134,12 +134,8 @@ describe('trail round', () => {
     game: 'lightning',
     level: 1,
     levels: 1,
-    questions: questions.map((q) => ({
-      kind: 'staff',
-      index: q.index,
-      note: { letter: q.note.note.letter, accidental: 0, octave: q.note.octave },
-      options: q.options.map((o) => ({ letter: o.letter, accidental: 0 })),
-    })),
+    // the old drawing of T3.5 as the trail asks it now: options are names, not notes
+    questions: questions.map((q) => publicQuestion({ ...q, kind: 'staff', options: q.options.map((o) => o.letter) })),
   };
   const outcome = (extra: object) => ({
     stage: 'T3',

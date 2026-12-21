@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useDailyChallenge, useOpenDailyChallenge, useSummary } from '../api/generated';
 import { ModeResult, SoundGate } from '../components/organisms';
+import { mixedRound } from '../games/opened-round';
 import { TrailRound } from '../games/TrailRound';
 import { dayMonth, minutesSeconds } from '../game-text/date-text';
 import { LoadingText } from '../components/atoms';
@@ -22,7 +23,7 @@ export function ChallengeRoundPage() {
   return (
     <SoundGate needsSound={challenge.data?.game === 'listen'} exitTo="/student">
       <TrailRound
-        open={() => open.mutateAsync()}
+        open={() => open.mutateAsync().then(mixedRound)}
         stageLabel={label}
         exitTo="/student"
         renderEnd={(end) => {

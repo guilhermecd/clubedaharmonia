@@ -1,4 +1,4 @@
-import { TRAIL, drawTrailRound } from '@clube/games';
+import { TRAIL, drawTrailRound, publicQuestion } from '@clube/games';
 import { ptBR } from '@clube/i18n';
 import { formatNote } from '@clube/theory';
 import { screen, within } from '@testing-library/react';
@@ -33,12 +33,7 @@ const round = {
   game: 'lightning',
   level: 2,
   levels: 2,
-  questions: questions.map((q) => ({
-    kind: 'staff',
-    index: q.index,
-    note: { letter: q.note.note.letter, accidental: 0, octave: q.note.octave },
-    options: q.options.map((letter) => ({ letter, accidental: 0 })),
-  })),
+  questions: questions.map(publicQuestion),
 };
 /** The API grading an answer, like the real one does. */
 const grade = (body: unknown): [number, unknown] => {

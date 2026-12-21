@@ -81,9 +81,10 @@ export async function giveAnswer(page: Page, question: TrailQuestion, answer: Tr
     // a repeated note has a card of its own each time (T4 v2.0): the next one not used yet
     const used = new Set<number>();
     // T2 v2.0 (V5): the first name is given, already in its place
-    for (const name of question.given !== undefined ? answer.names.slice(1) : answer.names) {
+    const reusable = 'reusableCards' in question && question.reusableCards;
+    for (const name of 'given' in question ? answer.names.slice(1) : answer.names) {
       // a bank of names (T3 v2.0): the same card again
-      const card = question.cards.findIndex((c, i) => c === name && (question.reusableCards || !used.has(i)));
+      const card = question.cards.findIndex((c, i) => c === name && (reusable || !used.has(i)));
       used.add(card);
       await cards.nth(card).click();
     }

@@ -32,7 +32,7 @@ Cada linha é um caso textual de referência, não uma atividade renderizada nem
 |---|---|
 | AC01 | Região entre clave e fórmula de compasso → armadura |
 | AC02 | Fá♯ fixo versus ♮ junto à nota → alteração fixa versus local |
-| AC03 | Associar clave, armadura e acidente local às funções → identificação de registro, alteração fixa, alteração local |
+| AC03 | Associar clave, armadura e acidente local às funções → referência dos nomes e alturas na pauta, alteração fixa, alteração local |
 | AC04 | Armadura com Fá♯ → Fá |
 | AC05 | Fá4 Sol4 Fá5 Mi4 sob Fá♯ → posições 1 e 3 |
 | AC06 | Fá5 sob Fá♯ → tecla Fá♯5 |
@@ -81,7 +81,7 @@ Cada linha é um caso textual de referência, não uma atividade renderizada nem
 | AC49 | Fá♮4 Fá4 sob Sol no mesmo compasso → ambos naturais |
 | AC50 | Fá♮4 Fá4 Fá♯4 Sol4 em 4/4 sob Sol → Fá Fá Fá♯ Sol |
 | AC51 | Fá♮4 Fá5 em 2/4 sob Sol → Fá4 Fá♯5 |
-| AC52 | Fá♮4 Sol4 | Fá4 Lá4 em 2/4 sob Sol → Fá4 Sol4 Fá♯4 Lá4 |
+| AC52 | Fá♮4 Sol4, barra, Fá4 Lá4 em 2/4 sob Sol → Fá4 Sol4 Fá♯4 Lá4 |
 | AC53 | Fá♮4 Fá4 rotulado Fá♯4 no mesmo compasso → erro na segunda, O18 |
 | AC54 | Fá♮4 mínima ligada a semínima após barra, novo Fá4 semínima em 2/4 → natural sustentado 3 tempos, depois Fá♯ |
 | AC55 | Mesmo estímulo com novo ataque rotulado natural → erro no novo ataque |
@@ -246,3 +246,24 @@ C–B = Dó–Si; #/b = acidentes; :n duração em tempos. Sem gravações.
 AC56: A/B diferentes ou A/A iguais (2/2 por rodada). AC57: referência A e opções A/B, alternar ordem. AC58 experimental: seis ataques D4 E4 F4 G4 A4 B4 versus D4 E4 F4 G#4 A4 B4; resposta quarto ataque. AC59: S01, âncora D4, pauta com armadura vazia versus Sol; áudio B. AC60: mesma pauta D4 E4 F4 G4, opções vazio/Sol, áudio B. AC61: S03 sob Sol, âncora E4, áudio B, bequadro no Fá. AC62: S02 sob Fá, áudio A incorreto, B correto; balancear 2/2. AC63: S04 sob Fá, escolher A. S07–10 exigem contexto explícito para evidência de regra, não apenas discriminação. S13–14 correspondem a K09/TR-C apenas quanto à operação de sustentação e novo ataque, não a reprodução integral de TR-C. Para itens com métrica, duração e silêncio seguem partitura. Para ataques isolados, piano uniforme, 400 ms, intervalo entre inícios 500 ms, pausa entre estímulos 600 ms (parâmetros candidatos). Replay livre, sem pista visual, sem ouvido absoluto, sem alternativas enarmônicas equivalentes. Áudio inválido se não reproduzido. Não confundir igualdade sonora com grafia. Testes reais pendentes.
 
 AC53 — origem por item: registrar família AC53 e variante (`intracompasso` → O18; `alcance` → O19), além do objetivo de revisão quando aplicável. O19 no cadastro é referência, não atribuição automática. T9.7.N2: três AC53 intracompasso (duas persistências e uma substituição); T9.7.N3: duas AC53 de alcance; T9.7.N4: uma AC53, origem conforme operação efetiva. Revisão B: TR-B, alcance entre registros, O19 de origem e O25 integrador, sem comprovação integral de O25 por si só. A e C não contêm AC53. Registrar origem antes da resposta conforme erro único exigido; não creditar ambas automaticamente. Implementação e verificação do registro pendentes.
+
+
+## Distratores e retornos v1.1
+| Famílias | Erros a gerar | Retorno |
+|---|---|---|
+| AC01–03 | trocar funções de clave, armadura, fórmula, local | Clave dá referência; armadura vem depois. |
+| AC04–08 | afetar só uma oitava, todas as notas, barra apaga fixo | Mesmo nome em toda oitava até mudança. |
+| AC09–15 | Dó♯ único, ordem invertida, outra clave | Fá antes de Dó; confira posição. |
+| AC16–22 | Mi♭ único, mistura de sinais, outra clave | Si antes de Mi; confira posição. |
+| AC23–30 | alteração omitida/extra, grafia errada, passo incorreto | Confira sete nomes e semitons 3–4/7–8. |
+| AC31–36 | faltar/exceder sinal, copiar coordenada, inverter | Mesmo conjunto, posição da clave destino. |
+| AC37–45 | natural em lugar da alterada, registro/posição errada | Nome e registro primeiro, armadura depois. |
+| AC46–48 | somar alteração, bequadro permanente | Sinal absoluto a partir da natural. |
+| AC49–50 | ignorar persistência/substituição | Local permanece até novo sinal ou barra. |
+| AC51–53 | propagar local a outra oitava/compasso | Outra oitava e barra: retome armadura. |
+| AC54–55 | reatacar ligadura ou herdar local no novo ataque | Sustente, depois aplique regra do novo ataque. |
+| AC56–58 | um desvio de altura controlado; AC58 inativa | Ouça novamente, compare a mudança. |
+| AC59–61 | alteração omitida/adicionada efetivamente audível | Compare altura ouvida e escrita. |
+| AC62–63 | uma execução com sinal não respeitado | Ouça o trecho correto. |
+
+Casos-limite adicionais: K11 Fá♯4 sob Sol seguido de Fá♭4 explícito → Fá♯4 e Fá♭4 (som de Mi4, grafia diferente); K12 Dó♭2 MIDI35/Dó♯6 MIDI85 rejeitar; K13 AC60 opções Sol/Ré sem Dó produzem som igual, invalidar; K14 Fá♮4, pausa, Fá4, Sol4 em 4/4 sob Sol → ambos Fás naturais (caso de teste, não novo escopo de geração); K15 vazio correto Dó, errado Ré; prefixo de AC32 sem móvel não dá parcial; K16 conjunto correto invertido parcial P, extra erro; K17 AC53 dois erros invalida; K18 áudio incompleto sem replay completo invalida. Os exemplos são textuais, não banco renderizado/validado. Critérios específicos YAML.

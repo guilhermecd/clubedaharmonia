@@ -20,6 +20,8 @@ import {
 } from '@clube/theory';
 import { describe, expect, it } from 'vitest';
 import {
+  STAGES_IN_PROGRESS,
+  TRAIL,
   type TrailQuestion,
   T5_FAMILIES,
   T5_O19_VARIANTS,
@@ -130,7 +132,11 @@ describe('T5 follows its sheet', () => {
 
   it('is in preview only: the trail of the students does not reach it', () => {
     expect(findSubstage('T5.1')?.stage.id).toBe('T5');
-    expect(sheet.status).not.toBe('active-for-students');
+    // no route opens a part that is not ready: not to a class, a student or a task
+    expect(T5.substages.every((s) => !s.assetsReady)).toBe(true);
+    expect(STAGES_IN_PROGRESS).toContain(T5);
+    expect(TRAIL.find((s) => s.id === 'T5')?.substages).toEqual([]);
+    expect(sheet.active).toBe(false);
   });
 
   it('the catalogues of Complete os tempos have 27, 44 and 223 ordered solutions', () => {

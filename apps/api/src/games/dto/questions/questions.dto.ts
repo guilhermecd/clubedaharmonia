@@ -31,6 +31,7 @@ import {
   type ListenOptionDto,
   PairCardDto,
   PitchDto,
+  RhythmGroupDto,
   SoundDto,
   SpotCardDto,
   UP_DOWN,
@@ -44,6 +45,13 @@ import {
   type PlacePromptDto,
   findPromptSchema,
 } from './prompts.dto.js';
+import {
+  FillQuestionDto,
+  RhythmPairsQuestionDto,
+  RhythmQuestionDto,
+  RhythmSequenceQuestionDto,
+  RhythmSpotQuestionDto,
+} from './rhythm.dto.js';
 
 const INDEX = { example: 0, description: 'Position in the round, from 0' };
 const CLEF = { enum: CLEFS, description: 'Clef of the staff; treble when missing' };
@@ -167,6 +175,12 @@ export class ListenQuestionDto {
   readonly choose?: number;
   @ApiPropertyOptional({ example: 'T1.3', description: 'T1 v2.0 (O21, O22): the part this review item takes up again' })
   readonly reviewOf?: string;
+  @ApiPropertyOptional({ example: 2, description: 'T5 (PI): the number of beats asked for' }) readonly beats?: number;
+  @ApiPropertyOptional({
+    type: [RhythmGroupDto],
+    description: 'T5 (AS, LA): the figure or line written, whose sound is asked for',
+  })
+  readonly rhythm?: readonly RhythmGroupDto[];
 }
 
 /** Ache o erro: 4 cards, one with the wrong name. */
@@ -307,6 +321,11 @@ export const QUESTION_DTOS = {
   keySequence: KeySequenceQuestionDto,
   statement: StatementQuestionDto,
   soundSequence: SoundSequenceQuestionDto,
+  rhythm: RhythmQuestionDto,
+  rhythmSpot: RhythmSpotQuestionDto,
+  rhythmPairs: RhythmPairsQuestionDto,
+  fill: FillQuestionDto,
+  rhythmSequence: RhythmSequenceQuestionDto,
 } as const;
 
 /** A question as the device gets it. */

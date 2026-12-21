@@ -71,7 +71,7 @@ export class GamesService {
       level: plan.level,
       contentVersion: CONTENT_VERSION,
     });
-    const questions = plannedTrailRound(plan.substage.id, plan.level, seed, round);
+    const questions = plannedTrailRound(plan.substage.id, plan.level, seed, round, plan.goodRounds);
     const session = await this.sessions.create({
       studentId: user.id,
       classroomsId: plan.classroomsId,

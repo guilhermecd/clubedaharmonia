@@ -2162,7 +2162,7 @@
               0,
               1
             ],
-            "description": "T1 v2.0, soundSequence: the card (pitchOrder, lengthOrder: each card once) or the arrow (path: by its position in `arrows`, any number of times) put in each place, in order",
+            "description": "T1 v2.0, soundSequence: the card (pitchOrder, lengthOrder: each card once) or the arrow (path: by its position in `arrows`, any number of times) put in each place, in order. T5 v2.0, fill: the pieces chosen, by their position in `bank` (exactly `pieces`, any of them many times, any order); rhythmSequence: the card of each place, by its position in `cards`",
             "type": "array",
             "items": {
               "type": "number"
@@ -2281,7 +2281,7 @@
               "partial",
               "wrong"
             ],
-            "description": "✓, ~ (some of the keys or pairs, half of the names in order or more, the right name in another octave; T1 v2.0, soundSequence: at least one place right; X2: one of the two) or ✗"
+            "description": "✓, ~ (some of the keys or pairs, half of the names in order or more, the right name in another octave; T1 v2.0, soundSequence: at least one place right; X2: one of the two; T5 v2.0, fill: a length at most 1 beat away, or the right length with the wrong rests; rhythmSequence: at least one place right) or ✗"
           },
           "correctIndex": {
             "type": "number",
@@ -2327,7 +2327,7 @@
             }
           },
           "correctOrder": {
-            "description": "T1 v2.0, soundSequence: the card or the arrow of each place",
+            "description": "T1 v2.0, soundSequence: the card or the arrow of each place. T5 v2.0, fill: one right way, the nearest to the answer; rhythmSequence: the card of each place",
             "type": "array",
             "items": {
               "type": "number"
@@ -2409,6 +2409,7 @@
               "pairs",
               "place",
               "sequence",
+              "fill",
               "mixed"
             ]
           },
@@ -2464,6 +2465,21 @@
                   "$ref": "#/components/schemas/SoundSequenceQuestionDto"
                 },
                 {
+                  "$ref": "#/components/schemas/RhythmQuestionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/RhythmSpotQuestionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/RhythmPairsQuestionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/FillQuestionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/RhythmSequenceQuestionDto"
+                },
+                {
                   "$ref": "#/components/schemas/SequenceQuestionDto"
                 }
               ],
@@ -2483,6 +2499,11 @@
                   "keySequence": "#/components/schemas/KeySequenceQuestionDto",
                   "statement": "#/components/schemas/StatementQuestionDto",
                   "soundSequence": "#/components/schemas/SoundSequenceQuestionDto",
+                  "rhythm": "#/components/schemas/RhythmQuestionDto",
+                  "rhythmSpot": "#/components/schemas/RhythmSpotQuestionDto",
+                  "rhythmPairs": "#/components/schemas/RhythmPairsQuestionDto",
+                  "fill": "#/components/schemas/FillQuestionDto",
+                  "rhythmSequence": "#/components/schemas/RhythmSequenceQuestionDto",
                   "sequence": "#/components/schemas/SequenceQuestionDto"
                 }
               }
@@ -2749,6 +2770,7 @@
               "pairs",
               "place",
               "sequence",
+              "fill",
               "mixed"
             ]
           },
@@ -3134,7 +3156,8 @@
               "spot",
               "pairs",
               "place",
-              "sequence"
+              "sequence",
+              "fill"
             ]
           },
           "available": {
@@ -3237,7 +3260,8 @@
               "spot",
               "pairs",
               "place",
-              "sequence"
+              "sequence",
+              "fill"
             ],
             "example": "find"
           }
@@ -3297,6 +3321,21 @@
                 "$ref": "#/components/schemas/SoundSequenceQuestionDto"
               },
               {
+                "$ref": "#/components/schemas/RhythmQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/RhythmSpotQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/RhythmPairsQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/FillQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/RhythmSequenceQuestionDto"
+              },
+              {
                 "$ref": "#/components/schemas/SequenceQuestionDto"
               }
             ],
@@ -3316,6 +3355,11 @@
                 "keySequence": "#/components/schemas/KeySequenceQuestionDto",
                 "statement": "#/components/schemas/StatementQuestionDto",
                 "soundSequence": "#/components/schemas/SoundSequenceQuestionDto",
+                "rhythm": "#/components/schemas/RhythmQuestionDto",
+                "rhythmSpot": "#/components/schemas/RhythmSpotQuestionDto",
+                "rhythmPairs": "#/components/schemas/RhythmPairsQuestionDto",
+                "fill": "#/components/schemas/FillQuestionDto",
+                "rhythmSequence": "#/components/schemas/RhythmSequenceQuestionDto",
                 "sequence": "#/components/schemas/SequenceQuestionDto"
               }
             },
@@ -3539,6 +3583,21 @@
                 "$ref": "#/components/schemas/SoundSequenceQuestionDto"
               },
               {
+                "$ref": "#/components/schemas/RhythmQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/RhythmSpotQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/RhythmPairsQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/FillQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/RhythmSequenceQuestionDto"
+              },
+              {
                 "$ref": "#/components/schemas/SequenceQuestionDto"
               }
             ],
@@ -3558,6 +3617,11 @@
                 "keySequence": "#/components/schemas/KeySequenceQuestionDto",
                 "statement": "#/components/schemas/StatementQuestionDto",
                 "soundSequence": "#/components/schemas/SoundSequenceQuestionDto",
+                "rhythm": "#/components/schemas/RhythmQuestionDto",
+                "rhythmSpot": "#/components/schemas/RhythmSpotQuestionDto",
+                "rhythmPairs": "#/components/schemas/RhythmPairsQuestionDto",
+                "fill": "#/components/schemas/FillQuestionDto",
+                "rhythmSequence": "#/components/schemas/RhythmSequenceQuestionDto",
                 "sequence": "#/components/schemas/SequenceQuestionDto"
               }
             },
@@ -5285,6 +5349,33 @@
           "events"
         ]
       },
+      "RhythmGroupDto": {
+        "type": "object",
+        "properties": {
+          "figure": {
+            "type": "string",
+            "enum": [
+              "whole",
+              "half",
+              "quarter",
+              "eighth",
+              "sixteenth"
+            ]
+          },
+          "rest": {
+            "type": "boolean"
+          },
+          "count": {
+            "type": "number",
+            "example": 2
+          }
+        },
+        "required": [
+          "figure",
+          "rest",
+          "count"
+        ]
+      },
       "ListenQuestionDto": {
         "type": "object",
         "properties": {
@@ -5378,7 +5469,15 @@
               "t1OtherTimbre",
               "t1MadeBy",
               "t1WhatChanged",
-              "t1TwoChanged"
+              "t1TwoChanged",
+              "t5CountBeats",
+              "t5WhichLasts",
+              "t5CompareLength",
+              "t5Regular",
+              "t5WhichFigure",
+              "t5WhichSound",
+              "t5WhichLine",
+              "t5SoundOfLine"
             ],
             "description": "What the question asks"
           },
@@ -5416,6 +5515,15 @@
                 },
                 {
                   "$ref": "#/components/schemas/KeyOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/BeatsOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/FigureOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/RhythmLineOptionDto"
                 }
               ],
               "discriminator": {
@@ -5428,7 +5536,10 @@
                   "bars": "#/components/schemas/BarsOptionDto",
                   "names": "#/components/schemas/NamesOptionDto",
                   "staff": "#/components/schemas/StaffOptionDto",
-                  "key": "#/components/schemas/KeyOptionDto"
+                  "key": "#/components/schemas/KeyOptionDto",
+                  "beats": "#/components/schemas/BeatsOptionDto",
+                  "figure": "#/components/schemas/FigureOptionDto",
+                  "rhythm": "#/components/schemas/RhythmLineOptionDto"
                 }
               }
             },
@@ -5548,6 +5659,18 @@
             "type": "string",
             "example": "T1.3",
             "description": "T1 v2.0 (O21, O22): the part this review item takes up again"
+          },
+          "beats": {
+            "type": "number",
+            "example": 2,
+            "description": "T5 (PI): the number of beats asked for"
+          },
+          "rhythm": {
+            "description": "T5 (AS, LA): the figure or line written, whose sound is asked for",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RhythmGroupDto"
+            }
           }
         },
         "required": [
@@ -5938,6 +6061,336 @@
           "ask",
           "sounds",
           "places"
+        ]
+      },
+      "RhythmQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rhythm"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "prompt": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RhythmNamePromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/RhythmSymbolPromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/RhythmTraitPromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/StemDirectionPromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/StemSidePromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/RhythmValuePromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/RhythmValueSymbolPromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/RhythmComparePromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/RhythmRatioPromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/RhythmDoubleHalfPromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/RhythmCompareGroupsPromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/RhythmSumPromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/RhythmGapPromptDto"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "name": "#/components/schemas/RhythmNamePromptDto",
+                "symbol": "#/components/schemas/RhythmSymbolPromptDto",
+                "trait": "#/components/schemas/RhythmTraitPromptDto",
+                "stemDirection": "#/components/schemas/StemDirectionPromptDto",
+                "stemSide": "#/components/schemas/StemSidePromptDto",
+                "value": "#/components/schemas/RhythmValuePromptDto",
+                "valueSymbol": "#/components/schemas/RhythmValueSymbolPromptDto",
+                "compare": "#/components/schemas/RhythmComparePromptDto",
+                "ratio": "#/components/schemas/RhythmRatioPromptDto",
+                "doubleHalf": "#/components/schemas/RhythmDoubleHalfPromptDto",
+                "compareGroups": "#/components/schemas/RhythmCompareGroupsPromptDto",
+                "sum": "#/components/schemas/RhythmSumPromptDto",
+                "gap": "#/components/schemas/RhythmGapPromptDto"
+              }
+            },
+            "description": "What the question asks and shows"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/RhythmNameOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/RhythmSymbolOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/RhythmUnitsOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/RhythmCountOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/RhythmWordOptionDto"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "name": "#/components/schemas/RhythmNameOptionDto",
+                  "symbol": "#/components/schemas/RhythmSymbolOptionDto",
+                  "units": "#/components/schemas/RhythmUnitsOptionDto",
+                  "count": "#/components/schemas/RhythmCountOptionDto",
+                  "word": "#/components/schemas/RhythmWordOptionDto"
+                }
+              }
+            },
+            "description": "The answers; durations keep their order, from the longest"
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "prompt",
+          "options"
+        ]
+      },
+      "RhythmSpotQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rhythmSpot"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "HE: the clef of the staff"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/NamedCardDto"
+                },
+                {
+                  "$ref": "#/components/schemas/ValuedCardDto"
+                },
+                {
+                  "$ref": "#/components/schemas/StemCardDto"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "named": "#/components/schemas/NamedCardDto",
+                  "valued": "#/components/schemas/ValuedCardDto",
+                  "stem": "#/components/schemas/StemCardDto"
+                }
+              }
+            },
+            "description": "The 4 cards"
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "options"
+        ]
+      },
+      "RhythmPairsQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rhythmPairs"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RhythmGroupDto"
+            }
+          },
+          "partners": {
+            "description": "In another order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RhythmGroupDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "cards",
+          "partners"
+        ]
+      },
+      "RhythmSymbolDto": {
+        "type": "object",
+        "properties": {
+          "figure": {
+            "type": "string",
+            "enum": [
+              "whole",
+              "half",
+              "quarter",
+              "eighth",
+              "sixteenth"
+            ],
+            "description": "whole, half, quarter, eighth, sixteenth"
+          },
+          "rest": {
+            "type": "boolean",
+            "description": "The rest of the figure"
+          }
+        },
+        "required": [
+          "figure",
+          "rest"
+        ]
+      },
+      "FillQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "fill"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "units": {
+            "type": "number",
+            "example": 16,
+            "description": "The length to fill, in sixteenths"
+          },
+          "pieces": {
+            "type": "number",
+            "example": 3,
+            "description": "Exactly this many pieces"
+          },
+          "rests": {
+            "type": "number",
+            "example": 0,
+            "description": "Exactly this many of them rests"
+          },
+          "bank": {
+            "description": "The pieces, each usable many times",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RhythmSymbolDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "units",
+          "pieces",
+          "rests",
+          "bank"
+        ]
+      },
+      "RhythmSequenceQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rhythmSequence"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "heard": {
+            "description": "4 clicks, then the rhythm",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SoundDto"
+              }
+            ]
+          },
+          "places": {
+            "type": "number",
+            "example": 4
+          },
+          "cards": {
+            "type": "array",
+            "description": "The bank, each card usable many times",
+            "items": {
+              "type": "string",
+              "enum": [
+                "half",
+                "quarter",
+                "eighthPair",
+                "quarterRest"
+              ]
+            }
+          },
+          "mustHear": {
+            "type": "boolean"
+          },
+          "soundRequired": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "heard",
+          "places",
+          "cards"
         ]
       },
       "StaffSequenceQuestionDto": {
@@ -6972,6 +7425,728 @@
         "required": [
           "kind",
           "value"
+        ]
+      },
+      "BeatsOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "beats"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "example": 2,
+            "description": "A number of beats"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "FigureOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "figure"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "enum": [
+              "whole",
+              "half",
+              "quarter",
+              "eighth",
+              "sixteenth"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "RhythmLineOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rhythm"
+            ]
+          },
+          "value": {
+            "description": "A written line",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RhythmGroupDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "RhythmNameOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "name"
+            ]
+          },
+          "figure": {
+            "type": "string",
+            "enum": [
+              "whole",
+              "half",
+              "quarter",
+              "eighth",
+              "sixteenth"
+            ],
+            "description": "whole, half, quarter, eighth, sixteenth"
+          },
+          "rest": {
+            "type": "boolean",
+            "description": "The name of the rest (\"pausa de mínima\")"
+          }
+        },
+        "required": [
+          "kind",
+          "figure",
+          "rest"
+        ]
+      },
+      "RhythmSymbolOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "symbol"
+            ]
+          },
+          "figure": {
+            "type": "string",
+            "enum": [
+              "whole",
+              "half",
+              "quarter",
+              "eighth",
+              "sixteenth"
+            ],
+            "description": "whole, half, quarter, eighth, sixteenth"
+          },
+          "rest": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "figure",
+          "rest"
+        ]
+      },
+      "RhythmUnitsOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "units"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "example": 4,
+            "description": "A length in sixteenths (a semínima, one beat, is 4)"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "RhythmCountOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "count"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "example": 4,
+            "description": "How many figures"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "RhythmWordOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "word"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down",
+              "both",
+              "left",
+              "right",
+              "first",
+              "same",
+              "second"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "RhythmNamePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "name"
+            ]
+          },
+          "shown": {
+            "$ref": "#/components/schemas/RhythmGroupDto"
+          },
+          "stem": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "The way of the stem drawn"
+          }
+        },
+        "required": [
+          "type",
+          "shown",
+          "stem"
+        ]
+      },
+      "RhythmSymbolPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "symbol"
+            ]
+          },
+          "figure": {
+            "type": "string",
+            "enum": [
+              "whole",
+              "half",
+              "quarter",
+              "eighth",
+              "sixteenth"
+            ],
+            "description": "whole, half, quarter, eighth, sixteenth"
+          },
+          "rest": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "figure",
+          "rest"
+        ]
+      },
+      "RhythmTraitPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "trait"
+            ]
+          },
+          "trait": {
+            "type": "string",
+            "enum": [
+              "openNoStem",
+              "openStem",
+              "filledNoFlag",
+              "oneFlag"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "trait"
+        ]
+      },
+      "StemDirectionPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "stemDirection"
+            ]
+          },
+          "note": {
+            "$ref": "#/components/schemas/PitchDto"
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ]
+          },
+          "figure": {
+            "type": "string",
+            "enum": [
+              "whole",
+              "half",
+              "quarter",
+              "eighth",
+              "sixteenth"
+            ],
+            "description": "whole, half, quarter, eighth, sixteenth"
+          }
+        },
+        "required": [
+          "type",
+          "note",
+          "clefSign",
+          "figure"
+        ]
+      },
+      "StemSidePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "stemSide"
+            ]
+          },
+          "note": {
+            "$ref": "#/components/schemas/PitchDto"
+          },
+          "clefSign": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ]
+          },
+          "figure": {
+            "type": "string",
+            "enum": [
+              "whole",
+              "half",
+              "quarter",
+              "eighth",
+              "sixteenth"
+            ],
+            "description": "whole, half, quarter, eighth, sixteenth"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "note",
+          "clefSign",
+          "figure",
+          "direction"
+        ]
+      },
+      "RhythmValuePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "value"
+            ]
+          },
+          "shown": {
+            "$ref": "#/components/schemas/RhythmGroupDto"
+          },
+          "stem": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "The way of the stem drawn"
+          }
+        },
+        "required": [
+          "type",
+          "shown",
+          "stem"
+        ]
+      },
+      "RhythmValueSymbolPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "valueSymbol"
+            ]
+          },
+          "units": {
+            "type": "number",
+            "example": 4,
+            "description": "A length in sixteenths (a semínima, one beat, is 4)"
+          },
+          "rest": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "units",
+          "rest"
+        ]
+      },
+      "RhythmComparePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "compare"
+            ]
+          },
+          "which": {
+            "type": "string",
+            "enum": [
+              "longer",
+              "shorter"
+            ]
+          },
+          "rest": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "which",
+          "rest"
+        ]
+      },
+      "RhythmRatioPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "ratio"
+            ]
+          },
+          "big": {
+            "type": "string",
+            "enum": [
+              "whole",
+              "half",
+              "quarter",
+              "eighth",
+              "sixteenth"
+            ],
+            "description": "whole, half, quarter, eighth, sixteenth"
+          },
+          "small": {
+            "type": "string",
+            "enum": [
+              "whole",
+              "half",
+              "quarter",
+              "eighth",
+              "sixteenth"
+            ],
+            "description": "whole, half, quarter, eighth, sixteenth"
+          }
+        },
+        "required": [
+          "type",
+          "big",
+          "small"
+        ]
+      },
+      "RhythmDoubleHalfPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "doubleHalf"
+            ]
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "double",
+              "half"
+            ]
+          },
+          "figure": {
+            "type": "string",
+            "enum": [
+              "whole",
+              "half",
+              "quarter",
+              "eighth",
+              "sixteenth"
+            ],
+            "description": "whole, half, quarter, eighth, sixteenth"
+          }
+        },
+        "required": [
+          "type",
+          "relation",
+          "figure"
+        ]
+      },
+      "RhythmCompareGroupsPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "compareGroups"
+            ]
+          },
+          "first": {
+            "$ref": "#/components/schemas/RhythmGroupDto"
+          },
+          "second": {
+            "$ref": "#/components/schemas/RhythmGroupDto"
+          }
+        },
+        "required": [
+          "type",
+          "first",
+          "second"
+        ]
+      },
+      "RhythmSumPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "sum"
+            ]
+          },
+          "line": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RhythmGroupDto"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "line"
+        ]
+      },
+      "RhythmGapPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "gap"
+            ]
+          },
+          "line": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RhythmGroupDto"
+            }
+          },
+          "gapAt": {
+            "type": "number",
+            "example": 2,
+            "description": "The empty place comes before line[gapAt] (at the end when it is the length)"
+          },
+          "units": {
+            "type": "number",
+            "example": 4,
+            "description": "The total, in sixteenths"
+          },
+          "rest": {
+            "type": "boolean",
+            "description": "A rest completes it"
+          }
+        },
+        "required": [
+          "type",
+          "line",
+          "gapAt",
+          "units",
+          "rest"
+        ]
+      },
+      "NamedCardDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "named"
+            ]
+          },
+          "figure": {
+            "type": "string",
+            "enum": [
+              "whole",
+              "half",
+              "quarter",
+              "eighth",
+              "sixteenth"
+            ],
+            "description": "whole, half, quarter, eighth, sixteenth"
+          },
+          "rest": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string",
+            "enum": [
+              "whole",
+              "half",
+              "quarter",
+              "eighth",
+              "sixteenth"
+            ],
+            "description": "The name written (of the rest when rest)"
+          }
+        },
+        "required": [
+          "type",
+          "figure",
+          "rest",
+          "name"
+        ]
+      },
+      "ValuedCardDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "valued"
+            ]
+          },
+          "figure": {
+            "type": "string",
+            "enum": [
+              "whole",
+              "half",
+              "quarter",
+              "eighth",
+              "sixteenth"
+            ],
+            "description": "whole, half, quarter, eighth, sixteenth"
+          },
+          "units": {
+            "type": "number",
+            "example": 4,
+            "description": "A length in sixteenths (a semínima, one beat, is 4)"
+          }
+        },
+        "required": [
+          "type",
+          "figure",
+          "units"
+        ]
+      },
+      "StemDto": {
+        "type": "object",
+        "properties": {
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "left",
+              "right"
+            ]
+          }
+        },
+        "required": [
+          "direction",
+          "side"
+        ]
+      },
+      "StemCardDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "stem"
+            ]
+          },
+          "note": {
+            "$ref": "#/components/schemas/PitchDto"
+          },
+          "figure": {
+            "type": "string",
+            "enum": [
+              "whole",
+              "half",
+              "quarter",
+              "eighth",
+              "sixteenth"
+            ],
+            "description": "whole, half, quarter, eighth, sixteenth"
+          },
+          "stem": {
+            "$ref": "#/components/schemas/StemDto"
+          }
+        },
+        "required": [
+          "type",
+          "note",
+          "figure",
+          "stem"
         ]
       },
       "SequenceQuestionDto": {

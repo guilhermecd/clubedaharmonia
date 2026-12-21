@@ -466,6 +466,8 @@ describe('stage T4', () => {
         pairs: null,
         place: 'notOpenYet',
         sequence: null,
+        // Complete os tempos is a game of T5 only
+        fill: 'notInStage',
       });
       expect(games(0)).toMatchObject({ spot: 'notInStage', place: 'notInStage' });
       for (const game of ['pairs', 'sequence']) {

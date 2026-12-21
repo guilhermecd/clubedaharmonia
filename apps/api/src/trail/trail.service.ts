@@ -33,6 +33,11 @@ export interface TrailRoundPlan {
   stage: string;
   substage: Substage;
   level: number;
+  /**
+   * Good rounds already made at this level: a level played in variants (T5-O19: A, B, C) plays
+   * the one of the next good round, and a round under 8 plays the same one again.
+   */
+  goodRounds: number;
   /** Passing rule of the class now, kept with the round. */
   progressionModel: ProgressionModel;
 }
@@ -166,11 +171,13 @@ export class TrailService {
       throw new ConflictException('this part is waiting for the move to content 2.0');
     }
     if (cardSeen && !row.cardSeenAt) await this.progressRows.markCardSeen(row.id, new Date());
+    const level = existingLevel(row, found.substage);
     return {
       classroomsId,
       stage: found.stage.id,
       substage: found.substage,
-      level: existingLevel(row, found.substage),
+      level,
+      goodRounds: level === row.level ? row.goodRounds : 0,
       progressionModel: await this.classrooms.progressionModelOf(classroomsId),
     };
   }

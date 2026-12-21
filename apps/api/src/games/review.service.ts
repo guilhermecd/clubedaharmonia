@@ -1,5 +1,6 @@
-import { type TrailAnswer, type TrailQuestion, isCurrentQuestion, reviewTarget } from '@clube/games';
-import { Injectable } from '@nestjs/common';
+import { type TrailAnswer, type TrailQuestion, reviewTarget } from '@clube/games';
+import { parseTrailAnswer, readStoredQuestion } from '@clube/games/stored';
+import { Injectable, Logger } from '@nestjs/common';
 import type { GameMode, ReviewItem } from '../generated/prisma/client.js';
 import { ReviewItemsRepository } from '../repositories/review-items.repository.js';
 
@@ -15,12 +16,20 @@ export interface GradedAnswer {
   isCorrect: boolean;
 }
 
+/** An error on the list, its question and last answer read back and checked. */
+export interface OpenReviewItem extends Omit<ReviewItem, 'question' | 'lastAnswer'> {
+  readonly question: TrailQuestion;
+  readonly lastAnswer: TrailAnswer;
+}
+
 /**
  * The Revisão dos erros: every wrong answer of a class's round puts its subject on the student's
  * list (or counts it again); right answers given in the Revisão take it off.
  */
 @Injectable()
 export class ReviewService {
+  private readonly logger = new Logger(ReviewService.name);
+
   constructor(private readonly items: ReviewItemsRepository) {}
 
   /**
@@ -59,11 +68,23 @@ export class ReviewService {
   }
 
   /**
-   * The errors still on the list, most missed first. An error kept from content 1.0 whose question
-   * left the app (the stems of T4.8) stays in the history as it was, but is never offered again.
+   * The errors still on the list, most missed first, their question checked. An error kept from
+   * content 1.0 whose question left the app (the stems of T4.8, the melody of T2.7) stays in the
+   * history as it was, but is never offered again; one whose record does not fit is not offered
+   * either, and is reported: the record is never changed or deleted here.
    */
-  async openItems(studentId: string, classroomsId: string): Promise<ReviewItem[]> {
+  async openItems(studentId: string, classroomsId: string): Promise<OpenReviewItem[]> {
     const items = await this.items.open(studentId, classroomsId);
-    return items.filter((item) => isCurrentQuestion(item.question));
+    return items.flatMap((item): OpenReviewItem[] => {
+      const read = readStoredQuestion(item.question);
+      if (read.status === 'retired') return [];
+      const last = parseTrailAnswer(item.lastAnswer);
+      if (read.status === 'invalid' || !last.ok) {
+        const problem = read.status === 'invalid' ? read.problem : last.ok ? '' : `lastAnswer ${last.problem}`;
+        this.logger.warn(`review item ${item.id} kept, not offered: ${problem}`);
+        return [];
+      }
+      return [{ ...item, question: read.question, lastAnswer: last.value }];
+    });
   }
 }

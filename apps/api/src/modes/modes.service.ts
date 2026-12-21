@@ -1,6 +1,5 @@
 import {
   type PracticeGame,
-  type TrailQuestion,
   PRACTICE_GAMES,
   TRAIL,
   TRAIL_RULES,
@@ -111,7 +110,7 @@ export class ModesService {
   async openReview(user: AuthUser, withoutSound = false): Promise<MixedRoundDto> {
     const classroomsId = await studentClassroom(this.enrollments, user);
     const items = (await this.review.openItems(user.id, classroomsId))
-      .filter((i) => !withoutSound || (i.question as unknown as TrailQuestion).kind !== 'listen')
+      .filter((i) => !withoutSound || i.question.kind !== 'listen')
       .slice(0, REVIEW_ROUND);
     if (items.length === 0) throw new ConflictException('there are no errors to review');
     const seed = newSeed();
@@ -119,7 +118,7 @@ export class ModesService {
       items.map((i) => ({
         substage: i.substage,
         target: i.target,
-        question: i.question as unknown as TrailQuestion,
+        question: i.question,
       })),
       seed,
     );

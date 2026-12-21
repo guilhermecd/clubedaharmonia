@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { type Week, daysBetween, localDate } from './week.js';
 
 /** A note as stored in `answers.question.note`. */
@@ -7,6 +8,27 @@ export interface StoredNote {
   octave: number;
   /** Without it, treble: every answer before the T4. */
   clef?: string;
+}
+
+const storedNote = z.object({
+  note: z
+    .object({
+      letter: z.string(),
+      accidental: z.number().int(),
+      octave: z.number().int(),
+      clef: z.string().exactOptional(),
+    })
+    .exactOptional(),
+});
+
+/**
+ * The note an answer read on the staff, from `answers.question`: none when the question reads no
+ * note; `false` when the record has a note in a shape this version does not know (left out of the
+ * count, never guessed at).
+ */
+export function noteOfAnswer(question: unknown): StoredNote | undefined | false {
+  const read = storedNote.safeParse(question);
+  return read.success ? read.data.note : false;
 }
 
 /** One recorded round of the week, with its answers. */

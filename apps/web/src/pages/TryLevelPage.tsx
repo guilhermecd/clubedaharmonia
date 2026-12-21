@@ -6,6 +6,7 @@ import { Alert, Button } from '../components/atoms';
 import { RadioCard } from '../components/molecules';
 import { TeacherTemplate } from '../components/templates';
 import { gameName, levelText, substageTitle } from '../game-text/trail-text';
+import { PREVIEW_PARTS } from '../preview';
 import { stageOf } from './trail-paths';
 import { levelFrom, trialLevels, trialExitPath, tryCardPath, tryPlayPath, variantFrom } from './trial-paths';
 
@@ -30,8 +31,8 @@ export function TryLevelPage() {
     label: t(classroomId ? 'teaching.trail.title' : 'trails.title'),
   };
 
-  // in development, parts still being built can be tried too (the API needs PREVIEW_PARTS)
-  const preview = import.meta.env.DEV && isPlayableSubstage(substage);
+  // where the build allows it, parts still being built can be tried too (the API needs PREVIEW_PARTS)
+  const preview = PREVIEW_PARTS && isPlayableSubstage(substage);
   if (!part || !(part.assetsReady || preview)) {
     return (
       <TeacherTemplate title={substage} back={back}>

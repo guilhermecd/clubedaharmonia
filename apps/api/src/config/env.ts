@@ -31,7 +31,10 @@ export class Env {
   @IsString()
   JWT_EXPIRES_IN: string = '7d';
 
-  /** "true" only in development: a teacher may try parts of the trail that are still being built. */
+  /**
+   * "true" in development and in homologação (`.do/app.yaml`), never in production: a teacher may
+   * try parts of the trail that are still being built. Students never get them.
+   */
   @Transform(({ obj, key }: { obj: Record<string, unknown>; key: string }) => String(obj[key]) === 'true')
   @IsBoolean()
   PREVIEW_PARTS: boolean = false;

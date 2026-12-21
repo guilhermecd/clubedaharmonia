@@ -1,27 +1,16 @@
-# T6 · Fundamentação bibliográfica e metodológica
+# T6 — Fundamentação
 
-**Situação:** síntese de navegação da fundamentação já elaborada para a T6. Nenhuma nova consulta bibliográfica ou validação foi realizada nesta reorganização. A seção [Referências da ficha](FICHA.md#referências) permanece como fonte completa das páginas consultadas, contribuições verificadas e comparação dos autores. Não copiar os exemplos dos livros.
+Reinspeção visual nesta entrega: Lacerda Compêndio PDF 11–14, pp.15–22; Med PDF 58–62, pp.114–123; Ramires/Figueiredo PDF 43–45 e 55, pp.39–41 e 51. As demais referências estão registradas historicamente na seção Referências da ficha v2.0; não alegar nova leitura integral nem inspeção dos CDs. Nenhum exercício ou PDF reproduzido.
 
-## Questões conceituais e decisões de design
+| Obra e localização | Contribuição verificada | Aplicação |
+|---|---|---|
+| Lacerda, Compêndio 3ª ed., VI itens 28–32 pp.15–17 | Diagramas de barras, agrupamentos de 2/3/4 e 3º meio-forte; figuras maiores/menores que pulso | B/A, distinguir tempo/ataque |
+| Lacerda VII–VIII itens 33–43 pp.18–22 | Exemplos mínima, semínima, colcheia como UT; tabela de denominadores, simples/composto e sinais | F7–F9 |
+| Med, Teoria da Música 4ª ed., XIX pp.114–120 | Fórmula, fração de semibreve, barras, sinais e exercícios de completar/separar compassos p.120 | E4/F7–F9 |
+| Med pp.121–123 | UC/UT, diagramas e teorias distintas de classificação | F8, explicitar convenção por subdivisão |
+| Ramires Rosa de Lima e Sérgio Figueiredo, Exercícios 6ª ed. pp.39–41 | 3/4, 3/2, 3/8, C/C cortado, exemplos de subdivisão binária | F7–F9, ordem didática |
+| Ramires/Figueiredo p.51 | Reescrita em outras fórmulas e pausa de semibreve como silêncio integral | E6 |
+| Lacerda Exercícios caps. V–VII, Chediak Harmonia e Improvisação v1 pp.49–55; Med pp.39–41,47–48; Ramires/Figueiredo pp.42–53 | Consulta anterior documentada na ficha; não nova inspeção integral | Ligadura/ponto, métrica, montagem |
+| Guest v1–3, Chediak v2/Dicionário, Ramires Harmonia | Obras de harmonia, sumários/introduções disponíveis; não fonte primária da ampliação métrica | Não atribuir posições sem trecho verificado |
 
-| Tema | Fontes já registradas na ficha | Decisão do Clube da Harmonia / localização |
-| --- | --- | --- |
-| Compasso, fórmula e acentuação | Lacerda, cap. VI–VIII; Med, cap. XIX; Ramires e Figueiredo, p. 39–49; Chediak, p. 50–55 | 2/4, 3/4 e 4/4; semínima como unidade; subdivisão binária; acento secundário em 4/4. Ver T6.1–T6.3. |
-| Composição e verificação de compassos | Lacerda, Exercícios, caps. V–VII; Ramires e Figueiredo, p. 39–49 | Adaptar a montagem da T5, aceitar soluções equivalentes e controlar as somas. Ver T6.4–T6.5. |
-| Ligadura e ponto | Lacerda, cap. V; Med, caps. VI e VIII; Ramires e Figueiredo, p. 50–53; Chediak, p. 49 | Ensinar ligadura antes do ponto, após o compasso; limitar as durações obrigatórias. Ver T6.6–T6.7. |
-| Percepção métrica | Chediak, p. 50–53; Ramires e Figueiredo, p. 39–49 | Estímulos originais com 12 pulsos e hierarquia de acentos, sem pistas pelo total de batidas. Ver T6.8. |
-
-A ordem compasso → ligadura → ponto aproxima-se da sequência de Ramires e Figueiredo. Lacerda e Chediak apresentam ligadura e ponto antes do compasso; Med apresenta o ponto antes da ligadura e do compasso. A escolha do Clube da Harmonia decorre da continuidade com a T5, da experiência de prolongar um som e da equivalência entre escrita ligada e pontuada, conforme justificado na ficha. Os limites, as mecânicas digitais e os parâmetros sonoros são escolhas próprias, não evidência de eficácia fornecida pelos livros.
-
-## Rastreabilidade e limites
-
-- [Referências completas, edições, capítulos, itens e páginas efetivamente consultadas](FICHA.md#referências).
-- [Regras e convenções musicais](FICHA.md#regras-da-etapa).
-- [Objetivos e evidências](OBJETIVOS-DE-APRENDIZAGEM.md).
-- [Decisões locais e estado de aprovação](REGISTRO-DE-DECISOES.md).
-- [Conferência e limitações de teste](CONFERENCIA.md).
-- [Mapa bibliográfico geral](../../referencias/2c-mapa-dos-livros.md) e [referencial metodológico](../../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA.md).
-
-O acervo sustenta os conceitos musicais; não comprova a eficácia da experiência digital proposta. A adequação à idade e os estímulos auditivos precisam de validação em piloto. Ian Guest não foi utilizado como fonte direta desta etapa, conforme a ficha.
-
-[Voltar ao índice da T6](README.md)
+Convergência: unidade, proporção, barras, subdivisão. Lacerda/Chediak ensinam ligadura/ponto antes do compasso, Med usa outra ordem, Ramires/Figueiredo apresentam compasso antes de ligadura/ponto; Med discute tradições diferentes de classificação. Escolha do Clube: núcleo familiar, generalizar unidades, montar, corrigir, ligar, pontuar e escutar em contexto. Não excluir por idade; adiar cálculo livre de semicolcheias, composto formal, síncope/contratempo por dependência e carga. Anacruse informativa evita falso erro. D18 [pesquisa](../../referencias/D18-PESQUISA-PEDAGOGICA-EXTERNA-v1.0.md) e [registro aprovado](../../validacao/REGISTRO-APROVACAO-D18.md): apoio gradual, recuperação, variação, feedback, retenção; evidência indireta não prova eficácia do Clube. Parâmetros 80 BPM, 12 pulsos, ganhos e critérios quantitativos são hipóteses locais a calibrar.

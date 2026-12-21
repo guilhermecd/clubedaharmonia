@@ -49,12 +49,13 @@ Figuras desenhadas com VexFlow (`RhythmLine`, `rhythm-drawing.ts`): sem pauta, s
 2. **Complete os tempos (FILL) corrige por soma, quantidade e pausas**, em qualquer ordem: ✓ tudo exato; ~ até 1 tempo de diferença, ou o total certo com as pausas erradas; ✗ o resto. Nada é secreto; depois da resposta aparece "um jeito certo" (`fillExample`).
 3. **Monte a sequência de ouvido (RS) corrige pelo que soa** (`rhythmSignature`), não pela soma: ✓ o mesmo ritmo; ~ ao menos um lugar certo; ✗ nenhum. Os cartões não tocam antes do "Pronto"; depois, dá para ouvir o que se montou.
 4. **Modalidade `constructive`** para as respostas montadas (FILL): é uma evidência diferente de escolher uma opção. Exige migração (veja Banco de dados).
-5. **Variantes da O19 (A, B, C)** escolhidas pelas rodadas boas já feitas no nível (0 → A, 1 → B, 2 → C): cada uma das 3 rodadas finais é inédita. A experimentação do professor joga sempre a variante A (não guarda rodadas boas).
-6. **FG fixa posições** (grupos com barra) e por isso é a única exceção ao equilíbrio de posições por grupo de opções (desvio de até 2 em vez de 1), como a ficha permite.
-7. **HE erra só o lado** em mínima e semínima, e a direção nas outras figuras: o erro tem de ser visível na figura desenhada.
-8. **REG não tem preparação:** os próprios cliques são a pergunta; os outros itens de ouvido têm os 4 cliques.
+5. **Variantes da O19 (A, B, C)** escolhidas pelas rodadas boas já feitas no nível (0 → A, 1 → B, 2 → C): cada uma das 3 rodadas finais é inédita. Na experimentação, o professor escolhe a variante na lista de níveis ("Nível 2 · variante B"; campo opcional `variant` em `POST …/trial-rounds`); ela só escolhe a receita, sem gravar rodada boa nem progresso. Nível sem variantes recusa o campo (400).
+6. **FG e a ordem fixa dos nomes (T5-P06):** as opções são 4 das 5 figuras na ordem da mais longa para a mais curta, e a resposta é sempre colcheia ou semicolcheia (as figuras com bandeirola/barra). Para não haver pista: as duas estão sempre entre as opções (a figura longa que fica de fora varia), e a resposta alterna entre o 3º e o 4º lugar, com o lugar a mais trocando de rodada para rodada; as outras famílias compensam, e o equilíbrio por grupo de opções fica em ±1 em todos os níveis. **Exceção inevitável:** a resposta da FG nunca está no 1º nem no 2º lugar, porque a ordem dos nomes não pode mudar; quem só olha a posição fica com 50% entre as duas figuras que precisa distinguir.
+7. **HE:** um cartão errado por questão, nunca na 3ª linha; sempre há um cartão certo na 3ª linha (haste para cima ou para baixo, as duas aceitas). O erro alterna entre direção e lado; erro de lado só em mínima e semínima, cuja haste é desenhada à mão do mesmo jeito nos cartões certos e no errado (a haste nativa do VexFlow, só nas figuras com bandeirola, denunciaria o errado). Testes: erros de direção para cima e para baixo, de lado com haste para cima e para baixo, as duas claves e os quatro desenhos de haste aparecem. Conferido também nas imagens de 24 questões (96 cartões).
+8. **REG não tem preparação:** os próprios cliques são a pergunta; os outros itens de ouvido têm os 4 cliques. As duas opções têm o mesmo número de cliques, a mesma extensão, o mesmo timbre e o mesmo volume; só muda quando cada clique vem (teste).
 9. **Pré-visualização pela convenção existente:** `STAGES_IN_PROGRESS` + `assetsReady: false` em todas as partes (`packages/games/src/trail/t5.ts`, `READY`). Liberar para a turma, abrir para um aluno, passar tarefa e jogar como aluno são recusados pela API; o professor experimenta com `PREVIEW_PARTS=true`.
-10. O campo `status` do YAML continua `consolidacao-documental-proposta-nao-implementada`: mudar o texto da fonte pedagógica fica com o responsável por ela.
+10. O campo `status` do YAML passou a `implementada-em-pre-visualizacao-nao-ativa-validacao-v1-v5-pendente`; `active: false` e o piloto híbrido (`deployed: false`) continuam como estavam. Receitas, objetivos e decisões não mudaram.
+11. **Respiro entre notas:** uma nota perde 60 ms no fim só quando outra nota vem logo depois, e nunca mais que 1/4 do valor (a semicolcheia fica com 3/4, 141 ms). Nota isolada, antes de pausa ou no fim mantém o valor inteiro, então a duração pedida de ouvido é a escrita; os ataques ficam sempre no tempo exato. Janelas: 4 cliques, a mesma janela para todos os sons de uma família (passa do ritmo mais longo em pelo menos um tempo), pausas em silêncio e respostas bloqueadas até ouvir o som inteiro (`soundRequired` e `mustHear` em PC, PI, PR, REG, AI, AS, AL, LA e RS), todos com teste.
 
 ## Banco de dados
 
@@ -67,15 +68,16 @@ Uma migração: `apps/api/prisma/migrations/20261221120000_answer_modality_const
 
 - `packages/theory`: durações, figuras, assinatura e hastes.
 - `packages/games` (`t5-v2.test.ts`): partes, jogos, receitas, competências, 34 famílias, variantes e totais de rodadas iguais ao YAML; catálogos e bancos; 400 rodadas por nível (regras da rodada, repetição, equilíbrio de posições); correção musical de cada pergunta; som igual ao escrito; pré-visualização. Contratos: todos os níveis da T5 passam pela projeção pública e pela leitura validada.
-- API (`t5.e2e.test.ts`): rotas fechadas para aluno e turma, experimentação dos 19 níveis, evidência e modalidade de cada resposta, correção do FILL, variantes A/B/C da O19 pelo fluxo do aluno.
+- `t5-v2.test.ts` também confere: FG sem pista de posição; variedade da HE; REG controlado; respiro do som; e o FILL em todas as respostas possíveis de todos os pedidos (✓, ~ com soma exata e composição errada, ~ até 1 tempo, ✗ acima disso) contra a regra da ficha, com todas as soluções válidas aceitas em qualquer ordem.
+- API (`t5.e2e.test.ts`): rotas fechadas para aluno e turma, experimentação dos 19 níveis, evidência e modalidade de cada resposta, correção do FILL, variantes A/B/C da O19 pelo fluxo do aluno e pela experimentação do professor (sem progresso gravado).
 - Navegador (`apps/web/e2e/t5.spec.ts`, celular 412, 360×800 e computador): uma rodada toda certa por parte (cabe na tela), erro no Complete os tempos (~ e "um jeito certo") e no Monte o ritmo, cartões da T5.7.
 
 ## Pendências
 
 - **Validação pedagógica V1–V5** ([protocolo](VALIDACAO-PEDAGOGICA.md)): nenhuma feita. A T5 não abre para alunos antes da V1 e da V2.
 - **CP experimental:** não implementada (nem como bloqueio, nem como diagnóstico); fica para depois da validação.
-- **Calibração do som:** 80 BPM, envelope e volume do clique foram escolhidos e testados só em computador; falta conferir em celulares (latência, alto-falante pequeno), como pede a V3.
-- **Tamanho das figuras:** legíveis em 360 px, mas as peças dentro dos lugares de montagem (52 px de altura) são pequenas; observar na V3.
+- **Calibração do som:** 80 BPM, respiro, envelope e volume do clique foram escolhidos e testados só em computador; falta conferir em celulares reais (latência, alto-falante pequeno, se a semicolcheia com 141 ms soa clara), como pede a V3.
+- **Tamanho das figuras:** nas montagens (T5.6 e T5.7), lugares e cartões do banco passaram a 80 px e as peças a 72 px (eram 56 e 52); cabem 6 lugares em 360 px. Nos Pares e nas opções escritas de ouvido continuam em 52 px. Observar a leitura na V3.
 - **Abrir a T5:** `READY = true` em `t5.ts`, T5 fora de `STAGES_IN_PROGRESS` e dentro de `TRAIL`, com os testes de pré-visualização trocados pelos de etapa aberta. Só com autorização.
 
 ## Preparação da T6

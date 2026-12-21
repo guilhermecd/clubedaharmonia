@@ -28,7 +28,7 @@
 - [Auditoria da fase 6.1](auditoria-fase-6-1.md)
 - [Roteiro de teste com professores](roteiro-teste-professores.md)
 
-Versões anteriores de documentos, registros de fases encerradas e fotos de telas antigas saíram em 21/12/2026; ficam no histórico do Git.
+Fica aqui só a documentação vigente; versões substituídas, relatórios já consolidados e fotos de revisão ficam no histórico do Git ou anexados aos PRs (política no `CLAUDE.md`, seção Documentação). Os históricos que os documentos atuais declaram preservados continuam em `metodologia/revisoes/` e `validacao/revisoes/`.
 
 ## Organização e governança
 

@@ -144,4 +144,14 @@ Node 24 (`.node-version`, via `fnm`). Se `pnpm` não estiver no PATH, use `npx -
 
 Trabalhe em pedaços pequenos e só avance quando o anterior estiver funcionando e testado.
 
-**Revisão de telas:** ao terminar uma tela, salve fotos em celular 390×844 (e 360×800) e computador 1280×800 em `docs/telas/`, e escreva o que ficou diferente do pedido em `docs/diferencas-<assunto>.md`. Os prompts de trabalho (`docs/prompt_*.md`) ficam fora do git.
+**Revisão de telas:** ao terminar uma tela, tire fotos em celular 390×844 (e 360×800) e computador 1280×800 e anexe ao PR. Elas não vão para o git: salve em `docs/telas/`, que fica no `.gitignore`. O que ficou diferente do pedido vai na descrição do PR ou, se for decisão que precisa durar, no documento oficial correspondente.
+
+## Documentação
+
+- **No repositório, só documentação vigente, relevante e usada.** O histórico das versões substituídas é o Git: um documento novo substitui o anterior no mesmo PR, e o anterior sai (com link para a versão atual onde ele era citado).
+- **Sempre preservar:** fichas e `CONFIGURACAO.yaml`, metodologia, matriz, contrato, plano de validação e registros de decisões (com a fundamentação bibliográfica e o histórico que eles declaram preservado), evidências de validação, registros de implementação com decisões aprovadas ou pendências abertas, e instruções operacionais ainda necessárias (publicação, CI, migração e reversão, como `docs/implementacao-v2/fase-6-ativacao.md` e `reversao/`).
+- **Não criar por obrigação** `diferencas-*.md` nem `revisao-*.md` a cada implementação. Registre o que importa no documento oficial (ficha, registro de decisões, registro da fase) ou na descrição do PR.
+- **Sem duplicação e sem documento sem finalidade:** cada informação tem um lugar; os outros apontam para ele.
+- **Antes de remover um documento,** confira quem o cita (links, comentários do código, CLAUDE.md), o que depende dele, as pendências abertas e o que só existe nele; consolide o que for único no documento oficial ou mantenha o arquivo. `node tools/ci/src/links.ts $(git ls-files '*.md')` precisa terminar sem link quebrado.
+- **Critério de conclusão de toda etapa ou fase:** a documentação fica organizada no mesmo PR (oficial atualizado, versões substituídas retiradas, nada de fotos no git, links conferidos).
+

@@ -57,10 +57,13 @@ Tudo em `identidade-visual/` (veja `identidade-visual/MANUAL.md`). Logos em SVG 
 - **Backend e frontend separados.** O backend é uma API; o frontend só consome a API.
 - **O backend faz os cálculos e o processamento:** sorteio das rodadas, correção, pontuação, progresso e relatórios. O front exibe e envia; nenhuma regra de negócio vive só no front.
 - **Swagger com todas as rotas**, atualizado a cada rota nova.
-- **DTO de entrada e de saída em toda rota**, com validação, e organização em módulos e camadas (controller, service, acesso a dados).
-- **Frontend em Atomic Design** (átomos, moléculas, organismos, templates, páginas): componentes reutilizáveis e interface responsiva (celular primeiro).
+- **DTO de entrada e de saída em toda rota**, com validação, e organização em módulos.
+- **Camadas obrigatórias na API: Controller → Service → Repository** (`docs/arquitetura.md`). Controller: HTTP, DTO, validação, Swagger; nunca acessa repositório nem Prisma. Service: regras de negócio e pedagógicas, orquestração, transações; nunca importa o cliente do Prisma (só `import type` dos modelos). Repository (`apps/api/src/repositories/`, um por tipo de dado, métodos nomeados pelo que fazem): só consultas e gravações, sem regra de negócio nem exceção HTTP. O ESLint barra as violações.
+- **Transações pelo `TransactionHost`** (`apps/api/src/prisma/transaction-host.ts`): o serviço chama `transaction.run(async () => ...)` e todo repositório dentro usa a mesma transação; `run` dentro de `run` entra na aberta. O que precisa ser gravado junto vai num `run` (a resposta inteira de uma rodada: resposta, contagem, Revisão e progresso). Concorrência por trava otimista no repositório (`StageProgressRepository.advance`) e `skipDuplicates`, não por ler-e-depois-gravar.
+- **Frontend em Atomic Design** (átomos, moléculas, organismos, templates, páginas): componentes reutilizáveis e interface responsiva (celular primeiro). As telas de pergunta ficam em `apps/web/src/games/` (preenchem o `RoundTemplate`); cada tipo de pergunta tem sua tela em `question-views.tsx`, e o TypeScript aponta o tipo sem tela. Caminho de uma mecânica nova: `docs/arquitetura.md`, seção 4.
+- **Relógio do som:** esperas do som só por `soundMs` (`apps/web/src/audio/sound-clock.ts`). O atalho dos testes (`__clubeSoundTime`) vale só no build do Playwright (`VITE_TEST_SOUND_CLOCK`); o CI confere que o app publicado não o contém.
 - **Tudo em inglês:** código, rotas, DTOs, banco e nomes de arquivos. Só os textos de interface ficam em pt-BR, no `packages/i18n`.
-- **Testes em dois níveis:** unitários (funções e classes isoladas, `*.spec.ts` / `*.test.ts`) e de ponta a ponta (rotas da API com Supertest no banco `clube_test`; telas do front com Playwright, em celular e computador). Toda regra de acesso tem teste de ponta a ponta.
+- **Testes em dois níveis:** unitários (funções e classes isoladas, `*.spec.ts` / `*.test.ts`; serviços com repositórios falsos, sem banco) e de ponta a ponta (rotas da API com Supertest no banco `clube_test`; telas do front com Playwright, em celular e computador). Toda regra de acesso tem teste de ponta a ponta; toda gravação em várias tabelas tem teste de integridade em `apps/api/test/transactions.e2e.test.ts`.
 - **Lint e formatação:** ESLint + Prettier na raiz (`eslint.config.ts`, `.prettierrc.json`). Código novo passa em `pnpm lint` e `pnpm format:check`.
 - **CI no GitHub Actions** (`.github/workflows/ci.yml`): uma execução por atualização de Pull Request, a cada push na `main`, toda noite às 3h (se a `main` mudou) e à mão. Escolhe as verificações pelos arquivos mudados (só docs, YAML pedagógico, uma etapa ou tudo; na dúvida, tudo); o navegador roda em 3 partes ao mesmo tempo. O check obrigatório é o `check`. Veja `docs/ci.md`.
 - **Documentação do código** com TSDoc (comentários `/** */` nas funções e classes públicas), gerada pelo TypeDoc (`pnpm docs`). Rotas documentadas no Swagger.
@@ -87,7 +90,7 @@ Um banco só (monolito), Postgres. Modelo em `apps/api/prisma/schema.prisma`, mi
 ## Estrutura
 
 ```
-apps/api/            backend NestJS: rotas, DTOs, Swagger em /docs, cálculos, Prisma (veja apps/api/README.md)
+apps/api/            backend NestJS: controllers, services, repositories (Prisma), Swagger em /docs (veja docs/arquitetura.md)
 apps/web/            frontend React: app do aluno e painel do professor (Atomic Design; veja apps/web/README.md)
 packages/theory/     regras de música: notas, graus, acordes, cifra, escalas, campo harmônico, ciclo
 packages/games/      regras de cada jogo, separadas das telas: sortear (com semente), conferir, explicar, contar acertos
@@ -132,7 +135,8 @@ Node 24 (`.node-version`, via `fnm`). Se `pnpm` não estiver no PATH, use `npx -
 8. Monte a sequência na mesma casca.
 9. **T4 em 4 partes** (branch `t4`, veja `docs/diferencas-T4.md`): parte A (clave de fá, linhas suplementares, Relâmpago da T4.1 à T4.4) feita em 15/12/2026 e aprovada; parte B (Ache o erro na T4.2, T4.3 e T4.4) feita em 15/12/2026 e aprovada; parte C (Ponha na pauta, T4.6, e Pares nível 1, T4.5) feita em 15/12/2026 e aprovada; **T4.5 nível 2 e T4.8 (hastes)**, liberadas sem esperar os professores, feitas em 15/12/2026 e aprovadas; parte D (Monte a sequência, T4.7, T4.9, Treino livre e Trilha da turma preparada) feita em 15/12/2026 e aprovada. **T4 aberta** em 15/12/2026. Etapas em construção entram em `STAGES_IN_PROGRESS` (`packages/games/src/trail/stages.ts`); `PREVIEW_PARTS=true`, só na API local, deixa experimentar.
    **Fase 6 (v2.0 oficial da T1 à T4, 1.0 removida):** branch `feat/v2-oficial`, em revisão. A migração dos dados (`pnpm migration:v2`, simulação por padrão; `--apply` e `--revert` só com autorização) não roda sozinha.
-10. Encaixar as etapas T5 a T12 quando as fichas forem escritas e validadas com os professores.
+   **Fase 6.1 (qualidade e arquitetura):** branch `refactor/fase-6-1`, em revisão (PR próprio, depois do PR da `chore/remove-v1-listen`). Camada Repository, `TransactionHost`, resposta da rodada numa transação, telas por tipo de pergunta, relógio do som protegido. Auditoria, dívidas e preparação da T5–T12 em `docs/auditoria-fase-6-1.md`.
+10. Encaixar as etapas T5 a T12 quando as fichas forem escritas e validadas com os professores (o que cada uma pede da arquitetura: `docs/auditoria-fase-6-1.md`, seção 6).
 
 Trabalhe em pedaços pequenos e só avance quando o anterior estiver funcionando e testado.
 

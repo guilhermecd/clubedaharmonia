@@ -50,11 +50,14 @@ src/
   main.ts               sobe a API
   setup-app.ts          validação global, CORS e Swagger (igual na API e nos testes)
   config/env.ts         variáveis de ambiente validadas
-  prisma/               acesso ao banco (PrismaService)
-  common/               peças comuns: proteção de rotas (AuthGuard, @Public, @Roles, @CurrentUser), códigos
-  <module>/             um módulo por assunto: health, auth, users, schools, classrooms
-    <module>.controller.ts   rotas, com decorators do Swagger
-    <module>.service.ts      regras e cálculos
+  prisma/               o banco: PrismaService, TransactionHost (transação compartilhada), erros do Prisma
+  repositories/         acesso a dados: um repositório por tipo de dado, o único código que consulta o banco
+  common/               peças comuns: proteção de rotas (AuthGuard, @Public, @Roles, @CurrentUser), códigos,
+                        regras puras (partes abertas, prazos das tarefas)
+  <module>/             um módulo por assunto: auth, users, schools, classrooms, games, trail, modes, teaching...
+    <module>.controller.ts   rotas, com decorators do Swagger; só chama serviços
+    *.service.ts             regras e cálculos; usa repositórios por injeção
+    *.mapper.ts              montagem dos DTOs de saída, quando é grande
     dto/                     DTOs de entrada (class-validator) e de saída
 prisma/
   schema.prisma         modelo do banco
@@ -68,6 +71,7 @@ test/                   testes de ponta a ponta das rotas (Vitest + Supertest)
 - Toda rota tem DTO de entrada e de saída e aparece no Swagger (`@ApiTags`, `@ApiOperation`, `@ApiOkResponse`...).
 - Toda rota exige login, exceto as marcadas com `@Public()`. `@Roles('teacher')` restringe por tipo de usuário.
 - Cálculos (sorteio, correção, pontuação, progresso, relatórios) ficam nos services, nunca no frontend.
+- Controller → Service → Repository, com transações pelo `TransactionHost`: veja `docs/arquitetura.md`. O ESLint barra service com Prisma e controller com repositório.
 - Quem vê o quê é decidido aqui: o professor só acessa turmas que administra; o que não pode ver responde 404. Cada regra de acesso tem teste de ponta a ponta.
 - Banco: tabelas no plural, `created_at`, `updated_at`, `deleted_at` em todas.
 - Dados de aluno (menores, LGPD) se apagam de verdade quando pedido.

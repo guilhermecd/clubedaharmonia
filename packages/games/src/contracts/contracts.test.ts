@@ -12,6 +12,7 @@ import {
   QUESTION_KINDS,
   SECRET_FIELDS,
   STAFF_ANSWERS,
+  STAGES_IN_PROGRESS,
   TRAIL,
   drawEvidencedRound,
   evidenceOf,
@@ -32,16 +33,18 @@ type DeepMutable<T> = T extends readonly (infer U)[]
     ? { -readonly [K in keyof T]: DeepMutable<T[K]> }
     : T;
 
-/** 100 rounds of every level: every family of every part, in many draws. */
+/** 100 rounds of every level: every family of every part, in many draws (stages in preview too). */
 const ROUNDS = 100;
-const LEVELS = TRAIL.flatMap((stage) => stage.substages).flatMap((s) =>
-  Array.from({ length: s.levels }, (_, i) => [s.id, i + 1] as const),
-);
+const LEVELS = [...TRAIL, ...STAGES_IN_PROGRESS]
+  .flatMap((stage) => stage.substages)
+  .flatMap((s) => Array.from({ length: s.levels }, (_, i) => [s.id, i + 1] as const));
 const drawn = new Map<string, PlannedQuestion[]>();
 function planned(substage: string, level: number): PlannedQuestion[] {
   const key = `${substage}:${level}`;
   if (!drawn.has(key)) {
-    const rounds = Array.from({ length: ROUNDS }, (_, i) => drawEvidencedRound(substage, level, i * 7919 + 1, i % 4));
+    const rounds = Array.from({ length: ROUNDS }, (_, i) =>
+      drawEvidencedRound(substage, level, i * 7919 + 1, i % 4, i % 3),
+    );
     drawn.set(
       key,
       rounds.flat().map((q) => ({ substage, level, question: q.question, evidence: evidenceOf(q) })),

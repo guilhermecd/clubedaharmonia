@@ -4,10 +4,18 @@ import { T2_V2 } from '../keyboard/t2-v2';
 import { T1_V2 } from '../listen/t1-v2';
 import { T3_V2 } from '../staff/t3-v2';
 import { T4_V2 } from '../staff/t4-v2';
+import { T5_V2 } from '../rhythm/t5-v2';
 import { type LevelSpec, type V2Question, drawLevel, evidenceOf } from './rounds';
 
 export * from './rounds';
 export { MOVEMENTS, T4_OBJECTIVE_COMPETENCIES } from '../staff/t4-v2';
+export {
+  T5_FAMILIES,
+  T5_O19_VARIANTS,
+  T5_OBJECTIVE_COMPETENCIES,
+  T5_RECIPES,
+  T5_REVIEW_SOURCES,
+} from '../rhythm/t5-v2';
 export { T3_OBJECTIVE_COMPETENCIES, T3_POSSIBLE_COMPETENCIES, stepsOfMovement } from '../staff/t3-v2';
 export { T2_FAMILY_COMPETENCIES, T2_OBJECTIVE_COMPETENCIES, T2_PREPARATORY_FAMILIES } from '../keyboard/t2-v2';
 export { T1_FAMILY_COMPETENCIES, T1_OBJECTIVE_COMPETENCIES, STATEMENT_PAIRS, rightStatement } from '../listen/t1-v2';
@@ -16,7 +24,7 @@ export { T1_FAMILY_COMPETENCIES, T1_OBJECTIVE_COMPETENCIES, STATEMENT_PAIRS, rig
  * The levels of every part of the trail, by part: each level is the recipe of its sheet (content
  * version 2.0, the only one the app plays).
  */
-const LEVELS: Readonly<Record<string, readonly LevelSpec[]>> = { ...T1_V2, ...T2_V2, ...T3_V2, ...T4_V2 };
+const LEVELS: Readonly<Record<string, readonly LevelSpec[]>> = { ...T1_V2, ...T2_V2, ...T3_V2, ...T4_V2, ...T5_V2 };
 
 /** The level of a part (from 1), or undefined while it is not built. */
 export const levelSpec = (substage: string, level: number): LevelSpec | undefined => LEVELS[substage]?.[level - 1];
@@ -36,13 +44,21 @@ export const partOfObjective = (objective: string): string | undefined =>
 
 /**
  * Draws the 10 questions of a trail round with what each one is evidence of: a part, a level
- * (from 1), a seed and the rounds the student already played at that level (the right answers
- * alternate their extra places from round to round). The same four always give the same round.
+ * (from 1), a seed, the rounds the student already played at that level (the right answers
+ * alternate their extra places from round to round) and the good ones among them (a level in
+ * variants, T5-O19, plays the variant of the next good round). The same five always give the
+ * same round.
  */
-export function drawEvidencedRound(substage: string, level: number, seed: number, round = 0): V2Question[] {
+export function drawEvidencedRound(
+  substage: string,
+  level: number,
+  seed: number,
+  round = 0,
+  goodRounds = 0,
+): V2Question[] {
   const spec = levelSpec(substage, level);
   if (!spec) throw new Error(`No questions for ${substage} level ${level}`);
-  return drawLevel(spec, seed, round);
+  return drawLevel(spec, seed, round, goodRounds);
 }
 
 /** The 10 questions of a trail round, without their evidence. */
@@ -50,8 +66,14 @@ export const drawTrailRound = (substage: string, level: number, seed: number, ro
   drawEvidencedRound(substage, level, seed, round).map((q) => q.question);
 
 /** A trail round as it is stored: each question with its part, level and evidence. */
-export const plannedTrailRound = (substage: string, level: number, seed: number, round = 0): PlannedQuestion[] =>
-  drawEvidencedRound(substage, level, seed, round).map((q) => ({
+export const plannedTrailRound = (
+  substage: string,
+  level: number,
+  seed: number,
+  round = 0,
+  goodRounds = 0,
+): PlannedQuestion[] =>
+  drawEvidencedRound(substage, level, seed, round, goodRounds).map((q) => ({
     substage,
     level,
     question: q.question,

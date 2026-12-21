@@ -1,0 +1,534 @@
+/**
+ * T5 · Figuras e pausas, version 2.0: the code against the sheet (`CONFIGURACAO.yaml`), and every
+ * question of many drawn rounds against the rules of music and of the sheet (T5-P01 to T5-P06).
+ */
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import {
+  FIGURES,
+  FIGURE_UNITS,
+  type Figure,
+  QUARTER_BEAT,
+  figureOfUnits,
+  figureRatio,
+  groupUnits,
+  rhythmSignature,
+  stemDirection,
+  stemSide,
+  staffPosition,
+  totalUnits,
+} from '@clube/theory';
+import { describe, expect, it } from 'vitest';
+import {
+  type TrailQuestion,
+  T5_FAMILIES,
+  T5_O19_VARIANTS,
+  T5_OBJECTIVE_COMPETENCIES,
+  T5_RECIPES,
+  T5_REVIEW_SOURCES,
+  type V2Question,
+  drawEvidencedRound,
+  findSubstage,
+  levelSpec,
+  longestRun,
+  minimumRounds,
+  rightAnswerKey,
+} from '../index';
+import type { ListenQuestion, Sound } from '../listen/questions';
+import { cardsLine, fillSolutions } from './questions';
+import { BEAT_SECONDS, COUNT_IN_BEATS, NOTE_GAP, isClick } from './sounds';
+import { O12_FILL, O13_FILL, O14_FILL, fillRequests } from './t5-fill';
+import { oneWrongStem } from './t5-figures';
+import { O15_BANK, O16_BANK, O16_DISTRACTORS, O17_BANK, lineSignature } from './t5-listen';
+import { O08_BOARDS, O09_BOARDS } from './t5-proportions';
+import { T5 } from '../trail/t5';
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- the YAML is read as it is */
+const sheet = JSON.parse(
+  readFileSync(
+    fileURLToPath(new URL('../../../../docs/trilha/T5-figuras-e-pausas/CONFIGURACAO.yaml', import.meta.url)),
+    'utf8',
+  ),
+) as any;
+
+const PARTS = T5.substages.map((s) => s.id);
+const LEVELS = T5.substages.flatMap((s) => Array.from({ length: s.levels }, (_, i) => [s.id, i + 1] as const));
+/** Rounds of each level drawn below: every family many times, every round of balance. */
+const ROUNDS = 400;
+
+const drawn = new Map<string, V2Question[][]>();
+function rounds(part: string, level: number): V2Question[][] {
+  const key = `${part}:${level}`;
+  if (!drawn.has(key)) {
+    drawn.set(
+      key,
+      Array.from({ length: ROUNDS }, (_, i) => drawEvidencedRound(part, level, i * 104729 + 7, i % 6, i % 3)),
+    );
+  }
+  return drawn.get(key)!;
+}
+const allQuestions = () => LEVELS.flatMap(([p, l]) => rounds(p, l).flat());
+
+describe('T5 follows its sheet', () => {
+  it('8 parts with their games, levels and closing review', () => {
+    expect(PARTS).toEqual(sheet.substages.map((s: any) => s.id));
+    for (const part of sheet.substages) {
+      const ours = T5.substages.find((s) => s.id === part.id)!;
+      expect(ours.game, part.id).toBe(part.game);
+      expect(ours.extraGames ?? [], part.id).toEqual(part.extraGames);
+      expect(ours.finalRoundsToPass, part.id).toBe(part.finalRoundsToPass);
+      expect(ours.levels, part.id).toBe(sheet.levels.filter((l: any) => l.part === part.id).length);
+    }
+    expect(LEVELS).toHaveLength(19);
+  });
+
+  it('each level has the objective, competencies and recipe of the sheet', () => {
+    for (const level of sheet.levels) {
+      const spec = levelSpec(level.part, level.level)!;
+      expect(spec.objective, level.objective).toBe(level.objective);
+      if (level.objective === 'T5-O18' || level.objective === 'T5-O19') continue;
+      expect(T5_OBJECTIVE_COMPETENCIES[level.objective], level.objective).toEqual(level.competencies);
+      expect(T5_RECIPES[level.objective], level.objective).toEqual(level.recipe);
+      expect(Object.keys(T5_FAMILIES[level.objective]!), level.objective).toEqual(Object.keys(level.recipe));
+    }
+  });
+
+  it('34 families in all, 6 mechanics', () => {
+    const codes = new Set(Object.values(T5_FAMILIES).flatMap((f) => Object.keys(f)));
+    expect(codes.size).toBe(34);
+    const games = new Set(Object.values(T5_FAMILIES).flatMap((f) => Object.values(f).map((x) => x.game)));
+    expect([...games].sort()).toEqual(['fill', 'lightning', 'listen', 'pairs', 'sequence', 'spot']);
+  });
+
+  it('the reviews take the sources of the sheet, and O19 its variants in order', () => {
+    const review = sheet.details.review;
+    expect(T5_REVIEW_SOURCES.O18).toEqual(review.O18.sources);
+    for (const v of T5_O19_VARIANTS) expect(T5_REVIEW_SOURCES[v], v).toEqual(review.O19.variants[v].sources);
+    expect(sheet.rules.finalReviewOrderD11).toEqual(['A', 'B', 'C']);
+    expect(sheet.rules.pilot.finalReviewOrder).toEqual(['A', 'B']);
+    // the good rounds choose the variant: the pending one comes again after a round under 8
+    T5_O19_VARIANTS.forEach((v, good) => {
+      for (const seed of [1, 2, 3]) {
+        const round = drawEvidencedRound('T5.8', 2, seed, seed, good);
+        expect(round.map((q) => `${q.origin!.slice(3)}/${q.family}`).sort(), v).toEqual(
+          [...T5_REVIEW_SOURCES[v]].sort(),
+        );
+      }
+    });
+  });
+
+  it('D11 takes at least 28 rounds and the hybrid pilot 20', () => {
+    const total = (model: 'd11' | 'pilot') => T5.substages.reduce((sum, s) => sum + minimumRounds(s, model), 0);
+    expect(total('d11')).toBe(sheet.rules.d11TotalRounds);
+    expect(total('pilot')).toBe(sheet.rules.pilot.totalRounds);
+    for (const level of sheet.levels) {
+      const part = T5.substages.find((s) => s.id === level.part)!;
+      if (level.level === part.levels)
+        expect(minimumRounds(part) - (part.levels - 1), level.objective).toBe(level.roundsD11);
+    }
+  });
+
+  it('is in preview only: the trail of the students does not reach it', () => {
+    expect(findSubstage('T5.1')?.stage.id).toBe('T5');
+    expect(sheet.status).not.toBe('active-for-students');
+  });
+
+  it('the catalogues of Complete os tempos have 27, 44 and 223 ordered solutions', () => {
+    const count = (level: typeof O12_FILL) => fillRequests(level).reduce((n, r) => n + fillSolutions(r).length, 0);
+    expect([O12_FILL, O13_FILL, O14_FILL].map(count)).toEqual([27, 44, 223]);
+    expect(O12_FILL.requests).toEqual(sheet.details.fill.O12.requests);
+    expect(O13_FILL.requests).toEqual(sheet.details.fill.O13.requests);
+    expect(O14_FILL.requests).toEqual(sheet.details.fill.O14.requests);
+    for (const [ours, theirs] of [
+      [O12_FILL, sheet.details.fill.O12],
+      [O13_FILL, sheet.details.fill.O13],
+      [O14_FILL, sheet.details.fill.O14],
+    ] as const) {
+      expect(ours.figures.map((f) => FIGURE_UNITS[f])).toEqual(theirs.units);
+      expect(ours.rests).toBe(theirs.rests);
+      expect(ours.beats).toEqual(theirs.sumBeats);
+    }
+  });
+
+  it('the banks of T5.7 and the boards of Pares are those of the sheet', () => {
+    const code = { half: 'M', quarter: 'S', eighthPair: 'B', quarterRest: 'R' } as const;
+    const lines = (bank: readonly (readonly (keyof typeof code)[])[]) =>
+      bank.map((l) => l.map((c) => code[c]).join(''));
+    const written = (bank: string[][]) => bank.map((l) => l.join(''));
+    expect(lines(O15_BANK)).toEqual(written(sheet.details.O15.bank));
+    expect(lines(O16_BANK)).toEqual(written(sheet.details.O16.bank));
+    expect(lines(O16_DISTRACTORS)).toEqual(written(sheet.details.O16.distractorBank));
+    expect(lines(O17_BANK)).toEqual(written(sheet.details.O17.bank));
+    expect([O15_BANK, O16_BANK, O17_BANK].map((b) => b.length)).toEqual([5, 24, 20]);
+    // every line lasts 4 beats, and no two of a bank sound the same
+    for (const bank of [O15_BANK, O16_DISTRACTORS, O17_BANK]) {
+      for (const line of bank) expect(totalUnits(cardsLine(line))).toBe(4 * QUARTER_BEAT);
+      expect(new Set(bank.map(lineSignature)).size).toBe(bank.length);
+    }
+    expect(O08_BOARDS).toEqual(sheet.details.O08.pairBoards);
+    expect(O09_BOARDS).toEqual(sheet.details.O09.pairBoards);
+  });
+});
+
+describe('every round of T5 keeps the rules of the round', () => {
+  it.each(LEVELS)('%s level %i', (part, level) => {
+    const spec = levelSpec(part, level)!;
+    for (const [i, round] of rounds(part, level).entries()) {
+      expect(round).toHaveLength(10);
+      const recipe = spec.variants?.[Math.min(i % 3, spec.variants.length - 1)] ?? spec.recipe;
+      const wanted = recipe.reduce<Record<string, number>>((m, l) => ({ ...m, [l.id]: (m[l.id] ?? 0) + l.count }), {});
+      const got = round.reduce<Record<string, number>>((m, q) => ({ ...m, [q.family]: (m[q.family] ?? 0) + 1 }), {});
+      expect(got).toEqual(wanted);
+      expect(longestRun(round.map((q) => `${q.origin ?? ''}${q.family}`))).toBeLessThanOrEqual(3);
+      expect(longestRun(round.map((q) => rightAnswerKey(q.question)))).toBeLessThanOrEqual(3);
+      // no question of yes or no in T5 (maxYesNo 0)
+      expect(round.every((q) => !('yesNo' in q.question))).toBe(true);
+      if (part === 'T5.8') {
+        expect(round.filter((q) => q.modality === 'auditory').length).toBeLessThanOrEqual(
+          sheet.details.review.auditItems,
+        );
+        const games = new Set(round.map((q) => q.game));
+        expect(games.size).toBeGreaterThanOrEqual(sheet.details.review.minGames);
+        for (const game of games)
+          expect(round.filter((q) => q.game === game && game !== 'lightning').length).toBeLessThanOrEqual(3);
+      }
+    }
+  });
+
+  it('no figure comes 3 times in a row', () => {
+    for (const [part, level] of LEVELS) {
+      for (const round of rounds(part, level)) {
+        const asked = round.map((q) => figureOf(q.question));
+        let run = 1;
+        for (let i = 1; i < asked.length; i++) {
+          run = asked[i] !== undefined && asked[i] === asked[i - 1] ? run + 1 : 1;
+          expect(run, `${part} ${level}`).toBeLessThanOrEqual(2);
+        }
+      }
+    }
+  });
+
+  it('pieces of Pares and Complete os tempos never repeat in a round', () => {
+    for (const [part, level] of LEVELS) {
+      for (const round of rounds(part, level)) {
+        const keys = round.flatMap(({ question: q }) =>
+          q.kind === 'rhythmPairs'
+            ? [
+                `pairs:${q.cards
+                  .map((c, i) => `${JSON.stringify(c)}=${JSON.stringify(q.partners[q.matches[i]!])}`)
+                  .sort()
+                  .join()}`,
+              ]
+            : q.kind === 'fill'
+              ? [`fill:${q.units}:${q.pieces}`]
+              : q.kind === 'rhythmSequence'
+                ? [`rs:${q.answer.join()}`]
+                : [],
+        );
+        expect(new Set(keys).size, `${part} ${level}`).toBe(keys.length);
+      }
+    }
+  });
+
+  it('the right answers spread over the places: a difference of at most 1 in each group of options', () => {
+    // the sheet's rule (`positionBalance`): in a round, the questions with the same number of
+    // options share the places, each place floor or ceil of their share. FG is the approved
+    // exception (its names keep their order, so the right one is 3rd or 4th): its group is
+    // balanced as far as its fixed places allow, and FG itself never takes 1st or 2nd.
+    for (const [part, level] of LEVELS) {
+      for (const round of rounds(part, level)) {
+        const groups = new Map<number, number[]>();
+        for (const { question: q, family } of round) {
+          if (!('correctIndex' in q) || !('options' in q)) continue;
+          if (family === 'FG') expect(q.correctIndex).toBeGreaterThanOrEqual(2);
+          const k = q.options.length;
+          groups.set(k, [...(groups.get(k) ?? []), q.correctIndex]);
+        }
+        for (const [k, places] of groups) {
+          const counts = Array.from({ length: k }, (_, p) => places.filter((x) => x === p).length);
+          const spread = Math.max(...counts) - Math.min(...counts);
+          const hasFg = round.some((q) => q.family === 'FG') && k === 4;
+          expect(spread, `${part} ${level} ${k} options: ${counts.join()}`).toBeLessThanOrEqual(hasFg ? 2 : 1);
+        }
+      }
+    }
+  });
+});
+
+describe('every question of T5 is right in music', () => {
+  it('names, symbols, values and comparisons', () => {
+    for (const { question: q, family } of allQuestions()) {
+      if (q.kind !== 'rhythm') continue;
+      const right = q.options[q.correctIndex]!;
+      const p = q.prompt;
+      const keys = q.options.map((o) => JSON.stringify(o));
+      expect(new Set(keys).size, family).toBe(keys.length);
+      // options of durations keep their order, from the longest (or the smallest number)
+      // (values of figures follow the figures; totals and counts are numbers, smallest first)
+      const order = q.options.map((o) =>
+        o.kind === 'name' || o.kind === 'symbol'
+          ? FIGURES.indexOf(o.figure)
+          : o.kind === 'units'
+            ? p.type === 'sum'
+              ? o.value
+              : -o.value
+            : o.kind === 'count'
+              ? o.value
+              : 0,
+      );
+      if (p.type !== 'compareGroups') expect(order, family).toEqual([...order].sort((a, b) => a - b));
+      switch (p.type) {
+        case 'name':
+          expect(right).toEqual({ kind: 'name', figure: p.shown.figure, rest: p.shown.rest });
+          break;
+        case 'symbol':
+          expect(right).toEqual({ kind: 'symbol', figure: p.figure, rest: p.rest });
+          break;
+        case 'trait':
+          expect(right.kind === 'symbol' && traitOf(right.figure)).toBe(p.trait);
+          expect(q.options.filter((o) => o.kind === 'symbol' && traitOf(o.figure) === p.trait)).toHaveLength(1);
+          break;
+        case 'stemDirection': {
+          const way = stemDirection(p.note, p.clefSign);
+          expect(right).toEqual({ kind: 'word', value: way === 'either' ? 'both' : way });
+          expect(staffPosition(p.note, p.clefSign).region).toBe('inside');
+          expect(p.figure).not.toBe('whole');
+          break;
+        }
+        case 'stemSide': {
+          expect(right).toEqual({ kind: 'word', value: stemSide(p.direction) });
+          expect(['either', p.direction]).toContain(stemDirection(p.note, p.clefSign));
+          break;
+        }
+        case 'value':
+          expect(right).toEqual({ kind: 'units', value: FIGURE_UNITS[p.shown.figure] });
+          break;
+        case 'valueSymbol':
+          expect(right.kind === 'symbol' && FIGURE_UNITS[right.figure]).toBe(p.units);
+          break;
+        case 'compare': {
+          const [a, b] = q.options.map((o) => (o.kind === 'symbol' ? FIGURE_UNITS[o.figure] : 0));
+          expect(a!).toBeGreaterThan(b!);
+          expect(q.correctIndex).toBe(p.which === 'longer' ? 0 : 1);
+          expect(q.options.every((o) => o.kind === 'symbol' && o.rest === p.rest)).toBe(true);
+          break;
+        }
+        case 'ratio':
+          expect(right).toEqual({ kind: 'count', value: figureRatio(p.big, p.small) });
+          break;
+        case 'doubleHalf': {
+          const units = right.kind === 'symbol' ? FIGURE_UNITS[right.figure] : 0;
+          expect(units).toBe(p.relation === 'double' ? 2 * FIGURE_UNITS[p.figure] : FIGURE_UNITS[p.figure] / 2);
+          break;
+        }
+        case 'compareGroups': {
+          const a = groupUnits(p.first);
+          const b = groupUnits(p.second);
+          expect(right).toEqual({ kind: 'word', value: a > b ? 'first' : a === b ? 'same' : 'second' });
+          expect(p.first.figure).not.toBe(p.second.figure);
+          // never "more symbols, so it lasts more"
+          if (a !== b) {
+            const [longer, shorter] = a > b ? [p.first, p.second] : [p.second, p.first];
+            expect(longer.count).toBeLessThanOrEqual(shorter.count);
+          }
+          expect(Math.max(p.first.count, p.second.count)).toBeLessThanOrEqual(4);
+          break;
+        }
+        case 'sum':
+          expect(right).toEqual({ kind: 'units', value: totalUnits(p.line) });
+          expect(totalUnits(p.line) % QUARTER_BEAT).toBe(0);
+          expect(p.line.length).toBeGreaterThanOrEqual(3);
+          expect(p.line.length).toBeLessThanOrEqual(5);
+          expect(q.options.every((o) => o.kind === 'units' && o.value > 0 && o.value % QUARTER_BEAT === 0)).toBe(true);
+          break;
+        case 'gap': {
+          const filled = right.kind === 'symbol' ? FIGURE_UNITS[right.figure] : 0;
+          expect(totalUnits(p.line) + filled).toBe(p.units);
+          expect(q.options.every((o) => o.kind === 'symbol' && o.rest === p.rest)).toBe(true);
+          expect(p.line.length + 1).toBeGreaterThanOrEqual(3);
+          expect(p.gapAt).toBeLessThanOrEqual(p.line.length);
+          // only one option fills the gap
+          expect(
+            q.options.filter((o) => o.kind === 'symbol' && totalUnits(p.line) + FIGURE_UNITS[o.figure] === p.units),
+          ).toHaveLength(1);
+          break;
+        }
+      }
+    }
+  });
+
+  it('Ache o erro: four different cards, exactly one wrong', () => {
+    for (const { question: q, family } of allQuestions()) {
+      if (q.kind !== 'rhythmSpot') continue;
+      expect(q.options, family).toHaveLength(4);
+      const first = q.options[0]!;
+      if (first.type === 'stem') {
+        expect(oneWrongStem(q), family).toBe(true);
+        const wrong = q.options[q.correctIndex]!;
+        expect(wrong.type === 'stem' && staffPosition(wrong.note, q.clefSign ?? 'treble').step).not.toBe(4);
+        continue;
+      }
+      const figures = q.options.map((c) => (c.type === 'stem' ? '' : c.figure));
+      expect(new Set(figures).size).toBe(4);
+      const wrong = q.options.map((c, i) =>
+        c.type === 'named' ? c.name !== c.figure : c.type === 'valued' ? c.units !== FIGURE_UNITS[c.figure] : i < 0,
+      );
+      expect(wrong.filter(Boolean)).toHaveLength(1);
+      expect(wrong[q.correctIndex]).toBe(true);
+      // the wrong label is the fifth one, absent, and a neighbour of the card's own
+      const card = q.options[q.correctIndex]!;
+      const label = card.type === 'named' ? card.name : card.type === 'valued' ? figureOfUnits(card.units)! : undefined;
+      expect(figures).not.toContain(label);
+      if (card.type !== 'stem') expect(Math.abs(FIGURES.indexOf(label!) - FIGURES.indexOf(card.figure))).toBe(1);
+    }
+  });
+
+  it('Pares: 3 different lengths, each card with one partner of the same length', () => {
+    for (const { question: q, family } of allQuestions()) {
+      if (q.kind !== 'rhythmPairs') continue;
+      expect(q.cards, family).toHaveLength(3);
+      expect([...q.matches].sort()).toEqual([0, 1, 2]);
+      q.cards.forEach((card, i) => {
+        const partner = q.partners[q.matches[i]!]!;
+        expect(groupUnits(partner)).toBe(groupUnits(card));
+        if (family === 'RP') expect([card.rest, partner.rest, partner.figure]).toEqual([false, true, card.figure]);
+      });
+      expect(new Set(q.cards.map(groupUnits)).size).toBe(3);
+    }
+  });
+
+  it('Complete os tempos: an approved request that has a way to fill', () => {
+    for (const { question: q } of allQuestions()) {
+      if (q.kind !== 'fill') continue;
+      expect(fillSolutions(q).length).toBeGreaterThan(0);
+      expect(q.units % QUARTER_BEAT).toBe(0);
+    }
+  });
+
+  it('by ear: what is heard is what is written, in a window that tells no length', () => {
+    for (const { question: q, family } of allQuestions()) {
+      if (q.kind === 'rhythmSequence') {
+        expect(q.soundRequired && q.mustHear).toBe(true);
+        expect(heardSignature(q.heard)).toBe(rhythmSignature(cardsLine(q.answer.map((i) => q.cards[i]!))));
+        expect(O17_BANK.some((l) => l.join() === q.answer.map((i) => q.cards[i]).join())).toBe(true);
+        continue;
+      }
+      if (q.kind !== 'listen' || !q.prompt.startsWith('t5')) continue;
+      expect(q.soundRequired && q.mustHear && q.evenTiming, family).toBe(true);
+      const ends = q.sounds.map(soundEnd);
+      expect(new Set(ends).size, family).toBe(1);
+      checkHeard(q);
+    }
+  });
+
+  it('every sound starts after 4 neutral clicks at 80 BPM (REG judges the clicks alone)', () => {
+    for (const { question: q, family } of allQuestions()) {
+      if (q.kind !== 'listen' || !q.prompt.startsWith('t5')) continue;
+      for (const sound of q.sounds) {
+        const clicks = sound.events.filter(isClick).map((e) => e.at);
+        const notes = sound.events.filter((e) => !isClick(e));
+        if (q.prompt === 't5Regular') {
+          expect(notes, family).toHaveLength(0);
+          continue;
+        }
+        expect(clicks.slice(0, COUNT_IN_BEATS)).toEqual([0, 0.75, 1.5, 2.25]);
+        expect(Math.min(...notes.map((n) => n.at))).toBeCloseTo(COUNT_IN_BEATS * BEAT_SECONDS);
+        // clicks only on beats
+        for (const at of clicks) expect((at / BEAT_SECONDS) % 1).toBeCloseTo(0);
+        expect(new Set(notes.map((n) => n.pitch))).toEqual(new Set(['A4']));
+      }
+    }
+  });
+});
+
+// ---- helpers
+
+const traitOf = (figure: Figure) =>
+  ({ whole: 'openNoStem', half: 'openStem', quarter: 'filledNoFlag', eighth: 'oneFlag', sixteenth: undefined })[figure];
+
+function figureOf(q: TrailQuestion): string | undefined {
+  if (q.kind !== 'rhythm') return undefined;
+  const p = q.prompt;
+  if (p.type === 'name' || p.type === 'value') return `${p.shown.rest}:${p.shown.figure}`;
+  if (p.type === 'symbol') return `${p.rest}:${p.figure}`;
+  if (p.type === 'valueSymbol') return `${p.rest}:${figureOfUnits(p.units)}`;
+  return undefined;
+}
+
+const soundEnd = (sound: Sound) => Math.max(...sound.events.map((e) => e.at + (e.duration ?? 0)));
+
+/**
+ * What a sound plays after the clicks, in the form of `rhythmSignature`: each attack with its
+ * start and length in whole sixteenths, and the end of the last note (the lines of T5 never end
+ * on a rest, so the end heard is the end written).
+ */
+function heardSignature(sound: Sound): string {
+  const sixteenth = BEAT_SECONDS / QUARTER_BEAT;
+  const start = COUNT_IN_BEATS * BEAT_SECONDS;
+  const events = sound.events
+    .filter((e) => !isClick(e))
+    .map((n) => ({
+      start: Math.round((n.at - start) / sixteenth),
+      length: Math.round((n.duration! + NOTE_GAP) / sixteenth),
+    }));
+  const end = Math.max(...events.map((e) => e.start + e.length));
+  return `${events.map((e) => `${e.start}+${e.length}`).join(',')}|${end}`;
+}
+
+function checkHeard(q: ListenQuestion): void {
+  const right = q.options[q.correctIndex]!;
+  switch (q.prompt) {
+    case 't5CountBeats': {
+      const notes = q.sounds[0]!.events.filter((e) => !isClick(e));
+      const end = Math.max(...notes.map((n) => n.at + n.duration! + NOTE_GAP)) - COUNT_IN_BEATS * BEAT_SECONDS;
+      expect(right).toEqual({ kind: 'beats', value: Math.round(end / BEAT_SECONDS) });
+      break;
+    }
+    case 't5WhichLasts': {
+      const lengths = q.sounds.map(noteSpan);
+      expect(lengths[q.correctIndex]).toBe(q.beats);
+      expect(lengths.filter((l) => l === q.beats)).toHaveLength(1);
+      break;
+    }
+    case 't5CompareLength': {
+      const [a, b] = q.sounds.map(noteSpan);
+      expect(right).toEqual({ kind: 'text', value: b! < a! ? 'lastedLess' : b === a ? 'equal' : 'lastedMore' });
+      if (a === b) expect(q.sounds[0]!.events.length).not.toBe(q.sounds[1]!.events.length);
+      break;
+    }
+    case 't5Regular': {
+      const gaps = q.sounds.map((s) => s.events.slice(1).map((e, i) => Math.round((e.at - s.events[i]!.at) * 1000)));
+      const regular = gaps.map((g) => new Set(g).size === 1);
+      expect(regular.filter(Boolean)).toHaveLength(1);
+      expect(regular[q.correctIndex]).toBe(true);
+      expect(q.sounds[0]!.events.length).toBe(q.sounds[1]!.events.length);
+      expect(soundEnd(q.sounds[0]!)).toBeCloseTo(soundEnd(q.sounds[1]!));
+      break;
+    }
+    case 't5WhichFigure':
+      expect(right.kind === 'figure' && heardSignature(q.sounds[0]!)).toBe(
+        right.kind === 'figure' && rhythmSignature([{ figure: right.value, rest: false, count: 1 }]),
+      );
+      break;
+    case 't5WhichSound':
+    case 't5SoundOfLine': {
+      const heard = q.sounds.map(heardSignature);
+      expect(heard[q.correctIndex]).toBe(rhythmSignature(q.rhythm!));
+      expect(heard[1 - q.correctIndex]).not.toBe(heard[q.correctIndex]);
+      break;
+    }
+    case 't5WhichLine': {
+      const lines = q.options.map((o) => (o.kind === 'rhythm' ? rhythmSignature(o.value) : ''));
+      expect(new Set(lines).size).toBe(lines.length);
+      expect(lines[q.correctIndex]).toBe(heardSignature(q.sounds[0]!));
+      break;
+    }
+  }
+}
+
+/** Beats from the first attack to the end of the last note. */
+function noteSpan(sound: Sound): number {
+  const notes = sound.events.filter((e) => !isClick(e));
+  const end = Math.max(...notes.map((n) => n.at + n.duration! + NOTE_GAP));
+  return Math.round((end - Math.min(...notes.map((n) => n.at))) / BEAT_SECONDS);
+}

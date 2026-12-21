@@ -30,6 +30,7 @@ export const PRACTICE_GAMES = [
   'pairs',
   'place',
   'sequence',
+  'fill',
 ] as const satisfies readonly TrailGame[];
 export type PracticeGame = (typeof PRACTICE_GAMES)[number];
 
@@ -139,6 +140,15 @@ export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
     // T1 v2.0 (CC): the right sentence is the subject
     case 'statement':
       return `statement:${q.options[q.correctIndex]}`;
+    // T5: what is asked about a duration (its part and level make the Revisão subject, see `reviewTarget`)
+    case 'rhythm':
+      return `rhythm:${q.prompt.type}`;
+    case 'rhythmSpot':
+      return `rhythmSpot:${q.options[0]!.type}`;
+    case 'rhythmPairs':
+    case 'fill':
+    case 'rhythmSequence':
+      return q.kind;
     // T1 v2.0: what was built (the order or the arrows), never a note
     case 'soundSequence':
       return `soundSequence:${q.ask}:${q.answer.join('-')}`;
@@ -189,6 +199,8 @@ const isAboutPart = (q: TrailQuestion) => q.kind === 'staffText' && !ABOUT_A_NOT
  */
 export function reviewTarget(q: TrailQuestion, level: number, answer?: TrailAnswer): string {
   if (isAboutPart(q)) return `staff:L${level}`;
+  // T5: the subject is the part and level ("rhythm:L2"): the figure asked changes at every draw
+  if (isRhythmKind(q)) return `rhythm:L${level}`;
   if (q.kind !== 'listen') return questionTarget(q, answer);
   const right = q.options[q.correctIndex]!;
   const chosen = answer && 'optionIndex' in answer ? q.options[answer.optionIndex] : undefined;
@@ -206,7 +218,7 @@ export interface PartSubject {
 
 /** Reads a part-and-level subject from a review target; undefined for a note subject. */
 export function partSubject(target: string): PartSubject | undefined {
-  const match = /^(?:listen|staff):L(\d+)(?::pair:([a-z]+):([a-z]+))?$/.exec(target);
+  const match = /^(?:listen|staff|rhythm):L(\d+)(?::pair:([a-z]+):([a-z]+))?$/.exec(target);
   if (!match) return undefined;
   const level = Number(match[1]);
   return match[2] && match[3] ? { level, pair: [match[2], match[3]] } : { level };
@@ -271,6 +283,7 @@ function questionsAbout({ substage, target }: ReviewSubject, seed: number): Trai
 function isAbout(q: TrailQuestion, target: string, subject: PartSubject): boolean {
   // a review part mixes games: only the ones with this kind of subject
   if (target.startsWith('staff:')) return isAboutPart(q);
+  if (target.startsWith('rhythm:')) return isRhythmKind(q);
   if (q.kind !== 'listen') return false;
   const { pair } = subject;
   if (!pair) return true;
@@ -281,6 +294,10 @@ function isAbout(q: TrailQuestion, target: string, subject: PartSubject): boolea
   const options = q.options.map((o) => String(o.value));
   return pair.includes(heard[0]!) && pair.every((i) => options.includes(i));
 }
+
+/** T5: the questions about durations that are not by ear (those are `listen`). */
+const RHYTHM_KINDS: readonly string[] = ['rhythm', 'rhythmSpot', 'rhythmPairs', 'fill', 'rhythmSequence'];
+const isRhythmKind = (q: TrailQuestion) => RHYTHM_KINDS.includes(q.kind);
 
 /** With the names written on the keys there is nothing to remember. */
 const namesOnKeys = (q: TrailQuestion) => q.kind === 'find' && q.keyboard.labels;

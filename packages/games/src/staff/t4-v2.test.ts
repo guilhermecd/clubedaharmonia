@@ -28,6 +28,7 @@ import {
   gradeAnswer,
   longestFamilyRun,
   midiOfPitchName,
+  rightAnswerOf,
 } from '../index';
 import { notesBetween } from './staff-notes';
 import { OUTSIDE, OUTSIDE_STEP, T4_OBJECTIVE_COMPETENCIES } from './t4-v2';
@@ -52,12 +53,7 @@ const byFamily = (questions: readonly V2Question[], id: string) =>
 
 /** The right answer of a question, as the student would send it. */
 function rightAnswer(q: TrailQuestion) {
-  if (q.kind === 'sequence') return { names: [...q.answer] };
-  if (q.kind === 'pairs') return { pairs: [...q.matches] };
-  if (q.kind === 'place') return { step: q.targets[0]! };
-  if (q.kind === 'find' || q.kind === 'keySequence') return { keys: [...q.targets] };
-  if (q.kind === 'soundSequence') return { order: [...q.answer] };
-  return { optionIndex: q.correctIndex };
+  return rightAnswerOf(q);
 }
 
 /** Each place of the right answer floor or ceil of n/k, for questions with k options. */

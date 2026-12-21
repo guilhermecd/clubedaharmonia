@@ -6,6 +6,16 @@
 
 import { type Clef, type Letter, type PitchedNote, keyboard, noteAtStep, whiteKeyNote } from '@clube/theory';
 import type { ListenQuestion, Sound } from '../listen/questions';
+import {
+  type FillQuestion,
+  type RhythmPairsQuestion,
+  type RhythmQuestion,
+  type RhythmSequenceQuestion,
+  type RhythmSpotQuestion,
+  fillExample,
+  gradeFill,
+  gradeRhythmSequence,
+} from '../rhythm/questions';
 
 /** A keyboard on screen: where it starts, how many white keys, and what shows on it. */
 export interface KeyboardView {
@@ -540,7 +550,13 @@ export type TrailQuestion =
   | SequenceQuestion
   | KeySequenceQuestion
   | StatementQuestion
-  | SoundSequenceQuestion;
+  | SoundSequenceQuestion
+  // T5
+  | RhythmQuestion
+  | RhythmSpotQuestion
+  | RhythmPairsQuestion
+  | FillQuestion
+  | RhythmSequenceQuestion;
 
 /** The kinds of question the app draws and shows (content 2.0). */
 export const QUESTION_KINDS = [
@@ -558,6 +574,11 @@ export const QUESTION_KINDS = [
   'keySequence',
   'statement',
   'soundSequence',
+  'rhythm',
+  'rhythmSpot',
+  'rhythmPairs',
+  'fill',
+  'rhythmSequence',
 ] as const satisfies readonly TrailQuestion['kind'][];
 
 // every kind of TrailQuestion is in the list
@@ -588,20 +609,25 @@ export function isCurrentQuestion(q: unknown): boolean {
   return !ASKS_OF_V1[String(kind)]?.includes(String(asked));
 }
 
+/** The kinds answered otherwise than by choosing one option. */
+const NOT_OPTIONS = [
+  'find',
+  'place',
+  'pairs',
+  'sequence',
+  'keySequence',
+  'soundSequence',
+  'rhythmPairs',
+  'fill',
+  'rhythmSequence',
+] as const;
+
 /** The questions answered by choosing one of the options. */
-export type OptionQuestion = Exclude<
-  TrailQuestion,
-  { kind: 'find' | 'place' | 'pairs' | 'sequence' | 'keySequence' | 'soundSequence' }
->;
+export type OptionQuestion = Exclude<TrailQuestion, { kind: (typeof NOT_OPTIONS)[number] }>;
 
 /** True for a question answered by choosing one of its options. */
 export const hasOptions = (q: TrailQuestion): q is OptionQuestion =>
-  q.kind !== 'find' &&
-  q.kind !== 'place' &&
-  q.kind !== 'pairs' &&
-  q.kind !== 'sequence' &&
-  q.kind !== 'keySequence' &&
-  q.kind !== 'soundSequence';
+  !(NOT_OPTIONS as readonly string[]).includes(q.kind);
 
 /**
  * An answer: the option chosen, the keys tapped in order, the place on the staff, the
@@ -613,7 +639,10 @@ export type TrailAnswer =
   | { readonly step: number }
   | { readonly pairs: readonly number[] }
   | { readonly names: readonly Letter[] }
-  /** T1 v2.0 (soundSequence): the card or the arrow put in each place, by position. */
+  /**
+   * T1 v2.0 (soundSequence): the card or the arrow put in each place, by position. T5: the piece
+   * of the bank (fill) or the card (rhythmSequence) of each place.
+   */
   | { readonly order: readonly number[] }
   /** T1 v2.0 (X2): the options chosen together, in any order. */
   | { readonly optionIndexes: readonly number[] };
@@ -634,7 +663,10 @@ export interface TrailGrade {
   readonly correctPairs?: readonly number[];
   /** Monte a sequência: the names in order. */
   readonly correctNames?: readonly Letter[];
-  /** T1 v2.0 (soundSequence): the card or the arrow of each place. */
+  /**
+   * T1 v2.0 (soundSequence): the card or the arrow of each place. T5: the cards of the rhythm
+   * heard (rhythmSequence); a right way to fill the length, the nearest to the answer (fill).
+   */
   readonly correctOrder?: readonly number[];
   /** T1 v2.0 (X2): the right options, together. */
   readonly correctIndexes?: readonly number[];
@@ -666,7 +698,17 @@ export function answerFits(question: TrailQuestion, answer: TrailAnswer): boolea
   if (question.kind === 'place') {
     return 'step' in answer && answer.step >= question.minStep && answer.step <= question.maxStep;
   }
-  if (question.kind === 'pairs') {
+  // T5: a piece of the bank or a card for every place, each usable many times; never fewer
+  if (question.kind === 'fill' || question.kind === 'rhythmSequence') {
+    const places = question.kind === 'fill' ? question.pieces : question.places;
+    const choices = question.kind === 'fill' ? question.bank.length : question.cards.length;
+    return (
+      'order' in answer &&
+      answer.order.length === places &&
+      answer.order.every((i) => Number.isInteger(i) && i >= 0 && i < choices)
+    );
+  }
+  if (question.kind === 'pairs' || question.kind === 'rhythmPairs') {
     // each name or partner linked to one card
     return 'pairs' in answer && [...answer.pairs].sort().join() === question.cards.map((_, i) => i).join();
   }
@@ -702,7 +744,16 @@ export function answerFits(question: TrailQuestion, answer: TrailAnswer): boolea
 /** Grades one answer. The answer must fit the question (see `answerFits`). */
 export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): TrailGrade {
   if (question.kind === 'place') return gradePlace(question, 'step' in answer ? answer.step : undefined);
-  if (question.kind === 'pairs') {
+  if (question.kind === 'fill') {
+    const order = 'order' in answer ? answer.order : [];
+    return { result: gradeFill(question, order), correctOrder: fillExample(question, order) };
+  }
+  if (question.kind === 'rhythmSequence') {
+    const { result } = gradeRhythmSequence(question, 'order' in answer ? answer.order : []);
+    return { result, correctOrder: question.answer };
+  }
+  // T5 (EP, RP): the 3 links of a bijection, so 2 right is impossible: 3 ✓, 1 ~, 0 ✗
+  if (question.kind === 'pairs' || question.kind === 'rhythmPairs') {
     const linked = 'pairs' in answer ? answer.pairs : [];
     const right = question.matches.filter((name, card) => linked[card] === name).length;
     const result = right === question.matches.length ? 'correct' : right > 0 ? 'partial' : 'wrong';
@@ -801,8 +852,10 @@ export function keySequenceCounts(
 export function rightAnswerOf(question: TrailQuestion): TrailAnswer {
   if (question.kind === 'find' || question.kind === 'keySequence') return { keys: question.targets };
   if (question.kind === 'place') return { step: question.targets[0]! };
-  if (question.kind === 'pairs') return { pairs: question.matches };
+  if (question.kind === 'pairs' || question.kind === 'rhythmPairs') return { pairs: question.matches };
   if (question.kind === 'sequence') return { names: question.answer };
+  if (question.kind === 'fill') return { order: fillExample(question) };
+  if (question.kind === 'rhythmSequence') return { order: question.answer };
   if (question.kind === 'soundSequence') return { order: question.answer };
   if (question.kind === 'listen' && question.correctSet) return { optionIndexes: question.correctSet };
   return { optionIndex: question.correctIndex };

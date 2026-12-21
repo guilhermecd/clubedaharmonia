@@ -7,7 +7,7 @@
  *
  * Imported from `@clube/games/stored` (only the API), so the app does not carry zod.
  */
-import { LETTERS } from '@clube/theory';
+import { FIGURES, LETTERS } from '@clube/theory';
 import { z } from 'zod';
 import {
   KEY_ANSWERS,
@@ -23,6 +23,8 @@ import {
 } from '../keyboard/questions';
 import type { PlannedQuestion } from '../keyboard/rounds';
 import { ARROW_WAYS, INSTRUMENTS, LISTEN_PROMPTS, NOISES, SYNTH_WAVES, TEXT_ANSWERS } from '../listen/questions';
+import { FIGURE_TRAITS, RHYTHM_CARDS, RHYTHM_WORDS } from '../rhythm/questions';
+import { MODALITIES } from '../v2/rounds';
 
 const optional = <T extends z.ZodType>(schema: T) => schema.exactOptional();
 const int = z.number().int();
@@ -97,6 +99,12 @@ const placePrompt = z.union([
   z.object({ type: z.literal('otherClef'), reference: pitched }),
 ]);
 
+// T5: durations
+const figure = z.enum(FIGURES);
+const rhythmGroup = z.object({ figure, rest: z.boolean(), count: int });
+const rhythmSymbol = z.object({ figure, rest: z.boolean() });
+const stem = z.object({ direction: upDown, side: z.enum(['left', 'right']) });
+
 const listenOption = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('text'), value: z.enum(TEXT_ANSWERS) }),
   z.object({ kind: z.literal('arrow'), value: z.enum(ARROW_WAYS) }),
@@ -106,6 +114,39 @@ const listenOption = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('names'), value: z.array(letter) }),
   z.object({ kind: z.literal('staff'), value: z.array(pitched), clefSign: optional(clef) }),
   z.object({ kind: z.literal('key'), value: int }),
+  z.object({ kind: z.literal('beats'), value: int }),
+  z.object({ kind: z.literal('figure'), value: figure }),
+  z.object({ kind: z.literal('rhythm'), value: z.array(rhythmGroup) }),
+]);
+
+const rhythmOption = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('name'), figure, rest: z.boolean() }),
+  z.object({ kind: z.literal('symbol'), figure, rest: z.boolean() }),
+  z.object({ kind: z.literal('units'), value: int }),
+  z.object({ kind: z.literal('count'), value: int }),
+  z.object({ kind: z.literal('word'), value: z.enum(RHYTHM_WORDS) }),
+]);
+
+const rhythmPrompt = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('name'), shown: rhythmGroup, stem: upDown }),
+  z.object({ type: z.literal('symbol'), figure, rest: z.boolean() }),
+  z.object({ type: z.literal('trait'), trait: z.enum(FIGURE_TRAITS) }),
+  z.object({ type: z.literal('stemDirection'), note: pitched, clefSign: clef, figure }),
+  z.object({ type: z.literal('stemSide'), note: pitched, clefSign: clef, figure, direction: upDown }),
+  z.object({ type: z.literal('value'), shown: rhythmGroup, stem: upDown }),
+  z.object({ type: z.literal('valueSymbol'), units: int, rest: z.boolean() }),
+  z.object({ type: z.literal('compare'), which: z.enum(['longer', 'shorter']), rest: z.boolean() }),
+  z.object({ type: z.literal('ratio'), big: figure, small: figure }),
+  z.object({ type: z.literal('doubleHalf'), relation: z.enum(['double', 'half']), figure }),
+  z.object({ type: z.literal('compareGroups'), first: rhythmGroup, second: rhythmGroup }),
+  z.object({ type: z.literal('sum'), line: z.array(rhythmGroup) }),
+  z.object({ type: z.literal('gap'), line: z.array(rhythmGroup), gapAt: int, units: int, rest: z.boolean() }),
+]);
+
+const rhythmSpotCard = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('named'), figure, rest: z.boolean(), name: figure }),
+  z.object({ type: z.literal('valued'), figure, units: int }),
+  z.object({ type: z.literal('stem'), note: pitched, figure, stem }),
 ]);
 
 const pairCard = z.object({ note: pitched, clefSign: optional(clef) });
@@ -222,6 +263,8 @@ const byKind = z.discriminatedUnion('kind', [
     choose: optional(int),
     reviewOf: optional(z.string()),
     correctSet: optional(z.array(int)),
+    beats: optional(int),
+    rhythm: optional(z.array(rhythmGroup)),
   }),
   z.object({
     kind: z.literal('spot'),
@@ -275,6 +318,46 @@ const byKind = z.discriminatedUnion('kind', [
     soundRequired: flag,
     evenTiming: flag,
   }),
+  // T5
+  z.object({
+    kind: z.literal('rhythm'),
+    index: int,
+    prompt: rhythmPrompt,
+    options: z.array(rhythmOption),
+    correctIndex: int,
+  }),
+  z.object({
+    kind: z.literal('rhythmSpot'),
+    index: int,
+    clefSign: optional(clef),
+    options: z.array(rhythmSpotCard),
+    correctIndex: int,
+  }),
+  z.object({
+    kind: z.literal('rhythmPairs'),
+    index: int,
+    cards: z.array(rhythmGroup),
+    partners: z.array(rhythmGroup),
+    matches: z.array(int),
+  }),
+  z.object({
+    kind: z.literal('fill'),
+    index: int,
+    units: int,
+    pieces: int,
+    rests: int,
+    bank: z.array(rhythmSymbol),
+  }),
+  z.object({
+    kind: z.literal('rhythmSequence'),
+    index: int,
+    heard: sound,
+    places: int,
+    cards: z.array(z.enum(RHYTHM_CARDS)),
+    answer: z.array(int),
+    mustHear: flag,
+    soundRequired: flag,
+  }),
 ]);
 /** A stored trail question: by its kind, and Monte a sequência by its shape. */
 const trailQuestion = byKind;
@@ -284,7 +367,7 @@ const evidence = z.object({
   family: z.string(),
   origin: optional(z.string()),
   competencies: z.array(z.string()),
-  modality: optional(z.enum(['visual', 'auditory', 'conceptual'])),
+  modality: optional(z.enum(MODALITIES)),
   preparatory: flag,
 });
 

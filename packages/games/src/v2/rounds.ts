@@ -32,9 +32,10 @@ export interface Family {
   readonly yesNo?: boolean;
   /**
    * The places of the right answer of its `n` questions in a round, when the sheet has its own
-   * rule (SUP: 2 lines and 1 space, or 1 line and 2 spaces, alternating). Otherwise balanced.
+   * rule (SUP: 2 lines and 1 space, or 1 line and 2 spaces, alternating). Otherwise balanced, as
+   * when it gives undefined for that `n` (a rule for 3 questions says nothing of a review's 1).
    */
-  readonly positions?: (random: Random, n: number, round: number) => number[];
+  readonly positions?: (random: Random, n: number, round: number) => number[] | undefined;
   readonly draw: (input: FamilyDraw) => TrailQuestion;
   /**
    * Competencies a question of this family evidences besides the ones of every question of the
@@ -55,10 +56,12 @@ export interface Family {
 }
 
 /**
- * How a question is answered: by eye, by ear, or by knowing a concept (T1 v2.0, CC: two sentences
- * about sounds, no sound played). Only `auditory` is evidence of listening.
+ * How a question is answered: by eye, by ear, by knowing a concept (T1 v2.0, CC: two sentences
+ * about sounds, no sound played) or by building the answer (T5 v2.0, Complete os tempos: the
+ * student puts the pieces together, nothing to pick). Only `auditory` is evidence of listening.
  */
-export type Modality = 'visual' | 'auditory' | 'conceptual';
+export const MODALITIES = ['visual', 'auditory', 'conceptual', 'constructive'] as const;
+export type Modality = (typeof MODALITIES)[number];
 
 /** The family with the competencies its questions evidence besides the level's. */
 export function withEvidence(
@@ -80,6 +83,12 @@ export interface LevelSpec {
    */
   readonly evidencedByAll: readonly string[];
   readonly recipe: readonly RecipeLine<Family>[];
+  /**
+   * A level played in variants, one per good round (T5-O19: A, then B, then C): the recipe of the
+   * variant of the student's good rounds so far; `recipe` is the first one. A round under 8
+   * plays the same variant again, with new questions. After the last, the last again.
+   */
+  readonly variants?: readonly (readonly RecipeLine<Family>[])[];
   /**
    * Reviews: the competencies of each objective of origin, as its sheet lists them; a question
    * of a review keeps the ones of its origin ("revisão dos objetivos de origem").
@@ -165,10 +174,11 @@ const MAX_SAME_NOTE_RUN = 2;
  * the same questions. Throws when no draw keeps the rules: a level that cannot is a mistake of
  * its recipe, never relaxed in silence.
  */
-export function drawLevel(spec: LevelSpec, seed: number, round = 0): V2Question[] {
+export function drawLevel(spec: LevelSpec, seed: number, round = 0, goodRounds = 0): V2Question[] {
   const random = seededRandom(seed);
+  const recipe = recipeOf(spec, goodRounds);
   for (let tries = 0; tries < 300; tries++) {
-    const slots = planRecipe(random, spec.recipe, spec.allowLongRuns ? { allowLongRuns: true } : {});
+    const slots = planRecipe(random, recipe, spec.allowLongRuns ? { allowLongRuns: true } : {});
     const wants = placesOfAnswers(random, slots, round);
     const extras = spec.prepare?.(random, slots) ?? [];
     const state = newDrawState(random);
@@ -205,6 +215,10 @@ export function drawLevel(spec: LevelSpec, seed: number, round = 0): V2Question[
   throw new Error(`No round of ${spec.objective} keeps the rules of its sheet`);
 }
 
+/** The recipe a round plays: the variant of the good rounds so far, or the level's only one. */
+export const recipeOf = (spec: LevelSpec, goodRounds = 0): readonly RecipeLine<Family>[] =>
+  spec.variants?.[Math.min(goodRounds, spec.variants.length - 1)] ?? spec.recipe;
+
 /**
  * The place of the right answer of each question. Questions with the same number of options
  * share the balance (each place floor or ceil of n/k): families with a rule of their own (SUP,
@@ -213,15 +227,18 @@ export function drawLevel(spec: LevelSpec, seed: number, round = 0): V2Question[
 function placesOfAnswers(random: Random, slots: readonly PlannedSlot<Family>[], round: number): number[] {
   const wants: number[] = [];
   const byFamily = new Map<string, number[]>();
-  slots.forEach((slot, i) => byFamily.set(slot.id, [...(byFamily.get(slot.id) ?? []), i]));
+  // a review may take one code from two objectives with different options (T5-O18: FV of O05
+  // with 3, of O06 with 4): they balance apart
+  const keyOf = (slot: PlannedSlot<Family>) => `${slot.id}:${slot.family.options ?? 0}`;
+  slots.forEach((slot, i) => byFamily.set(keyOf(slot), [...(byFamily.get(keyOf(slot)) ?? []), i]));
   const free = new Map<number, number[]>();
   const fixed = new Map<number, number[]>();
   for (const [, indexes] of byFamily) {
     const family = slots[indexes[0]!]!.family;
     const k = family.options;
     if (!k) continue;
-    if (family.positions) {
-      const own = family.positions(random, indexes.length, round);
+    const own = family.positions?.(random, indexes.length, round);
+    if (own) {
       indexes.forEach((slot, i) => (wants[slot] = own[i]!));
       fixed.set(k, [...(fixed.get(k) ?? []), ...own]);
     } else free.set(k, [...(free.get(k) ?? []), ...indexes]);
@@ -242,6 +259,7 @@ function placesOfAnswers(random: Random, slots: readonly PlannedSlot<Family>[], 
 function needsSound(question: TrailQuestion): TrailQuestion {
   if (question.kind === 'listen' || question.kind === 'soundSequence') return { ...question, soundRequired: true };
   if (question.kind === 'sequence' && 'heard' in question) return { ...question, soundRequired: true };
+  if (question.kind === 'rhythmSequence') return { ...question, soundRequired: true };
   return question;
 }
 

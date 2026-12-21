@@ -12,6 +12,7 @@ export * from './trail';
 export * from './keyboard';
 export * from './staff';
 export * from './listen';
+export * from './rhythm';
 export * from './modes';
 export * from './recipe';
 export * from './v2';

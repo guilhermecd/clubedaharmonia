@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { type PracticeStageDto, usePracticeOptions } from '../api/generated';
 import { Alert, Button, Heading, Icon } from '../components/atoms';
-import { SwitchField } from '../components/molecules';
+import { RadioCard, SwitchField } from '../components/molecules';
 import { StudentTemplate } from '../components/templates';
 import { stageTitle } from '../game-text/trail-text';
 
@@ -74,9 +74,10 @@ export function PracticePage() {
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-xl leading-7 font-bold">{t('modes.practice.game')}</legend>
             {stage.games.map((g) => (
-              <GameOption
+              <RadioCard
                 key={g.game}
-                name={t(`modes.practice.games.${g.game as PracticeGame}`)}
+                group="game"
+                title={t(`modes.practice.games.${g.game as PracticeGame}`)}
                 line={
                   g.available
                     ? t(`modes.practice.examples.${g.game as PracticeGame}`)
@@ -109,43 +110,5 @@ export function PracticePage() {
         </>
       )}
     </StudentTemplate>
-  );
-}
-
-/** One game to choose (a radio button with its name and one line). */
-function GameOption({
-  name,
-  line,
-  checked,
-  disabled,
-  onChoose,
-}: {
-  name: string;
-  line: string;
-  checked: boolean;
-  disabled: boolean;
-  onChoose?: () => void;
-}) {
-  return (
-    <label
-      className={[
-        'grid min-h-toque-min grid-cols-[auto_1fr] items-center gap-x-3 rounded-2xl border-2 px-4 py-3',
-        checked ? 'border-primaria bg-superficie' : 'border-borda',
-        disabled ? 'cursor-not-allowed border-transparent bg-superficie' : 'cursor-pointer',
-      ].join(' ')}
-    >
-      <input
-        type="radio"
-        name="game"
-        className="row-span-2 size-5 accent-primaria"
-        checked={checked}
-        disabled={disabled}
-        onChange={onChoose}
-      />
-      <span className={`col-start-2 text-lg leading-7 font-bold ${disabled ? 'text-texto-secundario' : ''}`}>
-        {name}
-      </span>
-      <span className="col-start-2 text-base leading-6 text-texto-secundario">{line}</span>
-    </label>
   );
 }

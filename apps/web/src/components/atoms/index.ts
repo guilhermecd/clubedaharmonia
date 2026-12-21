@@ -10,6 +10,7 @@ export * from './Heading';
 export * from './Icon';
 export * from './IconButton';
 export * from './Label';
+export * from './LoadingText';
 export * from './ListenButton';
 export * from './Pill';
 export * from './Logo';

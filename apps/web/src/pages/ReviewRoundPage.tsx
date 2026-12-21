@@ -5,6 +5,7 @@ import { ModeResult, SoundGate } from '../components/organisms';
 import { needsSound } from '../game-text/review-text';
 import { TrailRound } from '../games/TrailRound';
 import { useSettings } from '../settings/useSettings';
+import { LoadingText } from '../components/atoms';
 
 /** A Revisão round: up to 10 of the errors on the list, asked again. */
 export function ReviewRoundPage() {
@@ -17,7 +18,7 @@ export function ReviewRoundPage() {
   const soundErrors = items.filter(needsSound).length;
   // with the sound off, the sound errors wait on the list and the others are asked
   const quiet = !soundOn && soundErrors < items.length;
-  if (review.isPending) return <p className="p-6 text-texto-secundario">{t('round.loading')}</p>;
+  if (review.isPending) return <LoadingText className="p-6" text={t('round.loading')} />;
   const label = t('modes.review.name');
   const left = items.length;
 

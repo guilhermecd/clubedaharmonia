@@ -27,6 +27,7 @@ export * from './BarsDrawing';
 export * from './ContourDrawing';
 export * from './SoundCredits';
 export * from './PathCard';
+export * from './RadioCard';
 export * from './SettingsLink';
 export * from './SwitchField';
 export * from './UndoNotice';

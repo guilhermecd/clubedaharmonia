@@ -8,7 +8,7 @@ import {
   useGetWeeklyReport,
   useListClassroomStudents,
 } from '../api/generated';
-import { Alert, ButtonLink, CreateButton, Heading } from '../components/atoms';
+import { Alert, ButtonLink, CreateButton, Heading, LoadingText } from '../components/atoms';
 import { AssignmentCard, InviteCodePanel, StudentsTable, TodayCard, WeeklyReport } from '../components/organisms';
 import { TeacherTemplate } from '../components/templates';
 import { WEEKLY_REPORT_ID } from './teacher-paths';
@@ -72,7 +72,7 @@ export function ClassroomPage() {
         <Heading level={2} size="section">
           {t('classroom.students')}
         </Heading>
-        {students.isPending && <p className="text-texto-secundario">{t('common.loading')}</p>}
+        {students.isPending && <LoadingText />}
         {students.data && <StudentsTable classroomId={classroomId} students={students.data} />}
       </section>
     </TeacherTemplate>

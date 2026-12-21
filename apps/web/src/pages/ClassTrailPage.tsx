@@ -10,7 +10,7 @@ import {
   useReleaseTrail,
   useUnlockTrail,
 } from '../api/generated';
-import { Alert, Icon } from '../components/atoms';
+import { Alert, Icon, LoadingText } from '../components/atoms';
 import { type Notice, UndoNotice } from '../components/molecules';
 import { ClassTrailLegend, ClassTrailTable, ReleaseTable, type ReleaseTarget } from '../components/organisms';
 import { TeacherTemplate } from '../components/templates';
@@ -121,7 +121,7 @@ export function ClassTrailPage() {
   return (
     <TeacherTemplate title={t('teaching.trail.title')} subtitle={t('teaching.trail.subtitle')}>
       {trail.isError && !trail.data && <Alert>{t('teaching.trail.loadError')}</Alert>}
-      {trail.isPending && <p className="text-texto-secundario">{t('common.loading')}</p>}
+      {trail.isPending && <LoadingText />}
       {trail.data && (
         <>
           {TRAILS.map((tr) => (

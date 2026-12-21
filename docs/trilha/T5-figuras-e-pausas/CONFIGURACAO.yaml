@@ -221,7 +221,7 @@
       "stimulus": "Distinguir dois padrões de cliques, um regular e outro irregular",
       "alternativesAndDistractors": "Mesmo total, número de cliques, timbre e intensidade; posição alternada",
       "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
-      "referenceExample": "A intervalos 1,1,1; B 0,5,1,5,1 → A regular",
+      "referenceExample": "A intervalos 1/1/1/1/1; B 0,7/1,3/1/1,3/0,7 → A regular",
       "feedbackRule": "Regularidade é igualdade dos intervalos."
     },
     "FN": {
@@ -375,7 +375,7 @@
         "T5-O07"
       ],
       "stimulus": "Selecionar duração da figura na unidade semínima",
-      "alternativesAndDistractors": "Valores liberados no objetivo; 1, 2, 4, 1/2, 1/4 conforme nível",
+      "alternativesAndDistractors": "O05 três opções; O06 quatro; O07 quatro de cinco, gabarito presente; valores liberados no objetivo",
       "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
       "referenceExample": "Mínima → 2",
       "feedbackRule": "A mínima dura duas semínimas."
@@ -394,7 +394,7 @@
         "T5-O07"
       ],
       "stimulus": "Selecionar figura que representa duração fornecida",
-      "alternativesAndDistractors": "Figuras liberadas no objetivo; uma correta",
+      "alternativesAndDistractors": "O05 três opções; O06 quatro; O07 quatro de cinco, gabarito presente; uma correta",
       "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
       "referenceExample": "1/2 tempo → colcheia",
       "feedbackRule": "Duas colcheias equivalem a uma semínima."
@@ -501,10 +501,10 @@
         "T5-O08",
         "T5-O09"
       ],
-      "stimulus": "Parear três figuras ou grupos equivalentes",
+      "stimulus": "Parear três figuras com grupos homogêneos equivalentes de duas ou quatro figuras menores",
       "alternativesAndDistractors": "Bijeção sem duplicatas de valor dentro do conjunto de respostas",
       "correction": "Integral: 3 pares; parcial: 1; incorreta: 0 (2 não é possível em bijeção).",
-      "referenceExample": "4 ↔ semibreve; 2 ↔ mínima; 1 ↔ semínima",
+      "referenceExample": "Semibreve ↔ duas mínimas; mínima ↔ duas semínimas; semínima ↔ duas colcheias",
       "feedbackRule": "Compare a duração de cada par."
     },
     "RP": {
@@ -604,11 +604,11 @@
       "regularOrigins": [
         "T5-O11"
       ],
-      "stimulus": "Encontrar relação pausa–nome ou valor incorreta",
+      "stimulus": "Encontrar relação pausa–nome incorreta",
       "alternativesAndDistractors": "Quatro cartões de cinco; quinto rótulo ausente substitui um",
       "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
-      "referenceExample": "Pausa de semicolcheia com valor 1/2 → erro",
-      "feedbackRule": "Confira nome, símbolo e valor."
+      "referenceExample": "Pausa de semicolcheia rotulada pausa de colcheia (nome ausente nos outros três cartões) → erro",
+      "feedbackRule": "Confira o nome e o símbolo."
     },
     "FILL": {
       "game": "fill",
@@ -664,7 +664,7 @@
       "stimulus": "Completar lacuna de duração",
       "alternativesAndDistractors": "Três opções distintas do tipo pedido; O14 exatamente uma pausa ao final",
       "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
-      "referenceExample": "Total 3; mínima + lacuna de figura → semínima",
+      "referenceExample": "Total 4; mínima + semínima + lacuna de figura → semínima",
       "feedbackRule": "Subtraia a duração conhecida do total."
     },
     "AI": {
@@ -716,9 +716,9 @@
         "T5-O17"
       ],
       "stimulus": "Escolher linha escrita que corresponde ao áudio",
-      "alternativesAndDistractors": "Duas opções em O15, três em O16/O17; assinaturas distintas, total igual nos contrastes de organização",
+      "alternativesAndDistractors": "Duas opções em O15, três em O16/O17; assinaturas distintas, quatro tempos em todas; O16 alvo com B; O17 alvo e distratores com uma pausa interna",
       "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
-      "referenceExample": "Áudio M,R,S → linha mínima, pausa de semínima, semínima",
+      "referenceExample": "O15: áudio M,S,S → mínima e duas semínimas; O17: áudio M,R,S → mínima, pausa de semínima, semínima",
       "feedbackRule": "Observe ordem, ataques e silêncio."
     },
     "LA": {
@@ -734,9 +734,9 @@
         "T5-O17"
       ],
       "stimulus": "Escolher áudio correspondente à linha escrita",
-      "alternativesAndDistractors": "Duas opções; ouvir ambas; total igual e organização distinta quando pertinente",
+      "alternativesAndDistractors": "Duas opções; ouvir ambas; quatro tempos em todas; O16 alvo com B; O17 alvo e distratores com uma pausa interna",
       "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
-      "referenceExample": "Linha S,R,M; A=S,R,M B=M,R,S → A",
+      "referenceExample": "O16: linha S,B,M; A=S,B,M B=M,B,S → A; O17: linha S,R,M; A=S,R,M B=M,R,S → A",
       "feedbackRule": "A posição da pausa importa."
     },
     "RS": {
@@ -1875,7 +1875,10 @@
       "ownConstructionPlayback": "after_confirmation",
       "auditionSoundOptions": true,
       "signature": "event_start_duration_attack_or_silence_in_integer_units",
-      "testEnvelopeAndSeparation": true
+      "testEnvelopeAndSeparation": true,
+      "requireCompletedPlayback": true,
+      "failureResult": "invalid_replace_or_inconclusive",
+      "playbackIsNotAttentionProof": true
     },
     "O15": {
       "isolatedUnits": [
@@ -2549,7 +2552,11 @@
         1,
         3
       ],
-      "blocking": false
+      "blocking": false,
+      "optionalDay30Competencies": [
+        "C11",
+        "C12"
+      ]
     },
     "migration": {
       "preserveProgress": true,
@@ -2567,7 +2574,23 @@
       "minItemsPerMoment": 5,
       "minAccuracyEach": 0.8,
       "essentialCoverage": true,
-      "blocking": false
+      "blocking": false,
+      "proposedSample": {
+        "moments": 2,
+        "perMoment": {
+          "C10": 5,
+          "C11": 17,
+          "C12": 7,
+          "C13": 5
+        },
+        "minCorrectPerMoment": {
+          "C10": 4,
+          "C11": 14,
+          "C12": 6,
+          "C13": 4
+        },
+        "blocking": false
+      }
     },
     "cards": {
       "O01": {

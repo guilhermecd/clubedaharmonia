@@ -40,3 +40,5 @@ Verificações estáticas executadas sobre a configuração consolidada e sua ve
 | 34 famílias especificadas e 19 cartões | OK |
 
 Limites: a possibilidade de ordenação de famílias não demonstra viabilidade de todos os sorteios concretos, equilíbrio de alternativas, renderização final ou precisão temporal. Revisar esses pontos em V2 e nos testes técnicos. Ver AUDITORIA.md e VALIDACAO-PEDAGOGICA.md.
+
+Conferência de fechamento: exemplos EP/RE/AL/LA/GAP/REG e aridades FV/VF alinhados às restrições de origem, sem alteração das receitas aprovadas. Comparação integral de árvores Git: apenas caminhos em docs/; nenhuma mudança em código. A main permaneceu no SHA de base durante a comparação. SVGs incluem representações vetoriais de todas as cinco pausas; inspeção em renderizador/dispositivo permanece pendente.

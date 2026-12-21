@@ -7,7 +7,7 @@ Exemplos autorais de especificação, não itens reais publicados nem conjunto d
 | PC | 2 tempos com um som sustentado e cliques de referência → 2 | Conte espaços de tempo, não ataques. |
 | PI | Qual dura 3 tempos? A=2, B=3 → B | Compare intervalos completos. |
 | PR | A=uma mínima, B=duas semínimas → igual | Número de ataques não determina duração. |
-| REG | A intervalos 1,1,1; B 0,5,1,5,1 → A regular | Regularidade é igualdade dos intervalos. |
+| REG | A intervalos 1/1/1/1/1; B 0,7/1,3/1/1,3/0,7 → A regular | Regularidade é igualdade dos intervalos. |
 | FN | Cabeça vazia com haste → mínima | A forma identifica o valor relativo. |
 | NF | Escolha colcheia → cabeça cheia, haste, um colchete | Observe cabeça, haste e colchetes. |
 | FB | Qual tem cabeça vazia e haste? mínima ou semínima → mínima | Compare as cabeças. |
@@ -23,20 +23,20 @@ Exemplos autorais de especificação, não itens reais publicados nem conjunto d
 | EQ | Quantas colcheias equivalem a mínima? → 4 | Divida o valor maior pelo menor. |
 | DM | Metade da mínima → semínima | Cada passo na série divide por dois. |
 | GC | Mínima vs duas semínimas → igual | Some as durações de cada lado. |
-| EP | 4 ↔ semibreve; 2 ↔ mínima; 1 ↔ semínima | Compare a duração de cada par. |
+| EP | Semibreve ↔ duas mínimas; mínima ↔ duas semínimas; semínima ↔ duas colcheias | Compare a duração de cada par. |
 | RP | mínima ↔ pausa de mínima; semínima ↔ sua pausa; colcheia ↔ sua pausa | Silêncio ocupa a mesma duração nominal. |
 | RN | Retângulo sobre a terceira linha → pausa de mínima | A posição do retângulo distingue as pausas. |
 | NR | Pausa de semibreve → retângulo pendente da quarta linha | Observe a linha de apoio. |
 | RV | Pausa de colcheia → 1/2 | Pausa e figura de mesmo nome têm igual valor nominal. |
 | RC | Pausa de mínima vs colcheia: maior → mínima | Silêncio também tem duração. |
-| RE | Pausa de semicolcheia com valor 1/2 → erro | Confira nome, símbolo e valor. |
+| RE | Pausa de semicolcheia rotulada pausa de colcheia (nome ausente nos outros três cartões) → erro | Confira o nome e o símbolo. |
 | FILL | O14, 3 tempos e 4 peças: semínima+colcheia+colcheia+pausa de semínima → integral | Confira quantidade, soma e composição. |
 | SUM | Mínima+colcheia+colcheia → 3 | Some som e silêncio. |
-| GAP | Total 3; mínima + lacuna de figura → semínima | Subtraia a duração conhecida do total. |
+| GAP | Total 4; mínima + semínima + lacuna de figura → semínima | Subtraia a duração conhecida do total. |
 | AI | Som de 1,5 s a 80 BPM → mínima | Use pulsação de referência, não número de ataques. |
 | AS | Símbolo mínima; A=1 tempo, B=2 → B | Relacione símbolo e duração percebida. |
-| AL | Áudio M,R,S → linha mínima, pausa de semínima, semínima | Observe ordem, ataques e silêncio. |
-| LA | Linha S,R,M; A=S,R,M B=M,R,S → A | A posição da pausa importa. |
+| AL | O15: áudio M,S,S → mínima e duas semínimas; O17: áudio M,R,S → mínima, pausa de semínima, semínima | Observe ordem, ataques e silêncio. |
+| LA | O16: linha S,B,M; A=S,B,M B=M,B,S → A; O17: linha S,R,M; A=S,R,M B=M,R,S → A | A posição da pausa importa. |
 | RS | Áudio S,R,B,S → S,R,B,S; S,B,R,S não integral | Reconstrua ordem e duração dos ataques e silêncio. |
 
 Casos negativos obrigatórios: FILL com quantidade correta e soma errada; FILL com soma correta e pausa indevida; RS com soma igual e ordem diferente; terceira linha com haste para cima ou para baixo (ambas válidas); áudio indisponível (inválido, não erro); pausa de semibreve fora de compasso (4 tempos nominais); comparação de ataques múltiplos contra som sustentado de mesma duração (igual). No O19 usar estímulo inédito em cada variante.

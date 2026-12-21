@@ -35,4 +35,4 @@
 - [VALIDACAO-PEDAGOGICA.md](VALIDACAO-PEDAGOGICA.md)
 - [Figuras originais](figuras/README.md)
 
-[Ficha T7 revisada](../T7-tom-e-semitom/revisao-v2.0/README.md) · [Metodologia vigente](../../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.4.md) · [Transição T9](../T9-armaduras-de-clave/TRANSICAO-T10.md). Ficha normativa pedagógica; YAML separado canônico para dados desta candidata, não API. Documentos transversais permanecem intocados. Antes de publicar, conferir divergência de main e harmonizar índices/matriz/contrato em PR específico autorizado.
+[Ficha T7 revisada](../T7-tom-e-semitom/README.md) · [Metodologia vigente](../../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.4.md) · [Transição T9](../T9-armaduras-de-clave/TRANSICAO-T10.md). Ficha normativa pedagógica; YAML separado canônico para dados desta candidata, não API. Documentos transversais permanecem intocados. Antes de publicar, conferir divergência de main e harmonizar índices/matriz/contrato em PR específico autorizado.

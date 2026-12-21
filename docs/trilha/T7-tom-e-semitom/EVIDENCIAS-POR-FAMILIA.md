@@ -16,11 +16,11 @@ Mapa de possibilidades, não atribuição automática nem API. Competências ass
 | L8 | T7.9.N3 | C17.d | C01/C17.a somente se magnitude efetivamente discriminada; L4/L7 classificação independente, L3/L6/L9 correspondência, demais contraste | Auditiva |
 | L9 | T7.9.N3 | C17.d | C01/C17.a somente se magnitude efetivamente discriminada; L4/L7 classificação independente, L3/L6/L9 correspondência, demais contraste | Auditiva |
 | D3 | T7.1.N1 | C17.a | C01 somente discriminação sonora; D3 visual não prova escuta | Visual |
-| T1 | T7.1.N1, T7.2.N1 | C17.b | C06 se ordem/nome exigido; C02 se direção exigida | Visual |
+| T1 | T7.2.N1 | C17.b | C06 se ordem/nome exigido; C02 se direção exigida | Visual |
 | T2 | T7.2.N1 | C17.b | C06 se ordem/nome exigido; C02 se direção exigida | Visual |
 | T3 | T7.2.N1 | C17.b | C06 se ordem/nome exigido; C02 se direção exigida | Visual |
 | T5 | T7.2.N2 | C17.b | C06 se ordem/nome exigido; C02 se direção exigida | Visual |
-| T6 | T7.2.N2, T7.6.N3 | C17.b | C06 se ordem/nome exigido; C02 se direção exigida | Visual |
+| T6 | T7.2.N2 | C17.b | C06 se ordem/nome exigido; C02 se direção exigida | Visual |
 | A1 | T7.3.N1 | C18.a | C17.c se construção de deslocamento; C02 se direção efetivamente avaliada (associação adicional pendente) | Visual |
 | A3 | T7.3.N1 | C18.a | C17.c se construção de deslocamento; C02 se direção efetivamente avaliada (associação adicional pendente) | Visual |
 | A6 | T7.3.N2 | C18.b | C17.c se construção de deslocamento; C02 se direção efetivamente avaliada (associação adicional pendente) | Visual |
@@ -64,3 +64,7 @@ Mapa de possibilidades, não atribuição automática nem API. Competências ass
 | Q5 | T7.10.N2 | C17.e | C02/C07 se direção/registro exigidos; feedback sonoro não prova escuta | Visual |
 
 P4 é produção, P1/P3 reconhecimento; D2 som→representação. A6 cancelamento, não direção fixa do bequadro. M4–M6 e C1–C3 podem variar representação; não atribuir leitura quando nomes são dados. A1/A3 e A6 não provam construção. E3/E6 aceitam altura conforme enunciado. Não atribuir automaticamente todas as possibilidades acima; conferir cada estímulo em V1/V2. Nenhuma mudança de receita, objetivo, YAML, progressão ou implementação T3.
+
+## Consolidação 21/12/2026
+
+Origem regular reconstituída pelas receitas: T1: T7.1.N1, T7.2.N1 → T7.2.N1; T6: T7.2.N2, T7.6.N3 → T7.2.N2. T1/T6 aqui são famílias, não etapas. Modalidade é entrada indispensável; operação é o que o aluno faz. P4, Q1/Q4 e Q2/Q5 são construtivas; toque único e associação não ganham automaticamente esse rótulo. O enum constructive proposto no PR #55 da T5 está em branch aberta, não presumir integrado; registrar esse valor somente sob contrato e migração autorizados. Não criar enum nesta revisão. D2 som→representação; D3 visual. E3/E6 teclado não prova produção de grafia. P2 prova leitura e localização, não escrita. C02 apenas se direção for exigida. Áudio no feedback não comprova operação auditiva. Revisão guarda objetivo da revisão e origem do item; uma evidência por item, componentes não são novos itens.

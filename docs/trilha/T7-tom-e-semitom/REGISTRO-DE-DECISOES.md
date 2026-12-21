@@ -1,6 +1,31 @@
-# T7 — Registro de decisões e pendências
+# T7 — Registro de decisões v2.0
 
-## Decisões e estado da T7
+18/12/2026. Autorização de Guilherme: “Seguimos então”, em resposta à proposta T7-R01–R12. D00–D05 preservadas; histórico [v1.1](https://github.com/guilhermecd/clubedaharmonia/blob/891cc4c75d25b4a150fe57fca0e03fc820326df8/docs/trilha/T7-tom-e-semitom/REGISTRO-DE-DECISOES.md). Aprovação documental não equivale a validação/implantação. 
+
+| ID | Decisão aprovada | Implementação documental |
+|---|---|---|
+| T7-R01 | Preservar arquitetura | 11 partes, 23 IDs e skills, D00–D05, 35 D11 |
+| T7-R02 | Adequação v3.1 | D03/D17 resolvidas, D18 e contrato vigentes |
+| T7-R03 | Matriz | C17–C19, anteriores intactas |
+| T7-R04 | Laboratório | Opcional, não pontuado, reuso de mecânicas |
+| T7-R05 | Apoios graduais | Exemplo, conclusão, independente; substituição se revelador |
+| T7-R06 | Híbrido experimental | 24 rodadas, D11 35; não ativado |
+| T7-R07 | Revisão | N1/A/B/C, 10 partes e 2 escutas cada; exceção de 10 famílias |
+| T7-R08 | Avaliação | Origem, modalidade, CP e dimensões, auditivo separado |
+| T7-R09 | Recuperação | D05 0/1/3/7/14, opcional, dia 30 conforme protocolo |
+| T7-R10 | Jogos | Piso/teto, Pares 3/1/0, place N3, pitch_path e parciais locais |
+| T7-R11 | V1–V5 | Amostra de referência e plano específico |
+| T7-R12 | Versionamento | Pasta v2.0, YAML separado, índice e transversais |
+
+Escolhas de elaboração sob autorização: N1/P1 sol, A/P4 sol, B/P4 fá, C/P2 fá; B/K7 com ligadura, B/Q4 retorno; origem explícita, não cotas integrais do nível. L7/L8/L9 distinguem classificação, contraste e correspondência. Preservar os parâmetros E03/E04, parcial de escrita/percursos E02 como regra local a validar; Pares harmonizado com contrato. Figuras originais referenciadas, não redesenhadas; suspeita de erro de posição não confirmada nos diagramas. 
+Pendências: V1–V5, gabarito concreto/gerador, áudio e acessibilidade, licenças, adequação etária, CP e piloto; decisão futura sobre dia 30 C17–C19, feedback enxuto T7 e persistência técnica. Não alterar código ou configuração ativa. D19 T8–T12 estava em aberto em 18/12; ver estados atuais na transição. 
+
+
+## Compatibilização documental pós-PR #29
+
+T7-C01–C07: compatibilização autorizada pelo responsável; preservar objetivos, receitas, YAML, D11/D17, histórico e 14 níveis T4. Diferenciar objetivo/família/item, modalidades, preparação, diagnóstico e domínio. TRA harmonizada documentalmente; divergência técnica e 15 níveis relatados pendentes, sem presumir causa. Esquema sem conversão; T3 sem novos requisitos. Merge depende de autorização.
+
+## Decisões de origem preservadas (17/12/2026)
 
 | ID | Decisão | Situação | Justificativa e impacto |
 |---|---|---|---|
@@ -16,14 +41,20 @@
 | T7-E04 | Faixas, duração e intervalo de áudio, área de toque e janelas de teclado | Elaborado, a validar | Parâmetros iniciais, sem testes acústicos ou de interface. |
 | T7-E05 | Seis diagramas originais no pacote de ficha | Incorporado | Explicação e referência conceitual para implementação; não são UI final. |
 
-Estado após a entrega: **ficha T7 escrita, estrutura aprovada, validação pedagógica e técnica pendentes**. T6 concluída em elaboração conforme usuário; não se presume validação dos professores. D03, D05, D16–D19 e as inconsistências anteriores permanecem abertas quando aplicáveis. Confirmar D17 antes de programar passagem. Não consolidar ainda cortes sugeridos para T8–T12. A próxima etapa de autoria é T8 — Escala maior; ver [TRANSICAO-T8.md](TRANSICAO-T8.md).
+E06 separação YAML; E07 incluir Q6 e place principal N3; E08 classes D2 e proibição de concorrência enarmônica. [Histórico v1.1](https://github.com/guilhermecd/clubedaharmonia/blob/891cc4c75d25b4a150fe57fca0e03fc820326df8/docs/trilha/T7-tom-e-semitom/REGISTRO-DE-DECISOES.md). D03 e D17 resolvidas. R01–R11 preservadas; R12 atualizada pela política PR #54: uma raiz, histórico Git. C01–C07 pós-PR #29 preservadas.
 
-## Conferência final — 17/12/2026
+## Consolidação 21/12/2026 — autorização documental
 
-| ID | Ajuste | Estado e impacto |
+| ID | Classe | Decisão / impacto |
 |---|---|---|
-| T7-E06 | YAML separado; ficha mantém referência, valores e IDs. | Ajuste documental solicitado pelo responsável; sem impacto nos jogos ou regras. |
-| T7-E07 | Incluir Ache o erro no resumo de T7.10 (Q6 já existia); esclarecer `place` como principal de N3 em T7.5. | Correção de correspondência documental; não cria família, nível, cota ou campo de API. |
-| T7-E08 | Especificar classes D2 (1–2 versus 5–7 ST) conforme D1; proibir concorrência enarmônica em pergunta de altura; esclarecer exemplos dos diagramas 02 e 05. | Clarificações de elaboração, a validar no piloto; nenhuma alteração de estrutura aprovada. |
+| T7-CON01 | Preservada | 11 partes, 23 níveis/objetivos, 58 famílias, 25 receitas, 7 mecânicas e pitch_path; YAML intacto. D11/D17 e piloto inativo. |
+| T7-CON02 | Correção | Origem regular de famílias T1 e T6 conforme receitas, sem alterar competências ou itens. |
+| T7-CON03 | Esclarecimento | Separar grafia, tecla, posição, altura efetiva, símbolo impresso, direção e extensão; ligadura sem propagação para novo ataque. |
+| T7-CON04 | Esclarecimento | Reprodução integral dos estímulos indispensáveis, sem inferir atenção; classificação, contraste, correspondência separadas. |
+| T7-CON05 | Proposta inativa | Integração preparatória ao Laboratório de Escalas; sem novo laboratório ou CP. |
+| T7-CON06 | Esclarecimento | Operação construtiva sem pressupor enum do PR #55; conferir Fase 9. |
+| T7-CON07 | Atualização editorial | Consolidar raiz, história Git, atualizar transição e remissões; não alterar etapas posteriores. |
+| T7-CON08 | Proposta local | 23 cartões e diagrama original de altura/grafia; exemplos de ensino não banco de prova. |
+| T7-CON09 | Pendência | V1–V5, som, renderização, gabaritos gerados, acessibilidade, banco e preview. Dia 30, reconstrução auditiva, feedback enxuto e evidência de laboratório exigem decisão específica. |
 
-Pendências pedagógicas: conferir percepção fina, exceções de teclas brancas, cromático/diatônico, acidentes contextuais e ligadura, carga cognitiva e acessibilidade (ver perguntas finais da ficha). Pendências técnicas: renderizador, gerador, amostras e interface, critérios de parcial e D17. Nenhuma validação externa ou implementação é presumida. O encerramento é de autoria/documentação, não de validação pedagógica.
+Sem alteração curricular substancial, código, migração ou ativação.

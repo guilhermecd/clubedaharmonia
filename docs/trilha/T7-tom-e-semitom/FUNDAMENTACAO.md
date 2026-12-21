@@ -1,33 +1,23 @@
-# Clube da Harmonia · Fundamentação metodológica aplicada à T7
+# T7 — Fundamentação bibliográfica e científica v2.0
 
-17/12/2026 · Adendo local ao [referencial metodológico](../../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.4.md) e ao [registro geral](../../validacao/REGISTRO-DE-DECISOES-v3.4.md). Não substitui os documentos consolidados nem altera retrospectivamente fichas T1–T6. Registra a aplicação do referencial aprovado e escolhas a validar. A [ficha T7](FICHA.md#fundamentação-bibliográfica-e-decisões-metodológicas) contém as referências bibliográficas completas, com páginas efetivamente examinadas e quadro comparativo. As decisões específicas foram transferidas para [REGISTRO-DE-DECISOES.md](REGISTRO-DE-DECISOES.md).
+A fundamentação musical original, baseada em consulta direta às páginas digitalizadas de OL-C/OL-E, Med, Ramires/Figueiredo, Chediak e Guest, permanece integralmente na [ficha revisada](FICHA.md#fundamentação-bibliográfica-e-decisões-metodológicas) e na [fundamentação histórica](https://github.com/guilhermecd/clubedaharmonia/blob/891cc4c75d25b4a150fe57fca0e03fc820326df8/docs/trilha/T7-tom-e-semitom/FUNDAMENTACAO.md). A revisão não repete a leitura dos livros, não atribui as escolhas de jogo aos autores e não publica os PDFs. Preservar páginas impressas vs PDF, correção MR 67–75 = PDF 69–77 e a distinção entre temperamento e universalidade. 
 
-## 1. Princípio estruturante: fenômeno, representação e aplicação
+## D18 — aplicação complementar, não validação do produto
 
-O Clube da Harmonia deve ensinar relações musicais, e não apenas treinar a identificação de símbolos. Uma habilidade precisa ser observável em uma ação: reconhecer, comparar, relacionar, escrever, construir, corrigir ou ouvir. Uma etapa não deve ter sua extensão definida por uma meta de rodadas; cada nível adicional precisa introduzir dificuldade nova, promover transferência ou consolidar conhecimento de maneira justificável.
+Consultar [pesquisa D18, 23 referências](../../referencias/D18-PESQUISA-PEDAGOGICA-EXTERNA-v1.0.md) e [decisões aprovadas](../../validacao/REGISTRO-APROVACAO-D18.md).
 
-| Movimento de aprendizagem | Exemplo na T7 | Pergunta que orienta futuras fichas |
+| Referências do estudo | Natureza | Aplicação T7 |
 |---|---|---|
-| Experimentar | Comparar duas distâncias de altura antes de nomeá-las | O aluno percebe o fenômeno? |
-| Compreender | Contar passagens e distinguir tom de semitom | Ele entende o significado, não só o símbolo? |
-| Reconhecer | Identificar acidente, distância e grafia | Consegue discriminar exemplos e erros? |
-| Relacionar | Pauta, nome, tecla, som e contexto | Consegue traduzir uma representação em outra? |
-| Aplicar | Escrever e construir pequenos percursos | Resolve situações novas sem decorar respostas? |
-| Consolidar | Revisão variada, escuta independente e futura recuperação espaçada | O conhecimento é recuperado em outro contexto e, se possível, após intervalo? |
+| EXT-01, 19, 20 | Musical, tarefas/contextos diferentes | Laboratório opcional, escuta, representação, construção |
+| EXT-03, 04 | Discriminação auditiva, não currículo do Clube | Calibrar T7.1/T7.9, feedback perceptivo e generalização |
+| EXT-06, 07, 22 | Educação geral, evidência indireta | Apoios graduais, multimídia coerente, modalidade pelo objetivo, não estilos fixos |
+| EXT-08–11 | Recuperação e espaçamento, indireta | D05, novos itens, separar retenção de transferência |
+| EXT-12–14 | Domínio/feedback/avaliação, indireta | Critérios e retorno informativo, não valida 10/8 ou CP |
+| EXT-15–18, 23 | Jogos gerais e musicais, desenho variável | Qualidade dos itens, testar variantes, carga real |
+| EXT-21 | Limites da transferência extramusical | Não prometer ganhos acadêmicos ou inteligência |
 
-A sequência não é uma obrigação rígida de seis níveis nem uma tese de eficácia comprovada. Trata-se de orientação de design pedagógico, a verificar com professores e alunos. A percepção auditiva deve estar presente em avaliação real, não só no áudio de retorno. Não avaliar como ouvido absoluto uma tarefa de percepção relativa, nem como grafia correta uma tecla enarmônica quando o nome específico era o objetivo.
+Hipóteses próprias: 550/180/450 ms, faixas e timbre, 35/24 rodadas, CP, calendário, regras de parcial e carga cognitiva das montagens. Não há prova de eficácia T7, revisão sistemática nova ou leitura integral dos 23 artigos nesta revisão. Não extrapolar feedback enxuto T5/T6. D18-F01–F06 aplicadas nos limites da autorização: laboratório, apoios, transferência, retorno, recuperação opcional e instrumentos de referência. Dia 30 não se estende automaticamente às novas competências. V1–V5 a executar. 
 
-## 2. Método de fundamentação para próximas etapas
+## Reconsulta em 21/12/2026
 
-1. Ler o plano, decisões consolidadas, metodologia e fichas anteriores; identificar dependências sem refazer conteúdo concluído.
-2. Consultar o mapa bibliográfico como índice; abrir as páginas pertinentes dos livros, inclusive exemplos musicais e diagramas. Identificar edições, capítulos, itens e paginação efetiva. Se uma página não puder ser lida, registrar a limitação.
-3. Separar conceitos musicais confirmados, divergências de ordem ou abrangência, contribuições complementares e escolhas próprias de aprendizagem digital. Não atribuir a um livro uma validação empírica de design que ele não contém.
-4. Propor escopo, objetivos observáveis por nível, jogos, evidências, correção e impactos nas trilhas posteriores; justificar inclusões e adiamentos, sem seguir automaticamente a sequência de um autor.
-5. Obter aprovação do responsável antes da ficha detalhada. Escrever estímulos originais, receitas e YAML com IDs estáveis; não copiar exercícios, imagens ou partituras dos livros.
-6. Conferir quantidade, unicidade/aceitabilidade de gabaritos, balanceamento, dependências e exceções. Registrar o que foi verificado e o que exige renderizador, áudio, gerador real ou teste com alunos. Distinguir proposta, aprovação de estrutura, ficha escrita, implementação, teste e validação.
-
-Na T7, a contribuição de Lacerda é a estrutura conceitual e a produção escrita; a de Med, precisão notacional e temperamento; a de Ramires e Figueiredo, escuta e criação de sequências; a de Chediak, integração instrumental/pauta; a de Guest, visualização mental do teclado. As referências completas e páginas estão na ficha T7. A síntese própria é começar pela percepção e medida, desenvolver sinais e grafia, aplicar em contexto e consolidar por escuta e construção de caminhos. Sem acidentes duplos, armadura, classificação de intervalos ou escala formal nesta etapa. A escolha de design não foi validada por estudos externos nesta entrega.
-
-## 4. Como interpretar os resultados
-
-Progressão operacional (8/10 e rodadas boas) não equivale a domínio ou retenção. O relatório proposto deve separar objetivo, representação e condições de ajuda, com número de acertos e de itens válidos. Na T7, reconhecer um semitom com referência é diferente de classificá-lo de modo independente; tocar uma tecla correta é diferente de escrever uma nota com grafia correta; acertar um deslocamento isolado é diferente de construir uma sequência. A revisão final é obrigatória como já estabelecido; revisão espaçada transversal continua proposta D05, sem acrescentar exigências. Evidência de transferência pode ser colhida nas escalas (T8), armaduras (T9), intervalos (T10) e tríades (T12). Não rotular alunos com base em uma única resposta, nem usar rapidez como condição para aprender.
+Preservar a fundamentação anterior com páginas impressas e PDF na ficha. Reexaminados trechos digitalizados de Lacerda, Compêndio, cap. XVII–XIX p. 53–60 (PDF 30–33), Med, cap. V p. 30–38 (PDF 16–20) e XIV p. 82–83 (PDF 42), e Ramires/Figueiredo, Exercícios de teoria musical, p. 67–68 e 71–72 (PDF 69–70, 73–74). Lacerda e Med sustentam distinção extensão/grafia, sinal por posição e compasso, cancelamento e continuidade ligada; Med explicita a dependência da equivalência enarmônica do sistema temperado. Ramires/Figueiredo relacionam medidas no teclado e nas cordas, classificação escrita e escuta/canto; o Clube não exige canto nem instrumento físico. Cromático/diatônico é distinção de grafia, não diferença acústica entre semitons temperados. Convergência: medir relações e alterar alturas; variação de terminologia/ordem é compatível com o currículo próprio. A leitura de Lacerda Exercícios, Chediak v.1 e Guest v.1 registrada na ficha anterior permanece como referência histórica, não nova leitura integral. Obras de harmonia de Ramires, Guest v.2/v.3, Chediak v.2 e Dicionário têm pertinência principalmente posterior; não atribuir posição específica inédita sem consulta. Sumários não equivalem a capítulos lidos. Parâmetros, cotas, cartões, jogos e critérios são escolhas do Clube, não prescrições de autor. Nenhum material protegido publicado.

@@ -1,7 +1,7 @@
 # T7 · Tom e semitom
 
 Fase 1 (teoria elementar) · Bloco C (altura) · sétima etapa da trilha.  
-Ficha de conteúdo v1.1 (organização documental e conferência final) — 17/12/2026. Estrutura de 11 partes e 23 níveis aprovada por Guilherme nesta conversa; ficha elaborada para revisão, validação pedagógica e futura implementação. Não representa implementação nem validação por professores ou alunos.
+Ficha v2.0 aprovada em 18/12/2026, consolidada documentalmente em 21/12/2026. Sem nova versão de conteúdo, IDs ou receitas. Histórico no Git; V1–V5 e Fase 9 pendentes. Metodologia v3.4, matriz v0.12, contrato v1.3.
 
 Até a T4, o aluno aprendeu onde estão as notas naturais e como representá-las. Na T5 e T6, aprendeu a organizar suas durações. Na T7, aprende a medir distâncias entre alturas, modificar uma nota com acidentes, distinguir nome escrito de som, interpretar alterações dentro do compasso e ouvir e construir pequenos caminhos melódicos. O teclado temperado é a referência instrumental.
 
@@ -10,7 +10,7 @@ Até a T4, o aluno aprendeu onde estão as notas naturais e como representá-las
 - **Partes:** 11 (T7.1–T7.11).
 - **Níveis:** 23.
 - **Jogos:** 7 famílias já especificadas (Relâmpago, Ache no instrumento, Ouça e responda, Pares, Ache o erro, Ponha na pauta, Monte a sequência); uma nova variante de Ache no instrumento, **Caminho das notas**, com lógica sequencial. Não pressupõe que todos estejam implementados.
-- **Rodadas mínimas:** 35 × 10 = 350 perguntas avaliadas, excluindo tentativas adicionais, cartões e treino livre. Medir duração real em piloto.
+- **Rodadas mínimas:** D11 35 (350 itens); piloto híbrido autorizado 24 (240 itens), uma boa por nível e duas no último da revisão. Não incluem tentativas extras, atividades guiadas ou recuperação; duração real a medir.
 
 ## Resumo para programar
 
@@ -29,7 +29,7 @@ Até a T4, o aluno aprendeu onde estão as notas naturais e como representá-las
 | T7.11 | Revisão | Todos conforme receita | — | 2 | 4 |
 | **Total** | | | | **23** | **35** |
 
-**Progressão:** 10 perguntas do mesmo nível; 8 ou mais ✓ para avançar. Último nível de cada parte regular: 2 rodadas boas; último nível da revisão: 3. ~ não conta. Cada tabuleiro, comparação de áudios ou montagem vale uma pergunta. Professor pode liberar manualmente, inclusive por acessibilidade. D17 (consecutividade de rodadas boas) permanece pendente: preservar comportamento real, não inventar regra. Rodadas finais com receitas A/B/C são distintas, conforme T6.
+**Progressão:** 10 itens independentes válidos, ≥8 ✓. D11: 1 boa por nível, 2 no último regular, 3 na revisão final. Piloto híbrido: 1 por nível, 2 na revisão final. ~ não pontua. D17 resolvida: boas acumuladas; falha não apaga aprovações; abandono ou invalidação sem substituição não avança. Liberação docente sem atribuição de domínio. Recuperação guiada opcional de 1–3 itens após dificuldade; repetir avaliação com estímulos novos. A/B/C no D11 e A/B no piloto.
 
 ## Regras da etapa
 
@@ -74,7 +74,7 @@ Uma tecla preta sozinha não autoriza “Qual é o nome?” com dois gabaritos c
 
 ## Tipos de pergunta em cada rodada
 
-Cada código abaixo designa uma família de itens, detalhada nas partes. Cotas são exatas. Seleção binária (2) e de 4 opções (4) balanceadas separadamente por rodada; ação/construção (A) não tem posição de alternativa correta. Não há Sim/Não. Misturar 3–4 tipos, no máximo três consecutivos do mesmo tipo. Perguntas longas (Pares, Ache o erro, Monte a sequência, escrita e Caminho das notas) até 3 por jogo, ou 4 quando principal; o som não torna questão automaticamente longa, mas medir duração. Na revisão, 2 itens auditivos em cada rodada e 4 famílias. Um item com vários passos continua valendo uma pergunta.
+Cada código abaixo designa uma família de itens, detalhada nas partes. Cotas são exatas. Seleção binária (2) e de 4 opções (4) balanceadas separadamente por rodada; ação/construção (A) não tem posição de alternativa correta. Não há Sim/Não. Nos níveis regulares, misturar 3–4 tipos, no máximo três consecutivos do mesmo tipo. Perguntas longas (Pares, Ache o erro, Monte a sequência, escrita e Caminho das notas) até 3 por jogo, ou 4 quando principal; o som não torna questão automaticamente longa, mas medir duração. Na revisão, 2 itens auditivos em cada rodada e 10 famílias (exceção local T7-R07). Um item com vários passos continua valendo uma pergunta.
 
 | Parte / nível | Tipos e cotas (opções) | Total |
 |---|---|---:|
@@ -99,14 +99,14 @@ Cada código abaixo designa uma família de itens, detalhada nas partes. Cotas s
 | T7.9.N3 | L7 × 4 (2), L8 × 4 (2), L9 × 2 (2) | 10 |
 | T7.10.N1 | Q1 × 4 (A), Q2 × 3 (A), Q3 × 3 (4) | 10 |
 | T7.10.N2 | Q4 × 4 (A), Q5 × 3 (A), Q6 × 3 (4) | 10 |
-| T7.11.N1 | T4 × 3 (A), A4 × 3 (4), E1 × 2 (4), L4 × 2 (2) | 10 |
-| T7.11.N2 A | M4 × 3 (4), P1 × 3 (4), E4 × 2 (4), L7 × 2 (2) | 10 |
-| T7.11.N2 B | M4 × 3 (4), K7 × 3 (4), L8 × 2 (2), Q4 × 2 (A) | 10 |
-| T7.11.N2 C | P4 × 2 (A), C1 × 4 (2), L7 × 2 (2), Q4 × 2 (A) | 10 |
+| T7.11.N1 | D1 × 1 (2), T4 × 1 (A), A2 × 1 (A), E1 × 1 (4), P1 × 1 (4), K1 × 1 (4), M4 × 1 (4), C1 × 1 (2), L4 × 1 (2), Q1 × 1 (A) | 10 |
+| T7.11.N2 A | D1 × 1 (2), T1 × 1 (2), A1 × 1 (2), E4 × 1 (4), P4 × 1 (A), K4 × 1 (4), M5 × 1 (4), C2 × 1 (4), L7 × 1 (2), Q4 × 1 (A) | 10 |
+| T7.11.N2 B | D1 × 1 (2), T4 × 1 (A), A5 × 1 (A), E2 × 1 (A), P4 × 1 (A), K7 × 1 (4), M4 × 1 (4), C1 × 1 (2), L8 × 1 (2), Q4 × 1 (A) | 10 |
+| T7.11.N2 C | D1 × 1 (2), T3 × 1 (2), A1 × 1 (2), E5 × 1 (A), P2 × 1 (A), K5 × 1 (4), M6 × 1 (4), C3 × 1 (4), L9 × 1 (2), Q5 × 1 (A) | 10 |
 
 ### Balanceamento e diversidade
 
-- Em cada rodada, o grupo binário tem número par, com metade das respostas em cada posição; grupo de 4 opções, no máximo 40% por posição (3 itens: posições distintas; 4: uma de cada; 5: 2/1/1/1; 6: 2/2/1/1; 8: 2/2/2/2; 10: 3/3/2/2). Alternar a posição mais frequente entre rodadas. Opções neutras embaralham; ordem semanticamente fixa permanece e o sorteio seleciona alvos/distratores para cumprir a cota. Validação antes da exibição; se não for possível, corrigir o banco, nunca relaxar a regra.
+- Para seleção simples, por aridade k e número n de itens, distribuir posições em piso(n/k) ou teto(n/k) quando viável; alternar excedentes, preservar ordem semântica e não criar opções artificiais. Teclado, Pares, pauta e montagens seguem contratos próprios. Validar conjuntamente; regenerar ou registrar impossibilidade.
 - Não repetir estímulos, pares ou percursos idênticos dentro da rodada; não transformar uma troca de cor, timbre ou posição do botão em novo problema conceitual. Alternar partida, direção, registro, nome-base e representação **dentro** dos limites do nível. Evitar mesmo gabarito semântico por mais de dois itens consecutivos quando possível; para conjuntos restritos, equilibrar alvos e alternar contexto. Um tabuleiro de Pares deve ter correspondência bijetiva única. Um Ache o erro tem exatamente um cartão errado e três válidos, com exemplos diferentes.
 - Em classificação por quatro categorias, alvos devem realmente abranger as categorias oferecidas; não inventar quarta alternativa absurda. Em itens com quatro nomes, usar vizinhos plausíveis e erros de sinal/grafia, sem dois nomes corretos sob a condição. Não oferecer nomes duplicados com símbolo e palavra como alternativas separadas. Em perguntas de teclado, erro de oitava só pode ser pontuado quando o registro foi indicado.
 
@@ -122,7 +122,7 @@ Reutiliza `place`, setas e botão Pronto da T4. Exibir uma pauta com clave, uma 
 
 ### Pares — associação enarmônica
 
-Reutiliza `pairs` da T4: três cartões de cada lado, toque para ligar e desfazer, numeração dos pares, Pronto quando todos ligados. Três alturas diferentes, nenhuma duplicação de classe/registro que gere outra bijeção; se nomes somente (sem oitava), escolher classes distintas. Na associação de pauta, mesma altura efetiva, não mesma posição. Correção proposta para resolver INC-08 **na T7 apenas**, a validar: 3/3 ✓, 1/3 ou 2/3 ~, 0/3 ✗; com bijeção de três, exatamente dois certos não é possível, mas a regra cobre futuras variações. Não alterar a T4. Retorno mostra pares corretos e toca cada par. Cada tabuleiro conta 1 item.
+Reutiliza `pairs` da T4: três cartões de cada lado, toque para ligar e desfazer, numeração dos pares, Pronto quando todos ligados. Três alturas diferentes, nenhuma duplicação de classe/registro que gere outra bijeção; se nomes somente (sem oitava), escolher classes distintas. Na associação de pauta, mesma altura efetiva, não mesma posição. Correção conforme contrato vigente: 3/3 ✓, 1/3 ~, 0/3 ✗; 2/3 impossível em bijeção completa de três. Não criar exceção futura automaticamente. Não alterar a T4. Retorno mostra pares corretos e toca cada par. Cada tabuleiro conta 1 item.
 
 ### Ouça e responda — comparação de pares melódicos
 
@@ -139,6 +139,12 @@ Tela: nota inicial marcada e bloqueada; duas ou três setas com distância e dir
 **Correção:** alvo primário é distância sonora. Partida p0; para cada passo somar ±1 (ST) ou ±2 (T). ✓ se toda a sequência de alturas coincidir com a solução única; ~ se pelo menos metade dos passos relativos estiver correta (arredondar para cima), mas sequência não integral; ✗ caso contrário. Calcular passos relativos a cada resposta anterior, não somente comparar casas absolutas; um erro inicial não deve esconder acertos subsequentes. Não confundir ~ com aprovação. No retorno, mostrar o primeiro passo incorreto e tocar caminho correto; se o aluno acertou a distância mas começou a partir de destino errado, explicar a propagação. Na sequência, nome exibido em teclas pretas pode ser substituído por indicador neutro durante resposta; após, mostrar uma grafia de referência explicitamente identificada como possível, não única, e se necessário listar enarmonia. Não exigir grafia para corrigir percurso sonoro. Quando o item pede nomes escritos, explicitar nome-base ou sinal de cada alvo para tornar o gabarito único.
 
 **Monte a sequência** (`sequence`) aparece como atividade complementar: quatro ou três casas, cartões com nomes em uma grafia escolhida pelo banco e 1 distrator; partida fixada; instrução de percurso e nome-base/sinal quando necessário. Manter nomes distintos nos cartões conforme T4; excluir percursos com altura repetida nessa variante (continuam válidos em Caminho). Aceitar qualquer arranjo que cumpra todas as condições explícitas; gerador garante uma solução no conjunto de cartões. ✓ completo, ~ pelo menos metade das casas móveis certas, ✗ restante. Não usar um cartão alternativo enarmônico como distrator de um alvo de altura. Exigir grafia somente se declarada. Esta extensão utiliza casas e cartões já descritos, sem exigir arrastar.
+
+## Apoios graduais e integração ao Laboratório de Escalas (T7-R04/R05)
+
+Antes de cada novidade, exemplo resolvido curto; problema de conclusão quando pertinente; depois item inédito independente. Apoios dispensáveis, não novos níveis. T7.5: demonstrar posição e sinal; completar sinal na posição dada em treino; escrever novo alvo com referência de registro não reveladora. T7.6: demonstrar o mapa de alteração até barra; completar altura da nota destacada num exemplo guiado; interpretar trecho novo sem destaque revelador. T7.10: demonstrar Dó→Ré→Mi♭ (+2,+1); completar último passo em exemplo guiado; construir Sol→Fá→Fá♯→Mi (-2,+1,-2) em novo item independente. Não reutilizar exemplo revelado como evidência; exemplos são ilustrações, não itens obrigatórios.
+
+Modo preparatório opcional do [Laboratório de Escalas](../../metodologia/LABORATORIO-DE-ESCALAS.md), sem pontuação nem novo laboratório: criar/editar 3–6 alturas em teclado temperado, escutar percurso, identificar passos de 1/2 ST e direções, experimentar retorno e variação; exemplo Dó–Ré–Mi♭–Ré–Mi–Mi♭. Reusar find/pitch_path e reprodução, sem exigir instrumento físico ou execução cronometrada. Livre escolha de partida dentro de alcance; não exigir fórmula de escala ou grafia exclusiva. Não inferir domínio de composição, não integrar ao denominador avaliativo. Visual e som sincronizados no ensino, sem pistas na avaliação. Validar V1/V3. Não criar nona mecânica.
 
 ## Partes em detalhe
 
@@ -282,7 +288,7 @@ N1 e N2: usar posições internas da pauta, com foco em naturais e alterações 
 | K4 | Relâmpago / 4 | K03/K04: destacar nota após ♮ ou troca, perguntar altura efetiva. Incluir natural após bequadro e alteração oposta; distratores não podem soar iguais sob o nome solicitado. |
 | K5 | Ache o erro / 4 | K05/K06: comparar cartões com nomes das notas destacadas em oitavas diferentes; um cartão atribui o acidente à oitava errada. |
 | K6 | Ache no instrumento / A | Tocar Fá5 natural ou Fá♯4 em K05, conforme indicação; a janela deve comportar ambas as oitavas e mostrar referência. |
-| K7 | Relâmpago / 4 | K07–K10: destacar continuação ou novo ataque, perguntar “Que nota soa aqui?”. Na revisão, o mesmo formato abrange casos K01–K10, com um de barra, um de cancelamento/oitava e um de ligadura. |
+| K7 | Relâmpago / 4 | K07–K10: destacar continuação ou novo ataque, perguntar “Que nota soa aqui?”. Na revisão B, restringir K7 aos casos com ligadura K07/K08/K10, alternar continuação e novo ataque entre formas; barra e cancelamento são recuperados por K1/K4/K5 nas outras receitas. |
 | K8 | Ache o erro / 4 | Quatro cartões com ligadura/barra e altura destacada; só um confunde manutenção na ligadura com validade no novo ataque. Não mostrar ligação inválida como modelo correto. |
 | K9 | Ache no instrumento / A | Destacar nota ligada ou novo ataque, tocar altura isolada como resposta de leitura, sem sugerir que a partitura deveria ter novo ataque na continuação. No retorno, tocar a passagem com ligadura real. |
 
@@ -306,7 +312,7 @@ N1 e N2: usar posições internas da pauta, com foco em naturais e alterações 
 | M5 | Ache o erro / 4 | Quatro cartões de pares escritos e classificação por tamanho. Três válidos, um inválido (ex.: Mi–Fá♯ marcado ST, correto T). |
 | M6 | Relâmpago / 4 | “Qual par tem um semitom?” quatro pares, exatamente um da classe pedida. Ex.: Dó–Ré (T), Mi–Fá (ST), Sol♯–Lá♭ (0), Ré–Fá (3 ST). Variar a classe pedida. |
 
-**Retorno:** ✓ “Isso! Mi até Fá♯ tem dois passos.” ✗ “Dó♯ e Ré♭ soam igual aqui; não há distância entre as alturas.” N2 sem teclado durante a questão, mostra teclado no retorno. Para texto sem pauta, escolher pares dentro da mesma oitava escrita quando inequívocos ou declarar a relação (ex.: Si imediatamente anterior ao Dó). Evitar “Dó–Dó” sem registro definido. Se a grafia cruzar oitava (Si♯4 e Dó5), o enunciado mostra pauta/referência de registro. Pauta em cartões separados quando acidentes independentes; se as duas notas compartilham compasso, declarar contexto e calcular efeito, mas a avaliação desta parte prioriza cartões independentes para não misturar o alvo. Na revisão, M4 amostra inclusive uma distância natural com Mi–Fá ou Si–Dó.
+**Retorno:** ✓ “Isso! Mi até Fá♯ tem dois passos.” ✗ “Dó♯ e Ré♭ soam igual aqui; não há distância entre as alturas.” N2 sem teclado durante a questão, mostra teclado no retorno. Para texto sem pauta, escolher pares dentro da mesma oitava escrita quando inequívocos ou declarar a relação (ex.: Si imediatamente anterior ao Dó). Evitar “Dó–Dó” sem registro definido. Se a grafia cruzar oitava (Si♯4 e Dó5), o enunciado mostra pauta/referência de registro. Pauta em cartões separados quando acidentes independentes; se as duas notas compartilham compasso, declarar contexto e calcular efeito, mas a avaliação desta parte prioriza cartões independentes para não misturar o alvo. Nas formas de revisão, alternar M4 entre naturais (incluindo Mi–Fá ou Si–Dó) e alteradas, 0/1/2/>2 ST; uma amostra não exige todas as classes.
 
 ### T7.8 · Semitom cromático e diatônico
 
@@ -401,39 +407,51 @@ N1 e N2: usar posições internas da pauta, com foco em naturais e alterações 
 
 ### T7.11 · Revisão
 
-**Cartão:** “Agora leia, encontre, escreva e escute as distâncias entre as notas.” Sem conceito novo e sem revelar gabaritos.
+**Cartão:** “Agora leia, encontre, escreva e escute as distâncias entre as notas.” Não mostrar gabaritos nem introduzir conceitos novos.
 
 | Nível / ID | Objetivo | Evidência |
 |---|---|---|
-| 1 / T7.11.N1 | Integrar distâncias, sinais, nomes e teclado, recuperando o conceito auditivo | T4, A4, E1, L4 |
-| 2 / T7.11.N2 | Transferir o conhecimento a estímulos inéditos de leitura, escrita, enarmonia, acidentes, classificação, escuta e percursos | Receitas A, B, C |
+| 1 / T7.11.N1 | Consolidar os conhecimentos das dez partes anteriores em novos itens equivalentes | Receita N1; origem explícita |
+| 2 / T7.11.N2 | Aplicar conhecimentos em estímulos inéditos das dez partes anteriores, incluindo escrita independente, escuta e construção | Receitas A/B/C; origem explícita |
 
-N1: T4 (3 deslocamentos, incluir subida e descida e partida preta), A4 (3 cancelamentos com contexto), E1 (2 nomes de pretas com sinal especificado, um ♯ e um ♭), L4 (2 itens, um ST e um T). Cinco questões de quatro opções, duas binárias, três ações. A nota tocada é avaliada em registro marcado, não inferir grafia.
+| Origem | N1 | A | B | C |
+|---|---|---|---|---|
+| T7.1 | D1 (T7.1.N1) | D1 (T7.1.N1) | D1 (T7.1.N1) | D1 (T7.1.N1) |
+| T7.2 | T4 (T7.2.N2) | T1 (T7.2.N1) | T4 (T7.2.N2) | T3 (T7.2.N1) |
+| T7.3 | A2 (T7.3.N1) | A1 (T7.3.N1) | A5 (T7.3.N2) | A1 (T7.3.N1) |
+| T7.4 | E1 (T7.4.N1) | E4 (T7.4.N2) | E2 (T7.4.N1) | E5 (T7.4.N2) |
+| T7.5 | P1 (T7.5.N1) | P4 (T7.5.N3) | P4 (T7.5.N3) | P2 (T7.5.N2) |
+| T7.6 | K1 (T7.6.N1) | K4 (T7.6.N2) | K7 (T7.6.N3) | K5 (T7.6.N2) |
+| T7.7 | M4 (T7.7.N2) | M5 (T7.7.N2) | M4 (T7.7.N2) | M6 (T7.7.N2) |
+| T7.8 | C1 (T7.8.N1) | C2 (T7.8.N1) | C1 (T7.8.N1) | C3 (T7.8.N1) |
+| T7.9 | L4 (T7.9.N2) | L7 (T7.9.N3) | L8 (T7.9.N3) | L9 (T7.9.N3) |
+| T7.10 | Q1 (T7.10.N1) | Q4 (T7.10.N2) | Q4 (T7.10.N2) | Q5 (T7.10.N2) |
 
-N2: três receitas na ordem A → B → C, uma por rodada boa. Se falhar, repetir a receita com estímulos novos; manter comportamento real do app sobre consecutividade. Se reiniciar sequência devido a regra vigente, reaplicar A/B/C de acordo com o motor confirmado. Sem requisito adicional de nota por objetivo.
+Cada célula é um item, não dez itens da receita de origem. Preservar alcance, gabarito, modalidade e condições essenciais locais; cotas internas de origem não se transplantam literalmente. D1 e L4/L7/L8/L9 são escuta efetiva. Registrar objetivo do nível, objetivo de origem, versão e competência realmente exigida. Dez famílias distintas: exceção local T7-R07, somente revisão. Ordem das questões variada; ordem das receitas N1, depois A→B→C (D11) ou A→B (piloto). Falha repete a mesma receita com novos estímulos; boa avança, sem apagar aprovações anteriores. Invalidação sem substituto ou interrupção não avança. D17 acumulativa.
 
-| Receita | Cobertura obrigatória além das cotas |
+| Receita | Condições locais |
 |---|---|
-| A | M4: incluir natural e alterada, mais de um tom ou mesma altura em pelo menos um; P1: ambas as claves; E4: um exemplo de preta (nome alternativo) e um de branca; L7: um T e um ST, direções distintas, contrabalancear entre tentativas. |
-| B | M4: exemplos diferentes da A; K7: um alvo de barra, um de cancelamento/oitava, um de ligadura; L8: dois itens com resposta em posições diferentes; Q4: dois caminhos distintos, um com repetição de altura. |
-| C | P4: uma escrita em cada clave; C1: dois cromáticos e dois diatônicos, incluir naturais e alterações; L7: dois itens independentes com classe e posição equilibradas junto ao grupo binário; Q4: dois percursos diferentes, com mudança de direção. |
+| N1 | T4 partida/destino visíveis; P1 sol; K1 persistência ou barra; L4 ascendente independente; Q1 duas passagens na mesma direção. |
+| A | E4 branca, incluindo Si♯/Dó♭ em formas alternadas; P4 sol, registro inequívoco e sinal explícito; K4 cancelamento/substituição; L7 classificação independente; Q4 com reversão. |
+| B | E2 três correspondências bijetivas; P4 fá; K7 continuação ligada ou novo ataque (alternar entre formas, explicitar ligadura); L8 contrabalancear classe e direção; Q4 com retorno a altura anterior. |
+| C | E5 brancas, três casos distintos; P2 fá com altura exata; K5 oitava; L9 comparação com referência e direção variada; Q5 sem alturas repetidas. |
 
-As quatro famílias de cada rodada final somam 10. Revisão sempre tem duas questões auditivas de verdade, não apenas retorno. A cobertura global é de habilidades, não de todos os microcasos em cada rodada; não declarar domínio de acidentes em oitavas se a criança não respondeu itens dessa família. Na C, grupo binário total seis, 3/3 por posição; manter C1 2/2 e L7 1/1 na ordem fixa. A e B têm grupo binário de dois (1/1). Na A, 8 seleções de 4 opções, 2 por posição; na B, 6 seleções de 4, 2/2/1/1. Relatório separa objetivos primários, quantidade de itens válidos e acertos; a criança pode passar com fragilidade localizada conforme D11.
+Alternar T/ST, sinais, direções, registros, enarmonia e subtipos entre formas sem alterar a semântica. A e B não são permutáveis: sol/fá independentes e ligadura em B são condições intencionais. Um item por parte garante amostragem, não comprova cobertura de todos os microcasos nem CP. Aritades (binárias/4 opções/ações): N1 3/4/3; A 4/4/2; B 3/2/5; C 4/3/3. Aplicar piso/teto por aridade, excedentes rotativos e ordem semântica. Não inventar distrator para balancear. Nenhum jogo longo excede sua cota local. Se impossível, regenerar ou registrar rodada inconclusiva.
 
-**Retorno:** usar frase do tipo original. Não dizer apenas “certo” ou “errado”. Ao fim, sugerir retomar habilidade com maior dificuldade observada, sem obrigar a refazer toda a T7. 
+**Retorno:** explicação da relação musical de origem. Após dificuldade, oferecer 1–3 itens guiados e novo item/rodada independente conforme situação. Não inferir domínio por aprovação.
 
 ## Antes de começar a etapa
 
 | Conhecimento anterior | Uso concreto na T7 | Recuperação sem refazer etapa |
 |---|---|---|
 | T1: altura, agudo/grave, direção, discriminação de propriedades | Comparar tamanho do deslocamento sem confundir intensidade | T7.1, cartão com dois pares e timbre igual |
-| T2: grupos de pretas, Dó, nomes naturais, repetição de oitava | Contar teclas vizinhas, nomear pretas, interpretar registro | T7.2, localizar Mi–Fá e Si–Dó; corrigir menção antiga à T9 apenas na próxima manutenção (INC-01) |
+| T2: grupos de pretas, Dó, nomes naturais, repetição de oitava | Contar teclas vizinhas, nomear pretas, interpretar registro | T7.2, localizar Mi–Fá e Si–Dó; INC-01 tratada na especificação T2 v2.0; não alterar versões ativas |
 | T3: pauta e clave de sol | Ler nome-base e altura natural antes do acidente | T7.5 N1, retomar posição de Lá |
 | T4: clave de fá, linhas suplementares, escrita, teclado ↔ pauta | Ler e escrever nas duas claves e distinguir oitavas | T7.5 N2/N3, retomar Dó central e seletor |
 | T5: figuras, pulso, dobro/metade | Distinguir tempo de tom; usar semínima/mínima em trechos | T7.6; sem soma nova |
 | T6: barras, fórmula, ligadura de prolongamento | Entender duração do efeito do acidente e exceção da ligadura | T7.6 N1/N3; cartão com dois compassos |
 
-Pré-requisito operacional: conclusão T6 ou liberação manual. Se a criança não lembra da pauta ou do teclado, oferecer treino livre específico da T2/T3/T4, sem rodada obrigatória adicional. T6 é conteúdo concluído em elaboração, não pressupõe validação ou implementação. Se a T4 alterar a política de hastes, a T7 deve reaproveitar notação real, não transformar haste em alvo.
+Pré-requisito operacional: conclusão T6 ou liberação manual. Se a criança não lembra da pauta ou do teclado, oferecer treino livre específico da T2/T3/T4, sem rodada obrigatória adicional. T6 é conteúdo concluído em elaboração, não pressupõe validação ou implementação. D03 resolvida: hastes na T5.2 N3; T4.8 v2.0 desenvolve escuta em duas claves. Recuperar essas habilidades sem novo bloqueio; não avaliar hastes na T7.
 
 Vocabulário distribuído: distância de altura; tom; semitom (meio tom); sinal de alteração/acidente; nota natural/alterada; sustenido; bemol; bequadro; enarmonia; cromático; diatônico. Termos técnicos introduzidos gradualmente, nunca lista longa na abertura. “Mais agudo” e “mais grave”, não “alto/baixo” para altura. “Acidente ocorrente” pode aparecer em cartão de T7.6 ao lado de “sinal escrito junto da nota”; não exigir rótulo de classificação (fixo, precaução) antes da T9.
 
@@ -470,13 +488,17 @@ Separar três dimensões: `nomeBase` (Dó...Si), `oitavaEscrita` (inteiro), `alt
 
 Gerar primeiro objetivo, tipo e gabarito, depois contexto e distratores. Verificar restrições de representação, janela, registro, sinal, altura, quantidade de opções e distribuição de respostas. Não exibir duas opções semanticamente válidas. Em nomes escritos, um bemol correto e um sustenido enarmônico são distratores válidos **apenas** com a condição de grafia expressa. Em perguntas de som, nunca usar enarmônico como alternativa errada nem oferecer dois nomes de mesma altura como opções concorrentes; em K1–K9, se o alvo for nome/grafia, explicitar essa condição. Em Ache o erro, construir três modelos corretos e um erro controlado, validar de novo antes de exibir. Pares: conferir unicidade da associação. Caminho: simular todas as somas, garantir teclado contém partida e percurso, manter repetição permitida. Monte a sequência: enumerar permutações dos cartões móveis, verificar uma ou mais soluções válidas conforme condições, evitar equivalentes ambíguos e aceitar todas as válidas. Em M4 e C1, controlar distribuição dos alvos conforme conjunto de opções; não ordenar ao acaso se a ordem é semântica. C2 e C3 só aceitam pares de 1 ST. K1–K9 validam soma por compasso e regra de ligadura, além de alturas. Se uma questão não tiver gabarito único para seleção, regenerar sem contar como tentativa.
 
-Limites: 10 itens, três ou quatro tipos, max. 3 consecutivos, zero Sim/Não nesta ficha. Limites por jogo longo e posição de gabarito conforme receitas; registrar resultados de validação. Nomes das teclas não aparecem quando revelam resposta. A partir de T7.5, pauta e teclado devem usar a mesma referência interna de oitava. Em Q4, o aluno pode tocar uma nota já selecionada anteriormente; em Q5, os cartões não repetem nome conforme T4. Proibir perguntas dependentes de cor, posição de botão constante, ou áudio de retorno que comece antes de responder.
+Limites: 10 itens, três ou quatro tipos nos níveis regulares (10 na revisão, exceção T7-R07), max. 3 consecutivos, zero Sim/Não nesta ficha. Limites por jogo longo e posição de gabarito conforme receitas; registrar resultados de validação. Nomes das teclas não aparecem quando revelam resposta. Ajuda neutra/replay não invalidam; ajuda reveladora transforma o item em guiado, exigindo substituição equivalente independente com mesma origem, família e condição; sem substituto rodada inconclusiva. Interrupção/falha não é erro musical. A partir de T7.5, pauta e teclado devem usar a mesma referência interna de oitava. Em Q4, o aluno pode tocar uma nota já selecionada anteriormente; em Q5, os cartões não repetem nome conforme T4. Proibir perguntas dependentes de cor, posição de botão constante, ou áudio de retorno que comece antes de responder.
 
 ### Avaliação, transferência e retenção
 
-Cada item guarda objetivo primário (ID do nível), família, condição (guiada/independente), representação, resultado ✓/~/✗, acerto de componentes (escrita/percursos), resposta válida, tentativa, replay de áudio, liberação manual e, se apropriado, categoria de erro. Não penalizar tempo de resposta. Registrar acerto de altura e acerto de grafia separadamente: equivalência de teclado não demonstra nomenclatura; acerto de nome sem áudio não demonstra percepção. No relatório, apresentar numerador/denominador e distinguir desempenho em L4/L7 de L1/L2/L5/L8 e L3/L6/L9. Menos de cinco itens independentes = evidência insuficiente como proposta D16, ainda não regra. Os limiares de atenção e revisão espaçada do documento metodológico continuam a validar, não condição de passagem. Aluno com liberação manual não deve aparecer como tendo demonstrado domínio por acerto.
+Ver [objetivos e evidências](OBJETIVOS-DE-APRENDIZAGEM.md) e [matriz vigente v0.12](../../metodologia/MATRIZ-COMPETENCIAS-T1-T11-v0.12.md). Registrar etapa/versão, nível, objetivo do nível e de origem, família/subtipo, competência primária/complementares realmente exigidas, dimensões, modalidade, alcance, gabarito, resposta, componentes, ✓/~ /✗, ajuda, validade, momento/intervalo real, replay, exposição intermediária, tempo ativo, interrupção e liberação. Um item = uma evidência no total; componentes não aumentam denominador. Não inferir áudio de resposta visual ou domínio por passagem/liberação. L4/L7 classificação independente; D1/L1/L2/L5/L8 contraste; L3/L6/L9 correspondência com referência; D2 som→representação; D3 visual. C08/C09 exigem leitura/escrita efetiva; C14 só quando limite do compasso realmente exigido.
 
-Transferência prevista: T8 construirá sequências de distâncias e grafia correta; T9 distinguirá ocorrente de armadura; T10 medirá extensão e nome do intervalo; T11 comparará estruturas de escalas; T12 aplicará intervalos a acordes. Recuperar habilidades em novos contextos sem inserir novos conteúdos na T7. Revisão espaçada transversal continua proposta D05: aproveitar os IDs para futuras questões de recuperação em outros momentos; não acrescentar rodadas obrigatórias por calendário. Testar aprendizagem em estímulos não vistos no cartão e, quando possível, em sessão posterior voluntária. Não declarar eficácia a partir de pontuação imediata.
+CP experimental (D16): ≥10 itens independentes válidos, ≥2 momentos predefinidos, ≥5 em cada, ≥80% ✓ em cada e cobertura essencial correta; incluir erros e ~ válidos, sem selecionar retrospectivamente melhores rodadas. A amostra pode exceder 10. CP auditivo de C17.d exige amostra própria com áudio, não compensada por acertos visuais. Registrar amostra insuficiente, lacuna de cobertura, condição não avaliada e liberação separadas; nenhum bloqueio novo.
+
+D05/D18: dia 0 consolidação, 1/3/7/14 recuperação opcional de 1–3 itens sem dívida ou punição, antes da T8 recuperar distância e grafia. Dia 30 apenas investigação opcional conforme protocolo aprovado, sem estender automaticamente o subconjunto a C17–C19. Primeira resposta independente antes de ensino corretivo; registrar intervalos e exposições. Transferência próxima = exemplo inédito equivalente; entre representações/contextos já ensinados = bloco distinto; aplicação musical opcional = laboratório. Novos timbres somente investigação separada. Não inferir retenção de item imediato.
+
+Feedback completo permanece: resultado + relação musical relevante + próxima ação quando útil, som e contraste conforme regra local, interromper ao avançar. Não estender automaticamente o experimento enxuto T5/T6. Medir tempo de áudio, ajuda, fadiga e interrupções; velocidade não pontua. Pausa/retomada é investigação, não autorização técnica. Ver plano V1–V5.
 
 ### Critérios de aceite antes da implementação/liberação
 
@@ -484,11 +506,11 @@ Transferência prevista: T8 construirá sequências de distâncias e grafia corr
 2. Renderizar casos de acidente na mesma linha/espaço, Si♯/Dó♭ com cruzamento de oitava, bequadro explícito, notas em claves de sol e fá, barras e ligaduras. Conferir pauta com professor, inclusive ausência de sinal no novo ataque após ligadura.
 3. Testar todas as teclas brancas/pretas, seleção por toque em celular vertical, área acessível, janela com partida e destino, ausência de pistas no sorteio e caminhos repetidos. Confirmar alturas da amostra sonora e sincronismo do retorno.
 4. Pilotar T7.1/T7.9 com crianças de 8–11 anos de diferentes experiências, medir erros de reconhecimento vs comparação, fadiga e replay, sem inferir falha de aluno se estímulo for ambíguo. Observar compreensão do bequadro, grafia, efeito na barra e mudança de direção; ajustar pontualmente antes de reduzir conteúdo.
-5. Confirmar D17 e a variante de correção parcial dos Pares e da escrita. Nenhum ajuste muda automaticamente T1–T6. Não houve auditoria técnica de aplicativo nem execução de teste com alunos nesta ficha.
+5. Aplicar D17 acumulativa e contrato Pares 3/1/0; validar parciais de escrita e percurso. Nenhum ajuste muda automaticamente T1–T6. Não houve auditoria técnica de aplicativo nem execução de teste com alunos nesta ficha.
 
 ## Configuração estruturada
 
-A fonte canônica dos dados estruturados é [CONFIGURACAO.yaml](CONFIGURACAO.yaml), extraída sem alterar os valores da versão aprovada. Esta ficha é a fonte normativa das regras pedagógicas, enunciados e gabaritos. Campos novos descrevem requisitos, não uma API implementada. `pitch_path` é variante de `find`. Para a cota de jogo longo em T7.5 N3, o jogo principal do nível é `place`, como indicado no resumo; o campo `game` da parte é `lightning` (N1–N2). A implementação deverá considerar essa distinção por nível.
+A fonte oficial dos dados estruturados é [CONFIGURACAO.yaml](CONFIGURACAO.yaml), versionada com receitas T7-R07, D17, balanceamento e piloto T7-R06. Esta ficha é a fonte normativa das regras pedagógicas, enunciados e gabaritos. Campos novos descrevem requisitos, não uma API implementada. `pitch_path` é variante de `find`. Para a cota de jogo longo em T7.5 N3, o jogo principal do nível é `place`, como indicado no resumo; o campo `game` da parte é `lightning` (N1–N2). A implementação deverá considerar essa distinção por nível.
 
 ## Fundamentação bibliográfica e decisões metodológicas
 
@@ -505,7 +527,7 @@ Foram examinadas diretamente as páginas digitalizadas na etapa de fundamentaç�
 | AC | Almir Chediak, *Harmonia e Improvisação*, v. I, seções XIX–XXI, p. 57–61 (PDF 59–63). | Tom/semitom, diagramas de teclado e braço, acidentes, enarmonia, naturais e alteradas nas duas claves. | T7.2–T7.5, integração instrumento/pauta. |
 | IG | Ian Guest, *Harmonia: método prático*, v. I, 1ª parte A, itens 1–3, p. 13–17 (PDF 10–14). | Notas e alterações antes de tom/semitom; importância da visualização mental do teclado para escalas, intervalos e acordes; quatro exceções de teclas brancas, violão como referência adicional. | T7.2–T7.5, T7.7 e T7.10; modelo mental e continuidade com T8. |
 
-Correção do índice: no arquivo MR, p. impressa 67 é PDF 69 (não 71), p. 74 é PDF 76. OL-C inclui itens 88–90 e 96 além dos acidentes 91–95 destacados no mapa. AC p. 61 complementa a correspondência teclado/pauta; BM p. 38 complementa a exceção da ligadura. O [mapa bibliográfico](../../referencias/2c-mapa-dos-livros.md) recebe a correção de localização na proposta de encerramento; as demais etapas permanecem sem alteração de conteúdo. Não foi necessário consultar obras avançadas de harmonia/modalismo para conteúdo elementar. Não houve pesquisa pedagógica externa; ausência de evidência científica específica sobre eficácia de aprendizagem digital neste acervo deve permanecer explícita.
+Correção do índice: no arquivo MR, p. impressa 67 é PDF 69 (não 71), p. 74 é PDF 76. OL-C inclui itens 88–90 e 96 além dos acidentes 91–95 destacados no mapa. AC p. 61 complementa a correspondência teclado/pauta; BM p. 38 complementa a exceção da ligadura. O [mapa bibliográfico](../../referencias/2c-mapa-dos-livros.md) recebe a correção de localização na proposta de encerramento; as demais etapas permanecem sem alteração de conteúdo. Não foi necessário consultar obras avançadas de harmonia/modalismo para conteúdo elementar. A consulta bibliográfica musical anterior é preservada. D18 complementa o desenho instrucional (ver FUNDAMENTACAO.md); não comprova eficácia do Clube.
 
 ### Convergências, divergências e complementaridades
 
@@ -520,7 +542,7 @@ Convergência: todos tratam distâncias e alterações como base da compreensão
 
 ### Base fundamental própria do Clube (aplicação do referencial metodológico)
 
-A proposta não é uma redução linear de um livro em perguntas. É uma organização por habilidades, dependências, evidências e aplicação musical, conforme `METODOLOGIA-CLUBE-DA-HARMONIA.md` (seções 1–10). O aluno precisa experimentar antes de receber nomenclatura quando isso for útil; compreender o fenômeno; reconhecer exemplos e não exemplos; relacionar representações; produzir uma resposta; consolidar e transferir. Não é exigência de seis níveis por tópico; cada acréscimo de nível traz uma dificuldade identificável. O ciclo é um critério de design a validar, não uma teoria de eficácia já comprovada.
+A proposta não é uma redução linear de um livro em perguntas. É uma organização por habilidades, dependências, evidências e aplicação musical, conforme referencial v3.1, integrado na v3.2. O aluno precisa experimentar antes de receber nomenclatura quando isso for útil; compreender o fenômeno; reconhecer exemplos e não exemplos; relacionar representações; produzir uma resposta; consolidar e transferir. Não é exigência de seis níveis por tópico; cada acréscimo de nível traz uma dificuldade identificável. O ciclo é um critério de design a validar, não uma teoria de eficácia já comprovada.
 
 | Movimento | Na T7 | Evidência concreta |
 |---|---|---|
@@ -533,7 +555,7 @@ A proposta não é uma redução linear de um livro em perguntas. É uma organiz
 
 **Por que a sequência aprovada:** T7.1 separa direção e magnitude antes da nomenclatura; T7.2 dá unidade à distância antes de atribuir significado aos sinais; T7.3 introduz alteração e cancelamento antes de enarmonia; T7.4 inclui brancas para prevenir falsa regra; T7.5 transfere a escrita e T7.6 usa conhecimento de barra/ligadura da T6; T7.7 reúne medidas e alterações; T7.8 distingue grafia de altura após aprender enarmonia (ordem diferente de Med e MR); T7.9 passa de contraste a reconhecimento independente, sem deixar escuta só para o fim (T7.1 já a usa); T7.10 prepara escalas com percursos curtos; T7.11 recupera os alvos. Essa ordem é uma escolha própria, apoiada na teoria e no contexto do aluno, não cópia da ordem bibliográfica.
 
-**Decisões aprovadas nesta conversa:** 11 partes/23 níveis/35 rodadas, enarmonia nas teclas brancas, acidentes no compasso incluindo ligadura, cromático/diatônico em um nível, adaptar Ponha na pauta e incluir Caminho das notas. Aprovação da estrutura não é aprovação automática de cada pormenor de implementação ou da eficácia. Escolhas de elaboração a validar: faixas de áudio, tempos de reprodução, limite 2/4 e 4/4 nos exemplos, política de parcial em escrita/Pares/percursos, regras de registro e janelas de teclado, três receitas finais, inclusão de duas questões auditivas por rodada de revisão. Preservar regras consolidadas D01/D02/D04/D09–D15, pendências D03/D05/D16–D19 e documentos anteriores. Não antecipar aprovação dos limites de T8–T12.
+**Decisões aprovadas nesta conversa:** 11 partes/23 níveis/35 rodadas, enarmonia nas teclas brancas, acidentes no compasso incluindo ligadura, cromático/diatônico em um nível, adaptar Ponha na pauta e incluir Caminho das notas. Aprovação da estrutura não é aprovação automática de cada pormenor de implementação ou da eficácia. Escolhas de elaboração a validar: faixas de áudio, tempos de reprodução, limite 2/4 e 4/4 nos exemplos, política de parcial em escrita/Pares/percursos, regras de registro e janelas de teclado, parâmetros de elaboração anteriores; receitas finais atualizadas por T7-R07, duas questões auditivas por rodada de revisão. Preservar D01/D02/D04/D09–D15; D03/D17 resolvidas, D05/D16 experimentais, D18 concluída documentalmente e D19 aberta por etapa. Não antecipar aprovação dos limites de T8–T12.
 
 **Alternativas rejeitadas nesta proposta:** estrutura reduzida (somente nomes das pretas e distância) pouparia rodadas mas deixaria lacunas de escrita, acidente contextual e transferência; estrutura tradicional ampliada com dobrados, armaduras e sistemas de afinação aumentaria carga sem necessidade imediata. Preferimos a intermediária, sem meta artificial de quantidade. Comparação auditiva precede reconhecimento independente porque contraste fino pode ser difícil; a sequência é hipótese a testar. Não exigir que o aluno nomeie enarmonia pelo ouvido ou demonstre ouvido absoluto. Caminho das notas usa construção para avaliar cumulatividade, não para acrescentar um jogo por novidade superficial.
 
@@ -544,5 +566,45 @@ A proposta não é uma redução linear de um livro em perguntas. É uma organiz
 - [ ] A progressão auditiva T7.1 → T7.9 (contraste amplo, T/ST com referência, reconhecimento independente e direção variada) funciona em 8–11 anos? Os pares e comparações de referência cabem confortavelmente nas sessões? Avaliar sem pistas visuais e separar comparação de classificação.
 - [ ] Os quatro casos Mi♯, Fá♭, Si♯ e Dó♭ e o semitom cromático/diatônico devem continuar avaliados como proposto? A criança distingue altura e nome sem confundir enarmonia com semitom? Se houver dificuldade, ajustar cartões/ordem primeiro.
 - [ ] A convenção dos acidentes no compasso e sua exceção com ligadura está clara e correta na notação e no áudio? Validar exemplos K01–K10 e se a faixa de oitavas é confortável.
-- [ ] O seletor de acidente no Ponha na pauta e os caminhos com mudança de direção são fáceis de manipular, incluindo pretas, teclado rolável e repetição de tecla? Validar regras de quase certo, também nos Pares (INC-08) e confirmar comportamento real de rodadas boas consecutivas/acumuladas (D17).
+- [ ] O seletor de acidente no Ponha na pauta e os caminhos com mudança de direção são fáceis de manipular, incluindo pretas, teclado rolável e repetição de tecla? Validar regras de quase certo, também nos Pares (INC-08) e verificar aderência técnica à D17 acumulativa.
 - [ ] O desempenho por objetivo e a revisão A/B/C fornecem evidência suficiente sem fadiga excessiva? Medir duração e dificuldades nos pilotos, sem reduzir conteúdo apenas para igualar número de rodadas anteriores.
+
+
+## Compatibilização documental pós-PR #29
+
+A fonte oficial dos dados estruturados é CONFIGURACAO.yaml, em formato anterior ao esquema clube-trilha/1. A expressão fonte canônica anteriormente usada não significa adoção desse esquema. [Mapa condicional de evidências](EVIDENCIAS-POR-FAMILIA.md): alvo do objetivo não equivale a evidência por item; modalidade depende da informação necessária antes da resposta. Nenhuma alteração de receitas ou progressão.
+
+## Consolidação pedagógica 21/12/2026 — complementos normativos
+
+[Cartões por objetivo](CARTOES-PEDAGOGICOS.md), [auditoria](AUDITORIA.md) e [validação](VALIDACAO-PEDAGOGICA.md) complementam esta ficha. Preservar todas as famílias, receitas, gabaritos e limites anteriores. Dificuldade decorre das operações ensinadas, não da idade.
+
+| Estatuto | Conteúdo |
+|---|---|
+| Formal e avaliável | Altura relativa, magnitude, direção quando pedida, 1 ST/1 T, teclas consecutivas incluindo brancas e pretas, Mi–Fá e Si–Dó, ♯/♭/♮, enarmonia simples (brancas e pretas), leitura e escrita nas duas claves, acidentes ocorrentes e ligadura, contagem de passos, cromático/diatônico, escuta T/ST, percursos de dois/três passos. |
+| Introdução sem nova cobrança | 12 classes sonoras por oitava, distância gráfica versus sonora, intervalo como distância sem número/qualidade, tom como medida distinta de tonalidade, precaução apenas explicativa, relação dos passos com escalas futuras. |
+| Laboratório | Explorar semitons consecutivos, motivos, alternância de direção, grafias da mesma altura, teclado/pauta/som. Não exigir nome ou fórmula da escala cromática. |
+| Posterior | Escalas completas T8/T11, armadura T9, número/qualidade/inversão de intervalos T10, acordes/cifras T12. Ciclo de quintas não é requisito da T9 vigente. Duplos acidentes, microtons e outros sistemas de afinação fora do banco, não impossibilidades musicais. |
+
+Nota escrita contém nome-base e registro; tecla e som representam altura, não grafia. 12-TET é o contexto do teclado, não afirmação sobre menor distância audível em qualquer sistema. Uma oitava tem 12 passos e 12 classes, repetição na 13ª tecla contando extremidades. Um tom são duas transições, não duas teclas intermediárias. Dó–Ré, Dó♯–Ré♯ e Mi♭–Fá exemplificam combinações de cores diversas. Dó♯4 e Ré♭4 soam iguais mas ocupam posições gráficas diferentes; Dó4 e Dó♯4 têm mesma posição-base e alturas distintas. Mi♯4–Fá♭4 tem grafia ascendente e movimento sonoro descendente de 1 ST, exemplo guiado de distância em T7.7, sem taxonomia intervalar. T7.8 pressupõe exatamente 1 ST e compara nome-base: Dó–Dó♯ cromático, Dó–Ré♭ diatônico. Não medir extensão em pixels ou espaços de pauta. [Diagrama](figuras/07-altura-grafia.svg).
+
+### Geração, correção, feedback e recuperação
+
+Seleção/spot: ✓ ou ✗; exatamente uma alternativa atende o comando. Pares E2/E5: 3 ✓, 1 ~, 0 ✗, dois acertos impossíveis em bijeção de três. Não parear por cor, posição ou ordem. P4 aplica parcial por componentes conforme ficha: sinal impresso explícito não pode ser substituído por ausência de sinal como acerto integral, mesmo se altura coincide. Exigir grafia/oitava só quando enunciado determina. Q1/Q4: origem fixa, corrigir cada diferença relativa a partir da escolha anterior e integralidade do caminho, não somente o destino final. Q4 permite repetir tecla, Q2/Q5 cartões distintos em nome completo e altura, não proibir mesmo nome-base com sinais diferentes. Preservar parcial local por casas móveis. M4–M6 classes 0/1/2/>2 ST; C1–C3 somente 1 ST. Sem enarmônica concorrente como alternativa errada de altura.
+
+T7.6: nome/oitava escritos, símbolo impresso, alteração efetiva, altura MIDI são campos distintos. Novo sinal substitui, não soma. Bequadro cancela e pode elevar ou baixar. Uma voz sem armadura, persistência pela mesma posição no compasso, não outra oitava; barra reinicializa. Continuação ligada mantém altura sem novo ataque, não propaga para ataques posteriores. K07 termina em Fá natural; K08 novo Si♭ tem sinal explícito. Catálogos K01–K10, Q01–Q16 são referência; não transpor de forma a introduzir dobrados, registros ou claves não ensinados.
+
+Feedback identifica operação e componente, sem julgamento pessoal. Após erro, explicar regra ou passo; exemplo diferente guiado se necessário, depois item independente inédito da mesma família. Ajuda que revela resposta invalida evidência independente. D05 dias 0/1/3/7/14, 1–3 itens opcionais, sem dívida; dia 30 para C17–C19 requer decisão. Revisões guardam origem e não adicionam bloqueio por subtipo. Interface legível, texto ≥16px, toque ≥48px ou controles acessíveis equivalentes, rolagem e foco, indicação não só por cor. Testar 360/390px e desktop; referência neutra de registro quando Dó central fora da janela, sem marcar solução. Alternativa visual à escuta é treino de outra modalidade.
+
+### Escuta — operação indispensável, atenção não presumida
+
+D1/L1/L2/L5/L8: ouvir ambos pares completos; L3/L6/L9: referência e ambas alternativas completas; D2/L4/L7: par completo. Habilitar resposta após reprodução efetiva dos estímulos necessários conforme infraestrutura, não só clique ou cronômetro. Replay livre, sem penalidade; não inferir atenção por playback. Falha, saída ou ajuda reveladora: invalidar item independente, substituir por equivalente inédito; sem substituição, rodada inconclusiva. Nunca registrar evidência auditiva porque som tocou no feedback. Classificação independente, contraste e correspondência são medidas separadas.
+
+Variar partida, classe, direção e registro no escopo: N1 mesma partida quando previsto, N2 ascendentes de partidas distintas, N3 quatro cruzamentos direção × classe entre formas. Em L7 quatro cruzamentos possíveis. L3/L6/L9 não ter final igual como pista única nem referência idêntica apenas renomeada. Igualar número de ataques, duração, envelope e intensidade percebida; evitar associação entre registro, timbre, cor, posição e gabarito. 550/180/450ms provisórios, calibrar fones, alto-falantes, latência, interrupção e replay. Sem ouvido absoluto, canto ou grafia cromática/diatônica por escuta isolada. Reconstrução auditiva de motivos com partida de referência e sem som revelador durante resposta é hipótese de treino opcional a validar; não acrescentar família obrigatória.
+
+### Laboratório integrado sem ativação
+
+T7.2 explorar teclas e passagens; T7.3–4 sinais e equivalência de grafias inclusive cruzamento de oitava; T7.5 alternar representação em sol/fá; T7.10 criar/editar 3–6 alturas, observar passos e direções e ouvir/comparar caminhos. Em livre sem métrica, notas isoladas; acidente contextual só com compasso explícito. A3 exemplo completo, A2 componente dado, A1 ajuda sob demanda, A0 prática sem pista; treino escolhido não é CP. Não liberar fórmula, catálogo de tônicas ou armadura antecipadamente. Reusar player, teclado, pauta e percurso. Proposta de integração inativa, sem armazenamento automático ou nova mecânica.
+
+### Contrato e requisitos Fase 9
+
+Base 891cc4c75d25b4a150fe57fca0e03fc820326df8. [Arquitetura](../../arquitetura.md), Fases 6/6.1/6.2: reutilizar união discriminada e validação persistida; gerador/corretor internos, projeção pública não expõe gabaritos ou metadado revelador. Controller → Service → Repository → Prisma; UI componentes atômicos existentes, lógica musical separada. Backend autoridade de correção, resultado e avanço. Atualizar DTO/Swagger/cliente gerado e validação juntos quando autorizada a implementação; teste de dados adulterados, projeção pública, persistência, idempotência e histórico. Preview docente controlado, sem liberar aluno ou turma, tarefa, deploy ou migração. PR #55 T5 aberto na consulta: tipos rítmicos e enum constructive não confirmados na main. Revalidar dependências na Fase 9. T6 fornece barra e ligadura para T7.6, não pré-requisito de altura nos demais níveis. Reaproveitar altura/grafia, estado de acidentes, escrita e percurso na T8–T12; sem refatoração geral. YAML aprovado anterior a clube-trilha/1, preservado sem conversão; testes devem considerar formato efetivo, decisão de migração separada. Nenhum código nesta entrega.

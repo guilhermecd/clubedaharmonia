@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { Button, Icon } from '../atoms';
 
 const PLACE =
-  'flex h-14 w-full items-center justify-center gap-1 rounded-xl text-[22px] leading-7 font-extrabold md:h-16 md:text-2xl';
+  'flex w-full items-center justify-center gap-1 rounded-xl text-[22px] leading-7 font-extrabold md:text-2xl';
+/** The height of a place and of a card: taller for drawings (T5: figures to read), as tall as a word otherwise. */
+const HEIGHT = { word: { place: 'h-14 md:h-16', card: 'h-16' }, drawn: { place: 'h-20', card: 'h-20' } } as const;
 
 /**
  * Monte a sequência: empty places and cards with words, some of them extra. A card tapped goes
@@ -23,6 +25,7 @@ export function useSequenceBoard({
   onReady,
   renderWord = (word) => word,
   cardsLabel,
+  drawn = false,
 }: {
   /** The words on the cards, shuffled. */
   cards: readonly string[];
@@ -44,6 +47,8 @@ export function useSequenceBoard({
   renderWord?: ((word: string) => ReactNode) | undefined;
   /** What the cards are, for screen readers ("Nomes para escolher" without it). */
   cardsLabel?: string | undefined;
+  /** T5: the words show as drawings (figures), in taller places and cards. */
+  drawn?: boolean;
 }): { places: ReactNode; cards: ReactNode } {
   const { t } = useTranslation();
   // the card in each place
@@ -58,18 +63,20 @@ export function useSequenceBoard({
   const missed = answer?.some((word, i) => cards[put[i] ?? -1] !== word);
   const columns = (count: number) => ({ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` });
   const shift = fixed === undefined ? 0 : 1;
+  const height = HEIGHT[drawn ? 'drawn' : 'word'];
+  const placeClass = `${PLACE} ${height.place}`;
 
   const row = (
     <ol aria-label={t('sequence.places')} className="grid gap-2" style={columns(places + shift)}>
       {fixed !== undefined && (
         <li className="flex flex-col gap-1.5" data-given>
           {/* looks like a place already filled, not like a card to tap */}
-          <span className={`${PLACE} border-2 border-primaria bg-item-ativo text-texto`}>
+          <span className={`${placeClass} border-2 border-primaria bg-item-ativo text-texto`}>
             <span aria-hidden="true">{fixed}</span>
             <span className="sr-only">{t('sequence.givenPlace', { word: fixed })}</span>
           </span>
           {/* under it, only its room: the row keeps one height */}
-          {missed && <span className={`${PLACE} invisible`} aria-hidden="true" />}
+          {missed && <span className={`${placeClass} invisible`} aria-hidden="true" />}
         </li>
       )}
       {put.map((card, i) => {
@@ -80,7 +87,7 @@ export function useSequenceBoard({
           return (
             <li key={i} className="flex flex-col gap-1.5" data-result={right ? 'correct' : 'wrong'}>
               <span
-                className={`${PLACE} ${right ? 'bg-acerto text-texto-sobre-acerto' : 'bg-fora text-texto-sobre-fora'}`}
+                className={`${placeClass} ${right ? 'bg-acerto text-texto-sobre-acerto' : 'bg-fora text-texto-sobre-fora'}`}
               >
                 {renderWord(word ?? '')}
                 <Icon name={right ? 'check' : 'cross'} size={18} />
@@ -89,7 +96,7 @@ export function useSequenceBoard({
               {missed && (
                 <span
                   // under a right name, only its room: the row keeps one height
-                  className={`${PLACE} border-2 ${right ? 'invisible' : 'border-acerto bg-fundo text-texto'}`}
+                  className={`${placeClass} border-2 ${right ? 'invisible' : 'border-acerto bg-fundo text-texto'}`}
                   aria-hidden={right}
                 >
                   <span className="sr-only">{t('sequence.was')}</span>
@@ -103,7 +110,7 @@ export function useSequenceBoard({
           <li key={i}>
             {word === undefined ? (
               <span
-                className={`${PLACE} bg-fundo ${i === next ? 'border-[3px] border-destaque' : 'border-2 border-dashed border-vazio-borda'}`}
+                className={`${placeClass} bg-fundo ${i === next ? 'border-[3px] border-destaque' : 'border-2 border-dashed border-vazio-borda'}`}
               >
                 <span className="sr-only">{t('sequence.empty', { number })}</span>
               </span>
@@ -113,7 +120,7 @@ export function useSequenceBoard({
                 aria-label={t('sequence.filled', { number, word })}
                 disabled={locked}
                 onClick={() => set(i, undefined)}
-                className={`${PLACE} border-2 border-primaria bg-item-ativo text-texto transition-transform enabled:active:scale-[0.97]`}
+                className={`${placeClass} border-2 border-primaria bg-item-ativo text-texto transition-transform enabled:active:scale-[0.97]`}
               >
                 {renderWord(word)}
               </button>
@@ -141,7 +148,7 @@ export function useSequenceBoard({
               disabled={locked || used || next < 0}
               onClick={() => set(next, card)}
               className={[
-                'flex h-16 items-center justify-center rounded-xl border-2 text-2xl leading-7 font-extrabold transition-transform enabled:active:scale-[0.97]',
+                `flex ${height.card} items-center justify-center rounded-xl border-2 text-2xl leading-7 font-extrabold transition-transform enabled:active:scale-[0.97]`,
                 // the card left its room empty, where it goes back to
                 used
                   ? 'border-dashed border-borda text-transparent'

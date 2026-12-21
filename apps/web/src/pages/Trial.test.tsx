@@ -115,6 +115,19 @@ describe('the teacher tries the trail', () => {
     expect(router.state.location.search).toBe('?level=3');
   });
 
+  it('T5-O19 (in preview): each variant is a choice of its own, kept in the address of the round', async () => {
+    fakeApiRoutes({ [OPEN]: [500, {}] });
+    const user = userEvent.setup();
+    const router = renderAt(`/teacher/classrooms/${CLASS}/try/T5.8`);
+    expect(screen.getAllByRole('radio').map((r) => r.getAttribute('value'))).toEqual(['1', '2A', '2B', '2C']);
+    await user.click(screen.getByRole('radio', { name: /^Nível 2 · variante B/ }));
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    expect(router.state.location.search).toBe('?level=2&variant=B');
+    await user.click(screen.getByRole('button', { name: 'Começar' }));
+    expect(router.state.location.pathname).toBe(`/teacher/classrooms/${CLASS}/try/T5.8/play`);
+    expect(router.state.location.search).toBe('?level=2&variant=B');
+  });
+
   it('a part without a card goes straight to the round', async () => {
     fakeApiRoutes({ [OPEN]: [500, {}] });
     const user = userEvent.setup();

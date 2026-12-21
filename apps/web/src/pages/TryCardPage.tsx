@@ -4,7 +4,7 @@ import { ExampleCard, PartCardExample } from '../components/organisms';
 import { StudentTemplate } from '../components/templates';
 import { cardText } from '../game-text/trail-text';
 import { stageOf } from './trail-paths';
-import { levelFrom, trialLevels, tryLevelPath, tryPlayPath } from './trial-paths';
+import { levelFrom, trialLevels, tryLevelPath, tryPlayPath, variantFrom } from './trial-paths';
 
 /** The card before a part, as the student sees it, for the teacher trying the part. */
 export function TryCardPage() {
@@ -13,6 +13,7 @@ export function TryCardPage() {
   const { classroomId, substage = '' } = useParams();
   const [search] = useSearchParams();
   const level = levelFrom(search, trialLevels(substage));
+  const variant = variantFrom(search, substage, level);
   const card = cardText(t, substage);
   if (!card) return <Navigate to={tryLevelPath(classroomId, substage)} replace />;
   return (
@@ -25,7 +26,7 @@ export function TryCardPage() {
         title={card.title}
         text={card.text}
         example={<PartCardExample substage={substage} />}
-        onStart={() => void navigate(tryPlayPath(classroomId, substage, level))}
+        onStart={() => void navigate(tryPlayPath(classroomId, substage, level, variant))}
       />
     </StudentTemplate>
   );

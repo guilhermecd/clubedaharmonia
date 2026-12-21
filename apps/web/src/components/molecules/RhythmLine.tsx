@@ -5,9 +5,10 @@ import { RHYTHM_HEIGHT, drawRhythm, rhythmWidth } from './rhythm-drawing';
 
 /**
  * Height on the screen, in px: every figure the same size whatever the length of the line (a
- * line too long for its room gets smaller, never cut). `piece`: inside a place or a card of a bank.
+ * line too long for its room gets smaller, never cut). `place`: inside a place or a card of a bank of a
+ * board to build (T5.6, T5.7); `piece`: inside a card of Pares or a written option by ear.
  */
-const HEIGHT = { card: 150, option: 84, piece: 52 } as const;
+const HEIGHT = { card: 150, option: 84, place: 72, piece: 52 } as const;
 export type RhythmSize = keyof typeof HEIGHT;
 
 function cssColor(name: string): string {

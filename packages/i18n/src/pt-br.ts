@@ -412,6 +412,7 @@ export const ptBR = {
     levelCount_other: '{{count}} níveis',
     chooseLevel: 'Escolha o nível',
     level: 'Nível {{level}}',
+    levelVariant: 'Nível {{level}} · variante {{variant}}',
     next: 'Continuar',
     notFound: 'Esta parte ainda não está pronta.',
     backToLevel: 'Voltar à escolha do nível',

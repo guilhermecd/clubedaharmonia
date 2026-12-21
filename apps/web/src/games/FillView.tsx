@@ -29,7 +29,7 @@ export function FillView({ question, game, paused, errorLine, frame }: QuestionV
       const piece = pieceOf(word);
       return piece ? (
         <>
-          <RhythmLine option size="piece" groups={[groupOf(piece)]} label="" />
+          <RhythmLine option size="place" groups={[groupOf(piece)]} label="" />
           <span className="sr-only">{word}</span>
         </>
       ) : (
@@ -37,6 +37,7 @@ export function FillView({ question, game, paused, errorLine, frame }: QuestionV
       );
     },
     cardsLabel: t('rhythm.labels.bank'),
+    drawn: true,
     onReady: (order) => game.answer({ order }),
   });
   const given = grade && 'order' in grade.answer ? grade.answer.order : undefined;

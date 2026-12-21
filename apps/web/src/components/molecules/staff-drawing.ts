@@ -1,4 +1,4 @@
-import { type Clef, type Figure, type PitchedNote, type Stem, stemSide } from '@clube/theory';
+import { type Clef, type Figure, type PitchedNote, type Stem, isBeamable, stemSide } from '@clube/theory';
 
 /** A note to draw: whole note (no stem), with its color and, if any, a word under it. */
 export interface DrawnNote {
@@ -28,9 +28,13 @@ export const FIGURE_CODE: Readonly<Record<Figure, string>> = {
   sixteenth: '16',
 };
 
-/** A stem VexFlow draws itself: a figure given, with a stem on the side of its way. */
+/**
+ * A stem VexFlow draws itself: a colcheia or semicolcheia (its flags go with the stem), on the
+ * side of its way. Mínima and semínima always get our own stem, right or wrong alike, so in Ache o
+ * erro (T5 HE) the way a stem is drawn never tells the wrong one.
+ */
 const nativeStem = ({ figure, stem }: DrawnNote): Stem | undefined =>
-  figure !== undefined && stem && stem.side === stemSide(stem.direction) ? stem : undefined;
+  figure !== undefined && isBeamable(figure) && stem && stem.side === stemSide(stem.direction) ? stem : undefined;
 
 /** Which sides of the staff have room for 2 ledger lines. */
 export type TallStaff = boolean | 'above' | 'below';

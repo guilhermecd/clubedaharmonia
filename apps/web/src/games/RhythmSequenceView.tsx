@@ -40,7 +40,7 @@ export function RhythmSequenceView({ question, game, paused, errorLine, frame }:
       const card = cardOf(word);
       return card ? (
         <>
-          <RhythmLine option size="piece" groups={[CARD_GROUP[card]]} label="" />
+          <RhythmLine option size="place" groups={[CARD_GROUP[card]]} label="" />
           <span className="sr-only">{word}</span>
         </>
       ) : (
@@ -48,6 +48,7 @@ export function RhythmSequenceView({ question, game, paused, errorLine, frame }:
       );
     },
     cardsLabel: t('rhythm.labels.cards'),
+    drawn: true,
     onReady: (order) => {
       stop();
       game.answer({ order });

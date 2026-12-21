@@ -28,3 +28,18 @@ Não constituem banco fixo nem itens de avaliação já validados. Condições c
 | T7.10.N2 C17.e Q4 | Dó4 +T +ST −ST | Ré4, Mi♭4, Ré4; ~ se ≥2 passos relativos corretos mas sequência não integral | A; proibir repetição | Caminho retorna; variar direção |
 
 Piano, alcance e parâmetros propostos na ficha; números só internos. Para K/ P renderizar pauta correta e verificar em V1/V2; para cartões de erro construir cada cartão completo e garantir unicidade. Registrar versão, origem, dimensão, aridade, modalidade, gabarito, ajuda e validade. Outros microcasos (Mi♯/Fá♭/Dó♭, bequadro após sustenido, ambas as claves e suplementares, L5/L6/L7/L8 etc.) amostrar antes de piloto conforme cobertura CP; não declarar que esta amostra esgota todos os bancos. 
+
+## Complemento 21/12/2026
+
+| Nível/família | Estímulo | Gabarito e controle |
+|---|---|---|
+| T7.7.N1 M2 | Mi♭4, construir T ascendente | Fá4; não inferir grafia por tecla |
+| T7.9.N3 L7 | Lá4–Sol♯4 descendente; ST/T | ST; variar cruzamentos de direção/classe |
+| T7.3.N2 A6 | Fá♯4→Fá♮4, direção | Desce; outro item após ♭ sobe |
+| T7.4.N2 E4 | Dó♭4, equivalente com registro | Si3, imediatamente abaixo de Dó natural |
+| T7.7.N2 M4 | Dó♯4–Ré♭4, 0/ST/T/>T | Mesma altura |
+| T7.6.N3 K8 | Novo Si com ♭ após Si♭ ligado | Novo ataque Si♭, não continuação |
+| T7.11.N1 | N1 com dez origens, D1/L4 ouvidos | Correção por família; não certificar todas competências |
+| T7.11.N2 | B com E2, P4 fá, K7 ligadura, L8 contraste, Q4 retorno e demais famílias | Dez itens inéditos, oito integrais; parcial não pontua |
+
+Amostra para V1/V2, não banco fixo; 23 cartões cobrem ensino por nível. Validar espaço de parâmetros e distratores conforme auditoria.

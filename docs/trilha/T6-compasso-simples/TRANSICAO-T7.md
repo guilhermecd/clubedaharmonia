@@ -10,4 +10,4 @@ T5 O01 pulso; O02–O04 figuras/hastes; O05–O09 valores; O10–O11 pausas; O12
 | F7–F9 | Generalização, não pré-requisito de medir tom/semitom |
 | O4–O6 | Recuperação de ritmo em melodias T8–T11 e contexto harmônico T12, sem creditar por presença de pauta |
 
-[T7 v2.0](../T7-tom-e-semitom/revisao-v2.0/README.md) não muda. Não forçar dependência entre métrica e altura. Revisão espaçada opcional 1/3/7/14; dia30 candidato. Compasso composto, síncope, contratempo, anacruse formal e execução medida reservados ao futuro; nenhuma alteração retroativa.
+[T7 v2.0](../T7-tom-e-semitom/README.md) não muda. Não forçar dependência entre métrica e altura. Revisão espaçada opcional 1/3/7/14; dia30 candidato. Compasso composto, síncope, contratempo, anacruse formal e execução medida reservados ao futuro; nenhuma alteração retroativa.

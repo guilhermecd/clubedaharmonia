@@ -7,7 +7,7 @@
 - [T5-figuras-e-pausas](T5-figuras-e-pausas/README.md) — v2.0 consolidada documentalmente; não implementada nem ativa.
 - [T6-compasso-simples](T6-compasso-simples/README.md) — Candidata v2.1 consolidada; não implementada/ativa.
 
-- [T7-tom-e-semitom — revisão v2.0](T7-tom-e-semitom/revisao-v2.0/README.md) — Aprovada documentalmente; [original v1.1](T7-tom-e-semitom/README.md) preservado; validação e implementação pendentes.
+- [T7 — Tom e semitom](T7-tom-e-semitom/README.md) — v2.0 aprovada, consolidada documentalmente; histórico no Git, V1–V5 e implementação pendentes.
 
 - [T8 — Escala maior](T8-escala-maior/README.md) — Especificação pedagógica aprovada; não implementada.
 - [T9 — Armaduras de clave](T9-armaduras-de-clave/README.md) — Especificação pedagógica aprovada, inativa; V1–V5 pendentes.
@@ -16,7 +16,7 @@
 
 - [T12 — Tríades e cifras](T12-triades-e-cifras/README.md) — Especificação pedagógica candidata, não implementada/ativa; V1–V5 pendentes. [Encerramento da Trilha 1](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md).
 
-As versões pedagógicas aprovadas T1–T4 estão em `revisao-v2.0/` de cada etapa; as especificações no diretório pai são preservadas, não substituídas automaticamente.
+T1–T4 têm v2.0 oficial na pasta principal; T5–T7 também usam a pasta principal para a especificação documental vigente, com estados de implementação distintos. Histórico no Git.
 
 ## Configuração
 
@@ -24,7 +24,7 @@ Cada etapa tem `FICHA.md` para a especificação pedagógica e `CONFIGURACAO.yam
 
 [Índice da documentação](../README.md)
 
-Histórico de fechamento T7: próxima etapa então prevista T8 — Escala maior. [Transição T7 v2.0](T7-tom-e-semitom/revisao-v2.0/TRANSICAO-T8.md). Total revisado T1–T7: 60 partes, 129 níveis/objetivos, 133 receitas, D11 196 rodadas e piloto experimental 136 (não ativado). Ver referencial v3.2, matriz v0.8. Não equivale a implementação ou validação.
+Histórico de fechamento T7: próxima etapa então prevista T8 — Escala maior. [Transição T7 v2.0](T7-tom-e-semitom/TRANSICAO-T8.md). Total revisado T1–T7: 60 partes, 129 níveis/objetivos, 133 receitas, D11 196 rodadas e piloto experimental 136 (não ativado). Ver referencial v3.2, matriz v0.8. Não equivale a implementação ou validação.
 
 ## Estado documental T1–T9 (histórico, substituído pelo T1–T10 abaixo)
 

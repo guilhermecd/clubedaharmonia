@@ -1,6 +1,9 @@
 stage: T7
 title: Tom e semitom
-status: ficha_escrita
+status: revisao_pedagogica_aprovada_validacao_pendente
+version: '2.0'
+minimumRoundsPilot: 24
+minimumQuestionsPilot: 240
 parts: 11
 levels: 23
 minimumRounds: 35
@@ -106,6 +109,7 @@ substages:
     skill: ler_alteradas_fa
   - id: T7.5.N3
     skill: escrever_grafia_alterada
+    mainGame: place
   recipes:
   - P1: 4
     P2: 3
@@ -235,25 +239,49 @@ substages:
   - id: T7.11.N2
     skill: transferir_conhecimentos
   recipes:
-  - T4: 3
-    A4: 3
-    E1: 2
-    L4: 2
+  - D1: 1
+    T4: 1
+    A2: 1
+    E1: 1
+    P1: 1
+    K1: 1
+    M4: 1
+    C1: 1
+    L4: 1
+    Q1: 1
   - A:
-      M4: 3
-      P1: 3
-      E4: 2
-      L7: 2
+      D1: 1
+      T1: 1
+      A1: 1
+      E4: 1
+      P4: 1
+      K4: 1
+      M5: 1
+      C2: 1
+      L7: 1
+      Q4: 1
     B:
-      M4: 3
-      K7: 3
-      L8: 2
-      Q4: 2
+      D1: 1
+      T4: 1
+      A5: 1
+      E2: 1
+      P4: 1
+      K7: 1
+      M4: 1
+      C1: 1
+      L8: 1
+      Q4: 1
     C:
-      P4: 2
-      C1: 4
-      L7: 2
-      Q4: 2
+      D1: 1
+      T3: 1
+      A1: 1
+      E5: 1
+      P2: 1
+      K5: 1
+      M6: 1
+      C3: 1
+      L9: 1
+      Q5: 1
 questionTypes:
   D1:
     game: listen
@@ -442,8 +470,16 @@ rules:
   - 4
   maxSameTypeConsecutive: 3
   maxYesNoPerRound: 0
-  maxCorrectPositionShare: 0.4
-  binaryPositionShare: 0.5
+  positionBalance: floor_ceiling_by_arity
+  rotateRemainders: true
+  reviewTypesPerRound: 10
+  reviewAllPriorParts: true
+  goodRoundsAccumulate: true
+  invalidWithoutReplacementInconclusive: true
+  pilotRoundsPerLevel: 1
+  pilotFinalReviewRounds: 2
+  pilotFinalRecipeOrder: [A, B]
+  pilotAuthorizedNotActivated: true
   maxLongQuestionPerRound: 3
   maxMainLongQuestionPerRound: 4
   listenItemsInReview: 2
@@ -494,3 +530,50 @@ rules:
   betweenPairsMsProposed: 450
   unlimitedAudioReplay: true
   noTimedInput: true
+
+# Origens das receitas de revisão, na ordem documental (ordem de apresentação variável)
+reviewOrigins:
+  N1:
+    D1: T7.1.N1
+    T4: T7.2.N2
+    A2: T7.3.N1
+    E1: T7.4.N1
+    P1: T7.5.N1
+    K1: T7.6.N1
+    M4: T7.7.N2
+    C1: T7.8.N1
+    L4: T7.9.N2
+    Q1: T7.10.N1
+  A:
+    D1: T7.1.N1
+    T1: T7.2.N1
+    A1: T7.3.N1
+    E4: T7.4.N2
+    P4: T7.5.N3
+    K4: T7.6.N2
+    M5: T7.7.N2
+    C2: T7.8.N1
+    L7: T7.9.N3
+    Q4: T7.10.N2
+  B:
+    D1: T7.1.N1
+    T4: T7.2.N2
+    A5: T7.3.N2
+    E2: T7.4.N1
+    P4: T7.5.N3
+    K7: T7.6.N3
+    M4: T7.7.N2
+    C1: T7.8.N1
+    L8: T7.9.N3
+    Q4: T7.10.N2
+  C:
+    D1: T7.1.N1
+    T3: T7.2.N1
+    A1: T7.3.N1
+    E5: T7.4.N2
+    P2: T7.5.N2
+    K5: T7.6.N2
+    M6: T7.7.N2
+    C3: T7.8.N1
+    L9: T7.9.N3
+    Q5: T7.10.N2

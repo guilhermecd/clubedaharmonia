@@ -29,4 +29,4 @@
 - [CARTOES-PEDAGOGICOS.md](CARTOES-PEDAGOGICOS.md)
 - [figuras/README.md](figuras/README.md)
 
-Ficha normativa pedagógica, YAML dados estruturados candidatos, não configuração ativa. [T5](../T5-figuras-e-pausas/README.md), [T7 v2](../T7-tom-e-semitom/revisao-v2.0/README.md), [metodologia v3.4](../../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.4.md), [matriz v0.12](../../metodologia/MATRIZ-COMPETENCIAS-T1-T11-v0.12.md), [contrato v1.3](../../metodologia/CONTRATO-PEDAGOGICO-DOS-JOGOS-v1.3.md). PR #47 aberto na base; não presumir merge.
+Ficha normativa pedagógica, YAML dados estruturados candidatos, não configuração ativa. [T5](../T5-figuras-e-pausas/README.md), [T7 v2](../T7-tom-e-semitom/README.md), [metodologia v3.4](../../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.4.md), [matriz v0.12](../../metodologia/MATRIZ-COMPETENCIAS-T1-T11-v0.12.md), [contrato v1.3](../../metodologia/CONTRATO-PEDAGOGICO-DOS-JOGOS-v1.3.md). PR #47 aberto na base; não presumir merge.

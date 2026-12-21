@@ -1,4 +1,4 @@
-import type { Clef, PitchedNote, Stem } from '@clube/theory';
+import { type Clef, type Figure, type PitchedNote, type Stem, isBeamable, stemSide } from '@clube/theory';
 
 /** A note to draw: whole note (no stem), with its color and, if any, a word under it. */
 export interface DrawnNote {
@@ -12,7 +12,29 @@ export interface DrawnNote {
   stem?: Stem | null | undefined;
   /** Another stem, dashed: the wrong one, next to the right one. */
   oldStem?: Stem | undefined;
+  /**
+   * T5: the figure, so its head is open (mínima) or filled and its flags show. A stem on its own
+   * side is VexFlow's, with the flags; on the wrong side (mínima, semínima) it is drawn apart.
+   */
+  figure?: Figure | undefined;
 }
+
+/** VexFlow's code of each figure (`r` after it for the rest). */
+export const FIGURE_CODE: Readonly<Record<Figure, string>> = {
+  whole: 'w',
+  half: 'h',
+  quarter: 'q',
+  eighth: '8',
+  sixteenth: '16',
+};
+
+/**
+ * A stem VexFlow draws itself: a colcheia or semicolcheia (its flags go with the stem), on the
+ * side of its way. Mínima and semínima always get our own stem, right or wrong alike, so in Ache o
+ * erro (T5 HE) the way a stem is drawn never tells the wrong one.
+ */
+const nativeStem = ({ figure, stem }: DrawnNote): Stem | undefined =>
+  figure !== undefined && isBeamable(figure) && stem && stem.side === stemSide(stem.direction) ? stem : undefined;
 
 /** Which sides of the staff have room for 2 ledger lines. */
 export type TallStaff = boolean | 'above' | 'below';
@@ -154,12 +176,24 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
   if (drawing.clef) stave.addClef(drawing.clef);
   stave.setContext(context).draw();
 
-  const staveNotes = drawing.notes.map(({ note, color, stem }) => {
+  const staveNotes = drawing.notes.map((drawn) => {
+    const { note, color, stem, figure } = drawn;
     const { letter, accidental } = note.note;
+    const native = nativeStem(drawn);
     const staveNote = new StaveNote({
       keys: [`${letter.toLowerCase()}/${note.octave}`],
-      duration: stem === undefined ? 'w' : 'q',
+      // a head with a stem drawn apart is a semínima's (filled) or a mínima's (open)
+      duration: figure
+        ? native
+          ? FIGURE_CODE[figure]
+          : figure === 'half'
+            ? 'h'
+            : 'q'
+        : stem === undefined
+          ? 'w'
+          : 'q',
       clef: drawing.clef ?? 'treble',
+      ...(native ? { stemDirection: native.direction === 'up' ? 1 : -1 } : {}),
     });
     if (accidental !== 0) {
       const symbol = { '-2': 'bb', '-1': 'b', '1': '#', '2': '##' }[String(accidental)] ?? '';
@@ -181,10 +215,11 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
   const middle = textSize * 0.36;
   // not `getSVGElement()`: it only finds drawings already on the page
   const groups = [...svg.querySelectorAll<SVGGElement>('.vf-stavenote')];
-  drawing.notes.forEach(({ opacity, label, stem, oldStem, color }, i) => {
+  drawing.notes.forEach((drawn, i) => {
+    const { opacity, label, stem, oldStem, color } = drawn;
     const staveNote = staveNotes[i]!;
     const group = groups[i];
-    if (stem !== undefined && group) {
+    if (stem !== undefined && group && !nativeStem(drawn)) {
       // our own stem: VexFlow has no stem on the wrong side
       group.querySelector('.vf-stem')?.remove();
       const head = {

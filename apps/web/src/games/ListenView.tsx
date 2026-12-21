@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/atoms';
 import type { KeyMark } from '../components/molecules/PianoKeyboard';
-import { AnswerGrid, PianoKeyboard, Staff } from '../components/molecules';
+import { AnswerGrid, PianoKeyboard, RhythmLine, Staff } from '../components/molecules';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import { clefName } from '../game-text/clef-text';
@@ -15,6 +15,7 @@ import {
   staffPlacesLabel,
 } from '../game-text/listen-text';
 import { noteName } from '../game-text/note-name';
+import { lineLabel, t5OptionLabel } from '../game-text/rhythm-text';
 import { barsLabel, contourMovesLabel } from '../game-text/t1-text';
 import { soundMs } from '../audio/sound-clock';
 import { useHeardSounds } from './heard-sounds';
@@ -71,9 +72,11 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
       ? contourMovesLabel(t, o.value)
       : o.kind === 'bars'
         ? barsLabel(t, o.value)
-        : o.kind === 'staff'
-          ? `${t('listen.staffOption', { number: i + 1 })}: ${question.replayAfterAnswer ? staffPlacesLabel(t, o.value) : optionLabel(t, o)}`
-          : optionLabel(t, o),
+        : o.kind === 'rhythm'
+          ? t5OptionLabel(t, o, i)
+          : o.kind === 'staff'
+            ? `${t('listen.staffOption', { number: i + 1 })}: ${question.replayAfterAnswer ? staffPlacesLabel(t, o.value) : optionLabel(t, o)}`
+            : optionLabel(t, o),
   );
   const chosenAt = grade && 'optionIndex' in grade.answer ? grade.answer.optionIndex : undefined;
   const pendingAt = game.pending && 'optionIndex' in game.pending ? game.pending.optionIndex : undefined;
@@ -224,6 +227,9 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
       ) : (
         <>
           {writtenStaff}
+          {question.rhythm && (
+            <RhythmLine size="option" groups={question.rhythm} label={lineLabel(t, question.rhythm)} />
+          )}
           {gapShown}
           {sounds}
         </>
@@ -266,7 +272,7 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
           kinds.has('names') || wideStaves ? 1 : question.options.length === 3 && !kinds.has('instrument') ? 3 : 2
         }
         compact={labels.some((l) => l.length > 8) || kinds.has('instrument')}
-        plain={kinds.has('staff')}
+        plain={kinds.has('staff') || kinds.has('rhythm') || kinds.has('figure')}
         renderOption={
           question.options.some(isDrawn)
             ? (i) =>

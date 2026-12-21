@@ -1,4 +1,4 @@
-import { type Clef, type PitchedNote, type Stem, staffPosition, toScientificPitch } from '@clube/theory';
+import { type Clef, type Figure, type PitchedNote, type Stem, staffPosition, toScientificPitch } from '@clube/theory';
 import { useEffect, useRef } from 'react';
 import { useIsDark } from '../../settings/useSettings';
 import { type StaffNumbers, type TallStaff, drawStaff, staffHeight } from './staff-drawing';
@@ -18,6 +18,8 @@ export interface StaffNote {
   stem?: Stem | null | undefined;
   /** The wrong stem, dashed, next to the right one. */
   oldStem?: Stem | undefined;
+  /** T5: the figure (open or filled head, flags); with `stem: null`, its head alone. */
+  figure?: Figure | undefined;
 }
 
 const TONE_COLOR: Record<NoteTone, string> = {
@@ -106,7 +108,7 @@ export function Staff({
   // with stems, the same height in every question
   const stems = notes.some((n) => n.stem !== undefined);
   const key = JSON.stringify([
-    notes.map((n) => [toScientificPitch(n.note), n.tone, n.label, n.stem, n.oldStem]),
+    notes.map((n) => [toScientificPitch(n.note), n.tone, n.label, n.stem, n.oldStem, n.figure]),
     clef,
     option,
     wide,
@@ -124,12 +126,13 @@ export function Staff({
     let cancelled = false;
     const target = document.createElement('div');
     drawStaff(target, {
-      notes: notes.map(({ note, tone = 'plain', label: text, stem, oldStem }) => ({
+      notes: notes.map(({ note, tone = 'plain', label: text, stem, oldStem, figure }) => ({
         note,
         color: option ? 'currentColor' : cssColor(TONE_COLOR[tone]),
         label: text,
         stem,
         oldStem,
+        figure,
         ...(tone === 'faded' ? { opacity: FADED } : {}),
       })),
       clef,

@@ -2,6 +2,7 @@ import { T1 } from './t1';
 import { T2 } from './t2';
 import { T3 } from './t3';
 import { T4 } from './t4';
+import { T5 } from './t5';
 import {
   PILOT_RULES,
   type PartShape,
@@ -35,7 +36,7 @@ export const TRAIL: readonly Stage[] = [
  * Stages being built: on the map they are still "em breve" (above), and only `findSubstage`
  * knows their parts, so a teacher can try them where the API allows it (`PREVIEW_PARTS`).
  */
-export const STAGES_IN_PROGRESS: readonly Stage[] = [];
+export const STAGES_IN_PROGRESS: readonly Stage[] = [T5];
 
 /** The stage with this code, or undefined. */
 export function findStage(id: string): Stage | undefined {

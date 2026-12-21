@@ -11,8 +11,18 @@ export type StageId = (typeof STAGE_IDS)[number];
 /** Block of phase 1: A sound and notes, B duration, C pitch. */
 export type TrailBlock = 'A' | 'B' | 'C';
 
-/** Games a part can use. `mixed` is a review part that draws from several games. */
-export const TRAIL_GAMES = ['listen', 'find', 'lightning', 'spot', 'pairs', 'place', 'sequence', 'mixed'] as const;
+/** Games a part can use. `mixed` is a review part that draws from several games. `fill`: Complete os tempos (T5). */
+export const TRAIL_GAMES = [
+  'listen',
+  'find',
+  'lightning',
+  'spot',
+  'pairs',
+  'place',
+  'sequence',
+  'fill',
+  'mixed',
+] as const;
 export type TrailGame = (typeof TRAIL_GAMES)[number];
 
 /** A part of a stage ("sub-etapa" in the sheets, "parte" on the student's screen). */

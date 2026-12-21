@@ -24,6 +24,13 @@ import type {
   TrailQuestion,
 } from '../keyboard/questions';
 import type { ListenQuestion, Sound } from '../listen/questions';
+import type {
+  FillQuestion,
+  RhythmPairsQuestion,
+  RhythmQuestion,
+  RhythmSequenceQuestion,
+  RhythmSpotQuestion,
+} from '../rhythm/questions';
 
 /** Ache no instrumento. `octaveIsPartial` is how the API grades, not something to show. */
 export type PublicFindQuestion = Omit<FindQuestion, 'targets' | 'octaveIsPartial'>;
@@ -39,6 +46,14 @@ export type PublicPairsQuestion = Omit<PairsQuestion, 'matches'>;
 export type PublicKeySequenceQuestion = Omit<KeySequenceQuestion, 'targets'>;
 export type PublicStatementQuestion = Omit<StatementQuestion, 'correctIndex'>;
 export type PublicSoundSequenceQuestion = Omit<SoundSequenceQuestion, 'answer'>;
+/** T5 · Relâmpago and Ache o erro about durations. */
+export type PublicRhythmQuestion = Omit<RhythmQuestion, 'correctIndex'>;
+export type PublicRhythmSpotQuestion = Omit<RhythmSpotQuestion, 'correctIndex'>;
+export type PublicRhythmPairsQuestion = Omit<RhythmPairsQuestion, 'matches'>;
+/** T5 · Complete os tempos: every right way is graded by the API; nothing to hide. */
+export type PublicFillQuestion = FillQuestion;
+/** T5 · Monte a sequência by ear: the rhythm is heard, its cards are the answer. */
+export type PublicRhythmSequenceQuestion = Omit<RhythmSequenceQuestion, 'answer'>;
 
 /** Monte a sequência on the staff: the notes are read to answer. */
 export interface PublicStaffSequenceQuestion {
@@ -93,7 +108,12 @@ export type PublicQuestion =
   | PublicSequenceQuestion
   | PublicKeySequenceQuestion
   | PublicStatementQuestion
-  | PublicSoundSequenceQuestion;
+  | PublicSoundSequenceQuestion
+  | PublicRhythmQuestion
+  | PublicRhythmSpotQuestion
+  | PublicRhythmPairsQuestion
+  | PublicFillQuestion
+  | PublicRhythmSequenceQuestion;
 
 /** The kinds of question, as the device gets them. */
 export type PublicKind = PublicQuestion['kind'];
@@ -114,6 +134,11 @@ export const SECRET_FIELDS = {
   keySequence: ['targets'],
   statement: ['correctIndex'],
   soundSequence: ['answer'],
+  rhythm: ['correctIndex'],
+  rhythmSpot: ['correctIndex'],
+  rhythmPairs: ['matches'],
+  fill: [],
+  rhythmSequence: ['answer'],
 } as const satisfies { readonly [K in TrailQuestion['kind']]: readonly string[] };
 
 /** Drops the named fields (the secrets of the kind). */
@@ -171,5 +196,15 @@ export function publicQuestion(q: TrailQuestion): PublicQuestion {
       return without(q, SECRET_FIELDS.statement);
     case 'soundSequence':
       return without(q, SECRET_FIELDS.soundSequence);
+    case 'rhythm':
+      return without(q, SECRET_FIELDS.rhythm);
+    case 'rhythmSpot':
+      return without(q, SECRET_FIELDS.rhythmSpot);
+    case 'rhythmPairs':
+      return without(q, SECRET_FIELDS.rhythmPairs);
+    case 'fill':
+      return without(q, SECRET_FIELDS.fill);
+    case 'rhythmSequence':
+      return without(q, SECRET_FIELDS.rhythmSequence);
   }
 }

@@ -15,6 +15,7 @@ export * from './SegmentedControl';
 export * from './SequenceBoard';
 export * from './SelectField';
 export * from './Staff';
+export * from './RhythmLine';
 export * from './StaffWriter';
 export * from './StageRow';
 export * from './StatCard';

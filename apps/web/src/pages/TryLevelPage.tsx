@@ -1,4 +1,4 @@
-import { findSubstage, isPlayableSubstage, levelsOf } from '@clube/games';
+import { VARIANT_NAMES, type VariantName, findSubstage, isPlayableSubstage, levelsOf, variantsOf } from '@clube/games';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
@@ -7,7 +7,7 @@ import { RadioCard } from '../components/molecules';
 import { TeacherTemplate } from '../components/templates';
 import { gameName, levelText, substageTitle } from '../game-text/trail-text';
 import { stageOf } from './trail-paths';
-import { levelFrom, trialLevels, trialExitPath, tryCardPath, tryPlayPath } from './trial-paths';
+import { levelFrom, trialLevels, trialExitPath, tryCardPath, tryPlayPath, variantFrom } from './trial-paths';
 
 /** The teacher picks the level of the part to try, each with what it asks. Starts on level 1. */
 export function TryLevelPage() {
@@ -17,7 +17,14 @@ export function TryLevelPage() {
   const [search] = useSearchParams();
   const part = findSubstage(substage)?.substage;
   const levels = trialLevels(substage);
-  const [level, setLevel] = useState(() => levelFrom(search, levels));
+  // a level and, in a level played in variants (T5-O19: A, B, C), which one
+  const [choice, setChoice] = useState<{ level: number; variant?: VariantName | undefined }>(() => {
+    const level = levelFrom(search, levels);
+    return {
+      level,
+      variant: variantFrom(search, substage, level) ?? VARIANT_NAMES.slice(0, variantsOf(substage, level))[0],
+    };
+  });
   const back = {
     to: trialExitPath(classroomId, stageOf(substage)),
     label: t(classroomId ? 'teaching.trail.title' : 'trails.title'),
@@ -41,23 +48,26 @@ export function TryLevelPage() {
         className="flex w-full max-w-prose flex-col gap-5"
         onSubmit={(event) => {
           event.preventDefault();
-          void navigate((toCard ? tryCardPath : tryPlayPath)(classroomId, part.id, level));
+          void navigate((toCard ? tryCardPath : tryPlayPath)(classroomId, part.id, choice.level, choice.variant));
         }}
       >
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-3 text-xl leading-7 font-bold">{t('trial.chooseLevel')}</legend>
-          {Array.from({ length: part.assetsReady ? levels : levelsOf(part.id) }, (_, i) => i + 1).map((n) => (
-            <RadioCard
-              key={n}
-              group="level"
-              value={n}
-              size="small"
-              title={t('trial.level', { level: n })}
-              line={levelText(t, part.id, n)}
-              checked={n === level}
-              onChoose={() => setLevel(n)}
-            />
-          ))}
+          {Array.from({ length: part.assetsReady ? levels : levelsOf(part.id) }, (_, i) => i + 1).flatMap((n) => {
+            const variants = VARIANT_NAMES.slice(0, variantsOf(part.id, n));
+            return (variants.length > 0 ? variants : [undefined]).map((variant) => (
+              <RadioCard
+                key={`${n}${variant ?? ''}`}
+                group="level"
+                value={`${n}${variant ?? ''}`}
+                size="small"
+                title={variant ? t('trial.levelVariant', { level: n, variant }) : t('trial.level', { level: n })}
+                line={levelText(t, part.id, n)}
+                checked={n === choice.level && variant === choice.variant}
+                onChoose={() => setChoice({ level: n, variant })}
+              />
+            ));
+          })}
         </fieldset>
         <Button type="submit" variant="accent" fullWidth>
           {t(toCard ? 'trial.next' : 'trail.card.start')}

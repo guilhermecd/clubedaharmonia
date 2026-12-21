@@ -5,7 +5,7 @@ import { SoundGate, TrialRoundResult } from '../components/organisms';
 import { substageTitle } from '../game-text/trail-text';
 import { TrailRound } from '../games/TrailRound';
 import { needsListening, stageOf } from './trail-paths';
-import { levelFrom, trialLevels, trialExitPath, tryLevelPath } from './trial-paths';
+import { levelFrom, trialLevels, trialExitPath, tryLevelPath, variantFrom } from './trial-paths';
 
 /**
  * A round of any part, for the teacher to know what they will give the class: the same round
@@ -20,6 +20,8 @@ export function TryRoundPage() {
   const withoutClass = useStartTrialRoundWithoutClass();
   const stage = stageOf(substage);
   const level = levelFrom(search, trialLevels(substage));
+  // T5-O19: the variant chosen (A when none), to see each one; nothing is recorded as a good round
+  const variant = variantFrom(search, substage, level);
   const title = substageTitle(t, substage);
   const back = trialExitPath(classroomId, stage);
 
@@ -27,7 +29,7 @@ export function TryRoundPage() {
     <SoundGate needsSound={needsListening(substage)} exitTo={back}>
       <TrailRound
         open={() => {
-          const data = { substage, level };
+          const data = { substage, level, ...(variant ? { variant } : {}) };
           return classroomId ? inClass.mutateAsync({ classroomId, data }) : withoutClass.mutateAsync({ data });
         }}
         note={t('trial.mode')}

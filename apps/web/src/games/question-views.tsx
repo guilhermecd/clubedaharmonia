@@ -1,6 +1,7 @@
 import type { PublicQuestion } from '@clube/games';
 import type { ComponentType } from 'react';
 import { ChangesView } from './ChangesView';
+import { FillView } from './FillView';
 import { FindView } from './FindView';
 import { KeySequenceView } from './KeySequenceView';
 import { LightningView } from './LightningView';
@@ -8,6 +9,10 @@ import { ListenView } from './ListenView';
 import { PairsView } from './PairsView';
 import { PlaceView } from './PlaceView';
 import type { QuestionViewProps } from './question-view';
+import { RhythmPairsView } from './RhythmPairsView';
+import { RhythmSequenceView } from './RhythmSequenceView';
+import { RhythmSpotView } from './RhythmSpotView';
+import { RhythmView } from './RhythmView';
 import { SameNoteView } from './SameNoteView';
 import { SequenceView } from './SequenceView';
 import { SoundSequenceView } from './SoundSequenceView';
@@ -54,6 +59,12 @@ const SCREENS: { [K in Kind]: QuestionScreen<K> } = {
   staffText: { view: LightningScreen },
   keyChoice: { view: LightningScreen },
   name: { view: LightningScreen },
+  // T5 · Figuras e pausas
+  rhythm: { view: RhythmView },
+  rhythmSpot: { view: RhythmSpotView },
+  rhythmPairs: { view: RhythmPairsView },
+  fill: { view: FillView, fresh: true },
+  rhythmSequence: { view: RhythmSequenceView, fresh: true },
 };
 
 /** The screen of the question being asked. */

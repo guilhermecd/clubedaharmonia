@@ -3,7 +3,15 @@
  * list of notes or noises with their time, length and force, so the app plays the same thing
  * the API drew. The answer is an option index, graded like Relâmpago.
  */
-import { type Clef, type Letter, type PitchedNote, toScientificPitch } from '@clube/theory';
+import {
+  type Clef,
+  type Figure,
+  type Letter,
+  type PitchedNote,
+  type RhythmGroup,
+  rhythmSignature,
+  toScientificPitch,
+} from '@clube/theory';
 import type { KeyboardView } from '../keyboard/questions';
 
 /** Pitched instruments the app has samples of. */
@@ -142,6 +150,15 @@ export const LISTEN_PROMPTS = [
   't1MadeBy', // [BC] "Qual dos dois sons foi feito pelo [instrumento]?"
   't1WhatChanged', // [X1] "O que mudou de um som para o outro?"
   't1TwoChanged', // [X2] "Quais duas características mudaram?"
+  // T5 (sheet 2.0, families in brackets); a beat is a semínima, 80 BPM, 4 clicks before
+  't5CountBeats', // [PC] "Quantos tempos durou o som?"
+  't5WhichLasts', // [PI] "Qual trecho dura 3 tempos?" (`beats`)
+  't5CompareLength', // [PR] "O segundo trecho durou menos, o mesmo ou mais que o primeiro?"
+  't5Regular', // [REG] "Qual tem a pulsação regular?"
+  't5WhichFigure', // [AI] "Que figura tem a duração deste som?"
+  't5WhichSound', // [AS] "Qual som tem a duração desta figura?" (`rhythm`)
+  't5WhichLine', // [AL] "Qual linha rítmica você ouviu?"
+  't5SoundOfLine', // [LA] "Qual som é esta linha rítmica?" (`rhythm`)
 ] as const;
 export type ListenPrompt = (typeof LISTEN_PROMPTS)[number];
 
@@ -211,7 +228,13 @@ export type ListenOption =
   /** A small staff with 1 to 4 notes, on the treble clef unless `clefSign` says (T4.8). */
   | { readonly kind: 'staff'; readonly value: readonly PitchedNote[]; readonly clefSign?: Clef }
   /** T2 v2.0 (A5): a key of the question's keyboard (MIDI number), numbered under it from the left. */
-  | { readonly kind: 'key'; readonly value: number };
+  | { readonly kind: 'key'; readonly value: number }
+  /** T5 (PC): a number of beats ("2 tempos"). */
+  | { readonly kind: 'beats'; readonly value: number }
+  /** T5 (AI): a figure drawn. */
+  | { readonly kind: 'figure'; readonly value: Figure }
+  /** T5 (AL): a rhythm line drawn, without a staff. */
+  | { readonly kind: 'rhythm'; readonly value: readonly RhythmGroup[] };
 
 /** Ouça e responda. */
 export interface ListenQuestion {
@@ -293,6 +316,10 @@ export interface ListenQuestion {
   readonly reviewOf?: string;
   /** T1 v2.0 (X2): the right options, in any order (never sent to the screen); `correctIndex` is the first. */
   readonly correctSet?: readonly number[];
+  /** T5 (PI): the length asked for, in beats. */
+  readonly beats?: number;
+  /** T5 (AS, LA): the figure or the line written, to find among the sounds. */
+  readonly rhythm?: readonly RhythmGroup[];
 }
 
 /** Key of an option, to compare options and keep answers from repeating. */
@@ -300,5 +327,7 @@ export function optionKey(option: ListenOption): string {
   if (option.kind === 'staff') {
     return `staff:${option.clefSign ?? 'treble'}:${option.value.map(toScientificPitch).join(',')}`;
   }
+  // T5: a line is what it sounds like
+  if (option.kind === 'rhythm') return `rhythm:${rhythmSignature(option.value)}`;
   return `${option.kind}:${Array.isArray(option.value) ? option.value.join(',') : String(option.value)}`;
 }

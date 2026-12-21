@@ -14,7 +14,7 @@ import {
   TEXT_ANSWERS,
   type TextAnswer,
 } from '@clube/games';
-import { type Accidental, type Clef, LETTERS, type Letter } from '@clube/theory';
+import { type Accidental, type Clef, FIGURES, type Figure, LETTERS, type Letter } from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional, getSchemaPath } from '@nestjs/swagger';
 
 export const CLEFS: readonly Clef[] = ['treble', 'bass'];
@@ -155,6 +155,27 @@ export class KeyOptionDto {
   readonly value: number;
 }
 
+/** T5: one figure (or rest) written `count` times; colcheias and semicolcheias side by side share a beam. */
+export class RhythmGroupDto {
+  @ApiProperty({ enum: FIGURES }) readonly figure: Figure;
+  @ApiProperty() readonly rest: boolean;
+  @ApiProperty({ example: 2 }) readonly count: number;
+}
+
+// T5 (Figuras e pausas)
+export class BeatsOptionDto {
+  @ApiProperty({ enum: ['beats'] }) readonly kind: 'beats';
+  @ApiProperty({ example: 2, description: 'A number of beats' }) readonly value: number;
+}
+export class FigureOptionDto {
+  @ApiProperty({ enum: ['figure'] }) readonly kind: 'figure';
+  @ApiProperty({ enum: FIGURES }) readonly value: Figure;
+}
+export class RhythmLineOptionDto {
+  @ApiProperty({ enum: ['rhythm'] }) readonly kind: 'rhythm';
+  @ApiProperty({ type: [RhythmGroupDto], description: 'A written line' }) readonly value: readonly RhythmGroupDto[];
+}
+
 export const LISTEN_OPTIONS = {
   text: TextOptionDto,
   arrow: ArrowOptionDto,
@@ -164,6 +185,9 @@ export const LISTEN_OPTIONS = {
   names: NamesOptionDto,
   staff: StaffOptionDto,
   key: KeyOptionDto,
+  beats: BeatsOptionDto,
+  figure: FigureOptionDto,
+  rhythm: RhythmLineOptionDto,
 } as const;
 export type ListenOptionDto = InstanceType<(typeof LISTEN_OPTIONS)[keyof typeof LISTEN_OPTIONS]>;
 

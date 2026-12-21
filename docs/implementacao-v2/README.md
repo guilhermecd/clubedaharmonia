@@ -36,3 +36,4 @@ As diferenças de implementação aprovadas de cada etapa estão em [T1](../dife
 | 5 · T1 v2.0 | `feat/t1-v2` | [fase-5-t1.md](fase-5-t1.md) | Integrada (PR #43); ativação desligada |
 | 6 · Oficialização da v2.0 e remoção da 1.0 | `feat/v2-oficial` | [fase-6-ativacao.md](fase-6-ativacao.md) | Integrada (PR #47); migração dos dados ensaiada só em banco local, não executada em homologação; a reversão fica em `reversao/` |
 | 6.2 · Contratos de questões | `refactor/fase-6-2-question-contracts` | [fase-6-2-contratos.md](fase-6-2-contratos.md) | Integrada (PR #52) |
+| 7 · T5 Figuras e pausas | `feat/t5-figuras-e-pausas` | [T5/IMPLEMENTACAO.md](../trilha/T5-figuras-e-pausas/IMPLEMENTACAO.md) | Em revisão; T5 só em pré-visualização; migração ensaiada só em banco local; reversão em `reversao/` |

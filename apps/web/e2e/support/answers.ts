@@ -52,7 +52,10 @@ export async function giveAnswer(page: Page, question: TrailQuestion, answer: Tr
     const group = answers.getByRole('group', { name: ptBR.listen.t1.chooseTwo });
     for (const item of answer.optionIndexes) await group.getByRole('button').nth(item).click();
     await answers.getByRole('button', { name: ptBR.sequence.ready }).click();
-  } else if ('order' in answer && question.kind === 'soundSequence') {
+  } else if (
+    'order' in answer &&
+    (question.kind === 'soundSequence' || question.kind === 'fill' || question.kind === 'rhythmSequence')
+  ) {
     // T1 v2.0: a card (or an arrow) for each place, in order, then "Pronto"
     const group = answers.getByRole('group');
     for (const item of answer.order) await group.getByRole('button').nth(item).click();

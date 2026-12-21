@@ -62,13 +62,14 @@ enum SchoolRole {
   @@map("school_role")
 }
 
-/// How a question is answered (content 2.0): by eye, by ear, or by knowing a concept (T1 v2.0, CC:
-/// sentences, no sound). The same competency (C02) is a different evidence in each; only
-/// `auditory` is evidence of listening.
+/// How a question is answered (content 2.0): by eye, by ear, by knowing a concept (T1 v2.0, CC:
+/// sentences, no sound) or by building the answer (T5 v2.0, FILL). The same competency (C02) is a
+/// different evidence in each; only `auditory` is evidence of listening.
 enum EvidenceModality {
   visual
   auditory
   conceptual
+  constructive
 
   @@map("evidence_modality")
 }

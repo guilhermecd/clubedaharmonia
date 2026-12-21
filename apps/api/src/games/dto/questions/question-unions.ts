@@ -9,6 +9,7 @@ import type { OpenAPIObject } from '@nestjs/swagger';
 import { LISTEN_OPTIONS, oneOfBy, ref } from './parts.dto.js';
 import { FIND_PROMPTS, INSIDE_PROMPT, NAME_STIMULI, PLACE_PROMPTS } from './prompts.dto.js';
 import { QUESTION_DTOS, SEQUENCE_QUESTION } from './questions.dto.js';
+import { RHYTHM_MODELS } from './rhythm.dto.js';
 
 const UNIONS = [SEQUENCE_QUESTION, INSIDE_PROMPT] as const;
 
@@ -34,6 +35,7 @@ export const QUESTION_MODELS = [
     ...Object.values(NAME_STIMULI),
     ...Object.values(PLACE_PROMPTS),
     ...Object.values(LISTEN_OPTIONS),
+    ...RHYTHM_MODELS,
   ]),
 ];
 

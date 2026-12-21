@@ -1,4 +1,4 @@
-import { STAGE_IDS, TRAIL_GAMES, type TrailGame } from '@clube/games';
+import { STAGE_IDS, TRAIL_GAMES, type TrailGame, VARIANT_NAMES, type VariantName } from '@clube/games';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
@@ -197,6 +197,16 @@ export class StartTrialRoundDto {
   @Min(1)
   @Max(2147483647)
   seed?: number;
+
+  @ApiPropertyOptional({
+    enum: VARIANT_NAMES,
+    example: 'B',
+    description:
+      'A level played in variants (T5-O19: A, B, C): the one to try. Without it, A. Only chooses the recipe; no good round is recorded',
+  })
+  @IsOptional()
+  @IsIn(VARIANT_NAMES)
+  variant?: VariantName;
 }
 
 /**

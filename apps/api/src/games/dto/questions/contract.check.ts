@@ -25,10 +25,19 @@ import type {
   PublicStaffSequenceQuestion,
   PublicStaffTextQuestion,
   PublicStatementQuestion,
+  PublicRhythmQuestion,
+  PublicRhythmSpotQuestion,
+  PublicRhythmPairsQuestion,
+  PublicFillQuestion,
+  PublicRhythmSequenceQuestion,
+  RhythmOption,
+  RhythmPrompt,
+  RhythmSpotCard,
 } from '@clube/games';
 import type { ListenOptionDto } from './parts.dto.js';
 import type { FindPromptDto, NameStimulusDto, PlacePromptDto } from './prompts.dto.js';
 import type * as Q from './questions.dto.js';
+import type * as R from './rhythm.dto.js';
 
 type DeepMutable<T> = T extends readonly (infer U)[]
   ? DeepMutable<U>[]
@@ -60,6 +69,14 @@ export const CONTRACT: Record<string, true> = {
   nameStimulus: true satisfies Same<NameStimulusDto, NameStimulus>,
   placePrompt: true satisfies Same<PlacePromptDto, PlacePrompt>,
   listenOption: true satisfies Same<ListenOptionDto, ListenOption>,
+  rhythm: true satisfies Same<R.RhythmQuestionDto, PublicRhythmQuestion>,
+  rhythmSpot: true satisfies Same<R.RhythmSpotQuestionDto, PublicRhythmSpotQuestion>,
+  rhythmPairs: true satisfies Same<R.RhythmPairsQuestionDto, PublicRhythmPairsQuestion>,
+  fill: true satisfies Same<R.FillQuestionDto, PublicFillQuestion>,
+  rhythmSequence: true satisfies Same<R.RhythmSequenceQuestionDto, PublicRhythmSequenceQuestion>,
+  rhythmOption: true satisfies Same<R.RhythmOptionDto, RhythmOption>,
+  rhythmPrompt: true satisfies Same<R.RhythmPromptDto, RhythmPrompt>,
+  rhythmSpotCard: true satisfies Same<R.RhythmSpotCardDto, RhythmSpotCard>,
   // every kind has its class
   all: true satisfies Same<Q.QuestionDto, PublicQuestion>,
 };

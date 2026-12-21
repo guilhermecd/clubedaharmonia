@@ -1,5 +1,5 @@
 # T5 — Figuras e pausas
-Consolidação documental da v2.0 aprovada em 18/12/2026, submetida à revisão em 20/12/2026. **Não implementada nem ativa.** 8 partes, 19 níveis/objetivos, 34 famílias, 6 mecânicas, 28 rodadas D11 / 20 piloto híbrido inativo. D17 acumulativa; avaliação independente, CP experimental. Histórico original: [v2.0 aprovada](https://github.com/guilhermecd/clubedaharmonia/tree/ab037bc5e061a385f13a5bbe6a68cfdc734378de/docs/trilha/T5-figuras-e-pausas/revisao-v2.0/).
+Consolidação documental da v2.0 aprovada em 18/12/2026, submetida à revisão em 20/12/2026. **Implementada em pré-visualização (fase 7, [registro](IMPLEMENTACAO.md)); não ativa para alunos.** 8 partes, 19 níveis/objetivos, 34 famílias, 6 mecânicas, 28 rodadas D11 / 20 piloto híbrido inativo. D17 acumulativa; avaliação independente, CP experimental. Histórico original: [v2.0 aprovada](https://github.com/guilhermecd/clubedaharmonia/tree/ab037bc5e061a385f13a5bbe6a68cfdc734378de/docs/trilha/T5-figuras-e-pausas/revisao-v2.0/).
  
 | Documento | Finalidade |
 |---|---|
@@ -16,5 +16,6 @@ Consolidação documental da v2.0 aprovada em 18/12/2026, submetida à revisão 
 | [TRANSICAO-T6](TRANSICAO-T6.md) | Continuidade curricular |
 | [Cartões pedagógicos](CARTOES-PEDAGOGICOS.md) | 19 cartões de ensino e recuperação |
 | [Figuras](figuras/README.md) | Diagramas didáticos originais |
+| [IMPLEMENTACAO](IMPLEMENTACAO.md) | Registro da implementação: código, decisões, banco, testes e pendências |
  
-Fase 6: PR #47 consultado, ainda aberto na base; não presumir merge. A implementação e as validações são etapas posteriores autorizadas separadamente.
+As validações V1–V5 e a abertura para alunos são etapas posteriores, autorizadas separadamente.

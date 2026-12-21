@@ -7,7 +7,7 @@ import {
   optionSetRight,
   soundSequenceRight,
 } from '@clube/games';
-import { type PitchedNote, noteAtStep } from '@clube/theory';
+import { type PitchedNote, noteAtStep, totalUnits } from '@clube/theory';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { SubmitAnswerDto } from './dto/answer.dto.js';
 import type { StoredQuestion } from './stored-question.js';
@@ -42,6 +42,11 @@ export function answerHelp(question: TrailQuestion): string {
   if (question.kind === 'find') return `send keys: ${question.taps} key(s)`;
   if (question.kind === 'place') return `send step: from ${question.minStep} to ${question.maxStep}`;
   if (question.kind === 'pairs') return 'send pairs: the position of a different name for each card';
+  if (question.kind === 'rhythmPairs') return 'send pairs: the position of a different partner for each card';
+  if (question.kind === 'fill')
+    return `send order: ${question.pieces} piece(s) of the bank, by position, any of them many times`;
+  if (question.kind === 'rhythmSequence')
+    return `send order: ${question.places} card(s) of the bank, by position, any of them many times`;
   if (question.kind === 'sequence') return `send names: ${question.notes.length} of the cards, each one once`;
   if (question.kind === 'keySequence') return `send keys: ${question.notes.length} key(s), in order`;
   if (question.kind === 'soundSequence') {
@@ -97,6 +102,36 @@ export function questionJson(q: TrailQuestion, answer: TrailAnswer) {
  * the keys of the right name at their place, apart (a ✓ in every competency is never assumed).
  */
 export function componentsOf(question: TrailQuestion, answer: TrailAnswer) {
+  // T5 v2.0 (FILL): the length built and its rests, against those asked for (~ is near, never ✓)
+  if (question.kind === 'fill' && 'order' in answer) {
+    const pieces = answer.order.map((i) => question.bank[i]!);
+    return {
+      components: {
+        units: totalUnits(pieces),
+        total: question.units,
+        rests: pieces.filter((p) => p.rest).length,
+        restsAsked: question.rests,
+      },
+    };
+  }
+  // T5 v2.0 (RS): the cards right in their place, out of all
+  if (question.kind === 'rhythmSequence' && 'order' in answer) {
+    return {
+      components: {
+        right: question.answer.filter((card, i) => answer.order[i] === card).length,
+        total: question.places,
+      },
+    };
+  }
+  // T5 v2.0 (EP, RP): the links right, out of 3
+  if (question.kind === 'rhythmPairs' && 'pairs' in answer) {
+    return {
+      components: {
+        right: question.matches.filter((m, i) => answer.pairs[i] === m).length,
+        total: question.matches.length,
+      },
+    };
+  }
   // T1 v2.0 (ATO, TO, DO): the places right, out of all (DO: the moves, x/n)
   if (question.kind === 'soundSequence' && 'order' in answer) {
     return { components: { right: soundSequenceRight(question, answer.order), total: question.places } };

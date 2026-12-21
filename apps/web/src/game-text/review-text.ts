@@ -3,6 +3,7 @@ import { type Clef, type Letter, type PitchedNote, noteAtStep } from '@clube/the
 import type { TFunction } from 'i18next';
 import type { ReviewItemDto } from '../api/generated';
 import { listenQuestionText, optionLabel } from './listen-text';
+import { fillTitle, rhythmOptionWords, rhythmQuestionText, rhythmSpotTitle } from './rhythm-text';
 import { findPromptText, keyName, letterName, nameQuestionText, noteToTap } from './keyboard-text';
 import { reportNoteLabel } from './report-text';
 import { noteOfStaffText, touchNames } from './staff-game-text';
@@ -10,7 +11,7 @@ import { levelText, substageTitle } from './trail-text';
 
 /** An error that can only be asked again with the sound on (Ouça e responda). */
 export const needsSound = (item: ReviewItemDto): boolean =>
-  item.question.kind === 'listen' || item.question.kind === 'soundSequence';
+  item.question.kind === 'listen' || item.question.kind === 'soundSequence' || item.question.kind === 'rhythmSequence';
 
 /** One error of the Revisão in words: the part, the subject and the last answer. */
 export interface ReviewItemText {
@@ -148,6 +149,31 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
     const lastAnswer = told ? tr(`${said}.youChose`, { answer: letterName(given) }) + times : missed;
     return { label, origin, subject: onStaff(t, note, clef), lastAnswer };
   }
+  // T5: the question itself; a chosen figure, name or length is said, a card or a board is not
+  if (q.kind === 'rhythm') {
+    const at = (i: number | undefined) => (i === undefined || !q.options[i] ? '' : rhythmOptionWords(t, q.options[i]));
+    const chosen = at(item.lastAnswer.optionIndex);
+    return {
+      label,
+      origin,
+      subject: at(item.rightAnswer.optionIndex),
+      context: rhythmQuestionText(t, q).title,
+      lastAnswer: chosen ? tr(`${said}.youChose`, { answer: chosen }) + times : missed,
+    };
+  }
+  if (q.kind === 'rhythmSpot') return { label, origin, subject: rhythmSpotTitle(t, q), lastAnswer: missed };
+  if (q.kind === 'fill') return { label, origin, subject: fillTitle(t, q), lastAnswer: missed };
+  if (q.kind === 'rhythmPairs') {
+    const rests = q.partners.every((g) => g.rest);
+    return {
+      label,
+      origin,
+      subject: t(rests ? 'rhythm.questions.pairsRests' : 'rhythm.questions.pairsGroups'),
+      lastAnswer: missed,
+    };
+  }
+  if (q.kind === 'rhythmSequence')
+    return { label, origin, subject: t('rhythm.questions.sequence'), lastAnswer: missed };
   // T1 v2.0: what was built, never the sounds in words
   if (q.kind === 'soundSequence')
     return { label, origin, subject: t(`soundSequence.subject.${q.ask}`), lastAnswer: missed };

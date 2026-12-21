@@ -1,8 +1,9 @@
-import { type Clef, noteAtStep, toScientificPitch, whiteKeyNote } from '@clube/theory';
+import { type Clef, figureOfUnits, noteAtStep, toScientificPitch, whiteKeyNote } from '@clube/theory';
 import { optionKey } from '../listen/questions';
 import { noteInClef } from '../staff/staff-notes';
 import type { TrailGame } from '../trail/types';
 import type { QuestionEvidence } from '../v2/rounds';
+import type { RhythmOption, RhythmQuestion, RhythmSpotQuestion } from '../rhythm/questions';
 import { type OptionQuestion, type TrailQuestion, hasOptions } from './questions';
 
 /** A part at a level. */
@@ -47,18 +48,28 @@ export function gameOf({ kind }: Pick<TrailQuestion, 'kind'>): TrailGame {
     // T1 v2.0 (ATO, TO, DO): Monte a sequência with sounds
     case 'soundSequence':
       return 'sequence';
+    // T5: Relâmpago, Ache o erro, Pares and Monte a sequência about durations
+    case 'rhythm':
+      return 'lightning';
+    case 'rhythmSpot':
+      return 'spot';
+    case 'rhythmPairs':
+      return 'pairs';
+    case 'rhythmSequence':
+      return 'sequence';
     default:
       return kind;
   }
 }
 
 /** True when the options are notes to look at, not words. */
-const drawnOptions = (q: OptionQuestion): q is Extract<OptionQuestion, { kind: 'spot' | 'sameNote' }> =>
-  q.kind === 'spot' || q.kind === 'sameNote';
+const drawnOptions = (q: OptionQuestion): q is Extract<OptionQuestion, { kind: 'spot' | 'sameNote' | 'rhythmSpot' }> =>
+  q.kind === 'spot' || q.kind === 'sameNote' || q.kind === 'rhythmSpot';
 
 /** True for a question answered with yes or no ("Dá" and "Não dá" too). */
 export function isYesNo(q: TrailQuestion): boolean {
-  if (!hasOptions(q) || drawnOptions(q)) return false;
+  // T5 has no yes-or-no question (maxYesNo 0)
+  if (!hasOptions(q) || drawnOptions(q) || q.kind === 'rhythm') return false;
   return q.options.some((o) => {
     const value = typeof o === 'string' ? o : o.value;
     return value === 'yes' || value === 'isSame';
@@ -96,6 +107,15 @@ export function questionType(q: TrailQuestion): string {
       return q.kind;
     case 'soundSequence':
       return `soundSequence:${q.ask}`;
+    // T5: what is asked, and for the spot cards what is written on them
+    case 'rhythm':
+      return `rhythm:${q.prompt.type}`;
+    case 'rhythmSpot':
+      return `rhythmSpot:${q.options[0]!.type}`;
+    case 'rhythmPairs':
+    case 'fill':
+    case 'rhythmSequence':
+      return q.kind;
     case 'place':
       return `place:${q.prompt.type}`;
     case 'listen': {
@@ -120,11 +140,16 @@ export function rightAnswerKey(q: TrailQuestion): string | undefined {
   if (q.kind === 'pairs') return q.matches.join('-');
   if (q.kind === 'sequence') return q.answer.join('-');
   if (q.kind === 'keySequence') return q.targets.join('-');
-  if (q.kind === 'soundSequence') return q.answer.join('-');
+  if (q.kind === 'soundSequence' || q.kind === 'rhythmSequence') return q.answer.join('-');
+  if (q.kind === 'rhythmPairs') return q.matches.join('-');
+  // any right way of filling: no answer to repeat
+  if (q.kind === 'fill') return undefined;
   if (!hasOptions(q)) return undefined;
   // T1 v2.0 (X2): the two together
   if (q.kind === 'listen' && q.correctSet) return q.correctSet.join('-');
   if (drawnOptions(q)) return `option${q.correctIndex}`;
+  // T5: a drawn figure changes place: what repeats is the button; a name or a value repeats itself
+  if (q.kind === 'rhythm') return rhythmAnswerKey(q.options[q.correctIndex]!, q.correctIndex);
   const option = q.options[q.correctIndex]!;
   if (typeof option === 'string') return option;
   // a drawing changes place: what repeats is the button
@@ -161,12 +186,59 @@ export function noteAsked(q: TrailQuestion): string | undefined {
     }
     case 'place':
       return toScientificPitch(noteAtStep(q.targets[0]!, q.clefSign ?? 'treble'));
+    // T5: the figure asked about, the duration being the subject
+    case 'rhythm':
+    case 'rhythmSpot':
+      return figureAsked(q);
     // several notes
+    case 'rhythmPairs':
+    case 'fill':
+    case 'rhythmSequence':
     case 'pairs':
     case 'sequence':
     case 'keySequence':
     case 'listen':
     case 'statement':
+      return undefined;
+  }
+}
+
+/** T5: the key of the right option of a Relâmpago about durations (see `rightAnswerKey`). */
+function rhythmAnswerKey(option: RhythmOption, place: number): string {
+  if (option.kind === 'symbol') return `option${place}`;
+  if (option.kind === 'name') return `${option.rest ? 'rest' : 'figure'}:${option.figure}`;
+  return `${option.kind}:${option.value}`;
+}
+
+/**
+ * T5: the figure a question is about, so the same figure does not come 3 times in a row
+ * (`maxConsecutiveSameFigure` 2): the one shown or asked for, or the right one among those drawn.
+ */
+function figureAsked(q: RhythmQuestion | RhythmSpotQuestion): string | undefined {
+  if (q.kind === 'rhythmSpot') {
+    const card = q.options[q.correctIndex]!;
+    return card.type === 'stem' ? undefined : `${'rest' in card && card.rest ? 'rest' : 'figure'}:${card.figure}`;
+  }
+  const p = q.prompt;
+  switch (p.type) {
+    case 'name':
+    case 'value':
+      return `${p.shown.rest ? 'rest' : 'figure'}:${p.shown.figure}`;
+    case 'symbol':
+      return `${p.rest ? 'rest' : 'figure'}:${p.figure}`;
+    case 'ratio':
+      return `figure:${p.big}:${p.small}`;
+    case 'doubleHalf':
+      return `figure:${p.figure}`;
+    case 'valueSymbol':
+      return `${p.rest ? 'rest' : 'figure'}:${figureOfUnits(p.units)}`;
+    case 'compare':
+    case 'trait': {
+      const right = q.options[q.correctIndex]!;
+      return right.kind === 'symbol' ? `${right.rest ? 'rest' : 'figure'}:${right.figure}` : undefined;
+    }
+    // stems, groups and sums are about no one figure
+    default:
       return undefined;
   }
 }

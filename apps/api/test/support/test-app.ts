@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { type TrailAnswer, type TrailQuestion, hasOptions } from '@clube/games';
+import { type TrailAnswer, type TrailQuestion, fillExample, hasOptions } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
@@ -85,7 +85,14 @@ export function answerTo(q: TrailQuestion, right: boolean): TrailAnswer {
     const [step] = q.targets as [number];
     return { step: right ? step : step === q.maxStep ? step - 1 : step + 1 };
   }
-  if (q.kind === 'pairs') return { pairs: right ? q.matches : [...q.matches.slice(1), q.matches[0]!] };
+  if (q.kind === 'pairs' || q.kind === 'rhythmPairs') {
+    return { pairs: right ? q.matches : [...q.matches.slice(1), q.matches[0]!] };
+  }
+  // T5: a way to fill the length, or the longest piece in every place (always too long, and no rest)
+  if (q.kind === 'fill') return { order: right ? fillExample(q) : Array.from({ length: q.pieces }, () => 0) };
+  // T5: the cards heard, or each place with the next card (no place right)
+  if (q.kind === 'rhythmSequence')
+    return { order: right ? [...q.answer] : q.answer.map((a) => (a + 1) % q.cards.length) };
   if (q.kind === 'sequence') return { names: right ? q.answer : [...q.answer.slice(1), q.answer[0]!] };
   // a semitone below each key: never the key, never its name
   if (q.kind === 'keySequence') return { keys: right ? [...q.targets] : q.targets.map((key) => key - 1) };

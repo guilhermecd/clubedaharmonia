@@ -9,6 +9,12 @@ import { Staff } from './Staff';
 
 type Side = 'note' | 'name';
 
+/** T5: a card drawn by the game (a figure, a group, a rest), with what screen readers say. */
+export interface PairDrawing {
+  content: ReactNode;
+  label: string;
+}
+
 /** How a card shows: alone, waiting for its pair, linked; and after the answer. */
 const LOOKS = {
   idle: 'border-borda bg-superficie text-texto enabled:hover:border-primaria',
@@ -37,9 +43,15 @@ export function PairsBoard({
   disabled = false,
   matches,
   sounding,
+  drawings,
   onReady,
 }: {
   cards: readonly PairCard[];
+  /**
+   * T5: the two columns drawn by the game instead of notes and names (`cards` and `names` empty):
+   * figures on the left, groups or rests of the same length on the right.
+   */
+  drawings?: { cards: readonly PairDrawing[]; partners: readonly PairDrawing[] } | undefined;
   names: readonly Letter[];
   /** Instead of the names: the same notes on the other clef. */
   partners?: readonly PairCard[] | undefined;
@@ -52,13 +64,15 @@ export function PairsBoard({
 }) {
   const { t } = useTranslation();
   // the name linked to each card
-  const [links, setLinks] = useState<readonly (number | undefined)[]>(() => cards.map(() => undefined));
+  const rows = drawings?.cards.length ?? cards.length;
+  const [links, setLinks] = useState<readonly (number | undefined)[]>(() =>
+    Array.from({ length: rows }, () => undefined),
+  );
   /** A card tapped and still without a pair. */
   const [chosen, setChosen] = useState<{ side: Side; index: number }>();
   const locked = disabled || Boolean(matches);
   const pairs = links.filter((name) => name !== undefined);
   const shown = matches ?? links;
-  const rows = cards.length;
   const isRight = (card: number) => matches !== undefined && links[card] === matches[card];
 
   const tap = (side: Side, index: number) => {
@@ -93,7 +107,7 @@ export function PairsBoard({
       <span
         aria-hidden="true"
         // two staves leave less room: the number goes over the end of the lines
-        className={`flex w-7 shrink-0 flex-col items-center gap-1 ${partners ? 'absolute right-1 bg-inherit' : ''}`}
+        className={`flex w-7 shrink-0 flex-col items-center gap-1 ${partners || drawings ? 'absolute right-1 bg-inherit' : ''}`}
       >
         {card >= 0 && shown[card] !== undefined && (
           <span className="flex size-7 items-center justify-center rounded-full border-2 border-current text-base font-extrabold">
@@ -142,29 +156,43 @@ export function PairsBoard({
     place: placeInClef(t, note, clefSign),
     clef: clefName(t, clefSign),
   });
-  const columns = partners
-    ? 'grid-cols-[minmax(0,1fr)_2rem_minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_4rem_minmax(0,1fr)]'
-    : 'grid-cols-[minmax(0,1.6fr)_2.5rem_minmax(0,1fr)] md:grid-cols-[minmax(0,1.6fr)_4rem_minmax(0,1fr)]';
+  const columns =
+    partners || drawings
+      ? 'grid-cols-[minmax(0,1fr)_2rem_minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_4rem_minmax(0,1fr)]'
+      : 'grid-cols-[minmax(0,1.6fr)_2.5rem_minmax(0,1fr)] md:grid-cols-[minmax(0,1.6fr)_4rem_minmax(0,1fr)]';
 
   return (
     <div className="flex flex-col gap-2">
       <div className={`grid ${columns}`}>
         {column(
           'note',
-          cards.map((pairCard, i) => {
+          drawings?.cards.map((drawn, i) => {
             const name = shown[i];
-            const words = placeWords(pairCard, i);
+            const label =
+              name === undefined ? drawn.label : t('rhythm.labels.linked', { item: drawn.label, number: i + 1 });
             return button(
               'note',
               i,
-              name === undefined
-                ? t('staff.pairs.card', words)
-                : partners
-                  ? t('staff.pairs.cardWithPartner', { ...words, partner: name + 1 })
-                  : t('staff.pairs.cardLinked', { ...words, note: letterName(names[name]!) }),
-              staff(pairCard, i),
+              label,
+              <span aria-hidden="true" className="flex min-w-0 flex-1 justify-center">
+                {drawn.content}
+              </span>,
             );
-          }),
+          }) ??
+            cards.map((pairCard, i) => {
+              const name = shown[i];
+              const words = placeWords(pairCard, i);
+              return button(
+                'note',
+                i,
+                name === undefined
+                  ? t('staff.pairs.card', words)
+                  : partners
+                    ? t('staff.pairs.cardWithPartner', { ...words, partner: name + 1 })
+                    : t('staff.pairs.cardLinked', { ...words, note: letterName(names[name]!) }),
+                staff(pairCard, i),
+              );
+            }),
         )}
         {/* absolute: the drawing never makes the board taller */}
         <div className="relative">
@@ -194,15 +222,29 @@ export function PairsBoard({
         </div>
         {column(
           'name',
-          partners?.map((partner, i) => {
+          drawings?.partners.map((drawn, i) => {
             const card = shown.indexOf(i);
-            const words = placeWords(partner, i);
-            const label =
-              card < 0 ? t('staff.pairs.partner', words) : t('staff.pairs.partnerLinked', { ...words, note: card + 1 });
-            // it lights with its own note, also before the links are graded
-            const note = cards.findIndex((c) => samePitchedNote(c.note, partner.note));
-            return button('name', i, label, staff(partner, note));
+            const label = card < 0 ? drawn.label : t('rhythm.labels.linked', { item: drawn.label, number: card + 1 });
+            return button(
+              'name',
+              i,
+              label,
+              <span aria-hidden="true" className="flex min-w-0 flex-1 justify-center">
+                {drawn.content}
+              </span>,
+            );
           }) ??
+            partners?.map((partner, i) => {
+              const card = shown.indexOf(i);
+              const words = placeWords(partner, i);
+              const label =
+                card < 0
+                  ? t('staff.pairs.partner', words)
+                  : t('staff.pairs.partnerLinked', { ...words, note: card + 1 });
+              // it lights with its own note, also before the links are graded
+              const note = cards.findIndex((c) => samePitchedNote(c.note, partner.note));
+              return button('name', i, label, staff(partner, note));
+            }) ??
             names.map((letter, i) => {
               const card = shown.indexOf(i);
               const note = letterName(letter);

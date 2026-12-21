@@ -2101,6 +2101,9 @@ export const ptBR = {
     beats_other: '{{count}} tempos',
     halfBeat: '1/2 tempo',
     quarterBeat: '1/4 de tempo',
+    threeQuarters: '3/4 de tempo',
+    beatsAndHalf_one: '{{count}} tempo e meio',
+    beatsAndHalf_other: '{{count}} tempos e meio',
     count_one: '{{count}} figura',
     count_other: '{{count}} figuras',
     words: {

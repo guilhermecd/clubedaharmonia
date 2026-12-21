@@ -34,13 +34,15 @@ const tr = (t: TFunction) => t as unknown as Translate;
 export const figureName = (t: TFunction, figure: Figure, rest = false): string =>
   tr(t)(rest ? `rhythm.rests.${figure}` : `rhythm.figures.${figure}`);
 
-/** "2 tempos", "1/2 tempo", "1/4 de tempo", from sixteenths. */
+/** "2 tempos", "1/2 tempo", "1 tempo e meio", "1/4 de tempo", from sixteenths. */
 export function unitsText(t: TFunction, units: number): string {
-  if (units % QUARTER_BEAT === 0) return tr(t)('rhythm.beats', { count: units / QUARTER_BEAT });
-  if (units === QUARTER_BEAT / 2) return tr(t)('rhythm.halfBeat');
-  if (units === QUARTER_BEAT / 4) return tr(t)('rhythm.quarterBeat');
-  // a length no question asks (3/4 of a beat): its parts
-  return [unitsText(t, units - (units % 2)), unitsText(t, units % 2)].join(' + ');
+  const beats = Math.floor(units / QUARTER_BEAT);
+  const rest = units % QUARTER_BEAT;
+  if (rest === 0) return tr(t)('rhythm.beats', { count: beats });
+  if (beats === 0)
+    return tr(t)(rest === 2 ? 'rhythm.halfBeat' : rest === 1 ? 'rhythm.quarterBeat' : 'rhythm.threeQuarters');
+  if (rest === 2) return tr(t)('rhythm.beatsAndHalf', { count: beats });
+  return `${tr(t)('rhythm.beats', { count: beats })} + ${unitsText(t, rest)}`;
 }
 
 /** A group as screen readers hear it: "mínima", "2 colcheias unidas por uma barra". */

@@ -34,4 +34,4 @@ INC-01–08 tratados na especificação, não comprovação de implantação; IN
 
 ## 4. Entregáveis e precedência
 
-[Metodologia v3.0](../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.0.md), [matriz v0.7](../metodologia/MATRIZ-COMPETENCIAS-T1-T6-v0.7.md), [contrato](../metodologia/CONTRATO-PEDAGOGICO-DOS-JOGOS.md), [registro v3.0](../validacao/REGISTRO-DE-DECISOES-v3.0.md), [validação V1–V5](../validacao/PLANO-VALIDACAO-T1-T6.md), [compatibilização](PLANO-COMPATIBILIZACAO.md), [T6 v2.0](../trilha/T6-compasso-simples/revisao-v2.0/README.md). Predecessores preservados na main base. A revisão não substitui a configuração ativa. A próxima fase deve executar validação, não declarar eficácia ou implantar automaticamente.
+Metodologia v3.0, matriz v0.7, [contrato](../metodologia/CONTRATO-PEDAGOGICO-DOS-JOGOS-v1.3.md), registro v3.0, validação V1–V5, [compatibilização](PLANO-COMPATIBILIZACAO.md), [T6 v2.0](../trilha/T6-compasso-simples/revisao-v2.0/README.md). Predecessores preservados na main base. A revisão não substitui a configuração ativa. A próxima fase deve executar validação, não declarar eficácia ou implantar automaticamente.

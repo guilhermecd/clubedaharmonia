@@ -1,6 +1,6 @@
 # Versão sucessora — integração T9
 
-19/12/2026. Predecessor: [PLANO-VALIDACAO-T1-T8-v1.3.md](PLANO-VALIDACAO-T1-T8-v1.3.md). Texto anterior preservado; extensão T9 prevalece para a etapa e totais atuais.
+19/12/2026. Predecessor: PLANO-VALIDACAO-T1-T8-v1.3.md. Texto anterior preservado; extensão T9 prevalece para a etapa e totais atuais.
 
 # Versão sucessora — integração T8
 
@@ -8,7 +8,7 @@
 
 # Plano integrado de validação T1–T7 — v1.2
 
-Aprovado CT-D14/P06 e refinado pelas 18 decisões D18-P01–P12/F01–F06 em 18/12/2026. Predecessor [v1.1](PLANO-VALIDACAO-T1-T6-v1.1.md) preservado; extensão T7-R11/R06 autorizada. Execução pendente. Público prioritário 8–11, demais 8–15; nenhuma conclusão empírica nesta entrega. Cinco fases, gates documentados. Responsável pelo produto aprova mudanças; professores revisam, equipe técnica testa. Não confundir autorização pedagógica com implantação.
+Aprovado CT-D14/P06 e refinado pelas 18 decisões D18-P01–P12/F01–F06 em 18/12/2026. Predecessor v1.1 preservado; extensão T7-R11/R06 autorizada. Execução pendente. Público prioritário 8–11, demais 8–15; nenhuma conclusão empírica nesta entrega. Cinco fases, gates documentados. Responsável pelo produto aprova mudanças; professores revisam, equipe técnica testa. Não confundir autorização pedagógica com implantação.
 
 | Fase | Participantes | Procedimentos | Critério de avanço / saída |
 |---|---|---|---|
@@ -42,7 +42,7 @@ A: D11 revisada 196 rodadas mínimas (161+35); B: híbrido 136 (112+24). Mesmas 
 
 Consentimento apropriado dos responsáveis e assentimento das crianças; participação voluntária, possibilidade de interromper, não prejudicar progresso. Minimização e pseudonimização, acesso restrito e prazo de retenção acordado antes da coleta; não publicar dados identificáveis, imagens ou gravações de crianças no GitHub. Relatar resultados agregados e limitações, diferenciar observação de hipótese. Não classificar musicalidade global ou diagnosticar audição. 
 
-D18 concluída documentalmente: [estudo de referência v1.0](../referencias/D18-PESQUISA-PEDAGOGICA-EXTERNA-v1.0.md), [decisões aprovadas](REGISTRO-APROVACAO-D18.md), [metodologia v3.1](../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.1.md). Evidências externas sustentam princípios, não parâmetros exatos ou eficácia digital. Revisões de currículo e implantação dependem de decisões posteriores do proprietário.
+D18 concluída documentalmente: [estudo de referência v1.0](../referencias/D18-PESQUISA-PEDAGOGICA-EXTERNA-v1.0.md), [decisões aprovadas](REGISTRO-APROVACAO-D18.md), metodologia v3.1. Evidências externas sustentam princípios, não parâmetros exatos ou eficácia digital. Revisões de currículo e implantação dependem de decisões posteriores do proprietário.
 
 
 ## Refinamentos D18 — V1/V2: instrumentos de referência

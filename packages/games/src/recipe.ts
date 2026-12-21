@@ -2,7 +2,7 @@
  * Rounds of revision 2.0: a level is a recipe, an exact count of questions per family
  * ("AG 4 · AA 4 · AR 2"), not an even share of types (`planTypes`, version 1.0).
  * Rules of the approved sheets and of the games' pedagogical contract
- * (`docs/metodologia/CONTRATO-PEDAGOGICO-DOS-JOGOS.md`):
+ * (`docs/metodologia/CONTRATO-PEDAGOGICO-DOS-JOGOS-v1.3.md`):
  * - exactly 10 questions, the counts of the recipe;
  * - the same family at most 3 times in a row, unless the objective has an approved exception;
  * - at most 2 yes-or-no questions (none in T5 and T6);

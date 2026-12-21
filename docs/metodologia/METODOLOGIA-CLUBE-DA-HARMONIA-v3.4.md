@@ -1,6 +1,6 @@
 # Versão sucessora — integração T9
 
-19/12/2026. Predecessor: [METODOLOGIA-CLUBE-DA-HARMONIA-v3.3.md](METODOLOGIA-CLUBE-DA-HARMONIA-v3.3.md). Texto anterior preservado; extensão T9 prevalece para a etapa e totais atuais.
+19/12/2026. Predecessor: METODOLOGIA-CLUBE-DA-HARMONIA-v3.3.md. Texto anterior preservado; extensão T9 prevalece para a etapa e totais atuais.
 
 # Versão sucessora — integração T8
 
@@ -8,7 +8,7 @@
 
 # Clube da Harmonia — Referencial metodológico integrado v3.2
 
-18/12/2026. Estado pedagógico vigente T1–T7 aprovado documentalmente. [v3.1](METODOLOGIA-CLUBE-DA-HARMONIA-v3.1.md) preservada. D18 integrada; D19 aberta T8–T12. T7-R01–R12 autorizadas; validação/implantação pendentes.
+18/12/2026. Estado pedagógico vigente T1–T7 aprovado documentalmente. v3.1 preservada. D18 integrada; D19 aberta T8–T12. T7-R01–R12 autorizadas; validação/implantação pendentes.
 
 ## 1. Finalidade e percurso
 
@@ -47,7 +47,7 @@ T1→T2 sem ouvido absoluto; T2→T3 nome ≠ altura ≠ posição; T3→T4 inte
 
 Explorar → compreender (explicação curta e exemplo resolvido) → completar (problema parcialmente resolvido quando pertinente) → praticar de modo independente → aplicar em novo contexto → recuperar posteriormente. Os apoios são graduais, dispensáveis se o aluno já compreende, não etapas obrigatórias adicionais. Laboratórios não pontuados, livre exploração, referências não reveladoras. Não impor tamanho artificial, usar nova mecânica apenas se habilidade exigir; preferir reaproveitamento. Sem execução de ritmo, canto ou toque cronometrado avaliado na v1. Professores podem incentivar prática musical presencial.
 
-Objetivo estável deve declarar ação observável, condição (alcance, referência, modalidade), evidência, pré-requisito, erro diagnóstico, critério de passagem, família/jogo, fonte e situação de validação. Distinguir exposição, evidência visual, auditiva e produção. Matriz [v0.8](MATRIZ-COMPETENCIAS-T1-T7-v0.8.md) é referência transversal; objetivos e restrições específicas vêm das fichas. 129 objetivos e 133 receitas; T6 e T7 têm A/B/C na revisão final. Não contar a mesma questão como múltiplos itens; origem da revisão explícita. Apoio neutro e reprodução livre não invalidam; ajuda reveladora transforma em prática guiada e substitui item por equivalente; falha/invalidação sem substituição deixa rodada inconclusiva.
+Objetivo estável deve declarar ação observável, condição (alcance, referência, modalidade), evidência, pré-requisito, erro diagnóstico, critério de passagem, família/jogo, fonte e situação de validação. Distinguir exposição, evidência visual, auditiva e produção. Matriz v0.8 é referência transversal; objetivos e restrições específicas vêm das fichas. 129 objetivos e 133 receitas; T6 e T7 têm A/B/C na revisão final. Não contar a mesma questão como múltiplos itens; origem da revisão explícita. Apoio neutro e reprodução livre não invalidam; ajuda reveladora transforma em prática guiada e substitui item por equivalente; falha/invalidação sem substituição deixa rodada inconclusiva.
 
 ## 4. Progressão, D11 e D17
 
@@ -55,13 +55,13 @@ Objetivo estável deve declarar ação observável, condição (alcance, referê
 
 ## 5. Domínio, transferência, retenção e evidências
 
-CP experimental ≥10 válidos independentes, ≥2 momentos predefinidos, ≥5 por momento, ≥80% ✓ em cada, cobertura essencial correta; incluir erros e ~ válidos. Não selecionar retrospectivamente melhores rodadas; sessões em dias distintos como referência de piloto, não obrigação. Registrar etapa, versão, nível, origem, família, competência primária e complementares, componentes, resultado, ajuda, validade, momento, intervalo real. Evidência compartilhada explícita e item único. Diferenciar aprendizagem imediata, transferência inédita, retenção posterior, amostra insuficiente, lacuna de cobertura e liberação. Sem novas barreiras. C14 exige seis dimensões, três fórmulas e contraste 2/4–4/4. Indicadores em [matriz](MATRIZ-COMPETENCIAS-T1-T7-v0.8.md).
+CP experimental ≥10 válidos independentes, ≥2 momentos predefinidos, ≥5 por momento, ≥80% ✓ em cada, cobertura essencial correta; incluir erros e ~ válidos. Não selecionar retrospectivamente melhores rodadas; sessões em dias distintos como referência de piloto, não obrigação. Registrar etapa, versão, nível, origem, família, competência primária e complementares, componentes, resultado, ajuda, validade, momento, intervalo real. Evidência compartilhada explícita e item único. Diferenciar aprendizagem imediata, transferência inédita, retenção posterior, amostra insuficiente, lacuna de cobertura e liberação. Sem novas barreiras. C14 exige seis dimensões, três fórmulas e contraste 2/4–4/4. Indicadores em [matriz](MATRIZ-COMPETENCIAS-T1-T11-v0.12.md).
 
 Dia 0 consolidação; dia 1 recuperação, dia 3 variação, dias 7/14 retenção/transferência; 1–3 opcionais, sem dívida nem penalização; recuperar antes das etapas dependentes. Dia 30: investigação complementar opcional em C01, C08, C11, C12, C14 inicialmente, sem bloqueio; ver plano V1–V5 v1.1. Separar medida independente antes de apoio de recuperação corretiva; registrar intervalo real e exposições intermediárias. Priorizar C05, C15/16 e C08/09 nos períodos de ausência, sem inserir indiscriminadamente em receitas obrigatórias. Medir tempo real, fadiga e autonomia, não apenas pontuação.
 
 ## 6. Jogos, receitas e feedback
 
-[Contrato pedagógico](CONTRATO-PEDAGOGICO-DOS-JOGOS-v1.1.md) define oito mecânicas. 3–4 famílias significativas quando viável e previsto, máximo 3 da mesma consecutivas, Sim/Não no máximo 2 (T5/T6 zero), limites locais de jogos longos com exceções aprovadas por objetivo. Balancear seleção simples por aridade piso/teto e alternar excedentes, respeitar ordem semântica; sem percentual impossível. Não modificar gabaritos locais nem criar alternativas artificiais. Todas as condições obrigatórias e equivalências precisam ser satisfeitas; se impossível, novo conjunto ou registrar impossibilidade, nunca relaxar silenciosamente. Diversidade musical, não decoração. 
+[Contrato pedagógico](CONTRATO-PEDAGOGICO-DOS-JOGOS-v1.3.md) define oito mecânicas. 3–4 famílias significativas quando viável e previsto, máximo 3 da mesma consecutivas, Sim/Não no máximo 2 (T5/T6 zero), limites locais de jogos longos com exceções aprovadas por objetivo. Balancear seleção simples por aridade piso/teto e alternar excedentes, respeitar ordem semântica; sem percentual impossível. Não modificar gabaritos locais nem criar alternativas artificiais. Todas as condições obrigatórias e equivalências precisam ser satisfeitas; se impossível, novo conjunto ou registrar impossibilidade, nunca relaxar silenciosamente. Diversidade musical, não decoração. 
 
 Áudio: estímulos originais, piano para alturas conforme ficha, timbre sustentado para duração; não gravar músicas de terceiros; controlar fontes, volume e pistas; replay livre, não revelar antes de responder. T5 80 BPM/quatro preparatórios neutros; T6 80 BPM/dois na escuta métrica, 12 pulsos, padrão controlado; sem confundir clique e ataque. Feedback completo comparador; enxuto experimental autorizado apenas T5/T6, correto e escolhido/contraste quando útil, demais sob demanda; parar ao avançar. Comparar feedback separadamente da progressão. 
 
@@ -71,9 +71,9 @@ Texto ≥16 px, alvos ≥48 px, ampliação legível da pauta, retrato, contrast
 
 ## 8. Referências, validação e governança
 
-Consultar diretamente páginas internas pertinentes, inclusive diagramas, distinguir paginação impressa/PDF e escolha do Clube de proposição do autor. Lacerda, Med, Ramires/Figueiredo, Chediak e Guest conforme cada ficha; Guest pertinente a teclado/pauta no v1, p.13 e alterações p.14, não fonte direta T5/T6. Não reproduzir exercícios ou livros. D18: [estudo de referência v1.0 com 23 referências](../referencias/D18-PESQUISA-PEDAGOGICA-EXTERNA-v1.0.md) e [18 decisões aprovadas](../validacao/REGISTRO-APROVACAO-D18.md). Estudo narrativo, não revisão sistemática formal. Distinguir evidências musicais/auditivas, evidências educacionais indiretas e hipóteses próprias; robustez e pertinência não são sinônimos. Sem comprovação empírica do Clube. [Plano V1–V5](../validacao/PLANO-VALIDACAO-T1-T7-v1.2.md) e [compatibilização](../planejamento/PLANO-COMPATIBILIZACAO.md). Sem resultados de professores, alunos, áudio ou testes nesta consolidação. Critérios e tempos experimentais não constituem eficácia científica. 
+Consultar diretamente páginas internas pertinentes, inclusive diagramas, distinguir paginação impressa/PDF e escolha do Clube de proposição do autor. Lacerda, Med, Ramires/Figueiredo, Chediak e Guest conforme cada ficha; Guest pertinente a teclado/pauta no v1, p.13 e alterações p.14, não fonte direta T5/T6. Não reproduzir exercícios ou livros. D18: [estudo de referência v1.0 com 23 referências](../referencias/D18-PESQUISA-PEDAGOGICA-EXTERNA-v1.0.md) e [18 decisões aprovadas](../validacao/REGISTRO-APROVACAO-D18.md). Estudo narrativo, não revisão sistemática formal. Distinguir evidências musicais/auditivas, evidências educacionais indiretas e hipóteses próprias; robustez e pertinência não são sinônimos. Sem comprovação empírica do Clube. Plano V1–V5 e [compatibilização](../planejamento/PLANO-COMPATIBILIZACAO.md). Sem resultados de professores, alunos, áudio ou testes nesta consolidação. Critérios e tempos experimentais não constituem eficácia científica. 
 
-Fonte oficial: main após revisão/merge pelo proprietário, versões pedagógicas aprovadas separadas das configurações ativas. Aprovado não significa validado nem implementado. D12: uma etapa por vez, consulta, proposta, aprovação, ficha e YAML separados, conferência, branch e PR, sem merge automático ou código sem autorização. Registro [v3.2](../validacao/REGISTRO-DE-DECISOES-v3.2.md) contém estado vigente. Preservar histórico, progresso e evidência por versão; T4.8 antiga não comprova auditiva nem T5.2 N3; não aplicar domínio retroativo. Futuras T8–T12 discutidas individualmente (D19).
+Fonte oficial: main após revisão/merge pelo proprietário, versões pedagógicas aprovadas separadas das configurações ativas. Aprovado não significa validado nem implementado. D12: uma etapa por vez, consulta, proposta, aprovação, ficha e YAML separados, conferência, branch e PR, sem merge automático ou código sem autorização. Registro v3.2 contém estado vigente. Preservar histórico, progresso e evidência por versão; T4.8 antiga não comprova auditiva nem T5.2 N3; não aplicar domínio retroativo. Futuras T8–T12 discutidas individualmente (D19).
 
 
 ## 9. Fundamentação científica complementar — D18 (P01–P12, F01–F06)

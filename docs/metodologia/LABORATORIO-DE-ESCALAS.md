@@ -10,7 +10,7 @@ Justificativa: favorecer autonomia, prática focalizada e generalização da est
 
 ## 2. Relação com a T8 e D18
 
-A [ficha T8](../trilha/T8-escala-maior/FICHA.md) já prevê laboratório opcional não pontuado com cinco escalas, criação de até 12 alturas e comparação auditiva de sequências de graus. A ampliação conceitual aprovada aproveita essa base, não cria uma obrigação adicional nem altera C20, receitas, objetivos, níveis ou cobertura exigida. Preservar ausência de instrumento físico ou canto obrigatório, apoio gradual e exploração não pontuada, conforme [metodologia v3.3](METODOLOGIA-CLUBE-DA-HARMONIA-v3.3.md) e [D18](../validacao/REGISTRO-APROVACAO-D18.md).
+A [ficha T8](../trilha/T8-escala-maior/FICHA.md) já prevê laboratório opcional não pontuado com cinco escalas, criação de até 12 alturas e comparação auditiva de sequências de graus. A ampliação conceitual aprovada aproveita essa base, não cria uma obrigação adicional nem altera C20, receitas, objetivos, níveis ou cobertura exigida. Preservar ausência de instrumento físico ou canto obrigatório, apoio gradual e exploração não pontuada, conforme metodologia v3.3 e [D18](../validacao/REGISTRO-APROVACAO-D18.md).
 
 D11 e D17 permanecem vigentes; híbrido, CP e recuperação espaçada mantêm seu caráter experimental. Treino escolhido pelo aluno não equivale a amostra independente de domínio; eventual uso de evidências depende de protocolo próprio aprovado.
 

@@ -1,6 +1,6 @@
 # Clube da Harmonia · Fundamentação metodológica aplicada à T7
 
-17/12/2026 · Adendo local ao [referencial metodológico](../../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA.md) e ao [registro geral](../../validacao/REGISTRO-DE-DECISOES.md). Não substitui os documentos consolidados nem altera retrospectivamente fichas T1–T6. Registra a aplicação do referencial aprovado e escolhas a validar. A [ficha T7](FICHA.md#fundamentação-bibliográfica-e-decisões-metodológicas) contém as referências bibliográficas completas, com páginas efetivamente examinadas e quadro comparativo. As decisões específicas foram transferidas para [REGISTRO-DE-DECISOES.md](REGISTRO-DE-DECISOES.md).
+17/12/2026 · Adendo local ao [referencial metodológico](../../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.4.md) e ao [registro geral](../../validacao/REGISTRO-DE-DECISOES-v3.4.md). Não substitui os documentos consolidados nem altera retrospectivamente fichas T1–T6. Registra a aplicação do referencial aprovado e escolhas a validar. A [ficha T7](FICHA.md#fundamentação-bibliográfica-e-decisões-metodológicas) contém as referências bibliográficas completas, com páginas efetivamente examinadas e quadro comparativo. As decisões específicas foram transferidas para [REGISTRO-DE-DECISOES.md](REGISTRO-DE-DECISOES.md).
 
 ## 1. Princípio estruturante: fenômeno, representação e aplicação
 

@@ -1,14 +1,14 @@
 # Versão sucessora — integração T11
 
-20/12/2026. Predecessor: [MATRIZ-COMPETENCIAS-T1-T10-v0.11.md](MATRIZ-COMPETENCIAS-T1-T10-v0.11.md). Texto anterior preservado; extensão T11 prevalece para a etapa e totais atuais.
+20/12/2026. Predecessor: MATRIZ-COMPETENCIAS-T1-T10-v0.11.md. Texto anterior preservado; extensão T11 prevalece para a etapa e totais atuais.
 
 # Versão sucessora — integração T10
 
-20/12/2026. Predecessor: [MATRIZ-COMPETENCIAS-T1-T9-v0.10.md](MATRIZ-COMPETENCIAS-T1-T9-v0.10.md). Texto anterior preservado; extensão T10 prevalece para a etapa e totais atuais.
+20/12/2026. Predecessor: MATRIZ-COMPETENCIAS-T1-T9-v0.10.md. Texto anterior preservado; extensão T10 prevalece para a etapa e totais atuais.
 
 # Versão sucessora — integração T9
 
-19/12/2026. Predecessor: [MATRIZ-COMPETENCIAS-T1-T8-v0.9.md](MATRIZ-COMPETENCIAS-T1-T8-v0.9.md). Texto anterior preservado; extensão T9 prevalece para a etapa e totais atuais.
+19/12/2026. Predecessor: MATRIZ-COMPETENCIAS-T1-T8-v0.9.md. Texto anterior preservado; extensão T9 prevalece para a etapa e totais atuais.
 
 # Versão sucessora — integração T8
 
@@ -16,7 +16,7 @@
 
 # Matriz transversal de competências musicais — v0.8
 
-18/12/2026. Extensão T7 aprovada T7-R03/R08, 19 IDs estáveis. [v0.7](MATRIZ-COMPETENCIAS-T1-T6-v0.7.md) preservada; nenhuma certificação empírica. As 16 competências anteriores mantêm IDs; vínculos T4 harmonizados com decisões aprovadas posteriores à v0.7.
+18/12/2026. Extensão T7 aprovada T7-R03/R08, 19 IDs estáveis. v0.7 preservada; nenhuma certificação empírica. As 16 competências anteriores mantêm IDs; vínculos T4 harmonizados com decisões aprovadas posteriores à v0.7.
 
 ## 1. Mapa vigente
 

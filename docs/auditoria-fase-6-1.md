@@ -2,7 +2,7 @@
 
 Branch `refactor/fase-6-1`, a partir da `chore/remove-v1-listen` (PR próprio). O padrão que saiu
 daqui está em `docs/arquitetura.md` e resumido no `CLAUDE.md`. Avaliação anterior:
-`docs/avaliacao-codigo-2026-12-21.md`.
+`docs/avaliacao-codigo-2026-12-21.md` (no histórico do Git).
 
 ## 1. Diagnóstico de antes
 

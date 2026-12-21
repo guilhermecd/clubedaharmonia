@@ -8,7 +8,7 @@
 - [Questões de referência](ITENS-DE-REFERENCIA.md) — propostas para V1, não banco obrigatório
 - [Transição T8](TRANSICAO-T8.md)
 - [Figuras originais](../figuras/)
-- [Matriz v0.8](../../../metodologia/MATRIZ-COMPETENCIAS-T1-T7-v0.8.md), [referencial v3.2](../../../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.2.md), [registro v3.2](../../../validacao/REGISTRO-DE-DECISOES-v3.2.md), [plano v1.2](../../../validacao/PLANO-VALIDACAO-T1-T7-v1.2.md)
+- Matriz v0.8, referencial v3.2, registro v3.2, plano v1.2
 
 A ficha é normativa para questões e gabaritos; YAML para estrutura desta versão. Não modificar configuração ativa/código, nem integrar automaticamente.
 

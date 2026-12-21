@@ -1,6 +1,6 @@
 # Versão sucessora — integração T9
 
-19/12/2026. Predecessor: [CONTRATO-PEDAGOGICO-DOS-JOGOS-v1.2.md](CONTRATO-PEDAGOGICO-DOS-JOGOS-v1.2.md). Texto anterior preservado; extensão T9 prevalece para a etapa e totais atuais.
+19/12/2026. Predecessor: CONTRATO-PEDAGOGICO-DOS-JOGOS-v1.2.md. Texto anterior preservado; extensão T9 prevalece para a etapa e totais atuais.
 
 # Versão sucessora — integração T8
 
@@ -8,7 +8,7 @@
 
 # Contrato pedagógico dos jogos — v1.1
 
-18/12/2026. CT-D05/06 e P03/P04 aprovadas; extensão T7-R10/R07. [v1.0](CONTRATO-PEDAGOGICO-DOS-JOGOS.md) preservada. Não é contrato de API. Regras locais de cada objetivo prevalecem sobre padrões gerais nos casos de exceção autorizada. Oito mecânicas, revisão mixed é orquestração, laboratório é guiado.
+18/12/2026. CT-D05/06 e P03/P04 aprovadas; extensão T7-R10/R07. v1.0 preservada. Não é contrato de API. Regras locais de cada objetivo prevalecem sobre padrões gerais nos casos de exceção autorizada. Oito mecânicas, revisão mixed é orquestração, laboratório é guiado.
 
 | ID de referência | Jogo | Acerto integral | Diagnóstico parcial e exceções |
 |---|---|---|---|
@@ -35,7 +35,7 @@ Equivalência nominal (mesmo nome, oitava distinta) ≠ MIDI (mesma altura entre
 
 ## Interface e QA
 
-Alvos ≥48 px, texto ≥16 px, notação real ampliável, contraste/símbolos, não depender exclusivamente de cor, arraste ou velocidade. Teste de áudio e replay livre, interromper som ao avançar. Acessibilidade não é pista por si; alternativa visual não certifica audição. Validar gabarito exaustivamente em bancos finitos e propriedades/amostras reproduzíveis em bancos grandes; nenhuma falha crítica conhecida. Consultar [metodologia](METODOLOGIA-CLUBE-DA-HARMONIA-v3.2.md) e fichas específicas.
+Alvos ≥48 px, texto ≥16 px, notação real ampliável, contraste/símbolos, não depender exclusivamente de cor, arraste ou velocidade. Teste de áudio e replay livre, interromper som ao avançar. Acessibilidade não é pista por si; alternativa visual não certifica audição. Validar gabarito exaustivamente em bancos finitos e propriedades/amostras reproduzíveis em bancos grandes; nenhuma falha crítica conhecida. Consultar [metodologia](METODOLOGIA-CLUBE-DA-HARMONIA-v3.4.md) e fichas específicas.
 
 ## Extensões locais T7
 

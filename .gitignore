@@ -44,3 +44,6 @@ apps/web/src/api/generated.ts
 
 # Prompts de trabalho (ficam fora do repositório)
 docs/prompt_*.md
+
+# Fotos de revisão de telas (vão anexadas ao PR, não ao git)
+docs/telas/

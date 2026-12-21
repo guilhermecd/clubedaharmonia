@@ -55,6 +55,8 @@ Tudo em `identidade-visual/` (veja `identidade-visual/MANUAL.md`). Logos em SVG 
 
 ## Padrões de arquitetura (decididos pelo Guilherme)
 
+A referência normativa é [docs/arquitetura.md](docs/arquitetura.md). Aplicar SOLID, DRY, KISS, YAGNI, coesão e responsabilidade única; não criar abstrações apenas para reduzir linhas. Mudanças arquiteturais materiais exigem justificativa, testes e revisão. Preservar contratos discriminados, validação de dados persistidos e projeção pública centralizada; não reintroduzir conversões ou defaults silenciosos.
+
 - **Backend e frontend separados.** O backend é uma API; o frontend só consome a API.
 - **O backend faz os cálculos e o processamento:** sorteio das rodadas, correção, pontuação, progresso e relatórios. O front exibe e envia; nenhuma regra de negócio vive só no front.
 - **Swagger com todas as rotas**, atualizado a cada rota nova.
@@ -135,10 +137,10 @@ Node 24 (`.node-version`, via `fnm`). Se `pnpm` não estiver no PATH, use `npx -
    **Tabela, busca e botão de criar** (`docs/prompt_claude_code_tabela_busca.md`): partes 1 a 4 (`DataTable`, `SearchField`, `CreateButton`, tela Turmas) feitas e aprovadas em 14/12/2026; parte 5 (alunos, tela Tarefas e rodadas do aluno, com `SearchableTable`) feita em 14/12/2026 e aprovada; veja `docs/diferencas-tabela-busca.md`.
 8. Monte a sequência na mesma casca.
 9. **T4 em 4 partes** (branch `t4`, veja `docs/diferencas-T4.md`): parte A (clave de fá, linhas suplementares, Relâmpago da T4.1 à T4.4) feita em 15/12/2026 e aprovada; parte B (Ache o erro na T4.2, T4.3 e T4.4) feita em 15/12/2026 e aprovada; parte C (Ponha na pauta, T4.6, e Pares nível 1, T4.5) feita em 15/12/2026 e aprovada; **T4.5 nível 2 e T4.8 (hastes)**, liberadas sem esperar os professores, feitas em 15/12/2026 e aprovadas; parte D (Monte a sequência, T4.7, T4.9, Treino livre e Trilha da turma preparada) feita em 15/12/2026 e aprovada. **T4 aberta** em 15/12/2026. Etapas em construção entram em `STAGES_IN_PROGRESS` (`packages/games/src/trail/stages.ts`); `PREVIEW_PARTS=true`, só na API local, deixa experimentar.
-   **Fase 6 (v2.0 oficial da T1 à T4, 1.0 removida):** branch `feat/v2-oficial`, em revisão. A migração dos dados (`pnpm migration:v2`, simulação por padrão; `--apply` e `--revert` só com autorização) não roda sozinha.
+   **Fase 6 (v2.0 oficial da T1 à T4, 1.0 removida):** integrada (PR #47). A migração dos dados (`pnpm migration:v2`, simulação por padrão; `--apply` e `--revert` só com autorização) não roda sozinha.
    **Fase 6.1 (qualidade e arquitetura):** integrada (PR #51). Camada Repository, `TransactionHost`, resposta da rodada numa transação, telas por tipo de pergunta, relógio do som protegido. Auditoria, dívidas e preparação da T5–T12 em `docs/auditoria-fase-6-1.md`.
-   **Fase 6.2 (contratos de questões):** branch `refactor/fase-6-2-question-contracts`, em revisão. Contrato único das perguntas, leitura validada do que está gravado, override do `effect` (alerta do Prisma; tirar quando o Prisma depender de `effect` ≥ 3.22.1). Veja `docs/implementacao-v2/fase-6-2-contratos.md`.
-10. Encaixar as etapas T5 a T12 quando as fichas forem escritas e validadas com os professores (o que cada uma pede da arquitetura: `docs/auditoria-fase-6-1.md`, seção 6).
+   **Fase 6.2 (contratos de questões):** integrada (PR #52). Contrato único das perguntas, leitura validada do que está gravado, override do `effect` (alerta do Prisma; tirar quando o Prisma depender de `effect` ≥ 3.22.1). Veja `docs/implementacao-v2/fase-6-2-contratos.md`.
+10. Próxima implementação: Fase 7 (T5), seguida de T6 a T12 conforme as fichas e configurações oficiais vigentes. Preservar pendências de validação pedagógica e não ativar conteúdo experimental sem autorização. A arquitetura de referência está em `docs/arquitetura.md`.
 
 Trabalhe em pedaços pequenos e só avance quando o anterior estiver funcionando e testado.
 

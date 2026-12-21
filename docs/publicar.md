@@ -33,6 +33,8 @@ A região é escolhida na criação do app. O banco está no Oregon, então a AP
 
 Depois disso, **não cole o `app.yaml` inteiro de novo**: os textos de exemplo apagariam os segredos. Para mudar algo, edite só a linha no painel e repita a mudança no arquivo.
 
+**Pré-visualização das etapas em construção** (só na homologação, nunca em produção): no componente **api**, a variável `PREVIEW_PARTS` = `true` (Run time); no componente **web**, a variável `VITE_PREVIEW_PARTS` = `true` (**Build time**, então a mudança só vale depois de publicar o site de novo). Com as duas, a etapa em construção (hoje a T5) aparece em **Trilhas** como "Pré-visualização", com o botão **Experimentar**. É só o professor quem joga: liberar para a turma, abrir para um aluno e passar tarefa continuam recusados.
+
 ## 4. Conferir
 
 1. `https://<endereço do app>/api/health` mostra `{"status":"ok","database":"ok"}`.

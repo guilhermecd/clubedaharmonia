@@ -1,6 +1,6 @@
 # T5 — Registro específico de decisões · v2.0
 
-18/12/2026. As 15 decisões arquiteturais e 7 complementares foram aprovadas explicitamente nesta conversa. Registro de arquitetura de 17/12/2026 preservado fora desta versão e decisões consolidadas abaixo. D11 vigente; D17 geral aberta; piloto T1–T5 experimental; T6 não modificada.
+18/12/2026. As 15 decisões arquiteturais e 7 complementares foram aprovadas explicitamente nesta conversa. Registro de arquitetura de 17/12/2026 preservado fora desta versão e decisões consolidadas abaixo. D11 vigente; D17 resolvida: boas acumuladas; piloto T1–T5 experimental; T6 não modificada.
 
 ## Arquitetura — 15 aprovadas
 
@@ -42,4 +42,17 @@ R01–R03 → D02/D03/P01; R04–R07 → D02/D04/D06/P02; R08–R10 → D07/D08/
 
 ## Pendências
 
-Validação docente e com alunos; áudio/relógio/envelope; gerador e balanceamento conjunto; renderização e acessibilidade; licenças; migração; comparação de D11/híbrido e feedback completo/enxuto; retenção e transferência. C14 e conferência transversal T1–T6 pendentes; D17 geral aberta. Sem código, sem merge e sem alteração T6.
+Validação docente e com alunos; áudio/relógio/envelope; gerador e balanceamento conjunto; renderização e acessibilidade; licenças; migração; comparação de D11/híbrido e feedback completo/enxuto; retenção e transferência. C14 e conferência transversal T1–T6 pendentes; D17 resolvida: boas acumuladas. Sem código, sem merge e sem alteração T6.
+
+
+## Consolidação 20/12/2026
+Base main ab037bc5e061a385f13a5bbe6a68cfdc734378de. As 22 decisões aprovadas são preservadas; textos anteriores registram a situação de 18/12. Novas escolhas de elaboração, submetidas à revisão neste PR:
+- T5-C01: promover a documentação v2.0 à pasta principal, mantendo histórico Git, sem ativar conteúdo.
+- T5-C02: aplicar D17 resolvida, D18 e contrato v1.3; híbrido inativo.
+- T5-C03: O19 A/B/C com duas variantes novas, sem aumentar rodadas nem alterar objetivos.
+- T5-C04: correção de redação no exemplo de quatro peças em três tempos.
+- T5-C05: evidência auditiva condicionada à reprodução; invalidação/substituição independente, sem bloqueio CP.
+- T5-C06: laboratório não pontuado e recuperação opcional, sem medir execução motora.
+- T5-C07: O04 não dependerá do componente legado retirado no PR #47; validar interface atual antes de implementar.
+- T5-C08: manter semínima-unidade apenas como convenção local; pausa de compasso inteiro, ponto, ligadura e métrica reservados à T6.
+Nenhuma decisão de implementação, ativação, migração ou merge foi tomada.

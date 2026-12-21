@@ -1,53 +1,2731 @@
-stage: T5
-title: Figuras e pausas
-games: [listen, lightning, spot, pairs, fill, sequence]
-# fill = Complete os tempos (novo) ; spot = Ache o erro ; pairs = Pares ; sequence = Monte a sequência
-substages:
-  - id: T5.1
-    title: O pulso
-    game: listen
-    levels: 1          # 1 a 4 tempos, sem figuras
-  - id: T5.2
-    title: As figuras
-    game: lightning
-    extraGames: [spot]
-    levels: 2          # semibreve a colcheia ; mais semicolcheia, hastes e pares ligados
-  - id: T5.3
-    title: Quanto vale
-    game: lightning
-    extraGames: [spot]
-    levels: 3          # 4, 2, 1 ; mais 1/2 ; mais 1/4
-  - id: T5.4
-    title: Dobro e metade
-    game: lightning
-    extraGames: [pairs]
-    levels: 2          # até a colcheia ; até a semicolcheia
-  - id: T5.5
-    title: As pausas
-    game: pairs
-    extraGames: [lightning, spot]
-    levels: 2          # 4 pausas ; 5 pausas
-  - id: T5.6
-    title: Complete os tempos
-    game: fill
-    extraGames: [lightning]
-    levels: 3          # inteiros ; colcheias ; pausas
-  - id: T5.7
-    title: Ouça o ritmo
-    game: listen
-    extraGames: [sequence]
-    levels: 3          # uma figura e linhas simples ; colcheias ; pausa e sequência
-  - id: T5.8
-    title: Revisão
-    game: mixed
-    levels: 2
-    finalRoundsToPass: 3
-rules:
-  questionsPerRound: 10
-  passScore: 8
-  roundsOnLastLevel: 2
-  beatUnit: quarter    # a semínima vale 1 tempo
-  bpm: 80
-  countInBeats: 4
-  maxLongQuestionPerRound: 3   # 4 para o jogo principal da T5.5 nível 2 e da T5.6 ; 2 Pares na T5.4 nível 1
-  maxListenInReview: 3
+{
+  "stage": "T5",
+  "title": "Figuras e pausas",
+  "version": "2.0",
+  "status": "consolidacao-documental-proposta-nao-implementada",
+  "active": false,
+  "approvedOn": "2026-12-18",
+  "games": [
+    "listen",
+    "lightning",
+    "spot",
+    "pairs",
+    "fill",
+    "sequence"
+  ],
+  "substages": [
+    {
+      "id": "T5.1",
+      "title": "O pulso",
+      "game": "listen",
+      "extraGames": [],
+      "levels": 1
+    },
+    {
+      "id": "T5.2",
+      "title": "As figuras e suas partes",
+      "game": "lightning",
+      "extraGames": [
+        "spot"
+      ],
+      "levels": 3
+    },
+    {
+      "id": "T5.3",
+      "title": "Quanto vale",
+      "game": "lightning",
+      "extraGames": [
+        "spot"
+      ],
+      "levels": 3
+    },
+    {
+      "id": "T5.4",
+      "title": "Dobro e metade",
+      "game": "lightning",
+      "extraGames": [
+        "pairs"
+      ],
+      "levels": 2
+    },
+    {
+      "id": "T5.5",
+      "title": "As pausas",
+      "game": "pairs",
+      "extraGames": [
+        "lightning",
+        "spot"
+      ],
+      "levels": 2
+    },
+    {
+      "id": "T5.6",
+      "title": "Complete os tempos",
+      "game": "fill",
+      "extraGames": [
+        "lightning"
+      ],
+      "levels": 3
+    },
+    {
+      "id": "T5.7",
+      "title": "Ouça o ritmo",
+      "game": "listen",
+      "extraGames": [
+        "sequence"
+      ],
+      "levels": 3
+    },
+    {
+      "id": "T5.8",
+      "title": "Revisão",
+      "game": "mixed",
+      "extraGames": [],
+      "levels": 2,
+      "finalRoundsToPass": 3
+    }
+  ],
+  "rules": {
+    "questionsPerRound": 10,
+    "passScore": 8,
+    "roundsOnLastLevel": 2,
+    "finalReviewRoundsD11": 3,
+    "pilot": {
+      "authorized": true,
+      "deployed": false,
+      "roundsRegular": 1,
+      "finalReviewGoodRounds": 2,
+      "accumulated": true,
+      "totalRounds": 20,
+      "finalReviewOrder": [
+        "A",
+        "B"
+      ]
+    },
+    "d11TotalRounds": 28,
+    "beatUnit": "quarter",
+    "bpm": 80,
+    "countInBeats": 4,
+    "maxLongQuestionPerRound": 3,
+    "maxListenInReview": 3,
+    "maxConsecutiveFamily": 3,
+    "maxConsecutiveSameFigure": 2,
+    "maxYesNo": 0,
+    "positionBalance": "diferença <=1 por grupo de opções viáveis; alternar excedente, registrar exceções",
+    "revealHelp": "guided_replace",
+    "replay": "free",
+    "partialCountsAsPass": false,
+    "teacherUnlock": true,
+    "exceptions": {
+      "O08": {
+        "pairs": 2
+      },
+      "O11": {
+        "pairs": 4
+      },
+      "O12": {
+        "fill": 4
+      },
+      "O13": {
+        "fill": 4
+      },
+      "O14": {
+        "fill": 4
+      },
+      "review": "mais de quatro famílias permitido"
+    },
+    "goodRoundsAccumulate": true,
+    "finalReviewOrderD11": [
+      "A",
+      "B",
+      "C"
+    ],
+    "invalidItem": "substituição independente equivalente; se impossível, rodada inconclusiva, sem erro musical",
+    "audioRequired": "reprodução integral dos estímulos necessários, sem confundir reprodução com atenção comprovada",
+    "cp": "experimental, não bloqueante; dois momentos prospectivos, >=5 itens independentes válidos por competência em cada, >=80% em cada, cobertura essencial"
+  },
+  "durationUnits": {
+    "unit": "semicolcheia",
+    "unitsPerBeat": 4,
+    "noteAndRest": {
+      "semibreve": 16,
+      "minima": 8,
+      "seminima": 4,
+      "colcheia": 2,
+      "semicolcheia": 1
+    }
+  },
+  "families": {
+    "PC": {
+      "game": "listen",
+      "action": "Contar intervalos completos de pulso",
+      "modality": "auditiva",
+      "soundRequired": true,
+      "competencyTarget": [
+        "C10"
+      ],
+      "regularOrigins": [
+        "T5-O01"
+      ],
+      "stimulus": "Trecho com pulsação regular, ataques ou sustentação; contar intervalos completos entre marcas inicial e final",
+      "alternativesAndDistractors": "1–4 tempos, valores próximos; preparação e clique terminal não contam",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "2 tempos com um som sustentado e cliques de referência → 2",
+      "feedbackRule": "Conte espaços de tempo, não ataques."
+    },
+    "PI": {
+      "game": "listen",
+      "action": "Selecionar trecho de duração solicitada",
+      "modality": "auditiva",
+      "soundRequired": true,
+      "competencyTarget": [
+        "C10"
+      ],
+      "regularOrigins": [
+        "T5-O01"
+      ],
+      "stimulus": "Ouvir dois trechos e escolher o de duração pedida em tempos",
+      "alternativesAndDistractors": "Trechos de durações distintas; ordem alternada",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Qual dura 3 tempos? A=2, B=3 → B",
+      "feedbackRule": "Compare intervalos completos."
+    },
+    "PR": {
+      "game": "listen",
+      "action": "Comparar durações: menos/igual/mais",
+      "modality": "auditiva",
+      "soundRequired": true,
+      "competencyTarget": [
+        "C10"
+      ],
+      "regularOrigins": [
+        "T5-O01"
+      ],
+      "stimulus": "Comparar duração total de dois trechos",
+      "alternativesAndDistractors": "Menor, igual, maior; igualdade pode ter número de ataques diferente",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "A=uma mínima, B=duas semínimas → igual",
+      "feedbackRule": "Número de ataques não determina duração."
+    },
+    "REG": {
+      "game": "listen",
+      "action": "Distinguir regularidade",
+      "modality": "auditiva",
+      "soundRequired": true,
+      "competencyTarget": [
+        "C10"
+      ],
+      "regularOrigins": [
+        "T5-O01"
+      ],
+      "stimulus": "Distinguir dois padrões de cliques, um regular e outro irregular",
+      "alternativesAndDistractors": "Mesmo total, número de cliques, timbre e intensidade; posição alternada",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "A intervalos 1/1/1/1/1; B 0,7/1,3/1/1,3/0,7 → A regular",
+      "feedbackRule": "Regularidade é igualdade dos intervalos."
+    },
+    "FN": {
+      "game": "lightning",
+      "action": "Nomear figura",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O02",
+        "T5-O03"
+      ],
+      "stimulus": "Nomear figura isolada, dentro do conjunto liberado",
+      "alternativesAndDistractors": "Quatro nomes distintos",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Cabeça vazia com haste → mínima",
+      "feedbackRule": "A forma identifica o valor relativo."
+    },
+    "NF": {
+      "game": "lightning",
+      "action": "Selecionar figura pelo nome",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O02"
+      ],
+      "stimulus": "Escolher figura solicitada pelo nome",
+      "alternativesAndDistractors": "Quatro figuras distintas",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Escolha colcheia → cabeça cheia, haste, um colchete",
+      "feedbackRule": "Observe cabeça, haste e colchetes."
+    },
+    "FB": {
+      "game": "lightning",
+      "action": "Identificar figura entre duas",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O02"
+      ],
+      "stimulus": "Distinguir duas figuras pela característica solicitada",
+      "alternativesAndDistractors": "Duas figuras distintas, só uma atende",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Qual tem cabeça vazia e haste? mínima ou semínima → mínima",
+      "feedbackRule": "Compare as cabeças."
+    },
+    "FG": {
+      "game": "lightning",
+      "action": "Identificar tipo em grafia/grupo",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O03"
+      ],
+      "stimulus": "Reconhecer figura isolada ou agrupada",
+      "alternativesAndDistractors": "Colcheias e semicolcheias com colchetes ou barras; perguntar o valor de cada nota",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Duas notas unidas por uma barra → colcheias",
+      "feedbackRule": "A barra substitui o colchete, sem mudar o valor."
+    },
+    "FE": {
+      "game": "spot",
+      "action": "Encontrar rótulo de figura errado",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O03"
+      ],
+      "stimulus": "Identificar associação figura–nome incorreta",
+      "alternativesAndDistractors": "Quatro cartões diferentes; substituir um rótulo pelo quinto ausente",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Semínima rotulada mínima entre três corretas → esse cartão",
+      "feedbackRule": "Confira forma e nome."
+    },
+    "HD": {
+      "game": "lightning",
+      "action": "Identificar direção da haste",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O04"
+      ],
+      "stimulus": "Escolher direção de haste de nota isolada em uma voz",
+      "alternativesAndDistractors": "Acima da terceira linha: para baixo; abaixo: para cima; terceira: ambas",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Nota na terceira linha → ambas",
+      "feedbackRule": "Na linha central são possíveis as duas direções."
+    },
+    "HL": {
+      "game": "lightning",
+      "action": "Identificar lado da haste",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O04"
+      ],
+      "stimulus": "Escolher lado da haste com direção indicada",
+      "alternativesAndDistractors": "Esquerda ou direita, não exigir altura",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Haste para baixo → esquerda",
+      "feedbackRule": "Para cima à direita; para baixo à esquerda."
+    },
+    "HE": {
+      "game": "spot",
+      "action": "Encontrar grafia de haste inválida",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O04"
+      ],
+      "stimulus": "Encontrar haste inadequada em quatro cartões",
+      "alternativesAndDistractors": "Apenas uma violação; centro admite ambas; sem grupos ou múltiplas vozes",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Nota abaixo da terceira linha, haste para baixo → incorreta",
+      "feedbackRule": "Use a posição em relação à linha central."
+    },
+    "FV": {
+      "game": "lightning",
+      "action": "Figura para valor",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O05",
+        "T5-O06",
+        "T5-O07"
+      ],
+      "stimulus": "Selecionar duração da figura na unidade semínima",
+      "alternativesAndDistractors": "O05 três opções; O06 quatro; O07 quatro de cinco, gabarito presente; valores liberados no objetivo",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Mínima → 2",
+      "feedbackRule": "A mínima dura duas semínimas."
+    },
+    "VF": {
+      "game": "lightning",
+      "action": "Valor para figura",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O05",
+        "T5-O06",
+        "T5-O07"
+      ],
+      "stimulus": "Selecionar figura que representa duração fornecida",
+      "alternativesAndDistractors": "O05 três opções; O06 quatro; O07 quatro de cinco, gabarito presente; uma correta",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "1/2 tempo → colcheia",
+      "feedbackRule": "Duas colcheias equivalem a uma semínima."
+    },
+    "VC": {
+      "game": "lightning",
+      "action": "Comparar valores",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O05",
+        "T5-O06",
+        "T5-O07"
+      ],
+      "stimulus": "Comparar valores relativos de duas figuras",
+      "alternativesAndDistractors": "Valores diferentes; maior/menor conforme enunciado",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Mínima ou colcheia: qual dura mais? → mínima",
+      "feedbackRule": "Compare duração, não tamanho do desenho."
+    },
+    "VE": {
+      "game": "spot",
+      "action": "Encontrar valor incorreto",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O07"
+      ],
+      "stimulus": "Identificar relação figura–valor errada",
+      "alternativesAndDistractors": "Quatro associações de cinco valores; um valor ausente substitui o correto",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Semicolcheia=1/2, três outras corretas → erro",
+      "feedbackRule": "Semicolcheia vale 1/4 nesta unidade."
+    },
+    "EQ": {
+      "game": "lightning",
+      "action": "Determinar quantas figuras menores cabem",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O08",
+        "T5-O09"
+      ],
+      "stimulus": "Selecionar proporção entre duas figuras",
+      "alternativesAndDistractors": "Razões 2,4,8 em O08; acrescentar 16 em O09; relações válidas",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Quantas colcheias equivalem a mínima? → 4",
+      "feedbackRule": "Divida o valor maior pelo menor."
+    },
+    "DM": {
+      "game": "lightning",
+      "action": "Identificar dobro/metade",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O08",
+        "T5-O09"
+      ],
+      "stimulus": "Determinar dobro ou metade de figura",
+      "alternativesAndDistractors": "Somente relações no conjunto estudado",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Metade da mínima → semínima",
+      "feedbackRule": "Cada passo na série divide por dois."
+    },
+    "GC": {
+      "game": "lightning",
+      "action": "Comparar dois grupos homogêneos",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O08",
+        "T5-O09"
+      ],
+      "stimulus": "Comparar duração de dois grupos",
+      "alternativesAndDistractors": "Até quatro peças por grupo; esquerda, igual, direita",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Mínima vs duas semínimas → igual",
+      "feedbackRule": "Some as durações de cada lado."
+    },
+    "EP": {
+      "game": "pairs",
+      "action": "Associar equivalências de duração",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O08",
+        "T5-O09"
+      ],
+      "stimulus": "Parear três figuras com grupos homogêneos equivalentes de duas ou quatro figuras menores",
+      "alternativesAndDistractors": "Bijeção sem duplicatas de valor dentro do conjunto de respostas",
+      "correction": "Integral: 3 pares; parcial: 1; incorreta: 0 (2 não é possível em bijeção).",
+      "referenceExample": "Semibreve ↔ duas mínimas; mínima ↔ duas semínimas; semínima ↔ duas colcheias",
+      "feedbackRule": "Compare a duração de cada par."
+    },
+    "RP": {
+      "game": "pairs",
+      "action": "Associar figuras e pausas",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O10",
+        "T5-O11"
+      ],
+      "stimulus": "Parear três figuras com suas pausas",
+      "alternativesAndDistractors": "Três pares bijetivos; símbolos com valores distintos",
+      "correction": "Integral: 3 pares; parcial: 1; incorreta: 0 (2 não é possível em bijeção).",
+      "referenceExample": "mínima ↔ pausa de mínima; semínima ↔ sua pausa; colcheia ↔ sua pausa",
+      "feedbackRule": "Silêncio ocupa a mesma duração nominal."
+    },
+    "RN": {
+      "game": "lightning",
+      "action": "Nomear pausa",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O10"
+      ],
+      "stimulus": "Nomear pausa mostrada",
+      "alternativesAndDistractors": "Quatro tipos em O10; configuração define o conjunto",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Retângulo sobre a terceira linha → pausa de mínima",
+      "feedbackRule": "A posição do retângulo distingue as pausas."
+    },
+    "NR": {
+      "game": "lightning",
+      "action": "Selecionar símbolo de pausa",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O10"
+      ],
+      "stimulus": "Selecionar pausa a partir do nome",
+      "alternativesAndDistractors": "Quatro tipos liberados",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Pausa de semibreve → retângulo pendente da quarta linha",
+      "feedbackRule": "Observe a linha de apoio."
+    },
+    "RV": {
+      "game": "lightning",
+      "action": "Determinar valor nominal de pausa",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O11"
+      ],
+      "stimulus": "Determinar valor nominal de uma pausa",
+      "alternativesAndDistractors": "Cinco valores, na unidade semínima; fora de contexto de compasso inteiro",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Pausa de colcheia → 1/2",
+      "feedbackRule": "Pausa e figura de mesmo nome têm igual valor nominal."
+    },
+    "RC": {
+      "game": "lightning",
+      "action": "Comparar pausas",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O11"
+      ],
+      "stimulus": "Comparar valores de pausas distintas",
+      "alternativesAndDistractors": "Maior ou menor, sem contexto métrico",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Pausa de mínima vs colcheia: maior → mínima",
+      "feedbackRule": "Silêncio também tem duração."
+    },
+    "RE": {
+      "game": "spot",
+      "action": "Encontrar pausa com nome errado",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O11"
+      ],
+      "stimulus": "Encontrar relação pausa–nome incorreta",
+      "alternativesAndDistractors": "Quatro cartões de cinco; quinto rótulo ausente substitui um",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Pausa de semicolcheia rotulada pausa de colcheia (nome ausente nos outros três cartões) → erro",
+      "feedbackRule": "Confira o nome e o símbolo."
+    },
+    "FILL": {
+      "game": "fill",
+      "action": "Construir duração e composição solicitadas",
+      "modality": "construtiva",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C13"
+      ],
+      "regularOrigins": [
+        "T5-O12",
+        "T5-O13",
+        "T5-O14"
+      ],
+      "stimulus": "Montar duração com quantidade exata de peças; O14 exatamente uma pausa",
+      "alternativesAndDistractors": "Catálogo do objetivo; todas permutações válidas; sem soma corrente; peças autorizadas",
+      "correction": "Integral: quantidade, soma e composição exatas; parcial: quantidade exata e desvio até 4 unidades, ou mesma soma com composição incorreta; incorreta: desvio maior. Não aceitar envio incompleto.",
+      "referenceExample": "O14, 3 tempos e 4 peças: semínima+colcheia+colcheia+pausa de semínima → integral",
+      "feedbackRule": "Confira quantidade, soma e composição."
+    },
+    "SUM": {
+      "game": "lightning",
+      "action": "Determinar duração total",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C13"
+      ],
+      "regularOrigins": [
+        "T5-O12",
+        "T5-O13",
+        "T5-O14"
+      ],
+      "stimulus": "Somar duração escrita",
+      "alternativesAndDistractors": "3–5 peças, unidade semínima; figuras/pausas do objetivo",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Mínima+colcheia+colcheia → 3",
+      "feedbackRule": "Some som e silêncio."
+    },
+    "GAP": {
+      "game": "lightning",
+      "action": "Completar lacuna única",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C13"
+      ],
+      "regularOrigins": [
+        "T5-O12",
+        "T5-O13",
+        "T5-O14"
+      ],
+      "stimulus": "Completar lacuna de duração",
+      "alternativesAndDistractors": "Três opções distintas do tipo pedido; O14 exatamente uma pausa ao final",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Total 4; mínima + semínima + lacuna de figura → semínima",
+      "feedbackRule": "Subtraia a duração conhecida do total."
+    },
+    "AI": {
+      "game": "listen",
+      "action": "Identificar figura isolada pelo som",
+      "modality": "auditiva",
+      "soundRequired": true,
+      "competencyTarget": [
+        "C12"
+      ],
+      "regularOrigins": [
+        "T5-O15",
+        "T5-O16"
+      ],
+      "stimulus": "Identificar duração isolada a partir do áudio",
+      "alternativesAndDistractors": "1,2,4 tempos em O15; incluir 1/2 em O16; unidade e referência explícitas",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Som de 1,5 s a 80 BPM → mínima",
+      "feedbackRule": "Use pulsação de referência, não número de ataques."
+    },
+    "AS": {
+      "game": "listen",
+      "action": "Selecionar áudio",
+      "modality": "auditiva",
+      "soundRequired": true,
+      "competencyTarget": [
+        "C12"
+      ],
+      "regularOrigins": [
+        "T5-O15"
+      ],
+      "stimulus": "Escolher áudio que corresponde ao símbolo",
+      "alternativesAndDistractors": "Duas opções; ouvir ambas integralmente",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Símbolo mínima; A=1 tempo, B=2 → B",
+      "feedbackRule": "Relacione símbolo e duração percebida."
+    },
+    "AL": {
+      "game": "listen",
+      "action": "Áudio para linha rítmica",
+      "modality": "auditiva",
+      "soundRequired": true,
+      "competencyTarget": [
+        "C12"
+      ],
+      "regularOrigins": [
+        "T5-O15",
+        "T5-O16",
+        "T5-O17"
+      ],
+      "stimulus": "Escolher linha escrita que corresponde ao áudio",
+      "alternativesAndDistractors": "Duas opções em O15, três em O16/O17; assinaturas distintas, quatro tempos em todas; O16 alvo com B; O17 alvo e distratores com uma pausa interna",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "O15: áudio M,S,S → mínima e duas semínimas; O17: áudio M,R,S → mínima, pausa de semínima, semínima",
+      "feedbackRule": "Observe ordem, ataques e silêncio."
+    },
+    "LA": {
+      "game": "listen",
+      "action": "Linha rítmica para áudio",
+      "modality": "auditiva",
+      "soundRequired": true,
+      "competencyTarget": [
+        "C12"
+      ],
+      "regularOrigins": [
+        "T5-O16",
+        "T5-O17"
+      ],
+      "stimulus": "Escolher áudio correspondente à linha escrita",
+      "alternativesAndDistractors": "Duas opções; ouvir ambas; quatro tempos em todas; O16 alvo com B; O17 alvo e distratores com uma pausa interna",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "O16: linha S,B,M; A=S,B,M B=M,B,S → A; O17: linha S,R,M; A=S,R,M B=M,R,S → A",
+      "feedbackRule": "A posição da pausa importa."
+    },
+    "RS": {
+      "game": "sequence",
+      "action": "Reconstrução de ritmo ouvido",
+      "modality": "auditiva/construtiva",
+      "soundRequired": true,
+      "competencyTarget": [
+        "C12",
+        "C13"
+      ],
+      "regularOrigins": [
+        "T5-O17"
+      ],
+      "stimulus": "Reconstruir áudio com 3 ou 4 cartões reutilizáveis",
+      "alternativesAndDistractors": "4 tempos, uma pausa interna de semínima; M=2, S=1, B=par de colcheias=1, R=1; assinatura de eventos",
+      "correction": "Integral: assinatura e condições exatas; parcial: ao menos uma posição correta sem integral; incorreta: nenhuma posição correta. Soma isolada não dá crédito.",
+      "referenceExample": "Áudio S,R,B,S → S,R,B,S; S,B,R,S não integral",
+      "feedbackRule": "Reconstrua ordem e duração dos ataques e silêncio."
+    }
+  },
+  "levels": [
+    {
+      "part": "T5.1",
+      "level": 1,
+      "objective": "T5-O01",
+      "goal": "Reconhecer pulsação e determinar duração de 1–4 tempos",
+      "competencies": [
+        "C10",
+        "C03"
+      ],
+      "prerequisites": "T1-O11–O13; duração relativa",
+      "evidence_and_errors": "Contagem dos intervalos, regularidade, comparação; erros: contar ataques, preparação ou clique final",
+      "recipe": {
+        "PC": 4,
+        "PI": 2,
+        "PR": 2,
+        "REG": 2
+      },
+      "bibliography": "OL; MR; BM",
+      "roundsD11": 2,
+      "roundsPilot": 1
+    },
+    {
+      "part": "T5.2",
+      "level": 1,
+      "objective": "T5-O02",
+      "goal": "Nomear e selecionar semibreve, mínima, semínima e colcheia",
+      "competencies": [
+        "C11"
+      ],
+      "prerequisites": "O01; familiaridade visual",
+      "evidence_and_errors": "Reconhecimento direto e inverso; confusão cabeça cheia/vazia",
+      "recipe": {
+        "FN": 4,
+        "NF": 4,
+        "FB": 2
+      },
+      "bibliography": "OL; BM; AC",
+      "roundsD11": 1,
+      "roundsPilot": 1
+    },
+    {
+      "part": "T5.2",
+      "level": 2,
+      "objective": "T5-O03",
+      "goal": "Reconhecer as cinco figuras sob orientações e agrupamentos diferentes",
+      "competencies": [
+        "C11"
+      ],
+      "prerequisites": "O02",
+      "evidence_and_errors": "Reconhecimento sem depender de direção; confusão entre um e dois colchetes ou quantidade de figuras",
+      "recipe": {
+        "FN": 4,
+        "FG": 3,
+        "FE": 3
+      },
+      "bibliography": "OL; BM; AC",
+      "roundsD11": 1,
+      "roundsPilot": 1
+    },
+    {
+      "part": "T5.2",
+      "level": 3,
+      "objective": "T5-O04",
+      "goal": "Aplicar direção e lado de hastes em notas isoladas na pauta",
+      "competencies": [
+        "C11"
+      ],
+      "prerequisites": "O03; T3/T4: posições na pauta",
+      "evidence_and_errors": "Escolher direção/lado e detectar erro; não rejeitar terceira linha válida",
+      "recipe": {
+        "HD": 4,
+        "HL": 3,
+        "HE": 3
+      },
+      "bibliography": "OL; BM",
+      "roundsD11": 2,
+      "roundsPilot": 1
+    },
+    {
+      "part": "T5.3",
+      "level": 1,
+      "objective": "T5-O05",
+      "goal": "Relacionar semibreve, mínima e semínima a 4, 2 e 1 tempos",
+      "competencies": [
+        "C11"
+      ],
+      "prerequisites": "O02; O01",
+      "evidence_and_errors": "Figura→valor, inversa, comparação; confusão mínima/semibreve",
+      "recipe": {
+        "FV": 4,
+        "VF": 3,
+        "VC": 3
+      },
+      "bibliography": "OL; BM; MR",
+      "roundsD11": 1,
+      "roundsPilot": 1
+    },
+    {
+      "part": "T5.3",
+      "level": 2,
+      "objective": "T5-O06",
+      "goal": "Relacionar colcheia a meio tempo e comparar quatro valores",
+      "competencies": [
+        "C11"
+      ],
+      "prerequisites": "O05",
+      "evidence_and_errors": "Identificar 1/2 e subdivisão; atribuir um tempo à colcheia",
+      "recipe": {
+        "FV": 4,
+        "VF": 3,
+        "VC": 3
+      },
+      "bibliography": "OL; BM; MR",
+      "roundsD11": 1,
+      "roundsPilot": 1
+    },
+    {
+      "part": "T5.3",
+      "level": 3,
+      "objective": "T5-O07",
+      "goal": "Relacionar semicolcheia a um quarto de tempo e integrar cinco valores",
+      "competencies": [
+        "C11"
+      ],
+      "prerequisites": "O06; O03",
+      "evidence_and_errors": "Reconhecer 1/4, comparar e detectar erro; confusão 2/4 subdivisões",
+      "recipe": {
+        "FV": 4,
+        "VF": 2,
+        "VC": 2,
+        "VE": 2
+      },
+      "bibliography": "OL; BM; MR",
+      "roundsD11": 2,
+      "roundsPilot": 1
+    },
+    {
+      "part": "T5.4",
+      "level": 1,
+      "objective": "T5-O08",
+      "goal": "Determinar dobro, metade e equivalência até colcheia",
+      "competencies": [
+        "C11"
+      ],
+      "prerequisites": "O06",
+      "evidence_and_errors": "Razões 2,4,8 e comparação de grupos; contar peças em vez de duração",
+      "recipe": {
+        "EQ": 3,
+        "DM": 3,
+        "GC": 2,
+        "EP": 2
+      },
+      "bibliography": "OL-E; BM; MR",
+      "roundsD11": 1,
+      "roundsPilot": 1
+    },
+    {
+      "part": "T5.4",
+      "level": 2,
+      "objective": "T5-O09",
+      "goal": "Aplicar proporções entre as cinco figuras",
+      "competencies": [
+        "C11"
+      ],
+      "prerequisites": "O07; O08",
+      "evidence_and_errors": "Razões 2,4,8,16; confundir dobro com adição",
+      "recipe": {
+        "EQ": 3,
+        "DM": 2,
+        "GC": 2,
+        "EP": 3
+      },
+      "bibliography": "OL-E; BM; MR",
+      "roundsD11": 2,
+      "roundsPilot": 1
+    },
+    {
+      "part": "T5.5",
+      "level": 1,
+      "objective": "T5-O10",
+      "goal": "Identificar quatro pausas e relacionar figuras de mesmo valor",
+      "competencies": [
+        "C11"
+      ],
+      "prerequisites": "O02; O05–O06",
+      "evidence_and_errors": "Associação nominal/visual; confundir pausas mínima/semibreve",
+      "recipe": {
+        "RP": 3,
+        "RN": 4,
+        "NR": 3
+      },
+      "bibliography": "OL; OL-E; BM; AC",
+      "roundsD11": 1,
+      "roundsPilot": 1
+    },
+    {
+      "part": "T5.5",
+      "level": 2,
+      "objective": "T5-O11",
+      "goal": "Interpretar cinco pausas e comparar valores",
+      "competencies": [
+        "C11"
+      ],
+      "prerequisites": "O10; O07",
+      "evidence_and_errors": "Valor nominal, comparação, erro; desconsiderar duração do silêncio",
+      "recipe": {
+        "RP": 4,
+        "RV": 3,
+        "RC": 1,
+        "RE": 2
+      },
+      "bibliography": "OL; BM; AC",
+      "roundsD11": 2,
+      "roundsPilot": 1
+    },
+    {
+      "part": "T5.6",
+      "level": 1,
+      "objective": "T5-O12",
+      "goal": "Construir e interpretar sequências de valores inteiros",
+      "competencies": [
+        "C13",
+        "C11"
+      ],
+      "prerequisites": "O05; O08",
+      "evidence_and_errors": "Montagem, soma, lacuna; confundir quantidade de peças e duração",
+      "recipe": {
+        "FILL": 4,
+        "SUM": 3,
+        "GAP": 3
+      },
+      "bibliography": "OL-E; MR",
+      "roundsD11": 1,
+      "roundsPilot": 1
+    },
+    {
+      "part": "T5.6",
+      "level": 2,
+      "objective": "T5-O13",
+      "goal": "Construir duração com subdivisões de meio tempo",
+      "competencies": [
+        "C13",
+        "C11"
+      ],
+      "prerequisites": "O12; O06",
+      "evidence_and_errors": "Combinar mínima, semínima e colcheia; contar colcheia como tempo inteiro",
+      "recipe": {
+        "FILL": 4,
+        "SUM": 3,
+        "GAP": 3
+      },
+      "bibliography": "OL-E; MR",
+      "roundsD11": 1,
+      "roundsPilot": 1
+    },
+    {
+      "part": "T5.6",
+      "level": 3,
+      "objective": "T5-O14",
+      "goal": "Construir duração incluindo silêncio com composição explícita",
+      "competencies": [
+        "C13",
+        "C11"
+      ],
+      "prerequisites": "O13; O10–O11",
+      "evidence_and_errors": "Soma, exatamente uma pausa e lacuna; omitir silêncio",
+      "recipe": {
+        "FILL": 4,
+        "SUM": 3,
+        "GAP": 3
+      },
+      "bibliography": "OL-E; MR",
+      "roundsD11": 2,
+      "roundsPilot": 1
+    },
+    {
+      "part": "T5.7",
+      "level": 1,
+      "objective": "T5-O15",
+      "goal": "Relacionar durações inteiras a sons isolados e linhas simples",
+      "competencies": [
+        "C12",
+        "C03",
+        "C10",
+        "C11"
+      ],
+      "prerequisites": "O01; O05",
+      "evidence_and_errors": "Duração isolada, seleção de áudio e linha; confundir ataque e duração",
+      "recipe": {
+        "AI": 4,
+        "AS": 3,
+        "AL": 3
+      },
+      "bibliography": "MR; BM",
+      "roundsD11": 1,
+      "roundsPilot": 1
+    },
+    {
+      "part": "T5.7",
+      "level": 2,
+      "objective": "T5-O16",
+      "goal": "Discriminar semínima e colcheias isoladas ou em pares",
+      "competencies": [
+        "C12",
+        "C03",
+        "C10",
+        "C11"
+      ],
+      "prerequisites": "O15; O06",
+      "evidence_and_errors": "Áudio↔linha, mesma duração total; ignorar subdivisão",
+      "recipe": {
+        "AI": 3,
+        "AL": 4,
+        "LA": 3
+      },
+      "bibliography": "MR; BM",
+      "roundsD11": 1,
+      "roundsPilot": 1
+    },
+    {
+      "part": "T5.7",
+      "level": 3,
+      "objective": "T5-O17",
+      "goal": "Interpretar e reconstruir ritmo de quatro tempos com pausa interna",
+      "competencies": [
+        "C12",
+        "C13",
+        "C10",
+        "C11"
+      ],
+      "prerequisites": "O16; O11; O14",
+      "evidence_and_errors": "Áudio↔linha e reconstrução; omitir silêncio ou ataques repetidos",
+      "recipe": {
+        "AL": 4,
+        "LA": 3,
+        "RS": 3
+      },
+      "bibliography": "MR; OL-E",
+      "roundsD11": 2,
+      "roundsPilot": 1
+    },
+    {
+      "part": "T5.8",
+      "level": 1,
+      "objective": "T5-O18",
+      "goal": "Recuperar conhecimentos das sete partes anteriores",
+      "competencies": [
+        "origem"
+      ],
+      "prerequisites": "O01–O17",
+      "evidence_and_errors": "Consolidação, incluindo hastes, construção e três questões auditivas",
+      "recipe": {
+        "PC": 1,
+        "FN": 1,
+        "HD": 1,
+        "FV": 2,
+        "EQ": 1,
+        "RP": 1,
+        "FILL": 1,
+        "AL": 1,
+        "LA": 1
+      },
+      "bibliography": "origem",
+      "roundsD11": 1,
+      "roundsPilot": 1
+    },
+    {
+      "part": "T5.8",
+      "level": 2,
+      "objective": "T5-O19",
+      "goal": "Integrar em estímulos novos conhecimentos das sete partes",
+      "competencies": [
+        "origem"
+      ],
+      "prerequisites": "O18; O01–O17",
+      "evidence_and_errors": "Transferência inicial; construção com pausa e reconstrução; erros vinculados à origem",
+      "recipe": {
+        "PR": 1,
+        "FG": 1,
+        "HL": 1,
+        "FV": 1,
+        "EQ": 1,
+        "RV": 1,
+        "FILL": 2,
+        "AL": 1,
+        "RS": 1
+      },
+      "bibliography": "origem",
+      "roundsD11": 3,
+      "roundsPilot": 2
+    }
+  ],
+  "details": {
+    "O01": {
+      "countTargetsBeats": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "comparisons": "igualdade com ataques diferentes + menor/maior alternado",
+      "regularity": "mesmos ataques, extensão, timbre e intensidade; variar intervalos"
+    },
+    "O02": {
+      "figures": [
+        "semibreve",
+        "minima",
+        "seminima",
+        "colcheia"
+      ],
+      "stems": "up"
+    },
+    "O03": {
+      "figures": "all5",
+      "orientations": [
+        "up",
+        "down"
+      ],
+      "homogeneousBeamedGroups": true,
+      "spot": "4 figuras distintas e quinto rótulo ausente"
+    },
+    "O04": {
+      "position": "inside_staff_single_voice_isolated",
+      "directionTargets": [
+        "below_middle",
+        "middle",
+        "above_middle"
+      ],
+      "validDirections": {
+        "below": [
+          "up"
+        ],
+        "middle": [
+          "up",
+          "down"
+        ],
+        "above": [
+          "down"
+        ]
+      },
+      "sideByDirection": {
+        "up": "right",
+        "down": "left"
+      },
+      "directionOptions": [
+        "para cima",
+        "para baixo",
+        "as duas direções"
+      ],
+      "excludeWholeFromStemQuestions": true,
+      "spotExactlyOneError": true,
+      "spotErrorTypes": [
+        "direction",
+        "side"
+      ]
+    },
+    "O05": {
+      "values": [
+        16,
+        8,
+        4
+      ]
+    },
+    "O06": {
+      "values": [
+        16,
+        8,
+        4,
+        2
+      ]
+    },
+    "O07": {
+      "values": [
+        16,
+        8,
+        4,
+        2,
+        1
+      ],
+      "spot": "4 valores distintos e quinto ausente"
+    },
+    "O08": {
+      "ratios": [
+        2,
+        4,
+        8
+      ],
+      "allThreePerRound": true,
+      "groupMax": 4,
+      "pairs": 2,
+      "pairBoards": [
+        [
+          [
+            16,
+            8,
+            2
+          ],
+          [
+            8,
+            4,
+            2
+          ],
+          [
+            4,
+            2,
+            2
+          ]
+        ],
+        [
+          [
+            16,
+            8,
+            2
+          ],
+          [
+            8,
+            2,
+            4
+          ],
+          [
+            4,
+            2,
+            2
+          ]
+        ],
+        [
+          [
+            16,
+            4,
+            4
+          ],
+          [
+            8,
+            4,
+            2
+          ],
+          [
+            4,
+            2,
+            2
+          ]
+        ],
+        [
+          [
+            16,
+            4,
+            4
+          ],
+          [
+            8,
+            2,
+            4
+          ],
+          [
+            4,
+            2,
+            2
+          ]
+        ]
+      ]
+    },
+    "O09": {
+      "ratios": [
+        2,
+        4,
+        8,
+        16
+      ],
+      "distinctRatiosPerRound": 3,
+      "groupMax": 4,
+      "pairs": 3,
+      "pairBoards": [
+        [
+          [
+            16,
+            8,
+            2
+          ],
+          [
+            8,
+            4,
+            2
+          ],
+          [
+            4,
+            2,
+            2
+          ]
+        ],
+        [
+          [
+            16,
+            8,
+            2
+          ],
+          [
+            8,
+            4,
+            2
+          ],
+          [
+            4,
+            1,
+            4
+          ]
+        ],
+        [
+          [
+            16,
+            8,
+            2
+          ],
+          [
+            8,
+            2,
+            4
+          ],
+          [
+            4,
+            2,
+            2
+          ]
+        ],
+        [
+          [
+            16,
+            8,
+            2
+          ],
+          [
+            8,
+            2,
+            4
+          ],
+          [
+            4,
+            1,
+            4
+          ]
+        ],
+        [
+          [
+            16,
+            4,
+            4
+          ],
+          [
+            8,
+            4,
+            2
+          ],
+          [
+            4,
+            2,
+            2
+          ]
+        ],
+        [
+          [
+            16,
+            4,
+            4
+          ],
+          [
+            8,
+            4,
+            2
+          ],
+          [
+            4,
+            1,
+            4
+          ]
+        ],
+        [
+          [
+            16,
+            4,
+            4
+          ],
+          [
+            8,
+            2,
+            4
+          ],
+          [
+            4,
+            2,
+            2
+          ]
+        ],
+        [
+          [
+            16,
+            4,
+            4
+          ],
+          [
+            8,
+            2,
+            4
+          ],
+          [
+            4,
+            1,
+            4
+          ]
+        ],
+        [
+          [
+            16,
+            8,
+            2
+          ],
+          [
+            8,
+            4,
+            2
+          ],
+          [
+            2,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            16,
+            8,
+            2
+          ],
+          [
+            8,
+            2,
+            4
+          ],
+          [
+            2,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            16,
+            4,
+            4
+          ],
+          [
+            8,
+            4,
+            2
+          ],
+          [
+            2,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            16,
+            4,
+            4
+          ],
+          [
+            8,
+            2,
+            4
+          ],
+          [
+            2,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            16,
+            8,
+            2
+          ],
+          [
+            4,
+            2,
+            2
+          ],
+          [
+            2,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            16,
+            8,
+            2
+          ],
+          [
+            4,
+            1,
+            4
+          ],
+          [
+            2,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            16,
+            4,
+            4
+          ],
+          [
+            4,
+            2,
+            2
+          ],
+          [
+            2,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            16,
+            4,
+            4
+          ],
+          [
+            4,
+            1,
+            4
+          ],
+          [
+            2,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            8,
+            4,
+            2
+          ],
+          [
+            4,
+            2,
+            2
+          ],
+          [
+            2,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            8,
+            4,
+            2
+          ],
+          [
+            4,
+            1,
+            4
+          ],
+          [
+            2,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            8,
+            2,
+            4
+          ],
+          [
+            4,
+            2,
+            2
+          ],
+          [
+            2,
+            1,
+            2
+          ]
+        ],
+        [
+          [
+            8,
+            2,
+            4
+          ],
+          [
+            4,
+            1,
+            4
+          ],
+          [
+            2,
+            1,
+            2
+          ]
+        ]
+      ]
+    },
+    "O10": {
+      "restValues": [
+        16,
+        8,
+        4,
+        2
+      ],
+      "pairs": 3,
+      "minBoardsWholeAndHalf": 2
+    },
+    "O11": {
+      "restValues": [
+        16,
+        8,
+        4,
+        2,
+        1
+      ],
+      "pairs": 4,
+      "minBoardsWholeAndHalf": 2
+    },
+    "pairs": {
+      "completeBijection": true,
+      "correctComponentsToResult": {
+        "0": "wrong",
+        "1": "partial",
+        "3": "correct"
+      },
+      "oneBoardOneItem": true,
+      "distinctBoardsPerRound": true
+    },
+    "fill": {
+      "O12": {
+        "units": [
+          16,
+          8,
+          4
+        ],
+        "requests": [
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            5,
+            2
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            6,
+            3
+          ],
+          [
+            6,
+            4
+          ]
+        ],
+        "rests": 0,
+        "sumBeats": [
+          3,
+          6
+        ]
+      },
+      "O13": {
+        "units": [
+          8,
+          4,
+          2
+        ],
+        "requests": [
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            4,
+            6
+          ]
+        ],
+        "rests": 0,
+        "sumBeats": [
+          2,
+          4
+        ]
+      },
+      "O14": {
+        "units": [
+          8,
+          4,
+          2
+        ],
+        "requests": [
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            4,
+            6
+          ]
+        ],
+        "rests": 1,
+        "sumBeats": [
+          2,
+          4
+        ],
+        "gapTypeRotation": [
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "requestFormat": [
+        "beats",
+        "pieceCount"
+      ],
+      "uniqueRequestsPerRound": 4,
+      "sumPieceCount": [
+        3,
+        5
+      ],
+      "gapOptions": 3,
+      "gapSingleType": true,
+      "orderMatters": false,
+      "requireExactCountToSubmit": true,
+      "showRunningSum": false,
+      "correct": "duration_and_composition_exact",
+      "partialMaxAbsoluteErrorUnits": 4,
+      "partialExactSumWrongComposition": true,
+      "wrongAboveUnits": 4
+    },
+    "audio": {
+      "bpm": 80,
+      "optionalTransferBpm": [
+        70,
+        90
+      ],
+      "countInOffsetsBeats": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "startOffsetBeats": 4,
+      "neutralClicks": true,
+      "sustainedPitch": "A4",
+      "pitchRelevant": false,
+      "endClickOnlyAtWholeBeat": true,
+      "isolatedEighthReference": "até pelo menos próximo pulso; janela igual",
+      "clock": "audio",
+      "noPreAnswerHighlight": true,
+      "ownConstructionPlayback": "after_confirmation",
+      "auditionSoundOptions": true,
+      "signature": "event_start_duration_attack_or_silence_in_integer_units",
+      "testEnvelopeAndSeparation": true,
+      "requireCompletedPlayback": true,
+      "failureResult": "invalid_replace_or_inconclusive",
+      "playbackIsNotAttentionProof": true
+    },
+    "O15": {
+      "isolatedUnits": [
+        16,
+        8,
+        4
+      ],
+      "minEach": true,
+      "bank": [
+        [
+          "M",
+          "M"
+        ],
+        [
+          "M",
+          "S",
+          "S"
+        ],
+        [
+          "S",
+          "M",
+          "S"
+        ],
+        [
+          "S",
+          "S",
+          "M"
+        ],
+        [
+          "S",
+          "S",
+          "S",
+          "S"
+        ]
+      ],
+      "beats": 4
+    },
+    "O16": {
+      "isolatedUnits": [
+        16,
+        8,
+        4,
+        2
+      ],
+      "minEighth": 1,
+      "bank": [
+        [
+          "M",
+          "S",
+          "B"
+        ],
+        [
+          "M",
+          "B",
+          "S"
+        ],
+        [
+          "M",
+          "B",
+          "B"
+        ],
+        [
+          "S",
+          "M",
+          "B"
+        ],
+        [
+          "S",
+          "S",
+          "S",
+          "B"
+        ],
+        [
+          "S",
+          "S",
+          "B",
+          "S"
+        ],
+        [
+          "S",
+          "S",
+          "B",
+          "B"
+        ],
+        [
+          "S",
+          "B",
+          "M"
+        ],
+        [
+          "S",
+          "B",
+          "S",
+          "S"
+        ],
+        [
+          "S",
+          "B",
+          "S",
+          "B"
+        ],
+        [
+          "S",
+          "B",
+          "B",
+          "S"
+        ],
+        [
+          "S",
+          "B",
+          "B",
+          "B"
+        ],
+        [
+          "B",
+          "M",
+          "S"
+        ],
+        [
+          "B",
+          "M",
+          "B"
+        ],
+        [
+          "B",
+          "S",
+          "M"
+        ],
+        [
+          "B",
+          "S",
+          "S",
+          "S"
+        ],
+        [
+          "B",
+          "S",
+          "S",
+          "B"
+        ],
+        [
+          "B",
+          "S",
+          "B",
+          "S"
+        ],
+        [
+          "B",
+          "S",
+          "B",
+          "B"
+        ],
+        [
+          "B",
+          "B",
+          "M"
+        ],
+        [
+          "B",
+          "B",
+          "S",
+          "S"
+        ],
+        [
+          "B",
+          "B",
+          "S",
+          "B"
+        ],
+        [
+          "B",
+          "B",
+          "B",
+          "S"
+        ],
+        [
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      ],
+      "distractorBank": [
+        [
+          "M",
+          "M"
+        ],
+        [
+          "M",
+          "S",
+          "S"
+        ],
+        [
+          "M",
+          "S",
+          "B"
+        ],
+        [
+          "M",
+          "B",
+          "S"
+        ],
+        [
+          "M",
+          "B",
+          "B"
+        ],
+        [
+          "S",
+          "M",
+          "S"
+        ],
+        [
+          "S",
+          "M",
+          "B"
+        ],
+        [
+          "S",
+          "S",
+          "M"
+        ],
+        [
+          "S",
+          "S",
+          "S",
+          "S"
+        ],
+        [
+          "S",
+          "S",
+          "S",
+          "B"
+        ],
+        [
+          "S",
+          "S",
+          "B",
+          "S"
+        ],
+        [
+          "S",
+          "S",
+          "B",
+          "B"
+        ],
+        [
+          "S",
+          "B",
+          "M"
+        ],
+        [
+          "S",
+          "B",
+          "S",
+          "S"
+        ],
+        [
+          "S",
+          "B",
+          "S",
+          "B"
+        ],
+        [
+          "S",
+          "B",
+          "B",
+          "S"
+        ],
+        [
+          "S",
+          "B",
+          "B",
+          "B"
+        ],
+        [
+          "B",
+          "M",
+          "S"
+        ],
+        [
+          "B",
+          "M",
+          "B"
+        ],
+        [
+          "B",
+          "S",
+          "M"
+        ],
+        [
+          "B",
+          "S",
+          "S",
+          "S"
+        ],
+        [
+          "B",
+          "S",
+          "S",
+          "B"
+        ],
+        [
+          "B",
+          "S",
+          "B",
+          "S"
+        ],
+        [
+          "B",
+          "S",
+          "B",
+          "B"
+        ],
+        [
+          "B",
+          "B",
+          "M"
+        ],
+        [
+          "B",
+          "B",
+          "S",
+          "S"
+        ],
+        [
+          "B",
+          "B",
+          "S",
+          "B"
+        ],
+        [
+          "B",
+          "B",
+          "B",
+          "S"
+        ],
+        [
+          "B",
+          "B",
+          "B",
+          "B"
+        ]
+      ],
+      "beats": 4
+    },
+    "O17": {
+      "bank": [
+        [
+          "M",
+          "R",
+          "S"
+        ],
+        [
+          "M",
+          "R",
+          "B"
+        ],
+        [
+          "S",
+          "S",
+          "R",
+          "S"
+        ],
+        [
+          "S",
+          "S",
+          "R",
+          "B"
+        ],
+        [
+          "S",
+          "B",
+          "R",
+          "S"
+        ],
+        [
+          "S",
+          "B",
+          "R",
+          "B"
+        ],
+        [
+          "S",
+          "R",
+          "M"
+        ],
+        [
+          "S",
+          "R",
+          "S",
+          "S"
+        ],
+        [
+          "S",
+          "R",
+          "S",
+          "B"
+        ],
+        [
+          "S",
+          "R",
+          "B",
+          "S"
+        ],
+        [
+          "S",
+          "R",
+          "B",
+          "B"
+        ],
+        [
+          "B",
+          "S",
+          "R",
+          "S"
+        ],
+        [
+          "B",
+          "S",
+          "R",
+          "B"
+        ],
+        [
+          "B",
+          "B",
+          "R",
+          "S"
+        ],
+        [
+          "B",
+          "B",
+          "R",
+          "B"
+        ],
+        [
+          "B",
+          "R",
+          "M"
+        ],
+        [
+          "B",
+          "R",
+          "S",
+          "S"
+        ],
+        [
+          "B",
+          "R",
+          "S",
+          "B"
+        ],
+        [
+          "B",
+          "R",
+          "B",
+          "S"
+        ],
+        [
+          "B",
+          "R",
+          "B",
+          "B"
+        ]
+      ],
+      "beats": 4,
+      "cardCounts": [
+        3,
+        4
+      ],
+      "exactInternalQuarterRests": 1,
+      "minEachCardCountPerRound": 1,
+      "reusableCards": true,
+      "cardUnits": {
+        "M": 8,
+        "S": 4,
+        "B": 4,
+        "R": 4
+      },
+      "cardEvents": {
+        "M": [
+          [
+            0,
+            8,
+            "note"
+          ]
+        ],
+        "S": [
+          [
+            0,
+            4,
+            "note"
+          ]
+        ],
+        "B": [
+          [
+            0,
+            2,
+            "note"
+          ],
+          [
+            2,
+            2,
+            "note"
+          ]
+        ],
+        "R": [
+          [
+            0,
+            4,
+            "rest"
+          ]
+        ]
+      },
+      "partial": "at_least_one_matching_position_not_full",
+      "correct": "exact_signature_and_conditions",
+      "wrong": "no_matching_position",
+      "sameSumAloneNoCredit": true
+    },
+    "review": {
+      "O18": {
+        "coverage": [
+          1,
+          2,
+          2,
+          1,
+          1,
+          1,
+          2
+        ],
+        "sources": [
+          "O01/PC",
+          "O02/FN",
+          "O04/HD",
+          "O05/FV",
+          "O06/FV",
+          "O08/EQ",
+          "O10/RP",
+          "O12/FILL",
+          "O15/AL",
+          "O16/LA"
+        ]
+      },
+      "O19": {
+        "coverage": [
+          1,
+          2,
+          1,
+          1,
+          1,
+          2,
+          2
+        ],
+        "sources": [
+          "O01/PR",
+          "O03/FG",
+          "O04/HL",
+          "O07/FV",
+          "O09/EQ",
+          "O11/RV",
+          "O13/FILL",
+          "O14/FILL",
+          "O16/AL",
+          "O17/RS"
+        ],
+        "variants": {
+          "A": {
+            "sources": [
+              "O01/PR",
+              "O03/FG",
+              "O04/HL",
+              "O07/FV",
+              "O09/EQ",
+              "O11/RV",
+              "O13/FILL",
+              "O14/FILL",
+              "O16/AL",
+              "O17/RS"
+            ],
+            "recipe": {
+              "PR": 1,
+              "FG": 1,
+              "HL": 1,
+              "FV": 1,
+              "EQ": 1,
+              "RV": 1,
+              "FILL": 2,
+              "AL": 1,
+              "RS": 1
+            }
+          },
+          "B": {
+            "sources": [
+              "O01/REG",
+              "O02/NF",
+              "O04/HE",
+              "O07/VE",
+              "O08/DM",
+              "O11/RP",
+              "O13/SUM",
+              "O14/FILL",
+              "O16/LA",
+              "O17/RS"
+            ],
+            "recipe": {
+              "REG": 1,
+              "NF": 1,
+              "HE": 1,
+              "VE": 1,
+              "DM": 1,
+              "RP": 1,
+              "SUM": 1,
+              "FILL": 1,
+              "LA": 1,
+              "RS": 1
+            }
+          },
+          "C": {
+            "sources": [
+              "O01/PI",
+              "O03/FN",
+              "O04/HD",
+              "O06/VC",
+              "O09/EP",
+              "O11/RE",
+              "O13/GAP",
+              "O14/FILL",
+              "O15/AS",
+              "O17/RS"
+            ],
+            "recipe": {
+              "PI": 1,
+              "FN": 1,
+              "HD": 1,
+              "VC": 1,
+              "EP": 1,
+              "RE": 1,
+              "GAP": 1,
+              "FILL": 1,
+              "AS": 1,
+              "RS": 1
+            }
+          }
+        }
+      },
+      "auditItems": 3,
+      "minGames": 3,
+      "maxEachLong": 3,
+      "stemItems": 1,
+      "figureItems": 1
+    },
+    "feedback": {
+      "experiment": true,
+      "correct": "correct_once",
+      "wrong": "chosen_then_correct_if_audibly_distinct",
+      "graphicOnly": "avoid_identical_replay",
+      "otherOptions": "on_demand",
+      "stopOnNext": true,
+      "comparator": "full_original",
+      "activeExperiment": false
+    },
+    "retention": {
+      "experimental": true,
+      "days": [
+        1,
+        3,
+        7,
+        14
+      ],
+      "items": [
+        1,
+        3
+      ],
+      "blocking": false,
+      "optionalDay30Competencies": [
+        "C11",
+        "C12"
+      ]
+    },
+    "migration": {
+      "preserveProgress": true,
+      "preserveHistory": true,
+      "versionedObjectiveIds": true,
+      "legacyT4_8": "historical_only",
+      "noAutomaticApproval": true,
+      "noRetroactiveBlocking": true,
+      "noMixedVersionAttempt": true
+    },
+    "mastery": {
+      "experimental": true,
+      "minItems": 10,
+      "minMoments": 2,
+      "minItemsPerMoment": 5,
+      "minAccuracyEach": 0.8,
+      "essentialCoverage": true,
+      "blocking": false,
+      "proposedSample": {
+        "moments": 2,
+        "perMoment": {
+          "C10": 5,
+          "C11": 17,
+          "C12": 7,
+          "C13": 5
+        },
+        "minCorrectPerMoment": {
+          "C10": 4,
+          "C11": 14,
+          "C12": 6,
+          "C13": 4
+        },
+        "blocking": false
+      }
+    },
+    "cards": {
+      "O01": {
+        "title": "Ouça e marque pulsos",
+        "explanation": "Pulso é referência regular; conte intervalos, não ataques.",
+        "example": "Um som longo de dois tempos e dois sons de um tempo ocupam a mesma duração.",
+        "assessment": false
+      },
+      "O02": {
+        "title": "Olhe a figura",
+        "explanation": "Cabeça, haste e colchete distinguem formas.",
+        "example": "Cabeça vazia com haste = mínima.",
+        "assessment": false
+      },
+      "O03": {
+        "title": "Reconheça variações",
+        "explanation": "Colchetes ou barras representam os mesmos valores.",
+        "example": "Duas colcheias unidas por uma barra conservam meio tempo cada.",
+        "assessment": false
+      },
+      "O04": {
+        "title": "Oriente a haste",
+        "explanation": "Abaixo do centro sobe à direita; acima desce à esquerda; centro admite ambas.",
+        "example": "Uma nota isolada abaixo da terceira linha tem haste para cima.",
+        "assessment": false
+      },
+      "O05": {
+        "title": "Valores inteiros",
+        "explanation": "Nesta unidade, semínima=1; mínima=2; semibreve=4.",
+        "example": "Duas mínimas equivalem a semibreve.",
+        "assessment": false
+      },
+      "O06": {
+        "title": "Meio tempo",
+        "explanation": "Duas colcheias equivalem a uma semínima.",
+        "example": "1/2 + 1/2 = 1.",
+        "assessment": false
+      },
+      "O07": {
+        "title": "Quarto de tempo",
+        "explanation": "Quatro semicolcheias equivalem a uma semínima.",
+        "example": "Duas semicolcheias equivalem a uma colcheia.",
+        "assessment": false
+      },
+      "O08": {
+        "title": "Dobro e metade",
+        "explanation": "O valor dobra ou se reduz pela metade.",
+        "example": "Mínima é o dobro da semínima.",
+        "assessment": false
+      },
+      "O09": {
+        "title": "Compare grupos",
+        "explanation": "Some valores; não conte figuras.",
+        "example": "Quatro colcheias equivalem a uma mínima.",
+        "assessment": false
+      },
+      "O10": {
+        "title": "Silêncio também dura",
+        "explanation": "Cada figura tem pausa de valor nominal igual.",
+        "example": "Pausa de mínima apoia-se na terceira linha.",
+        "assessment": false
+      },
+      "O11": {
+        "title": "Compare pausas",
+        "explanation": "A duração do silêncio integra a soma.",
+        "example": "Pausa de semibreve vale quatro tempos nominais aqui.",
+        "assessment": false
+      },
+      "O12": {
+        "title": "Monte com inteiros",
+        "explanation": "Respeite quantidade e duração.",
+        "example": "Três tempos, duas peças: mínima + semínima.",
+        "assessment": false
+      },
+      "O13": {
+        "title": "Monte com meios",
+        "explanation": "Meios podem completar inteiros.",
+        "example": "Dois tempos, três peças: semínima + duas colcheias.",
+        "assessment": false
+      },
+      "O14": {
+        "title": "Inclua silêncio",
+        "explanation": "Use exatamente uma pausa quando solicitado.",
+        "example": "Três tempos, quatro peças: semínima + duas colcheias + pausa de semínima.",
+        "assessment": false
+      },
+      "O15": {
+        "title": "Ouça a duração",
+        "explanation": "Use pulsação de referência.",
+        "example": "Dois tempos sustentados correspondem à mínima.",
+        "assessment": false
+      },
+      "O16": {
+        "title": "Ouça subdivisões",
+        "explanation": "A ordem dos ataques muda o ritmo.",
+        "example": "S,B,S,S difere de B,S,S,S.",
+        "assessment": false
+      },
+      "O17": {
+        "title": "Reconstrua com pausa",
+        "explanation": "Silêncio ocupa posição temporal.",
+        "example": "S,R,B,S: ataque, silêncio, dois ataques, ataque.",
+        "assessment": false
+      },
+      "O18": {
+        "title": "Retome conceitos",
+        "explanation": "Recupere sem consultar o cartão.",
+        "example": "Exercite pulso, figura, haste, valores, proporção, pausa, montagem e escuta.",
+        "assessment": false
+      },
+      "O19": {
+        "title": "Transfira",
+        "explanation": "Resolva padrões inéditos em todas as partes.",
+        "example": "Use as três variantes sem decorar a posição das respostas.",
+        "assessment": false
+      }
+    },
+    "laboratory": {
+      "optional": true,
+      "scored": false,
+      "bpm": [
+        70,
+        80,
+        90
+      ],
+      "defaultBpm": 80,
+      "activities": [
+        "regularidade",
+        "pulsação e ataques",
+        "subdivisão 2/4",
+        "som e silêncio",
+        "montagem e reprodução"
+      ],
+      "motorAssessment": false
+    }
+  },
+  "documentRevision": "2026-12-20-consolidacao"
+}

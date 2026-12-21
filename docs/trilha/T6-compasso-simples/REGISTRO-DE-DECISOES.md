@@ -1,28 +1,28 @@
-# T6 · Registro de decisões
+# T6 — Registro de decisões v2.1 candidata
 
-**Situação:** registro de elaboração, não aprovação final ou validação com professores. Extraído do registro geral de 17/12/2026, preservando os identificadores e o estado original das decisões. Alterações específicas desta etapa passam a ser registradas aqui; decisões transversais permanecem no [registro geral](../../validacao/REGISTRO-DE-DECISOES.md).
+## Histórico preservado da v2.0
 
-## Especificações da T6 elaboradas sob autorização da estrutura
+18/12/2026. T6-D01–D08 da ficha anterior preservadas no [registro predecessor](https://github.com/guilhermecd/clubedaharmonia/blob/e41f1e8401ee95915b83c2fbbc04cc25287c6db2/docs/trilha/T6-compasso-simples/REGISTRO-DE-DECISOES.md). D07: ficha pedagógica revisada aprovada, validação pendente; D03 hastes T5.2 N3; D17 acumulativas. CT-D04/P02: F6 denominador, padrões controlados, escopo; CT-D08/P01: quatro revisões; CT-D09: piloto 18 vs 27; CT-D10/P05: feedback experimental; CT-D05/06/P03: gabaritos e balanceamento. CT-D03/P02: C14 e IDs preservados. CT-D13/P07: YAML não ativo.
 
-| ID | Decisão de elaboração | Situação | Motivo / impacto |
-| --- | --- | --- | --- |
-| T6-D01 | Subdivisão binária em T6.3; acento secundário no 4/4 em T6.2 | Incorporada na ficha, a validar | Precisão teórica e preparação do ouvido. |
-| T6-D02 | Semínima como unidade; somente 2/4, 3/4, 4/4 | Escopo consolidado | Continuidade com T5 e plano 2b. |
-| T6-D03 | Sem soma livre de quartos; grupos de semicolcheias só no cartão; mínima e semínima pontuadas obrigatórias | Incorporada, a validar | Limitar carga matemática inicial, sem excluir ampliação futura. |
-| T6-D04 | Pausa de compasso inteiro informativa e excluída da avaliação de soma | Incorporada, a validar | Evitar ambiguidade da pausa de semibreve. |
-| T6-D05 | Monte o compasso como variante de `fill`, com prefixo, restrições explícitas e respostas equivalentes | Incorporada, a validar técnica/pedagogicamente | Reaproveita a T5, ainda não programada. |
-| T6-D06 | Estímulos métricos originais de 12 pulsos, acentos controlados, mesma duração por pergunta | Incorporada, a validar | Evita usar número total de batidas como pista; testar tempo de rodada. |
-| T6-D07 | Receitas de rodada com cotas e 17 objetivos identificados no YAML | Incorporada, a validar tecnicamente | Rastreabilidade e variedade verificável. Campos novos são especificação, não esquema de API existente. |
-| T6-D08 | Excluir Pares da T6 | Estrutura autorizada | Poucos alvos de fórmula; manter quatro jogos com evidência suficiente. |
+Escolhas editoriais: nomes de campos da configuração, catálogo em unidades inteiras, remissões à ficha e matriz. Não são alterações de comportamento implantado. Nenhuma modificação T1–T5, código ou YAML vigente. Pendentes V1–V5, licenças, compatibilização, D18 e decisões futuras D19. Ver [registro geral](../../validacao/REGISTRO-DE-DECISOES-v3.0.md).
 
-## Dependências e pendências do registro geral
 
-- D14 — estrutura revisada da T6 autorizada para elaboração; não equivale a aprovação final da ficha.
-- D03 — posição das hastes na T4/T5, com impacto eventual na T6.
-- D06 — limite de pontuação e figuras fracionárias, a validar em piloto.
-- D07 — revisão da ficha e validação pelos professores e alunos.
-- D17 — confirmar consecutividade das rodadas boas antes da implementação.
+## Consolidação candidata de 20/12/2026
+Base 89852b0805978bf788da076716678987d1c35b72; PR #48 integrado, #47 aberto; T7 #29/#32, T9 #36, T10 #44, T11 #45 e T12 #46. Autorização de autoria/publicação não valida empiricamente.
 
-Os estados oficiais dessas pendências permanecem no [registro geral](../../validacao/REGISTRO-DE-DECISOES.md). As perguntas específicas para os professores estão na [seção final da ficha](FICHA.md#a-confirmar-com-o-césar-e-o-renan); as limitações da conferência estão em [CONFERENCIA.md](CONFERENCIA.md).
+| ID | Decisão de autoria | Justificativa/impacto |
+|---|---|---|
+| T6-C01 | Promover base v2.0 à pasta principal como candidata v2.1 | Histórico Git; 17 IDs mantidos |
+| T6-C02 | F7–F9, outras UT/UC, C e C cortado | Corrige restrição conceitual de T6-D02; núcleo aritmético /4 preservado |
+| T6-C03 | E4–E6, barra, agrupamento e pausa integral | Altera T6-D04 só em função contextual; não penalizar grafia equivalente em fill |
+| T6-C04 | O4–O6, escuta contextual e sequence | Reutiliza T5; produção não motora |
+| T6-C05 | 20 níveis, 22 receitas, 30 D11/21 híbrido candidato | D11/D17 mantidos, híbrido inativo e extensão não aprovada para ativação |
+| T6-C06 | C14 a–f preservadas, mapa condicional, soundRequired | Não criar ID ou gate |
+| T6-C07 | Laboratório extensão da T5 | Opcional, sem pontuar |
+| T6-C08 | Anacruse e composto introdutórios; síncope/contratempo posteriores | Evitar falsa generalização; não limitar por idade |
+| T6-C09 | Feedback completo comparador; enxuto histórico experimental | Separar efeito de progressão; falha de áudio não é erro |
+| T6-C10 | Revisões A/B/C recebem amostras novas, oito partes e duas escutas | Preservar origem e cobertura, aridades atualizadas |
+| T6-C11 | Preservar 34 pedidos de fill, equivalências e limites de soma | Escrita explícita separada E5 |
+| T6-C12 | Não alterar etapas anteriores/posteriores ou código | Fase 6 ainda aberta; consumidores YAML/CI a verificar |
 
-[Voltar ao índice da T6](README.md)
+T6-D01/D03/D05–D08, CT-D/P, D11/D17 e D18 preservadas salvo alterações explicitadas. D03 haste T5.2 N3. Pendentes: aprovação das extensões, V1–V5, licenças, áudio e implementação. Sem migração, ativação ou merge.

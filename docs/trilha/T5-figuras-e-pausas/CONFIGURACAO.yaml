@@ -158,139 +158,604 @@
   "families": {
     "PC": {
       "game": "listen",
-      "action": "Contar intervalos completos de pulso"
+      "action": "Contar intervalos completos de pulso",
+      "modality": "auditiva",
+      "soundRequired": true,
+      "competencyTarget": [
+        "C10"
+      ],
+      "regularOrigins": [
+        "T5-O01"
+      ],
+      "stimulus": "Trecho com pulsação regular, ataques ou sustentação; contar intervalos completos entre marcas inicial e final",
+      "alternativesAndDistractors": "1–4 tempos, valores próximos; preparação e clique terminal não contam",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "2 tempos com um som sustentado e cliques de referência → 2",
+      "feedbackRule": "Conte espaços de tempo, não ataques."
     },
     "PI": {
       "game": "listen",
-      "action": "Selecionar trecho de duração solicitada"
+      "action": "Selecionar trecho de duração solicitada",
+      "modality": "auditiva",
+      "soundRequired": true,
+      "competencyTarget": [
+        "C10"
+      ],
+      "regularOrigins": [
+        "T5-O01"
+      ],
+      "stimulus": "Ouvir dois trechos e escolher o de duração pedida em tempos",
+      "alternativesAndDistractors": "Trechos de durações distintas; ordem alternada",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Qual dura 3 tempos? A=2, B=3 → B",
+      "feedbackRule": "Compare intervalos completos."
     },
     "PR": {
       "game": "listen",
-      "action": "Comparar durações: menos/igual/mais"
+      "action": "Comparar durações: menos/igual/mais",
+      "modality": "auditiva",
+      "soundRequired": true,
+      "competencyTarget": [
+        "C10"
+      ],
+      "regularOrigins": [
+        "T5-O01"
+      ],
+      "stimulus": "Comparar duração total de dois trechos",
+      "alternativesAndDistractors": "Menor, igual, maior; igualdade pode ter número de ataques diferente",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "A=uma mínima, B=duas semínimas → igual",
+      "feedbackRule": "Número de ataques não determina duração."
     },
     "REG": {
       "game": "listen",
-      "action": "Distinguir regularidade"
+      "action": "Distinguir regularidade",
+      "modality": "auditiva",
+      "soundRequired": true,
+      "competencyTarget": [
+        "C10"
+      ],
+      "regularOrigins": [
+        "T5-O01"
+      ],
+      "stimulus": "Distinguir dois padrões de cliques, um regular e outro irregular",
+      "alternativesAndDistractors": "Mesmo total, número de cliques, timbre e intensidade; posição alternada",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "A intervalos 1,1,1; B 0,5,1,5,1 → A regular",
+      "feedbackRule": "Regularidade é igualdade dos intervalos."
     },
     "FN": {
       "game": "lightning",
-      "action": "Nomear figura"
+      "action": "Nomear figura",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O02",
+        "T5-O03"
+      ],
+      "stimulus": "Nomear figura isolada, dentro do conjunto liberado",
+      "alternativesAndDistractors": "Quatro nomes distintos",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Cabeça vazia com haste → mínima",
+      "feedbackRule": "A forma identifica o valor relativo."
     },
     "NF": {
       "game": "lightning",
-      "action": "Selecionar figura pelo nome"
+      "action": "Selecionar figura pelo nome",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O02"
+      ],
+      "stimulus": "Escolher figura solicitada pelo nome",
+      "alternativesAndDistractors": "Quatro figuras distintas",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Escolha colcheia → cabeça cheia, haste, um colchete",
+      "feedbackRule": "Observe cabeça, haste e colchetes."
     },
     "FB": {
       "game": "lightning",
-      "action": "Identificar figura entre duas"
+      "action": "Identificar figura entre duas",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O02"
+      ],
+      "stimulus": "Distinguir duas figuras pela característica solicitada",
+      "alternativesAndDistractors": "Duas figuras distintas, só uma atende",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Qual tem cabeça vazia e haste? mínima ou semínima → mínima",
+      "feedbackRule": "Compare as cabeças."
     },
     "FG": {
       "game": "lightning",
-      "action": "Identificar tipo em grafia/grupo"
+      "action": "Identificar tipo em grafia/grupo",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O03"
+      ],
+      "stimulus": "Reconhecer figura isolada ou agrupada",
+      "alternativesAndDistractors": "Colcheias e semicolcheias com colchetes ou barras; perguntar o valor de cada nota",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Duas notas unidas por uma barra → colcheias",
+      "feedbackRule": "A barra substitui o colchete, sem mudar o valor."
     },
     "FE": {
       "game": "spot",
-      "action": "Encontrar rótulo de figura errado"
+      "action": "Encontrar rótulo de figura errado",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O03"
+      ],
+      "stimulus": "Identificar associação figura–nome incorreta",
+      "alternativesAndDistractors": "Quatro cartões diferentes; substituir um rótulo pelo quinto ausente",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Semínima rotulada mínima entre três corretas → esse cartão",
+      "feedbackRule": "Confira forma e nome."
     },
     "HD": {
       "game": "lightning",
-      "action": "Identificar direção da haste"
+      "action": "Identificar direção da haste",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O04"
+      ],
+      "stimulus": "Escolher direção de haste de nota isolada em uma voz",
+      "alternativesAndDistractors": "Acima da terceira linha: para baixo; abaixo: para cima; terceira: ambas",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Nota na terceira linha → ambas",
+      "feedbackRule": "Na linha central são possíveis as duas direções."
     },
     "HL": {
       "game": "lightning",
-      "action": "Identificar lado da haste"
+      "action": "Identificar lado da haste",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O04"
+      ],
+      "stimulus": "Escolher lado da haste com direção indicada",
+      "alternativesAndDistractors": "Esquerda ou direita, não exigir altura",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Haste para baixo → esquerda",
+      "feedbackRule": "Para cima à direita; para baixo à esquerda."
     },
     "HE": {
       "game": "spot",
-      "action": "Encontrar grafia de haste inválida"
+      "action": "Encontrar grafia de haste inválida",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O04"
+      ],
+      "stimulus": "Encontrar haste inadequada em quatro cartões",
+      "alternativesAndDistractors": "Apenas uma violação; centro admite ambas; sem grupos ou múltiplas vozes",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Nota abaixo da terceira linha, haste para baixo → incorreta",
+      "feedbackRule": "Use a posição em relação à linha central."
     },
     "FV": {
       "game": "lightning",
-      "action": "Figura para valor"
+      "action": "Figura para valor",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O05",
+        "T5-O06",
+        "T5-O07"
+      ],
+      "stimulus": "Selecionar duração da figura na unidade semínima",
+      "alternativesAndDistractors": "Valores liberados no objetivo; 1, 2, 4, 1/2, 1/4 conforme nível",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Mínima → 2",
+      "feedbackRule": "A mínima dura duas semínimas."
     },
     "VF": {
       "game": "lightning",
-      "action": "Valor para figura"
+      "action": "Valor para figura",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O05",
+        "T5-O06",
+        "T5-O07"
+      ],
+      "stimulus": "Selecionar figura que representa duração fornecida",
+      "alternativesAndDistractors": "Figuras liberadas no objetivo; uma correta",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "1/2 tempo → colcheia",
+      "feedbackRule": "Duas colcheias equivalem a uma semínima."
     },
     "VC": {
       "game": "lightning",
-      "action": "Comparar valores"
+      "action": "Comparar valores",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O05",
+        "T5-O06",
+        "T5-O07"
+      ],
+      "stimulus": "Comparar valores relativos de duas figuras",
+      "alternativesAndDistractors": "Valores diferentes; maior/menor conforme enunciado",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Mínima ou colcheia: qual dura mais? → mínima",
+      "feedbackRule": "Compare duração, não tamanho do desenho."
     },
     "VE": {
       "game": "spot",
-      "action": "Encontrar valor incorreto"
+      "action": "Encontrar valor incorreto",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O07"
+      ],
+      "stimulus": "Identificar relação figura–valor errada",
+      "alternativesAndDistractors": "Quatro associações de cinco valores; um valor ausente substitui o correto",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Semicolcheia=1/2, três outras corretas → erro",
+      "feedbackRule": "Semicolcheia vale 1/4 nesta unidade."
     },
     "EQ": {
       "game": "lightning",
-      "action": "Determinar quantas figuras menores cabem"
+      "action": "Determinar quantas figuras menores cabem",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O08",
+        "T5-O09"
+      ],
+      "stimulus": "Selecionar proporção entre duas figuras",
+      "alternativesAndDistractors": "Razões 2,4,8 em O08; acrescentar 16 em O09; relações válidas",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Quantas colcheias equivalem a mínima? → 4",
+      "feedbackRule": "Divida o valor maior pelo menor."
     },
     "DM": {
       "game": "lightning",
-      "action": "Identificar dobro/metade"
+      "action": "Identificar dobro/metade",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O08",
+        "T5-O09"
+      ],
+      "stimulus": "Determinar dobro ou metade de figura",
+      "alternativesAndDistractors": "Somente relações no conjunto estudado",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Metade da mínima → semínima",
+      "feedbackRule": "Cada passo na série divide por dois."
     },
     "GC": {
       "game": "lightning",
-      "action": "Comparar dois grupos homogêneos"
+      "action": "Comparar dois grupos homogêneos",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O08",
+        "T5-O09"
+      ],
+      "stimulus": "Comparar duração de dois grupos",
+      "alternativesAndDistractors": "Até quatro peças por grupo; esquerda, igual, direita",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Mínima vs duas semínimas → igual",
+      "feedbackRule": "Some as durações de cada lado."
     },
     "EP": {
       "game": "pairs",
-      "action": "Associar equivalências de duração"
+      "action": "Associar equivalências de duração",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O08",
+        "T5-O09"
+      ],
+      "stimulus": "Parear três figuras ou grupos equivalentes",
+      "alternativesAndDistractors": "Bijeção sem duplicatas de valor dentro do conjunto de respostas",
+      "correction": "Integral: 3 pares; parcial: 1; incorreta: 0 (2 não é possível em bijeção).",
+      "referenceExample": "4 ↔ semibreve; 2 ↔ mínima; 1 ↔ semínima",
+      "feedbackRule": "Compare a duração de cada par."
     },
     "RP": {
       "game": "pairs",
-      "action": "Associar figuras e pausas"
+      "action": "Associar figuras e pausas",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O10",
+        "T5-O11"
+      ],
+      "stimulus": "Parear três figuras com suas pausas",
+      "alternativesAndDistractors": "Três pares bijetivos; símbolos com valores distintos",
+      "correction": "Integral: 3 pares; parcial: 1; incorreta: 0 (2 não é possível em bijeção).",
+      "referenceExample": "mínima ↔ pausa de mínima; semínima ↔ sua pausa; colcheia ↔ sua pausa",
+      "feedbackRule": "Silêncio ocupa a mesma duração nominal."
     },
     "RN": {
       "game": "lightning",
-      "action": "Nomear pausa"
+      "action": "Nomear pausa",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O10"
+      ],
+      "stimulus": "Nomear pausa mostrada",
+      "alternativesAndDistractors": "Quatro tipos em O10; configuração define o conjunto",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Retângulo sobre a terceira linha → pausa de mínima",
+      "feedbackRule": "A posição do retângulo distingue as pausas."
     },
     "NR": {
       "game": "lightning",
-      "action": "Selecionar símbolo de pausa"
+      "action": "Selecionar símbolo de pausa",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O10"
+      ],
+      "stimulus": "Selecionar pausa a partir do nome",
+      "alternativesAndDistractors": "Quatro tipos liberados",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Pausa de semibreve → retângulo pendente da quarta linha",
+      "feedbackRule": "Observe a linha de apoio."
     },
     "RV": {
       "game": "lightning",
-      "action": "Determinar valor nominal de pausa"
+      "action": "Determinar valor nominal de pausa",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O11"
+      ],
+      "stimulus": "Determinar valor nominal de uma pausa",
+      "alternativesAndDistractors": "Cinco valores, na unidade semínima; fora de contexto de compasso inteiro",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Pausa de colcheia → 1/2",
+      "feedbackRule": "Pausa e figura de mesmo nome têm igual valor nominal."
     },
     "RC": {
       "game": "lightning",
-      "action": "Comparar pausas"
+      "action": "Comparar pausas",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O11"
+      ],
+      "stimulus": "Comparar valores de pausas distintas",
+      "alternativesAndDistractors": "Maior ou menor, sem contexto métrico",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Pausa de mínima vs colcheia: maior → mínima",
+      "feedbackRule": "Silêncio também tem duração."
     },
     "RE": {
       "game": "spot",
-      "action": "Encontrar pausa com nome errado"
+      "action": "Encontrar pausa com nome errado",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C11"
+      ],
+      "regularOrigins": [
+        "T5-O11"
+      ],
+      "stimulus": "Encontrar relação pausa–nome ou valor incorreta",
+      "alternativesAndDistractors": "Quatro cartões de cinco; quinto rótulo ausente substitui um",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Pausa de semicolcheia com valor 1/2 → erro",
+      "feedbackRule": "Confira nome, símbolo e valor."
     },
     "FILL": {
       "game": "fill",
-      "action": "Construir duração e composição solicitadas"
+      "action": "Construir duração e composição solicitadas",
+      "modality": "construtiva",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C13"
+      ],
+      "regularOrigins": [
+        "T5-O12",
+        "T5-O13",
+        "T5-O14"
+      ],
+      "stimulus": "Montar duração com quantidade exata de peças; O14 exatamente uma pausa",
+      "alternativesAndDistractors": "Catálogo do objetivo; todas permutações válidas; sem soma corrente; peças autorizadas",
+      "correction": "Integral: quantidade, soma e composição exatas; parcial: quantidade exata e desvio até 4 unidades, ou mesma soma com composição incorreta; incorreta: desvio maior. Não aceitar envio incompleto.",
+      "referenceExample": "O14, 3 tempos e 4 peças: semínima+colcheia+colcheia+pausa de semínima → integral",
+      "feedbackRule": "Confira quantidade, soma e composição."
     },
     "SUM": {
       "game": "lightning",
-      "action": "Determinar duração total"
+      "action": "Determinar duração total",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C13"
+      ],
+      "regularOrigins": [
+        "T5-O12",
+        "T5-O13",
+        "T5-O14"
+      ],
+      "stimulus": "Somar duração escrita",
+      "alternativesAndDistractors": "3–5 peças, unidade semínima; figuras/pausas do objetivo",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Mínima+colcheia+colcheia → 3",
+      "feedbackRule": "Some som e silêncio."
     },
     "GAP": {
       "game": "lightning",
-      "action": "Completar lacuna única"
+      "action": "Completar lacuna única",
+      "modality": "visual",
+      "soundRequired": false,
+      "competencyTarget": [
+        "C13"
+      ],
+      "regularOrigins": [
+        "T5-O12",
+        "T5-O13",
+        "T5-O14"
+      ],
+      "stimulus": "Completar lacuna de duração",
+      "alternativesAndDistractors": "Três opções distintas do tipo pedido; O14 exatamente uma pausa ao final",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Total 3; mínima + lacuna de figura → semínima",
+      "feedbackRule": "Subtraia a duração conhecida do total."
     },
     "AI": {
       "game": "listen",
-      "action": "Identificar figura isolada pelo som"
+      "action": "Identificar figura isolada pelo som",
+      "modality": "auditiva",
+      "soundRequired": true,
+      "competencyTarget": [
+        "C12"
+      ],
+      "regularOrigins": [
+        "T5-O15",
+        "T5-O16"
+      ],
+      "stimulus": "Identificar duração isolada a partir do áudio",
+      "alternativesAndDistractors": "1,2,4 tempos em O15; incluir 1/2 em O16; unidade e referência explícitas",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Som de 1,5 s a 80 BPM → mínima",
+      "feedbackRule": "Use pulsação de referência, não número de ataques."
     },
     "AS": {
       "game": "listen",
-      "action": "Selecionar áudio"
+      "action": "Selecionar áudio",
+      "modality": "auditiva",
+      "soundRequired": true,
+      "competencyTarget": [
+        "C12"
+      ],
+      "regularOrigins": [
+        "T5-O15"
+      ],
+      "stimulus": "Escolher áudio que corresponde ao símbolo",
+      "alternativesAndDistractors": "Duas opções; ouvir ambas integralmente",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Símbolo mínima; A=1 tempo, B=2 → B",
+      "feedbackRule": "Relacione símbolo e duração percebida."
     },
     "AL": {
       "game": "listen",
-      "action": "Áudio para linha rítmica"
+      "action": "Áudio para linha rítmica",
+      "modality": "auditiva",
+      "soundRequired": true,
+      "competencyTarget": [
+        "C12"
+      ],
+      "regularOrigins": [
+        "T5-O15",
+        "T5-O16",
+        "T5-O17"
+      ],
+      "stimulus": "Escolher linha escrita que corresponde ao áudio",
+      "alternativesAndDistractors": "Duas opções em O15, três em O16/O17; assinaturas distintas, total igual nos contrastes de organização",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Áudio M,R,S → linha mínima, pausa de semínima, semínima",
+      "feedbackRule": "Observe ordem, ataques e silêncio."
     },
     "LA": {
       "game": "listen",
-      "action": "Linha rítmica para áudio"
+      "action": "Linha rítmica para áudio",
+      "modality": "auditiva",
+      "soundRequired": true,
+      "competencyTarget": [
+        "C12"
+      ],
+      "regularOrigins": [
+        "T5-O16",
+        "T5-O17"
+      ],
+      "stimulus": "Escolher áudio correspondente à linha escrita",
+      "alternativesAndDistractors": "Duas opções; ouvir ambas; total igual e organização distinta quando pertinente",
+      "correction": "Integral: resposta única correta; incorreta: demais; sem parcial.",
+      "referenceExample": "Linha S,R,M; A=S,R,M B=M,R,S → A",
+      "feedbackRule": "A posição da pausa importa."
     },
     "RS": {
       "game": "sequence",
-      "action": "Reconstrução de ritmo ouvido"
+      "action": "Reconstrução de ritmo ouvido",
+      "modality": "auditiva/construtiva",
+      "soundRequired": true,
+      "competencyTarget": [
+        "C12",
+        "C13"
+      ],
+      "regularOrigins": [
+        "T5-O17"
+      ],
+      "stimulus": "Reconstruir áudio com 3 ou 4 cartões reutilizáveis",
+      "alternativesAndDistractors": "4 tempos, uma pausa interna de semínima; M=2, S=1, B=par de colcheias=1, R=1; assinatura de eventos",
+      "correction": "Integral: assinatura e condições exatas; parcial: ao menos uma posição correta sem integral; incorreta: nenhuma posição correta. Soma isolada não dá crédito.",
+      "referenceExample": "Áudio S,R,B,S → S,R,B,S; S,B,R,S não integral",
+      "feedbackRule": "Reconstrua ordem e duração dos ataques e silêncio."
     }
   },
   "levels": [

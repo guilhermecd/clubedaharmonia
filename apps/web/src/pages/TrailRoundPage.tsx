@@ -2,7 +2,7 @@ import { findSubstage } from '@clube/games';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
-import { useStartTrailRound } from '../api/generated';
+import { resumableRound, useStartTrailRound } from '../api/generated';
 import { RoundResult, SoundGate, StageCompleted, TrailRoundResult } from '../components/organisms';
 import { TrailRound } from '../games/TrailRound';
 import { needsListening, partCardPath, stageOf, stagePath } from './trail-paths';
@@ -32,6 +32,7 @@ export function TrailRoundPage() {
           cardSeen.current = false;
           return round;
         }}
+        resume={async () => (await resumableRound({ flow: 'trail', substage })).round}
         stageLabel={`${t('trail.crumbStage', { stage })} · ${substageTitle(t, substage)}`}
         substage={substage}
         exitTo={stagePath(stage)}

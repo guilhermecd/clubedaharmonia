@@ -25,7 +25,14 @@ export function ChallengeHomeCard({ challenge }: { challenge: DailyChallengeDto 
       <h2 id="challenge-title" className="text-2xl leading-8 font-extrabold">
         {substageTitle(t, challenge.substage)}
       </h2>
-      {played ? (
+      {played?.canResume ? (
+        <>
+          <p className="text-lg leading-7">{t('modes.challenge.inProgress')}</p>
+          <Button variant="accent" fullWidth onClick={() => void navigate('/student/challenge/play')}>
+            {t('modes.challenge.resume')}
+          </Button>
+        </>
+      ) : played ? (
         <p className="text-lg leading-7">
           {played.finished
             ? t('modes.challenge.played', { correct: played.correctCount, total: played.total })

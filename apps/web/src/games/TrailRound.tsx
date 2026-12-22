@@ -2,9 +2,9 @@ import { type PublicQuestion, type TrailAnswer, findSubstage, gameOf } from '@cl
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { type AnswerResultDto, useSubmitAnswer } from '../api/generated';
+import { type AnswerResultDto, type RoundStateDto, roundState, useSubmitAnswer } from '../api/generated';
 import { preloadPiano } from '../audio/piano';
-import { Alert, Button } from '../components/atoms';
+import { Alert, Button, Heading } from '../components/atoms';
 import { RoundBar } from '../components/molecules';
 import { ExitDialog } from '../components/organisms';
 import { gameName } from '../game-text/trail-text';
@@ -13,7 +13,7 @@ import { QuestionScreen } from './question-views';
 import type { RoundEnd } from './round-end';
 import { roundMistakes } from './round-mistakes';
 import { toAnswerDto } from './to-answer-dto';
-import type { OpenedRound } from './opened-round';
+import { type OpenedRound, keptRound } from './opened-round';
 
 /**
  * A round of the trail, whatever the part asks: a note on the staff, a lit key or a text
@@ -23,6 +23,8 @@ import type { OpenedRound } from './opened-round';
  */
 export function TrailRound({
   open,
+  resume,
+  canStartOver = true,
   note,
   stageLabel,
   substage,
@@ -30,6 +32,10 @@ export function TrailRound({
   renderEnd,
 }: {
   open: () => Promise<OpenedRound>;
+  /** The interrupted round of this flow the API keeps (`GET /games/sessions/resumable`), or null. */
+  resume?: (() => Promise<RoundStateDto | null>) | undefined;
+  /** False: an interrupted round is always continued (Desafio do dia, 1 try a day). */
+  canStartOver?: boolean;
   /** A small line above the question ("Modo professor..."). */
   note?: string;
   stageLabel: string;
@@ -56,6 +62,22 @@ export function TrailRound({
         sessionId,
         data: { position, timeMs, ...toAnswerDto(answer) },
       }),
+    resume:
+      resume &&
+      (async () => {
+        const state = await resume();
+        if (!state) return null;
+        preloadPiano();
+        const kept = keptRound(state);
+        setParts(kept.parts);
+        return kept;
+      }),
+    reload: async (sessionId) => {
+      const kept = keptRound(await roundState(sessionId));
+      setParts(kept.parts);
+      return kept;
+    },
+    canStartOver,
   });
   const { round, question, current } = game;
 
@@ -76,10 +98,33 @@ export function TrailRound({
     });
   }
 
-  if (!question) {
+  if (!question || game.closed) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 px-6 text-center">
-        {game.loadConflict ? (
+        {game.offer ? (
+          <>
+            <Heading level={1} size="section">
+              {t('round.resumeTitle')}
+            </Heading>
+            <p className="text-lg leading-7">
+              {t('round.resumeAnswered', { count: game.offer.answered, total: game.offer.total })}
+            </p>
+            <Button variant="accent" fullWidth onClick={game.continueRound}>
+              {t('round.resumeContinue')}
+            </Button>
+            <Button variant="ghost" fullWidth onClick={game.startOver}>
+              {t('round.resumeNew')}
+            </Button>
+            <p className="text-base leading-6 text-texto-secundario">{t('round.resumeNewNote')}</p>
+          </>
+        ) : game.closed ? (
+          <>
+            <Alert>{t('round.closed')}</Alert>
+            <Button variant="accent" onClick={() => void navigate(exitTo)}>
+              {t('round.back')}
+            </Button>
+          </>
+        ) : game.loadConflict ? (
           <>
             <Alert>{t('round.waitingUpdate')}</Alert>
             <Button variant="accent" onClick={() => void navigate(exitTo)}>
@@ -117,10 +162,21 @@ export function TrailRound({
       onExit={exit}
     />
   );
-  const errorLine = game.gradeError && (
-    <p role="alert" className="mt-3 text-center text-base leading-6 font-semibold text-texto">
-      {t('round.gradeError')}
-    </p>
+  const errorLine = game.unsent ? (
+    <div role="alert" className="mt-3 flex flex-col items-center gap-2 text-center">
+      <p className="text-base leading-6 font-semibold text-texto">
+        {t(game.unsent.problem === 'offline' ? 'round.offline' : 'round.sendFailed')}
+      </p>
+      <Button variant="primary" onClick={game.retry} disabled={game.pending !== undefined}>
+        {t('round.sendAgain')}
+      </Button>
+    </div>
+  ) : (
+    game.gradeError && (
+      <p role="alert" className="mt-3 text-center text-base leading-6 font-semibold text-texto">
+        {t('round.gradeError')}
+      </p>
+    )
   );
   const dialog = exitOpen && (
     <ExitDialog answered={game.graded.length} onStay={() => setExitOpen(false)} onLeave={() => void navigate(exitTo)} />

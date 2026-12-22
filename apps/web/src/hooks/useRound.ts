@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError } from '../api/http';
 import type { QuestionResult } from '../components/molecules';
+import { pendingAnswers } from './pending-answers';
 
 /** What the API says about one answer. */
 export interface GradeResult {
@@ -16,50 +17,174 @@ export interface Graded<A, R extends GradeResult> {
   result: R;
 }
 
-/** How a game talks to the API: open a round, send one answer. */
+/** A round as the API keeps it: its questions and the answers it recorded. */
+export interface RoundSnapshot<Q, A, R extends GradeResult> {
+  sessionId: string;
+  questions: Q[];
+  answers: Graded<A, R>[];
+  /** closed: it takes no more answers (counts as abandoned). */
+  status: 'open' | 'finished' | 'closed';
+}
+
+/** How a game talks to the API: open a round, send one answer, take an interrupted round up again. */
 export interface RoundSource<Q, A, R extends GradeResult> {
   open: () => Promise<{ sessionId: string; questions: Q[] }>;
   submit: (input: { sessionId: string; position: number; answer: A; timeMs: number }) => Promise<R>;
+  /** The interrupted round of this flow the API can take up again, or null. */
+  resume?: (() => Promise<RoundSnapshot<Q, A, R> | null>) | undefined;
+  /** The round as the API keeps it now (after an answer it refused: another tab, a lost grade). */
+  reload?: (sessionId: string) => Promise<RoundSnapshot<Q, A, R>>;
+  /** False: an interrupted round is always continued, never started over (Desafio do dia, 1 try). */
+  canStartOver?: boolean;
 }
 
+/** Why an answer did not reach the API: no connection, or the API could not take it now. */
+export type SendProblem = 'offline' | 'server';
+
+/** An answer not confirmed by the API: it is sent again, never counted until the API grades it. */
+export interface Unsent<A> {
+  answer: A;
+  timeMs: number;
+  problem: SendProblem;
+}
+
+/** Waits before sending an unconfirmed answer again on its own (then only by the button or when online). */
+const RETRY_DELAYS_MS = [2000, 5000, 10000];
+
 /**
- * State of a round shared by every game: opens the round on mount, sends each answer
- * to the API (which grades it), keeps the grades, moves to the next question and
- * knows when the round is over. The game page only draws the question and the answers.
+ * State of a round shared by every game: on mount it takes up the interrupted round of the flow
+ * (the API keeps it: the same questions, the answers recorded) or opens a new one; sends each
+ * answer to the API (which grades it), keeps the grades, moves to the next question and knows
+ * when the round is over. An answer that did not reach the API waits on the device and goes
+ * again (on its own, when the connection comes back, or by the button); one the API refuses
+ * because it already has that question makes the round be read again from the API, which is
+ * never overwritten by the device. The game page only draws the question and the answers.
  */
 export function useRound<Q, A, R extends GradeResult>(source: RoundSource<Q, A, R>) {
   const [round, setRound] = useState<{ sessionId: string; questions: Q[] } | null>(null);
   const [loadError, setLoadError] = useState(false);
   // a part played in content 1.0 waits for the move of its progress to 2.0 (409 from the API)
   const [loadConflict, setLoadConflict] = useState(false);
+  // an interrupted round with answers: continue it or start over, the student chooses
+  const [offer, setOffer] = useState<RoundSnapshot<Q, A, R> | undefined>();
+  const [closed, setClosed] = useState(false);
   const [current, setCurrent] = useState(0);
   const [graded, setGraded] = useState<Graded<A, R>[]>([]);
   const [pending, setPending] = useState<A | undefined>(undefined);
-  const [gradeError, setGradeError] = useState(false);
+  const [unsent, setUnsent] = useState<Unsent<A> | undefined>();
+  const [refused, setRefused] = useState(false);
   const [finished, setFinished] = useState(false);
   // time on the question, from when it shows until the answer
   const shownAt = useRef(0);
+  const retries = useRef(0);
   // the source may be a new object each render; the latest one is used when called
   const sourceRef = useRef(source);
   useEffect(() => {
     sourceRef.current = source;
   });
 
-  // only asynchronous state changes here, so it can run from an effect
-  const load = useCallback(() => {
-    sourceRef.current.open().then(
-      (opened) => {
-        shownAt.current = performance.now();
-        setRound(opened);
+  const failLoad = useCallback((error: unknown) => {
+    setLoadConflict(error instanceof ApiError && error.status === 409 && /waiting for the move/.test(error.message));
+    setLoadError(true);
+  }, []);
+
+  // set below, once `adopt` exists: a refused answer reads the round again from the API
+  const reloadRef = useRef<(sessionId: string) => Promise<void>>(async () => undefined);
+
+  /** Sends an answer to the question at `position`; the device keeps it until the API confirms it. */
+  const send = useCallback((sessionId: string, position: number, value: A, timeMs: number) => {
+    setPending(value);
+    setUnsent(undefined);
+    setRefused(false);
+    pendingAnswers.save(sessionId, { position, answer: value, timeMs });
+    sourceRef.current.submit({ sessionId, position, answer: value, timeMs }).then(
+      (result) => {
+        pendingAnswers.clear(sessionId);
+        retries.current = 0;
+        setPending(undefined);
+        setGraded((previous) => (previous.length === position ? [...previous, { answer: value, result }] : previous));
       },
       (error: unknown) => {
-        setLoadConflict(
-          error instanceof ApiError && error.status === 409 && /waiting for the move/.test(error.message),
-        );
-        setLoadError(true);
+        // the answers open again, to try once more
+        setPending(undefined);
+        if (error instanceof ApiError && error.status === 409) {
+          // the API has this question already (another tab, another device) or the round closed:
+          // what it keeps is what counts
+          pendingAnswers.clear(sessionId);
+          void reloadRef.current(sessionId);
+        } else if (error instanceof ApiError && error.status < 500 && error.status !== 408 && error.status !== 429) {
+          // refused (a login that expired, an answer that does not fit): a calm message, no retry
+          pendingAnswers.clear(sessionId);
+          setRefused(true);
+        } else {
+          setUnsent({ answer: value, timeMs, problem: error instanceof ApiError ? 'server' : 'offline' });
+        }
       },
     );
   }, []);
+
+  /** Shows a round as the API keeps it, from its next question; the answer kept on the device goes now. */
+  const adopt = useCallback(
+    (snapshot: RoundSnapshot<Q, A, R>) => {
+      const answered = snapshot.answers.length;
+      setRound({ sessionId: snapshot.sessionId, questions: snapshot.questions });
+      setGraded(snapshot.answers);
+      setPending(undefined);
+      setUnsent(undefined);
+      setOffer(undefined);
+      shownAt.current = performance.now();
+      if (snapshot.status === 'finished') {
+        pendingAnswers.clear(snapshot.sessionId);
+        setCurrent(Math.max(0, answered - 1));
+        setFinished(true);
+        return;
+      }
+      if (snapshot.status === 'closed') {
+        pendingAnswers.clear(snapshot.sessionId);
+        setClosed(true);
+        return;
+      }
+      setCurrent(answered);
+      const kept = pendingAnswers.load(snapshot.sessionId);
+      if (kept && kept.position === answered) send(snapshot.sessionId, kept.position, kept.answer as A, kept.timeMs);
+      else if (kept) pendingAnswers.clear(snapshot.sessionId);
+    },
+    [send],
+  );
+
+  useEffect(() => {
+    reloadRef.current = async (sessionId: string) => {
+      const reload = sourceRef.current.reload;
+      if (!reload) {
+        setRefused(true);
+        return;
+      }
+      try {
+        adopt(await reload(sessionId));
+      } catch {
+        setRefused(true);
+      }
+    };
+  }, [adopt]);
+
+  const openNew = useCallback(() => {
+    sourceRef.current.open().then((opened) => adopt({ ...opened, answers: [], status: 'open' }), failLoad);
+  }, [adopt, failLoad]);
+
+  // only asynchronous state changes here, so it can run from an effect
+  const load = useCallback(() => {
+    const { resume, canStartOver = true } = sourceRef.current;
+    if (!resume) {
+      openNew();
+      return;
+    }
+    resume().then((resumed) => {
+      if (!resumed || resumed.status !== 'open') openNew();
+      // nothing answered yet: the same round goes on without asking (never drawn anew)
+      else if (resumed.answers.length > 0 && canStartOver) setOffer(resumed);
+      else adopt(resumed);
+    }, failLoad);
+  }, [adopt, failLoad, openNew]);
 
   // open once on mount: React's development mode runs effects twice, and each run would
   // record a round in the API (the extra one would stay abandoned)
@@ -74,13 +199,27 @@ export function useRound<Q, A, R extends GradeResult>(source: RoundSource<Q, A, 
   const restart = useCallback(() => {
     setRound(null);
     setLoadError(false);
+    setClosed(false);
     setCurrent(0);
     setGraded([]);
     setPending(undefined);
-    setGradeError(false);
+    setUnsent(undefined);
+    setRefused(false);
     setFinished(false);
     load();
   }, [load]);
+
+  /** Takes the interrupted round up again, from its next question. */
+  const continueRound = useCallback(() => {
+    if (offer) adopt(offer);
+  }, [offer, adopt]);
+
+  /** Leaves the interrupted round as it is (it counts as abandoned) and opens a new one. */
+  const startOver = useCallback(() => {
+    if (offer) pendingAnswers.clear(offer.sessionId);
+    setOffer(undefined);
+    openNew();
+  }, [offer, openNew]);
 
   const question = round?.questions[current];
   const grade = graded[current];
@@ -89,25 +228,35 @@ export function useRound<Q, A, R extends GradeResult>(source: RoundSource<Q, A, 
   /** Sends an answer to the question on screen; ignored while one is being graded. */
   const answer = useCallback(
     (value: A) => {
-      if (!round || !question || grade || isPending) return;
-      setPending(value);
-      setGradeError(false);
-      sourceRef.current
-        .submit({
-          sessionId: round.sessionId,
-          position: current,
-          answer: value,
-          timeMs: Math.round(performance.now() - shownAt.current),
-        })
-        .then(
-          (result) => setGraded((previous) => [...previous, { answer: value, result }]),
-          // no red: a calm message, and the answers open again to try once more
-          () => setGradeError(true),
-        )
-        .finally(() => setPending(undefined));
+      if (!round || !question || grade || isPending || closed) return;
+      send(round.sessionId, current, value, Math.round(performance.now() - shownAt.current));
     },
-    [round, question, grade, isPending, current],
+    [round, question, grade, isPending, closed, current, send],
   );
+
+  /** Sends the unconfirmed answer again. */
+  const retry = useCallback(() => {
+    if (round && unsent && !isPending) send(round.sessionId, current, unsent.answer, unsent.timeMs);
+  }, [round, unsent, isPending, current, send]);
+
+  // an answer that did not arrive goes again on its own: a few times, and when the connection is back
+  useEffect(() => {
+    if (!unsent) return;
+    const delay = RETRY_DELAYS_MS[retries.current];
+    const timer =
+      delay === undefined
+        ? undefined
+        : window.setTimeout(() => {
+            retries.current++;
+            retry();
+          }, delay);
+    const online = () => retry();
+    window.addEventListener('online', online);
+    return () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      window.removeEventListener('online', online);
+    };
+  }, [unsent, retry]);
 
   /** Goes to the next question, or ends the round after the last one. */
   const next = useCallback(() => {
@@ -130,6 +279,12 @@ export function useRound<Q, A, R extends GradeResult>(source: RoundSource<Q, A, 
     loadError,
     /** The load failed because the part waits for the move to content 2.0, not because of the network. */
     loadConflict,
+    /** An interrupted round with answers: `continueRound` or `startOver`. */
+    offer: offer ? { answered: offer.answers.length, total: offer.questions.length } : undefined,
+    continueRound,
+    startOver,
+    /** The round can take no more answers (a stage closed, another day, another class). */
+    closed,
     current,
     question,
     /** Grade of the question on screen, once answered. */
@@ -138,11 +293,15 @@ export function useRound<Q, A, R extends GradeResult>(source: RoundSource<Q, A, 
     results,
     correctCount: graded.filter((g) => g.result.isCorrect).length,
     pending,
-    gradeError,
+    /** The answer on screen did not reach the API yet: it goes again (`retry`, on its own, online). */
+    unsent,
+    /** The API could not take the answer (not the connection): try once more. */
+    gradeError: refused,
     finished,
     /** Grade of the last answer of the round (it carries the trail outcome). */
     lastResult: finished ? graded[graded.length - 1]?.result : undefined,
     answer,
+    retry,
     next,
     restart,
   };

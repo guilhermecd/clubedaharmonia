@@ -13,7 +13,7 @@ export function ExitDialog({
   onStay,
   onLeave,
 }: {
-  /** Answers given so far: "Você perde as 4 respostas desta rodada." */
+  /** Answers given so far: "Suas 4 respostas ficam guardadas." (the API keeps the round to take up again) */
   answered: number;
   onStay: () => void;
   onLeave: () => void;
@@ -63,7 +63,7 @@ export function ExitDialog({
           {t('round.exitTitle')}
         </h2>
         <p id={textId} className="text-lg leading-[27px] font-medium">
-          {t('round.exitLoses', { count: answered })}
+          {t('round.exitKeeps', { count: answered })}
         </p>
         <div className="mt-2 flex flex-col gap-3">
           <Button ref={stayRef} variant="accent" fullWidth onClick={onStay}>

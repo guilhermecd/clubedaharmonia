@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
-import { useStartTrialRound, useStartTrialRoundWithoutClass } from '../api/generated';
+import { resumableRound, useStartTrialRound, useStartTrialRoundWithoutClass } from '../api/generated';
 import { SoundGate, TrialRoundResult } from '../components/organisms';
 import { substageTitle } from '../game-text/trail-text';
 import { TrailRound } from '../games/TrailRound';
@@ -32,6 +32,8 @@ export function TryRoundPage() {
           const data = { substage, level, ...(variant ? { variant } : {}) };
           return classroomId ? inClass.mutateAsync({ classroomId, data }) : withoutClass.mutateAsync({ data });
         }}
+        // a variant (T5-O19) is not kept with the round: only the plain level is taken up again
+        resume={variant ? undefined : async () => (await resumableRound({ flow: 'trial', substage, level })).round}
         note={t('trial.mode')}
         stageLabel={`${t('trail.crumbStage', { stage })} · ${title}`}
         substage={substage}

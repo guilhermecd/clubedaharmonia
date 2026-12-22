@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { useDailyChallenge, useOpenDailyChallenge, useSummary } from '../api/generated';
+import { resumableRound, useDailyChallenge, useOpenDailyChallenge, useSummary } from '../api/generated';
 import { ModeResult, SoundGate } from '../components/organisms';
 import { mixedRound } from '../games/opened-round';
 import { TrailRound } from '../games/TrailRound';
@@ -24,6 +24,9 @@ export function ChallengeRoundPage() {
     <SoundGate needsSound={challenge.data?.game === 'listen'} exitTo="/student">
       <TrailRound
         open={() => open.mutateAsync().then(mixedRound)}
+        // 1 try a day: an interrupted try goes on, never drawn again
+        resume={async () => (await resumableRound({ flow: 'daily_challenge' })).round}
+        canStartOver={false}
         stageLabel={label}
         exitTo="/student"
         renderEnd={(end) => {

@@ -1,6 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
-import { type StartPracticeDtoGame, type StartPracticeDtoStage, useOpenPractice } from '../api/generated';
+import {
+  type StartPracticeDtoGame,
+  type StartPracticeDtoStage,
+  resumableRound,
+  useOpenPractice,
+} from '../api/generated';
 import { ModeResult, SoundGate } from '../components/organisms';
 import { mixedRound } from '../games/opened-round';
 import { TrailRound } from '../games/TrailRound';
@@ -19,6 +24,7 @@ export function PracticeRoundPage() {
     <SoundGate needsSound={game === 'listen'} exitTo="/student/practice">
       <TrailRound
         open={() => open.mutateAsync({ data: { stage, game } }).then(mixedRound)}
+        resume={async () => (await resumableRound({ flow: 'free_practice', stage, game })).round}
         stageLabel={label}
         exitTo="/student/practice"
         renderEnd={(end) => (

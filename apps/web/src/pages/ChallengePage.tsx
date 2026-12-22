@@ -55,7 +55,16 @@ export function ChallengePage() {
               line={t('modes.challenge.classmatesToday', { count: c.classmatesPlayed })}
             />
           </div>
-          {c.played ? (
+          {c.played?.canResume ? (
+            <>
+              <p role="status" className="text-lg leading-7 font-semibold">
+                {t('modes.challenge.inProgress')}
+              </p>
+              <Button variant="accent" fullWidth onClick={() => void navigate('/student/challenge/play')}>
+                {t('modes.challenge.resume')}
+              </Button>
+            </>
+          ) : c.played ? (
             <p role="status" className="text-lg leading-7 font-semibold">
               {c.played.finished
                 ? t('modes.challenge.played', { correct: c.played.correctCount, total: c.played.total })

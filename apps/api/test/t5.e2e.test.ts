@@ -19,6 +19,7 @@ import {
   joinAsStudent,
   questionsOf,
   resetDatabase,
+  onADayOfTheLatestStage,
   stageAvailability,
   teacherWithClassroom,
 } from './support/test-app.js';
@@ -37,7 +38,10 @@ describe('stage T5 (built: open in homologação, closed in production)', () => 
     prisma = app.get(PrismaService);
   });
   beforeEach(() => resetDatabase(app));
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
   afterAll(() => app.close());
 
   /** Homologação: every built stage open (`STAGE_AVAILABILITY=implemented`). */
@@ -170,6 +174,8 @@ describe('stage T5 (built: open in homologação, closed in production)', () => 
     });
 
     it('a Desafio do dia fixed on T5 in homologação gives way, in production, to one of an open stage', async () => {
+      // before any login: the tokens follow the clock
+      onADayOfTheLatestStage();
       const { token, classroomId, inviteCode } = await teacherWithClassroom(app, 't5-shift-challenge');
       const lia = await joinAsStudent(app, inviteCode, 'Lia');
       const bia = await joinAsStudent(app, inviteCode, 'Bia');
@@ -261,6 +267,8 @@ describe('stage T5 (built: open in homologação, closed in production)', () => 
     });
 
     it('Treino livre and Desafio do dia reach T5 when the class has it', async () => {
+      // before any login: the tokens follow the clock
+      onADayOfTheLatestStage();
       const { token, classroomId, inviteCode } = await teacherWithClassroom(app, 't5-modes');
       const lia = await joinAsStudent(app, inviteCode, 'Lia');
       await api(app)
@@ -275,7 +283,7 @@ describe('stage T5 (built: open in homologação, closed in production)', () => 
       expect(t5.games.find((g: { game: string }) => g.game === 'fill')).toMatchObject({ available: true });
       const round = await post('/practice/rounds', lia.token, { stage: 'T5', game: 'fill' }).expect(200);
       expect(round.body.questions).toHaveLength(10);
-      // the class has T5 released: the challenge comes from its latest stage
+      // the class has T5 released: on a day of its latest stage, the challenge comes from T5
       const challenge = await get('/daily-challenge', lia.token).expect(200);
       expect(challenge.body.substage).toMatch(/^T5\./);
     });

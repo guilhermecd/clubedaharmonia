@@ -106,14 +106,4 @@ export class StageProgressRepository {
       select: { ...partRow, studentId: true },
     });
   }
-
-  /** The stage of every row in a class, with who opened it (the Desafio do dia). */
-  stagesOfClass(
-    classroomsId: string,
-  ): Promise<{ studentId: string; stage: string; unlockedBy: TrailUnlock; completedAt: Date | null }[]> {
-    return this.db.client.stageProgress.findMany({
-      where: { classroomsId, deletedAt: null },
-      select: { studentId: true, stage: true, unlockedBy: true, completedAt: true },
-    });
-  }
 }

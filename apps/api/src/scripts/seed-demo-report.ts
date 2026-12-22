@@ -2,7 +2,8 @@ import 'reflect-metadata';
 import {
   type TrailQuestion,
   TRAIL,
-  challengePart,
+  drawDailyChallenge,
+  planDailyChallenge,
   challengeSeed,
   drawTrailRound,
   drawTrebleReadingRound,
@@ -257,8 +258,10 @@ try {
   // today's challenge, played by 3 classmates (Lia has not played it yet)
   const today = saoPauloDate(now);
   const seed = challengeSeed(classroom.id, today);
-  const substage = challengePart(TRAIL, ['T1'], seed)!;
-  const questions = drawTrailRound(substage, 1, seed).map((question) => ({ substage, level: 1, question }));
+  // a class that has only begun: T1.1, as every student has it
+  const plan = planDailyChallenge(TRAIL, [], classroom.id, today)!;
+  const { substage } = plan;
+  const questions = drawDailyChallenge(plan, classroom.id, today);
   for (const [nickname, correct] of [
     ['Teo', 9],
     ['Duda', 7],

@@ -148,8 +148,8 @@ describe('Treino livre, Desafio do dia and Revisão', () => {
 
     const a = (await post(lia.token, '/daily-challenge/rounds').expect(200)).body;
     const b = (await post(caio.token, '/daily-challenge/rounds').expect(200)).body;
-    const strip = (r: { questions: unknown[] }) => JSON.stringify(r.questions);
-    expect(strip(a)).toBe(strip(b));
+    // the first try fixes the questions of the day for the class
+    expect(b.questions).toEqual(a.questions);
     await post(lia.token, '/daily-challenge/rounds').expect(409);
 
     const { last } = await play(lia.token, a.sessionId, (p) => p < 8);

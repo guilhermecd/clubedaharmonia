@@ -4,7 +4,6 @@ import { noteAsked } from '../keyboard/rounds';
 import { drawTrailRound } from '../v2';
 import { TRAIL } from '../trail';
 import {
-  challengePart,
   drawMixedRound,
   challengeSeed,
   practiceGamesOf,
@@ -61,12 +60,6 @@ describe('Desafio do dia', () => {
     expect(challengeSeed('a', '2026-12-13')).toBe(challengeSeed('a', '2026-12-13'));
     expect(challengeSeed('a', '2026-12-14')).not.toBe(challengeSeed('a', '2026-12-13'));
     expect(challengeSeed('a', '2026-12-13')).toBeGreaterThan(0);
-  });
-
-  it('picks a part of the latest stage the whole class opened', () => {
-    expect(challengePart(TRAIL, ['T1', 'T2'], 5)).toMatch(/^T2\.[1-7]$/);
-    expect(challengePart(TRAIL, ['T1'], 5)).toMatch(/^T1\./);
-    expect(challengePart(TRAIL, [], 5)).toBeUndefined();
   });
 
   it('turns the day in São Paulo, not in UTC', () => {

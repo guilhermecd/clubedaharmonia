@@ -1,11 +1,20 @@
-import { TRAIL_RULES, challengePart, challengeSeed, plannedTrailRound, saoPauloDate } from '@clube/games';
+import {
+  type ChallengePlan,
+  type PartReach,
+  TRAIL_RULES,
+  challengeSeed,
+  drawDailyChallenge,
+  planDailyChallenge,
+  saoPauloDate,
+} from '@clube/games';
 import { ConflictException, Injectable } from '@nestjs/common';
 import { ClassroomsService } from '../classrooms/classrooms.service.js';
 import type { AuthUser } from '../common/auth/auth-user.js';
-import { isOwn } from '../common/open-parts.js';
+import { isOwn, openParts } from '../common/open-parts.js';
 import { isUniqueViolation } from '../prisma/prisma-errors.js';
 import { studentClassroom } from '../common/student-classroom.js';
 import type { MixedRoundDto } from '../games/dto/mixed-round.dto.js';
+import { type StoredQuestion, readStoredRound } from '../games/stored-question.js';
 import { GamesService } from '../games/games.service.js';
 import { RoundRecoveryService } from '../games/round-recovery.service.js';
 import { EnrollmentsRepository } from '../repositories/enrollments.repository.js';
@@ -16,9 +25,20 @@ import { TrailReleasesRepository } from '../repositories/trail-releases.reposito
 import type { ClassTodayDto } from '../teaching/dto/teaching.dto.js';
 import type { DailyChallengeDto } from './dto/modes.dto.js';
 
+/** The challenge of a class on a day: its part and levels and, once someone opened it, its questions. */
+interface TodayChallenge {
+  plan: ChallengePlan;
+  /** The questions of the first try of the day: the same for everyone after it. */
+  questions?: StoredQuestion[];
+}
+
+/** The day before a date ("2026-12-22" → "2026-12-21"). */
+const dayBefore = (date: string) => new Date(challengeDay(date).getTime() - 86_400_000).toISOString().slice(0, 10);
+
 /**
- * Desafio do dia: the same 10 questions for the whole class, one try a day, from a part every
- * student of the class has opened. The date is the seed.
+ * Desafio do dia: the same 10 questions for the whole class, one try a day, from what every student
+ * of the class already has (a part open to all, at the levels all have passed: `planDailyChallenge`).
+ * The date is the seed; the first try of the day fixes the questions for the class.
  */
 @Injectable()
 export class DailyChallengeService {
@@ -37,7 +57,7 @@ export class DailyChallengeService {
   async dailyChallenge(user: AuthUser, now = new Date()): Promise<DailyChallengeDto> {
     const classroomsId = await studentClassroom(this.enrollments, user);
     const date = saoPauloDate(now);
-    const substage = await this.challengeSubstage(classroomsId, date);
+    const substage = (await this.todayChallenge(classroomsId, date))?.plan.substage ?? null;
     const [mine, classmatesPlayed] = await Promise.all([
       this.sessions.challengeTry(user.id, date),
       this.sessions.countChallengeFinished(classroomsId, date, { except: user.id }),
@@ -69,25 +89,23 @@ export class DailyChallengeService {
   async openDailyChallenge(user: AuthUser, now = new Date()): Promise<MixedRoundDto> {
     const classroomsId = await studentClassroom(this.enrollments, user);
     const date = saoPauloDate(now);
-    const substage = await this.challengeSubstage(classroomsId, date);
-    if (!substage) throw new ConflictException('there is no challenge for this class yet');
+    const today = await this.todayChallenge(classroomsId, date);
+    const found = today && this.catalog.findSubstage(today.plan.substage);
+    if (!today || !found) throw new ConflictException('there is no challenge for this class yet');
     // the try of today was opened: it is taken up again (`GET /games/sessions/resumable`), never drawn anew
     if (await this.sessions.challengeTry(user.id, date)) {
       throw new ConflictException('the challenge of today was already played');
     }
-    const seed = challengeSeed(classroomsId, date);
-    const found = this.catalog.findSubstage(substage);
-    if (!found) throw new ConflictException('there is no challenge for this class yet');
     try {
       return await this.games.openPlannedRound(user, {
         classroomsId,
         mode: 'daily_challenge',
         game: found.substage.game,
         stage: found.stage.id,
-        substage,
-        seed,
+        substage: found.substage.id,
+        seed: challengeSeed(classroomsId, date),
         dailyChallengeDate: challengeDay(date),
-        questions: plannedTrailRound(substage, 1, seed),
+        questions: today.questions ?? drawDailyChallenge(today.plan, classroomsId, date),
       });
     } catch (error) {
       // two taps at once: the database keeps one try a day
@@ -101,39 +119,63 @@ export class DailyChallengeService {
     await this.classrooms.findManaged(user, classroomId);
     const date = saoPauloDate(now);
     const students = await this.enrollments.activeStudents(classroomId);
-    const [challengeSubstage, played] = await Promise.all([
-      this.challengeSubstage(classroomId, date),
+    const [today, played] = await Promise.all([
+      this.todayChallenge(classroomId, date),
       this.sessions.countChallengeFinished(classroomId, date, { in: students.map((s) => s.studentId) }),
     ]);
-    return { date, challengeSubstage, challengePlayed: played, enrolledCount: students.length };
+    return {
+      date,
+      challengeSubstage: today?.plan.substage ?? null,
+      challengePlayed: played,
+      enrolledCount: students.length,
+    };
   }
 
   /**
-   * The part of the day's challenge. The first student to open it fixes it for the day; until
-   * then it comes from the stages every student of the class has opened (level 1, so all can).
-   * A part fixed earlier in a stage no longer open here (`STAGE_AVAILABILITY` changed) is left
-   * aside, kept as it was in its tries: the day's challenge comes from the open stages.
+   * The challenge of a class on a day. The first try fixes it, questions included, so a student who
+   * moves on during the day changes nothing for the others; until then it is planned from what every
+   * student has (`planDailyChallenge`), never yesterday's part again. A try fixed earlier in a stage
+   * no longer open here (`STAGE_AVAILABILITY` changed), or stored in a shape this version does not
+   * know, is left as it was: the day's challenge is planned again from the open stages.
    */
-  async challengeSubstage(classroomsId: string, date: string): Promise<string | null> {
-    const first = await this.sessions.firstChallengePart(classroomsId, date);
-    if (first && this.catalog.findSubstage(first)) return first;
-    const [students, rows, released] = await Promise.all([
-      this.enrollments.studentIds(classroomsId),
-      this.progressRows.stagesOfClass(classroomsId),
+  private async todayChallenge(classroomsId: string, date: string): Promise<TodayChallenge | null> {
+    const first = await this.sessions.firstChallengeTry(classroomsId, date);
+    const found = first?.substage ? this.catalog.findSubstage(first.substage) : undefined;
+    const read = found && first?.questions ? readStoredRound(first.questions) : undefined;
+    if (found && read?.ok && read.value.every((q) => this.catalog.findSubstage(q.substage))) {
+      const levels = [...new Set(read.value.map((q) => q.level))].sort();
+      return { plan: { stage: found.stage.id, substage: found.substage.id, levels }, questions: read.value };
+    }
+    const [reach, yesterday] = await Promise.all([
+      this.classReach(classroomsId),
+      this.sessions.firstChallengeTry(classroomsId, dayBefore(date)),
+    ]);
+    const plan = planDailyChallenge(this.catalog.trail(), reach, classroomsId, date, yesterday?.substage);
+    return plan ? { plan } : null;
+  }
+
+  /**
+   * What each student of the class has: the parts open to them (`openParts`: their own and the ones
+   * released to the class), with the level reached. A student who has not played yet has the first
+   * part of the trail.
+   */
+  private async classReach(classroomsId: string): Promise<Map<string, PartReach>[]> {
+    const students = await this.enrollments.studentIds(classroomsId);
+    const [rows, released] = await Promise.all([
+      this.progressRows.partRowsOf(classroomsId, students),
       this.releases.releasedParts(classroomsId),
     ]);
-    const byStudent = new Map<string, Set<string>>();
-    for (const r of rows.filter(isOwn))
-      byStudent.set(r.studentId, (byStudent.get(r.studentId) ?? new Set()).add(r.stage));
-    const forAll = new Set([...released.keys()].map((id) => this.catalog.findSubstage(id)?.stage.id));
-    // a student who has not played yet has the first stage open
-    const trail = this.catalog.trail();
-    const common = trail
-      .map((s) => s.id)
-      .filter(
-        (stage) =>
-          forAll.has(stage) || students.every((id) => (byStudent.get(id) ?? new Set([trail[0]!.id])).has(stage)),
+    const first = this.catalog.trail()[0]!.substages.find((s) => s.assetsReady)!;
+    return students.map((studentId) => {
+      const own = rows.filter((r) => r.studentId === studentId);
+      const reach = new Map(
+        openParts(own, released).map((r): [string, PartReach] => [
+          r.substage,
+          { level: r.level, done: r.completedAt !== null },
+        ]),
       );
-    return challengePart(trail, common, challengeSeed(classroomsId, date)) ?? null;
+      if (!own.some(isOwn) && !reach.has(first.id)) reach.set(first.id, { level: 1, done: false });
+      return reach;
+    });
   }
 }

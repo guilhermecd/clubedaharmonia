@@ -6,6 +6,7 @@ import { mixedRound } from '../games/opened-round';
 import { TrailRound } from '../games/TrailRound';
 import { dayMonth, minutesSeconds } from '../game-text/date-text';
 import { LoadingText } from '../components/atoms';
+import { mayNeedListening } from './trail-paths';
 
 /** The Desafio do dia round, and its result (time, days in a row, classmates; no ranking). */
 export function ChallengeRoundPage() {
@@ -14,14 +15,14 @@ export function ChallengeRoundPage() {
   const open = useOpenDailyChallenge();
   const challenge = useDailyChallenge();
   const summary = useSummary();
-  // the game decides whether it needs sound: wait for it, so the round never opens twice (1 try a day)
+  // the part decides whether it needs sound: wait for it, so the round never opens twice (1 try a day)
   if (challenge.isPending) return <LoadingText className="p-6" text={t('round.loading')} />;
   const label = challenge.data
     ? t('modes.challenge.label', { date: dayMonth(challenge.data.date) })
     : t('modes.challenge.name');
 
   return (
-    <SoundGate needsSound={challenge.data?.game === 'listen'} exitTo="/student">
+    <SoundGate needsSound={!!challenge.data?.substage && mayNeedListening(challenge.data.substage)} exitTo="/student">
       <TrailRound
         open={() => open.mutateAsync().then(mixedRound)}
         // 1 try a day: an interrupted try goes on, never drawn again

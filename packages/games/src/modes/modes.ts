@@ -1,6 +1,6 @@
 import { type Clef, toScientificPitch } from '@clube/theory';
 import { MAX_TYPE_RUN, MAX_YES_NO } from '../drawing';
-import { pick, seededRandom, shuffle } from '../random';
+import { seededRandom, shuffle } from '../random';
 import {
   type PartLevel,
   type PlannedQuestion,
@@ -315,24 +315,6 @@ export function seedFromText(text: string): number {
 /** The seed of a class's Desafio do dia: the same for everyone in the class on that day. */
 export function challengeSeed(classroomId: string, date: string): number {
   return seedFromText(`${classroomId}:${date}`);
-}
-
-/**
- * The part of a Desafio do dia, among the parts of the stages the whole class has opened:
- * the latest of those stages, one of its playable parts (not its review), chosen by the seed.
- */
-export function challengePart(
-  trail: readonly Stage[],
-  commonStages: readonly string[],
-  seed: number,
-): string | undefined {
-  const random = seededRandom(seed);
-  const stages = commonStages.map((id) => findStage(id, trail)).filter((s): s is Stage => s !== undefined);
-  for (const stage of stages.reverse()) {
-    const parts = stage.substages.filter((s) => s.game !== 'mixed' && s.assetsReady && isPlayableSubstage(s.id));
-    if (parts.length > 0) return pick(random, parts).id;
-  }
-  return undefined;
 }
 
 /** "2026-12-13": the date in São Paulo, where the days of the app turn. */

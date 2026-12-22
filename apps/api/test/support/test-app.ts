@@ -162,3 +162,13 @@ export function stageAvailability(app: INestApplication, policy: StageAvailabili
   vi.spyOn(config, 'get').mockImplementation(((key: string, options?: object) =>
     key === 'STAGE_AVAILABILITY' ? policy : get(key, options)) as never);
 }
+
+/**
+ * Moves the clock (only `Date`) to a day when the Desafio do dia asks the latest stage of the class
+ * (days take turns with the earlier stages: `planDailyChallenge`). Undone by `vi.useRealTimers()`.
+ */
+export function onADayOfTheLatestStage(): void {
+  const day = Math.floor(Date.now() / 86_400_000);
+  // 15:00 UTC is noon in São Paulo: the same date there
+  vi.useFakeTimers({ toFake: ['Date'], now: ((day % 2 === 0 ? day : day + 1) * 24 + 15) * 3_600_000 });
+}

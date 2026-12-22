@@ -218,13 +218,15 @@ export class GameSessionsRepository {
     });
   }
 
-  /** The part of the first try at a day's challenge in the class: it fixes the day's part. */
-  async firstChallengePart(classroomsId: string, date: string): Promise<string | null> {
-    const first = await this.db.client.gameSession.findFirst({
+  /** The part and questions of the first try at a day's challenge in the class: they fix the day's challenge. */
+  firstChallengeTry(
+    classroomsId: string,
+    date: string,
+  ): Promise<{ substage: string | null; questions: Prisma.JsonValue } | null> {
+    return this.db.client.gameSession.findFirst({
       where: { ...counted, classroomsId, mode: 'daily_challenge', dailyChallengeDate: challengeDay(date) },
       orderBy: { startedAt: 'asc' },
-      select: { substage: true },
+      select: { substage: true, questions: true },
     });
-    return first?.substage ?? null;
   }
 }

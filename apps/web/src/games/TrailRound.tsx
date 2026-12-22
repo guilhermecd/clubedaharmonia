@@ -46,7 +46,9 @@ export function TrailRound({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const submit = useSubmitAnswer();
+  // offline, TanStack Query would hold the answer in silence (the buttons locked, no message):
+  // it fails at once instead, and the round says it was not sent and tries again (useRound)
+  const submit = useSubmitAnswer({ mutation: { networkMode: 'always' } });
   const [exitOpen, setExitOpen] = useState(false);
   // the part of each question (mixed rounds), to tell sound errors by part
   const [parts, setParts] = useState<readonly (string | undefined)[]>([]);

@@ -81,3 +81,62 @@ describe('useHeardSounds · evenTiming (T1 v2.0, D6)', () => {
     expect(first).toBe(second);
   }, 30000);
 });
+
+describe('useHeardSounds · each sound heard counts (Fase 7.1: the answers stuck on "Ouça até o fim")', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    settings.change({ soundOn: true });
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const list = [of(1), of(1)];
+  const render = () =>
+    renderHook(() => useHeardSounds(list, { mustHear: true, soundRequired: true, evenTiming: true })).result;
+  const tap = async (result: ReturnType<typeof render>, i: number, ms: number) => {
+    await act(async () => {
+      void result.current.play([i]);
+      await vi.advanceTimersByTimeAsync(ms);
+    });
+  };
+
+  it('"Ouvir 1" tapped while the sounds play on their own, then "Ouvir 2": both heard, the answers open', async () => {
+    const result = render();
+    // the sounds start on their own; the student taps the first one before the second plays
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300);
+    });
+    await tap(result, 0, 3000);
+    expect(result.current.waiting).toBe(true);
+    await tap(result, 1, 3000);
+    expect(result.current.waiting).toBe(false);
+    expect(result.current.heard).toBe(true);
+  });
+
+  it('a sound cut short by another tap does not count; only one of two heard keeps the answers closed', async () => {
+    const result = render();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(100);
+    });
+    // "Ouvir 2" cut by "Ouvir 1" before its end
+    await tap(result, 1, 200);
+    await tap(result, 0, 3000);
+    expect(result.current.waiting).toBe(true);
+    await tap(result, 1, 3000);
+    expect(result.current.waiting).toBe(false);
+  });
+
+  it('a sound heard with the app sound off does not count (T1 v2.0, soundRequired)', async () => {
+    const result = render();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(100);
+    });
+    sounds.isSoundOn.mockReturnValue(false);
+    await tap(result, 0, 3000);
+    await tap(result, 1, 3000);
+    expect(result.current.heard).toBe(false);
+    sounds.isSoundOn.mockReturnValue(true);
+    await tap(result, 1, 3000);
+    await tap(result, 0, 3000);
+    expect(result.current.heard).toBe(true);
+  });
+});

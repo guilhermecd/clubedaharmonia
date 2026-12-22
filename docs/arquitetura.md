@@ -174,8 +174,26 @@ Se faltar uma peça, a compilação ou um teste aponta: `switch` exaustivo em `p
   - Os erros dela ficam gravados, mas saem da Revisão e da contagem até ela abrir de novo.
   - Uma rodada dela começada antes não aceita mais respostas (409) e conta como abandonada.
   - Se o Desafio do dia estava numa parte dela, o desafio passa a vir de uma etapa aberta; as tentativas já feitas ficam.
+  - Uma rodada interrompida dela não é oferecida para continuar (fica "encerrada").
 - **Um fluxo só por etapa:** na homologação, a etapa funciona como as autorizadas, sem modo paralelo.
 - **Aberta na homologação não é aprovada:** as validações pedagógicas seguem registradas na ficha da etapa.
+
+### Rodada interrompida: continuar de onde parou (Fase 7.1)
+
+- **O servidor é a fonte:** a rodada (`game_sessions`, com as perguntas gravadas) e cada resposta confirmada (`answers`) já ficam no banco; nada novo na estrutura. `GET /games/sessions/resumable?flow=…` acha a rodada aberta do fluxo (trilha, experimentação do professor, Treino livre, Revisão, Desafio do dia) e `GET /games/sessions/{id}` devolve o estado: as mesmas perguntas, na mesma ordem, e as respostas com a correção.
+- **Só continua o que ainda vale** (`RoundRecoveryService.goesOn`): a mais recente do fluxo, aberta há menos de 24 h, da versão vigente (`CONTENT_VERSION`), com todas as perguntas em etapas abertas, da turma do login e, na trilha, no nível em que o aluno está; no Desafio, só no mesmo dia. O resto aparece como encerrada, sem apagar nada.
+- **Reenvio sem duplicar:** a mesma resposta na mesma posição devolve a mesma correção e não grava de novo (nem contagem, nem Revisão, nem progresso); outra resposta numa posição já respondida é recusada (409). Vale para duplo clique, duas abas e confirmação perdida.
+- **No aparelho, só a resposta enviada e ainda não confirmada** (`apps/web/src/hooks/pending-answers.ts`): a chave tem o endereço da API, o usuário e a rodada; expira em 24 h; o login e a saída apagam as dos outros usuários. Nada de gabarito, pergunta ou progresso no aparelho. A resposta ainda não enviada (montagem pela metade) não é guardada.
+- **Na tela:** com respostas já dadas, o aluno escolhe "Continuar a rodada" ou "Começar outra" (no Desafio, continua direto: uma tentativa por dia). Sem conexão, a resposta não é dada como salva até o servidor confirmar; o app tenta de novo sozinho (e ao voltar a internet) e oferece "Tentar novamente". Pergunta de escuta pede para ouvir de novo ao continuar.
+- **O que não traz:** o resultado da trilha (subiu de nível etc.) de uma rodada terminada só no reenvio; a tela mostra o resultado comum, e o progresso já foi gravado no primeiro envio.
+
+### Desafio do dia (Fase 7.1)
+
+- **Igual para a turma o dia todo:** a primeira tentativa do dia fixa as perguntas (copiadas para as outras), mesmo que alguém avance na trilha depois. Uma tentativa por aluno por dia, pelo fuso de São Paulo; a interrompida continua (seção anterior) e não é sorteada de novo.
+- **Só o que todos já têm** (`planDailyChallenge`, em `packages/games/src/modes/daily-challenge.ts`): partes abertas a todos os alunos da turma (`openParts`, com as liberadas), fora a revisão da etapa, nos níveis que todos já passaram (os dois últimos; nível 1 enquanto alguém não passou nenhum). Nunca cobra o que não foi aberto.
+- **Variedade:** os dias alternam entre a etapa mais recente da turma e as anteriores (retomar o que foi aprendido); dentro de cada grupo, todas as partes saem uma vez antes de alguma repetir, e nunca a mesma parte de ontem. As perguntas são as receitas da 2.0 da parte e dos níveis (`plannedTrailRound` ou, com dois níveis, `drawMixedRound`), com evidência; não há gerador próprio.
+- **Simulação de 90 dias** em `daily-challenge.test.ts` (`challenge-simulation.ts`): turmas em pontos diferentes da trilha, nunca além do que todos têm, nunca a parte de ontem, e limites de variedade.
+- **Não conta para a trilha:** o Desafio grava respostas e evidência, mas não mexe no progresso.
 
 ## 5. Contratos, segurança e histórico
 

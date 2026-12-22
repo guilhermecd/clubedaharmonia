@@ -85,11 +85,17 @@ describe('games', () => {
     }
     expect(answers.some((a) => (a.question as { options?: unknown[] }).options)).toBe(true);
 
-    // a closed round takes no more answers
-    await answer(student.token, round.sessionId, { position: 9, optionIndex: 0 }).expect(409);
+    // a closed round takes no other answer to the 10th; the same one, sent again because its reply
+    // was lost, gets the same grade and is not stored again
+    const last = answerTo(questions[9]!, false);
+    const again = await answer(student.token, round.sessionId, { position: 9, ...last, timeMs: 1500 }).expect(200);
+    expect(again.body).toMatchObject({ isCorrect: false, finished: true, correctCount: 5 });
+    const other = answerTo(questions[9]!, true);
+    await answer(student.token, round.sessionId, { position: 9, ...other, timeMs: 1500 }).expect(409);
+    expect(await prisma.answer.count({ where: { gameSessionsId: round.sessionId } })).toBe(10);
   });
 
-  it('refuses answering the same question twice or out of order', async () => {
+  it('refuses another answer to a question answered, or out of order; the same answer again gets its grade', async () => {
     const { token, classroomId, inviteCode } = await teacherWithClassroom(app, 'g3');
     const student = await joinAsStudent(app, inviteCode, 'Lia');
     await openPart(app, token, classroomId, 'T3.5');
@@ -97,9 +103,19 @@ describe('games', () => {
     // the 2.0 mixes the types in any order: each answer in the shape of its question
     const questions = await questionsOf(app, round.sessionId);
     const right = (position: number) => answerTo(questions[position]!, true);
-    await answer(student.token, round.sessionId, { position: 0, ...right(0) }).expect(200);
-    await answer(student.token, round.sessionId, { position: 0, ...right(0) }).expect(409);
+    const { body: first } = await answer(student.token, round.sessionId, { position: 0, ...right(0) }).expect(200);
+    // the same answer again (its grade lost on the way): the same grade, recorded once
+    const { body: again } = await answer(student.token, round.sessionId, { position: 0, ...right(0) }).expect(200);
+    expect(again).toEqual(first);
+    // another answer to a question already answered: refused
+    await answer(student.token, round.sessionId, { position: 0, ...answerTo(questions[0]!, false) }).expect(409);
     await answer(student.token, round.sessionId, { position: 5, ...right(5) }).expect(409);
+    const prisma = app.get(PrismaService);
+    expect(await prisma.answer.count({ where: { gameSessionsId: round.sessionId } })).toBe(1);
+    expect(await prisma.gameSession.findUniqueOrThrow({ where: { id: round.sessionId } })).toMatchObject({
+      correctCount: 1,
+      wrongCount: 0,
+    });
     const second = questions[1]!;
     if ('options' in second) {
       await answer(student.token, round.sessionId, { position: 1, optionIndex: 9 }).expect(400);

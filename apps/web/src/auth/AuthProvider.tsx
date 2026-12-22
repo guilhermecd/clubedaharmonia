@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { AuthResponseDto, UserDto } from '../api/generated';
+import { pendingAnswers } from '../hooks/pending-answers';
 import { type Session, session } from './session';
 
 interface AuthContextValue {
@@ -19,10 +20,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => session.subscribe(setCurrent), []);
 
   const signIn = useCallback((response: AuthResponseDto) => {
+    // a shared device: answers left unsent by someone else are never sent for this user
+    pendingAnswers.clearAll(response.user.id);
     session.set({ accessToken: response.accessToken, user: response.user });
   }, []);
 
   const signOut = useCallback(() => {
+    pendingAnswers.clearAll();
     session.clear();
     queryClient.clear();
   }, [queryClient]);

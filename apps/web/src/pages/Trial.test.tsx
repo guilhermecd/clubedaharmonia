@@ -234,7 +234,9 @@ describe('the teacher tries the trail', () => {
     await user.click(screen.getByRole('button', { name: 'Sair da rodada' }));
     const dialog = screen.getByRole('dialog', { name: 'Sair da rodada?' });
     expect(dialog).toHaveAttribute('aria-modal', 'true');
-    expect(within(dialog).getByText('Você perde a resposta desta rodada.')).toBeInTheDocument();
+    expect(
+      within(dialog).getByText('Sua resposta fica guardada. Você pode continuar esta rodada depois.'),
+    ).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Continuar jogando' })).toHaveFocus();
 
     // the focus stays inside; Esc means keep playing
@@ -264,12 +266,15 @@ describe('the teacher tries the trail', () => {
     renderAt(PLAY);
     await screen.findByRole('heading', { name: 'Que nota é esta?' });
     await user.click(screen.getByRole('button', { name: name(0, 0) }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Não deu para conferir. Tente de novo.');
+    // never said to be saved: the answer did not reach the API
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Não foi possível enviar sua resposta.');
+    expect(alert).not.toHaveTextContent(/salv|guardad/);
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
 
-    // the keys open again; this time the API answers
+    // "Tentar novamente" sends the same answer again; this time the API answers
     fail = false;
-    await user.click(screen.getByRole('button', { name: name(0, 0) }));
+    await user.click(within(alert).getByRole('button', { name: 'Tentar novamente' }));
     expect(await screen.findByRole('status')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     const answers = fetchMock.mock.calls

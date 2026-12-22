@@ -73,7 +73,9 @@ describe('transactions', () => {
       answer(lia.token, sessionId, { position: 0, ...first }),
       answer(lia.token, sessionId, { position: 0, ...first }),
     ]);
-    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    // both get the same grade (the second reads the first's), and it is recorded once
+    expect(results.map((r) => r.status)).toEqual([200, 200]);
+    expect(results[0]!.body).toEqual(results[1]!.body);
     const prisma = app.get(PrismaService);
     expect(await prisma.answer.count({ where: { gameSessionsId: sessionId } })).toBe(1);
     expect(await prisma.gameSession.findUniqueOrThrow({ where: { id: sessionId } })).toMatchObject({

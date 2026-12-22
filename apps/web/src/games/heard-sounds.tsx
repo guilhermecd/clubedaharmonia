@@ -19,6 +19,8 @@ export const SOUND_GAP = 0.5;
  *   turned off while playing does not count as heard; the line under the sounds offers to turn it on;
  * - `evenTiming` (T1 v2.0): every sound lit for the time of the longest one, so neither the light
  *   nor the wait tells a length.
+ * Each sound counts once it has played to its end, alone or with the others, in any order: a
+ * student who taps "Ouvir 1" while the sounds play on their own, then "Ouvir 2", has heard both.
  * What was heard is kept with the sounds it belongs to, so a new question starts unheard.
  */
 export function useHeardSounds(
@@ -51,9 +53,10 @@ export function useHeardSounds(
   const [playing, setPlaying] = useState<number | undefined>();
   const [litEvent, setLitEvent] = useState<number | undefined>();
   const playToken = useRef(0);
-  const [heardSounds, setHeardSounds] = useState<readonly Sound[]>();
+  // the sounds heard to their end, by position, with the list they belong to
+  const [heardOf, setHeardOf] = useState<{ sounds: readonly Sound[]; indexes: ReadonlySet<number> }>();
   const [failedSounds, setFailedSounds] = useState<readonly Sound[]>();
-  const heard = heardSounds === sounds;
+  const heard = heardOf?.sounds === sounds && sounds.every((_, i) => heardOf.indexes.has(i));
   const soundFailed = failedSounds === sounds;
   const { soundOn } = useSettings();
   const silenced = Boolean(soundRequired && !soundOn);
@@ -64,29 +67,36 @@ export function useHeardSounds(
     setFailedSounds(undefined);
     await stopSounds().catch(() => undefined);
     let failed = false;
-    // T1 v2.0: heard only with the sound on from the first sound to the last
-    let silent = soundRequired && !isSoundOn();
     for (const [n, i] of indexes.entries()) {
       if (n > 0) await new Promise((r) => window.setTimeout(r, soundMs(SOUND_GAP * 1000)));
-      // answered, moved on or left meanwhile: nothing else plays
+      // answered, moved on, left or another sound tapped meanwhile: nothing else plays
       if (token !== playToken.current) return;
       setPlaying(i);
+      // T1 v2.0: heard only with the sound on from its start to its end
+      const soundOnAtStart = !soundRequired || isSoundOn();
       const started = performance.now();
+      let ok = true;
       await playSound(sounds[i]!, light ? (e) => token === playToken.current && setLitEvent(e) : undefined).catch(
         () => {
-          failed = true;
+          ok = false;
         },
       );
       const left = soundMs(slot * 1000) - (performance.now() - started);
       if (left > 0) await new Promise((r) => window.setTimeout(r, left));
-      if (soundRequired && !isSoundOn()) silent = true;
+      // cut short by another tap: not heard to its end
+      if (token !== playToken.current) return;
+      failed ||= !ok;
+      // counted after its whole slot, so with evenTiming the answers never open earlier for a short sound
+      if (ok && soundOnAtStart && (!soundRequired || isSoundOn())) {
+        setHeardOf((before) => ({
+          sounds,
+          indexes: new Set([...(before?.sounds === sounds ? before.indexes : []), i]),
+        }));
+      }
     }
-    if (token === playToken.current) {
-      setPlaying(undefined);
-      setLitEvent(undefined);
-      setFailedSounds(failed ? sounds : undefined);
-      if (!failed && !silent && indexes.length === sounds.length) setHeardSounds(sounds);
-    }
+    setPlaying(undefined);
+    setLitEvent(undefined);
+    setFailedSounds(failed ? sounds : undefined);
   };
   const playAll = () => void play(sounds.map((_, i) => i));
 

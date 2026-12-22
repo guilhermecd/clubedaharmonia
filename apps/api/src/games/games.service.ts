@@ -23,15 +23,17 @@ import type { AuthUser } from '../common/auth/auth-user.js';
 import { isUniqueViolation } from '../prisma/prisma-errors.js';
 import { TransactionHost } from '../prisma/transaction-host.js';
 import { AnswersRepository } from '../repositories/answers.repository.js';
-import { GameSessionsRepository } from '../repositories/game-sessions.repository.js';
+import { GameSessionsRepository, type SessionWithAnswerCount } from '../repositories/game-sessions.repository.js';
 import type { TrailRoundDto } from '../trail/dto/trail.dto.js';
 import { TrailService } from '../trail/trail.service.js';
 import { StageCatalog } from '../trail/stage-catalog.js';
-import { answerHelp, evidenceOf, questionJson, trailAnswer } from './answer-record.js';
+import { answerHelp, answerResult, evidenceOf, questionJson, sameAnswer, trailAnswer } from './answer-record.js';
+import { recordedAnswers } from './recorded-answers.js';
 import type { AnswerResultDto, SubmitAnswerDto } from './dto/answer.dto.js';
 import type { MixedRoundDto } from './dto/mixed-round.dto.js';
 import { mixedRoundDto, trailRoundDto } from './question-dto.mapper.js';
 import { ReviewService } from './review.service.js';
+import { withinResumeWindow } from './round-recovery.service.js';
 import { type PlannedRound, readStoredRound, storedQuestions } from './stored-question.js';
 
 /**
@@ -158,19 +160,23 @@ export class GamesService {
    * Grades one answer, in order (question 0, then 1...). In one transaction: the answer, the
    * session's counts (the last answer closes it), the Revisão and, at the end of a trail round,
    * the student's progress. All of it is saved, or none of it: an answer that fails can be sent
-   * again, and a round is never closed without its progress.
+   * again, and a round is never closed without its progress. The same answer sent again gets the
+   * same grade, never recorded twice (`answerAgain`).
    */
   async submitAnswer(user: AuthUser, sessionId: string, dto: SubmitAnswerDto): Promise<AnswerResultDto> {
     const session = await this.sessions.findWithAnswerCount(sessionId);
     if (!session) throw new NotFoundException('game session not found');
     if (session.studentId !== user.id) throw new ForbiddenException();
+    if (dto.position < session._count.answers) return this.answerAgain(session, dto);
     if (session.finishedAt || session.seed === null) throw new ConflictException('this round is closed');
     // a round drawn in content 1.0 is history: left open when 2.0 became the official version, it
     // counts as abandoned (an abandoned round never counts), and its answers stay as they were
     if (session.contentVersion !== CONTENT_VERSION) throw new ConflictException('this round is closed');
-    if (dto.position !== session._count.answers) {
+    if (dto.position > session._count.answers) {
       throw new ConflictException(`expected the answer to question ${session._count.answers}`);
     }
+    // opened more than 24 hours ago: no longer taken up again, nor answered (an abandoned round)
+    if (!withinResumeWindow(session, new Date())) throw new ConflictException('this round is closed');
 
     // a trail round opened before its questions were kept cannot be graded any more
     if (session.questions === null) throw new ConflictException('this round is closed');
@@ -198,19 +204,7 @@ export class GamesService {
     const wrongCount = session.wrongCount + (isCorrect ? 0 : 1);
     const now = new Date();
     const finished = dto.position === questions.length - 1;
-    const result: AnswerResultDto = {
-      isCorrect,
-      result: grade.result,
-      ...(grade.correctIndex !== undefined ? { correctIndex: grade.correctIndex } : {}),
-      ...(grade.correctKeys ? { correctKeys: [...grade.correctKeys] } : {}),
-      ...(grade.correctSteps ? { correctSteps: [...grade.correctSteps] } : {}),
-      ...(grade.correctPairs ? { correctPairs: [...grade.correctPairs] } : {}),
-      ...(grade.correctNames ? { correctNames: [...grade.correctNames] } : {}),
-      ...(grade.correctOrder ? { correctOrder: [...grade.correctOrder] } : {}),
-      ...(grade.correctIndexes ? { correctIndexes: [...grade.correctIndexes] } : {}),
-      finished,
-      correctCount,
-    };
+    const result = answerResult(grade, finished, correctCount);
 
     try {
       return await this.transaction.run(async () => {
@@ -252,8 +246,26 @@ export class GamesService {
         return result;
       });
     } catch (error) {
-      if (isUniqueViolation(error)) throw new ConflictException('this question was already answered');
+      // the same question answered twice at once: the second gets the grade of the first, if it is the same answer
+      if (isUniqueViolation(error)) return this.answerAgain(session, dto);
       throw error;
     }
+  }
+
+  /**
+   * An answer sent again to a question already answered (the grade was lost on the way, a second
+   * tap, another tab): the same answer gets the grade it got, and nothing is recorded twice; a
+   * different one is refused (409), and the device reads the round again. Without the trail
+   * outcome: the round moved the trail once, when it was graded.
+   */
+  private async answerAgain(session: SessionWithAnswerCount, dto: SubmitAnswerDto): Promise<AnswerResultDto> {
+    const answer = trailAnswer(dto);
+    const read = session.questions === null ? undefined : readStoredRound(session.questions);
+    if (answer && read?.ok) {
+      const recorded = recordedAnswers(read.value, await this.answers.ofSession(session.id));
+      const given = recorded.ok ? recorded.value.find((r) => r.position === dto.position) : undefined;
+      if (given && sameAnswer(given.answer, answer)) return given.grade;
+    }
+    throw new ConflictException('this question was already answered');
   }
 }

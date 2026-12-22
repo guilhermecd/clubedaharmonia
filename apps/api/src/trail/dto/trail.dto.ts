@@ -32,7 +32,7 @@ export class StageAvailabilityDto {
   })
   stages: string[];
 }
-const SUBSTAGE_PATTERN = /^T\d{1,2}\.\d{1,2}$/;
+export const SUBSTAGE_PATTERN = /^T\d{1,2}\.\d{1,2}$/;
 
 /** State of a stage on the student's map. */
 export const STAGE_STATES = ['done', 'open', 'locked', 'comingSoon'] as const;

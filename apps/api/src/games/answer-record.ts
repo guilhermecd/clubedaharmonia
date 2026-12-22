@@ -1,5 +1,6 @@
 import {
   type TrailAnswer,
+  type TrailGrade,
   type TrailQuestion,
   keySequenceCounts,
   missedCard,
@@ -9,7 +10,7 @@ import {
 } from '@clube/games';
 import { type PitchedNote, noteAtStep, totalUnits } from '@clube/theory';
 import type { Prisma } from '../generated/prisma/client.js';
-import type { SubmitAnswerDto } from './dto/answer.dto.js';
+import type { AnswerResultDto, SubmitAnswerDto } from './dto/answer.dto.js';
 import type { StoredQuestion } from './stored-question.js';
 
 /*
@@ -36,6 +37,32 @@ export function trailAnswer({
   if (pairs !== undefined) return { pairs };
   return names !== undefined ? { names } : undefined;
 }
+
+/**
+ * The grade of an answer as the device gets it: ✓ ~ ✗, what was right, whether the round ended
+ * and the right answers so far. The same for an answer graded now and for one sent again.
+ */
+export function answerResult(grade: TrailGrade, finished: boolean, correctCount: number): AnswerResultDto {
+  return {
+    isCorrect: grade.result === 'correct',
+    result: grade.result,
+    ...(grade.correctIndex !== undefined ? { correctIndex: grade.correctIndex } : {}),
+    ...(grade.correctKeys ? { correctKeys: [...grade.correctKeys] } : {}),
+    ...(grade.correctSteps ? { correctSteps: [...grade.correctSteps] } : {}),
+    ...(grade.correctPairs ? { correctPairs: [...grade.correctPairs] } : {}),
+    ...(grade.correctNames ? { correctNames: [...grade.correctNames] } : {}),
+    ...(grade.correctOrder ? { correctOrder: [...grade.correctOrder] } : {}),
+    ...(grade.correctIndexes ? { correctIndexes: [...grade.correctIndexes] } : {}),
+    finished,
+    correctCount,
+  };
+}
+
+/** True when two answers are the same (the same fields, the same values, in the same order). */
+export const sameAnswer = (a: TrailAnswer, b: TrailAnswer): boolean => canonical(a) === canonical(b);
+
+const canonical = (answer: TrailAnswer) =>
+  JSON.stringify(Object.entries(answer).sort(([x], [y]) => x.localeCompare(y)));
 
 /** What the API expects as the answer to a question, for whoever sent something else. */
 export function answerHelp(question: TrailQuestion): string {

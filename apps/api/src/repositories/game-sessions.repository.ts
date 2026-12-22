@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { GameSession, Prisma } from '../generated/prisma/client.js';
+import type { GameMode, GameSession, Prisma } from '../generated/prisma/client.js';
 import { TransactionHost } from '../prisma/transaction-host.js';
 
 /** A round, with how many of its questions were answered. */
@@ -36,6 +36,29 @@ export class GameSessionsRepository {
   findWithAnswerCount(id: string): Promise<SessionWithAnswerCount | null> {
     return this.db.client.gameSession.findFirst({
       where: { id, deletedAt: null },
+      include: { _count: { select: { answers: true } } },
+    });
+  }
+
+  /**
+   * The latest round of a flow of a student (a part of the trail, a teacher's trial of a level,
+   * a Treino livre of a stage and game, the Revisão, a day's challenge), with its answer count:
+   * the only one that can be taken up again.
+   */
+  latestOfFlow(where: {
+    studentId: string;
+    mode: GameMode;
+    isTeacherTrial: boolean;
+    classroomsId?: string | null;
+    substage?: string;
+    level?: number;
+    stage?: string;
+    game?: string;
+    dailyChallengeDate?: Date;
+  }): Promise<SessionWithAnswerCount | null> {
+    return this.db.client.gameSession.findFirst({
+      where: { ...where, deletedAt: null },
+      orderBy: { startedAt: 'desc' },
       include: { _count: { select: { answers: true } } },
     });
   }
@@ -195,13 +218,42 @@ export class GameSessionsRepository {
     });
   }
 
-  /** The part of the first try at a day's challenge in the class: it fixes the day's part. */
-  async firstChallengePart(classroomsId: string, date: string): Promise<string | null> {
-    const first = await this.db.client.gameSession.findFirst({
+  /** The part and questions of the first try at a day's challenge in the class: they fix the day's challenge. */
+  firstChallengeTry(
+    classroomsId: string,
+    date: string,
+  ): Promise<{ substage: string | null; questions: Prisma.JsonValue } | null> {
+    return this.db.client.gameSession.findFirst({
       where: { ...counted, classroomsId, mode: 'daily_challenge', dailyChallengeDate: challengeDay(date) },
       orderBy: { startedAt: 'asc' },
-      select: { substage: true },
+      select: { substage: true, questions: true },
     });
-    return first?.substage ?? null;
+  }
+
+  /** The part of each day's challenge in a class since a day (the first try of each day fixes it). */
+  async challengePartsSince(classroomsId: string, since: string): Promise<{ date: string; substage: string }[]> {
+    const tries = await this.db.client.gameSession.findMany({
+      where: {
+        ...counted,
+        classroomsId,
+        mode: 'daily_challenge',
+        dailyChallengeDate: { gte: challengeDay(since) },
+        substage: { not: null },
+      },
+      orderBy: [{ dailyChallengeDate: 'asc' }, { startedAt: 'asc' }],
+      distinct: ['dailyChallengeDate'],
+      select: { dailyChallengeDate: true, substage: true },
+    });
+    return tries.map((t) => ({ date: t.dailyChallengeDate!.toISOString().slice(0, 10), substage: t.substage! }));
+  }
+
+  /**
+   * Holds the day's challenge of a class until the transaction ends: two first tries at once wait
+   * for each other, so the second finds the first and gets its questions. Only inside
+   * `TransactionHost.run`.
+   */
+  async lockChallengeDay(classroomsId: string, date: string): Promise<void> {
+    await this.db.client
+      .$queryRaw`select 1 as locked from pg_advisory_xact_lock(hashtext(${`daily-challenge:${classroomsId}:${date}`}))`;
   }
 }

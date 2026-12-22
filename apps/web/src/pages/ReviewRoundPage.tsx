@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { useOpenReview, useReviewList } from '../api/generated';
+import { resumableRound, useOpenReview, useReviewList } from '../api/generated';
 import { ModeResult, SoundGate } from '../components/organisms';
 import { needsSound } from '../game-text/review-text';
 import { mixedRound } from '../games/opened-round';
@@ -27,6 +27,7 @@ export function ReviewRoundPage() {
     <SoundGate needsSound={soundErrors > 0 && !quiet} exitTo="/student/review">
       <TrailRound
         open={() => open.mutateAsync({ data: quiet ? { withoutSound: true } : {} }).then(mixedRound)}
+        resume={async () => (await resumableRound({ flow: 'review' })).round}
         stageLabel={label}
         exitTo="/student/review"
         renderEnd={(end) => (

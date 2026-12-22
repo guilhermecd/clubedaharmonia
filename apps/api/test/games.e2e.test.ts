@@ -85,8 +85,14 @@ describe('games', () => {
     }
     expect(answers.some((a) => (a.question as { options?: unknown[] }).options)).toBe(true);
 
-    // a closed round takes no more answers
-    await answer(student.token, round.sessionId, { position: 9, optionIndex: 0 }).expect(409);
+    // a closed round takes no other answer to the 10th; the same one, sent again because its reply
+    // was lost, gets the same grade and is not stored again
+    const last = answerTo(questions[9]!, false);
+    const again = await answer(student.token, round.sessionId, { position: 9, ...last, timeMs: 1500 }).expect(200);
+    expect(again.body).toMatchObject({ isCorrect: false, finished: true, correctCount: 5 });
+    const other = answerTo(questions[9]!, true);
+    await answer(student.token, round.sessionId, { position: 9, ...other, timeMs: 1500 }).expect(409);
+    expect(await prisma.answer.count({ where: { gameSessionsId: round.sessionId } })).toBe(10);
   });
 
   it('refuses another answer to a question answered, or out of order; the same answer again gets its grade', async () => {

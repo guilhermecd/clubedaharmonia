@@ -11,6 +11,7 @@ import { ConflictException, Injectable } from '@nestjs/common';
 import { ClassroomsService } from '../classrooms/classrooms.service.js';
 import type { AuthUser } from '../common/auth/auth-user.js';
 import { isOwn, openParts } from '../common/open-parts.js';
+import { TransactionHost } from '../prisma/transaction-host.js';
 import { isUniqueViolation } from '../prisma/prisma-errors.js';
 import { studentClassroom } from '../common/student-classroom.js';
 import type { MixedRoundDto } from '../games/dto/mixed-round.dto.js';
@@ -32,8 +33,12 @@ interface TodayChallenge {
   questions?: StoredQuestion[];
 }
 
-/** The day before a date ("2026-12-22" → "2026-12-21"). */
-const dayBefore = (date: string) => new Date(challengeDay(date).getTime() - 86_400_000).toISOString().slice(0, 10);
+/** A date some days before ("2026-12-22", 1 → "2026-12-21"). */
+const daysBefore = (date: string, days: number) =>
+  new Date(challengeDay(date).getTime() - days * 86_400_000).toISOString().slice(0, 10);
+
+/** How far back the parts asked count: more days than any stage has parts. */
+const HISTORY_DAYS = 120;
 
 /**
  * Desafio do dia: the same 10 questions for the whole class, one try a day, from what every student
@@ -51,6 +56,7 @@ export class DailyChallengeService {
     private readonly progressRows: StageProgressRepository,
     private readonly releases: TrailReleasesRepository,
     private readonly catalog: StageCatalog,
+    private readonly transaction: TransactionHost,
   ) {}
 
   /** Today's challenge of the student's class, and the student's try if there is one. */
@@ -85,27 +91,34 @@ export class DailyChallengeService {
     };
   }
 
-  /** Starts today's challenge: the same 10 questions for the whole class, 1 try a day. */
+  /**
+   * Starts today's challenge: the same 10 questions for the whole class, 1 try a day. The class's
+   * day is held while the try is created (`lockChallengeDay`): two first tries at once never plan
+   * apart, even if the class moves on in between; the second gets the questions of the first.
+   */
   async openDailyChallenge(user: AuthUser, now = new Date()): Promise<MixedRoundDto> {
     const classroomsId = await studentClassroom(this.enrollments, user);
     const date = saoPauloDate(now);
-    const today = await this.todayChallenge(classroomsId, date);
-    const found = today && this.catalog.findSubstage(today.plan.substage);
-    if (!today || !found) throw new ConflictException('there is no challenge for this class yet');
-    // the try of today was opened: it is taken up again (`GET /games/sessions/resumable`), never drawn anew
-    if (await this.sessions.challengeTry(user.id, date)) {
-      throw new ConflictException('the challenge of today was already played');
-    }
     try {
-      return await this.games.openPlannedRound(user, {
-        classroomsId,
-        mode: 'daily_challenge',
-        game: found.substage.game,
-        stage: found.stage.id,
-        substage: found.substage.id,
-        seed: challengeSeed(classroomsId, date),
-        dailyChallengeDate: challengeDay(date),
-        questions: today.questions ?? drawDailyChallenge(today.plan, classroomsId, date),
+      return await this.transaction.run(async () => {
+        await this.sessions.lockChallengeDay(classroomsId, date);
+        const today = await this.todayChallenge(classroomsId, date);
+        const found = today && this.catalog.findSubstage(today.plan.substage);
+        if (!today || !found) throw new ConflictException('there is no challenge for this class yet');
+        // the try of today was opened: it is taken up again (`GET /games/sessions/resumable`), never drawn anew
+        if (await this.sessions.challengeTry(user.id, date)) {
+          throw new ConflictException('the challenge of today was already played');
+        }
+        return this.games.openPlannedRound(user, {
+          classroomsId,
+          mode: 'daily_challenge',
+          game: found.substage.game,
+          stage: found.stage.id,
+          substage: found.substage.id,
+          seed: challengeSeed(classroomsId, date),
+          dailyChallengeDate: challengeDay(date),
+          questions: today.questions ?? drawDailyChallenge(today.plan, classroomsId, date),
+        });
       });
     } catch (error) {
       // two taps at once: the database keeps one try a day
@@ -134,9 +147,10 @@ export class DailyChallengeService {
   /**
    * The challenge of a class on a day. The first try fixes it, questions included, so a student who
    * moves on during the day changes nothing for the others; until then it is planned from what every
-   * student has (`planDailyChallenge`), never yesterday's part again. A try fixed earlier in a stage
-   * no longer open here (`STAGE_AVAILABILITY` changed), or stored in a shape this version does not
-   * know, is left as it was: the day's challenge is planned again from the open stages.
+   * student has (`planDailyChallenge`): the part asked longest ago in the class, never yesterday's.
+   * A try fixed earlier in a stage no longer open here (`STAGE_AVAILABILITY` changed), or stored in
+   * a shape this version does not know, is left as it was: the day's challenge is planned again
+   * from the open stages.
    */
   private async todayChallenge(classroomsId: string, date: string): Promise<TodayChallenge | null> {
     const first = await this.sessions.firstChallengeTry(classroomsId, date);
@@ -146,11 +160,12 @@ export class DailyChallengeService {
       const levels = [...new Set(read.value.map((q) => q.level))].sort();
       return { plan: { stage: found.stage.id, substage: found.substage.id, levels }, questions: read.value };
     }
-    const [reach, yesterday] = await Promise.all([
+    const [reach, history] = await Promise.all([
       this.classReach(classroomsId),
-      this.sessions.firstChallengeTry(classroomsId, dayBefore(date)),
+      this.sessions.challengePartsSince(classroomsId, daysBefore(date, HISTORY_DAYS)),
     ]);
-    const plan = planDailyChallenge(this.catalog.trail(), reach, classroomsId, date, yesterday?.substage);
+    const asked = new Map(history.map((day) => [day.substage, day.date]));
+    const plan = planDailyChallenge(this.catalog.trail(), reach, classroomsId, date, asked);
     return plan ? { plan } : null;
   }
 

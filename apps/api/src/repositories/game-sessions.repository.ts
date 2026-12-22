@@ -229,4 +229,31 @@ export class GameSessionsRepository {
       select: { substage: true, questions: true },
     });
   }
+
+  /** The part of each day's challenge in a class since a day (the first try of each day fixes it). */
+  async challengePartsSince(classroomsId: string, since: string): Promise<{ date: string; substage: string }[]> {
+    const tries = await this.db.client.gameSession.findMany({
+      where: {
+        ...counted,
+        classroomsId,
+        mode: 'daily_challenge',
+        dailyChallengeDate: { gte: challengeDay(since) },
+        substage: { not: null },
+      },
+      orderBy: [{ dailyChallengeDate: 'asc' }, { startedAt: 'asc' }],
+      distinct: ['dailyChallengeDate'],
+      select: { dailyChallengeDate: true, substage: true },
+    });
+    return tries.map((t) => ({ date: t.dailyChallengeDate!.toISOString().slice(0, 10), substage: t.substage! }));
+  }
+
+  /**
+   * Holds the day's challenge of a class until the transaction ends: two first tries at once wait
+   * for each other, so the second finds the first and gets its questions. Only inside
+   * `TransactionHost.run`.
+   */
+  async lockChallengeDay(classroomsId: string, date: string): Promise<void> {
+    await this.db.client
+      .$queryRaw`select 1 as locked from pg_advisory_xact_lock(hashtext(${`daily-challenge:${classroomsId}:${date}`}))`;
+  }
 }

@@ -40,19 +40,54 @@ describe('Desafio do dia: what the class may be asked', () => {
 
   it('every part once before any comes again, and never yesterday’s part again', () => {
     const parts = ['T2.1', 'T2.2', 'T2.3', 'T2.4', 'T2.5'];
-    // a whole cycle: 5 days from a day that starts one
-    const start = Date.UTC(2027, 0, 1) / 86_400_000;
-    const first = start + (parts.length - (start % parts.length));
-    const cycle = Array.from({ length: parts.length }, (_, i) =>
-      challengePartOf(parts, CLASS, new Date((first + i) * 86_400_000).toISOString().slice(0, 10)),
-    );
-    expect(new Set(cycle).size).toBe(parts.length);
-    for (let d = 0; d < 60; d++) {
+    const asked = new Map<string, string>();
+    const days = Array.from({ length: 15 }, (_, d) => {
       const date = dayAfter(DAY, d);
-      const yesterday = challengePartOf(parts, CLASS, dayAfter(DAY, d - 1));
-      expect(challengePartOf(parts, CLASS, date, yesterday)).not.toBe(yesterday);
+      const part = challengePartOf(parts, CLASS, date, asked);
+      asked.set(part, date);
+      return part;
+    });
+    for (let cycle = 0; cycle < 3; cycle++) {
+      expect(new Set(days.slice(cycle * 5, cycle * 5 + 5)).size).toBe(5);
     }
-    expect(challengePartOf(['T1.1'], CLASS, DAY, 'T1.1')).toBe('T1.1');
+    for (let d = 1; d < days.length; d++) expect(days[d]).not.toBe(days[d - 1]);
+    expect(challengePartOf(['T1.1'], CLASS, DAY, new Map([['T1.1', dayAfter(DAY, -1)]]))).toBe('T1.1');
+  });
+
+  it('taking turns with earlier stages, each group still goes through all of its parts (an even count too)', () => {
+    // 4 parts of T2 open to all (an even count: every other day must not halve them), T1 behind
+    const reach = classAt(TRAIL, [{ done: [...partsOf(TRAIL, 'T1'), 'T2.1', 'T2.2', 'T2.3'], playing: ['T2.4', 1] }]);
+    const asked = new Map<string, string>();
+    const plans = Array.from({ length: 28 }, (_, d) => {
+      const date = dayAfter(DAY, d);
+      const plan = planDailyChallenge(TRAIL, reach, CLASS, date, asked)!;
+      asked.set(plan.substage, date);
+      return plan;
+    });
+    const t2 = plans.filter((p) => p.stage === 'T2').map((p) => p.substage);
+    const t1 = plans.filter((p) => p.stage === 'T1').map((p) => p.substage);
+    expect(t2).toHaveLength(14);
+    for (let i = 0; i + 4 <= t2.length; i += 4) expect(new Set(t2.slice(i, i + 4)).size).toBe(4);
+    for (let i = 0; i + 7 <= t1.length; i += 7) expect(new Set(t1.slice(i, i + 7)).size).toBe(7);
+  });
+
+  it('when parts open or close, the new ones come soon and the rest goes on without repeating', () => {
+    const asked = new Map<string, string>();
+    const play = (parts: string[], from: number, days: number) =>
+      Array.from({ length: days }, (_, i) => {
+        const date = dayAfter(DAY, from + i);
+        const part = challengePartOf(parts, CLASS, date, asked);
+        asked.set(part, date);
+        return part;
+      });
+    const first = play(['T2.1', 'T2.2', 'T2.3', 'T2.4'], 0, 2);
+    // two parts open midway: before anything comes again, the 4 not asked yet (2 old, 2 new)
+    const next = play(['T2.1', 'T2.2', 'T2.3', 'T2.4', 'T2.5', 'T2.6'], 2, 4);
+    expect(new Set([...first, ...next]).size).toBe(6);
+    // one closes (a release taken back): the others go on, the closed one never asked
+    const after = play(['T2.1', 'T2.2', 'T2.4', 'T2.5', 'T2.6'], 6, 5);
+    expect(after).not.toContain('T2.3');
+    expect(new Set(after).size).toBe(5);
   });
 
   it('the same class and day always give the same challenge; another class, another order', () => {

@@ -210,13 +210,15 @@ export function scenarios(): ClassScenario[] {
   ];
 }
 
-/** The days of challenge of a class, from a date, each one knowing the part of the day before. */
+/** The days of challenge of a class, from a date, each one knowing the parts asked before. */
 export function simulate(scenario: ClassScenario, classroomId: string, from: string, days: number): ChallengeDay[] {
   const out: ChallengeDay[] = [];
+  const asked = new Map<string, string>();
   for (let d = 0; d < days; d++) {
     const date = dayAfter(from, d);
-    const plan = planDailyChallenge(scenario.trail, scenario.reach(d), classroomId, date, out.at(-1)?.substage);
+    const plan = planDailyChallenge(scenario.trail, scenario.reach(d), classroomId, date, asked);
     if (!plan) throw new Error(`${scenario.name}: no challenge on ${date}`);
+    asked.set(plan.substage, date);
     out.push({ ...plan, questions: drawDailyChallenge(plan, classroomId, date) });
   }
   return out;

@@ -65,38 +65,43 @@ export function challengeLevels(substage: string, students: readonly StudentReac
 /** Days since 1970-01-01 of a date ("2026-12-22"). */
 const dayNumber = (date: string) => Math.floor(Date.parse(`${date}T00:00:00Z`) / 86_400_000);
 
+/** The day each part was last asked in a class's challenge ("T2.3" → "2026-12-20"). */
+export type AskedParts = ReadonlyMap<string, string>;
+
 /**
- * The part of a day among the candidates: every part once before any comes again (an order shuffled
- * per class and per cycle), and never yesterday's again when there is another.
+ * The part of a day among the candidates: the one asked longest ago, never-asked parts first (in an
+ * order shuffled per class and day). So every part comes once before any comes again, a part new to
+ * the class comes soon, and yesterday's part never comes again while there is another. Only days
+ * before `date` count.
  */
 export function challengePartOf(
   candidates: readonly string[],
   classroomId: string,
   date: string,
-  yesterday?: string | null,
+  asked: AskedParts = new Map(),
 ): string {
-  const day = dayNumber(date);
-  const n = candidates.length;
-  const cycle = Math.floor(day / n);
-  const order = shuffle(seededRandom(seedFromText(`${classroomId}:${cycle}:${candidates.join(',')}`)), candidates);
-  const chosen = order[day % n]!;
-  return chosen === yesterday && n > 1 ? order[(day + 1) % n]! : chosen;
+  const last = (part: string) => {
+    const day = asked.get(part);
+    return day && day < date ? day : '';
+  };
+  const shuffled = shuffle(seededRandom(seedFromText(`${classroomId}:${date}`)), candidates);
+  // a stable sort: among parts asked on the same day (or never), the shuffled order
+  return shuffled.sort((a, b) => last(a).localeCompare(last(b)))[0]!;
 }
 
 /**
  * The challenge of a class on a day, among the parts open to every student, at the levels all have
  * passed. Days take turns: one asks a part of the latest stage the whole class has (what it is
  * learning), the next a part of an earlier stage (what it learned, asked again days later), while
- * there is one; in each, every part once before any comes again (`challengePartOf`), never
- * yesterday's part again. Undefined when there is no part. `yesterday`: the part of the day before,
- * if the class had one.
+ * there is one; in each, the part asked longest ago (`challengePartOf`). Undefined when there is no
+ * part. `asked`: the day each part was last asked in the class.
  */
 export function planDailyChallenge(
   trail: readonly Stage[],
   students: readonly StudentReach[],
   classroomId: string,
   date: string,
-  yesterday?: string | null,
+  asked: AskedParts = new Map(),
 ): ChallengePlan | undefined {
   const parts = challengeParts(trail, students);
   const stageOf = (part: Substage) => trail.find((s) => s.substages.includes(part))!;
@@ -105,7 +110,7 @@ export function planDailyChallenge(
   const current = parts.filter((p) => stageOf(p) === latest).map((p) => p.id);
   const earlier = parts.filter((p) => stageOf(p) !== latest).map((p) => p.id);
   const pool = earlier.length > 0 && dayNumber(date) % 2 === 1 ? earlier : current;
-  const substage = challengePartOf(pool, classroomId, date, yesterday);
+  const substage = challengePartOf(pool, classroomId, date, asked);
   const all = students.length > 0 ? students : [newStudent(trail)];
   return { stage: stageOf(parts.find((p) => p.id === substage)!).id, substage, levels: challengeLevels(substage, all) };
 }

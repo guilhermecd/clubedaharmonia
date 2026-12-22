@@ -1,8 +1,9 @@
 import { CONTENT_VERSION, levelSpec, saoPauloDate } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { challengeDay } from '../src/repositories/game-sessions.repository.js';
+import { StageProgressRepository } from '../src/repositories/stage-progress.repository.js';
 import {
   answerRound,
   api,
@@ -24,6 +25,7 @@ describe('Desafio do dia', () => {
     prisma = app.get(PrismaService);
   });
   beforeEach(() => resetDatabase(app));
+  afterEach(() => vi.restoreAllMocks());
   afterAll(() => app.close());
 
   const get = (token: string, path: string) => api(app).get(path).auth(token, { type: 'bearer' });
@@ -121,5 +123,60 @@ describe('Desafio do dia', () => {
     const { body: again } = await get(lia.token, '/daily-challenge').expect(200);
     expect(again.substage).not.toBe(today.substage);
     expect(again.substage).toMatch(/^T1\./);
+  });
+
+  it('two first tries at once get the same questions, even when the class moves on in between', async () => {
+    const { teacher, lia, caio } = await classOfTwo('dc4');
+    const start: [string, number, boolean][] = [
+      ['T1.1', 1, true],
+      ['T1.2', 1, false],
+    ];
+    await give(lia.studentId, teacher.classroomId, start);
+    await give(caio.studentId, teacher.classroomId, start);
+    // T1.1 was yesterday's: today asks T1.2, at level 1 (no one has passed a level of it yet)
+    const yesterday = new Date(challengeDay(saoPauloDate(new Date())).getTime() - 86_400_000);
+    await prisma.gameSession.create({
+      data: {
+        studentId: caio.studentId,
+        classroomsId: teacher.classroomId,
+        seed: 1,
+        game: 'listen',
+        stage: 'T1',
+        substage: 'T1.1',
+        mode: 'daily_challenge',
+        dailyChallengeDate: yesterday,
+        questions: [],
+      },
+    });
+    const rows = app.get(StageProgressRepository);
+    const read = rows.partRowsOf.bind(rows);
+    let moved!: () => void;
+    const classMoved = new Promise<void>((resolve) => (moved = resolve));
+    // Lia's try reads the class; then the whole class finishes T1.2 (planned alone, it would ask
+    // its last levels); then her try goes on
+    vi.spyOn(rows, 'partRowsOf').mockImplementationOnce(async (...args) => {
+      const before = await read(...args);
+      await prisma.stageProgress.updateMany({
+        where: { classroomsId: teacher.classroomId, substage: 'T1.2' },
+        data: { level: 5, completedAt: new Date() },
+      });
+      moved();
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      return before;
+    });
+    const first = post(lia.token, '/daily-challenge/rounds').then((r) => r);
+    await classMoved;
+    const second = await post(caio.token, '/daily-challenge/rounds');
+    const a = await first;
+    expect([a.status, second.status]).toEqual([200, 200]);
+    expect(a.body.questions).toHaveLength(10);
+    expect(second.body.questions).toEqual(a.body.questions);
+    const stored = await prisma.gameSession.findMany({
+      where: { mode: 'daily_challenge', dailyChallengeDate: { gt: yesterday } },
+    });
+    expect(stored).toHaveLength(2);
+    expect(
+      new Set(stored.map((s) => JSON.stringify((s.questions as { level: number }[]).map((q) => q.level)))),
+    ).toEqual(new Set([JSON.stringify(Array(10).fill(1))]));
   });
 });

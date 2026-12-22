@@ -88,6 +88,31 @@ describe('round recovery', () => {
     expect((await resumable(lia.token, 'flow=trail&substage=T1.1').expect(200)).body.round).toBeNull();
   });
 
+  it('the 24 hours hold the same everywhere: to find, to show and to answer a round', async () => {
+    const { lia } = await student('rr5b');
+    const { body: opened } = await openTrail(lia.token).expect(200);
+    await answerRound(app, lia.token, opened.sessionId, 2, 2);
+    const ago = (hours: number) =>
+      prisma.gameSession.update({
+        where: { id: opened.sessionId },
+        data: { startedAt: new Date(Date.now() - hours * 3600_000) },
+      });
+    // 23 hours: still going on
+    await ago(23);
+    expect((await get(lia.token, `/games/sessions/${opened.sessionId}`).expect(200)).body.status).toBe('open');
+    await answerFrom(lia.token, opened.sessionId, 2, 3);
+    // 25 hours: closed for all three, nothing stored, nothing counted
+    await ago(25);
+    expect((await resumable(lia.token, 'flow=trail&substage=T1.1').expect(200)).body.round).toBeNull();
+    expect((await get(lia.token, `/games/sessions/${opened.sessionId}`).expect(200)).body.status).toBe('closed');
+    const questions = await questionsOf(app, opened.sessionId);
+    await post(lia.token, `/games/sessions/${opened.sessionId}/answers`, {
+      position: 3,
+      ...answerTo(questions[3]!, true),
+    }).expect(409);
+    expect(await prisma.answer.count({ where: { gameSessionsId: opened.sessionId } })).toBe(3);
+  });
+
   it('the connection lost after the API recorded the last answer: sent again, the same grade, the trail moved once', async () => {
     const { lia } = await student('rr2');
     const { body: opened } = await openTrail(lia.token).expect(200);

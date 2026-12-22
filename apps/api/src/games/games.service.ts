@@ -33,6 +33,7 @@ import type { AnswerResultDto, SubmitAnswerDto } from './dto/answer.dto.js';
 import type { MixedRoundDto } from './dto/mixed-round.dto.js';
 import { mixedRoundDto, trailRoundDto } from './question-dto.mapper.js';
 import { ReviewService } from './review.service.js';
+import { withinResumeWindow } from './round-recovery.service.js';
 import { type PlannedRound, readStoredRound, storedQuestions } from './stored-question.js';
 
 /**
@@ -174,6 +175,8 @@ export class GamesService {
     if (dto.position > session._count.answers) {
       throw new ConflictException(`expected the answer to question ${session._count.answers}`);
     }
+    // opened more than 24 hours ago: no longer taken up again, nor answered (an abandoned round)
+    if (!withinResumeWindow(session, new Date())) throw new ConflictException('this round is closed');
 
     // a trail round opened before its questions were kept cannot be graded any more
     if (session.questions === null) throw new ConflictException('this round is closed');

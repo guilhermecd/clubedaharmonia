@@ -26,6 +26,13 @@ import { type StoredQuestion, readStoredRound } from './stored-question.js';
 /** How long an interrupted round can be taken up again, from when it was opened. */
 export const RESUME_WINDOW_MS = 24 * 60 * 60 * 1000;
 
+/**
+ * Whether a round is still within the 24 hours it can be answered in: the same rule to find it, to
+ * show it and to take its next answer (`GamesService.submitAnswer`).
+ */
+export const withinResumeWindow = (session: { startedAt: Date }, now: Date) =>
+  now.getTime() - session.startedAt.getTime() <= RESUME_WINDOW_MS;
+
 /** The flow of a round (a teacher's trial is a trail round apart). */
 const flowOf = (session: SessionWithAnswerCount): RoundFlow =>
   session.isTeacherTrial ? 'trial' : session.mode === 'assignment' ? 'trail' : session.mode;
@@ -54,9 +61,7 @@ export class RoundRecoveryService {
   /** The round of a flow that can be taken up again, or null. */
   async resumable(user: AuthUser, query: ResumableRoundQueryDto, now = new Date()): Promise<ResumableRoundDto> {
     const latest = await this.sessions.latestOfFlow(await this.flowWhere(user, query, now));
-    if (!latest || latest.finishedAt || now.getTime() - latest.startedAt.getTime() > RESUME_WINDOW_MS) {
-      return { round: null };
-    }
+    if (!latest || latest.finishedAt || !withinResumeWindow(latest, now)) return { round: null };
     const state = await this.stateOf(user, latest, now);
     return { round: state.status === 'open' ? state : null };
   }
@@ -143,7 +148,12 @@ export class RoundRecoveryService {
     answered: number,
     now: Date,
   ): Promise<boolean> {
-    if (session.seed === null || session.contentVersion !== CONTENT_VERSION || answered >= questions.length) {
+    if (
+      session.seed === null ||
+      session.contentVersion !== CONTENT_VERSION ||
+      answered >= questions.length ||
+      !withinResumeWindow(session, now)
+    ) {
       return false;
     }
     // a stage closed in this environment since the round was drawn (STAGE_AVAILABILITY changed)

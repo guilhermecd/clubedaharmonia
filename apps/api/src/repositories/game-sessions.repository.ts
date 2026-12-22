@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { GameSession, Prisma } from '../generated/prisma/client.js';
+import type { GameMode, GameSession, Prisma } from '../generated/prisma/client.js';
 import { TransactionHost } from '../prisma/transaction-host.js';
 
 /** A round, with how many of its questions were answered. */
@@ -36,6 +36,29 @@ export class GameSessionsRepository {
   findWithAnswerCount(id: string): Promise<SessionWithAnswerCount | null> {
     return this.db.client.gameSession.findFirst({
       where: { id, deletedAt: null },
+      include: { _count: { select: { answers: true } } },
+    });
+  }
+
+  /**
+   * The latest round of a flow of a student (a part of the trail, a teacher's trial of a level,
+   * a Treino livre of a stage and game, the Revisão, a day's challenge), with its answer count:
+   * the only one that can be taken up again.
+   */
+  latestOfFlow(where: {
+    studentId: string;
+    mode: GameMode;
+    isTeacherTrial: boolean;
+    classroomsId?: string | null;
+    substage?: string;
+    level?: number;
+    stage?: string;
+    game?: string;
+    dailyChallengeDate?: Date;
+  }): Promise<SessionWithAnswerCount | null> {
+    return this.db.client.gameSession.findFirst({
+      where: { ...where, deletedAt: null },
+      orderBy: { startedAt: 'desc' },
       include: { _count: { select: { answers: true } } },
     });
   }

@@ -65,6 +65,11 @@ export class ChallengePlayedDto {
 
   @ApiProperty({ nullable: true, type: Number })
   durationSeconds: number | null;
+
+  @ApiProperty({
+    description: 'Left before the end and can be taken up again today (`GET /games/sessions/resumable`)',
+  })
+  canResume: boolean;
 }
 
 export class DailyChallengeDto {

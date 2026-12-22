@@ -7,6 +7,7 @@ import { isUniqueViolation } from '../prisma/prisma-errors.js';
 import { studentClassroom } from '../common/student-classroom.js';
 import type { MixedRoundDto } from '../games/dto/mixed-round.dto.js';
 import { GamesService } from '../games/games.service.js';
+import { RoundRecoveryService } from '../games/round-recovery.service.js';
 import { EnrollmentsRepository } from '../repositories/enrollments.repository.js';
 import { GameSessionsRepository, challengeDay } from '../repositories/game-sessions.repository.js';
 import { StageProgressRepository } from '../repositories/stage-progress.repository.js';
@@ -23,6 +24,7 @@ import type { DailyChallengeDto } from './dto/modes.dto.js';
 export class DailyChallengeService {
   constructor(
     private readonly games: GamesService,
+    private readonly recovery: RoundRecoveryService,
     private readonly classrooms: ClassroomsService,
     private readonly enrollments: EnrollmentsRepository,
     private readonly sessions: GameSessionsRepository,
@@ -40,6 +42,11 @@ export class DailyChallengeService {
       this.sessions.challengeTry(user.id, date),
       this.sessions.countChallengeFinished(classroomsId, date, { except: user.id }),
     ]);
+    // an interrupted try goes on today, with the answers already given: it is not lost
+    const canResume =
+      mine !== null &&
+      mine.finishedAt === null &&
+      (await this.recovery.resumable(user, { flow: 'daily_challenge' }, now)).round !== null;
     return {
       date,
       substage,
@@ -52,6 +59,7 @@ export class DailyChallengeService {
             total: TRAIL_RULES.questionsPerRound,
             finished: mine.finishedAt !== null,
             durationSeconds: mine.durationSeconds,
+            canResume,
           }
         : null,
     };
@@ -63,6 +71,7 @@ export class DailyChallengeService {
     const date = saoPauloDate(now);
     const substage = await this.challengeSubstage(classroomsId, date);
     if (!substage) throw new ConflictException('there is no challenge for this class yet');
+    // the try of today was opened: it is taken up again (`GET /games/sessions/resumable`), never drawn anew
     if (await this.sessions.challengeTry(user.id, date)) {
       throw new ConflictException('the challenge of today was already played');
     }

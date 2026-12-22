@@ -12,6 +12,15 @@ export class AnswersRepository {
     return this.db.client.answer.create({ data });
   }
 
+  /** The answers of a round, in order, as they were graded (to take the round up again). */
+  ofSession(gameSessionsId: string): Promise<Pick<Answer, 'position' | 'answer' | 'isCorrect' | 'result'>[]> {
+    return this.db.client.answer.findMany({
+      where: { gameSessionsId, deletedAt: null },
+      orderBy: { position: 'asc' },
+      select: { position: true, answer: true, isCorrect: true, result: true },
+    });
+  }
+
   /**
    * The last answer ever of each student in a class, whatever the week: the same "last activity"
    * on every screen of the teacher. Teacher trials never count.

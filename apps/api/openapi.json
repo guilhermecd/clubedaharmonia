@@ -512,6 +512,159 @@
         ]
       }
     },
+    "/games/sessions/resumable": {
+      "get": {
+        "operationId": "resumableRound",
+        "parameters": [
+          {
+            "name": "flow",
+            "required": true,
+            "in": "query",
+            "description": "trail (give substage), trial (teacher; give substage and level), free_practice (give stage and game), review, daily_challenge",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "trail",
+                "trial",
+                "free_practice",
+                "review",
+                "daily_challenge"
+              ]
+            }
+          },
+          {
+            "name": "substage",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "T2.3",
+              "type": "string"
+            }
+          },
+          {
+            "name": "level",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "stage",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "T2",
+              "type": "string",
+              "enum": [
+                "T1",
+                "T2",
+                "T3",
+                "T4",
+                "T5",
+                "T6",
+                "T7",
+                "T8",
+                "T9",
+                "T10",
+                "T11",
+                "T12"
+              ]
+            }
+          },
+          {
+            "name": "game",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "find",
+              "type": "string",
+              "enum": [
+                "find",
+                "lightning",
+                "listen",
+                "spot",
+                "pairs",
+                "place",
+                "sequence",
+                "fill"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumableRoundDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field the flow needs is missing"
+          },
+          "403": {
+            "description": "trial is for teachers, the other flows for students"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The interrupted round of a flow that can be taken up again (same questions, answers recorded), or null",
+        "tags": [
+          "games"
+        ]
+      }
+    },
+    "/games/sessions/{sessionId}": {
+      "get": {
+        "operationId": "roundState",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoundStateDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The round belongs to someone else"
+          },
+          "404": {
+            "description": "No such round"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A round as the API keeps it: questions without answers, answers recorded, status",
+        "tags": [
+          "games"
+        ]
+      }
+    },
     "/games/sessions/{sessionId}/answers": {
       "post": {
         "operationId": "submitAnswer",
@@ -553,7 +706,7 @@
             "description": "No such round"
           },
           "409": {
-            "description": "Question already answered, out of order, or round closed"
+            "description": "Question already answered with another answer, out of order, or round closed"
           }
         },
         "security": [
@@ -561,7 +714,7 @@
             "bearer": []
           }
         ],
-        "summary": "Grades and records the answer to the next question of a round",
+        "summary": "Grades and records the answer to the next question of a round; the same answer sent again gets the same grade, never recorded twice",
         "tags": [
           "games"
         ]
@@ -2115,48 +2268,122 @@
           "pin"
         ]
       },
-      "SubmitAnswerDto": {
+      "MixedQuestionDto": {
         "type": "object",
         "properties": {
-          "position": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 9,
-            "example": 0,
-            "description": "Question being answered, from 0, in order"
+          "substage": {
+            "type": "string",
+            "example": "T2.3",
+            "description": "Part the question comes from"
           },
+          "question": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FindQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/KeyChoiceQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/NameQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/StaffQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/StaffTextQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/ListenQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/SpotQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/SameNoteQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/PlaceQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/PairsQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/KeySequenceQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/StatementQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/SoundSequenceQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/RhythmQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/RhythmSpotQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/RhythmPairsQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/FillQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/RhythmSequenceQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/SequenceQuestionDto"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "find": "#/components/schemas/FindQuestionDto",
+                "keyChoice": "#/components/schemas/KeyChoiceQuestionDto",
+                "name": "#/components/schemas/NameQuestionDto",
+                "staff": "#/components/schemas/StaffQuestionDto",
+                "staffText": "#/components/schemas/StaffTextQuestionDto",
+                "listen": "#/components/schemas/ListenQuestionDto",
+                "spot": "#/components/schemas/SpotQuestionDto",
+                "sameNote": "#/components/schemas/SameNoteQuestionDto",
+                "place": "#/components/schemas/PlaceQuestionDto",
+                "pairs": "#/components/schemas/PairsQuestionDto",
+                "keySequence": "#/components/schemas/KeySequenceQuestionDto",
+                "statement": "#/components/schemas/StatementQuestionDto",
+                "soundSequence": "#/components/schemas/SoundSequenceQuestionDto",
+                "rhythm": "#/components/schemas/RhythmQuestionDto",
+                "rhythmSpot": "#/components/schemas/RhythmSpotQuestionDto",
+                "rhythmPairs": "#/components/schemas/RhythmPairsQuestionDto",
+                "fill": "#/components/schemas/FillQuestionDto",
+                "rhythmSequence": "#/components/schemas/RhythmSequenceQuestionDto",
+                "sequence": "#/components/schemas/SequenceQuestionDto"
+              }
+            },
+            "description": "The question, without its answer"
+          }
+        },
+        "required": [
+          "substage",
+          "question"
+        ]
+      },
+      "StoredAnswerDto": {
+        "type": "object",
+        "properties": {
           "optionIndex": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 3,
-            "example": 2,
-            "description": "Questions with options (staff, name): the option the student chose"
+            "type": "number"
           },
           "keys": {
-            "example": [
-              60,
-              72
-            ],
-            "description": "Keyboard questions (find): the keys tapped, in order (MIDI numbers); keySequence: the key of each note, in order (up to 4, a key may repeat); find with multiSelect (T2 v2.0, R3): the keys selected, up to every key of 15 white keys (25)",
             "type": "array",
             "items": {
               "type": "number"
             }
           },
           "step": {
-            "type": "number",
-            "minimum": -4,
-            "maximum": 12,
-            "example": 3,
-            "description": "Ponha na pauta (place): where the note was left, in steps above the bottom line (0)"
+            "type": "number"
           },
           "pairs": {
-            "example": [
-              2,
-              0,
-              1
-            ],
-            "description": "Pares (pairs): for each card, the position of the name linked to it",
             "type": "array",
             "items": {
               "type": "number"
@@ -2164,12 +2391,6 @@
           },
           "names": {
             "type": "array",
-            "example": [
-              "G",
-              "A",
-              "B"
-            ],
-            "description": "Monte a sequência (sequence): the names in the order they were put, one for each place (T2 v2.0, V5: the given first name included, up to 5)",
             "items": {
               "type": "string",
               "enum": [
@@ -2184,38 +2405,20 @@
             }
           },
           "order": {
-            "example": [
-              2,
-              0,
-              1
-            ],
-            "description": "T1 v2.0, soundSequence: the card (pitchOrder, lengthOrder: each card once) or the arrow (path: by its position in `arrows`, any number of times) put in each place, in order. T5 v2.0, fill: the pieces chosen, by their position in `bank` (exactly `pieces`, any of them many times, any order); rhythmSequence: the card of each place, by its position in `cards`",
+            "description": "T1 v2.0: the card or arrow in each place",
             "type": "array",
             "items": {
               "type": "number"
             }
           },
           "optionIndexes": {
-            "example": [
-              0,
-              2
-            ],
-            "description": "T1 v2.0, X2: the options chosen together (as many as `choose`, each once), in any order",
+            "description": "T1 v2.0 (X2): the options chosen together",
             "type": "array",
             "items": {
               "type": "number"
             }
-          },
-          "timeMs": {
-            "type": "number",
-            "minimum": 0,
-            "example": 2400,
-            "description": "Time to answer, in milliseconds"
           }
-        },
-        "required": [
-          "position"
-        ]
+        }
       },
       "TrailOutcomeDto": {
         "type": "object",
@@ -2391,6 +2594,212 @@
           "result",
           "finished",
           "correctCount"
+        ]
+      },
+      "RecordedAnswerDto": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9
+          },
+          "answer": {
+            "description": "The answer as it was sent",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StoredAnswerDto"
+              }
+            ]
+          },
+          "grade": {
+            "description": "The grade as recorded; never the trail outcome (the round moved the trail once, when graded)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AnswerResultDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "position",
+          "answer",
+          "grade"
+        ]
+      },
+      "RoundStateDto": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "flow": {
+            "type": "string",
+            "enum": [
+              "trail",
+              "trial",
+              "free_practice",
+              "review",
+              "daily_challenge"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "finished",
+              "closed"
+            ],
+            "description": "open: answers go on from `answers.length`; finished; closed: no more answers (counts as abandoned)"
+          },
+          "level": {
+            "type": "number",
+            "nullable": true,
+            "description": "Trail and trial rounds: the level played"
+          },
+          "questions": {
+            "description": "The questions, without their answers, each with its part",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MixedQuestionDto"
+            }
+          },
+          "answers": {
+            "description": "The answers recorded, in order (0, 1, ...)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecordedAnswerDto"
+            }
+          }
+        },
+        "required": [
+          "sessionId",
+          "flow",
+          "status",
+          "level",
+          "questions",
+          "answers"
+        ]
+      },
+      "ResumableRoundDto": {
+        "type": "object",
+        "properties": {
+          "round": {
+            "nullable": true,
+            "description": "The round of this flow that can be taken up again, or null (open a new one)",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoundStateDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "round"
+        ]
+      },
+      "SubmitAnswerDto": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9,
+            "example": 0,
+            "description": "Question being answered, from 0, in order"
+          },
+          "optionIndex": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3,
+            "example": 2,
+            "description": "Questions with options (staff, name): the option the student chose"
+          },
+          "keys": {
+            "example": [
+              60,
+              72
+            ],
+            "description": "Keyboard questions (find): the keys tapped, in order (MIDI numbers); keySequence: the key of each note, in order (up to 4, a key may repeat); find with multiSelect (T2 v2.0, R3): the keys selected, up to every key of 15 white keys (25)",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "step": {
+            "type": "number",
+            "minimum": -4,
+            "maximum": 12,
+            "example": 3,
+            "description": "Ponha na pauta (place): where the note was left, in steps above the bottom line (0)"
+          },
+          "pairs": {
+            "example": [
+              2,
+              0,
+              1
+            ],
+            "description": "Pares (pairs): for each card, the position of the name linked to it",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "names": {
+            "type": "array",
+            "example": [
+              "G",
+              "A",
+              "B"
+            ],
+            "description": "Monte a sequência (sequence): the names in the order they were put, one for each place (T2 v2.0, V5: the given first name included, up to 5)",
+            "items": {
+              "type": "string",
+              "enum": [
+                "C",
+                "D",
+                "E",
+                "F",
+                "G",
+                "A",
+                "B"
+              ]
+            }
+          },
+          "order": {
+            "example": [
+              2,
+              0,
+              1
+            ],
+            "description": "T1 v2.0, soundSequence: the card (pitchOrder, lengthOrder: each card once) or the arrow (path: by its position in `arrows`, any number of times) put in each place, in order. T5 v2.0, fill: the pieces chosen, by their position in `bank` (exactly `pieces`, any of them many times, any order); rhythmSequence: the card of each place, by its position in `cards`",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "optionIndexes": {
+            "example": [
+              0,
+              2
+            ],
+            "description": "T1 v2.0, X2: the options chosen together (as many as `choose`, each once), in any order",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "timeMs": {
+            "type": "number",
+            "minimum": 0,
+            "example": 2400,
+            "description": "Time to answer, in milliseconds"
+          }
+        },
+        "required": [
+          "position"
         ]
       },
       "StartTrailRoundDto": {
@@ -3343,106 +3752,6 @@
           "game"
         ]
       },
-      "MixedQuestionDto": {
-        "type": "object",
-        "properties": {
-          "substage": {
-            "type": "string",
-            "example": "T2.3",
-            "description": "Part the question comes from"
-          },
-          "question": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/FindQuestionDto"
-              },
-              {
-                "$ref": "#/components/schemas/KeyChoiceQuestionDto"
-              },
-              {
-                "$ref": "#/components/schemas/NameQuestionDto"
-              },
-              {
-                "$ref": "#/components/schemas/StaffQuestionDto"
-              },
-              {
-                "$ref": "#/components/schemas/StaffTextQuestionDto"
-              },
-              {
-                "$ref": "#/components/schemas/ListenQuestionDto"
-              },
-              {
-                "$ref": "#/components/schemas/SpotQuestionDto"
-              },
-              {
-                "$ref": "#/components/schemas/SameNoteQuestionDto"
-              },
-              {
-                "$ref": "#/components/schemas/PlaceQuestionDto"
-              },
-              {
-                "$ref": "#/components/schemas/PairsQuestionDto"
-              },
-              {
-                "$ref": "#/components/schemas/KeySequenceQuestionDto"
-              },
-              {
-                "$ref": "#/components/schemas/StatementQuestionDto"
-              },
-              {
-                "$ref": "#/components/schemas/SoundSequenceQuestionDto"
-              },
-              {
-                "$ref": "#/components/schemas/RhythmQuestionDto"
-              },
-              {
-                "$ref": "#/components/schemas/RhythmSpotQuestionDto"
-              },
-              {
-                "$ref": "#/components/schemas/RhythmPairsQuestionDto"
-              },
-              {
-                "$ref": "#/components/schemas/FillQuestionDto"
-              },
-              {
-                "$ref": "#/components/schemas/RhythmSequenceQuestionDto"
-              },
-              {
-                "$ref": "#/components/schemas/SequenceQuestionDto"
-              }
-            ],
-            "discriminator": {
-              "propertyName": "kind",
-              "mapping": {
-                "find": "#/components/schemas/FindQuestionDto",
-                "keyChoice": "#/components/schemas/KeyChoiceQuestionDto",
-                "name": "#/components/schemas/NameQuestionDto",
-                "staff": "#/components/schemas/StaffQuestionDto",
-                "staffText": "#/components/schemas/StaffTextQuestionDto",
-                "listen": "#/components/schemas/ListenQuestionDto",
-                "spot": "#/components/schemas/SpotQuestionDto",
-                "sameNote": "#/components/schemas/SameNoteQuestionDto",
-                "place": "#/components/schemas/PlaceQuestionDto",
-                "pairs": "#/components/schemas/PairsQuestionDto",
-                "keySequence": "#/components/schemas/KeySequenceQuestionDto",
-                "statement": "#/components/schemas/StatementQuestionDto",
-                "soundSequence": "#/components/schemas/SoundSequenceQuestionDto",
-                "rhythm": "#/components/schemas/RhythmQuestionDto",
-                "rhythmSpot": "#/components/schemas/RhythmSpotQuestionDto",
-                "rhythmPairs": "#/components/schemas/RhythmPairsQuestionDto",
-                "fill": "#/components/schemas/FillQuestionDto",
-                "rhythmSequence": "#/components/schemas/RhythmSequenceQuestionDto",
-                "sequence": "#/components/schemas/SequenceQuestionDto"
-              }
-            },
-            "description": "The question, without its answer"
-          }
-        },
-        "required": [
-          "substage",
-          "question"
-        ]
-      },
       "MixedRoundDto": {
         "type": "object",
         "properties": {
@@ -3480,13 +3789,18 @@
           "durationSeconds": {
             "type": "number",
             "nullable": true
+          },
+          "canResume": {
+            "type": "boolean",
+            "description": "Left before the end and can be taken up again today (`GET /games/sessions/resumable`)"
           }
         },
         "required": [
           "correctCount",
           "total",
           "finished",
-          "durationSeconds"
+          "durationSeconds",
+          "canResume"
         ]
       },
       "DailyChallengeDto": {
@@ -3535,58 +3849,6 @@
           "classmatesPlayed",
           "played"
         ]
-      },
-      "StoredAnswerDto": {
-        "type": "object",
-        "properties": {
-          "optionIndex": {
-            "type": "number"
-          },
-          "keys": {
-            "type": "array",
-            "items": {
-              "type": "number"
-            }
-          },
-          "step": {
-            "type": "number"
-          },
-          "pairs": {
-            "type": "array",
-            "items": {
-              "type": "number"
-            }
-          },
-          "names": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "C",
-                "D",
-                "E",
-                "F",
-                "G",
-                "A",
-                "B"
-              ]
-            }
-          },
-          "order": {
-            "description": "T1 v2.0: the card or arrow in each place",
-            "type": "array",
-            "items": {
-              "type": "number"
-            }
-          },
-          "optionIndexes": {
-            "description": "T1 v2.0 (X2): the options chosen together",
-            "type": "array",
-            "items": {
-              "type": "number"
-            }
-          }
-        }
       },
       "ReviewItemDto": {
         "type": "object",

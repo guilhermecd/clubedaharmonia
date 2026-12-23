@@ -49,8 +49,11 @@ export const STAGE_FILES: readonly RegExp[] = [
   /^apps\/api\/test\/(?:migration-)?t(\d+)(?:-v\d+)?\.e2e\.test\.ts$/,
 ];
 
-/** The kinds of file in `docs/` that are documentation: text, pictures, sound examples. Any other is `full`. */
-export const DOC_FILE = /^docs\/.+\.(?:md|png|jpe?g|gif|webp|svg|pdf|mp3)$/i;
+/**
+ * The kinds of file in `docs/` that are documentation: text, tables (CSV, which no code reads: see the
+ * guards in the tests), pictures, sound examples. Any other is `full`.
+ */
+export const DOC_FILE = /^docs\/.+\.(?:md|csv|png|jpe?g|gif|webp|svg|pdf|mp3)$/i;
 
 /** Says what a changed file is. Anything not recognized is `full`: in doubt, run everything. */
 export function classify(file: string): FileClass {

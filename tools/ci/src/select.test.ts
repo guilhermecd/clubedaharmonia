@@ -21,6 +21,7 @@ describe('classify', () => {
       'docs/ci.md',
       'docs/telas/t2v2-a1.png',
       'docs/telas/T1-6-voz-3-exemplos.mp3',
+      'docs/metodologia/gamificacao/INDICE-DE-EXTRACAO.csv',
     ])
       assert.equal(classify(file).kind, 'docs', file);
   });
@@ -212,6 +213,11 @@ describe('guards: what the lanes take for granted', () => {
   it('no code reads Markdown, so a Markdown-only change cannot break the app', () => {
     const readers = tracked.filter((f) => !f.startsWith('tools/ci/') && /['"`][^'"`\s]*\.md['"`?]/.test(code(f)));
     assert.deepEqual(readers, []);
+  });
+
+  it('no code reads CSV, so a CSV in docs/ is documentation only and cannot break the app', () => {
+    const readers = tracked.filter((f) => !f.startsWith('tools/ci/') && /\.csv\b/i.test(code(f)));
+    assert.deepEqual(readers, [], 'a CSV read by code is no longer documentation: take csv out of DOC_FILE');
   });
 
   it('only the tests of packages/games read the YAML of docs/, so the yaml lane runs them', () => {

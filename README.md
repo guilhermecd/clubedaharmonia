@@ -13,6 +13,11 @@ packages/i18n/       textos de interface (pt-BR)
 identidade-visual/   marca, cores e tamanhos (tokens)
 ```
 
+## Documentação
+
+- [Índice da documentação](docs/README.md): pedagogia, trilha, arquitetura, CI e publicação.
+- [Gamificação](docs/metodologia/gamificacao/README.md): metodologia e especificações candidatas, ainda não validadas nem implementadas.
+
 ## Regras do módulo de teoria
 
 - As notas valem **pelo nome**: A♯ e B♭ soam igual, mas são notas diferentes.

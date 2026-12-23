@@ -18,6 +18,7 @@
 - [Contexto e regras](planejamento/2a-contexto.md)
 - [Plano T6–T12](planejamento/2b-plano-T6-a-T12.md)
 - [Mapa das referências bibliográficas](referencias/2c-mapa-dos-livros.md)
+- [Gamificação — metodologia e especificações candidatas](metodologia/gamificacao/README.md) (6 mecanismos e 5 recursos transversais; não validada nem implementada; não substitui a metodologia pedagógica)
 
 ## Desenvolvimento e validação
 

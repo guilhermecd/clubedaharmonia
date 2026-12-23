@@ -9,6 +9,7 @@ Dono do projeto: Guilherme (desenvolvedor, estuda violão e harmonia). Converse 
 Documentos de referência:
 - **Clube da Harmonia: documento completo** (principal: público, trilha, jogos, painel, preço, conversas com professores; aba "Fase 1: teoria elementar"): https://claude.ai/artifact/SdSL1rwPnGQ7MCEsGFBKKn
 - Versão 2 (ideias para depois: gamificação, aluno avulso, materiais): https://claude.ai/artifact/CkWbiAqMR7dxP13YuqT6oB
+- **Gamificação** (metodologia e especificações candidatas, não validadas nem implementadas; nada de gamificação se implementa sem autorização específica): [docs/metodologia/gamificacao/](docs/metodologia/gamificacao/README.md)
 - Substituídos pelo documento completo: Projeto para escolas (https://claude.ai/artifact/KXJYUjDhMCefotWuLhsk94), Tecnologias do app (https://claude.ai/artifact/NeWnTP3Qt2vsMv9TC3ZmbL) e Ideias originais (https://claude.ai/artifact/3Vf5SpsA47SXaudVE3ipYB).
 
 Livros de referência ficam em `referencias-trilhas/` e conversas com professores em `audios-professores/`; os dois **nunca vão para o git** (direitos autorais e dados de terceiros).

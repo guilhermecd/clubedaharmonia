@@ -21,7 +21,7 @@ A seção A preserva integralmente a especificação de origem e os aprofundamen
 ## Síntese operacional e pontos de controle
 R4: celebração coletiva primeiro; gestos individuais só após avaliação e autorização bilateral. Sem texto livre, contatos desconhecidos ou reciprocidade obrigatória. EC03-A/B.
 
-Consultar [regras transversais](../REGRAS-TRANSVERSAIS.md), [roadmap](../ROADMAP.md), [validação](../PLANO-DE-VALIDACAO.md) e [índice de extração](../INDICE-DE-EXTRACAO.csv). Os textos integrais abaixo são especificações candidatas históricas; pendências antigas devem ser lidas à luz dos aprofundamentos posteriores.
+Consultar [regras transversais](../REGRAS-TRANSVERSAIS.md), [roadmap](../ROADMAP.md), [validação](../PLANO-DE-VALIDACAO.md) e o índice de extração (`INDICE-DE-EXTRACAO.csv`, no pacote arquivado, fora do repositório). Os textos integrais abaixo são especificações candidatas históricas; pendências antigas devem ser lidas à luz dos aprofundamentos posteriores.
 
 ## A — Especificações e aprofundamentos integrais
 

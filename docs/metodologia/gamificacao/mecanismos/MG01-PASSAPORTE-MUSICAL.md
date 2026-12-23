@@ -21,7 +21,7 @@ A seção A preserva integralmente a especificação de origem e os aprofundamen
 ## Síntese operacional e pontos de controle
 R2: jornada e evidências disponíveis; evolução comparável (NI04) somente após auditoria. Liberação docente não é domínio; não inferir competência de XP ou conclusão. Consultar G12.6 e EI01.
 
-Consultar [regras transversais](../REGRAS-TRANSVERSAIS.md), [roadmap](../ROADMAP.md), [validação](../PLANO-DE-VALIDACAO.md) e [índice de extração](../INDICE-DE-EXTRACAO.csv). Os textos integrais abaixo são especificações candidatas históricas; pendências antigas devem ser lidas à luz dos aprofundamentos posteriores.
+Consultar [regras transversais](../REGRAS-TRANSVERSAIS.md), [roadmap](../ROADMAP.md), [validação](../PLANO-DE-VALIDACAO.md) e o índice de extração (`INDICE-DE-EXTRACAO.csv`, no pacote arquivado, fora do repositório). Os textos integrais abaixo são especificações candidatas históricas; pendências antigas devem ser lidas à luz dos aprofundamentos posteriores.
 
 ## A — Especificações e aprofundamentos integrais
 

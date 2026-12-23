@@ -16,7 +16,7 @@ identidade-visual/   marca, cores e tamanhos (tokens)
 ## Documentação
 
 - [Índice da documentação](docs/README.md): pedagogia, trilha, arquitetura, CI e publicação.
-- [Gamificação](docs/metodologia/gamificacao/README.md): metodologia e especificações candidatas, ainda não validadas nem implementadas.
+- [Gamificação](docs/metodologia/gamificacao/README.md): a [v1](docs/metodologia/gamificacao/V1.md) é a única especificação a implementar; o resto é pesquisa, não validada.
 
 ## Regras do módulo de teoria
 

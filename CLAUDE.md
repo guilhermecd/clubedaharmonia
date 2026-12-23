@@ -9,7 +9,7 @@ Dono do projeto: Guilherme (desenvolvedor, estuda violão e harmonia). Converse 
 Documentos de referência:
 - **Clube da Harmonia: documento completo** (principal: público, trilha, jogos, painel, preço, conversas com professores; aba "Fase 1: teoria elementar"): https://claude.ai/artifact/SdSL1rwPnGQ7MCEsGFBKKn
 - Versão 2 (ideias para depois: gamificação, aluno avulso, materiais): https://claude.ai/artifact/CkWbiAqMR7dxP13YuqT6oB
-- **Gamificação** (metodologia e especificações candidatas, não validadas nem implementadas; nada de gamificação se implementa sem autorização específica): [docs/metodologia/gamificacao/](docs/metodologia/gamificacao/README.md)
+- **Gamificação:** a **v1** ([docs/metodologia/gamificacao/V1.md](docs/metodologia/gamificacao/V1.md): dias da semana, trilha como ação principal do Início, carimbo por parte concluída) está autorizada para implementação desde 23/12/2026. Todo o resto do estudo em [docs/metodologia/gamificacao/](docs/metodologia/gamificacao/README.md) é pesquisa e continua exigindo autorização específica.
 - Substituídos pelo documento completo: Projeto para escolas (https://claude.ai/artifact/KXJYUjDhMCefotWuLhsk94), Tecnologias do app (https://claude.ai/artifact/NeWnTP3Qt2vsMv9TC3ZmbL) e Ideias originais (https://claude.ai/artifact/3Vf5SpsA47SXaudVE3ipYB).
 
 Livros de referência ficam em `referencias-trilhas/` e conversas com professores em `audios-professores/`; os dois **nunca vão para o git** (direitos autorais e dados de terceiros).
@@ -143,6 +143,7 @@ Node 24 (`.node-version`, via `fnm`). Se `pnpm` não estiver no PATH, use `npx -
    **Fase 6.2 (contratos de questões):** integrada (PR #52). Contrato único das perguntas, leitura validada do que está gravado, override do `effect` (alerta do Prisma; tirar quando o Prisma depender de `effect` ≥ 3.22.1). Veja `docs/implementacao-v2/fase-6-2-contratos.md`.
 10. **Fase 7 (T5 Figuras e pausas):** feita em 21/12/2026, em revisão (branch `feat/t5-figuras-e-pausas`). 8 partes, 19 níveis, 34 famílias, a mecânica nova Complete os tempos (`fill`) e Monte a sequência de ouvido (`rhythmSequence`); integrada; aberta na homologação como as demais etapas e fechada em produção (fora de `AUTHORIZED_STAGES`) até a validação V1–V2. Registro, decisões, migração (`constructive`) e reversão em `docs/trilha/T5-figuras-e-pausas/IMPLEMENTACAO.md`. Depois: T6 a T12 conforme as fichas e configurações oficiais vigentes, sem ativar conteúdo experimental sem autorização. A arquitetura de referência está em `docs/arquitetura.md`.
 11. **Fase 7.1 (continuar a rodada interrompida e Desafio do dia revisto):** feita em 22/12/2026, em revisão (branch `feat/fase-7-1-round-recovery-daily-challenge`). Rodada interrompida continua de onde parou em todos os fluxos, sem duplicar resposta; Desafio do dia só com o que toda a turma já tem, alternando etapa atual e anteriores. Regras em `docs/arquitetura.md` (seções "Rodada interrompida" e "Desafio do dia").
+12. **Gamificação v1** ([docs/metodologia/gamificacao/V1.md](docs/metodologia/gamificacao/V1.md)): documentação (Parte A) em revisão; depois do merge, o código (Parte B): dias da semana no lugar da sequência, trilha como ação principal do Início e carimbo por parte concluída.
 
 Trabalhe em pedaços pequenos e só avance quando o anterior estiver funcionando e testado.
 

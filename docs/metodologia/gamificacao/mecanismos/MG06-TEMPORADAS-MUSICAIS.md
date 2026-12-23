@@ -21,7 +21,7 @@ A seção A preserva integralmente a especificação de origem e os aprofundamen
 ## Síntese operacional e pontos de controle
 R5: curadoria temática de recursos existentes, arquivo acessível, sem prazo punitivo. Quatro semanas é hipótese; integração social depende de autorização. EC05.
 
-Consultar [regras transversais](../REGRAS-TRANSVERSAIS.md), [roadmap](../ROADMAP.md), [validação](../PLANO-DE-VALIDACAO.md) e [índice de extração](../INDICE-DE-EXTRACAO.csv). Os textos integrais abaixo são especificações candidatas históricas; pendências antigas devem ser lidas à luz dos aprofundamentos posteriores.
+Consultar [regras transversais](../REGRAS-TRANSVERSAIS.md), [roadmap](../ROADMAP.md), [validação](../PLANO-DE-VALIDACAO.md) e o índice de extração (`INDICE-DE-EXTRACAO.csv`, no pacote arquivado, fora do repositório). Os textos integrais abaixo são especificações candidatas históricas; pendências antigas devem ser lidas à luz dos aprofundamentos posteriores.
 
 ## A — Especificações e aprofundamentos integrais
 

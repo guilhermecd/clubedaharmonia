@@ -21,7 +21,7 @@ A seção A preserva integralmente a especificação de origem e os aprofundamen
 ## Síntese operacional e pontos de controle
 R2: dia elegível confirmado, metas 2/3/5 ou livre, semana segunda–domingo, mudança prospectiva e desligamento imediato. Erros e ajuda válida contam; login não. Data do servidor conforme G12.4; não presumir suporte offline. Ritual e lembretes posteriores. EI02.
 
-Consultar [regras transversais](../REGRAS-TRANSVERSAIS.md), [roadmap](../ROADMAP.md), [validação](../PLANO-DE-VALIDACAO.md) e [índice de extração](../INDICE-DE-EXTRACAO.csv). Os textos integrais abaixo são especificações candidatas históricas; pendências antigas devem ser lidas à luz dos aprofundamentos posteriores.
+Consultar [regras transversais](../REGRAS-TRANSVERSAIS.md), [roadmap](../ROADMAP.md), [validação](../PLANO-DE-VALIDACAO.md) e o índice de extração (`INDICE-DE-EXTRACAO.csv`, no pacote arquivado, fora do repositório). Os textos integrais abaixo são especificações candidatas históricas; pendências antigas devem ser lidas à luz dos aprofundamentos posteriores.
 
 ## A — Especificações e aprofundamentos integrais
 

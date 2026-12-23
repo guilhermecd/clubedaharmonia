@@ -1,29 +1,15 @@
-# Caderno visual — v0.1
-Solicitação do usuário: preservar as artes para documentação final. Os SVGs desta pasta são reconstruções estáticas editáveis dos diagramas conceituais, não capturas exatas das interfaces interativas do chat. Manter versões, legenda, origem, dados fictícios identificados e acessibilidade. Inventário a recuperar: Mosaico, Pulso, Passaporte, Desafios, Acervo, Temporadas, Hexad, MDA, ciclo central, integração, matriz motivacional, gráficos científicos. Não tratar como identidade visual definitiva. Paleta provisória: verde #32936F, azul #4389D0, roxo #9270C7, dourado #D99A38, rosa #C16C76, cinza #74869B.
+# Caderno visual da gamificação
 
-## v0.2 — G3.9
-04-liberdade-de-pausa.svg e 05-interdependencia-aditiva.svg: reconstruções estáticas, dados fictícios.
+**Referência de ideia, não de cor, fonte ou componente. Nunca importar no app.**
 
-## v0.3 — G3.10
-06-seis-pilares.svg: reconstrução vetorial estática do modelo candidato.
+As artes abaixo são protótipos conceituais do estudo, com paleta provisória e dados fictícios. A interface real segue a [identidade visual](../../../../identidade-visual/MANUAL.md) e os requisitos de acessibilidade do Clube (texto do aluno ≥ 16px). O que a v1 implementa está em [V1.md](../V1.md).
 
-## v0.4–0.5 — G4.1 e G4.2
-07-ciclo-valor-coletivo.svg: ciclo de valor compartilhado. 08-meu-estudio-musical.svg e 09-sala-de-musica.svg: reconstruções estáticas simplificadas dos espaços conceituais.
+| Arte | Ideia de referência |
+|---|---|
+| [38-passaporte-musical.svg](38-passaporte-musical.svg) | Passaporte Musical: capa com selo redondo e as quatro perspectivas (jornada, competências, evolução, memórias) |
+| [44-conquistas-e-medalhas.svg](44-conquistas-e-medalhas.svg) | Minhas conquistas: grade de selos, cada um com símbolo e nome |
+| [60-hoje-no-clube.svg](60-hoje-no-clube.svg) | Hoje no Clube: uma ação principal e até duas sugestões no início |
+| [63-pulso-musical.svg](63-pulso-musical.svg) | Pulso Musical: os 7 dias da semana em bolinhas (a meta "2 de 3" não entra na v1) |
+| [65-sala-de-musica.svg](65-sala-de-musica.svg) | Nossa Sala de Música: projeto coletivo da turma (fora da v1) |
 
-## v0.6 — G4.3
-10-identidade-musical.svg e 11-insignias-musicais.svg: reconstruções estáticas originais; dados fictícios, categorias conceituais.
-
-- Arte 12 — [Pulso Musical](12-pulso-musical.svg): reconstrução estática.
-- Arte 13 — [Hoje no Clube](13-hoje-no-clube.svg): reconstrução estática.
-
-- Artes 14–15 — Acervo e Temporada Musical (G4.5).
-- Arte 16 — [Evolução musical](16-evolucao-musical.svg): gráfico ilustrativo.
-- Arte 17 — [Retrospectiva musical](17-retrospectiva-musical.svg): dados fictícios.
-
-- Arte 19 — ciclo de superação musical: `19-ciclo-superacao.svg` (reconstrução estática, G4.8).
-
-- Arte 77 — [Recompensas e identidade](77-recompensas-identidade.svg): síntese estática G10.8.
-
-- Arte 78 — [Avaliação longitudinal](78-avaliacao-longitudinal.svg): síntese estática G10.9.
-
-- Arte 79 — [Governança da validação](79-governanca-validacao.svg): síntese estática G10.10.
+As outras 74 artes e o `INDICE-DE-EXTRACAO.csv` saíram do repositório em 23/12/2026. Continuam no histórico do Git (PR #62) e no pacote arquivado.

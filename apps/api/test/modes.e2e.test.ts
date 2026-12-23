@@ -2,6 +2,7 @@ import type { StoredQuestion } from '../src/games/stored-question.js';
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { localDate, weekOf } from '../src/reports/week.js';
 import {
   api,
   createTestApp,
@@ -40,6 +41,48 @@ describe('Treino livre, Desafio do dia and Revisão', () => {
     }
     return { stored, last };
   };
+
+  /** This week with only today played (São Paulo days, Monday first). */
+  const todayOnly = () => {
+    const today = localDate(new Date());
+    return weekOf(new Date()).days.map((day) => day === today);
+  };
+  const summary = async (token: string) => (await get(token, '/students/me/summary').expect(200)).body;
+
+  it('days of the week: a finished round of any path and grade counts its day once', async () => {
+    const { inviteCode } = await teacherWithClassroom(app, 'week');
+    const lia = await joinAsStudent(app, inviteCode, 'Lia');
+    // an empty week: no day, never a negative message from the API
+    expect(await summary(lia.token)).toEqual({ weekDays: Array(7).fill(false), reviewCount: 0 });
+
+    // an abandoned round (opened, not finished) does not count
+    const { body: open } = await post(lia.token, '/practice/rounds', { stage: 'T1', game: 'listen' }).expect(200);
+    await post(lia.token, `/games/sessions/${open.sessionId}/answers`, {
+      position: 0,
+      ...answerTo((await questionsOf(app, open.sessionId))[0]!, true),
+    }).expect(200);
+    expect((await summary(lia.token)).weekDays).toEqual(Array(7).fill(false));
+
+    // finished with a low grade (only the first answer right): the day counts
+    await play(lia.token, open.sessionId, (position) => position === 0);
+    expect((await summary(lia.token)).weekDays).toEqual(todayOnly());
+
+    // a second round on the same day: still one day
+    const { body: again } = await post(lia.token, '/practice/rounds', { stage: 'T1', game: 'listen' }).expect(200);
+    await play(lia.token, again.sessionId, () => true);
+    expect((await summary(lia.token)).weekDays).toEqual(todayOnly());
+  });
+
+  it("days of the week: a teacher's trial round never counts", async () => {
+    const { inviteCode } = await teacherWithClassroom(app, 'week-trial');
+    const caio = await joinAsStudent(app, inviteCode, 'Caio');
+    const { body: round } = await post(caio.token, '/practice/rounds', { stage: 'T1', game: 'listen' }).expect(200);
+    await play(caio.token, round.sessionId, () => true);
+    expect((await summary(caio.token)).weekDays).toEqual(todayOnly());
+    // the same finished round, marked as a teacher's trial, leaves the week
+    await prisma.gameSession.update({ where: { id: round.sessionId }, data: { isTeacherTrial: true } });
+    expect((await summary(caio.token)).weekDays).toEqual(Array(7).fill(false));
+  });
 
   it('Treino livre: only open stages and their games; the round never moves the trail', async () => {
     const { inviteCode } = await teacherWithClassroom(app, 'practice');
@@ -131,7 +174,10 @@ describe('Treino livre, Desafio do dia and Revisão', () => {
       if (hits === 1) expect((await get(lia.token, '/review').expect(200)).body.items).toMatchObject([{ hits: 1 }]);
     }
     expect((await get(lia.token, '/review').expect(200)).body.items).toEqual([]);
-    expect((await get(lia.token, '/students/me/summary').expect(200)).body).toEqual({ streakDays: 1, reviewCount: 0 });
+    expect((await get(lia.token, '/students/me/summary').expect(200)).body).toEqual({
+      weekDays: todayOnly(),
+      reviewCount: 0,
+    });
   });
 
   it('Desafio do dia: the same questions for the class, 1 try a day, never for the trail', async () => {

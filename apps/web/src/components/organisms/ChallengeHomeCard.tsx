@@ -6,8 +6,9 @@ import { substageTitle } from '../../game-text/trail-text';
 import { Button } from '../atoms';
 
 /**
- * The Desafio do dia on the start screen: today's subject and how many classmates played.
- * After the try, the student's own result (no ranking).
+ * The Desafio do dia on the start screen, after the trail: today's subject and how many
+ * classmates played. After the try, the student's own result (no ranking). Its button is the
+ * outlined one: the orange one is the trail's.
  */
 export function ChallengeHomeCard({ challenge }: { challenge: DailyChallengeDto }) {
   const { t } = useTranslation();
@@ -22,13 +23,13 @@ export function ChallengeHomeCard({ challenge }: { challenge: DailyChallengeDto 
       <span className="text-base leading-6 font-bold tracking-wide uppercase opacity-90">
         {t('modes.challenge.label', { date: dayMonth(challenge.date) })}
       </span>
-      <h2 id="challenge-title" className="text-2xl leading-8 font-extrabold">
+      <h3 id="challenge-title" className="text-2xl leading-8 font-extrabold">
         {substageTitle(t, challenge.substage)}
-      </h2>
+      </h3>
       {played?.canResume ? (
         <>
           <p className="text-lg leading-7">{t('modes.challenge.inProgress')}</p>
-          <Button variant="accent" fullWidth onClick={() => void navigate('/student/challenge/play')}>
+          <Button variant="secondary" fullWidth onClick={() => void navigate('/student/challenge/play')}>
             {t('modes.challenge.resume')}
           </Button>
         </>
@@ -44,7 +45,7 @@ export function ChallengeHomeCard({ challenge }: { challenge: DailyChallengeDto 
           <p className="text-lg leading-7">
             {t('modes.challenge.cardLine')} {t('modes.challenge.classmates', { count: challenge.classmatesPlayed })}
           </p>
-          <Button variant="accent" fullWidth onClick={() => void navigate('/student/challenge')}>
+          <Button variant="secondary" fullWidth onClick={() => void navigate('/student/challenge')}>
             {t('modes.challenge.play')}
           </Button>
         </>

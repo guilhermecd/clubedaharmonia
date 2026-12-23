@@ -35,7 +35,7 @@ test('a teacher gives a task, the student sees it, and the teacher follows the c
   await student.getByLabel(ptBR.fields.nickname).fill('Téo');
   await student.getByLabel(ptBR.fields.pin).fill('1111');
   await student.getByRole('button', { name: ptBR.studentAccess.submitJoin }).click();
-  const trailCard = student.getByRole('link', { name: /Trilha/ });
+  const trailCard = student.getByRole('region', { name: /Trilha/ });
   await expect(trailCard).toContainText('T1');
   await expect(trailCard).not.toContainText(ptBR.teaching.pill);
 

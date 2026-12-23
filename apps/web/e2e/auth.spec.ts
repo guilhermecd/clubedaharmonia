@@ -64,7 +64,7 @@ test('a student joins a class with the invite code and comes back on another dev
 
   await expect(page.getByRole('heading', { name: 'Oi, Lia!' })).toBeVisible();
   // a new student starts the trail at T1
-  await expect(page.getByRole('link', { name: /Trilha/ })).toContainText('T1 · O som');
+  await expect(page.getByRole('region', { name: /Trilha/ })).toContainText('T1 · O som');
 
   // another device: a fresh browser, nothing saved
   const otherDevice = await browser.newContext();

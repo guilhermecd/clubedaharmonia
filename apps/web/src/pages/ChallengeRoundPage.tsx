@@ -5,6 +5,7 @@ import { ModeResult, SoundGate } from '../components/organisms';
 import { mixedRound } from '../games/opened-round';
 import { TrailRound } from '../games/TrailRound';
 import { dayMonth, minutesSeconds } from '../game-text/date-text';
+import { weekText } from '../game-text/week-text';
 import { LoadingText } from '../components/atoms';
 import { mayNeedListening } from './trail-paths';
 
@@ -32,6 +33,8 @@ export function ChallengeRoundPage() {
         exitTo="/student"
         renderEnd={(end) => {
           const played = challenge.data?.played;
+          // the same number as the start screen; an older API without the 7 days shows nothing
+          const daysThisWeek = summary.data ? (weekText(t, summary.data.weekDays)?.played ?? 0) : 0;
           return (
             <ModeResult
               label={label}
@@ -39,13 +42,8 @@ export function ChallengeRoundPage() {
               results={end.results}
               time={played?.durationSeconds ? minutesSeconds(played.durationSeconds) : undefined}
               stats={[
-                ...(summary.data
-                  ? [
-                      {
-                        value: summary.data.streakDays,
-                        label: t('modes.result.streakStat', { count: summary.data.streakDays }),
-                      },
-                    ]
+                ...(daysThisWeek > 0
+                  ? [{ value: daysThisWeek, label: t('modes.result.weekStat', { count: daysThisWeek }) }]
                   : []),
                 ...(challenge.data
                   ? [{ value: challenge.data.classmatesPlayed, label: t('modes.challenge.classmatesStat') }]

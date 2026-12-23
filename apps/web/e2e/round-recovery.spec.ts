@@ -39,7 +39,7 @@ test('a reloaded round goes on at question 7, and an answer given offline is sen
   });
 
   const round = trackRounds(page);
-  await page.getByRole('link', { name: /Trilha/ }).click();
+  await page.getByRole('link', { name: ptBR.trail.open, exact: true }).click();
   await page.getByRole('link', { name: /T3 · Pauta e clave de sol/ }).click();
   await page.getByRole('button', { name: /^Continuar/ }).click();
   const sessionId = await round();

@@ -179,8 +179,15 @@ export class ReviewListDto {
 }
 
 export class StudentSummaryDto {
-  @ApiProperty({ example: 4, description: 'Days in a row with a finished round (São Paulo days)' })
-  streakDays: number;
+  @ApiProperty({
+    type: [Boolean],
+    minItems: 7,
+    maxItems: 7,
+    example: [true, false, true, false, false, false, false],
+    description:
+      'This week, Monday to Sunday (São Paulo days): true on a day with at least one finished round, of any path and grade',
+  })
+  weekDays: boolean[];
 
   @ApiProperty({ example: 6, description: 'Errors on the Revisão list' })
   reviewCount: number;

@@ -5,7 +5,7 @@ import { Button, Heading } from '../atoms';
 import { AnswerMarks, type QuestionResult, SoundCredits } from '../molecules';
 import { type Mistake, mistakeLines } from './TrailRoundResult';
 
-/** A number with its words under it ("5 dias seguidos"). */
+/** A number with its words under it ("3 dias nesta semana"). */
 export interface ResultStat {
   value: number;
   label: string;

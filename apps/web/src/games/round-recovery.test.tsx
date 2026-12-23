@@ -223,7 +223,7 @@ describe('an interrupted round is taken up again (Fase 7.1)', () => {
           played: { correctCount: 3, total: 10, finished: false, durationSeconds: null, canResume: true },
         },
       ],
-      'GET /students/me/summary': [200, { streakDays: 1, reviewCount: 0 }],
+      'GET /students/me/summary': [200, { weekDays: [true, false, false, false, false, false, false], reviewCount: 0 }],
       [RESUMABLE]: [200, { round: { ...kept(questions, 'T1.2', 3), flow: 'daily_challenge' } }],
     });
     renderAt('/student/challenge/play');

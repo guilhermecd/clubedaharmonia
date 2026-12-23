@@ -235,10 +235,12 @@ try {
       },
     });
   }
-  // Lia: a round on each of the last 4 days (not today yet): "4 dias seguidos"
-  for (const back of [1, 2, 3, 4]) {
-    // 4 p.m. in São Paulo, `back` days ago
-    const at = new Date(startOfLocalDay(addDays(saoPauloDate(now), -back)).getTime() + 16 * 3_600_000);
+  // Lia: a round on up to 3 earlier days of this week (on a Monday, this morning): "3 dias nesta semana"
+  const thisWeek = weekOf(now);
+  const earlierDays = thisWeek.days.filter((day) => day < saoPauloDate(now)).slice(-3);
+  for (const day of earlierDays.length > 0 ? earlierDays : [saoPauloDate(now)]) {
+    // 4 p.m. in São Paulo that day (never in the future)
+    const at = new Date(Math.min(startOfLocalDay(day).getTime() + 16 * 3_600_000, now.getTime() - 3_600_000));
     await prisma.gameSession.create({
       data: {
         studentId: lia,

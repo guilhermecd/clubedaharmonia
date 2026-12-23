@@ -181,10 +181,14 @@ export class GameSessionsRepository {
     });
   }
 
-  /** When a student finished each round since a moment (the days in a row). */
-  async finishedSince(studentId: string, since: Date): Promise<Date[]> {
+  /**
+   * When a student finished each round in a period (`from` included, `to` left out), in any mode:
+   * the days of the week on the start screen. A teacher's trial round never counts; an unfinished
+   * round has no finish time.
+   */
+  async finishedBetween(studentId: string, from: Date, to: Date): Promise<Date[]> {
     const rows = await this.db.client.gameSession.findMany({
-      where: { ...counted, studentId, finishedAt: { gte: since } },
+      where: { ...counted, studentId, finishedAt: { gte: from, lt: to } },
       select: { finishedAt: true },
     });
     return rows.map((r) => r.finishedAt!);

@@ -50,6 +50,15 @@ export interface Week {
   days: string[];
 }
 
+/**
+ * Which days of a week (Monday first) had at least one of these moments: the days a student
+ * finished a round. Several on the same day count once; moments outside the week are left out.
+ */
+export function playedWeekDays(week: Week, moments: readonly Date[], timeZone: string = SCHOOL_TIME_ZONE): boolean[] {
+  const played = new Set(moments.map((at) => localDate(at, timeZone)));
+  return week.days.map((day) => played.has(day));
+}
+
 /** The Monday-to-Sunday week, in the schools' time zone, that contains an instant. */
 export function weekOf(instant: Date, timeZone: string = SCHOOL_TIME_ZONE): Week {
   const today = localDate(instant, timeZone);

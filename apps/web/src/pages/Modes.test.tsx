@@ -53,36 +53,135 @@ describe('start screen, Treino livre, Desafio do dia and Revisão', () => {
     localStorage.setItem('clube.volumeChecked', '1');
   });
 
-  it('the start screen: days in a row, the challenge on top and the other paths', async () => {
+  /** The start screen with a summary, the trail and the challenge (each one overridable). */
+  const home = (over: Record<string, [number, unknown]> = {}) => {
     fakeApiRoutes({
       'GET /trail': [200, trail],
       'GET /daily-challenge': [200, challenge],
-      'GET /students/me/summary': [200, { streakDays: 4, reviewCount: 6 }],
+      'GET /students/me/summary': [200, { weekDays: [true, false, true, false, true, false, false], reviewCount: 6 }],
+      ...over,
     });
-    renderAt('/student');
-    expect(await screen.findByText('4 dias seguidos')).toBeInTheDocument();
+    return renderAt('/student');
+  };
+  /** Buttons and links painted orange (the brand's accent): the start screen has only one. */
+  const orange = () => [...document.querySelectorAll('a, button')].filter((e) => e.className.includes('bg-destaque'));
+  const before = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+  it('the start screen: the week, the trail as the main action, then the other paths in order', async () => {
+    home();
+    const week = await screen.findByRole('img', { name: '3 dias nesta semana: segunda, quarta e sexta' });
+    expect(screen.getByText('3 dias nesta semana')).toBeInTheDocument();
+    const trailCard = await screen.findByRole('region', { name: 'Trilha' });
+    const others = screen.getByRole('heading', { name: 'Outros caminhos' });
+    const challengeCard = await screen.findByRole('region', { name: 'Antes e depois' });
+    const practiceLink = screen.getByRole('link', { name: /Treino livre/ });
+    const reviewLink = screen.getByRole('link', { name: /Revisão/ });
+    for (const [a, b] of [
+      [screen.getByRole('heading', { name: 'Oi, Lia!' }), week],
+      [week, trailCard],
+      [trailCard, others],
+      [others, challengeCard],
+      [challengeCard, practiceLink],
+      [practiceLink, reviewLink],
+    ] as const)
+      expect(before(a, b)).toBe(true);
+    // the only orange button: "Continuar", to the current stage; the card itself is not a link
+    const go = within(trailCard).getByRole('link', { name: 'Continuar' });
+    expect(go).toHaveAttribute('href', '/student/trail/T2');
+    expect(orange()).toEqual([go]);
+    expect(trailCard.closest('a')).toBeNull();
+    expect(within(challengeCard).getByRole('button', { name: 'Jogar o desafio' })).toBeInTheDocument();
+    expect(challengeCard).toHaveTextContent('Desafio do dia · 14 de dezembro');
+    expect(challengeCard).toHaveTextContent('9 colegas já jogaram.');
+    expect(practiceLink).toHaveAttribute('href', '/student/practice');
+    expect(reviewLink).toHaveTextContent('6 erros para treinar de novo');
+  });
+
+  it('the week: one day in the singular; an empty week starts here, never "0 dias"; nothing about missed days', async () => {
+    home({
+      'GET /students/me/summary': [200, { weekDays: [false, false, false, true, false, false, false], reviewCount: 0 }],
+    });
+    expect(await screen.findByRole('img', { name: '1 dia nesta semana: quinta' })).toBeInTheDocument();
+  });
+
+  it('an empty week', async () => {
+    home({ 'GET /students/me/summary': [200, { weekDays: Array(7).fill(false), reviewCount: 0 }] });
+    expect(await screen.findByRole('img', { name: 'Sua semana começa aqui.' })).toBeInTheDocument();
+    expect(screen.getByText('Sua semana começa aqui.')).toBeInTheDocument();
+    expect(screen.queryByText(/0 dias/)).toBeNull();
+  });
+
+  it('an older API without the 7 days: no week, never "undefined"', async () => {
+    home({ 'GET /students/me/summary': [200, { streakDays: 4, reviewCount: 0 }] });
+    await screen.findByRole('region', { name: 'Trilha' });
+    expect(document.body).not.toHaveTextContent(/undefined|nesta semana|começa aqui/);
+  });
+
+  it("with the teacher's task, it stays on the trail card", async () => {
+    home({
+      'GET /trail': [
+        200,
+        {
+          ...trail,
+          assignment: {
+            stage: 'T2',
+            teacherName: 'César',
+            dueDate: '2099-12-31',
+            substages: ['T2.3', 'T2.4'],
+            doneCount: 1,
+          },
+        },
+      ],
+    });
+    const trailCard = await screen.findByRole('region', { name: /Trilha/ });
+    expect(trailCard).toHaveTextContent('Tarefa');
+    expect(trailCard).toHaveTextContent('1 de 2');
+    expect(orange()).toHaveLength(1);
+  });
+
+  it('the whole trail done: the button opens the trail map', async () => {
+    home({ 'GET /trail': [200, { ...trail, current: null }] });
+    const trailCard = await screen.findByRole('region', { name: 'Trilha' });
+    expect(within(trailCard).getByRole('link', { name: 'Abrir a trilha' })).toHaveAttribute('href', '/student/trail');
+  });
+
+  it('the trail fails to load: the other paths still work', async () => {
+    home({ 'GET /trail': [500, {}] });
+    // a server error gets one more try (App.tsx) before the message
+    expect(await screen.findByText('Não foi possível abrir a trilha.', {}, { timeout: 10_000 })).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'Antes e depois' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Treino livre/ })).toBeInTheDocument();
+    expect(orange()).toHaveLength(0);
+  }, 12_000);
+
+  it('an interrupted challenge still offers to go on, with the outlined button', async () => {
+    home({
+      'GET /daily-challenge': [
+        200,
+        {
+          ...challenge,
+          played: { correctCount: 3, total: 10, finished: false, durationSeconds: null, canResume: true },
+        },
+      ],
+    });
     const card = await screen.findByRole('region', { name: 'Antes e depois' });
-    expect(card).toHaveTextContent('Desafio do dia · 14 de dezembro');
-    expect(card).toHaveTextContent('9 colegas já jogaram.');
-    expect(within(card).getByRole('button', { name: 'Jogar o desafio' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Treino livre/ })).toHaveAttribute('href', '/student/practice');
-    expect(screen.getByRole('link', { name: /Revisão/ })).toHaveTextContent('6 erros para treinar de novo');
+    const resume = within(card).getByRole('button', { name: 'Continuar o desafio' });
+    expect(resume.className).not.toContain('bg-destaque');
+    await screen.findByRole('region', { name: 'Trilha' });
+    expect(orange()).toHaveLength(1);
   });
 
   it('after the try the challenge card shows only the student’s own result', async () => {
-    fakeApiRoutes({
-      'GET /trail': [200, trail],
+    home({
       'GET /daily-challenge': [
         200,
         { ...challenge, played: { correctCount: 8, total: 10, finished: true, durationSeconds: 102 } },
       ],
-      'GET /students/me/summary': [200, { streakDays: 0, reviewCount: 0 }],
+      'GET /students/me/summary': [200, { weekDays: Array(7).fill(false), reviewCount: 0 }],
     });
-    renderAt('/student');
     const card = await screen.findByRole('region', { name: 'Antes e depois' });
     expect(card).toHaveTextContent('Você acertou 8 de 10 hoje. Amanhã tem outro desafio.');
     expect(within(card).queryByRole('button')).toBeNull();
-    expect(screen.queryByText(/dias? seguidos?/)).toBeNull();
   });
 
   it('Treino livre: closed stages and games the stage lacks cannot be chosen', async () => {

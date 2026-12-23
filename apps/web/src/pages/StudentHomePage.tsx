@@ -1,14 +1,16 @@
 import { useTranslation } from 'react-i18next';
 import { useDailyChallenge, useGetTrail, useSummary } from '../api/generated';
 import { useAuth } from '../auth/AuthProvider';
-import { Alert, Heading, Icon, LoadingText } from '../components/atoms';
-import { PathCard, SoundCredits } from '../components/molecules';
+import { Alert, Heading, LoadingText } from '../components/atoms';
+import { DayDots, PathCard, SoundCredits } from '../components/molecules';
 import { ChallengeHomeCard, TrailHomeCard } from '../components/organisms';
 import { StudentTemplate } from '../components/templates';
+import { weekText } from '../game-text/week-text';
 
 /**
- * Student's start screen ("Início"): the Desafio do dia on top, then the other paths, all
- * leading to the same kind of round: the trail, Treino livre and Revisão dos erros.
+ * Student's start screen ("Início"): the greeting and the days of this week, then the trail as
+ * the main action, then the other paths (Desafio do dia, Treino livre and Revisão dos erros),
+ * all leading to the same kind of round. If the trail fails to load, the other paths still work.
  */
 export function StudentHomePage() {
   const { t } = useTranslation();
@@ -16,30 +18,26 @@ export function StudentHomePage() {
   const trail = useGetTrail();
   const challenge = useDailyChallenge();
   const summary = useSummary();
-  const streak = summary.data?.streakDays ?? 0;
+  // an older API without the 7 days: the week is left out, never "undefined"
+  const week = summary.data ? weekText(t, summary.data.weekDays) : null;
   const reviewCount = summary.data?.reviewCount ?? 0;
 
   return (
     <StudentTemplate>
-      {streak > 0 && (
-        <span className="flex w-fit items-center gap-2 rounded-full bg-superficie px-3 py-1.5 text-base leading-6 font-bold">
-          <Icon name="calendar" size={20} />
-          {t('modes.home.streak', { count: streak })}
-        </span>
-      )}
       <div className="flex flex-col gap-1">
         <h1 className="text-[30px] leading-9 font-extrabold tracking-tight">
           {t('trail.greeting', { nickname: user?.nickname ?? '' })}
         </h1>
         <p className="text-lg leading-7 font-medium text-texto-secundario">{t('trail.greetingLine')}</p>
       </div>
-      {challenge.data && <ChallengeHomeCard challenge={challenge.data} />}
-      <Heading level={2} size="section">
-        {t('modes.home.otherPaths')}
-      </Heading>
+      {week && <DayDots days={week.days} label={week.label} count={week.count} initials={week.initials} />}
       {trail.isPending && <LoadingText />}
       {trail.isError && <Alert>{t('trail.loadError')}</Alert>}
       {trail.data && <TrailHomeCard current={trail.data.current} assignment={trail.data.assignment} />}
+      <Heading level={2} size="section">
+        {t('modes.home.otherPaths')}
+      </Heading>
+      {challenge.data && <ChallengeHomeCard challenge={challenge.data} />}
       <PathCard
         to="/student/practice"
         icon="practice"

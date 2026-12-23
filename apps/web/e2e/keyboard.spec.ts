@@ -37,7 +37,7 @@ test('a student plays a T2.1 round on the keyboard, with nothing scrolling on th
   expect((await unlock.json()).opened).toBe(1);
 
   const round = trackRounds(page);
-  await page.getByRole('link', { name: /Trilha/ }).click();
+  await page.getByRole('link', { name: ptBR.trail.open, exact: true }).click();
   await page.getByRole('link', { name: /T2 · Notas no teclado/ }).click();
   await page.getByRole('button', { name: /^Continuar/ }).click();
 

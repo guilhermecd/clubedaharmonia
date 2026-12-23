@@ -4046,10 +4046,23 @@
       "StudentSummaryDto": {
         "type": "object",
         "properties": {
-          "streakDays": {
-            "type": "number",
-            "example": 4,
-            "description": "Days in a row with a finished round (São Paulo days)"
+          "weekDays": {
+            "minItems": 7,
+            "maxItems": 7,
+            "example": [
+              true,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false
+            ],
+            "description": "This week, Monday to Sunday (São Paulo days): true on a day with at least one finished round, of any path and grade",
+            "type": "array",
+            "items": {
+              "type": "boolean"
+            }
           },
           "reviewCount": {
             "type": "number",
@@ -4058,7 +4071,7 @@
           }
         },
         "required": [
-          "streakDays",
+          "weekDays",
           "reviewCount"
         ]
       },

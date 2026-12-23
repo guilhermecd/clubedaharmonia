@@ -1,5 +1,7 @@
 # ROADMAP — base de consolidação
 
+> A v1 da gamificação está em [V1.md](V1.md); em conflito com este roadmap, ela prevalece.
+
 ## Integração — precedência e decisões de escopo
 - P1–P3 de investigação não são modos de apresentação. R0–R6 são frentes de entrega; P0 preserva toda pedagogia.
 - D11/D17 oficiais não são substituídos por XP, participação, CP experimental ou liberação docente. IG01 de pesquisa usa itens apresentados válidos; não altera denominador oficial.

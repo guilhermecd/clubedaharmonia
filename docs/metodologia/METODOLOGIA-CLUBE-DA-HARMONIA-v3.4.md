@@ -67,7 +67,7 @@ Dia 0 consolidação; dia 1 recuperação, dia 3 variação, dias 7/14 retençã
 
 ## 7. Acessibilidade
 
-Texto ≥16 px, alvos ≥48 px, ampliação legível da pauta, retrato, contraste, símbolos/textos ✓ ~ ✗ sem vermelho como único marcador (preservar política original sem vermelho), alternativa a arraste, editar e confirmar, replay voluntário, sem punição por velocidade. Descrição acessível adequada ao alvo sem revelar resposta; se audição indisponível, treino visual e liberação docente sem evidência auditiva fictícia. Não confundir acessibilidade e pista reveladora. Medir em aparelhos reais e com crianças.
+Texto ≥16 px, alvos ≥48 px, ampliação legível da pauta, retrato, contraste, símbolos/textos ✓ ~ ✗ sempre junto da cor; erro em vermelho, nunca como único marcador (decisão de 23/12/2026, que substitui a política original sem vermelho: é o retorno a que os alunos estão acostumados; o cinza anterior era lido como azul), alternativa a arraste, editar e confirmar, replay voluntário, sem punição por velocidade. Descrição acessível adequada ao alvo sem revelar resposta; se audição indisponível, treino visual e liberação docente sem evidência auditiva fictícia. Não confundir acessibilidade e pista reveladora. Medir em aparelhos reais e com crianças.
 
 ## 8. Referências, validação e governança
 

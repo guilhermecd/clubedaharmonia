@@ -7,8 +7,8 @@ import { Button } from '../atoms';
 
 /**
  * The Desafio do dia on the start screen, after the trail: today's subject and how many
- * classmates played. After the try, the student's own result (no ranking). Its button is the
- * outlined one: the orange one is the trail's.
+ * classmates played. After the try, the student's own result (no ranking). A card like the other
+ * paths (surface and border), with the outlined button: the trail is the screen's main action.
  */
 export function ChallengeHomeCard({ challenge }: { challenge: DailyChallengeDto }) {
   const { t } = useTranslation();
@@ -18,9 +18,9 @@ export function ChallengeHomeCard({ challenge }: { challenge: DailyChallengeDto 
   return (
     <section
       aria-labelledby="challenge-title"
-      className="flex flex-col gap-3 rounded-3xl bg-primaria px-5 py-5 text-texto-sobre-primaria"
+      className="flex flex-col gap-3 rounded-3xl border border-borda bg-superficie px-5 py-5 text-texto"
     >
-      <span className="text-base leading-6 font-bold tracking-wide uppercase opacity-90">
+      <span className="text-base leading-6 font-bold tracking-wide text-texto-secundario uppercase">
         {t('modes.challenge.label', { date: dayMonth(challenge.date) })}
       </span>
       <h3 id="challenge-title" className="text-2xl leading-8 font-extrabold">

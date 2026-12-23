@@ -41,7 +41,7 @@ test('a student opens T3 on the trail and plays a whole round, with nothing scro
 
   // start → trail → T3 → the part the teacher opened
   const round = trackRounds(page);
-  await page.getByRole('link', { name: ptBR.trail.open, exact: true }).click();
+  await page.getByRole('link', { name: ptBR.trail.openMap, exact: true }).click();
   await page.getByRole('link', { name: /T3 · Pauta e clave de sol/ }).click();
   await expect(page.getByText(new RegExp(ptBR.trail.openedByTeacherShort))).toBeVisible();
   await page.getByRole('button', { name: /^Continuar/ }).click();

@@ -91,6 +91,13 @@ describe('start screen, Treino livre, Desafio do dia and Revisão', () => {
     expect(orange()).toEqual([go]);
     expect(trailCard.closest('a')).toBeNull();
     expect(within(challengeCard).getByRole('button', { name: 'Jogar o desafio' })).toBeInTheDocument();
+    // a card like the other paths, not a filled block: the trail is the main action
+    expect(challengeCard.className).toContain('bg-superficie');
+    expect(challengeCard.className).not.toContain('bg-primaria');
+    expect(within(trailCard).getByRole('link', { name: 'Ver o mapa da trilha' })).toHaveAttribute(
+      'href',
+      '/student/trail',
+    );
     expect(challengeCard).toHaveTextContent('Desafio do dia · 14 de dezembro');
     expect(challengeCard).toHaveTextContent('9 colegas já jogaram.');
     expect(practiceLink).toHaveAttribute('href', '/student/practice');
@@ -142,7 +149,10 @@ describe('start screen, Treino livre, Desafio do dia and Revisão', () => {
   it('the whole trail done: the button opens the trail map', async () => {
     home({ 'GET /trail': [200, { ...trail, current: null }] });
     const trailCard = await screen.findByRole('region', { name: 'Trilha' });
-    expect(within(trailCard).getByRole('link', { name: 'Abrir a trilha' })).toHaveAttribute('href', '/student/trail');
+    expect(within(trailCard).getByRole('link', { name: 'Ver o mapa da trilha' })).toHaveAttribute(
+      'href',
+      '/student/trail',
+    );
   });
 
   it('the trail fails to load: the other paths still work', async () => {

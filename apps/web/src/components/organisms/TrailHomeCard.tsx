@@ -72,12 +72,12 @@ export function TrailHomeCard({
         to={current ? stagePath(current.stage) : '/student/trail'}
         className="w-full text-lg"
       >
-        {current ? t('trail.continue') : t('trail.open')}
+        {current ? t('trail.continue') : t('trail.openMap')}
       </ButtonLink>
       {current && (
         // the map (every stage, and "Meus carimbos") stays one tap away, without a second filled button
         <ButtonLink variant="ghost" to="/student/trail" className="self-center">
-          {t('trail.open')}
+          {t('trail.openMap')}
         </ButtonLink>
       )}
     </section>

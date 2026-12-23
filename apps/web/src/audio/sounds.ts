@@ -132,6 +132,12 @@ export const SYNTH_TRIM_DB: Readonly<Record<SynthWave, number>> = {
 };
 /** A clear start and end, short enough not to change a length (seconds). */
 const SYNTH_ATTACK = 0.02;
+/**
+ * T5: a sound shorter than this is a strike (the metronome click): it starts at once, or the
+ * attack would take most of it and soften the tick.
+ */
+const STRIKE_MAX_SECONDS = 0.1;
+const STRIKE_ATTACK = 0.001;
 const SYNTH_RELEASE = 0.04;
 const NOISE_COLOR: Partial<Record<SynthWave, 'white' | 'pink' | 'brown'>> = {
   noise: 'white',
@@ -162,7 +168,8 @@ function playSynth(Tone: typeof ToneLib, e: SoundEvent, time: number): void {
     level.gain.setValueAtTime(gainOfDb((e.levelDb ?? 0) + trim), time);
     level.gain.exponentialRampToValueAtTime(gainOfDb(e.endLevelDb + trim), time + e.duration);
   }
-  const envelope = { attack: SYNTH_ATTACK, decay: 0, sustain: 1, release: SYNTH_RELEASE };
+  const attack = e.duration < STRIKE_MAX_SECONDS ? STRIKE_ATTACK : SYNTH_ATTACK;
+  const envelope = { attack, decay: 0, sustain: 1, release: SYNTH_RELEASE };
   const color = NOISE_COLOR[wave];
   const synth = color
     ? new Tone.NoiseSynth({ noise: { type: color }, envelope }).connect(level)

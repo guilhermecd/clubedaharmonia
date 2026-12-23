@@ -82,7 +82,7 @@ Estado documental atualizado no encerramento da T7; ver [índice canônico](../t
 
 **Visual**
 - Texto de 16px ou mais e botões de 48px ou mais. Isso limita quanto cabe na tela.
-- **Sem vermelho para erro.** Acerto em verde, quase certo em âmbar. Os símbolos ✓ ✗ ~ aparecem sempre.
+- **Erro em vermelho** (decisão de 23/12/2026; antes, sem vermelho). Acerto em verde, quase certo em âmbar. Os símbolos ✓ ✗ ~ aparecem sempre.
 - Depois de cada resposta, uma explicação de uma linha, no acerto e no erro.
 
 **Fora da 1ª versão:** tocar ou bater ritmo no tempo, cantar, aulas gravadas.

@@ -5,7 +5,7 @@ import type { QuestionResult } from './RoundBar';
 const MARKS = {
   correct: { icon: 'check', label: 'round.correctMark', className: 'bg-acerto text-texto-sobre-acerto' },
   partial: { icon: 'partial', label: 'round.partialMark', className: 'bg-parcial text-texto-sobre-parcial' },
-  wrong: { icon: 'cross', label: 'round.wrongMark', className: 'bg-fora text-texto-sobre-fora' },
+  wrong: { icon: 'cross', label: 'round.wrongMark', className: 'bg-erro text-texto-sobre-erro' },
 } as const;
 
 /** The 10 answers of a round as a row of ✓, ~ and ✗, each with its color. */

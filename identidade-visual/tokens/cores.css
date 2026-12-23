@@ -94,6 +94,7 @@
   --cor-fora: #4A5468;
   --cor-texto-sobre-fora: #FFFFFF;
   --cor-erro: #C13234;
+  --cor-texto-sobre-erro: #FFFFFF;
   --cor-erro-fundo: #FFF4F3;
   --cor-aviso: #906604;
   --cor-aviso-fundo: #FCF6EC;
@@ -102,7 +103,6 @@
   --cor-vazio-borda: #818895;
   --cor-pauta: #14213D;
   --cor-nota-movel: #556EA0;
-  --cor-nota-dada: #818895;
   --cor-tecla-branca: #FFFFFF;
   --cor-tecla-preta: #14213D;
   --cor-veu: rgba(20, 33, 61, 0.5);
@@ -136,6 +136,7 @@
   --cor-fora: #4A5468;
   --cor-texto-sobre-fora: #FFFFFF;
   --cor-erro: #F07972;
+  --cor-texto-sobre-erro: #0F1C37;
   --cor-erro-fundo: #5D0008;
   --cor-aviso: #C9983B;
   --cor-aviso-fundo: #3E2900;
@@ -144,7 +145,6 @@
   --cor-vazio-borda: #556EA0;
   --cor-pauta: #F6F7F8;
   --cor-nota-movel: #ADBEDF;
-  --cor-nota-dada: #9CA2AD;
   --cor-tecla-branca: #F6F7F8;
   --cor-tecla-preta: #0F1C37;
   --cor-veu: rgba(15, 28, 55, 0.7);
@@ -179,6 +179,7 @@
     --cor-fora: #4A5468;
     --cor-texto-sobre-fora: #FFFFFF;
     --cor-erro: #F07972;
+    --cor-texto-sobre-erro: #0F1C37;
     --cor-erro-fundo: #5D0008;
     --cor-aviso: #C9983B;
     --cor-aviso-fundo: #3E2900;
@@ -187,7 +188,6 @@
     --cor-vazio-borda: #556EA0;
     --cor-pauta: #F6F7F8;
     --cor-nota-movel: #ADBEDF;
-    --cor-nota-dada: #9CA2AD;
     --cor-tecla-branca: #F6F7F8;
     --cor-tecla-preta: #0F1C37;
     --cor-veu: rgba(15, 28, 55, 0.7);

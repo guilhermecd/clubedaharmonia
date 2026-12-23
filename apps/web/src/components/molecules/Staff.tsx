@@ -5,7 +5,7 @@ import { type StaffNumbers, type TallStaff, drawStaff, staffHeight } from './sta
 
 /**
  * How a note shows: `plain` as the lines; `correct` green (the right answer); `lit` orange,
- * sounding now; `moving` blue, the note the student moves; `tapped` grey, given by mistake; `faded` while another note sounds.
+ * sounding now; `moving` blue, the note the student moves; `tapped` red, given by mistake; `faded` while another note sounds.
  */
 export type NoteTone = 'plain' | 'correct' | 'lit' | 'moving' | 'tapped' | 'faded';
 
@@ -27,7 +27,7 @@ const TONE_COLOR: Record<NoteTone, string> = {
   correct: '--cor-acerto',
   lit: '--cor-destaque',
   moving: '--cor-nota-movel',
-  tapped: '--cor-nota-dada',
+  tapped: '--cor-erro',
   faded: '--cor-pauta',
 };
 const FADED = 0.35;

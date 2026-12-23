@@ -34,6 +34,7 @@
   --color-fora: var(--cor-fora);
   --color-texto-sobre-fora: var(--cor-texto-sobre-fora);
   --color-erro: var(--cor-erro);
+  --color-texto-sobre-erro: var(--cor-texto-sobre-erro);
   --color-erro-fundo: var(--cor-erro-fundo);
   --color-aviso: var(--cor-aviso);
   --color-aviso-fundo: var(--cor-aviso-fundo);

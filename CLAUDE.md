@@ -48,7 +48,7 @@ Um erro de harmonia derruba a credibilidade do app com professores. Toda regra n
 Tudo em `identidade-visual/` (veja `identidade-visual/MANUAL.md`). Logos em SVG e PNG, fonte Manrope, animação do símbolo.
 - **Cores no código:** importe `identidade-visual/tokens/cores.css` e use só os nomes por função (`--cor-texto`, `--cor-destaque`, `--cor-acerto`, `--cor-parcial`, `--cor-fora`...), nunca códigos de cor soltos. O tema escuro vem pronto.
 - Laranja `#E07A1F` nunca em texto pequeno sobre branco (contraste 3:1); em botão laranja, o texto é azul.
-- Cores do jogo: acerto = verde, parcial = âmbar, fora = cinza. O laranja da marca não é cor de resposta.
+- Cores do jogo: acerto = verde, parcial = âmbar, erro = vermelho (desde 23/12/2026; metodologia §7), fora = cinza (só no Acordei). O laranja da marca não é cor de resposta.
 - `cores.css` e `cores.json` são gerados por `identidade-visual/fonte/paleta.py` (`python fonte/paleta.py .` dentro de `identidade-visual`): mude o script, nunca o CSS à mão. Tamanhos das peças em `tokens/tamanhos.css`.
 - ✓ e ✗ aparecem sempre junto da cor de resposta, não só no modo daltônico. Ícones de traço em SVG com `currentColor`, nunca emoji.
 - **Layout do professor** (`TeacherTemplate`): fluido, alinhado à esquerda, sem largura máxima nem centralização. Só parágrafos e formulários têm limite, em caracteres (`max-w-prose`). Cartões lado a lado em grid com `minmax`, para a quantidade de colunas mudar sozinha.

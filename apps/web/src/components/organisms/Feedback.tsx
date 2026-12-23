@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, Icon, ListenButton } from '../atoms';
 
 /**
- * Feedback after each answer: seal (✓ green, ~ amber or ✗ grey), title, a one-line explanation,
+ * Feedback after each answer: seal (✓ green, ~ amber or ✗ red), title, a one-line explanation,
  * "Ouvir" and the orange "Continuar" (the only orange button of the round). Without `onListen`
  * there is no "Ouvir": nothing of the question has a sound (T3 v2.0, a staff without a clef).
  * Phone: panel rising from the bottom. Computer: band at the foot, result left, buttons right.
@@ -30,7 +30,7 @@ export function Feedback({
   const seal = {
     correct: 'bg-acerto text-texto-sobre-acerto',
     partial: 'bg-parcial text-texto-sobre-parcial',
-    wrong: 'bg-fora text-texto-sobre-fora',
+    wrong: 'bg-erro text-texto-sobre-erro',
   }[result];
 
   return (

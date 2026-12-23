@@ -38,7 +38,7 @@ export function useStaffWriter({
   disabled?: boolean;
   /** Arrow keys and Enter. Turn off while a dialog is open over the round. */
   keyboard?: boolean;
-  /** The right note shows in green and, after a mistake, the student's in grey. */
+  /** The right note shows in green and, after a mistake, the student's in red. */
   result?: WrittenResult | undefined;
   onReady: (step: number) => void;
 }): { staff: ReactNode; controls: ReactNode } {

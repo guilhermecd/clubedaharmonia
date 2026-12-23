@@ -17,13 +17,13 @@ const STATES: Record<AnswerKeyState, string> = {
   pending: 'scale-[0.98] border-primaria bg-superficie text-texto',
   waiting: 'border-borda bg-superficie text-texto',
   correct: 'border-acerto bg-acerto text-texto-sobre-acerto',
-  wrong: 'border-fora-borda bg-fora text-texto-sobre-fora',
+  wrong: 'border-erro bg-erro text-texto-sobre-erro',
   dimmed: 'border-borda bg-superficie text-texto opacity-45',
 };
 
 /**
  * One answer option (a note name, a figure, an interval).
- * The ✓ and ✗ always show, not only in the color-blind mode: green and grey differ little in lightness.
+ * The ✓ and ✗ always show, not only in the color-blind mode: green and red are the pair the color-blind confuse most.
  */
 export function AnswerKey({
   label,

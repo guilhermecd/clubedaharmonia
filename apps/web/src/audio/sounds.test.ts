@@ -93,8 +93,8 @@ describe('the sound of the app', () => {
   it('T1 v2.0: a generated sound has its own level in dB, its envelope and its ramp', async () => {
     await playSound({
       events: [
-        { at: 0, duration: 0.01, gain: 1, pitch: 'A4', synth: 'triangle', levelDb: -6 },
-        { at: 0.02, duration: 0.01, gain: 1, synth: 'pinkNoise', levelDb: -12, endLevelDb: 0 },
+        { at: 0, duration: 0.2, gain: 1, pitch: 'A4', synth: 'triangle', levelDb: -6 },
+        { at: 0.02, duration: 0.2, gain: 1, synth: 'pinkNoise', levelDb: -12, endLevelDb: 0 },
       ],
     });
     // the level of the event plus the trim of its wave, as a gain: 10^(dB/20)
@@ -104,7 +104,12 @@ describe('the sound of the app', () => {
     expect(synth.made[0]).toMatchObject({ oscillator: { type: 'triangle' }, envelope: { attack: 0.02, sustain: 1 } });
     expect(synth.made[1]).toMatchObject({ noise: { type: 'pink' } });
     // the tone with its pitch and length; the noise with its length only
-    expect(synth.played[0]!.slice(0, 2)).toEqual(['A4', 0.01]);
-    expect(synth.played[1]![0]).toBe(0.01);
+    expect(synth.played[0]!.slice(0, 2)).toEqual(['A4', 0.2]);
+    expect(synth.played[1]![0]).toBe(0.2);
+  });
+
+  it('T5: a sound shorter than 0.1 s (the metronome click) starts at once', async () => {
+    await playSound({ events: [{ at: 0, duration: 0.05, gain: 0.4, pitch: 'E6', synth: 'sine', levelDb: -8 }] });
+    expect(synth.made.at(-1)).toMatchObject({ oscillator: { type: 'sine' }, envelope: { attack: 0.001 } });
   });
 });

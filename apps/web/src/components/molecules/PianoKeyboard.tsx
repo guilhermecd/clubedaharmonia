@@ -46,7 +46,7 @@ const KEY_FACE: Record<KeyMark | 'lit' | 'plain', { white: string; black: string
   // a tap not yet graded: the blue of a chosen place (as in Monte a sequência), never a result color
   chosen: { white: 'bg-item-ativo text-texto ring-4 ring-primaria ring-inset', black: 'bg-primaria-hover' },
   correct: { white: 'bg-acerto text-texto-sobre-acerto', black: 'bg-acerto text-texto-sobre-acerto' },
-  wrong: { white: 'bg-fora text-texto-sobre-fora', black: 'bg-fora text-texto-sobre-fora' },
+  wrong: { white: 'bg-erro text-texto-sobre-erro', black: 'bg-erro text-texto-sobre-erro' },
   missed: {
     white: 'bg-tecla-branca text-acerto ring-4 ring-acerto ring-inset',
     black: 'bg-tecla-preta text-acerto ring-4 ring-acerto',

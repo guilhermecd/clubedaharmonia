@@ -55,8 +55,9 @@ describe('trail screens', () => {
     fakeApiRoutes({ 'GET /trail': [200, trail] });
     renderAt('/student');
     expect(await screen.findByRole('heading', { name: 'Oi, Lia!' })).toBeInTheDocument();
-    const card = await screen.findByRole('link', { name: /Trilha/ });
-    expect(card).toHaveAttribute('href', '/student/trail');
+    const card = await screen.findByRole('region', { name: 'Trilha' });
+    expect(within(card).getByRole('link', { name: 'Continuar' })).toHaveAttribute('href', '/student/trail/T2');
+    expect(within(card).getByRole('link', { name: 'Abrir a trilha' })).toHaveAttribute('href', '/student/trail');
     expect(card).toHaveTextContent('T2 · Notas no teclado');
     expect(card).not.toHaveTextContent('etapa 2 de 12');
     expect(card).toHaveTextContent('parte 3 de 8 · Toque a nota');

@@ -29,8 +29,19 @@ export const COUNT_IN_BEATS = 4;
 export const NOTE_GAP = 0.06;
 /** The breath never takes more than this share of a note (a semicolcheia keeps 3/4 of its 0.1875 s). */
 const MAX_GAP_SHARE = 0.25;
-/** The click: a short burst of noise, the same everywhere. */
-const CLICK: Omit<SoundEvent, 'at'> = { duration: 0.04, gain: 0.5, synth: 'noise', levelDb: -6 };
+/**
+ * The click: a metronome tick, the same everywhere. A short high tone (Mi6, far above the Lá4 of
+ * the notes and in another wave) that fades at once, so it marks the beat without being taken
+ * for a note.
+ */
+const CLICK: Omit<SoundEvent, 'at'> = {
+  duration: 0.05,
+  gain: 0.4,
+  pitch: 'E6',
+  synth: 'sine',
+  levelDb: -8,
+  endLevelDb: -40,
+};
 /** The note: a sustained Lá4 (no pitch to compare). */
 const NOTE: Omit<SoundEvent, 'at' | 'duration'> = { gain: 1, pitch: 'A4', synth: 'triangle', levelDb: 0 };
 
@@ -85,4 +96,4 @@ export function clickPattern(gaps: readonly number[]): Sound {
 }
 
 /** True for the click of the pulse (not a note), for the tests and the screen. */
-export const isClick = (event: SoundEvent): boolean => event.synth === CLICK.synth;
+export const isClick = (event: SoundEvent): boolean => event.synth === CLICK.synth && event.pitch === CLICK.pitch;

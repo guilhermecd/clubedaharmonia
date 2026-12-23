@@ -636,7 +636,15 @@ export const ptBR = {
     continue: 'Continuar',
     notPlayableYet: 'Este jogo ainda está sendo feito.',
     trailCardTitle: 'Trilha',
-    open: 'Abrir a trilha',
+    openMap: 'Ver o mapa da trilha',
+    stamps: {
+      title: 'Meus carimbos',
+      earned: 'Você ganhou um carimbo!',
+      label: 'Carimbo da parte {{number}}, {{name}}',
+      part: 'Parte {{number}} · {{name}}',
+      empty: 'Conclua uma parte da trilha para ganhar o primeiro carimbo.',
+      loadError: 'Não deu para carregar os carimbos. Tente de novo daqui a pouco.',
+    },
     backToTrail: 'Trilha',
     loadError: 'Não foi possível abrir a trilha.',
     card: {

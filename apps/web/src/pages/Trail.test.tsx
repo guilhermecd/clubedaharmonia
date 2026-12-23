@@ -57,7 +57,7 @@ describe('trail screens', () => {
     expect(await screen.findByRole('heading', { name: 'Oi, Lia!' })).toBeInTheDocument();
     const card = await screen.findByRole('region', { name: 'Trilha' });
     expect(within(card).getByRole('link', { name: 'Continuar' })).toHaveAttribute('href', '/student/trail/T2');
-    expect(within(card).getByRole('link', { name: 'Abrir a trilha' })).toHaveAttribute('href', '/student/trail');
+    expect(within(card).getByRole('link', { name: 'Ver o mapa da trilha' })).toHaveAttribute('href', '/student/trail');
     expect(card).toHaveTextContent('T2 · Notas no teclado');
     expect(card).not.toHaveTextContent('etapa 2 de 12');
     expect(card).toHaveTextContent('parte 3 de 8 · Toque a nota');
@@ -150,11 +150,12 @@ describe('trail round', () => {
     nextStage: null,
     nextStageReady: false,
     roundsInStage: 1,
+    stampEarned: false,
     ...extra,
   });
 
   /** Plays the round answering right on the first `right` questions. */
-  async function play(trailOutcome: object, right: number) {
+  async function play(trailOutcome: object | null, right: number) {
     const sent: unknown[] = [];
     fakeApiRoutes({
       'POST /trail/rounds': (body) => {
@@ -171,7 +172,7 @@ describe('trail round', () => {
             correctIndex,
             finished: position === 9,
             correctCount: 0,
-            ...(position === 9 ? { trail: trailOutcome } : {}),
+            ...(position === 9 && trailOutcome ? { trail: trailOutcome } : {}),
           },
         ];
       },
@@ -216,5 +217,76 @@ describe('trail round', () => {
     expect(screen.getByRole('button', { name: 'Voltar ao início' })).toHaveClass('bg-destaque');
     expect(screen.queryByRole('button', { name: /Começar a/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Voltar ao início' })).toBeInTheDocument();
+  });
+
+  it('the round that finished the part shows its stamp after the grade', async () => {
+    await play(outcome({ outcome: 'substageDone', goodRounds: 2, nextSubstage: 'T3.6', stampEarned: true }), 10);
+    expect(await screen.findByRole('heading', { name: 'Parte concluída!' })).toBeInTheDocument();
+    const stamp = screen.getByRole('img', { name: /^Carimbo da parte 5, / });
+    expect(screen.getByText('Você ganhou um carimbo!')).toBeInTheDocument();
+    expect(screen.getByText(/^Parte 5 · /)).toBeInTheDocument();
+    // after the grade, never before it
+    expect(screen.getByRole('status').compareDocumentPosition(stamp) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('a part already finished (another tab) or an answer sent again announce no stamp', async () => {
+    await play(outcome({ outcome: 'substageDone', goodRounds: 2, stampEarned: false }), 10);
+    expect(await screen.findByRole('heading', { name: 'Parte concluída!' })).toBeInTheDocument();
+    expect(screen.queryByText('Você ganhou um carimbo!')).not.toBeInTheDocument();
+  });
+
+  it('the grade came back without the trail result: the plain result, no stamp', async () => {
+    await play(null, 10);
+    expect(await screen.findByRole('button', { name: 'Jogar de novo' })).toBeInTheDocument();
+    expect(screen.queryByText('Você ganhou um carimbo!')).not.toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /^Carimbo/ })).not.toBeInTheDocument();
+  });
+
+  it('the last part of the stage: the stamp right under the title', async () => {
+    await play(outcome({ outcome: 'stageDone', goodRounds: 2, nextStage: 'T4', stampEarned: true }), 10);
+    const title = await screen.findByRole('heading', { name: 'Você terminou a T3!' });
+    const stamp = screen.getByRole('img', { name: /^Carimbo da parte 5, / });
+    expect(title.compareDocumentPosition(stamp) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText('Você ganhou um carimbo!')).toBeInTheDocument();
+  });
+});
+
+describe('Meus carimbos', () => {
+  beforeEach(() => session.set({ accessToken: 'token', user: student as never }));
+
+  it('the map leads to it', async () => {
+    fakeApiRoutes({ 'GET /trail': [200, trail] });
+    renderAt('/student/trail');
+    expect(await screen.findByRole('link', { name: 'Meus carimbos' })).toHaveAttribute('href', '/student/stamps');
+  });
+
+  it('without stamps: how to earn the first one', async () => {
+    fakeApiRoutes({ 'GET /trail/stamps': [200, { stamps: [] }] });
+    renderAt('/student/stamps');
+    expect(await screen.findByText('Conclua uma parte da trilha para ganhar o primeiro carimbo.')).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /^Carimbo/ })).not.toBeInTheDocument();
+  });
+
+  it('only the stamps the student has, by stage, with the part and the day', async () => {
+    fakeApiRoutes({
+      'GET /trail/stamps': [
+        200,
+        {
+          stamps: [
+            { stage: 'T1', substage: 'T1.1', earnedOn: '2026-12-10' },
+            { stage: 'T2', substage: 'T2.3', earnedOn: '2026-12-12' },
+          ],
+        },
+      ],
+    });
+    renderAt('/student/stamps');
+    const t2 = await screen.findByRole('region', { name: 'T2 · Notas no teclado' });
+    expect(within(t2).getByRole('img', { name: 'Carimbo da parte 3, Toque a nota' })).toBeInTheDocument();
+    expect(within(t2).getByText('Toque a nota')).toBeInTheDocument();
+    expect(within(t2).getByText('12 de dezembro')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: /^T1 · / })).toBeInTheDocument();
+    expect(screen.getAllByRole('img', { name: /^Carimbo/ })).toHaveLength(2);
+    // no percentage and no list of what is missing
+    expect(screen.queryByText(/%|faltam|de \d+ partes/i)).not.toBeInTheDocument();
   });
 });

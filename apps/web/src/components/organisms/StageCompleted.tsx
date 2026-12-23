@@ -2,12 +2,13 @@ import { STAGE_IDS } from '@clube/games';
 import { useTranslation } from 'react-i18next';
 import type { TrailOutcomeDto } from '../../api/generated';
 import { Button, Icon } from '../atoms';
-import { SoundCredits } from '../molecules';
+import { EarnedStamp, SoundCredits } from '../molecules';
 import { stageTitle } from '../../game-text/trail-text';
 
 /**
  * A stage is done ("Etapa liberada"): the stages so far with ✓, the next one as new
- * (or "em breve" while it has no parts), and the rounds the stage took.
+ * (or "em breve" while it has no parts), and the rounds the stage took. The stamp of the last part
+ * right under the title, only when the API says this round earned it.
  */
 export function StageCompleted({
   outcome,
@@ -41,6 +42,7 @@ export function StageCompleted({
           </p>
         )}
       </div>
+      {outcome.stampEarned && <EarnedStamp substage={outcome.substage} />}
 
       <ol className="flex items-center gap-2" aria-label={t('trail.name')}>
         {shown.map((stage) => {

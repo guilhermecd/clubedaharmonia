@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { useGetTrail } from '../api/generated';
-import { Alert, LoadingText, ProgressBar } from '../components/atoms';
+import { Alert, LoadingText, ProgressBar, TextLink } from '../components/atoms';
 import { StageMap } from '../components/organisms';
 import { StudentTemplate } from '../components/templates';
 
-/** The trail map ("Trilha"): the 12 stages of phase 1 by block. */
+/** The trail map ("Trilha"): the 12 stages of phase 1 by block, and the way to "Meus carimbos". */
 export function TrailPage() {
   const { t } = useTranslation();
   const trail = useGetTrail();
@@ -26,6 +26,11 @@ export function TrailPage() {
       </div>
       {trail.isPending && <LoadingText />}
       {trail.isError && <Alert>{t('trail.loadError')}</Alert>}
+      <p className="text-lg leading-7">
+        <TextLink to="/student/stamps" className="inline-flex min-h-12 items-center">
+          {t('trail.stamps.title')}
+        </TextLink>
+      </p>
       {trail.data && <StageMap stages={stages} />}
       <p className="text-base leading-6 text-texto-secundario">{t('trail.mapHint')}</p>
     </StudentTemplate>

@@ -20,7 +20,15 @@ import { GameSessionsRepository } from '../repositories/game-sessions.repository
 import { StageProgressRepository } from '../repositories/stage-progress.repository.js';
 import { TrailReleasesRepository } from '../repositories/trail-releases.repository.js';
 import { UsersRepository } from '../repositories/users.repository.js';
-import type { StageDetailDto, StudentAssignmentDto, SubstageDto, TrailDto, TrailOutcomeDto } from './dto/trail.dto.js';
+import { localDate } from '../reports/week.js';
+import type {
+  StageDetailDto,
+  StampsDto,
+  StudentAssignmentDto,
+  SubstageDto,
+  TrailDto,
+  TrailOutcomeDto,
+} from './dto/trail.dto.js';
 import { StageCatalog } from './stage-catalog.js';
 import { currentStageIndex, existingLevel, isPlayable, stageSummary } from './trail-map.js';
 
@@ -192,7 +200,7 @@ export class TrailService {
     const { stage, substage } = found;
     const key = { studentId: session.studentId, classroomsId: session.classroomsId, substage: substage.id };
 
-    const { before, progress, outcome } = await this.saveRound(key, substage, session);
+    const { before, progress, outcome, stampEarned } = await this.saveRound(key, substage, session);
 
     let nextSubstage: string | null = null;
     let stageDone = false;
@@ -230,6 +238,29 @@ export class TrailService {
       nextStage: stageDone ? (next?.id ?? null) : null,
       nextStageReady: stageDone && Boolean(nextReady),
       roundsInStage: await this.sessions.countFinishedInStage(session.studentId, session.classroomsId, stage.id),
+      stampEarned,
+    };
+  }
+
+  /**
+   * The student's stamps in the current class: one per part finished by the trail rule (the part's
+   * `completedAt`, which only `applyFinishedRound` writes), with the day, in trail order. A part
+   * only opened by the teacher has none; parts finished in content 1.0 keep theirs.
+   */
+  async stamps(user: AuthUser): Promise<StampsDto> {
+    const classroomsId = await studentClassroom(this.enrollments, user);
+    const rows = await this.progressRows.finishedParts(user.id, classroomsId);
+    // trail order is the order of the codes' numbers: T2.10 after T2.9, T12 after T5
+    const place = (substage: string) => substage.slice(1).split('.').map(Number);
+    const before = (a: string, b: string) => {
+      const [sa = 0, pa = 0] = place(a);
+      const [sb = 0, pb = 0] = place(b);
+      return sa - sb || pa - pb;
+    };
+    return {
+      stamps: rows
+        .sort((a, b) => before(a.substage, b.substage))
+        .map((r) => ({ stage: r.stage, substage: r.substage, earnedOn: localDate(r.completedAt) })),
     };
   }
 
@@ -253,7 +284,8 @@ export class TrailService {
       const { progress, outcome } = sameVersion
         ? applyRound(substage, before, session.correctCount, session.progressionModel)
         : { progress: before, outcome: 'repeat' as const };
-      if (!row || row.completedAt || !sameVersion) return { before, progress, outcome };
+      // nothing saved here, so no stamp: the part has no row, was already finished or is of another version
+      if (!row || row.completedAt || !sameVersion) return { before, progress, outcome, stampEarned: false };
       const saved = await this.progressRows.advance(
         row.id,
         { level: row.level, goodRounds: row.goodRounds },
@@ -263,7 +295,8 @@ export class TrailService {
           ...(progress.completed ? { completedAt: new Date() } : {}),
         },
       );
-      if (saved) return { before, progress, outcome };
+      // the stamp is earned only by the round that saved the finished part (the lock above)
+      if (saved) return { before, progress, outcome, stampEarned: progress.completed && !before.completed };
       if (attempt >= SAVE_ATTEMPTS) throw new ConflictException('the part changed while saving: send the answer again');
     }
   }

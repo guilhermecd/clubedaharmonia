@@ -295,3 +295,21 @@ export class UnlockResultDto {
   @ApiProperty({ description: 'Students for whom the part was opened now (already open ones are not counted)' })
   opened: number;
 }
+
+/** A stamp: a part the student finished by the trail rule, in the current class. */
+export class StampDto {
+  @ApiProperty({ example: 'T2' })
+  stage: string;
+
+  @ApiProperty({ example: 'T2.3' })
+  substage: string;
+
+  @ApiProperty({ example: '2026-12-12', description: 'Day the part was finished (São Paulo)' })
+  earnedOn: string;
+}
+
+/** The student's stamps, in trail order: only the ones they have. */
+export class StampsDto {
+  @ApiProperty({ type: [StampDto] })
+  stamps: StampDto[];
+}

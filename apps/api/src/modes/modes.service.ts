@@ -6,8 +6,6 @@ import {
   drawReviewRound,
   newSeed,
   partsWithGame,
-  saoPauloDate,
-  streakDays,
 } from '@clube/games';
 import { ConflictException, Injectable } from '@nestjs/common';
 import type { AuthUser } from '../common/auth/auth-user.js';
@@ -16,6 +14,7 @@ import type { MixedRoundDto } from '../games/dto/mixed-round.dto.js';
 import { GamesService } from '../games/games.service.js';
 import { ReviewService } from '../games/review.service.js';
 import type { StoredQuestion } from '../games/stored-question.js';
+import { playedWeekDays, weekOf } from '../reports/week.js';
 import { EnrollmentsRepository } from '../repositories/enrollments.repository.js';
 import { GameSessionsRepository } from '../repositories/game-sessions.repository.js';
 import { StageCatalog } from '../trail/stage-catalog.js';
@@ -25,8 +24,6 @@ import { toReviewItemDto } from './review-item.mapper.js';
 
 /** Most errors a Revisão round asks. */
 const REVIEW_ROUND = TRAIL_RULES.questionsPerRound;
-/** How far back the streak looks. */
-const STREAK_WINDOW_DAYS = 400;
 
 /**
  * Treino livre and Revisão dos erros, and the summary of the start screen: rounds made of the
@@ -128,15 +125,17 @@ export class ModesService {
 
   // ---- Início
 
-  /** Days in a row and the size of the Revisão, for the start screen. */
+  /**
+   * The days of this week (Monday to Sunday, São Paulo time) with a finished round of any path and
+   * any grade, and the size of the Revisão, for the start screen. Missing a day never resets anything.
+   */
   async summary(user: AuthUser, now = new Date()): Promise<StudentSummaryDto> {
     const classroomsId = await studentClassroom(this.enrollments, user);
-    const since = new Date(now.getTime() - STREAK_WINDOW_DAYS * 86_400_000);
+    const week = weekOf(now);
     const [finished, items] = await Promise.all([
-      this.sessions.finishedSince(user.id, since),
+      this.sessions.finishedBetween(user.id, week.start, week.end),
       this.review.openItems(user.id, classroomsId),
     ]);
-    const dates = finished.map((at) => saoPauloDate(at));
-    return { streakDays: streakDays(dates, saoPauloDate(now)), reviewCount: items.length };
+    return { weekDays: playedWeekDays(week, finished), reviewCount: items.length };
   }
 }

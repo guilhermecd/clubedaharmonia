@@ -16,5 +16,6 @@ export * from './Pill';
 export * from './Logo';
 export * from './ProgressBar';
 export * from './Select';
+export * from './Stamp';
 export * from './TextInput';
 export * from './TextLink';

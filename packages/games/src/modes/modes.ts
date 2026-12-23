@@ -321,24 +321,3 @@ export function challengeSeed(classroomId: string, date: string): number {
 export function saoPauloDate(at: Date): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(at);
 }
-
-const dayBefore = (date: string) => {
-  const d = new Date(`${date}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - 1);
-  return d.toISOString().slice(0, 10);
-};
-
-/**
- * Days in a row with at least one finished round, counting back from today. A day not
- * played yet today does not break the run: it counts from yesterday.
- */
-export function streakDays(playedDates: readonly string[], today: string): number {
-  const played = new Set(playedDates);
-  let day = played.has(today) ? today : dayBefore(today);
-  let count = 0;
-  while (played.has(day)) {
-    count++;
-    day = dayBefore(day);
-  }
-  return count;
-}

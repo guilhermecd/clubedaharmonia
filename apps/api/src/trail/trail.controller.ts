@@ -15,6 +15,7 @@ import {
   ReleasedPartsDto,
   StageAvailabilityDto,
   StageDetailDto,
+  StampsDto,
   TrailDto,
   UnlockResultDto,
   UnlockTrailDto,
@@ -49,6 +50,17 @@ export class TrailController {
   @ApiForbiddenResponse({ description: 'Only students; or a token without a class' })
   getTrail(@CurrentUser() user: AuthUser): Promise<TrailDto> {
     return this.trail.getTrail(user);
+  }
+
+  @Roles('student')
+  @Get('trail/stamps')
+  @ApiOperation({
+    summary: "The student's own stamps: one per part finished by the trail rule in the current class, with the day",
+  })
+  @ApiOkResponse({ type: StampsDto })
+  @ApiForbiddenResponse({ description: 'Only students; or a token without a class' })
+  getStamps(@CurrentUser() user: AuthUser): Promise<StampsDto> {
+    return this.trail.stamps(user);
   }
 
   @Roles('student')

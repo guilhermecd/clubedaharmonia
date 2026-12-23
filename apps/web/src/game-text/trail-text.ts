@@ -23,6 +23,11 @@ export function substageTitle(t: TFunction, substage: string): string {
   return (lookup(table, substage.split('.')) ?? substage) as string;
 }
 
+/** What a screen reader says for a stamp: "Carimbo da parte 3, Toque a nota" for "T2.3". */
+export function stampLabel(t: TFunction, substage: string): string {
+  return t('trail.stamps.label', { number: substage.split('.')[1] ?? substage, name: substageTitle(t, substage) });
+}
+
 /** "Ache no instrumento" for "find". */
 export function gameName(t: TFunction, game: string): string {
   const table = t('trail.games', { returnObjects: true }) as Table;

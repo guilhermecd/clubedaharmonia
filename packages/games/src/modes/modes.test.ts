@@ -12,7 +12,6 @@ import {
   partSubject,
   drawReviewRound,
   saoPauloDate,
-  streakDays,
 } from './modes';
 
 describe('Treino livre', () => {
@@ -65,15 +64,6 @@ describe('Desafio do dia', () => {
   it('turns the day in São Paulo, not in UTC', () => {
     expect(saoPauloDate(new Date('2026-12-14T02:30:00Z'))).toBe('2026-12-13');
     expect(saoPauloDate(new Date('2026-12-14T03:30:00Z'))).toBe('2026-12-14');
-  });
-});
-
-describe('dias seguidos', () => {
-  it('counts back from today, or from yesterday when today was not played yet', () => {
-    expect(streakDays(['2026-12-13', '2026-12-12', '2026-12-11', '2026-12-09'], '2026-12-13')).toBe(3);
-    expect(streakDays(['2026-12-12', '2026-12-11'], '2026-12-13')).toBe(2);
-    expect(streakDays(['2026-12-10'], '2026-12-13')).toBe(0);
-    expect(streakDays([], '2026-12-13')).toBe(0);
   });
 });
 

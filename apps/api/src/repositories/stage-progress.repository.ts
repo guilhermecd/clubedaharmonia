@@ -91,6 +91,19 @@ export class StageProgressRepository {
     return count;
   }
 
+  /** The parts a student finished in a class, with when: their stamps. */
+  finishedParts(
+    studentId: string,
+    classroomsId: string,
+  ): Promise<{ stage: string; substage: string; completedAt: Date }[]> {
+    return this.db.client.stageProgress
+      .findMany({
+        where: { studentId, classroomsId, deletedAt: null, completedAt: { not: null } },
+        select: { stage: true, substage: true, completedAt: true },
+      })
+      .then((rows) => rows.map((r) => ({ stage: r.stage, substage: r.substage, completedAt: r.completedAt! })));
+  }
+
   /** The rows of one student in a class, as the trail reads them. */
   partRows(studentId: string, classroomsId: string): Promise<PartRow[]> {
     return this.db.client.stageProgress.findMany({

@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import type { TrailOutcomeDto } from '../../api/generated';
 import { Button, Card, Heading } from '../atoms';
-import { AnswerMarks, LevelBars, type QuestionResult, SoundCredits } from '../molecules';
+import { AnswerMarks, EarnedStamp, LevelBars, type QuestionResult, SoundCredits } from '../molecules';
 
 /** A wrong answer of the round, already in words: "Era Lá. Você respondeu Si." */
 export interface Mistake {
@@ -38,7 +38,8 @@ export function mistakeLines(t: TFunction, mistakes: readonly Mistake[]): string
 /**
  * End of a trail round that did not finish the stage. With 8 or more ("passou"): the level
  * that opened, the levels of the part and the mistakes. With fewer ("quase"): the level
- * stays, where the student missed most, and the way back to the card.
+ * stays, where the student missed most, and the way back to the card. The stamp, after the grade,
+ * only when the API says this round earned it (`stampEarned`).
  */
 export function TrailRoundResult({
   outcome,
@@ -98,6 +99,7 @@ export function TrailRoundResult({
         </p>
       </div>
       <AnswerMarks results={results} />
+      {outcome.stampEarned && <EarnedStamp substage={outcome.substage} />}
 
       <Card className="flex flex-col gap-2">
         <Heading level={2} size="card">

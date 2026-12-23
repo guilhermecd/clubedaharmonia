@@ -4,6 +4,7 @@ export * from './CopyButton';
 export * from './CheckboxField';
 export * from './ClassProgressBar';
 export * from './DayDots';
+export * from './EarnedStamp';
 export * from './ErrorBar';
 export * from './FormField';
 export * from './LevelBars';

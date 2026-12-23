@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysBetween, localDate, weekOf } from './week.js';
+import { daysBetween, localDate, playedWeekDays, weekOf } from './week.js';
 
 describe('weekOf (São Paulo time)', () => {
   it('runs from Monday 00:00 to the next Monday, in local time', () => {
@@ -33,5 +33,32 @@ describe('weekOf (São Paulo time)', () => {
   it('counts calendar days between dates', () => {
     expect(daysBetween('2026-12-13', '2026-12-14')).toBe(1);
     expect(daysBetween('2026-11-30', '2026-12-14')).toBe(14);
+  });
+});
+
+describe('playedWeekDays: the days of the week on the start screen', () => {
+  // the week of Monday 14 to Sunday 20 December 2026, São Paulo time
+  const week = weekOf(new Date('2026-12-16T18:00:00Z'));
+
+  it('an empty week has no day', () => {
+    expect(playedWeekDays(week, [])).toEqual([false, false, false, false, false, false, false]);
+  });
+
+  it('two rounds on the same day count one day', () => {
+    const wednesday = [new Date('2026-12-16T12:00:00Z'), new Date('2026-12-16T22:00:00Z')];
+    expect(playedWeekDays(week, wednesday)).toEqual([false, false, true, false, false, false, false]);
+  });
+
+  it('Sunday 23:59 in São Paulo is Sunday of this week; Monday 00:00 is the next week', () => {
+    const sunday2359 = new Date('2026-12-21T02:59:00Z');
+    const monday0000 = new Date('2026-12-21T03:00:00Z');
+    expect(playedWeekDays(week, [sunday2359])).toEqual([false, false, false, false, false, false, true]);
+    expect(playedWeekDays(week, [monday0000])).toEqual([false, false, false, false, false, false, false]);
+    expect(playedWeekDays(weekOf(monday0000), [monday0000])[0]).toBe(true);
+  });
+
+  it('Monday 00:00 in São Paulo (03:00 UTC) is the first day; the minute before belongs to the week before', () => {
+    expect(playedWeekDays(week, [new Date('2026-12-14T03:00:00Z')])[0]).toBe(true);
+    expect(playedWeekDays(week, [new Date('2026-12-14T02:59:00Z')])).toEqual(Array(7).fill(false));
   });
 });

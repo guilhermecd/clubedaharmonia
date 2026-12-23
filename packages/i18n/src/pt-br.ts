@@ -636,7 +636,15 @@ export const ptBR = {
     continue: 'Continuar',
     notPlayableYet: 'Este jogo ainda está sendo feito.',
     trailCardTitle: 'Trilha',
-    open: 'Abrir a trilha',
+    openMap: 'Ver o mapa da trilha',
+    stamps: {
+      title: 'Meus carimbos',
+      earned: 'Você ganhou um carimbo!',
+      label: 'Carimbo da parte {{number}}, {{name}}',
+      part: 'Parte {{number}} · {{name}}',
+      empty: 'Conclua uma parte da trilha para ganhar o primeiro carimbo.',
+      loadError: 'Não deu para carregar os carimbos. Tente de novo daqui a pouco.',
+    },
     backToTrail: 'Trilha',
     loadError: 'Não foi possível abrir a trilha.',
     card: {
@@ -1570,9 +1578,17 @@ export const ptBR = {
     },
   },
   modes: {
+    /** The days of this week on the start screen: only the days played are said, never the ones missed. */
+    week: {
+      count_one: '{{count}} dia nesta semana',
+      count_other: '{{count}} dias nesta semana',
+      empty: 'Sua semana começa aqui.',
+      /** For screen readers: "3 dias nesta semana: segunda, quarta e sexta". */
+      label: '{{summary}}: {{days}}',
+      initials: ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'],
+      names: ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'],
+    },
     home: {
-      streak_one: '{{count}} dia seguido',
-      streak_other: '{{count}} dias seguidos',
       otherPaths: 'Outros caminhos',
       practiceTitle: 'Treino livre',
       practiceLine: 'Você escolhe o assunto e o jogo',
@@ -1683,8 +1699,8 @@ export const ptBR = {
       score: 'Você acertou',
       scoreValue: '{{correct}} de {{total}}',
       time: 'em {{time}}',
-      streakStat_one: 'dia seguido',
-      streakStat_other: 'dias seguidos',
+      weekStat_one: 'dia nesta semana',
+      weekStat_other: 'dias nesta semana',
       toReview: 'Para revisar',
       goesToReview: 'Vai para a sua Revisão.',
       backHome: 'Voltar ao início',

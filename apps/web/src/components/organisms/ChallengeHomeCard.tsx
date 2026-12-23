@@ -6,8 +6,9 @@ import { substageTitle } from '../../game-text/trail-text';
 import { Button } from '../atoms';
 
 /**
- * The Desafio do dia on the start screen: today's subject and how many classmates played.
- * After the try, the student's own result (no ranking).
+ * The Desafio do dia on the start screen, after the trail: today's subject and how many
+ * classmates played. After the try, the student's own result (no ranking). A card like the other
+ * paths (surface and border), with the outlined button: the trail is the screen's main action.
  */
 export function ChallengeHomeCard({ challenge }: { challenge: DailyChallengeDto }) {
   const { t } = useTranslation();
@@ -17,18 +18,18 @@ export function ChallengeHomeCard({ challenge }: { challenge: DailyChallengeDto 
   return (
     <section
       aria-labelledby="challenge-title"
-      className="flex flex-col gap-3 rounded-3xl bg-primaria px-5 py-5 text-texto-sobre-primaria"
+      className="flex flex-col gap-3 rounded-3xl border border-borda bg-superficie px-5 py-5 text-texto"
     >
-      <span className="text-base leading-6 font-bold tracking-wide uppercase opacity-90">
+      <span className="text-base leading-6 font-bold tracking-wide text-texto-secundario uppercase">
         {t('modes.challenge.label', { date: dayMonth(challenge.date) })}
       </span>
-      <h2 id="challenge-title" className="text-2xl leading-8 font-extrabold">
+      <h3 id="challenge-title" className="text-2xl leading-8 font-extrabold">
         {substageTitle(t, challenge.substage)}
-      </h2>
+      </h3>
       {played?.canResume ? (
         <>
           <p className="text-lg leading-7">{t('modes.challenge.inProgress')}</p>
-          <Button variant="accent" fullWidth onClick={() => void navigate('/student/challenge/play')}>
+          <Button variant="secondary" fullWidth onClick={() => void navigate('/student/challenge/play')}>
             {t('modes.challenge.resume')}
           </Button>
         </>
@@ -44,7 +45,7 @@ export function ChallengeHomeCard({ challenge }: { challenge: DailyChallengeDto 
           <p className="text-lg leading-7">
             {t('modes.challenge.cardLine')} {t('modes.challenge.classmates', { count: challenge.classmatesPlayed })}
           </p>
-          <Button variant="accent" fullWidth onClick={() => void navigate('/student/challenge')}>
+          <Button variant="secondary" fullWidth onClick={() => void navigate('/student/challenge')}>
             {t('modes.challenge.play')}
           </Button>
         </>

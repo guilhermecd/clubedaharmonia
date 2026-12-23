@@ -40,4 +40,11 @@ export class TrailOutcomeDto {
 
   @ApiProperty({ description: 'Finished trail rounds the student played in this stage' })
   roundsInStage: number;
+
+  @ApiProperty({
+    description:
+      'This round finished the part by the trail rule and saved it now: the student earned its stamp. ' +
+      'False when the part was already finished (another tab), not saved, or not finished',
+  })
+  stampEarned: boolean;
 }

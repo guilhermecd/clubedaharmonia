@@ -7,7 +7,7 @@ export type QuestionResult = 'correct' | 'partial' | 'wrong';
 const SEGMENT: Record<QuestionResult | 'current' | 'future', string> = {
   correct: 'bg-acerto',
   partial: 'bg-parcial',
-  wrong: 'bg-fora',
+  wrong: 'bg-erro',
   current: 'bg-primaria',
   future: 'bg-borda',
 };

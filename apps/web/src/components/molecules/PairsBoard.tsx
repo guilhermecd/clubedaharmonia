@@ -22,7 +22,7 @@ const LOOKS = {
   linked: 'border-primaria bg-item-ativo text-texto',
   correct: 'border-acerto bg-acerto text-texto-sobre-acerto',
   // a note the student linked to another name
-  wrong: 'border-fora-borda bg-fora text-texto-sobre-fora',
+  wrong: 'border-erro bg-erro text-texto-sobre-erro',
   // its right name
   missed: 'border-acerto bg-superficie text-texto ring-2 ring-acerto',
 } as const;

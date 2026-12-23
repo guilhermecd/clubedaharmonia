@@ -85,7 +85,7 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
     }
   }
   const left = question.taps - tapped.length;
-  // T3.6: the note to read; after a mistake, the note tapped next to it, in grey
+  // T3.6: the note to read; after a mistake, the note tapped next to it, in red
   const staffNote = noteToTap(question.prompt);
   const clef = ('clefSign' in question.prompt && question.prompt.clefSign) || 'treble';
   const pair = question.prompt.type === 'staffPair' ? question.prompt.notes : undefined;

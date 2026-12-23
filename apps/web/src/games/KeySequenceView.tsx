@@ -80,7 +80,7 @@ function KeySequenceQuestionView({ question, game, paused, errorLine, frame }: Q
           return (
             <li key={i} className="flex flex-col gap-1.5" data-result={ok ? 'correct' : 'wrong'}>
               <span
-                className={`${PLACE} ${ok ? 'bg-acerto text-texto-sobre-acerto' : 'bg-fora text-texto-sobre-fora'}`}
+                className={`${PLACE} ${ok ? 'bg-acerto text-texto-sobre-acerto' : 'bg-erro text-texto-sobre-erro'}`}
               >
                 {keyWord(key)}
                 <Icon name={ok ? 'check' : 'cross'} size={18} />

@@ -87,7 +87,7 @@ export function useSequenceBoard({
           return (
             <li key={i} className="flex flex-col gap-1.5" data-result={right ? 'correct' : 'wrong'}>
               <span
-                className={`${placeClass} ${right ? 'bg-acerto text-texto-sobre-acerto' : 'bg-fora text-texto-sobre-fora'}`}
+                className={`${placeClass} ${right ? 'bg-acerto text-texto-sobre-acerto' : 'bg-erro text-texto-sobre-erro'}`}
               >
                 {renderWord(word ?? '')}
                 <Icon name={right ? 'check' : 'cross'} size={18} />

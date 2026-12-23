@@ -108,6 +108,8 @@ O laranja da marca **não** é usado como resposta de jogo, para não confundir 
 
 O ✓ e o ✗ aparecem **sempre** junto da cor, não só no modo daltônico: o verde do acerto e o cinza do fora diferem pouco em claridade.
 
+**Resposta errada é vermelha** (`--cor-erro`, texto `--cor-texto-sobre-erro`), sempre com o ✗: a tecla, o cartão ou o lugar errado, o aviso depois da resposta, a barra das 10 perguntas e as marcas do resultado. O cinza do "fora" fica só para o Acordei (nota que não está no acorde), onde não quer dizer erro.
+
 Peças dos jogos (tokens `--cor-*` em `tokens/cores.css`):
 
 | Função | Token | Tema claro | Tema escuro |

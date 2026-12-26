@@ -157,9 +157,9 @@ export const F5: Family = {
   id: 'F5',
   game: 'lightning',
   options: 3,
-  possibleCompetencies: ['C14.c', 'C14.e'],
-  // the family may give C14.c/e, but its objective lists C14.c/d and C11: only what both say
-  // (divergence recorded in IMPLEMENTACAO.md)
+  // the sheet: F1–F5 evidence C14.c; C14.e is a possibility awaiting pedagogical review, never
+  // recorded (T6-I01 in REGISTRO-DE-DECISOES.md)
+  possibleCompetencies: ['C14.c'],
   evidence: () => ['C14.c'],
   draw: ({ state, want }) => {
     const beats = pickVaried(state, METER_BEATS, (b) => `f5${b}`);

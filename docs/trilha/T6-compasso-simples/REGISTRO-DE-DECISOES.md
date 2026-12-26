@@ -26,3 +26,12 @@ Base 89852b0805978bf788da076716678987d1c35b72; PR #48 integrado, #47 aberto; T7 
 | T6-C12 | Não alterar etapas anteriores/posteriores ou código | Fase 6 ainda aberta; consumidores YAML/CI a verificar |
 
 T6-D01/D03/D05–D08, CT-D/P, D11/D17 e D18 preservadas salvo alterações explicitadas. D03 haste T5.2 N3. Pendentes: aprovação das extensões, V1–V5, licenças, áudio e implementação. Sem migração, ativação ou merge.
+
+## Implementação (fase 8, 26/12/2026)
+
+Decisões tomadas na implementação ([IMPLEMENTACAO.md](IMPLEMENTACAO.md)), sem alterar a especificação candidata.
+
+| ID | Decisão | Justificativa |
+|---|---|---|
+| T6-I01 | F5 registra só `C14.c`; `C14.e` fica como possibilidade pendente de avaliação pedagógica, sem registro ativo | A ficha diz "F1–F5 C14.c"; só o quadro de evidências dizia C14.c/e. O objetivo da F5 (`relacionar_compasso_e_subdivisao`) não lista C14.e. Harmonizados YAML (`familyContracts.F5`), quadro de evidências e código. Ampliar exige decisão pedagógica |
+| T6-I02 | T6.8.N2 só com percussão (clique e nota lá 4); a melodia original sobre o pulso não foi implementada | A ficha permite a melodia ("podendo incluir"), não a exige. Estímulos melódicos podem entrar depois da V3, com o clique métrico identificável e sem timbre ligado a um compasso |

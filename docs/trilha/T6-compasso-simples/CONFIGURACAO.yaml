@@ -748,7 +748,8 @@ familyContracts:
     modality: "V"
     soundRequired: false
     origin: "T6.3.N2"
-    possibleCompetence: "C14.c/e"
+    # C14.e: possibilidade pendente de avaliação pedagógica, sem registro ativo (T6-I01).
+    possibleCompetence: "C14.c"
     operation: "Escolher compasso de capacidade indicada"
     correction: unique_selection
   F6:

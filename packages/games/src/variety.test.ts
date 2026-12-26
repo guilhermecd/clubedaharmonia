@@ -143,32 +143,46 @@ describe('rounds of several parts', () => {
     }
   });
 
-  // it draws 30 Treino livre rounds of every part built: its time grows with each stage (T6 added 9 parts)
-  it(
-    'Treino livre of one part, for every part built (T1 to T6, every game): only that part, every level reached',
-    { timeout: 30_000 },
-    () => {
-      for (const stage of STAGES) {
+  // 15 Treino livre rounds (twice, for the same seed) of each plan of every part built. One test per
+  // stage, so a new stage adds its own time instead of pushing one test past its limit (the slow
+  // generators are T2.7, T5.6, T6.4–T6.6 and T6.8); a part of 1 or 2 levels has a single plan (done
+  // and on level 2 are the same levels), drawn once
+  it.each(STAGES.filter((s) => s.substages.some((p) => p.assetsReady && levelsOf(p.id) > 0)).map((s) => s.id))(
+    'Treino livre of one part, for every part of %s (every game): only that part, every level reached',
+    (stageId) => {
+      for (const stage of STAGES.filter((s) => s.id === stageId)) {
         for (const part of stage.substages.filter((s) => s.assetsReady && levelsOf(s.id) > 0)) {
           const levels = levelsOf(part.id);
           // done: every level, each with its share; on level 2 (or 1): only the levels reached
-          for (const [reached, done, expected] of [
+          const cases = [
             [levels, true, levels],
             [Math.min(2, levels), false, Math.min(2, levels)],
-          ] as const) {
+          ] as const;
+          const plans = new Map<string, { plan: ReturnType<typeof partPracticeLevels>; expected: number }>();
+          for (const [reached, done, expected] of cases) {
             const plan = partPracticeLevels(part.id, reached, done);
             expect(plan.map((p) => p.level)).toEqual(Array.from({ length: expected }, (_, i) => i + 1));
+            plans.set(JSON.stringify(plan), { plan, expected });
+          }
+          for (const { plan, expected } of plans.values()) {
+            // the levels that got one more question (when 10 does not divide), seed after seed
+            const favoured = new Set<number>();
             for (let seed = 1; seed <= 15; seed++) {
               const round = drawMixedRound(plan, seed);
               expect(round).toHaveLength(10);
               expect(round.every((q) => q.substage === part.id && q.level <= expected)).toBe(true);
-              // each level gets 10 / levels questions (the first ones one more)
+              // each level gets 10 / levels questions, one more for some of them when it does not divide
               for (let level = 1; level <= expected; level++) {
-                expect(round.filter((q) => q.level === level).length).toBeGreaterThanOrEqual(Math.floor(10 / expected));
+                const count = round.filter((q) => q.level === level).length;
+                expect(count).toBeGreaterThanOrEqual(Math.floor(10 / expected));
+                expect(count).toBeLessThanOrEqual(Math.ceil(10 / expected));
+                if (count > Math.floor(10 / expected)) favoured.add(level);
               }
               expect(round.map((q) => q.question.index)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
               expect(drawMixedRound(plan, seed)).toEqual(round);
             }
+            // the extra question is not always the same level's (T6.3, T6.4, T6.8: 4 · 3 · 3 turning)
+            if (10 % expected !== 0) expect(favoured.size, part.id).toBe(expected);
           }
         }
       }

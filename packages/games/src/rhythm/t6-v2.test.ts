@@ -483,6 +483,21 @@ describe('the sounds of T6', () => {
     expect(sheet.rules.meterStimulusBeats).toBe(METRIC_PULSES);
   });
 
+  it('the timbre of the pulse never goes with a grouping: each one hears both, about half the time', () => {
+    for (const family of ['A4', 'A5', 'O1', 'O3']) {
+      const byAnswer = new Map<number, (string | undefined)[]>();
+      for (const q of listenOf(family)) {
+        const timbre = q.sounds[0]!.events.find(isPulse)!.pitch;
+        byAnswer.set(q.correctIndex, [...(byAnswer.get(q.correctIndex) ?? []), timbre]);
+      }
+      for (const [answer, timbres] of byAnswer) {
+        const share = timbres.filter((t) => t === timbres[0]).length / timbres.length;
+        expect(share, `${family} ${answer}`).toBeGreaterThan(0.3);
+        expect(share, `${family} ${answer}`).toBeLessThan(0.7);
+      }
+    }
+  });
+
   it('the sounds of one question take the same time: nothing but the asked trait tells them apart', () => {
     for (const q of ofKind('listen')) {
       if (q.sounds.length < 2) continue;

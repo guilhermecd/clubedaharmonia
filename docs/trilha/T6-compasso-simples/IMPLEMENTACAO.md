@@ -64,10 +64,32 @@ São 80 BPM, com 2 cliques neutros de preparação, os pulsos com os acentos da 
 7. **Disponibilidade por ambiente** ([arquitetura](../../arquitetura.md#etapas-abertas-por-ambiente)): a T6 está construída (`STAGES`). Na homologação (`STAGE_AVAILABILITY=implemented`), funciona como as outras etapas em todos os fluxos (trilha, liberação pelo professor, tarefas, relatórios, Treino livre por etapa e por parte, Revisão, Desafio do dia, experimentação, rodada interrompida). Em produção, não está em `AUTHORIZED_STAGES` e aparece como "em breve". Não há flag própria da T6.
 8. O campo `status` do YAML passou a `implementada-aberta-em-homologacao-nao-autorizada-em-producao-validacao-v1-v5-pendente`. `active: false`, o piloto híbrido inativo, receitas, objetivos e decisões continuam como estavam.
 
-### Divergências da especificação
+### Divergências e escolhas registradas
 
-- **Evidência da F5:** a família F5 pode evidenciar `C14.c/e` (`familyContracts`), e o objetivo dela (interpretar_formula) lista `C14.c`. A F5 grava só `C14.c`, a interseção dos dois, para nunca registrar uma competência que o objetivo não prevê. **Pendência:** confirmar com quem mantém a ficha se `C14.e` deve entrar no objetivo.
-- **Melodia da T6.8.N2:** a ficha cita uma opção com melodia; a implementação usa só percussão (o clique e a nota lá 4), que é o que a receita pede. A melodia fica para depois da V3, se os professores pedirem.
+- **Evidência da F5 (T6-I01):** a ficha diz "F1–F5 C14.c", e o objetivo da F5 (`relacionar_compasso_e_subdivisao`) não lista C14.e; só o quadro de evidências dizia C14.c/e. A F5 grava só `C14.c`. YAML, quadro de evidências e código foram harmonizados; C14.e fica como possibilidade pendente de avaliação pedagógica, sem registro.
+- **Melodia da T6.8.N2 (T6-I02):** a ficha permite uma pequena melodia original sobre o pulso, sem exigi-la. A implementação usa percussão (o clique e a nota lá 4), o que cumpre a ficha. Estímulos melódicos podem entrar depois da V3.
+- **Treino livre por parte:** a pergunta a mais das partes de 3 níveis (T6.3, T6.4, T6.8: 4 · 3 · 3) ia sempre para o N1. Agora muda de nível com a semente (`drawMixedRound`, regra transversal, vale para todas as etapas e para o Treino livre de várias partes); `variety.test.ts` confere que cada nível recebe a pergunta a mais em alguma rodada.
+
+### Situação de cada coisa
+
+| Situação | O quê |
+|---|---|
+| Implementado | As 9 partes, 20 níveis, 46 famílias, 22 receitas, 20 cartões e o carimbo; integração com trilha, Treino livre (por etapa e por parte), Revisão, Desafio do dia, tarefas, relatórios, liberação, experimentação e rodada interrompida |
+| Opcional, não implementado | Melodia na T6.8.N2 (T6-I02) |
+| Experimental, inativo | Piloto híbrido (21 rodadas), CP experimental, feedback enxuto, Laboratório de Ritmo |
+| Pendente de validação | V1–V5; calibração do som em celulares reais; C14.e na F5 (T6-I01) |
+| Não autorizado em produção | A T6 inteira (fora de `AUTHORIZED_STAGES`) |
+
+### Som: o que o app garante e o que não garante
+
+Conferido no código e nos testes:
+- **Duração e marcas:** os sons comparados de uma pergunta terminam no mesmo instante; os estímulos métricos têm 2 cliques de preparação, 12 pulsos e a marca final no mesmo lugar em 2/4, 3/4 e 4/4, e só a força dos pulsos muda (`t6-v2.test.ts`).
+- **Timbre:** o timbre do pulso (`tick` ou `wood`) se alterna por pergunta (`timbreOf`), sem relação com o compasso; numa comparação, os dois sons têm o mesmo timbre.
+- **Ouvir até o fim:** as respostas só abrem depois de cada som tocar inteiro com o som do app ligado (`useHeardSounds`, o mesmo da T1 à T5). Som interrompido não conta como ouvido; com o som desligado as respostas ficam fechadas e nada é gravado; falha ao tocar pede para ouvir de novo e não vira erro. Ouvir de novo é livre.
+
+Limitações:
+- **Quem garante a escuta é o app, não a API.** A API não tem como provar que o som tocou; confia no app, como nas etapas anteriores.
+- **Não há como anular uma questão já respondida.** A ambiguidade é evitada na geração: os ritmos em compasso sempre trazem a fórmula, e onde 2/4 e 4/4 são alternativas de ouvido (A4 e A5 da T6.2.N2, O1–O3 da T6.8.N2, O1 da revisão A) o 4/4 se distingue pelo meio-forte (0,7 contra 1 no 3º pulso). O app não mede se o aparelho reproduz essa diferença e não tem botão para marcar uma questão como inválida. Se a V3 mostrar que o meio-forte não se distingue em celular, a solução é mudar o estímulo, não penalizar o aluno.
 
 ## Banco de dados
 
@@ -76,7 +98,7 @@ Nenhuma migração. A T6 usa as tabelas e os valores de `evidence_modality` que 
 ## Testes
 
 - `packages/theory` (`meter.test.ts`): fórmulas, unidades, soma exata, divisão em compassos, barras, acentos, ligadura, ponto e barras de colcheia.
-- `packages/games` (`t6-v2.test.ts`, lido contra o YAML): 9 partes, 20 níveis, objetivos e receitas, 46 famílias e 5 jogos; os 34 pedidos do Monte o compasso; revisões e variantes; disponibilidade por ambiente; competências e modalidade de cada família; 300 rodadas por nível (10 perguntas, sem Sim/Não, no máximo 3 do mesmo tipo seguidas, 3 ou 4 famílias, posições equilibradas); projeção pública sem resposta; correção musical de cada grupo (B, F, M, E, L, P, O); estímulo métrico (2 cliques, 12 pulsos, acentos, marca final); sons da mesma pergunta com a mesma duração; ligadura como um som só. `variety.test.ts` cobre o Treino livre por parte da T6.
+- `packages/games` (`t6-v2.test.ts`, lido contra o YAML): 9 partes, 20 níveis, objetivos e receitas, 46 famílias e 5 jogos; os 34 pedidos do Monte o compasso; revisões e variantes; disponibilidade por ambiente; competências e modalidade de cada família; 300 rodadas por nível (10 perguntas, sem Sim/Não, no máximo 3 do mesmo tipo seguidas, 3 ou 4 famílias, posições equilibradas); projeção pública sem resposta; correção musical de cada grupo (B, F, M, E, L, P, O); estímulo métrico (2 cliques, 12 pulsos, acentos, marca final); sons da mesma pergunta com a mesma duração; ligadura como um som só. `variety.test.ts` cobre o Treino livre por parte da T6 (um teste por etapa, para o tempo de cada etapa nova não estourar o limite de um teste só).
 - API (`t6.e2e.test.ts`, 27 testes): produção fechada em todas as rotas; na homologação, quem termina a T5 recebe a T6.1 e a progressão anda (rodadas boas, carimbo uma vez, erros na Revisão); liberação, abertura para um aluno, tarefa e relatório; Treino livre por etapa e por parte; Desafio do dia; experimentação de todos os níveis sem gravar nada; rodada interrompida do Monte o compasso, que volta igual e grava cada resposta uma vez; correção da P5.
 - Navegador (`apps/web/e2e/t6.spec.ts`, em celular 412, celular 360×800 e computador): uma rodada toda certa por parte, cabendo na tela; Monte o compasso com fórmula e erro; E4 com "Pronto"; cartões da T6.8 sem rolagem lateral.
 
@@ -84,8 +106,7 @@ Nenhuma migração. A T6 usa as tabelas e os valores de `evidence_modality` que 
 
 - **Validação pedagógica V1–V5** ([protocolo](VALIDACAO-PEDAGOGICA.md)): nenhuma etapa feita. Nenhum especialista nem aluno avaliou a T6.
 - **Versão candidata:** a especificação ainda é a 2.1 candidata (`consolidacao_candidata_validacao_pendente`). Se a ficha mudar na validação, o código e `t6-v2.test.ts` mudam junto.
-- **Calibração do som:** 80 BPM, acentos de 0,4, 0,7 e 1, timbres e marca final foram testados só em computador. Falta conferir em celulares reais (se o meio-forte se distingue do forte num alto-falante pequeno), como pede a V3.
-- **Ambiguidade 2/4 × 4/4:** 2/4 e 4/4 só aparecem juntos no N2 da T6.8, em que o 4/4 se distingue pelo meio-forte (0,7 no 3º tempo, contra 1 no 2/4). Conferir na V3 se a diferença é audível em celular; se não for, o item é inválido, e não um erro do aluno.
-- **Evidência da F5** (veja Divergências).
+- **Calibração do som (parâmetros provisórios):** 80 BPM, acentos de 0,4, 0,7 e 1, timbres e marca final foram testados só em computador. Conferir em celulares reais, antes de abrir a T6 em produção (V3), se o meio-forte se distingue do forte num alto-falante pequeno ("acento secundário claramente mais fraco que o principal", ficha); se não se distinguir, o item é inválido, e não um erro do aluno (veja as limitações do som).
+- **C14.e na F5** (T6-I01): decisão pedagógica.
 - **Abrir a T6 em produção:** acrescentar `T6` a `AUTHORIZED_STAGES` (`packages/games/src/trail/stages.ts`), só com autorização e depois das validações.
 - **Piloto híbrido, CP experimental e Laboratório de Ritmo:** fora desta fase, como manda a ficha.

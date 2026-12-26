@@ -1,14 +1,13 @@
-import { STAGE_IDS } from '@clube/games';
 import { useTranslation } from 'react-i18next';
 import type { TrailOutcomeDto } from '../../api/generated';
-import { Button, Icon } from '../atoms';
-import { EarnedStamp, SoundCredits } from '../molecules';
-import { stageTitle } from '../../game-text/trail-text';
+import { Button } from '../atoms';
+import { EarnedStamp, GoalList, SoundCredits } from '../molecules';
+import { stageGoals, stageTitle } from '../../game-text/trail-text';
 
 /**
- * A stage is done ("Etapa liberada"): the stages so far with ✓, the next one as new
- * (or "em breve" while it has no parts), and the rounds the stage took. The stamp of the last part
- * right under the title, only when the API says this round earned it.
+ * A stage is done ("Etapa concluída!"): its name, the stamp of the last part (only when the API says
+ * this round earned it), what the stage trained (the same goals shown when it started) and the next
+ * stage, open (orange border) or "em breve". After the last stage there is no next line.
  */
 export function StageCompleted({
   outcome,
@@ -20,66 +19,36 @@ export function StageCompleted({
   onHome: () => void;
 }) {
   const { t } = useTranslation();
-  const index = STAGE_IDS.indexOf(outcome.stage as (typeof STAGE_IDS)[number]);
-  const nextReady = Boolean(outcome.nextStage && outcome.nextStageReady);
-  const shown = STAGE_IDS.slice(Math.max(0, index - 1), index + 2);
+  const next = outcome.nextStage;
+  const nextReady = Boolean(next && outcome.nextStageReady);
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-6 px-5 py-8">
-      <span className="text-base leading-6 font-bold text-texto-secundario">
-        {t('trail.result.stageDoneLabel', { stage: outcome.stage })}
-      </span>
       <div className="flex flex-col gap-2">
-        <h1 className="text-[30px] leading-9 font-extrabold tracking-tight">
-          {outcome.nextStage && outcome.nextStageReady
-            ? t('trail.result.stageOpened', { stage: outcome.nextStage })
-            : t('trail.result.stageOpenedSoon', { stage: outcome.stage })}
-        </h1>
-        {outcome.nextStage && (
-          <p className="text-lg leading-7 text-texto-secundario">
-            {outcome.nextStageReady
-              ? stageTitle(t, outcome.nextStage)
-              : t('trail.result.nextComingSoon', { stage: outcome.nextStage })}
-          </p>
-        )}
+        <h1 className="text-[30px] leading-9 font-extrabold tracking-tight">{t('trail.result.stageDoneTitle')}</h1>
+        <p className="text-lg leading-7 text-texto-secundario">
+          {t('trail.stageCode', { stage: outcome.stage, title: stageTitle(t, outcome.stage) })}
+        </p>
       </div>
       {outcome.stampEarned && <EarnedStamp substage={outcome.substage} />}
 
-      <ol className="flex items-center gap-2" aria-label={t('trail.name')}>
-        {shown.map((stage) => {
-          const isNext = stage === outcome.nextStage;
-          const done = !isNext && STAGE_IDS.indexOf(stage) <= index;
-          return (
-            <li
-              key={stage}
-              className={`flex flex-1 flex-col items-center gap-1 rounded-2xl px-2 py-3 ${
-                done
-                  ? 'bg-acerto text-texto-sobre-acerto'
-                  : isNext && outcome.nextStageReady
-                    ? 'border-[3px] border-destaque text-texto'
-                    : 'border-2 border-dashed border-vazio-borda text-texto-secundario'
-              }`}
-            >
-              <span className="text-xl font-extrabold">{stage}</span>
-              {done ? (
-                <Icon name="check" size={22} />
-              ) : (
-                <span className="text-base font-bold">
-                  {outcome.nextStageReady ? t('trail.result.newMark') : t('trail.comingSoon')}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
+      <GoalList title={t('trail.goals.stageDoneTitle')} items={stageGoals(t, outcome.stage)} />
 
-      <p className="text-lg leading-7">
-        {t('trail.result.roundsInStage', { count: outcome.roundsInStage, stage: outcome.stage })}
-      </p>
+      {next &&
+        (nextReady ? (
+          <p className="flex flex-col rounded-2xl border-[3px] border-destaque px-5 py-4">
+            <span className="text-xl leading-7 font-extrabold">{t('trail.result.nextOpened', { stage: next })}</span>
+            <span className="text-lg leading-7 text-texto-secundario">{stageTitle(t, next)}</span>
+          </p>
+        ) : (
+          <p className="rounded-2xl border-2 border-dashed border-vazio-borda px-5 py-4 text-lg leading-7 text-texto-secundario">
+            {t('trail.result.nextComingSoon', { stage: next })}
+          </p>
+        ))}
 
       <div className="mt-auto flex flex-col gap-3">
-        {outcome.nextStage && outcome.nextStageReady && (
+        {next && nextReady && (
           <Button variant="accent" fullWidth onClick={onStartNext}>
-            {t('trail.result.startStage', { stage: outcome.nextStage })}
+            {t('trail.result.startStage', { stage: next })}
           </Button>
         )}
         <Button variant={nextReady ? 'secondary' : 'accent'} fullWidth onClick={onHome}>

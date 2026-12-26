@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { ExampleCard, PartCardExample } from '../components/organisms';
 import { StudentTemplate } from '../components/templates';
-import { cardText } from '../game-text/trail-text';
+import { cardText, partGoal } from '../game-text/trail-text';
 import { partPlayPath, stageOf, stagePath } from './trail-paths';
 
 /**
@@ -26,6 +26,7 @@ export function PartCardPage() {
           substage={substage}
           title={card.title}
           text={card.text}
+          goal={partGoal(t, substage)}
           example={<PartCardExample substage={substage} />}
           onStart={() => void navigate(partPlayPath(substage, true))}
         />

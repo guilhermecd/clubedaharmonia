@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { TrailOutcomeDto } from '../../api/generated';
 import { Button, Card, Heading } from '../atoms';
 import { AnswerMarks, EarnedStamp, LevelBars, type QuestionResult, SoundCredits } from '../molecules';
+import { substageTitle } from '../../game-text/trail-text';
 
 /** A wrong answer of the round, already in words: "Era Lá. Você respondeu Si." */
 export interface Mistake {
@@ -39,7 +40,8 @@ export function mistakeLines(t: TFunction, mistakes: readonly Mistake[]): string
  * End of a trail round that did not finish the stage. With 8 or more ("passou"): the level
  * that opened, the levels of the part and the mistakes. With fewer ("quase"): the level
  * stays, where the student missed most, and the way back to the card. The stamp, after the grade,
- * only when the API says this round earned it (`stampEarned`).
+ * only when the API says this round earned it (`stampEarned`). The part that opened next names the
+ * button ("Continuar: Leia e toque"); with none (stage done, the rest already open), "Voltar à etapa".
  */
 export function TrailRoundResult({
   outcome,
@@ -145,7 +147,9 @@ export function TrailRoundResult({
       <div className="mt-auto flex flex-col gap-3">
         {outcome.outcome === 'substageDone' ? (
           <Button variant="accent" fullWidth onClick={onBackToStage}>
-            {outcome.nextSubstage ? t('trail.result.nextPart') : t('trail.result.backToStage')}
+            {outcome.nextSubstage
+              ? t('trail.result.continueTo', { part: substageTitle(t, outcome.nextSubstage) })
+              : t('trail.result.backToStage')}
           </Button>
         ) : (
           <>

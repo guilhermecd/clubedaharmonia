@@ -6,6 +6,7 @@ export * from './ClassProgressBar';
 export * from './DayDots';
 export * from './EarnedStamp';
 export * from './ErrorBar';
+export * from './GoalList';
 export * from './FormField';
 export * from './LevelBars';
 export * from './matches-search';

@@ -2,10 +2,11 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { useGetTrailStage } from '../api/generated';
 import { Alert, LoadingText, ProgressBar } from '../components/atoms';
+import { GoalList } from '../components/molecules';
 import { SubstageList } from '../components/organisms';
 import { StudentTemplate } from '../components/templates';
 import { partCardPath, partPlayPath } from './trail-paths';
-import { stageTitle } from '../game-text/trail-text';
+import { stageGoals, stageTitle } from '../game-text/trail-text';
 
 /** One stage of the trail ("Etapa-T2"): its parts and where the student is. */
 export function StagePage() {
@@ -32,6 +33,7 @@ export function StagePage() {
           </>
         )}
       </div>
+      <GoalList boxed title={t('trail.goals.stageTitle')} items={stageGoals(t, stage)} />
       {detail.isPending && <LoadingText />}
       {detail.isError && <Alert>{t('trail.loadError')}</Alert>}
       {detail.data && (

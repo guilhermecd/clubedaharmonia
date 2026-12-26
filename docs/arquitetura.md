@@ -156,6 +156,10 @@ fim, som desligado, som que falha) rodam em tempo real.
 4. Front: a tela em `src/games/`, uma linha em `question-views.tsx`, o erro do fim em
    `round-mistakes.ts`, os textos em `packages/i18n`. O cliente gerado já é o `PublicQuestion`.
 
+Uma etapa nova traz também os seus objetivos para o aluno (`trail.goals` e `GOAL_SOURCES`, veja
+[docs/trilha/README.md](trilha/README.md)) e o símbolo do carimbo (`stamp-symbols.ts`); sem os objetivos,
+`goals.test.ts` falha.
+
 Se faltar uma peça, a compilação ou um teste aponta: `switch` exaustivo em `publicQuestion`,
 `contract.check.ts` (classe ≠ tipo público), `contract.spec.ts` (o que sai não cabe no Swagger),
 `contracts.test.ts` (zod ≠ domínio, segredo vazando) e `apps/web/src/api/contract.test.ts` (cliente

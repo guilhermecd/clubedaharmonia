@@ -1,3 +1,4 @@
+import { partGoalKey, stageGoalKeys } from '@clube/games';
 import type { TFunction } from 'i18next';
 
 /**
@@ -51,4 +52,21 @@ export function cardText(t: TFunction, substage: string): { title: string; text:
   const table = t('trail.card', { returnObjects: true }) as Table;
   const card = lookup(table, substage.split('.')) as { title?: string; text?: string } | undefined;
   return card?.title && card.text ? { title: card.title, text: card.text } : undefined;
+}
+
+/** A goal text by its key (`trail.goals.parts.T3.5`), read from the table like the other trail codes. */
+function goalText(t: TFunction, key: string): string {
+  const table = t('trail.goals', { returnObjects: true }) as Table;
+  return (lookup(table, key.split('.').slice(2)) as string | undefined) ?? key;
+}
+
+/** The goals of a stage, in order ("Localizar as notas nas linhas e espaços da pauta"…); empty without them. */
+export function stageGoals(t: TFunction, stage: string): string[] {
+  return stageGoalKeys(stage).map((key) => goalText(t, key));
+}
+
+/** The sentence of a part ("Ler e escrever notas a partir do Dó central."), or undefined without one. */
+export function partGoal(t: TFunction, substage: string): string | undefined {
+  const key = partGoalKey(substage);
+  return key && goalText(t, key);
 }

@@ -86,15 +86,20 @@ export function RhythmSequenceView({ question, game, paused, errorLine, frame }:
       tight={Boolean(grade)}
       stimulus={
         <div className="flex flex-col gap-3">
-          {question.time && (
-            // T6 (O6): the time signature is given; the sound never has to tell it
-            <MeterScoreView
-              size="piece"
-              score={{ time: question.time, notes: [], bars: [], end: 'none' }}
-              label={t('meter.labels.time', { time: timeText(question.time) })}
-            />
+          {question.time ? (
+            // T6 (O6): the time signature is given beside the sound (the sound never has to tell it)
+            <div className="flex items-center justify-center gap-4">
+              <MeterScoreView
+                option
+                size="piece"
+                score={{ time: question.time, notes: [], bars: [], end: 'none' }}
+                label={t('meter.labels.time', { time: timeText(question.time) })}
+              />
+              <SoundButtons count={1} playing={playing} onPlay={() => void play([0])} />
+            </div>
+          ) : (
+            <SoundButtons count={1} playing={playing} onPlay={() => void play([0])} />
           )}
-          <SoundButtons count={1} playing={playing} onPlay={() => void play([0])} />
           {!grade && soundLine}
           {board.places}
           {grade && result !== 'correct' && (

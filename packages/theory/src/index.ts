@@ -16,3 +16,4 @@ export * from './staff';
 export * from './keyboard';
 export * from './rhythm';
 export * from './meter';
+export * from './accidentals';

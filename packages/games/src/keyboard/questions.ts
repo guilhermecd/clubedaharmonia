@@ -53,7 +53,7 @@ export type FindPrompt =
   | { readonly type: 'inside'; readonly size: 3; readonly gap: 1 | 2 }
   /** "Toque a branca logo depois do Dó" (up) or "logo antes" (down). */
   | { readonly type: 'step'; readonly letter: Letter; readonly direction: 'up' | 'down' }
-  /** "Toque a nota que mora entre o Ré e o Fá". */
+  /** "Toque a nota que fica entre o Ré e o Fá". */
   | { readonly type: 'between'; readonly low: Letter; readonly high: Letter }
   /** "Toque o Mi". */
   | { readonly type: 'note'; readonly letter: Letter }
@@ -146,7 +146,7 @@ export type NameStimulus =
    */
   | { readonly type: 'after' | 'before'; readonly letter: Letter; readonly inOrder?: true }
   /**
-   * "Que nota mora entre o Ré e o Fá?". T2 v2.0 (`direction`): the way is said, so the answer is
+   * "Que nota fica entre o Ré e o Fá?". T2 v2.0 (`direction`): the way is said, so the answer is
    * one ("em direção ao grave, entre o Ré e o Si" is the Dó, never the long way round).
    */
   | { readonly type: 'between'; readonly low: Letter; readonly high: Letter; readonly direction?: 'up' | 'down' }

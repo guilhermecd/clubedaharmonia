@@ -289,7 +289,8 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
         columns={
           // T3 v2.0 AM/AX: the two staves one under the other, long enough to read 5 notes on a phone
           // T1.5 IE: a word as long as "Continuou", with its ✓ or ✗, does not fit 3 side by side
-          kinds.has('names') || wideStaves || longWord
+          // T6: marks of the pulse as wide as the screen, so 12 of them stay readable
+          kinds.has('names') || wideStaves || longWord || kinds.has('pulses')
             ? 1
             : question.options.length === 3 && !kinds.has('instrument')
               ? 3

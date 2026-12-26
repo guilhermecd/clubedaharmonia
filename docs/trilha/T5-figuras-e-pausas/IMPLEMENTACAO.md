@@ -80,6 +80,6 @@ Uma migração: `apps/api/prisma/migrations/20261221120000_answer_modality_const
 - **Tamanho das figuras:** nas montagens (T5.6 e T5.7), lugares e cartões do banco passaram a 80 px e as peças a 72 px (eram 56 e 52); cabem 6 lugares em 360 px. Nos Pares e nas opções escritas de ouvido continuam em 52 px. Observar a leitura na V3.
 - **Abrir a T5 em produção:** acrescentar `T5` a `AUTHORIZED_STAGES` (`packages/games/src/trail/stages.ts`), só com autorização e depois das validações.
 
-## Preparação da T6
+## T6
 
-Nada da T6 foi implementado. O que ela vai reaproveitar: as durações e a assinatura rítmica de `packages/theory/src/rhythm.ts`, o desenho de figuras (`RhythmLine`, que hoje não desenha barras de compasso de propósito), o som com preparação (`rhythmSound`) e a mecânica Complete os tempos, que na T6 passa a completar compassos. A pausa de semibreve como compasso inteiro é uso novo da T6 ([transição](TRANSICAO-T6.md)).
+A T6 reaproveita as durações, a assinatura rítmica, o som com preparação e as montagens da T5; o registro está em [T6 · Implementação](../T6-compasso-simples/IMPLEMENTACAO.md).

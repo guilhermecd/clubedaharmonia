@@ -127,6 +127,29 @@ describe('stage T6 (built: open in homologação, closed in production)', () => 
       await post('/review/rounds', student.token, {}).expect(200);
     });
 
+    it('an interrupted round of Monte o compasso comes back the same, from where it stopped, recorded once', async () => {
+      const { token, classroomId, inviteCode } = await teacherWithClassroom(app, 't6-resume');
+      const lia = await joinAsStudent(app, inviteCode, 'Lia');
+      await api(app)
+        .put(`/classrooms/${classroomId}/trail/released`)
+        .auth(token, { type: 'bearer' })
+        .send({ substages: ['T6.4'], released: true })
+        .expect(200);
+      const opened = await post('/trail/rounds', lia.token, { substage: 'T6.4', cardSeen: true }).expect(200);
+      expect(opened.body.questions.some((q: { kind: string; time?: unknown }) => q.kind === 'fill' && q.time)).toBe(
+        true,
+      );
+      await answerRound(app, lia.token, opened.body.sessionId, 3, 4);
+      // the page reloaded: the same questions in the same order, never the answers; nothing drawn again
+      const { body } = await get('/games/sessions/resumable?flow=trail&substage=T6.4', lia.token).expect(200);
+      expect(body.round).toMatchObject({ sessionId: opened.body.sessionId, status: 'open' });
+      expect(body.round.questions.map((q: { question: unknown }) => q.question)).toEqual(opened.body.questions);
+      expect(JSON.stringify(body.round.questions)).not.toMatch(/correctIndex|"answer"|"seed"/);
+      expect(body.round.answers.map((a: { position: number }) => a.position)).toEqual([0, 1, 2, 3]);
+      expect(await prisma.gameSession.count({ where: { studentId: lia.studentId } })).toBe(1);
+      expect(await prisma.answer.count({ where: { gameSessionsId: opened.body.sessionId } })).toBe(4);
+    });
+
     it('the teacher releases T6, opens a part for a student, gives a task and sees the report', async () => {
       const { token, classroomId, inviteCode } = await teacherWithClassroom(app, 't6-teach');
       const lia = await joinAsStudent(app, inviteCode, 'Lia');

@@ -1,10 +1,10 @@
 import type { MeterScore } from '@clube/games';
 import { useEffect, useRef } from 'react';
 import { useIsDark } from '../../settings/useSettings';
-import { METER_HEIGHT, drawMeter, meterWidth } from './meter-drawing';
+import { drawMeter, meterHeight, meterWidth } from './meter-drawing';
 
 /** Height on the screen, in px, by where it is drawn (the question, an answer button, a small piece). */
-const HEIGHT = { card: 150, option: 96, piece: 72 } as const;
+const HEIGHT = { card: 130, option: 84, piece: 64 } as const;
 export type MeterSize = keyof typeof HEIGHT;
 
 function cssColor(name: string): string {
@@ -34,6 +34,7 @@ export function MeterScoreView({
   const ref = useRef<HTMLDivElement>(null);
   const dark = useIsDark();
   const width = meterWidth(score);
+  const height = meterHeight(score);
   const key = JSON.stringify([score, option, size, dark, barAt]);
 
   useEffect(() => {
@@ -65,7 +66,7 @@ export function MeterScoreView({
       role="img"
       aria-label={label}
       data-notes={score.notes.length}
-      style={{ aspectRatio: `${width} / ${METER_HEIGHT}`, width: `${(HEIGHT[size] * width) / METER_HEIGHT}px` }}
+      style={{ aspectRatio: `${width} / ${height}`, width: `${(HEIGHT[size] * width) / height}px` }}
       className="max-w-full shrink"
     />
   );

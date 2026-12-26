@@ -41,6 +41,10 @@ export function MeterView({ question, game, paused, errorLine, frame }: Question
   const drawn = question.options.some((o) => DRAWN.has(o.kind));
   const cards = question.options.some((o) => o.kind === 'score' || o.kind === 'pulses');
   const count = question.options.length;
+  // long cards and long rows of marks one under the other, as wide as the screen
+  const wide = question.options.some(
+    (o) => (o.kind === 'score' && o.score.notes.length > 4) || (o.kind === 'pulses' && o.diagram.marks.length > 4),
+  );
   const busy = game.pending !== undefined || paused;
   // E4: the bar drawn where it was chosen, then where it goes
   const barAt = question.confirm ? (grade ? rightIndex : chosen) : undefined;
@@ -60,14 +64,7 @@ export function MeterView({ question, game, paused, errorLine, frame }: Question
           } else game.answer({ optionIndex: index });
         }}
         keyboard={!paused}
-        // cards one under the other on a phone when they are long stretches
-        columns={
-          cards && question.options.some((o) => o.kind === 'score' && o.score.notes.length > 4)
-            ? 1
-            : count === 3
-              ? 3
-              : 2
-        }
+        columns={wide ? 1 : count === 3 ? 3 : 2}
         compact={!drawn && words.some((w) => w.length > 8)}
         plain={drawn}
         cornerMark={drawn}

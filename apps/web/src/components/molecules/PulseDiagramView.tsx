@@ -26,7 +26,8 @@ export function PulseDiagramView({
   option?: boolean;
 }) {
   const { marks, group, bars, numbers, slots } = diagram;
-  const gapsBefore = (i: number) => (group ? Math.floor(i / group) : 0);
+  // with numbered places (B3), every mark the same distance apart: a wider gap would tell the answer
+  const gapsBefore = (i: number) => (group && !slots ? Math.floor(i / group) : 0);
   const xOf = (i: number) => 16 + i * STEP + gapsBefore(i) * GROUP_GAP;
   const width = xOf(marks.length - 1) + 16;
   const y = numbers ? 38 : 28;

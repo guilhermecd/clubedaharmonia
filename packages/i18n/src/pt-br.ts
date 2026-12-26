@@ -2772,7 +2772,7 @@ export const ptBR = {
         example: '2/4 tem dois acentos iguais em quatro batidas; 4/4 tem um forte e um meio-forte.',
       },
       reconstruir_ritmo_em_metrica: {
-        title: 'Ouça e reconstrua',
+        title: 'Do som para os cartões',
         text: 'O pulso continua quando a nota termina. Escute onde fica o silêncio e a ordem dos sons.',
         example: '3/4: semínima, pausa de semínima e duas colcheias.',
       },

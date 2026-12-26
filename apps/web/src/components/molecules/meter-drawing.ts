@@ -22,10 +22,11 @@ export interface MeterDrawing {
   barAt?: number | undefined;
 }
 
-/** Height shown, in VexFlow units (the staff, its stems and a row of numbers under it). */
-export const METER_HEIGHT = 112;
-const VIEW_TOP = 4;
 const TOP_LINE = 40;
+/** Top shown, in VexFlow units: room for the stems up, the clef and the outline of a pair. */
+const VIEW_TOP = 12;
+/** Height shown: the staff and the stems down; a row of numbered places under it when there is one. */
+export const meterHeight = (score: MeterScore): number => (score.slots ? 106 : 88);
 const GAP = 10;
 const BOTTOM_LINE = TOP_LINE + 4 * GAP;
 
@@ -83,7 +84,8 @@ export async function drawMeter(container: HTMLElement, drawing: MeterDrawing): 
   const { score, color, markColor, width, barAt } = drawing;
   container.replaceChildren();
   const renderer = new Renderer(container as HTMLDivElement, Renderer.Backends.SVG);
-  renderer.resize(width, METER_HEIGHT + VIEW_TOP + 8);
+  const height = meterHeight(score);
+  renderer.resize(width, height + VIEW_TOP + 8);
   const context = renderer.getContext();
   context.setFillStyle(color);
   context.setStrokeStyle(color);
@@ -126,6 +128,12 @@ export async function drawMeter(container: HTMLElement, drawing: MeterDrawing): 
   ]);
   if (ghost && score.gap === made.length) tickables.push(ghost);
   const barNotes = tickables.filter((t): t is InstanceType<typeof BarNote> => t instanceof BarNote);
+  // beams before drawing, so the colcheias joined lose their flags: the ones asked (E5), or each beat's
+  const groups = score.beams ?? (score.time ? beatBeams(score.notes, score.time) : []);
+  const beams = groups.flatMap((group) => {
+    const beamed = group.flatMap((i) => (made[i] ? [made[i]] : []));
+    return beamed.length > 1 ? [new Beam(beamed)] : [];
+  });
   if (tickables.length > 0) {
     // bar lines and the "?" are tickables too: one soft voice, so any length of bar fits
     const voice = new Voice().setMode(Voice.Mode.SOFT).addTickables(tickables);
@@ -133,12 +141,7 @@ export async function drawMeter(container: HTMLElement, drawing: MeterDrawing): 
     voice.draw(context, stave);
   }
 
-  // beams: the ones asked (E5), or the colcheias of each beat
-  const groups = score.beams ?? (score.time ? beatBeams(score.notes, score.time) : []);
-  for (const group of groups) {
-    const beamed = group.flatMap((i) => (made[i] ? [made[i]] : []));
-    if (beamed.length > 1) new Beam(beamed).setContext(context).draw();
-  }
+  for (const beam of beams) beam.setContext(context).draw();
   // ties: one sound
   score.notes.forEach((n, i) => {
     if (!n.tie || !made[i + 1]) return;
@@ -198,7 +201,7 @@ export async function drawMeter(container: HTMLElement, drawing: MeterDrawing): 
     );
   });
 
-  svg.setAttribute('viewBox', `0 ${VIEW_TOP} ${width} ${METER_HEIGHT}`);
+  svg.setAttribute('viewBox', `0 ${VIEW_TOP} ${width} ${height}`);
   svg.removeAttribute('width');
   svg.removeAttribute('height');
   svg.setAttribute('aria-hidden', 'true');

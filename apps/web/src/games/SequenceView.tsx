@@ -38,7 +38,7 @@ type ShapeProps<Q> = Omit<QuestionViewProps<'sequence'>, 'question'> & { questio
  * the cards make no sound. After "Pronto" it plays again, lit key by key on a keyboard with the
  * names. A sound that failed only asks to play again: never a mistake.
  */
-function HeardSequenceView({ question, game, paused, errorLine, frame }: ShapeProps<PublicHeardSequenceQuestion>) {
+function HeardSequenceView({ question, game, paused, frame }: ShapeProps<PublicHeardSequenceQuestion>) {
   const { t } = useTranslation();
   const { grade, current } = game;
   const { cards, given, heard } = question;
@@ -110,12 +110,7 @@ function HeardSequenceView({ question, game, paused, errorLine, frame }: ShapePr
           {board.places}
         </div>
       }
-      answers={
-        <>
-          {board.cards}
-          {errorLine}
-        </>
-      }
+      answers={board.cards}
       feedback={
         feedback &&
         grade && (
@@ -149,7 +144,7 @@ function melodyKeysView(keys: readonly number[]) {
  * others in order, the way said. Nothing sounds before "Pronto": then the right run sounds, lit
  * one by one on a keyboard with the names.
  */
-function NamesSequenceView({ question, game, paused, errorLine, frame }: ShapeProps<PublicNamesSequenceQuestion>) {
+function NamesSequenceView({ question, game, paused, frame }: ShapeProps<PublicNamesSequenceQuestion>) {
   const { t } = useTranslation();
   const { grade, current } = game;
   const { cards, given, direction } = question;
@@ -204,12 +199,7 @@ function NamesSequenceView({ question, game, paused, errorLine, frame }: ShapePr
           {board.places}
         </div>
       }
-      answers={
-        <>
-          {board.cards}
-          {errorLine}
-        </>
-      }
+      answers={board.cards}
       feedback={
         feedback &&
         grade && (
@@ -227,7 +217,7 @@ function NamesSequenceView({ question, game, paused, errorLine, frame }: ShapePr
   );
 }
 
-function SequenceQuestionView({ question, game, paused, errorLine, frame }: ShapeProps<PublicStaffSequenceQuestion>) {
+function SequenceQuestionView({ question, game, paused, frame }: ShapeProps<PublicStaffSequenceQuestion>) {
   const { t } = useTranslation();
   const { grade, current } = game;
   const { notes, cards, clefSign: clef = 'treble' } = question;
@@ -276,12 +266,7 @@ function SequenceQuestionView({ question, game, paused, errorLine, frame }: Shap
           {board.places}
         </div>
       }
-      answers={
-        <>
-          {board.cards}
-          {errorLine}
-        </>
-      }
+      answers={board.cards}
       feedback={
         feedback &&
         grade && (

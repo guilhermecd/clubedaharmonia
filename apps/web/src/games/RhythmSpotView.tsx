@@ -14,7 +14,7 @@ import { type QuestionViewProps, shortcutsHint } from './question-view';
  * with its stem. After the answer the wrong card shows what is right: its name or value next to
  * the struck one, or the right stem drawn. Nothing sounds.
  */
-export function RhythmSpotView({ question, game, paused, errorLine, frame }: QuestionViewProps<'rhythmSpot'>) {
+export function RhythmSpotView({ question, game, paused, frame }: QuestionViewProps<'rhythmSpot'>) {
   const { t } = useTranslation();
   const { grade, current } = game;
   const { options } = question;
@@ -50,7 +50,6 @@ export function RhythmSpotView({ question, game, paused, errorLine, frame }: Que
               />
             )}
           />
-          {errorLine}
         </>
       }
       answersHint={shortcutsHint(t, options.length)}

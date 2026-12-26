@@ -4,7 +4,8 @@ import { Icon } from './Icon';
 
 /**
  * idle: can be chosen. selected (T1 v2.0): chosen, not yet sent ("Pronto" sends it), and can be changed.
- * pending: chosen, waiting for the API to grade it (stays pressed);
+ * pending: sent, waiting for the API to grade it: marked like a chosen one, so it stays in sight
+ * while it is checked (never a color of right or wrong before the grade);
  * waiting: the others meanwhile. After the answer: correct (the right one), wrong (the chosen
  * wrong one), dimmed (the others).
  */
@@ -14,7 +15,7 @@ const STATES: Record<AnswerKeyState, string> = {
   idle: 'border-borda bg-superficie text-texto hover:border-primaria',
   // the blue of a chosen place (as in Monte a sequência and the keys chosen in silence)
   selected: 'border-primaria bg-item-ativo text-texto ring-4 ring-primaria ring-inset',
-  pending: 'scale-[0.98] border-primaria bg-superficie text-texto',
+  pending: 'scale-[0.98] border-primaria bg-item-ativo text-texto ring-4 ring-primaria ring-inset',
   waiting: 'border-borda bg-superficie text-texto',
   correct: 'border-acerto bg-acerto text-texto-sobre-acerto',
   wrong: 'border-erro bg-erro text-texto-sobre-erro',

@@ -14,7 +14,7 @@ import { useStaffPlayer } from './staff-player';
  * is the button. After the answer the wrong card shows its right name and the 4 notes sound,
  * in the order of the cards, the one sounding in front.
  */
-export function SpotView({ question, game, part, paused, errorLine, frame }: QuestionViewProps<'spot'>) {
+export function SpotView({ question, game, part, paused, frame }: QuestionViewProps<'spot'>) {
   const { t } = useTranslation();
   const { grade, current } = game;
   const { litEvent, playStaffNotes } = useStaffPlayer([], current);
@@ -88,7 +88,6 @@ export function SpotView({ question, game, part, paused, errorLine, frame }: Que
               );
             }}
           />
-          {errorLine}
         </>
       }
       answersHint={shortcutsHint(t, options.length)}

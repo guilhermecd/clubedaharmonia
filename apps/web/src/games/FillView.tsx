@@ -16,7 +16,7 @@ const groupOf = (piece: RhythmSymbol) => ({ figure: piece.figure, rest: piece.re
  * with the rests wrong) is ~. Nothing sounds. After the answer, the line made and, when it was not
  * right, one right way.
  */
-export function FillView({ question, game, paused, errorLine, frame }: QuestionViewProps<'fill'>) {
+export function FillView({ question, game, paused, frame }: QuestionViewProps<'fill'>) {
   const { t } = useTranslation();
   const { grade, current } = game;
   // T6 Monte o compasso: the bar's time signature and its fixed start; the pieces may be dotted
@@ -84,12 +84,7 @@ export function FillView({ question, game, paused, errorLine, frame }: QuestionV
           )}
         </div>
       }
-      answers={
-        <>
-          {!grade && board.cards}
-          {errorLine}
-        </>
-      }
+      answers={!grade && board.cards}
       feedback={
         grade &&
         result &&

@@ -2,10 +2,10 @@ import { type PublicQuestion, type TrailAnswer, findSubstage, gameOf } from '@cl
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { type AnswerResultDto, type RoundStateDto, roundState, useSubmitAnswer } from '../api/generated';
+import { type AnswerResultDto, type RoundStateDto, roundState, submitAnswer } from '../api/generated';
 import { preloadPiano } from '../audio/piano';
 import { Alert, Button, Heading } from '../components/atoms';
-import { RoundBar } from '../components/molecules';
+import { RoundBar, SendStatus } from '../components/molecules';
 import { ExitDialog } from '../components/organisms';
 import { gameName } from '../game-text/trail-text';
 import { useRound } from '../hooks';
@@ -46,9 +46,6 @@ export function TrailRound({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  // offline, TanStack Query would hold the answer in silence (the buttons locked, no message):
-  // it fails at once instead, and the round says it was not sent and tries again (useRound)
-  const submit = useSubmitAnswer({ mutation: { networkMode: 'always' } });
   const [exitOpen, setExitOpen] = useState(false);
   // the part of each question (mixed rounds), to tell sound errors by part
   const [parts, setParts] = useState<readonly (string | undefined)[]>([]);
@@ -59,11 +56,10 @@ export function TrailRound({
       setParts(opened.parts ?? []);
       return { sessionId: opened.sessionId, questions: [...opened.questions] };
     },
-    submit: ({ sessionId, position, answer, timeMs }) =>
-      submit.mutateAsync({
-        sessionId,
-        data: { position, timeMs, ...toAnswerDto(answer) },
-      }),
+    // straight to the API, not through TanStack Query: offline it would hold the answer in silence;
+    // here it fails at once, or after ANSWER_TIMEOUT_MS, and the round says so and tries again
+    submit: ({ sessionId, position, answer, timeMs, signal }) =>
+      submitAnswer(sessionId, { position, timeMs, ...toAnswerDto(answer) }, { signal }),
     resume:
       resume &&
       (async () => {
@@ -164,25 +160,20 @@ export function TrailRound({
       onExit={exit}
     />
   );
-  const errorLine = game.unsent ? (
-    <div role="alert" className="mt-3 flex flex-col items-center gap-2 text-center">
-      <p className="text-base leading-6 font-semibold text-texto">
-        {t(game.unsent.problem === 'offline' ? 'round.offline' : 'round.sendFailed')}
-      </p>
-      <Button variant="primary" onClick={game.retry} disabled={game.pending !== undefined}>
-        {t('round.sendAgain')}
-      </Button>
-    </div>
-  ) : (
-    game.gradeError && (
-      <p role="alert" className="mt-3 text-center text-base leading-6 font-semibold text-texto">
-        {t('round.gradeError')}
-      </p>
-    )
+  // how the answer on its way is doing, in one place for every game: under the answers' region,
+  // where the feedback comes (RoundTemplate)
+  const status = (
+    <SendStatus
+      wait={game.wait}
+      problem={game.unsent?.problem}
+      refused={game.gradeError}
+      sending={game.sending}
+      onRetry={game.retry}
+    />
   );
   const dialog = exitOpen && (
     <ExitDialog answered={game.graded.length} onStay={() => setExitOpen(false)} onLeave={() => void navigate(exitTo)} />
   );
-  const shared = { game, part, paused: exitOpen, errorLine, frame: { bar, note, stageLabel, dialog } };
+  const shared = { game, part, paused: exitOpen, frame: { bar, note, stageLabel, dialog, status, busy: game.sending } };
   return <QuestionScreen question={question} {...shared} />;
 }

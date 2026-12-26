@@ -11,7 +11,7 @@ import { type QuestionViewProps, resultOf } from './question-view';
  * T5 · Pares about durations: 3 figures on the left and, in another order, 3 groups of the same
  * length (EP) or the 3 rests (RP). Linked like the notes of Pares; ✓ all 3, ~ 1, ✗ none.
  */
-export function RhythmPairsView({ question, game, paused, errorLine, frame }: QuestionViewProps<'rhythmPairs'>) {
+export function RhythmPairsView({ question, game, paused, frame }: QuestionViewProps<'rhythmPairs'>) {
   const { t } = useTranslation();
   const { grade, current } = game;
   const matches = grade?.result.correctPairs;
@@ -41,7 +41,6 @@ export function RhythmPairsView({ question, game, paused, errorLine, frame }: Qu
             matches={matches}
             onReady={(pairs) => game.answer({ pairs })}
           />
-          {errorLine}
         </>
       }
       feedback={

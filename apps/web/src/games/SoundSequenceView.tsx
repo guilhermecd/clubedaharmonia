@@ -18,7 +18,7 @@ import type { QuestionViewProps } from './question-view';
  *   each move from a note to the next. The first note is not named.
  * The places open once every sound has played to its end, with the sound on. ✓ all, ~ some, ✗ none.
  */
-export function SoundSequenceView({ question, game, paused, errorLine, frame }: QuestionViewProps<'soundSequence'>) {
+export function SoundSequenceView({ question, game, paused, frame }: QuestionViewProps<'soundSequence'>) {
   const { t } = useTranslation();
   const { grade, current } = game;
   const { playing, play, stop, waiting, soundLine } = useHeardSounds(question.sounds, question);
@@ -88,12 +88,7 @@ export function SoundSequenceView({ question, game, paused, errorLine, frame }: 
           )}
         </div>
       }
-      answers={
-        <>
-          {board.cards}
-          {errorLine}
-        </>
-      }
+      answers={board.cards}
       feedback={
         shown &&
         grade && (

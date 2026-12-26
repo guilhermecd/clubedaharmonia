@@ -42,7 +42,7 @@ const DOT_LINE = {
  * another tap changes it, "Pronto" sends it, and then the right key sounds; the keyboard starts
  * at its left end whatever the answer, with a dot on the reference of register.
  */
-export function FindView({ question, game, part, paused, errorLine, frame }: QuestionViewProps<'find'>) {
+export function FindView({ question, game, part, paused, frame }: QuestionViewProps<'find'>) {
   const { t } = useTranslation();
   const { grade, current } = game;
   const wrong = grade ? !grade.result.isCorrect : false;
@@ -257,7 +257,6 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
               {t('sequence.ready')}
             </Button>
           )}
-          {errorLine}
         </>
       }
       feedback={

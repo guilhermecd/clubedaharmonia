@@ -34,7 +34,7 @@ import { TEXT_KEYBOARD } from './text-keyboard';
  * one of 3 numbered keys chosen in silence and then "Pronto" (`lastKey`, T2 v2.0 A5). After the
  * answer, what was heard shows: the melody on the keys or on the staff, on the other clef too.
  */
-export function ListenView({ question, game, paused, errorLine, frame }: QuestionViewProps<'listen'>) {
+export function ListenView({ question, game, paused, frame }: QuestionViewProps<'listen'>) {
   const { t } = useTranslation();
   const { grade, current } = game;
 
@@ -267,7 +267,6 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
           {t('sequence.ready')}
         </Button>
       )}
-      {errorLine}
     </>
   ) : (
     <>
@@ -324,7 +323,6 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
           {t('sequence.ready')}
         </Button>
       )}
-      {errorLine}
     </>
   );
 

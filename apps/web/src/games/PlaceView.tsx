@@ -35,7 +35,7 @@ export function PlaceView(props: QuestionViewProps<'place'>) {
   return <PlaceQuestionView key={props.game.current} {...props} />;
 }
 
-function PlaceQuestionView({ question, game, paused, errorLine, frame }: QuestionViewProps<'place'>) {
+function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<'place'>) {
   const { t } = useTranslation();
   const { grade, current } = game;
   const { prompt } = question;
@@ -149,7 +149,6 @@ function PlaceQuestionView({ question, game, paused, errorLine, frame }: Questio
         <>
           {stimulus && staff}
           {controls}
-          {errorLine}
         </>
       }
       answersHint={grade ? undefined : t(question.signs ? 'pitch.write.hint' : 'staff.write.shortcuts')}

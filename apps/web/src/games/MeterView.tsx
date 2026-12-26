@@ -29,7 +29,7 @@ const DRAWN = new Set<MeterOption['kind']>(['score', 'pulses', 'symbol']);
  * drawn the same way, so none stands out. E4 (`confirm`): a numbered place is chosen first, the
  * bar shows there, and "Pronto" sends it. Nothing sounds: the question is about the writing.
  */
-export function MeterView({ question, game, paused, errorLine, frame }: QuestionViewProps<'meter'>) {
+export function MeterView({ question, game, paused, frame }: QuestionViewProps<'meter'>) {
   const { t } = useTranslation();
   const { grade, current } = game;
   const [chosen, choose] = useQuestionChoice<number>(current);
@@ -79,7 +79,6 @@ export function MeterView({ question, game, paused, errorLine, frame }: Question
           {t('sequence.ready')}
         </Button>
       )}
-      {errorLine}
     </>
   );
 

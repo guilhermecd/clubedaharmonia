@@ -13,7 +13,7 @@ import { useStaffPlayer } from './staff-player';
  * places; nothing sounds before the answer. ✓ every place, ~ at least half, ✗ the rest; after the
  * answer, the right path sounds from its start.
  */
-export function PathSequenceView({ question, game, paused, errorLine, frame }: QuestionViewProps<'pathSequence'>) {
+export function PathSequenceView({ question, game, paused, frame }: QuestionViewProps<'pathSequence'>) {
   const { t } = useTranslation();
   const { grade, current } = game;
   const words = question.cards.map(pitchName);
@@ -61,12 +61,7 @@ export function PathSequenceView({ question, game, paused, errorLine, frame }: Q
           {board.places}
         </div>
       }
-      answers={
-        <>
-          {board.cards}
-          {errorLine}
-        </>
-      }
+      answers={board.cards}
       feedback={
         grade &&
         feedback && (

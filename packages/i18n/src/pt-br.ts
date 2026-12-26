@@ -1130,6 +1130,11 @@ export const ptBR = {
     offline: 'Sem conexão. Esta resposta ainda não foi enviada; as anteriores estão salvas.',
     sendFailed: 'Não foi possível enviar sua resposta.',
     sendAgain: 'Tentar novamente',
+    // the API took long to confirm (15 s): it may have the answer already, so it is never said to be lost
+    noConfirmation: 'A conexão está lenta e a resposta ainda não foi confirmada.',
+    // the answer is on its way: never a grade, only that it is being checked (after 0.8 s, then 3 s)
+    checking: 'Conferindo sua resposta…',
+    stillChecking: 'Ainda conferindo sua resposta…',
     // an interrupted round, kept by the API
     resumeTitle: 'Você tem uma rodada em andamento',
     resumeAnswered_one: 'Você já respondeu {{count}} de {{total}} perguntas.',

@@ -219,7 +219,7 @@ const pitchClaim = z.discriminatedUnion('type', [
 const pitchOption = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('word'), value: z.enum(PITCH_WORDS) }),
   z.object({ kind: z.literal('name'), name: noteName, register: optional(z.enum(['above', 'below'])) }),
-  z.object({ kind: z.literal('keys'), keyboard: keyboardView, names: optional(pitchPair) }),
+  z.object({ kind: z.literal('keys'), keyboard: keyboardView, names: optional(pitchPair), from: optional(int) }),
   z.object({ kind: z.literal('pair'), pair: pitchPair }),
   z.object({ kind: z.literal('card'), visual: pitchVisual, claim: pitchClaim }),
 ]);

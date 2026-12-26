@@ -108,6 +108,10 @@ export class KeysPitchOptionDto {
   @ApiProperty({ type: KeyboardDto }) readonly keyboard: KeyboardDto;
   @ApiPropertyOptional({ ...PAIR, description: 'The names of the two lit keys, when told' })
   readonly names?: readonly PitchDto[];
+  @ApiPropertyOptional({
+    description: 'T6: the lit key the way starts on (MIDI), drawn as an arrow to the other lit key',
+  })
+  readonly from?: number;
 }
 export class PairPitchOptionDto {
   @ApiProperty({ enum: ['pair'] }) readonly kind: 'pair';

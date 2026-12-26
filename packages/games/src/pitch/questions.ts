@@ -92,8 +92,11 @@ export type PitchOption =
   | { readonly kind: 'word'; readonly value: PitchWord }
   /** A name; `register` says "logo acima" or "logo abaixo" (Si♯ is the Dó right above the Si). */
   | { readonly kind: 'name'; readonly name: NoteName; readonly register?: 'above' | 'below' }
-  /** A keyboard card with keys lit; `names` the names of the two keys, when told (M3). */
-  | { readonly kind: 'keys'; readonly keyboard: KeyboardView; readonly names?: PitchPair }
+  /**
+   * A keyboard card with keys lit; `names` the names of the two keys, when told (M3); `from` the
+   * lit key a way starts on, drawn as an arrow to the other lit key (T6: "setas de percurso").
+   */
+  | { readonly kind: 'keys'; readonly keyboard: KeyboardView; readonly names?: PitchPair; readonly from?: number }
   /** A card with two names. */
   | { readonly kind: 'pair'; readonly pair: PitchPair }
   /** An Ache o erro card: what it shows and what it says about it. */

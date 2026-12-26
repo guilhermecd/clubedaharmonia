@@ -104,3 +104,18 @@ test('the cards with keys, a staff and a bar (T7.6) fit a phone', async ({ page,
   const sideways = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(sideways).toBeLessThanOrEqual(0);
 });
+
+test('T6 (T7.2): the two ways start on the same key, each with its arrow over the real keys', async ({
+  page,
+  request,
+}, info) => {
+  const { sessionId, questions } = await tryRound(page, request, info, 'T7.2', 2);
+  const at = questions.findIndex(
+    (q) => q.kind === 'pitch' && (q.ask === 'whichMoveTone' || q.ask === 'whichMoveSemitone'),
+  );
+  test.skip(at < 0, 'no T6 in this round');
+  await upTo(page, sessionId, at);
+  const answers = page.getByRole('region', { name: ptBR.round.answersRegion });
+  await expect(answers.locator('[data-way]')).toHaveCount(2);
+  await fits(page, info);
+});

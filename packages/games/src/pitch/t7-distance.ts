@@ -58,6 +58,13 @@ const keysCard = (view: KeyboardView, a: number, b: number, names?: PitchPair): 
   ...(names ? { names } : {}),
 });
 
+/** A way on the keyboard: the start and the arrival lit, with the arrow from the start (T6). */
+const wayCard = (view: KeyboardView, from: number, to: number): PitchOption => ({
+  kind: 'keys',
+  keyboard: lighting(view, [from, to]),
+  from,
+});
+
 // ---- T7.1 · D3: which pair of keys is further apart (by eye)
 
 /** Small (1–2 semitones) and large (5–7) distances, the contrast of the part (sheet D1–D3). */
@@ -261,7 +268,7 @@ export const T6: Family = {
     const direction = evenly(state, 'T6:way', ['up', 'down'] as const);
     const view = window8(state);
     const start = startFor(state, view, { distance: 2, direction }, evenly(state, 'T6:color', [false, true]), 'T6');
-    const card = (distance: 1 | 2) => keysCard(view, start, moved(start, { distance, direction }));
+    const card = (distance: 1 | 2) => wayCard(view, start, moved(start, { distance, direction }));
     const [right, other] = tone ? [card(2), card(1)] : [card(1), card(2)];
     return pitchQuestion(
       state,

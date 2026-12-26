@@ -93,6 +93,11 @@ function DrawnOption({ option, index }: { option: PitchOption; index: number }):
       {option.kind === 'keys' && (
         <Drawing
           visual={{ type: 'keys', keyboard: option.keyboard, ...(option.names ? { names: option.names } : {}) }}
+          way={
+            option.from !== undefined
+              ? { from: option.from, to: option.keyboard.lit.find((k) => k !== option.from) ?? option.from }
+              : undefined
+          }
           small
         />
       )}
@@ -106,14 +111,30 @@ function DrawnOption({ option, index }: { option: PitchOption; index: number }):
 }
 
 /** What a question (or a card) shows: keys lit, two names, notes on a staff, bars or a path. */
-function Drawing({ visual, small = false }: { visual: PitchVisual; small?: boolean }): ReactNode {
+function Drawing({
+  visual,
+  small = false,
+  way,
+}: {
+  visual: PitchVisual;
+  small?: boolean;
+  /** Keys only: the arrow of a way (T6). */
+  way?: { from: number; to: number } | undefined;
+}): ReactNode {
   const { t } = useTranslation();
   const label = small ? '' : visualLabel(t, visual);
   switch (visual.type) {
     case 'keys':
       return (
         <div className="flex w-full flex-col items-center gap-1">
-          <PianoKeyboard view={visual.keyboard} fit mini={small} label={label} noteName={(n) => noteName(n.note)} />
+          <PianoKeyboard
+            view={visual.keyboard}
+            fit
+            mini={small}
+            label={label}
+            noteName={(n) => noteName(n.note)}
+            way={way}
+          />
           {visual.names && (
             <span className={`${small ? 'text-lg' : 'text-xl'} leading-7 font-extrabold`}>
               {pairText(visual.names)}

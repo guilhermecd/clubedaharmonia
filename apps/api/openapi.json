@@ -10271,6 +10271,10 @@
             "items": {
               "$ref": "#/components/schemas/PitchDto"
             }
+          },
+          "from": {
+            "type": "number",
+            "description": "T6: the lit key the way starts on (MIDI), drawn as an arrow to the other lit key"
           }
         },
         "required": [

@@ -23,7 +23,7 @@ Pendências T7: validação percepção fina, acidentes/ligadura, enarmonia em b
 |---|---|---|
 | T1–2 | C01/C02 altura e direção; C06/C07 nomes e registro | nomes das pretas antes de T7 |
 | T3–4 | C08/C09 posições, sol/fá, escrita; 14 níveis T4, T4.8 auditiva; hastes em T5.2.N3 | equiparar conclusão antiga a evidência nova |
-| T5–6 | barra e ligadura apenas para T7.6; T6 v2.0 basta, v2.1 candidata não é requisito; T5 PR #55 aberto | dependência rítmica artificial para altura |
+| T5–6 | barra e ligadura apenas para T7.6; T6 v2.0 basta, v2.1 candidata não é requisito; T5 integrada (PR #55) | dependência rítmica artificial para altura |
 | [T8](../T8-escala-maior/README.md) | C20 fórmula, sete nomes-base; Ré maior Fá♯, não Sol♭ quando grafia pedida | escala completa na T7 |
 | [T9](../T9-armaduras-de-clave/README.md) | C21 armaduras e locais; extensão do estado a registros sob armadura | armaduras/ciclo como requisito |
 | [T10](../T10-intervalos/README.md) | C22 número, extensão, qualidade, inversão, escuta | taxonomia intervalar |

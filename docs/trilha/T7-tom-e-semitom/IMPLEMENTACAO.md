@@ -1,6 +1,15 @@
 # T7 · Implementação (fase 9)
 
-Registro da implementação da T7 (branch `feat/t7-tom-e-semitom`). A fonte é a [FICHA](FICHA.md) e o [CONFIGURACAO.yaml](CONFIGURACAO.yaml) desta pasta, na **v2.0 aprovada** (consolidação documental de 21/12/2026), a especificação vigente na `main`. Nada pedagógico foi mudado para caber no código. Implementada não quer dizer aprovada: V1–V5 continuam pendentes ([protocolo](VALIDACAO-PEDAGOGICA.md)).
+Registro da implementação da T7 (branch `feat/t7-tom-e-semitom`). A fonte é a [FICHA](FICHA.md) e o [CONFIGURACAO.yaml](CONFIGURACAO.yaml) desta pasta, na **v2.0 aprovada** (consolidação documental de 21/12/2026), a especificação vigente na `main`. Nada pedagógico foi mudado para caber no código.
+
+Quatro coisas diferentes, que não se confundem:
+
+| | Situação |
+|---|---|
+| **Aprovação documental** | v2.0 aprovada, consolidada em 21/12/2026 |
+| **Implementação** | completa nesta fase (tudo o que a especificação aprovada pede, abaixo) |
+| **Disponibilidade** | aberta a alunos e turmas na homologação; fechada em produção (fora de `AUTHORIZED_STAGES`) |
+| **Validação pedagógica** | V1–V5 pendentes ([protocolo](VALIDACAO-PEDAGOGICA.md)); nenhum especialista nem aluno avaliou a T7 |
 
 ## O que existe
 
@@ -49,7 +58,8 @@ Teoria em `packages/theory/src/accidentals.ts`: sinal impresso (`PrintedSign`: s
 O YAML declara `pitch_path` como **variante do Ache no instrumento** (`baseGame: find`), não como mecânica nova. Foi implementado assim: um prompt novo (`path`) da pergunta `find`, sem tipo de pergunta próprio (T7-I03).
 
 - **Q1** (T7.10.N1, 2 passos) e **Q4** (N2, 3 passos, com direção mista e volta à altura anterior): partida acesa sem nome, a lista dos passos (`tom ↓, tom ↓`). O aluno toca uma tecla por passo, cada passo partindo da última tecla tocada; uma tecla pode voltar (`pitchPathAllowRepeatedPitch`). "Apagar" tira a última; "Pronto" só quando todos os passos têm tecla.
-- **Correção por passo** (`pathStepsRight`): cada passo é conferido a partir da tecla que o aluno escolheu antes, não só o destino final (ficha, critérios de correção). ✓ todos os passos; ~ pelo menos metade; ✗ o resto. A evidência grava `right/total` em `components`.
+- **Correção por passo** (`pathStepsRight`): cada passo é conferido a partir da tecla que o aluno escolheu antes, não só o destino final, então um erro no começo não esconde os passos certos depois dele (ficha, critérios de correção). ✓ a sequência inteira; ~ pelo menos metade dos passos, arredondando para cima (limiar da ficha), sem valer como acerto; ✗ o resto. A evidência grava `right/total` em `components`.
+- **Retorno:** quantos passos estão certos, qual é o primeiro que não confere (número e passo, "3º (tom ↑)") e, quando o aluno mediu certo a partir de uma tecla já fora do caminho, que o erro se propagou. Depois da resposta, o caminho certo toca a partir da tecla acesa (e de novo no botão de ouvir).
 - **Altura, não grafia:** o caminho vale pela tecla (altura), como pede o objetivo; o nome não é pedido.
 - **Recuperação:** a rodada interrompida volta com a mesma pergunta; o caminho montado pela metade não é guardado (regra geral: só a resposta enviada).
 
@@ -85,7 +95,8 @@ Dois sons de piano, um depois do outro, com a mesma duração e a mesma intensid
 
 ### Divergências e escolhas registradas
 
-- **Evidência de T5 e T6 no T7.2.N2 (T7-I01):** o quadro de evidências dá `C17.b` como central das famílias T5 e T6, mas o objetivo T7.2.N2 lista `C17.c` (com C06/C02 condicionais). Os dois documentos só concordam na competência C17. Essas duas famílias gravam `C17`, sem a dimensão, até a decisão pedagógica. Nenhum documento pedagógico foi mudado.
+- **Evidência da T7.2.N2 (T7-I01, decidida em 26/12/2026):** o quadro de evidências dava `C17.b` às famílias T5 e T6, e o objetivo T7.2.N2 só listava `C17.c`. Decisão do proprietário: **T4 grava `C17.c`** (constrói o deslocamento: toca a tecla de chegada) e **T5 e T6 gravam `C17.b`** (reconhecem, classificam ou comparam distâncias). O objetivo passou a listar as duas dimensões ([OBJETIVOS](OBJETIVOS-DE-APRENDIZAGEM.md)); quadro de evidências, código e testes batem. As competências condicionais (C06/C02) continuam sem gravação automática (T7-I02).
+- **Setas de percurso da T6 (T7-I05):** a ficha pede "duas setas de percurso com partida comum" sobre teclas reais. O cartão de teclas ganhou `from` (a tecla de partida) e o teclado desenha embaixo uma seta da partida até a chegada, no centro das teclas reais, do mesmo jeito para um ou dois semitons: só as teclas cobertas dizem a distância.
 - **Ordem do título:** "Semitom ou tom?", do menor para o maior, para o título e os botões citarem as coisas na mesma ordem (regra "uma ordem só por tela").
 - **Distratores corrigidos na geração:** no K1, um vizinho natural nunca soa igual a outra opção (Fá e Mi♯ juntos seriam duas respostas certas); no E4, nunca duas opções com a mesma altura (Sol♯ e Lá♭ juntos). Os dois casos têm teste.
 
@@ -95,7 +106,7 @@ Dois sons de piano, um depois do outro, com a mesma duração e a mesma intensid
 |---|---|
 | Implementado | As 11 partes, 23 níveis, 58 famílias, 25 receitas, 23 cartões, `pitch_path` e o carimbo; integração com trilha, Treino livre (por etapa e por parte), Revisão, Desafio do dia, tarefas, relatórios, liberação, experimentação e rodada interrompida |
 | Experimental, inativo | Piloto híbrido (24 rodadas), CP experimental, feedback enxuto, integração com o Laboratório de Escalas (T7-CON05) |
-| Pendente de validação | V1–V5; calibração do som (550/180/450 ms) em celulares reais; C17.b ou C17.c em T5 e T6 (T7-I01) |
+| Pendente de validação | V1–V5; calibração do som (550/180/450 ms) em celulares reais (V3); limiares das parciais na prática com alunos |
 | Não autorizado em produção | A T7 inteira (fora de `AUTHORIZED_STAGES`) |
 
 ### Laboratório de Escalas
@@ -105,7 +116,7 @@ A ficha descreve uma integração preparatória (exploração opcional de passos
 ### Som: o que o app garante e o que não garante
 
 - **Quem garante a escuta é o app, não a API.** A API não tem como provar que o som tocou; confia no app, como nas etapas anteriores.
-- **Não há como anular uma questão já respondida.** A ambiguidade é evitada na geração: sons de uma pergunta com a mesma duração e o mesmo timbre, partidas variadas, nenhuma pergunta de ouvido que dependa de grafia. Se a V3 mostrar que algum par não se distingue num alto-falante pequeno, a solução é mudar o estímulo, não penalizar o aluno.
+- **Não há como anular uma questão já respondida.** O sistema não tem um mecanismo transversal de invalidação: uma questão que se mostre inválida depois de respondida (por exemplo, um par que não se distingue num alto-falante pequeno) continua contando como foi corrigida. Esta fase não construiu esse mecanismo. A ambiguidade é evitada na geração: sons de uma pergunta com a mesma duração e o mesmo timbre, partidas variadas, nenhuma pergunta de ouvido que dependa de grafia. Se a V3 mostrar que algum par não se distingue num alto-falante pequeno, a solução é mudar o estímulo, não penalizar o aluno.
 
 ## Banco de dados
 
@@ -116,12 +127,13 @@ Nenhuma migração. A T7 usa as tabelas e os valores de `evidence_modality` que 
 - `packages/theory` (`accidentals.test.ts`): sinais e acidentes, distância em semitons, classes de distância, enarmonia (pretas e brancas, com troca de oitava do som: Si♯4 = Dó5, Dó♭4 = Si3), cromático e diatônico, grafias simples, altura efetiva no compasso (barra, oitava, ♮, ligadura) e caminho.
 - `packages/games` (`t7-v2.test.ts`, lido contra o YAML): 11 partes, 23 níveis, objetivos, receitas, 58 famílias, jogos, variante `pitch_path` e origens da revisão; 300 rodadas por nível (10 perguntas, variedade, posições equilibradas, sem Sim/Não demais); projeção pública sem resposta; correção musical de cada grupo (D, T, A, E, P, K, M, C, L, Q); a competência gravada consta do objetivo; modalidade de cada família; sons com a mesma duração e sem nota de pista; distratores sem duas respostas certas. `variety.test.ts` cobre o Treino livre por parte da T7 (um teste por etapa). `goals.test.ts` cobre os objetivos da T7.
 - API (`t7.e2e.test.ts`, 30 testes): produção fechada em todas as rotas; na homologação, quem termina a T6 recebe a T7.1 e a progressão anda (rodadas boas, carimbo uma vez, erros na Revisão); liberação, abertura para um aluno, tarefa e relatório; Treino livre por etapa sem mexer no progresso; Desafio do dia; experimentação de todos os níveis sem mandar resposta; rodada interrompida do Caminho das notas, que volta igual e grava cada resposta uma vez; evidência dos 23 níveis (objetivo, origem, competência e modalidade); P4 com outro sinal fica em ~.
+- Front (`pitch-text.test.ts`): retorno do Caminho das notas (primeiro passo errado, propagação do erro, volta à mesma tecla).
+- **Instabilidade antiga da T4** (`t4.spec.ts`, "Ache o erro"): falhava também na `main` com a máquina ocupada. Com o relógio de teste (0,05), as notas dos outros cartões esmaeciam por ~0,1 s, e o primeiro som da página ainda carrega o piano. O teste agora toca esse cartão em tempo real (2 s de esmaecimento) e espera o estado da tela com prazo para o carregamento; a verificação é a mesma, e nada mudou no app. Sob carga: 24/24.
 - Navegador (`apps/web/e2e/t7.spec.ts`, em celular 412, celular 360×800 e computador): uma rodada toda certa em cada um dos 23 níveis, cabendo na tela; Caminho das notas com "Apagar" e "Pronto"; P4 com o sinal obrigatório; cartões da T7.9 (com som) e da T7.6 sem rolagem lateral.
 
 ## Pendências
 
 - **Validação pedagógica V1–V5** ([protocolo](VALIDACAO-PEDAGOGICA.md)): nenhuma etapa feita. Nenhum especialista nem aluno avaliou a T7.
 - **Calibração do som (parâmetros propostos):** 550/180/450 ms, testados só em computador. Conferir em celulares reais (V3).
-- **C17.b ou C17.c em T5 e T6** (T7-I01): decisão pedagógica.
 - **Abrir a T7 em produção:** acrescentar `T7` a `AUTHORIZED_STAGES` (`packages/games/src/trail/stages.ts`), só com autorização e depois das validações.
 - **Piloto híbrido, CP experimental e Laboratório de Escalas:** fora desta fase, como manda a ficha.

@@ -19,6 +19,6 @@ Achados AUD-T8-01–14: contagem corrigida; posição gráfica corrigida por ref
 | Tônica e resolução | Introdução guiada, não objetivo novo | Proposta sem gate |
 | Laboratório | Conceito existente, extensão não ativada | Especificação candidata |
 | YAML | JSON parseado, 22 IDs/61/24 e receitas conferidos; não é schema de produção | Teste de produção pendente |
-| PRs | #54/55/56/57 integrados, T5 preview de professor, T6 candidata, T7 consolidada | Consulta ao repositório |
+| PRs | #54/55/56/57 integrados, T6 candidata, T7 consolidada na consulta; depois, T5–T7 implementadas e abertas na homologação pela disponibilidade por ambiente (o preview só de professor foi substituído) | Consulta ao repositório |
 
 Sem validação humana, CI, execução de testes da aplicação, verificação exaustiva de todos os estímulos, renderizações e áudio real. Não confundir esta consolidação candidata com autorização de implementação, aprovação final ou deploy. A verificação de fontes foi dirigida às seções pertinentes; não equivale à leitura integral de todos os livros ou documentos transversais. Manter pendências explícitas.

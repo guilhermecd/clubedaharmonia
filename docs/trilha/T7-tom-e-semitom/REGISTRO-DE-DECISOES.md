@@ -65,7 +65,9 @@ Decisões tomadas na implementação ([IMPLEMENTACAO.md](IMPLEMENTACAO.md)), sem
 
 | ID | Decisão | Justificativa |
 |---|---|---|
-| T7-I01 | T5 e T6 (T7.2.N2) gravam `C17`, sem dimensão, até a decisão pedagógica entre `C17.b` e `C17.c` | O quadro de evidências dá `C17.b`; o objetivo T7.2.N2 lista `C17.c`. Os dois só concordam em C17. Leitura conservadora, como a T6-I01 |
+| T7-I01 | **Decidida (26/12/2026, proprietário):** no T7.2.N2, a família T4 grava `C17.c` e as famílias T5 e T6 gravam `C17.b`; o objetivo lista as duas dimensões | T4 constrói o deslocamento (toca a chegada); T5 e T6 reconhecem, classificam ou comparam distâncias. Antes da decisão, T5 e T6 gravavam `C17` sem dimensão |
 | T7-I02 | Evidência só com a competência central; as condicionais ("C06 se ordem/nome exigido") não são gravadas | O app não sabe, pergunta por pergunta, se a condição foi exigida; gravar sem saber ampliaria a evidência |
 | T7-I03 | `pitch_path` é um prompt (`path`) do Ache no instrumento, não um tipo de pergunta novo | O YAML o declara variante do `find` (`baseGame: find`) |
 | T7-I04 | Integração com o Laboratório de Escalas não construída | T7-CON05 e o documento do Laboratório não autorizam implementação |
+| T7-I05 | O cartão de teclas da T6 traz a tecla de partida (`from`) e o teclado desenha a seta do percurso | A ficha pede "duas setas de percurso com partida comum" sobre teclas reais; a seta tem o mesmo desenho para 1 e 2 semitons |
+| T7-I06 | Retorno do Caminho das notas com o primeiro passo errado, a propagação do erro e o caminho certo tocado | Critérios de correção da ficha (Q1/Q4): passos relativos, sem esconder os acertos depois de um erro |

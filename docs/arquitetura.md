@@ -139,6 +139,14 @@ build e o minificador tira o atalho; o CI confere que `apps/web/dist/assets` nã
 `__clubeSoundTime` (passo "No test shortcut in the app"). Os testes da escuta em si (melodia até o
 fim, som desligado, som que falha) rodam em tempo real.
 
+**Contexto de áudio no celular** (`apps/web/src/audio/audio-context.ts`): todo som passa por
+`startAudio`, nunca por `Tone.start()` direto. O Safari do iOS suspende o áudio da página (tela
+bloqueada, outro app, gravação de tela) e o `resume()` pode nunca terminar: o botão ficava aceso,
+em silêncio, até recarregar a página. Por isso todo toque retoma o contexto dentro do próprio toque
+(`installAudioWake`), a espera tem limite (`START_TIMEOUT_MS`) e um contexto travado ou
+interrompido é trocado por um novo no toque seguinte; o que era do contexto antigo (samplers) se
+recarrega por `onContextReplaced`.
+
 ## 4. Mecânica nova (T5 à T12): o caminho
 
 1. `packages/theory`: a música (regras, grafia), com teste.

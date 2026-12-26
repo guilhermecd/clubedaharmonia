@@ -1,4 +1,5 @@
 import { type PitchedNote, toScientificPitch, whiteKeyNote } from '@clube/theory';
+import { startAudio } from './audio-context';
 import { isSoundOn, loadInstrument } from './sounds';
 
 /** Starts downloading the piano before the first answer, so the first note is not late. */
@@ -10,8 +11,7 @@ export function preloadPiano(): void {
 export async function playNote(p: PitchedNote): Promise<void> {
   if (!isSoundOn()) return;
   try {
-    const Tone = await import('tone');
-    await Tone.start();
+    if (!(await startAudio())) return;
     const instrument = await loadInstrument('piano');
     instrument.triggerAttackRelease(toScientificPitch(p), 1.5);
   } catch (error) {

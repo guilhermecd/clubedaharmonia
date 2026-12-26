@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { TrailOutcomeDto } from '../../api/generated';
 import { Button } from '../atoms';
-import { EarnedStamp, GoalList, SoundCredits } from '../molecules';
+import { EarnedStamp, GoalList } from '../molecules';
 import { stageGoals, stageTitle } from '../../game-text/trail-text';
 
 /**
@@ -54,7 +54,6 @@ export function StageCompleted({
         <Button variant={nextReady ? 'secondary' : 'accent'} fullWidth onClick={onHome}>
           {t('trail.result.backHome')}
         </Button>
-        <SoundCredits className="text-center" />
       </div>
     </main>
   );

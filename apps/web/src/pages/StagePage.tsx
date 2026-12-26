@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { useGetTrailStage } from '../api/generated';
 import { Alert, LoadingText, ProgressBar } from '../components/atoms';
-import { GoalList } from '../components/molecules';
+import { GoalList, SoundCredits } from '../components/molecules';
 import { SubstageList } from '../components/organisms';
 import { StudentTemplate } from '../components/templates';
 import { partStartPath } from './trail-paths';
@@ -44,6 +44,8 @@ export function StagePage() {
       {detail.isError && <Alert>{t('trail.loadError')}</Alert>}
       {detail.data && <SubstageList substages={substages} onContinue={(s) => void navigate(partStartPath(s))} />}
       {detail.data && started && goals}
+      {/* once, at the end of the stage screen, never on each round's result */}
+      {detail.data && <SoundCredits />}
     </StudentTemplate>
   );
 }

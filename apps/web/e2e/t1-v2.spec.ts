@@ -57,6 +57,35 @@ test('v2.0 T1.1, every answer wrong: the feedback covers nothing and says the sh
   }
 });
 
+test('v2.0 T1.5 level 3: "Continuou igual" stays inside its button, with its ✓ or ✗', async ({
+  page,
+  request,
+}, info) => {
+  test.slow();
+  const { sessionId } = await tryRound(page, request, info, 'T1.5', 3, 3);
+  const answers = page.getByRole('region', { name: ptBR.round.answersRegion });
+  const same = answers.getByRole('button', { name: new RegExp(ptBR.listen.answers.stayedSame) });
+  for (const [i, { question, answer }] of (await rightAnswers(sessionId)).entries()) {
+    await expect(page.getByRole('progressbar', { name: `Pergunta ${i + 1} de 10` })).toBeVisible();
+    if (!(await same.count())) {
+      await giveAnswer(page, question, answer);
+    } else {
+      await expect(same).toBeEnabled({ timeout: 10_000 });
+      await same.click();
+      await answers.getByRole('button', { name: ptBR.sequence.ready }).click();
+      await expect(page.getByRole('status')).toBeVisible();
+      // the words and the ✓ or ✗ inside every answer still shown
+      for (const button of await answers.getByRole('button').all()) {
+        if (!(await button.isVisible())) continue;
+        const { scroll, width } = await button.evaluate((b) => ({ scroll: b.scrollWidth, width: b.clientWidth }));
+        expect(scroll, await button.innerText()).toBeLessThanOrEqual(width);
+      }
+      await fits(page, info);
+    }
+    await page.getByRole('button', { name: ptBR.round.continue }).click();
+  }
+});
+
 test('v2.0 T1.2: "Pronto" waits for a choice, and a choice can change before it', async ({ page, request }, info) => {
   // listening itself: in real time
   const { sessionId } = await tryRound(page, request, info, 'T1.2', 1, 3, { realTime: true });

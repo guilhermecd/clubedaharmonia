@@ -78,6 +78,11 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
             ? `${t('listen.staffOption', { number: i + 1 })}: ${question.replayAfterAnswer ? staffPlacesLabel(t, o.value) : optionLabel(t, o)}`
             : optionLabel(t, o),
   );
+  // a word too long for a third of the screen next to its ✓ or ✗ ("Continuou igual")
+  const longWord =
+    question.options.length === 3 &&
+    !question.options.some(isDrawn) &&
+    labels.some((label) => label.split(' ').some((word) => word.length > 8));
   const chosenAt = grade && 'optionIndex' in grade.answer ? grade.answer.optionIndex : undefined;
   const pendingAt = game.pending && 'optionIndex' in game.pending ? game.pending.optionIndex : undefined;
   const right = grade ? question.options[grade.result.correctIndex ?? 0] : undefined;
@@ -269,7 +274,12 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
         locked={locked}
         columns={
           // T3 v2.0 AM/AX: the two staves one under the other, long enough to read 5 notes on a phone
-          kinds.has('names') || wideStaves ? 1 : question.options.length === 3 && !kinds.has('instrument') ? 3 : 2
+          // T1.5 IE: a word as long as "Continuou", with its ✓ or ✗, does not fit 3 side by side
+          kinds.has('names') || wideStaves || longWord
+            ? 1
+            : question.options.length === 3 && !kinds.has('instrument')
+              ? 3
+              : 2
         }
         compact={labels.some((l) => l.length > 8) || kinds.has('instrument')}
         plain={kinds.has('staff') || kinds.has('rhythm') || kinds.has('figure')}

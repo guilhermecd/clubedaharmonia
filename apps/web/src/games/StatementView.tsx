@@ -8,7 +8,7 @@ import { type QuestionViewProps, shortcutsHint } from './question-view';
  * T1 v2.0 (CC, Relâmpago): two sentences about sounds, one right. No sound plays: it is about the
  * concept, never evidence of listening. A tap answers; after it, the right sentence is said again.
  */
-export function StatementView({ question, game, paused, errorLine, frame }: QuestionViewProps<'statement'>) {
+export function StatementView({ question, game, paused, frame }: QuestionViewProps<'statement'>) {
   const { t } = useTranslation();
   const { grade, current } = game;
   const sentence = (id: string) => t(`statements.${id}` as never);
@@ -34,7 +34,6 @@ export function StatementView({ question, game, paused, errorLine, frame }: Ques
             columns={1}
             compact
           />
-          {errorLine}
         </>
       }
       answersHint={shortcutsHint(t, options.length)}

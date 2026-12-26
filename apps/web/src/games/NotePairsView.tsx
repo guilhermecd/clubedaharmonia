@@ -11,7 +11,7 @@ import { useStaffPlayer } from './staff-player';
  * three on the right in another order. Linked like the notes of Pares; ✓ all 3, ~ 1, ✗ none. After
  * the answer, each name on the left sounds: the same key as its partner.
  */
-export function NotePairsView({ question, game, paused, errorLine, frame }: QuestionViewProps<'notePairs'>) {
+export function NotePairsView({ question, game, paused, frame }: QuestionViewProps<'notePairs'>) {
   const { t } = useTranslation();
   const { grade, current } = game;
   const { litEvent, playStaffNotes } = useStaffPlayer([], current);
@@ -47,7 +47,6 @@ export function NotePairsView({ question, game, paused, errorLine, frame }: Ques
               game.answer({ pairs });
             }}
           />
-          {errorLine}
         </>
       }
       feedback={

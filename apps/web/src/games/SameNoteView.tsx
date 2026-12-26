@@ -10,7 +10,7 @@ import { sameNoteFeedback } from '../game-text/write-text';
 import { type QuestionViewProps, shortcutsHint } from './question-view';
 
 /** "Qual pauta mostra a mesma nota?": a note on one clef, and 2 small staves on the other. */
-export function SameNoteView({ question, game, paused, errorLine, frame }: QuestionViewProps<'sameNote'>) {
+export function SameNoteView({ question, game, paused, frame }: QuestionViewProps<'sameNote'>) {
   const { t } = useTranslation();
   const { grade, current } = game;
   const { note, options } = question;
@@ -74,7 +74,6 @@ export function SameNoteView({ question, game, paused, errorLine, frame }: Quest
               </span>
             )}
           />
-          {errorLine}
         </>
       }
       answersHint={shortcutsHint(t, options.length)}

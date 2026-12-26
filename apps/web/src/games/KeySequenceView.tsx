@@ -26,7 +26,7 @@ export function KeySequenceView(props: QuestionViewProps<'keySequence'>) {
   return <KeySequenceQuestionView key={props.game.current} {...props} />;
 }
 
-function KeySequenceQuestionView({ question, game, paused, errorLine, frame }: QuestionViewProps<'keySequence'>) {
+function KeySequenceQuestionView({ question, game, paused, frame }: QuestionViewProps<'keySequence'>) {
   const { t } = useTranslation();
   const { grade, current } = game;
   const { notes, keyboard, clefSign: clef = 'treble' } = question;
@@ -167,7 +167,6 @@ function KeySequenceQuestionView({ question, game, paused, errorLine, frame }: Q
               </Button>
             </div>
           )}
-          {errorLine}
         </>
       }
       feedback={

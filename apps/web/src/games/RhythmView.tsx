@@ -21,7 +21,7 @@ import { type QuestionViewProps, shortcutsHint } from './question-view';
  * Nothing sounds: the question is about the writing. After the answer, a note of the stem
  * questions shows its right stem.
  */
-export function RhythmView({ question, game, paused, errorLine, frame }: QuestionViewProps<'rhythm'>) {
+export function RhythmView({ question, game, paused, frame }: QuestionViewProps<'rhythm'>) {
   const { t } = useTranslation();
   const { grade, current } = game;
   const text = rhythmQuestionText(t, question);
@@ -75,7 +75,6 @@ export function RhythmView({ question, game, paused, errorLine, frame }: Questio
                   : undefined
             }
           />
-          {errorLine}
         </>
       }
       answersHint={shortcutsHint(t, question.options.length)}

@@ -10,6 +10,9 @@ import { useTranslation } from 'react-i18next';
  * scrolls instead of running under the feedback, and it scrolls to the answers when the feedback
  * opens, so the marked answers stay just above it.
  * Computer (≥ 760px): up to 1040px wide, stimulus on the left, answers on the right.
+ * The answer on its way (`status`, `busy`): the band of the feedback says how the sending goes
+ * ("Conferindo sua resposta…", no connection) until the feedback takes its place, in a region
+ * screen readers follow; the answers say they are busy.
  */
 export function RoundTemplate({
   bar,
@@ -21,6 +24,8 @@ export function RoundTemplate({
   answers,
   answersHint,
   feedback,
+  status,
+  busy = false,
   dialog,
   wideAnswers = false,
   tight = false,
@@ -39,6 +44,10 @@ export function RoundTemplate({
   answersHint?: string | undefined;
   /** Feedback panel after an answer. */
   feedback?: ReactNode;
+  /** How the answer on its way is doing (`SendStatus`), in the feedback's place until it comes. */
+  status?: ReactNode;
+  /** An answer is on its way to the API: the answers are busy. */
+  busy?: boolean;
   /** A dialog over the round, such as the exit confirmation. */
   dialog?: ReactNode;
   /** On computers, the answers take the whole width under the question (a two-octave keyboard). */
@@ -53,10 +62,12 @@ export function RoundTemplate({
   const { t } = useTranslation();
   const mainRef = useRef<HTMLElement>(null);
   const hasFeedback = Boolean(feedback);
+  // the band of the sending (when it says something) takes room like the feedback: the answers stay in sight
+  const bandRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const main = mainRef.current;
-    if (hasFeedback && main) main.scrollTop = main.scrollHeight;
-  }, [hasFeedback]);
+    if (main && (hasFeedback || bandRef.current?.hasChildNodes())) main.scrollTop = main.scrollHeight;
+  });
   return (
     <div className="flex h-dvh flex-col overflow-hidden md:h-auto md:min-h-dvh md:overflow-visible">
       <header className="md:border-b md:border-borda">
@@ -89,13 +100,21 @@ export function RoundTemplate({
         <div className={`flex-1 md:hidden ${tight ? 'min-h-2' : 'min-h-4'}`} />
         <section
           aria-label={t('round.answersRegion')}
+          aria-busy={busy || undefined}
           className={`flex min-w-0 flex-col gap-3 pb-4 md:pb-0 ${wideAnswers ? 'md:basis-full' : 'md:flex-[1_1_320px]'}`}
         >
           {answers}
           {answersHint && <p className="hidden text-base text-texto-secundario md:block">{answersHint}</p>}
         </section>
       </main>
-      {feedback && <div className="relative z-10">{feedback}</div>}
+      {feedback ? (
+        <div className="relative z-10">{feedback}</div>
+      ) : (
+        // always there, so a screen reader says what comes into it
+        <div ref={bandRef} aria-live="polite" className="relative z-10">
+          {status}
+        </div>
+      )}
       {dialog}
     </div>
   );

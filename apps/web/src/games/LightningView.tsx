@@ -39,7 +39,6 @@ export function LightningView({
   game,
   part,
   paused,
-  errorLine,
   frame,
 }: QuestionViewProps<'staff' | 'staffText' | 'keyChoice' | 'name'>) {
   const { t } = useTranslation();
@@ -344,7 +343,6 @@ export function LightningView({
             }
             keyboard={!paused}
           />
-          {errorLine}
         </>
       }
       answersHint={shortcutsHint(t, question.options.length)}

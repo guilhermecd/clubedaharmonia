@@ -28,7 +28,7 @@ const DRAWN = new Set<PitchOption['kind']>(['keys', 'card']);
  * the same way, so none stands out (the color of a key is never the answer: the lit keys are all
  * orange). Nothing sounds before the answer: the question is about the writing or the keys.
  */
-export function PitchView({ question, game, paused, errorLine, frame }: QuestionViewProps<'pitch'>) {
+export function PitchView({ question, game, paused, frame }: QuestionViewProps<'pitch'>) {
   const { t } = useTranslation();
   const { grade, current } = game;
   const text = pitchQuestionText(t, question);
@@ -65,7 +65,6 @@ export function PitchView({ question, game, paused, errorLine, frame }: Question
             cornerMark={drawn}
             renderOption={drawn ? (i) => <DrawnOption option={question.options[i]!} index={i} /> : undefined}
           />
-          {errorLine}
         </>
       }
       answersHint={shortcutsHint(t, count)}

@@ -199,6 +199,21 @@ Se faltar uma peça, a compilação ou um teste aponta: `switch` exaustivo em `p
 - **Na tela:** com respostas já dadas, o aluno escolhe "Continuar a rodada" ou "Começar outra" (no Desafio, continua direto: uma tentativa por dia). Sem conexão, a resposta não é dada como salva até o servidor confirmar; o app tenta de novo sozinho (e ao voltar a internet) e oferece "Tentar novamente". Pergunta de escuta pede para ouvir de novo ao continuar.
 - **O que não traz:** o resultado da trilha (subiu de nível etc.) de uma rodada terminada só no reenvio; a tela mostra o resultado comum, e o progresso já foi gravado no primeiro envio.
 
+### Resposta a caminho: envio, espera e confirmação (Fase 9.1)
+
+Vale para toda rodada (trilha, tarefa, Treino livre da etapa ou da parte, Revisão, Desafio do dia, experimentação do professor, rodada retomada) e para toda mecânica, porque todas passam por `useRound` (`apps/web/src/hooks/useRound.ts`) e pelo `RoundTemplate`. Uma etapa nova não faz nada para ter isso.
+
+- **No toque:** a resposta enviada fica marcada (o mesmo azul de "escolhida", `AnswerKey` `pending`; a montagem fica como estava, travada), as respostas ficam `aria-busy` e nada mais vai até a API responder. Nunca uma cor ou um sinal de certo ou errado antes da correção da API. Escolher antes do "Pronto" não é enviar: não trava nem mostra espera.
+- **Demora:** a faixa do retorno (`SendStatus`, no lugar onde o retorno vai aparecer) diz "Conferindo sua resposta…" a partir de 0,8 s e "Ainda conferindo sua resposta…" a partir de 3 s (`CHECKING_AFTER_MS`, `STILL_CHECKING_AFTER_MS`). A faixa fica embaixo das respostas, sem animação nem som, numa região `aria-live` sempre montada (o leitor de tela anuncia). Abaixo de 0,8 s não aparece nada: a maioria das respostas chega antes, e uma mensagem que pisca só distrai.
+- **Confirmação:** o retorno aparece assim que a API responde, sem espera artificial.
+- **Sem resposta em 15 s** (`ANSWER_TIMEOUT_MS`): a requisição é cancelada (uma conexão de celular travada não termina sozinha), e a resposta segue o caminho de "não enviada" da seção anterior, com a mensagem própria "A conexão está lenta e a resposta ainda não foi confirmada.": fica no aparelho, vai de novo sozinha (2, 5 e 10 s, e ao voltar a internet) ou pelo "Tentar novamente". A API pode já ter gravado: o reenvio recebe a mesma correção, sem gravar de novo. O limite é bem maior que uma resposta lenta para quase nunca reenviar a última resposta da rodada, cujo reenvio não traz o resultado da trilha (seção anterior).
+- **Resposta não confirmada fica travada:** sem conexão, com erro do servidor ou sem resposta no prazo, a resposta enviada continua marcada e as outras fechadas até a API confirmar. Ela não pode ser trocada por outra, porque a API pode já ter a primeira. A recusa da API (4xx que não é 408, 409 nem 429) abre as respostas de novo, com "Não deu para conferir. Tente de novo."; o 409 (outra aba) mantém tudo fechado até a rodada ser relida.
+- **Falha técnica não é erro musical:** nada conta como erro até a API corrigir.
+
+**Medições (26/12/2026).** Na API local, uma resposta intermediária leva 9–13 ms, com 5 idas ao banco em sequência (leitura da rodada, `BEGIN`, resposta, contagem, `COMMIT`, e mais uma ou três na Revisão quando erra). A última leva 17–20 ms, com 8 a 11 idas (progresso da trilha). Na homologação, de São Paulo, com a conexão já aberta: a rota que nem chega ao banco responde em 324 ms (mediana de 24) e o `/health`, com um `select 1`, em 338 ms; cada consulta custa ~12 ms. A rede até a API em São Francisco é quase todo o tempo. No navegador (CPU 6× mais lenta, como um celular barato), o clique leva 13–70 ms até a requisição sair, e o retorno aparece 17–300 ms depois que a resposta chega (40–110 ms na maior parte). Conclusão: nem a API nem o front são o gargalo. Fica em ~0,4 s numa boa conexão, e a demora percebida vem da rede do aparelho (celular, Wi-Fi da escola). Faltava avisar o aluno, e uma requisição travada esperava para sempre.
+
+**Limitações:** a distância até a API (São Francisco) não muda no código. Uma região mais perto do Brasil é decisão de hospedagem. Cortar idas ao banco economizaria só ~12 ms cada, por isso ficou de fora. As conexões do banco fecham após 10 s paradas (padrão do `pg`), mas o `/health` da DigitalOcean, a cada 10 s, mantém uma aberta, e não se mediu custo nisso.
+
 ### Desafio do dia (Fase 7.1)
 
 - **Igual para a turma o dia todo:** a primeira tentativa do dia fixa as perguntas (copiadas para as outras), mesmo que alguém avance na trilha depois. Duas primeiras tentativas ao mesmo tempo esperam uma pela outra (trava da turma e do dia no Postgres, `lockChallengeDay`): a segunda recebe as perguntas da primeira. Uma tentativa por aluno por dia, pelo fuso de São Paulo; a interrompida continua (seção anterior) e não é sorteada de novo.
@@ -263,6 +278,7 @@ Este documento concentra as regras permanentes; o CLAUDE.md é o resumo operacio
 | Contrato discriminado e projeção pública única | Consolidada | Fase 6.2 |
 | Validação de registros históricos sem alteração na leitura | Consolidada | Fase 6.2 |
 | Override temporário de effect | Consolidada, com condição de retirada | Fase 6.2 |
+| Resposta a caminho: espera dita na faixa do retorno, limite de 15 s, resposta não confirmada travada | Em revisão | Fase 9.1, seção 4 deste documento |
 
 Pendências não são autorizações de implementação: observabilidade dos registros inválidos, formato histórico de answers.question, avisos de dependências de desenvolvimento e conferência de homologação permanecem no registro da Fase 6.2. As necessidades específicas da T5 à T12 devem ser confirmadas nas fichas vigentes, não inferidas exclusivamente da auditoria histórica.
 

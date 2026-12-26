@@ -15,7 +15,7 @@ import type { QuestionViewProps } from './question-view';
  * Altura, Duração and Intensidade, chosen and unchosen at will (a third tap replaces the first one
  * chosen), sent with "Pronto". ✓ both, ~ one of them. One view per question: use it with a `key`.
  */
-export function ChangesView({ question, game, paused, errorLine, frame }: QuestionViewProps<'listen'>) {
+export function ChangesView({ question, game, paused, frame }: QuestionViewProps<'listen'>) {
   const { t } = useTranslation();
   const { grade, current } = game;
   const { playing, play, stop, waiting, soundLine } = useHeardSounds(question.sounds, question);
@@ -78,7 +78,6 @@ export function ChangesView({ question, game, paused, errorLine, frame }: Questi
               {t('sequence.ready')}
             </Button>
           )}
-          {errorLine}
         </>
       }
       feedback={

@@ -28,7 +28,7 @@ const cardNotes = (cards: readonly RhythmCard[]): MeterNote[] =>
  * "Pronto". Graded by what it sounds like: ✓ the same rhythm, ~ a place right, ✗ none. After the
  * answer, the right card under each place missed, and what was built can be heard.
  */
-export function RhythmSequenceView({ question, game, paused, errorLine, frame }: QuestionViewProps<'rhythmSequence'>) {
+export function RhythmSequenceView({ question, game, paused, frame }: QuestionViewProps<'rhythmSequence'>) {
   const { t } = useTranslation();
   const { grade, current } = game;
   // the same list while the question lasts: what was heard belongs to it
@@ -109,12 +109,7 @@ export function RhythmSequenceView({ question, game, paused, errorLine, frame }:
           )}
         </div>
       }
-      answers={
-        <>
-          {board.cards}
-          {errorLine}
-        </>
-      }
+      answers={board.cards}
       feedback={
         grade &&
         result && (

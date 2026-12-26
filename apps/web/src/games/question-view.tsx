@@ -16,10 +16,18 @@ export interface QuestionViewProps<K extends PublicQuestion['kind']> {
   part: string | undefined;
   /** True while a dialog is open over the round. */
   paused: boolean;
-  /** Shown when the answer could not be sent. */
-  errorLine: ReactNode;
-  /** The same on the template of every game. */
-  frame: { bar: ReactNode; note: string | undefined; stageLabel: string; dialog: ReactNode };
+  /**
+   * The same on the template of every game, the state of the answer on its way included
+   * (`status`, `busy`): no game draws it.
+   */
+  frame: {
+    bar: ReactNode;
+    note: string | undefined;
+    stageLabel: string;
+    dialog: ReactNode;
+    status: ReactNode;
+    busy: boolean;
+  };
 }
 
 /** "No computador, as teclas 1 e 2 também respondem.": as many keys as answers. */

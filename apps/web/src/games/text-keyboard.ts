@@ -3,7 +3,7 @@ import { type Letter, type PitchedNote, diatonicShift, midiOf, pitchedNote } fro
 
 /** One octave and a key, to show the names of a text question on the keyboard after the answer. */
 export const TEXT_KEYBOARD: KeyboardView = { first: pitchedNote('C', 4), whiteKeys: 8, labels: true, lit: [] };
-/** The same from the Fá, when the answer of "Que nota mora entre…" is the Si or the Dó. */
+/** The same from the Fá, when the answer of "Que nota fica entre…" is the Si or the Dó. */
 const TEXT_KEYBOARD_ROUND: KeyboardView = { ...TEXT_KEYBOARD, first: pitchedNote('F', 4) };
 
 /**

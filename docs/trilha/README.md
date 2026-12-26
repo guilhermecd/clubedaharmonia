@@ -22,6 +22,8 @@ T1–T4 têm v2.0 oficial na pasta principal; T5–T7 também usam a pasta princ
 
 Cada etapa tem `FICHA.md` para a especificação pedagógica e `CONFIGURACAO.yaml` como fonte canônica dos dados estruturados. O teste `packages/games/src/trail/versions.test.ts` lê o `CONFIGURACAO.yaml` de T1 a T4 (a v2.0, na pasta principal) e confere que o código bate com ele: partes, títulos, níveis, objetivos e rodadas finais. A T5 é conferida contra o YAML dela em `packages/games/src/rhythm/t5-v2.test.ts`; T6 e T7 são especificações ainda não implementadas e entram no teste junto com o código. A [migração](MIGRACAO-TESTES-YAML.md) das fichas antigas foi concluída em 17/12/2026.
 
+**Objetivos para o aluno** ("Nesta etapa você vai treinar", "Nesta parte você vai treinar"): os textos ficam em `packages/i18n` (`trail.goals`) e os objetivos oficiais que cada texto resume, em `packages/games/src/trail/goals.ts` (`GOAL_SOURCES`). O teste `goals.test.ts` confere que toda etapa construída tem de 2 a 4 itens, toda parte jogável tem a sua frase e todo ID citado existe no `CONFIGURACAO.yaml` da etapa (nunca no Markdown: mudança só em documentação não roda os testes do app). Etapa nova traz os seus textos no PR que a constrói.
+
 [Índice da documentação](../README.md)
 
 Histórico de fechamento T7: próxima etapa então prevista T8 — Escala maior. [Transição T7 v2.0](T7-tom-e-semitom/TRANSICAO-T8.md). Total revisado T1–T7: 60 partes, 129 níveis/objetivos, 133 receitas, D11 196 rodadas e piloto experimental 136 (não ativado). Ver referencial v3.2, matriz v0.8. Não equivale a implementação ou validação.

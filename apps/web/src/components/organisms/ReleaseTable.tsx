@@ -1,11 +1,11 @@
 import { findSubstage } from '@clube/games';
 import { useTranslation } from 'react-i18next';
 import type { ClassTrailPartDto, ClassTrailStageDto } from '../../api/generated';
-import { stageTitle, substageTitle } from '../../game-text/trail-text';
+import { stageGoals, stageTitle, substageTitle } from '../../game-text/trail-text';
 import { type Trail, trailName } from '../../game-text/trails';
 import { tryLevelPath } from '../../pages/trial-paths';
 import { ButtonLink, Checkbox, Pill } from '../atoms';
-import { ClassProgressBar } from '../molecules';
+import { ClassProgressBar, GoalList } from '../molecules';
 import { type Column, DataTable } from './DataTable';
 import { TrailPanel } from './TrailPanel';
 
@@ -21,7 +21,7 @@ const readyParts = (stage: ClassTrailStageDto) => stage.parts.filter((p) => p.re
 
 /**
  * One trail of the class: a checkbox releases a part, a whole stage or the whole trail to
- * everyone, at once. Opening a stage shows its parts, each one with a way to try it.
+ * everyone, at once. Opening a stage shows what it trains and its parts, each one with a way to try it.
  */
 export function ReleaseTable({
   classroomId,
@@ -148,6 +148,9 @@ export function ReleaseTable({
           of: ({ stage, part }) => (part ? [] : stage.parts.map((p): Row => ({ id: p.substage, stage, part: p }))),
           isOpen: (r) => openStages.has(r.id),
           onToggle: (r) => onToggleStage(r.id),
+          // what the stage trains, in the student's words (the official objectives stay in the sheets)
+          intro: ({ stage, part }) =>
+            part ? null : <GoalList title={t('teaching.trail.classGoalsTitle')} items={stageGoals(t, stage.stage)} />,
         }}
       />
     </TrailPanel>

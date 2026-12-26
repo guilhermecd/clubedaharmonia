@@ -1,6 +1,6 @@
 import { drawTrebleReadingRound, publicQuestion } from '@clube/games';
 import { ptBR } from '@clube/i18n';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { session } from '../auth/session';
@@ -68,6 +68,7 @@ describe('trail screens', () => {
     renderAt('/student/trail');
     expect(await screen.findByRole('link', { name: /T1 · O som/ })).toBeInTheDocument();
     expect(screen.getByText('Fase 1 · 1 de 12 etapas concluídas')).toBeInTheDocument();
+    expect(screen.getByText(ptBR.trail.goals.phase1)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /T1 · O som\s*Concluída/ })).toHaveAttribute('href', '/student/trail/T1');
     expect(screen.getByRole('link', { name: /T2 · Notas no teclado\s*parte 3 de 8/ })).toBeInTheDocument();
     // closed stages are not links
@@ -91,9 +92,38 @@ describe('trail screens', () => {
     });
     renderAt('/student/trail/T2');
     expect(await screen.findByText('2 de 4 partes feitas')).toBeInTheDocument();
+    // what the stage trains: a real list, between the progress bar and the parts, fixed
+    const goals = screen.getByRole('list', { name: 'Nesta etapa você vai treinar:' });
+    expect(
+      within(goals)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(Object.values(ptBR.trail.goals.stages.T2));
+    // a part is done: under the parts, so the current one comes first on the phone
+    const lastPart = screen.getByText('Que nota é esta?');
+    expect(lastPart.compareDocumentPosition(goals) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Fechar/ })).not.toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Nível 2 de 3' })).toBeInTheDocument();
     expect(screen.getByText(ptBR.trail.notPlayableYet)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Continuar/ })).not.toBeInTheDocument();
+  });
+
+  it('before any part is done, the goals come before the parts', async () => {
+    fakeApiRoutes({
+      'GET /trail/stages/T2': [
+        200,
+        {
+          stage: 'T2',
+          stageNumber: 2,
+          state: 'open',
+          substages: [part(1, 'open', { playable: true }), part(2, 'locked')],
+        },
+      ],
+    });
+    renderAt('/student/trail/T2');
+    const goals = await screen.findByRole('list', { name: 'Nesta etapa você vai treinar:' });
+    const firstPart = screen.getByRole('button', { name: /^Continuar: / });
+    expect(goals.compareDocumentPosition(firstPart) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('"Continuar" opens the card the first time, then the round', async () => {
@@ -107,6 +137,9 @@ describe('trail screens', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Continuar: Toque a nota' }));
     expect(router.state.location.pathname).toBe('/student/trail/part/T2.3');
     expect(await screen.findByRole('heading', { name: 'Cada tecla branca tem um nome' })).toBeInTheDocument();
+    expect(screen.getByText('Nesta parte você vai treinar:').parentElement).toHaveTextContent(
+      'Nesta parte você vai treinar: Tocar no teclado a nota pedida.',
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Começar' }));
     expect(router.state.location.pathname).toBe('/student/trail/part/T2.3/play');
     expect(router.state.location.search).toBe('?card=1');
@@ -154,6 +187,8 @@ describe('trail round', () => {
     ...extra,
   });
 
+  let router: ReturnType<typeof renderAt>;
+
   /** Plays the round answering right on the first `right` questions. */
   async function play(trailOutcome: object | null, right: number) {
     const sent: unknown[] = [];
@@ -178,7 +213,7 @@ describe('trail round', () => {
       },
     });
     const user = userEvent.setup();
-    renderAt('/student/trail/part/T3.5/play');
+    router = renderAt('/student/trail/part/T3.5/play');
     await screen.findByRole('heading', { name: 'Que nota é esta?' });
     for (let i = 0; i < 10; i++) {
       const q = questions[i]!;
@@ -208,11 +243,35 @@ describe('trail round', () => {
     expect(screen.getByText(/^Era .*\. Você respondeu .*\.$/)).toBeInTheDocument();
   });
 
+  it('the stage is done: what it trained, the same goals as at the start, and the next one opened', async () => {
+    await play(outcome({ outcome: 'stageDone', goodRounds: 2, nextStage: 'T4', nextStageReady: true }), 10);
+    expect(await screen.findByRole('heading', { name: 'Etapa concluída!' })).toBeInTheDocument();
+    expect(screen.getByText('T3 · Pauta e clave de sol')).toBeInTheDocument();
+    const goals = screen.getByRole('list', { name: 'Nesta etapa você treinou:' });
+    expect(
+      within(goals)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(Object.values(ptBR.trail.goals.stages.T3));
+    expect(screen.getByText('T4 aberta!').parentElement).toHaveTextContent(
+      'T4 aberta!Clave de fá e linhas suplementares',
+    );
+    expect(screen.queryByText(/rodadas na/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Começar a T4' })).toHaveClass('bg-destaque');
+    expect(screen.getByRole('button', { name: 'Voltar ao início' })).toBeInTheDocument();
+  });
+
+  it('after the last stage there is no next line', async () => {
+    await play(outcome({ outcome: 'stageDone', goodRounds: 2 }), 10);
+    expect(await screen.findByRole('heading', { name: 'Etapa concluída!' })).toBeInTheDocument();
+    expect(screen.queryByText(/aberta!|em breve/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Voltar ao início' })).toHaveClass('bg-destaque');
+  });
+
   it('the stage is done: the next one is coming soon', async () => {
-    await play(outcome({ outcome: 'stageDone', goodRounds: 2, nextStage: 'T4', roundsInStage: 3 }), 10);
-    expect(await screen.findByRole('heading', { name: 'Você terminou a T3!' })).toBeInTheDocument();
+    await play(outcome({ outcome: 'stageDone', goodRounds: 2, nextStage: 'T4' }), 10);
+    expect(await screen.findByRole('heading', { name: 'Etapa concluída!' })).toBeInTheDocument();
     expect(screen.getByText('A T4 chega em breve.')).toBeInTheDocument();
-    expect(screen.getByText('3 rodadas na T3')).toBeInTheDocument();
     // one filled button: the orange one
     expect(screen.getByRole('button', { name: 'Voltar ao início' })).toHaveClass('bg-destaque');
     expect(screen.queryByRole('button', { name: /Começar a/ })).not.toBeInTheDocument();
@@ -225,14 +284,33 @@ describe('trail round', () => {
     const stamp = screen.getByRole('img', { name: /^Carimbo da parte 5, / });
     expect(screen.getByText('Você ganhou um carimbo!')).toBeInTheDocument();
     expect(screen.getByText(/^Parte 5 · /)).toBeInTheDocument();
+    // the part that opened names the button
+    expect(screen.getByRole('button', { name: 'Continuar: Leia e toque' })).toBeInTheDocument();
     // after the grade, never before it
     expect(screen.getByRole('status').compareDocumentPosition(stamp) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('"Continuar: <parte>" opens the part that opened next: its round when it has no card', async () => {
+    const sent = await play(outcome({ outcome: 'substageDone', goodRounds: 2, nextSubstage: 'T3.6' }), 10);
+    await userEvent.click(await screen.findByRole('button', { name: 'Continuar: Leia e toque' }));
+    expect(router.state.location.pathname).toBe('/student/trail/part/T3.6/play');
+    // a new round, of the new part
+    await waitFor(() => expect(sent).toContainEqual({ substage: 'T3.6', cardSeen: false }));
+  });
+
+  it('"Continuar: <parte>" goes through the card of the next part, never seen yet', async () => {
+    // a teacher opened the stage from the middle: the part left behind comes next
+    await play(outcome({ outcome: 'substageDone', goodRounds: 2, nextSubstage: 'T3.3' }), 10);
+    await userEvent.click(await screen.findByRole('button', { name: 'Continuar: A clave de sol' }));
+    expect(router.state.location.pathname).toBe('/student/trail/part/T3.3');
   });
 
   it('a part already finished (another tab) or an answer sent again announce no stamp', async () => {
     await play(outcome({ outcome: 'substageDone', goodRounds: 2, stampEarned: false }), 10);
     expect(await screen.findByRole('heading', { name: 'Parte concluída!' })).toBeInTheDocument();
     expect(screen.queryByText('Você ganhou um carimbo!')).not.toBeInTheDocument();
+    // no part opened next: the button stays as it was
+    expect(screen.getByRole('button', { name: 'Voltar à etapa' })).toBeInTheDocument();
   });
 
   it('the grade came back without the trail result: the plain result, no stamp', async () => {
@@ -244,7 +322,7 @@ describe('trail round', () => {
 
   it('the last part of the stage: the stamp right under the title', async () => {
     await play(outcome({ outcome: 'stageDone', goodRounds: 2, nextStage: 'T4', stampEarned: true }), 10);
-    const title = await screen.findByRole('heading', { name: 'Você terminou a T3!' });
+    const title = await screen.findByRole('heading', { name: 'Etapa concluída!' });
     const stamp = screen.getByRole('img', { name: /^Carimbo da parte 5, / });
     expect(title.compareDocumentPosition(stamp) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByText('Você ganhou um carimbo!')).toBeInTheDocument();

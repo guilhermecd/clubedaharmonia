@@ -5,7 +5,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { resumableRound, useStartTrailRound } from '../api/generated';
 import { RoundResult, SoundGate, StageCompleted, TrailRoundResult } from '../components/organisms';
 import { TrailRound } from '../games/TrailRound';
-import { needsListening, partCardPath, stageOf, stagePath } from './trail-paths';
+import { needsListening, partCardPath, partStartPath, stageOf, stagePath } from './trail-paths';
 import { substageTitle } from '../game-text/trail-text';
 
 /**
@@ -13,9 +13,14 @@ import { substageTitle } from '../game-text/trail-text';
  * says what the round did (next level, part done, stage done); the end screen follows it.
  */
 export function TrailRoundPage() {
+  const { substage = '' } = useParams();
+  // "Continuar: <parte>" goes from one part's round to the next on this same route: a new part, a new round
+  return <PartRound key={substage} substage={substage} />;
+}
+
+function PartRound({ substage }: { substage: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { substage = '' } = useParams();
   const [search] = useSearchParams();
   const start = useStartTrailRound();
   const stage = stageOf(substage);
@@ -67,6 +72,16 @@ export function TrailRoundPage() {
               hasCard={hasCard}
               onPlay={end.restart}
               onBackToStage={() => void navigate(stagePath(stage))}
+              // the part the API has just opened: it never had a round, so its card was never seen
+              onNextPart={(next) =>
+                void navigate(
+                  partStartPath({
+                    substage: next,
+                    hasCard: findSubstage(next)?.substage.hasCard ?? false,
+                    cardSeen: false,
+                  }),
+                )
+              }
               onSeeCard={() => void navigate(partCardPath(substage))}
             />
           );

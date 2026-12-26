@@ -15,6 +15,7 @@ export function TrailPage() {
     <StudentTemplate back={{ to: '/student', label: t('trail.backHome') }} crumb={t('trail.name')}>
       <div className="flex flex-col gap-1.5">
         <h1 className="text-[30px] leading-9 font-extrabold tracking-tight">{t('trail.phase1')}</h1>
+        <p className="text-lg leading-7 text-texto-secundario">{t('trail.goals.phase1')}</p>
         {trail.data && (
           <>
             <p className="text-base leading-6 text-texto-secundario">

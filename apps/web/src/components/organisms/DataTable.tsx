@@ -65,6 +65,8 @@ export interface ChildRows<T> {
   of: (row: T) => readonly T[];
   isOpen: (row: T) => boolean;
   onToggle: (row: T) => void;
+  /** Shown across the whole table, between an open row and the rows inside it (the goals of a stage). */
+  intro?: (row: T) => ReactNode;
 }
 
 /**
@@ -97,11 +99,16 @@ export function DataTable<T>({
     columns.find((c) => c.id === sort?.by),
     sort?.dir ?? 'asc',
   );
-  /** Each row, followed by the ones inside it when it is open. */
-  const shown = sorted.flatMap((row) => [
-    { row, child: false },
-    ...(childRows?.isOpen(row) ? childRows.of(row).map((r) => ({ row: r, child: true })) : []),
-  ]);
+  /** Each row, followed by the ones inside it when it is open (after its intro, when it has one). */
+  const shown = sorted.flatMap((row) => {
+    const open = childRows?.isOpen(row) ?? false;
+    const intro = open ? childRows?.intro?.(row) : undefined;
+    return [
+      { row, child: false, intro: undefined as ReactNode },
+      ...(intro ? [{ row, child: true, intro }] : []),
+      ...(open ? childRows!.of(row).map((r) => ({ row: r, child: true, intro: undefined as ReactNode })) : []),
+    ];
+  });
   const opens = (row: T, child: boolean) => !child && childRows !== undefined && childRows.of(row).length > 0;
   const primary = columns.find((c) => c.primary) ?? columns[0]!;
 
@@ -153,44 +160,50 @@ export function DataTable<T>({
   if (asCards) {
     return (
       <Card as="ul" padding="none" aria-label={caption} className="divide-y divide-borda">
-        {shown.map(({ row, child }) => (
-          // the click on the row only widens the target of its link or button
-          // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
-          <li
-            key={getRowId(row)}
-            id={childRows && `row-${getRowId(row)}`}
-            onClick={openRow(row, child) || undefined}
-            className={`flex flex-col gap-1 p-4 ${child ? 'pl-9' : ''} ${rowStyle(row, child)}`}
-          >
-            <div className="flex items-center gap-1 text-lg font-bold text-texto">
-              {columns
-                .filter((c) => c.lead)
-                .map((c) => (
-                  <span key={c.id} className="-ml-3">
-                    {c.cell(row)}
-                  </span>
-                ))}
-              <div className="min-w-0 flex-1">{title(row, child)}</div>
-            </div>
-            <dl className="flex flex-col gap-1">
-              {columns
-                .filter((c) => c !== primary && !c.hideOnMobile && !c.lead)
-                .map((c) => ({ c, content: c.cell(row) }))
-                // a cell with nothing to say has no line
-                .filter(({ content }) => content !== null)
-                .map(({ c, content }) => (
-                  <div key={c.id} className="flex min-h-8 flex-wrap items-center gap-x-2 text-base">
-                    <dt className={c.hideHeader ? 'sr-only' : 'text-texto-secundario'}>{c.header}:</dt>
-                    <dd
-                      className={`text-texto ${c.hideHeader ? 'mt-2' : ''} ${childRows && !c.hideHeader ? 'flex-1' : ''}`}
-                    >
-                      {content}
-                    </dd>
-                  </div>
-                ))}
-            </dl>
-          </li>
-        ))}
+        {shown.map(({ row, child, intro }) =>
+          intro ? (
+            <li key={`${getRowId(row)}-intro`} className="bg-superficie p-4 pl-9">
+              {intro}
+            </li>
+          ) : (
+            // the click on the row only widens the target of its link or button
+            // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
+            <li
+              key={getRowId(row)}
+              id={childRows && `row-${getRowId(row)}`}
+              onClick={openRow(row, child) || undefined}
+              className={`flex flex-col gap-1 p-4 ${child ? 'pl-9' : ''} ${rowStyle(row, child)}`}
+            >
+              <div className="flex items-center gap-1 text-lg font-bold text-texto">
+                {columns
+                  .filter((c) => c.lead)
+                  .map((c) => (
+                    <span key={c.id} className="-ml-3">
+                      {c.cell(row)}
+                    </span>
+                  ))}
+                <div className="min-w-0 flex-1">{title(row, child)}</div>
+              </div>
+              <dl className="flex flex-col gap-1">
+                {columns
+                  .filter((c) => c !== primary && !c.hideOnMobile && !c.lead)
+                  .map((c) => ({ c, content: c.cell(row) }))
+                  // a cell with nothing to say has no line
+                  .filter(({ content }) => content !== null)
+                  .map(({ c, content }) => (
+                    <div key={c.id} className="flex min-h-8 flex-wrap items-center gap-x-2 text-base">
+                      <dt className={c.hideHeader ? 'sr-only' : 'text-texto-secundario'}>{c.header}:</dt>
+                      <dd
+                        className={`text-texto ${c.hideHeader ? 'mt-2' : ''} ${childRows && !c.hideHeader ? 'flex-1' : ''}`}
+                      >
+                        {content}
+                      </dd>
+                    </div>
+                  ))}
+              </dl>
+            </li>
+          ),
+        )}
       </Card>
     );
   }
@@ -234,34 +247,42 @@ export function DataTable<T>({
             </tr>
           </thead>
           <tbody>
-            {shown.map(({ row, child }) => (
-              // the click on the row only widens the target of its link or button
-              <tr
-                key={getRowId(row)}
-                id={childRows && `row-${getRowId(row)}`}
-                onClick={openRow(row, child) || undefined}
-                className={`border-t border-borda ${rowStyle(row, child)}`}
-              >
-                {columns.map((c) =>
-                  c === primary ? (
-                    <th
-                      key={c.id}
-                      scope="row"
-                      className={`h-16 ${cellStyle(c)} font-bold ${child ? 'pl-5! min-[1101px]:pl-10!' : ''}`}
-                    >
-                      {title(row, child)}
-                    </th>
-                  ) : (
-                    <td
-                      key={c.id}
-                      className={`h-16 ${cellStyle(c)} ${c.align === 'right' ? 'tabular-nums' : ''} ${child && c.lead ? 'pl-5! min-[1101px]:pl-10!' : ''}`}
-                    >
-                      {c.cell(row)}
-                    </td>
-                  ),
-                )}
-              </tr>
-            ))}
+            {shown.map(({ row, child, intro }) =>
+              intro ? (
+                <tr key={`${getRowId(row)}-intro`} className="border-t border-borda bg-superficie">
+                  <td colSpan={columns.length} className="px-5 py-4 min-[1101px]:pl-10">
+                    {intro}
+                  </td>
+                </tr>
+              ) : (
+                // the click on the row only widens the target of its link or button
+                <tr
+                  key={getRowId(row)}
+                  id={childRows && `row-${getRowId(row)}`}
+                  onClick={openRow(row, child) || undefined}
+                  className={`border-t border-borda ${rowStyle(row, child)}`}
+                >
+                  {columns.map((c) =>
+                    c === primary ? (
+                      <th
+                        key={c.id}
+                        scope="row"
+                        className={`h-16 ${cellStyle(c)} font-bold ${child ? 'pl-5! min-[1101px]:pl-10!' : ''}`}
+                      >
+                        {title(row, child)}
+                      </th>
+                    ) : (
+                      <td
+                        key={c.id}
+                        className={`h-16 ${cellStyle(c)} ${c.align === 'right' ? 'tabular-nums' : ''} ${child && c.lead ? 'pl-5! min-[1101px]:pl-10!' : ''}`}
+                      >
+                        {c.cell(row)}
+                      </td>
+                    ),
+                  )}
+                </tr>
+              ),
+            )}
           </tbody>
         </table>
       </div>

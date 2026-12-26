@@ -391,9 +391,10 @@ test('Revisão: the 3rd good round of level 2 finishes the T4, and the T5 opens'
   const { sessionId, level } = (await (await opened).json()) as { sessionId: string; level: number };
   expect(level).toBe(2);
   await playRound(page, info, sessionId);
-  await expect(page.getByText('T4 concluída')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Etapa concluída!' })).toBeVisible();
+  await expect(page.getByText('T4 · Clave de fá e linhas suplementares')).toBeVisible();
   // the test API opens every built stage, as homologação: T5 opens, as any next stage (in
   // production, where T5 is not authorized, it would be "A T5 chega em breve.")
-  await expect(page.getByRole('heading', { name: 'Você abriu a T5!' })).toBeVisible();
+  await expect(page.getByText('T5 aberta!')).toBeVisible();
   await expect(page.getByText(ptBR.trail.stages.T5).first()).toBeVisible();
 });

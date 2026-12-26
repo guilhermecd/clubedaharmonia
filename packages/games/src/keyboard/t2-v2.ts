@@ -369,7 +369,7 @@ function relationsTo(letter: Letter, known: readonly Letter[]): Relation[] {
 }
 
 /**
- * L2 · a name by its relation to others ("Toque a nota que mora entre o Ré e o Fá", "Toque a branca
+ * L2 · a name by its relation to others ("Toque a nota que fica entre o Ré e o Fá", "Toque a branca
  * logo depois do Dó"). Only names already taught; the relation is about names, so every key with
  * the name is right.
  */

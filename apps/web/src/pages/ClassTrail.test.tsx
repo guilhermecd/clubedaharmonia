@@ -87,6 +87,23 @@ describe('Trilha da turma: checked is released', () => {
     );
   });
 
+  it('opening a stage shows what the class trains in it, before the parts', async () => {
+    fakeTrail([]);
+    const user = userEvent.setup();
+    renderAt(PATH);
+    await user.click(await screen.findByRole('button', { name: 'T3 · Pauta e clave de sol' }));
+    const goals = screen.getByRole('list', { name: T.classGoalsTitle });
+    expect(
+      within(goals)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(Object.values(ptBR.trail.goals.stages.T3));
+    const firstPart = screen.getByRole('rowheader', { name: /^T3\.1 / });
+    expect(goals.compareDocumentPosition(firstPart) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // the official objectives stay in the sheets
+    expect(screen.queryByText(/T3-O\d/)).not.toBeInTheDocument();
+  });
+
   it('Desfazer goes back to exactly what was released before', async () => {
     const { sent, released } = fakeTrail(['T2.1', 'T2.5']);
     const user = userEvent.setup();

@@ -37,7 +37,7 @@ export class StepPromptDto {
   @ApiProperty({ enum: UP_DOWN }) readonly direction: 'up' | 'down';
 }
 export class BetweenPromptDto {
-  @ApiProperty({ enum: ['between'], description: '"Toque a nota que mora entre o Ré e o Fá"' })
+  @ApiProperty({ enum: ['between'], description: '"Toque a nota que fica entre o Ré e o Fá"' })
   readonly type: 'between';
   @ApiProperty({ enum: LETTERS }) readonly low: Letter;
   @ApiProperty({ enum: LETTERS }) readonly high: Letter;
@@ -108,7 +108,7 @@ export class NeighbourStimulusDto {
   @ApiPropertyOptional({ enum: [true], description: 'T2 v2.0: "na ordem das notas naturais"' }) readonly inOrder?: true;
 }
 export class BetweenStimulusDto {
-  @ApiProperty({ enum: ['between'], description: '"Que nota mora entre o Ré e o Fá?"' }) readonly type: 'between';
+  @ApiProperty({ enum: ['between'], description: '"Que nota fica entre o Ré e o Fá?"' }) readonly type: 'between';
   @ApiProperty({ enum: LETTERS }) readonly low: Letter;
   @ApiProperty({ enum: LETTERS }) readonly high: Letter;
   @ApiPropertyOptional({ enum: UP_DOWN, description: 'T2 v2.0: the way, said in the question' })

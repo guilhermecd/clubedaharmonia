@@ -12,9 +12,9 @@ const one = (stage: StageId, ...numbers: number[]): ObjectiveId[] => numbers.fla
 /**
  * The goals the student sees on the trail ("Nesta etapa você vai treinar"), by translation key, with
  * the official objectives each text sums up. The texts live in `packages/i18n` (`trail.goals`); the
- * objectives in the stage sheets (`docs/trilha/<stage>/FICHA.md` up to T4,
- * `OBJETIVOS-DE-APRENDIZAGEM.md` from T5). `goals.test.ts` checks that every built stage has 2 to 4
- * items, every playable part its sentence, and that every id here exists in the official documents.
+ * objectives are declared in each stage's `docs/trilha/<stage>/CONFIGURACAO.yaml` (and described in
+ * its sheet). `goals.test.ts` checks that every built stage has 2 to 4 items, every playable part its
+ * sentence, and that every id here exists in the CONFIGURACAO.yaml of its stage.
  * The ids never reach the screen.
  */
 export const GOAL_SOURCES = {

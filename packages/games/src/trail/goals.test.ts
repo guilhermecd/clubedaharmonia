@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ptBR } from '@clube/i18n';
 import { describe, expect, it } from 'vitest';
@@ -7,15 +7,16 @@ import { STAGES } from './stages';
 
 const TRILHA = fileURLToPath(new URL('../../../../docs/trilha/', import.meta.url));
 const folder = (stage: string) =>
-  readdirSync(TRILHA).find((name) => name.startsWith(`${stage}-`) && !name.endsWith('.md'));
+  readdirSync(TRILHA, { withFileTypes: true }).find(
+    (entry) => entry.isDirectory() && entry.name.startsWith(`${stage}-`),
+  )?.name;
 
-/** The official documents of a stage: the sheet and, from T5 on, the objectives file. */
+/**
+ * The structured source of a stage, `CONFIGURACAO.yaml`, where its objectives are declared. Never the
+ * Markdown: a change only in docs runs no test of the app (tools/ci, `select.test.ts`).
+ */
 function officialText(stage: string): string {
-  const dir = `${TRILHA}${folder(stage)}/`;
-  return ['FICHA.md', 'OBJETIVOS-DE-APRENDIZAGEM.md']
-    .filter((file) => existsSync(dir + file))
-    .map((file) => readFileSync(dir + file, 'utf8'))
-    .join('\n');
+  return readFileSync(`${TRILHA}${folder(stage)}/CONFIGURACAO.yaml`, 'utf8');
 }
 
 /** The text of a goal key in pt-BR (`trail.goals.parts.T3.5`). */
@@ -48,7 +49,7 @@ describe('goals on the trail', () => {
     for (const key of texts) expect(GOAL_SOURCES[key as GoalKey], key).toBeDefined();
   });
 
-  it('every objective cited exists in the official documents of its stage', () => {
+  it('every objective cited exists in the CONFIGURACAO.yaml of its stage', () => {
     for (const [key, ids] of Object.entries(GOAL_SOURCES)) {
       expect(ids.length, key).toBeGreaterThan(0);
       for (const id of ids) {

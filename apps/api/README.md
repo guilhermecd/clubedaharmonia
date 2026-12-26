@@ -11,7 +11,7 @@ pnpm exec prisma migrate dev  # aplica as migrações
 pnpm dev                      # API em http://localhost:3000
 ```
 
-- Swagger: http://localhost:3000/docs (JSON em `/docs-json`, usado para gerar os tipos do frontend)
+- Swagger: http://localhost:3000/docs (JSON em `/docs-json`, usado para gerar os tipos do frontend). Na homologação, em `/api/docs`; em produção, fechado (`setup-app.ts`).
 - Testes: `pnpm test` (precisa do banco no ar)
 - Ver os dados: `pnpm db:studio`
 

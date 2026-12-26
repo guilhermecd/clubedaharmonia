@@ -2,7 +2,7 @@ import { type INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 import { isAllowedOrigin } from './common/cors.js';
-import type { Env } from './config/env.js';
+import { type Env, HOMOLOGATION_API_PREFIX, isHomologationOrigin } from './config/env.js';
 import { QUESTION_MODELS, addQuestionUnions } from './games/dto/questions/question-unions.js';
 
 /** Setup shared by the running API and the tests. */
@@ -19,11 +19,18 @@ export function setupApp(app: INestApplication): void {
   // Every input DTO is validated; fields outside the DTO are rejected.
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
 
-  // the list of routes is for who develops, not for visitors
-  if (production) return;
+  // the list of routes is for who develops and tests, not for visitors: on a computer and in
+  // homologação (NODE_ENV=production there too, told apart by its site), never in production
+  const homologation = production && isHomologationOrigin(webOrigin);
+  if (production && !homologation) return;
+
+  const document = buildOpenApiDocument(app);
+  // in homologação the API is behind /api: "Try it out" calls through the prefix
+  if (homologation) document.servers = [{ url: HOMOLOGATION_API_PREFIX }];
 
   // Swagger UI at /docs; the JSON at /docs-json (and openapi.json) generates the frontend client.
-  SwaggerModule.setup('docs', app, buildOpenApiDocument(app), {
+  // The page loads its files by relative paths, so it also works under /api/docs.
+  SwaggerModule.setup('docs', app, document, {
     jsonDocumentUrl: 'docs-json',
     swaggerOptions: { persistAuthorization: true },
   });

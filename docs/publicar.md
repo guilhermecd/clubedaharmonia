@@ -63,7 +63,8 @@ Em **Settings › Domains**, adicione `teste.` + o domínio do projeto e crie, o
 - **Só professores convidados, sem alunos reais.** Antes de crianças usarem: política de privacidade, consentimento dos responsáveis e a questão dos dados guardados fora do Brasil (LGPD).
 - Não existe "esqueci minha senha".
 - Confirme no plano do Supabase se há cópia de segurança; até lá, trate os dados daqui como descartáveis.
-- Em produção, o Swagger fica fechado e as tentativas de entrar são limitadas: 300 a cada 15 minutos por endereço de internet (uma escola inteira usa o mesmo) e 20 contas novas de professor.
+- O Swagger abre só aqui na homologação, em `https://teste.clubedaharmonia.com.br/api/docs` (JSON em `/api/docs-json`; o "Try it out" chama pela própria `/api`). A API reconhece a homologação pelo `WEB_ORIGIN`; em produção, com outro site, o Swagger fica fechado.
+- Com `NODE_ENV=production` (aqui e em produção), as tentativas de entrar são limitadas: 300 a cada 15 minutos por endereço de internet (uma escola inteira usa o mesmo) e 20 contas novas de professor.
 - A conexão com o banco é sempre criptografada. Para também conferir a identidade do servidor, baixe o certificado em **Database › Settings › SSL** e cole o texto em `DATABASE_CA_CERT`.
 
 ## Medido na imagem, com 512 MB e 1 processador

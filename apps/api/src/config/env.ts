@@ -46,6 +46,20 @@ export class Env {
 export const HOMOLOGATION_ORIGINS: readonly string[] = ['https://teste.clubedaharmonia.com.br'];
 
 /**
+ * Where the API answers on the site of homologação: the ingress of `.do/app.yaml` sends `/api/...`
+ * to the API without the prefix, so the Swagger tells its "Try it out" to call through it.
+ */
+export const HOMOLOGATION_API_PREFIX = '/api';
+
+/** Whether `WEB_ORIGIN` is the site of homologação, and only it (every origin, comma-separated). */
+export function isHomologationOrigin(webOrigin: string): boolean {
+  return webOrigin
+    .split(',')
+    .map((origin) => origin.trim())
+    .every((origin) => HOMOLOGATION_ORIGINS.includes(origin));
+}
+
+/**
  * Whether the API may open every built stage (`STAGE_AVAILABILITY=implemented`) for this web app:
  * only if every origin of `WEB_ORIGIN` is a computer of development or the site of homologação.
  * A copy of the homologação settings pasted into production fails here and the API does not start

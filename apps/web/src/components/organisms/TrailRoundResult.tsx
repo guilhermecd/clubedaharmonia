@@ -111,7 +111,13 @@ export function TrailRoundResult({
         <Heading level={2} size="card">
           {t('trail.result.levelsOfPart')}
         </Heading>
-        <LevelBars level={outcome.level} levels={outcome.levels} done={outcome.outcome === 'substageDone'} />
+        <LevelBars
+          level={outcome.level}
+          levels={outcome.levels}
+          goodRounds={outcome.goodRounds}
+          roundsNeeded={outcome.roundsNeeded}
+          done={outcome.outcome === 'substageDone'}
+        />
         {passed && outcome.outcome !== 'substageDone' && (
           <p className="text-base leading-6 text-texto-secundario">
             {outcome.outcome === 'goodRound'

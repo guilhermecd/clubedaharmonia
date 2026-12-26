@@ -41,7 +41,7 @@ export function SubstageList({
                   </span>
                 </span>
               </div>
-              <LevelBars level={s.level} levels={s.levels} />
+              <LevelBars level={s.level} levels={s.levels} goodRounds={s.goodRounds} roundsNeeded={s.roundsNeeded} />
               {s.playable ? (
                 <Button
                   variant={s.substage === firstOpen ? 'accent' : 'primary'}

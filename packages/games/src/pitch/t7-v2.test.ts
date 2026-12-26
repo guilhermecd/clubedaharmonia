@@ -39,13 +39,14 @@ import { midiOfPitchName } from '../listen/pitch';
 import type { ListenQuestion } from '../listen/questions';
 import type { MeterScore } from '../rhythm/meter-questions';
 import { T7 } from '../trail/t7';
-import type {
-  NoteName,
-  NotePairsQuestion,
-  PathSequenceQuestion,
-  PitchOption,
-  PitchPair,
-  PitchQuestion,
+import {
+  type NoteName,
+  type NotePairsQuestion,
+  type PathSequenceQuestion,
+  type PitchOption,
+  type PitchPair,
+  type PitchQuestion,
+  pairNotes,
 } from './questions';
 import { T7_GAP_SECONDS, T7_NOTE_SECONDS } from './t7-common';
 import { MODELS } from './t7-measure';
@@ -93,7 +94,7 @@ const keysOf = (view: KeyboardView) => keyboard(view.first, view.whiteKeys).map(
 /** The pitch of a name at the octave the pair gives it. */
 const nameMidi = (name: NoteName, octave: number) =>
   midiOf(pitchedNote(name.letter, octave, name.sign === 'sharp' ? 1 : name.sign === 'flat' ? -1 : 0));
-const sizeOf = ([a, b]: PitchPair) => semitonesBetween(a, b);
+const sizeOf = (p: PitchPair) => semitonesBetween(...pairNotes(p));
 
 describe('T7 follows its sheet', () => {
   it('11 parts with their games, levels and closing review; 23 levels and 35 rounds', () => {
@@ -207,8 +208,21 @@ describe('every drawn question of T7', () => {
     for (const id of ['P4', 'Q1', 'Q2', 'Q4', 'Q5']) expect(modality[id], id).toBe('constructive');
     for (const id of ['D3', 'T1', 'K1', 'M4', 'C1', 'Q3', 'Q6']) expect(modality[id], id).toBe('visual');
     expect(central).toMatchObject({ D1: 'C17.a', D3: 'C17.a', L4: 'C17.d', T4: 'C17.c', A1: 'C18.a', A5: 'C18.b' });
+    expect(central).toMatchObject({ T2: 'C17.b', T5: 'C17', T6: 'C17' });
     expect(central).toMatchObject({ E2: 'C19.a', E5: 'C19.b', P2: 'C08', P4: 'C09', K3: 'C18.c', K9: 'C18.d' });
     expect(central).toMatchObject({ M2: 'C17.c', M5: 'C17.b', C3: 'C19.c', Q1: 'C17.e', Q5: 'C17.e' });
+  });
+
+  it('the competency recorded is listed by the objective it serves (a dimension counts under its competency)', () => {
+    const outside = new Set<string>();
+    for (const q of all()) {
+      const listed = T7_OBJECTIVE_COMPETENCIES[q.origin ?? q.objective]!;
+      for (const c of q.competencies)
+        // C17 alone (T5 and T6, T7-I01) stands under any of its dimensions
+        if (!listed.some((l) => l === c || l === c.split('.')[0] || l.startsWith(`${c}.`)))
+          outside.add(`${q.origin ?? q.objective} ${q.family} ${c}`);
+    }
+    expect([...outside]).toEqual([]);
   });
 
   it('the right option of a choice goes to every place (floor or ceiling over many rounds)', () => {
@@ -284,7 +298,13 @@ describe('distances (T7.1, T7.2, T7.7, T7.8)', () => {
           ...q.options.map((o) => (o.kind === 'keys' ? { type: 'keys' as const, keyboard: o.keyboard } : undefined)),
         ];
         const fromNames =
-          q.visual?.type === 'names' ? [q.visual.pair[0].note.letter + q.visual.pair[1].note.letter] : [];
+          q.visual?.type === 'names'
+            ? [
+                pairNotes(q.visual.pair)
+                  .map((n) => n.note.letter)
+                  .join(''),
+              ]
+            : [];
         const fromKeys = views.flatMap((v) =>
           v?.type === 'keys' && v.keyboard.lit[1]! - v.keyboard.lit[0]! === 1 ? [v.keyboard.lit[0]! % 12] : [],
         );
@@ -354,7 +374,8 @@ describe('distances (T7.1, T7.2, T7.7, T7.8)', () => {
       for (const q of pitchOf(family)) {
         const wrong = q.options.map((o) => {
           if (o.kind !== 'card' || o.visual.type !== 'names' || o.claim.type !== 'word') throw new Error(family);
-          const truth = family === 'M5' ? distanceClass(sizeOf(o.visual.pair)) : semitoneKind(...o.visual.pair);
+          const truth =
+            family === 'M5' ? distanceClass(sizeOf(o.visual.pair)) : semitoneKind(...pairNotes(o.visual.pair));
           return truth !== o.claim.value;
         });
         expect(wrong.filter(Boolean), family).toHaveLength(1);
@@ -378,9 +399,9 @@ describe('distances (T7.1, T7.2, T7.7, T7.8)', () => {
         for (const o of q.options) if (o.kind === 'pair') pairs.push(o.pair);
         for (const o of q.options) if (o.kind === 'card' && o.visual.type === 'names') pairs.push(o.visual.pair);
         for (const p of pairs) expect(Math.abs(sizeOf(p)), family).toBe(1);
-        if (family === 'C1') expect(right(q)).toEqual({ kind: 'word', value: semitoneKind(...pairs[0]!) });
+        if (family === 'C1') expect(right(q)).toEqual({ kind: 'word', value: semitoneKind(...pairNotes(pairs[0]!)) });
         if (family === 'C2') {
-          const kinds = q.options.map((o) => (o.kind === 'pair' ? semitoneKind(...o.pair) : undefined));
+          const kinds = q.options.map((o) => (o.kind === 'pair' ? semitoneKind(...pairNotes(o.pair)) : undefined));
           const asked = q.ask === 'whichChromatic' ? 'chromatic' : 'diatonic';
           expect(kinds.filter((k) => k === asked)).toHaveLength(1);
           expect(kinds[q.correctIndex]).toBe(asked);

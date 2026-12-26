@@ -128,9 +128,10 @@ const EVIDENCE: Readonly<Record<string, { central: string; possible: readonly st
       { central: 'C17.d', possible: ['C01', 'C17.a'], modality: 'auditory' as const },
     ]),
   ),
-  ...Object.fromEntries(
-    ['T1', 'T2', 'T3', 'T5', 'T6'].map((id) => [id, { central: 'C17.b', possible: ['C06', 'C02'] }]),
-  ),
+  ...Object.fromEntries(['T1', 'T2', 'T3'].map((id) => [id, { central: 'C17.b', possible: ['C06', 'C02'] }])),
+  // T7-I01: the table of evidence says C17.b, the objective T7.2.N2 lists C17.c; both agree only on
+  // C17. Recorded without the dimension until the pedagogical decision (as F5 of T6, T6-I01).
+  ...Object.fromEntries(['T5', 'T6'].map((id) => [id, { central: 'C17', possible: ['C06', 'C02'] }])),
   T4: { central: 'C17.c', possible: ['C06', 'C02'] },
   A1: { central: 'C18.a', possible: ['C17.c', 'C02'] },
   A3: { central: 'C18.a', possible: ['C17.c', 'C02'] },

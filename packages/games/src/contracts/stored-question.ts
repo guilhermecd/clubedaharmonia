@@ -195,7 +195,8 @@ const listenOption = z.discriminatedUnion('kind', [
 ]);
 
 // T7
-const pitchPair = z.tuple([pitched, pitched]);
+// a pair is an array of exactly two (Swagger has no tuples)
+const pitchPair = z.array(pitched).length(2);
 const writtenNote = z.object({
   letter,
   octave: int,

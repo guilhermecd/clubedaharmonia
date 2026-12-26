@@ -10,6 +10,7 @@ import {
   whiteKeyNote,
 } from '@clube/theory';
 import type { TFunction } from 'i18next';
+import { t7FindFeedback, t7FindText } from './pitch-text';
 import { staffTouchFeedback, touchNames } from './staff-game-text';
 
 /** Dó-Ré-Mi name of a letter (stage 1 has no letters on screen). */
@@ -86,6 +87,13 @@ export function findPromptText(t: TFunction, prompt: FindPrompt, taps: number): 
       return { title: t('find.staff') };
     case 'staffPair':
       return { title: t(prompt.direction === 'up' ? 'find.staffHigher' : 'find.staffLower') };
+    // T7: the lit keys are not known here (the Revisão): "Toque o Mi♭" without them
+    case 'move':
+    case 'spelled':
+    case 'cancel':
+    case 'path':
+    case 'measure':
+      return t7FindText(t, prompt, []);
   }
 }
 
@@ -245,6 +253,9 @@ function promptFeedback(
     }
     case 'staff':
       if (result === 'partial') return otherOctave(t, prompt.note);
+      // T7.5: an altered note said with its sign ("O Lá♭ é a tecla marcada em verde.")
+      if (prompt.note.note.accidental !== 0)
+        return t7FindFeedback(t, { type: 'spelled', note: prompt.note }, result, tapped, undefined);
       return staffTouchFeedback(t, prompt.note, first, result === 'correct', clef);
     case 'staffPair': {
       const asked = noteToTap(prompt)!;
@@ -255,6 +266,12 @@ function promptFeedback(
       if (!theOther) return feedback;
       return { ...feedback, line: t(prompt.direction === 'up' ? 'staff.touch.pairHigher' : 'staff.touch.pairLower') };
     }
+    case 'move':
+    case 'spelled':
+    case 'cancel':
+    case 'path':
+    case 'measure':
+      return t7FindFeedback(t, prompt, result, tapped, undefined);
   }
 }
 

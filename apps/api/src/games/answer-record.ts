@@ -3,12 +3,13 @@ import {
   type TrailGrade,
   type TrailQuestion,
   keySequenceCounts,
+  pathStepsRightOf,
   missedCard,
   missedNote,
   optionSetRight,
   soundSequenceRight,
 } from '@clube/games';
-import { type PitchedNote, noteAtStep, totalUnits } from '@clube/theory';
+import { type PitchedNote, accidentalOfSign, noteAtStep, pitchedNote, totalUnits } from '@clube/theory';
 import type { Prisma } from '../generated/prisma/client.js';
 import type { AnswerResultDto, SubmitAnswerDto } from './dto/answer.dto.js';
 import type { StoredQuestion } from './stored-question.js';
@@ -24,6 +25,7 @@ export function trailAnswer({
   keys,
   optionIndex,
   step,
+  sign,
   pairs,
   names,
   order,
@@ -33,7 +35,7 @@ export function trailAnswer({
   if (optionIndexes !== undefined) return { optionIndexes };
   if (keys !== undefined) return { keys };
   if (optionIndex !== undefined) return { optionIndex };
-  if (step !== undefined) return { step };
+  if (step !== undefined) return sign !== undefined ? { step, sign } : { step };
   if (pairs !== undefined) return { pairs };
   return names !== undefined ? { names } : undefined;
 }
@@ -53,6 +55,7 @@ export function answerResult(grade: TrailGrade, finished: boolean, correctCount:
     ...(grade.correctNames ? { correctNames: [...grade.correctNames] } : {}),
     ...(grade.correctOrder ? { correctOrder: [...grade.correctOrder] } : {}),
     ...(grade.correctIndexes ? { correctIndexes: [...grade.correctIndexes] } : {}),
+    ...(grade.correctSign ? { correctSign: grade.correctSign } : {}),
     finished,
     correctCount,
   };
@@ -66,8 +69,14 @@ const canonical = (answer: TrailAnswer) =>
 
 /** What the API expects as the answer to a question, for whoever sent something else. */
 export function answerHelp(question: TrailQuestion): string {
+  if (question.kind === 'find' && question.prompt.type === 'path')
+    return `send keys: ${question.taps} key(s) of the keyboard, one per step, a key may come again`;
   if (question.kind === 'find') return `send keys: ${question.taps} key(s)`;
+  if (question.kind === 'place' && question.signs)
+    return `send step (from ${question.minStep} to ${question.maxStep}) and sign: none, sharp, flat or natural`;
   if (question.kind === 'place') return `send step: from ${question.minStep} to ${question.maxStep}`;
+  if (question.kind === 'notePairs') return 'send pairs: the position of a different name for each name';
+  if (question.kind === 'pathSequence') return `send order: ${question.steps.length} card(s), each one once`;
   if (question.kind === 'pairs') return 'send pairs: the position of a different name for each card';
   if (question.kind === 'rhythmPairs') return 'send pairs: the position of a different partner for each card';
   if (question.kind === 'fill')
@@ -90,6 +99,11 @@ export function answerHelp(question: TrailQuestion): string {
 /** The note a question asks to read or to write on the staff, if it does. With several notes, the first one missed. */
 function noteRead(q: TrailQuestion, answer: TrailAnswer): PitchedNote | undefined {
   if (q.kind === 'staff' || q.kind === 'sameNote') return q.note;
+  if (q.kind === 'place' && q.prompt.type === 'spelled') {
+    // T7 (P4): the note asked for, with its sign
+    const at = noteAtStep(q.targets[0]!, q.clefSign ?? 'treble');
+    return pitchedNote(at.note.letter, at.octave, accidentalOfSign(q.prompt.sign) ?? 0);
+  }
   if (q.kind === 'place') return noteAtStep(q.targets[0]!, q.clefSign ?? 'treble');
   if (q.kind === 'pairs') return q.cards[missedCard(q.matches, answer)]!.note;
   if (q.kind === 'sequence') return q.notes[missedNote(q.answer, answer)];
@@ -160,6 +174,37 @@ export function componentsOf(question: TrailQuestion, answer: TrailAnswer) {
       components: {
         right: question.matches.filter((m, i) => answer.pairs[i] === m).length,
         total: question.matches.length,
+      },
+    };
+  }
+  // T7.10 (Q2, Q5): the places right, out of all
+  if (question.kind === 'pathSequence' && 'order' in answer) {
+    return {
+      components: {
+        right: question.answer.filter((card, i) => answer.order[i] === card).length,
+        total: question.answer.length,
+      },
+    };
+  }
+  // T7 (E2, E5): the links right, out of 3
+  if (question.kind === 'notePairs' && 'pairs' in answer) {
+    return {
+      components: {
+        right: question.matches.filter((m, i) => answer.pairs[i] === m).length,
+        total: question.matches.length,
+      },
+    };
+  }
+  // T7.10 (Q1, Q4, pitch_path): the steps right, each from the key chosen before, out of all
+  if (question.kind === 'find' && question.prompt.type === 'path' && 'keys' in answer) {
+    return { components: { right: pathStepsRightOf(question, answer.keys), total: question.prompt.steps.length } };
+  }
+  // T7 (P4): the place and the sign, apart
+  if (question.kind === 'place' && question.signs && question.prompt.type === 'spelled' && 'step' in answer) {
+    return {
+      components: {
+        place: answer.step === question.targets[0],
+        sign: 'sign' in answer && answer.sign === question.prompt.sign,
       },
     };
   }

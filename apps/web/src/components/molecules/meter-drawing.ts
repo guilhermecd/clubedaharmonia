@@ -1,6 +1,6 @@
 import type { MeterScore } from '@clube/games';
 import { type MeterNote, beatBeams, hasStem } from '@clube/theory';
-import { FIGURE_CODE } from './staff-drawing';
+import { FIGURE_CODE, SIGN_CODE } from './staff-drawing';
 
 /**
  * T6 · How a written stretch is drawn (sheet T6, "Representação"): a rhythm line (one line, five
@@ -32,6 +32,8 @@ const BOTTOM_LINE = TOP_LINE + 4 * GAP;
 
 const PER_NOTE = 32;
 const PER_DOT = 8;
+/** Room for a sign (♯ ♭ ♮) before a note (T7.6). */
+const PER_SIGN = 12;
 const PER_BAR = 14;
 const CLEF = 34;
 const METER = 26;
@@ -47,6 +49,7 @@ export function meterWidth(score: MeterScore): number {
     (score.time ? METER : 0) +
     PER_NOTE * Math.max(notes, score.fullRest ? 3 : 1) +
     PER_DOT * dots +
+    PER_SIGN * score.notes.filter((n) => n.sign && n.sign !== 'none').length +
     PER_BAR * score.bars.length
   );
 }
@@ -78,8 +81,20 @@ function add(svg: SVGSVGElement, tag: string, attributes: Record<string, string 
 
 /** Draws a written stretch into the container, as SVG (VexFlow with Bravura, loaded with the first drawing). */
 export async function drawMeter(container: HTMLElement, drawing: MeterDrawing): Promise<void> {
-  const { BarNote, BarlineType, Beam, Dot, Formatter, GhostNote, Renderer, Stave, StaveNote, StaveTie, Voice } =
-    await import('vexflow/bravura');
+  const {
+    Accidental,
+    BarNote,
+    BarlineType,
+    Beam,
+    Dot,
+    Formatter,
+    GhostNote,
+    Renderer,
+    Stave,
+    StaveNote,
+    StaveTie,
+    Voice,
+  } = await import('vexflow/bravura');
   await document.fonts?.load('30px Bravura');
   const { score, color, markColor, width, barAt } = drawing;
   container.replaceChildren();
@@ -115,6 +130,8 @@ export async function drawMeter(container: HTMLElement, drawing: MeterDrawing): 
       ...(score.fullRest ? { alignCenter: true } : {}),
     });
     if (n.dotted) Dot.buildAndAttach([note], { all: true });
+    // T7.6: the sign as printed (the sound comes from the bar, never from the drawing)
+    if (staff && n.sign && SIGN_CODE[n.sign]) note.addModifier(new Accidental(SIGN_CODE[n.sign]), 0);
     note.setStyle({ fillStyle: color, strokeStyle: color });
     note.setLedgerLineStyle({ fillStyle: color, strokeStyle: color, lineWidth: 1.6 });
     return note;
@@ -157,6 +174,21 @@ export async function drawMeter(container: HTMLElement, drawing: MeterDrawing): 
   if (score.pair !== undefined && made[score.pair] && made[score.pair + 1]) {
     const left = made[score.pair]!.getAbsoluteX() - 8;
     const right = made[score.pair + 1]!.getAbsoluteX() + made[score.pair + 1]!.getGlyphWidth() + 14;
+    add(svg, 'rect', {
+      ...mark,
+      x: left,
+      y: TOP_LINE - 26,
+      width: right - left,
+      height: BOTTOM_LINE - TOP_LINE + 40,
+      rx: 8,
+    });
+  }
+  // T7.6: the note asked about, outlined (never bigger nor in another color)
+  if (score.marked !== undefined && made[score.marked]) {
+    const note = made[score.marked]!;
+    const left =
+      note.getAbsoluteX() - (score.notes[score.marked]!.sign && score.notes[score.marked]!.sign !== 'none' ? 20 : 8);
+    const right = note.getAbsoluteX() + note.getGlyphWidth() + 8;
     add(svg, 'rect', {
       ...mark,
       x: left,

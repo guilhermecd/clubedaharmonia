@@ -2369,6 +2369,15 @@
                 "$ref": "#/components/schemas/MeterQuestionDto"
               },
               {
+                "$ref": "#/components/schemas/PitchQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/NotePairsQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/PathSequenceQuestionDto"
+              },
+              {
                 "$ref": "#/components/schemas/SequenceQuestionDto"
               }
             ],
@@ -2394,6 +2403,9 @@
                 "fill": "#/components/schemas/FillQuestionDto",
                 "rhythmSequence": "#/components/schemas/RhythmSequenceQuestionDto",
                 "meter": "#/components/schemas/MeterQuestionDto",
+                "pitch": "#/components/schemas/PitchQuestionDto",
+                "notePairs": "#/components/schemas/NotePairsQuestionDto",
+                "pathSequence": "#/components/schemas/PathSequenceQuestionDto",
                 "sequence": "#/components/schemas/SequenceQuestionDto"
               }
             },
@@ -2419,6 +2431,16 @@
           },
           "step": {
             "type": "number"
+          },
+          "sign": {
+            "type": "string",
+            "enum": [
+              "none",
+              "sharp",
+              "flat",
+              "natural"
+            ],
+            "description": "T7 (P4): the sign written with the place"
           },
           "pairs": {
             "type": "array",
@@ -2553,7 +2575,7 @@
               "partial",
               "wrong"
             ],
-            "description": "✓, ~ (some of the keys or pairs, half of the names in order or more, the right name in another octave; T1 v2.0, soundSequence: at least one place right; X2: one of the two; T5 v2.0, fill: a length at most 1 beat away, or the right length with the wrong rests; rhythmSequence: at least one place right; T6, fill: a length at most 1 beat away, or the right length with the wrong rests or dotted figures; rhythmSequence (O6): at least half the places right) or ✗"
+            "description": "✓, ~ (some of the keys or pairs, half of the names in order or more, the right name in another octave; T1 v2.0, soundSequence: at least one place right; X2: one of the two; T5 v2.0, fill: a length at most 1 beat away, or the right length with the wrong rests; rhythmSequence: at least one place right; T6, fill: a length at most 1 beat away, or the right length with the wrong rests or dotted figures; rhythmSequence (O6): at least half the places right; T7, Caminho das notas and pathSequence: at least half the steps or places right; notePairs: one link; place with signs: the right place with another sign, the letter and sign in another octave, or the same sound under another name) or ✗"
           },
           "correctIndex": {
             "type": "number",
@@ -2574,6 +2596,16 @@
             "items": {
               "type": "number"
             }
+          },
+          "correctSign": {
+            "type": "string",
+            "enum": [
+              "none",
+              "sharp",
+              "flat",
+              "natural"
+            ],
+            "description": "T7, Ponha na pauta with signs: the sign to write"
           },
           "correctPairs": {
             "description": "Pares: for each card, the position of its name",
@@ -2777,6 +2809,16 @@
             "example": 3,
             "description": "Ponha na pauta (place): where the note was left, in steps above the bottom line (0)"
           },
+          "sign": {
+            "type": "string",
+            "enum": [
+              "none",
+              "sharp",
+              "flat",
+              "natural"
+            ],
+            "description": "T7, Ponha na pauta with signs: the sign chosen for the note (sent with `step`)"
+          },
           "pairs": {
             "example": [
               2,
@@ -2961,6 +3003,15 @@
                   "$ref": "#/components/schemas/MeterQuestionDto"
                 },
                 {
+                  "$ref": "#/components/schemas/PitchQuestionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/NotePairsQuestionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/PathSequenceQuestionDto"
+                },
+                {
                   "$ref": "#/components/schemas/SequenceQuestionDto"
                 }
               ],
@@ -2986,6 +3037,9 @@
                   "fill": "#/components/schemas/FillQuestionDto",
                   "rhythmSequence": "#/components/schemas/RhythmSequenceQuestionDto",
                   "meter": "#/components/schemas/MeterQuestionDto",
+                  "pitch": "#/components/schemas/PitchQuestionDto",
+                  "notePairs": "#/components/schemas/NotePairsQuestionDto",
+                  "pathSequence": "#/components/schemas/PathSequenceQuestionDto",
                   "sequence": "#/components/schemas/SequenceQuestionDto"
                 }
               }
@@ -4035,6 +4089,15 @@
                 "$ref": "#/components/schemas/MeterQuestionDto"
               },
               {
+                "$ref": "#/components/schemas/PitchQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/NotePairsQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/PathSequenceQuestionDto"
+              },
+              {
                 "$ref": "#/components/schemas/SequenceQuestionDto"
               }
             ],
@@ -4060,6 +4123,9 @@
                 "fill": "#/components/schemas/FillQuestionDto",
                 "rhythmSequence": "#/components/schemas/RhythmSequenceQuestionDto",
                 "meter": "#/components/schemas/MeterQuestionDto",
+                "pitch": "#/components/schemas/PitchQuestionDto",
+                "notePairs": "#/components/schemas/NotePairsQuestionDto",
+                "pathSequence": "#/components/schemas/PathSequenceQuestionDto",
                 "sequence": "#/components/schemas/SequenceQuestionDto"
               }
             },
@@ -5213,6 +5279,21 @@
                 "$ref": "#/components/schemas/StaffPairPromptDto"
               },
               {
+                "$ref": "#/components/schemas/MovePromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/SpelledPromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/CancelPromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/PathPromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/MeasurePromptDto"
+              },
+              {
                 "$ref": "#/components/schemas/InsidePromptDto"
               }
             ],
@@ -5228,6 +5309,11 @@
                 "octave": "#/components/schemas/OctavePromptDto",
                 "staff": "#/components/schemas/StaffPromptDto",
                 "staffPair": "#/components/schemas/StaffPairPromptDto",
+                "move": "#/components/schemas/MovePromptDto",
+                "spelled": "#/components/schemas/SpelledPromptDto",
+                "cancel": "#/components/schemas/CancelPromptDto",
+                "path": "#/components/schemas/PathPromptDto",
+                "measure": "#/components/schemas/MeasurePromptDto",
                 "inside": "#/components/schemas/InsidePromptDto"
               }
             },
@@ -5890,6 +5976,16 @@
                 "$ref": "#/components/schemas/PitchDto"
               }
             ]
+          },
+          "sign": {
+            "type": "string",
+            "enum": [
+              "none",
+              "sharp",
+              "flat",
+              "natural"
+            ],
+            "description": "T7.6: the sign printed before the note; `pitch` is then only the written place"
           }
         },
         "required": [
@@ -5982,6 +6078,10 @@
           "fullRest": {
             "type": "boolean",
             "description": "The rest of a whole bar, in the middle of the bar"
+          },
+          "marked": {
+            "type": "number",
+            "description": "T7.6: the note asked about, outlined, by its place"
           }
         },
         "required": [
@@ -6105,7 +6205,16 @@
               "t6NoAttackAtBar",
               "t6DottedSound",
               "t6SilentBeat",
-              "t6WhichNotation"
+              "t6WhichNotation",
+              "t7SmallerLeap",
+              "t7LargerLeap",
+              "t7WhichLeap",
+              "t7LessChange",
+              "t7MoreChange",
+              "t7WhichTone",
+              "t7WhichSemitone",
+              "t7SameSize",
+              "t7ToneOrSemitone"
             ],
             "description": "What the question asks"
           },
@@ -6164,6 +6273,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/ScoreOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/LeapOptionDto"
                 }
               ],
               "discriminator": {
@@ -6183,7 +6295,8 @@
                   "number": "#/components/schemas/NumberOptionDto",
                   "pulses": "#/components/schemas/PulsesOptionDto",
                   "meter": "#/components/schemas/MeterOptionDto",
-                  "score": "#/components/schemas/ScoreOptionDto"
+                  "score": "#/components/schemas/ScoreOptionDto",
+                  "leap": "#/components/schemas/LeapOptionDto"
                 }
               }
             },
@@ -6441,6 +6554,28 @@
           "options"
         ]
       },
+      "PlaceContextDto": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "number",
+            "example": 3
+          },
+          "sign": {
+            "type": "string",
+            "enum": [
+              "none",
+              "sharp",
+              "flat",
+              "natural"
+            ]
+          }
+        },
+        "required": [
+          "step",
+          "sign"
+        ]
+      },
       "PlaceQuestionDto": {
         "type": "object",
         "properties": {
@@ -6476,6 +6611,9 @@
               },
               {
                 "$ref": "#/components/schemas/OtherClefPlacePromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/SpelledPlacePromptDto"
               }
             ],
             "discriminator": {
@@ -6484,7 +6622,8 @@
                 "note": "#/components/schemas/NotePlacePromptDto",
                 "key": "#/components/schemas/KeyPlacePromptDto",
                 "step": "#/components/schemas/StepPlacePromptDto",
-                "otherClef": "#/components/schemas/OtherClefPlacePromptDto"
+                "otherClef": "#/components/schemas/OtherClefPlacePromptDto",
+                "spelled": "#/components/schemas/SpelledPlacePromptDto"
               }
             },
             "description": "What to write"
@@ -6501,6 +6640,18 @@
           "maxStep": {
             "type": "number",
             "example": 12
+          },
+          "signs": {
+            "type": "boolean",
+            "description": "T7: the sign is chosen apart and sent with the place (`step`, `sign`)"
+          },
+          "context": {
+            "description": "T7: a note written before it in the same bar",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlaceContextDto"
+              }
+            ]
           }
         },
         "required": [
@@ -7250,6 +7401,225 @@
           "options"
         ]
       },
+      "PitchQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pitch"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "ask": {
+            "type": "string",
+            "enum": [
+              "largerKeys",
+              "smallerKeys",
+              "distance",
+              "whichPairTone",
+              "whichPairSemitone",
+              "whichPairSame",
+              "whichPairMore",
+              "whichMoveTone",
+              "whichMoveSemitone",
+              "signRaises",
+              "signLowers",
+              "whatSignDoes",
+              "soundsVsNatural",
+              "cancelSign",
+              "cancelMove",
+              "nameWithFlat",
+              "nameWithSharp",
+              "sameSoundAs",
+              "writtenNote",
+              "soundsHere",
+              "distanceClass",
+              "semitoneKind",
+              "whichChromatic",
+              "whichDiatonic",
+              "missingNote",
+              "wrongName",
+              "wrongSounding",
+              "wrongClass",
+              "wrongPath"
+            ],
+            "description": "What the question asks"
+          },
+          "visual": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/KeysVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/NamesVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/StaffVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/MeasureVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/PathVisualDto"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "keys": "#/components/schemas/KeysVisualDto",
+                "names": "#/components/schemas/NamesVisualDto",
+                "staff": "#/components/schemas/StaffVisualDto",
+                "measure": "#/components/schemas/MeasureVisualDto",
+                "path": "#/components/schemas/PathVisualDto"
+              }
+            },
+            "description": "What is shown above the options"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/WordPitchOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/NamePitchOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeysPitchOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/PairPitchOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/CardPitchOptionDto"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "word": "#/components/schemas/WordPitchOptionDto",
+                  "name": "#/components/schemas/NamePitchOptionDto",
+                  "keys": "#/components/schemas/KeysPitchOptionDto",
+                  "pair": "#/components/schemas/PairPitchOptionDto",
+                  "card": "#/components/schemas/CardPitchOptionDto"
+                }
+              }
+            }
+          },
+          "note": {
+            "description": "The note the question names (\"O Fá♯ soa...\")",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchDto"
+              }
+            ]
+          },
+          "sign": {
+            "type": "string",
+            "enum": [
+              "none",
+              "sharp",
+              "flat",
+              "natural"
+            ],
+            "description": "The sign printed after the letter: none, ♯, ♭ or ♮"
+          },
+          "spot": {
+            "type": "boolean",
+            "description": "Ache o erro: four cards, one wrong"
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "ask",
+          "options"
+        ]
+      },
+      "NotePairsQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "notePairs"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "left": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          },
+          "right": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "left",
+          "right"
+        ]
+      },
+      "PathSequenceQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pathSequence"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "start": {
+            "$ref": "#/components/schemas/PitchDto"
+          },
+          "steps": {
+            "example": [
+              2,
+              1
+            ],
+            "description": "Semitones of each step, + going up",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "cards": {
+            "description": "One name per arrival and one more",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "start",
+          "steps",
+          "cards"
+        ]
+      },
       "StaffSequenceQuestionDto": {
         "type": "object",
         "properties": {
@@ -7740,6 +8110,130 @@
           "direction"
         ]
       },
+      "MovePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "move"
+            ],
+            "description": "\"Toque um semitom (tom) mais agudo (grave)\" from the lit key"
+          },
+          "distance": {
+            "type": "number",
+            "enum": [
+              1,
+              2
+            ],
+            "description": "1 semitone, 2 a tone"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          },
+          "from": {
+            "description": "The name of the lit key, when told (\"a partir do Fá♯\")",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "distance",
+          "direction"
+        ]
+      },
+      "SpelledPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "spelled"
+            ],
+            "description": "\"Toque o Mi♭\" (the lit key, if any, is the natural)"
+          },
+          "note": {
+            "$ref": "#/components/schemas/PitchDto"
+          }
+        },
+        "required": [
+          "type",
+          "note"
+        ]
+      },
+      "CancelPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "cancel"
+            ],
+            "description": "\"Toque a nota depois do bequadro\" (the lit key is this note)"
+          },
+          "note": {
+            "$ref": "#/components/schemas/PitchDto"
+          }
+        },
+        "required": [
+          "type",
+          "note"
+        ]
+      },
+      "PathPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "path"
+            ],
+            "description": "Caminho das notas: one key per step, from the key before"
+          },
+          "steps": {
+            "example": [
+              2,
+              -1
+            ],
+            "description": "Semitones of each step, + going up",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "steps"
+        ]
+      },
+      "MeasurePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "measure"
+            ],
+            "description": "\"Toque a nota marcada\" in whole bars"
+          },
+          "score": {
+            "$ref": "#/components/schemas/MeterScoreDto"
+          }
+        },
+        "required": [
+          "type",
+          "score"
+        ]
+      },
       "InsideTwoPromptDto": {
         "type": "object",
         "properties": {
@@ -8046,6 +8540,44 @@
           "reference"
         ]
       },
+      "SpelledPlacePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "spelled"
+            ],
+            "description": "T7: \"Escreva o Lá♭\" (the letter and the sign)"
+          },
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ]
+          },
+          "sign": {
+            "type": "string",
+            "enum": [
+              "none",
+              "sharp",
+              "flat",
+              "natural"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "letter",
+          "sign"
+        ]
+      },
       "TextOptionDto": {
         "type": "object",
         "properties": {
@@ -8094,7 +8626,9 @@
               "pitch",
               "duration",
               "dynamics",
-              "timbre"
+              "timbre",
+              "semitone",
+              "tone"
             ],
             "description": "Words on the button"
           }
@@ -8462,6 +8996,37 @@
         "required": [
           "kind",
           "value"
+        ]
+      },
+      "LeapOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "leap"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "enum": [
+              "short",
+              "long"
+            ],
+            "description": "A short or a long way between two dots"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "value",
+          "direction"
         ]
       },
       "RhythmNameOptionDto": {
@@ -9336,6 +9901,473 @@
         "required": [
           "type",
           "time"
+        ]
+      },
+      "WrittenNoteDto": {
+        "type": "object",
+        "properties": {
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ]
+          },
+          "octave": {
+            "type": "number",
+            "example": 4,
+            "description": "Octave of the written place (Dó central = 4)"
+          },
+          "sign": {
+            "type": "string",
+            "enum": [
+              "none",
+              "sharp",
+              "flat",
+              "natural"
+            ],
+            "description": "The sign printed after the letter: none, ♯, ♭ or ♮"
+          },
+          "tiedFromPrevious": {
+            "type": "boolean",
+            "description": "Tied from the note before it: the same sound goes on"
+          }
+        },
+        "required": [
+          "letter",
+          "octave",
+          "sign"
+        ]
+      },
+      "SpelledNameDto": {
+        "type": "object",
+        "properties": {
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ]
+          },
+          "sign": {
+            "type": "string",
+            "enum": [
+              "none",
+              "sharp",
+              "flat",
+              "natural"
+            ],
+            "description": "The sign printed after the letter: none, ♯, ♭ or ♮"
+          }
+        },
+        "required": [
+          "letter",
+          "sign"
+        ]
+      },
+      "KeysVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "keys"
+            ],
+            "description": "A keyboard with keys lit"
+          },
+          "keyboard": {
+            "$ref": "#/components/schemas/KeyboardDto"
+          },
+          "names": {
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "The names of the two lit keys, when told",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "keyboard"
+        ]
+      },
+      "NamesVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "names"
+            ],
+            "description": "Two names, no keyboard"
+          },
+          "pair": {
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "Two notes, in the order they are read",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "pair"
+        ]
+      },
+      "StaffVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "staff"
+            ],
+            "description": "Isolated notes, each on its own small staff"
+          },
+          "clef": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ]
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WrittenNoteDto"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "clef",
+          "notes"
+        ]
+      },
+      "MeasureVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "measure"
+            ],
+            "description": "Whole bars, the note asked about outlined"
+          },
+          "score": {
+            "$ref": "#/components/schemas/MeterScoreDto"
+          }
+        },
+        "required": [
+          "type",
+          "score"
+        ]
+      },
+      "PathVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "path"
+            ],
+            "description": "A path of tones and semitones from a start"
+          },
+          "start": {
+            "$ref": "#/components/schemas/PitchDto"
+          },
+          "steps": {
+            "example": [
+              2,
+              -1
+            ],
+            "description": "Semitones of each step, + going up",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/PitchDto"
+                }
+              ],
+              "nullable": true
+            },
+            "description": "The arrival of each step; null is the one asked for"
+          }
+        },
+        "required": [
+          "type",
+          "start",
+          "steps",
+          "names"
+        ]
+      },
+      "NameClaimDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "name"
+            ]
+          },
+          "name": {
+            "$ref": "#/components/schemas/SpelledNameDto"
+          }
+        },
+        "required": [
+          "type",
+          "name"
+        ]
+      },
+      "WordClaimDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "word"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "enum": [
+              "semitone",
+              "tone",
+              "same",
+              "more",
+              "sharp",
+              "flat",
+              "natural",
+              "noSign",
+              "raises",
+              "lowers",
+              "lower",
+              "higher",
+              "up",
+              "down",
+              "chromatic",
+              "diatonic"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "value"
+        ]
+      },
+      "NoClaimDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "none"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "WordPitchOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "word"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "enum": [
+              "semitone",
+              "tone",
+              "same",
+              "more",
+              "sharp",
+              "flat",
+              "natural",
+              "noSign",
+              "raises",
+              "lowers",
+              "lower",
+              "higher",
+              "up",
+              "down",
+              "chromatic",
+              "diatonic"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "NamePitchOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "name"
+            ]
+          },
+          "name": {
+            "$ref": "#/components/schemas/SpelledNameDto"
+          },
+          "register": {
+            "type": "string",
+            "enum": [
+              "above",
+              "below"
+            ],
+            "description": "\"logo acima\" or \"logo abaixo\" (Si♯, Dó♭)"
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ]
+      },
+      "KeysPitchOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "keys"
+            ]
+          },
+          "keyboard": {
+            "$ref": "#/components/schemas/KeyboardDto"
+          },
+          "names": {
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "The names of the two lit keys, when told",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "keyboard"
+        ]
+      },
+      "PairPitchOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pair"
+            ]
+          },
+          "pair": {
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "Two notes, in the order they are read",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "pair"
+        ]
+      },
+      "CardPitchOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "card"
+            ]
+          },
+          "visual": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/KeysVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/NamesVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/StaffVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/MeasureVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/PathVisualDto"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "keys": "#/components/schemas/KeysVisualDto",
+                "names": "#/components/schemas/NamesVisualDto",
+                "staff": "#/components/schemas/StaffVisualDto",
+                "measure": "#/components/schemas/MeasureVisualDto",
+                "path": "#/components/schemas/PathVisualDto"
+              }
+            },
+            "description": "What the card shows"
+          },
+          "claim": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NameClaimDto"
+              },
+              {
+                "$ref": "#/components/schemas/WordClaimDto"
+              },
+              {
+                "$ref": "#/components/schemas/NoClaimDto"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "name": "#/components/schemas/NameClaimDto",
+                "word": "#/components/schemas/WordClaimDto",
+                "none": "#/components/schemas/NoClaimDto"
+              }
+            },
+            "description": "What the card says about it"
+          }
+        },
+        "required": [
+          "kind",
+          "visual",
+          "claim"
         ]
       },
       "SequenceQuestionDto": {

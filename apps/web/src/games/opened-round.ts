@@ -28,7 +28,9 @@ export function fromStoredAnswer(stored: StoredAnswerDto): TrailAnswer {
   if (stored.optionIndexes !== undefined) return { optionIndexes: stored.optionIndexes };
   if (stored.keys !== undefined) return { keys: stored.keys };
   if (stored.optionIndex !== undefined) return { optionIndex: stored.optionIndex };
-  if (stored.step !== undefined) return { step: stored.step };
+  // T7 (P4): the sign written goes with the place
+  if (stored.step !== undefined)
+    return stored.sign !== undefined ? { step: stored.step, sign: stored.sign } : { step: stored.step };
   if (stored.pairs !== undefined) return { pairs: stored.pairs };
   if (stored.names !== undefined) return { names: stored.names };
   throw new Error('a recorded answer without any field');

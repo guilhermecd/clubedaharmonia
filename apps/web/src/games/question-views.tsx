@@ -7,6 +7,9 @@ import { KeySequenceView } from './KeySequenceView';
 import { LightningView } from './LightningView';
 import { ListenView } from './ListenView';
 import { MeterView } from './MeterView';
+import { NotePairsView } from './NotePairsView';
+import { PathSequenceView } from './PathSequenceView';
+import { PitchView } from './PitchView';
 import { PairsView } from './PairsView';
 import { PlaceView } from './PlaceView';
 import type { QuestionViewProps } from './question-view';
@@ -68,6 +71,10 @@ const SCREENS: { [K in Kind]: QuestionScreen<K> } = {
   rhythmSequence: { view: RhythmSequenceView, fresh: true },
   // T6 · Compasso simples (Relâmpago and Ache o erro about the bar)
   meter: { view: MeterView },
+  // T7 · Tom e semitom (Relâmpago and Ache o erro; Pares of names; Monte o caminho)
+  pitch: { view: PitchView },
+  notePairs: { view: NotePairsView },
+  pathSequence: { view: PathSequenceView, fresh: true },
 };
 
 /** The screen of the question being asked. */

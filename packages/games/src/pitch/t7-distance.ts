@@ -25,7 +25,7 @@ import { type DrawState, evenly, pickNew } from '../drawing';
 import type { FindQuestion, KeyboardView } from '../keyboard/questions';
 import { pick, shuffle } from '../random';
 import type { Family } from '../v2/rounds';
-import type { PitchOption, PitchPair, PitchQuestion, PitchWord } from './questions';
+import { type PitchOption, type PitchPair, type PitchQuestion, type PitchWord, pairNotes } from './questions';
 import {
   findOne,
   isWhiteAltered,
@@ -181,7 +181,10 @@ export function naturalSemitonesShown(q: PitchQuestion): Letter[] {
   if (q.visual?.type === 'keys') fromKeys(q.visual.keyboard);
   if (q.visual?.type === 'names') pairs.push(q.visual.pair);
   for (const o of q.options) if (o.kind === 'keys') fromKeys(o.keyboard);
-  return pairs.filter(([a, b]) => semitonesBetween(a, b) === 1 && a.note.accidental === 0).map(([a]) => a.note.letter);
+  return pairs
+    .map(pairNotes)
+    .filter(([a, b]) => semitonesBetween(a, b) === 1 && a.note.accidental === 0)
+    .map(([a]) => a.note.letter);
 }
 
 /** A move from a key: its size and its way. */
@@ -448,7 +451,7 @@ export const M6: Family = {
 };
 
 /** The size of a pair of names (for the tests and the checks of a round). */
-export const classOfPair = ([a, b]: PitchPair): DistanceClass => distanceClass(semitonesBetween(a, b));
+export const classOfPair = (p: PitchPair): DistanceClass => distanceClass(semitonesBetween(...pairNotes(p)));
 
 // ---- T7.8 · chromatic and diatonic semitones
 

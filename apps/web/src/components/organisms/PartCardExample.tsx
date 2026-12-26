@@ -9,6 +9,7 @@ import { Icon } from '../atoms';
 import { PianoKeyboard } from '../molecules';
 import { ClefCardExample } from './ClefCardExample';
 import { MeterCardExample } from './MeterCardExample';
+import { PitchCardExample } from './PitchCardExample';
 import { RhythmCardExample } from './RhythmCardExample';
 import { StaffCardExample } from './StaffCardExample';
 
@@ -170,5 +171,6 @@ export function PartCardExample({ substage }: { substage: string }) {
   if (substage.startsWith('T4.')) return <ClefCardExample substage={substage} />;
   if (substage.startsWith('T5.')) return <RhythmCardExample substage={substage} />;
   if (substage.startsWith('T6.')) return <MeterCardExample substage={substage} />;
+  if (substage.startsWith('T7.')) return <PitchCardExample substage={substage} />;
   return substage.startsWith('T3.') ? <StaffCardExample substage={substage} /> : <CardSounds substage={substage} />;
 }

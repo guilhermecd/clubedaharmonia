@@ -27,7 +27,16 @@ import type { FindPrompt, FindQuestion, KeyboardView } from '../keyboard/questio
 import { tone } from '../listen/t1-v2';
 import type { Sound } from '../listen/questions';
 import { pick, shuffle } from '../random';
-import type { NoteName, PitchAsk, PitchOption, PitchPair, PitchQuestion, PitchVisual, PitchWord } from './questions';
+import {
+  type NoteName,
+  type PitchAsk,
+  type PitchOption,
+  type PitchPair,
+  type PitchQuestion,
+  type PitchVisual,
+  type PitchWord,
+  pairNotes,
+} from './questions';
 
 // ---- sound
 
@@ -39,6 +48,11 @@ export const T7_GAP_SECONDS = 0.18;
 /** Two piano notes one after the other, the same length and level: never together, never a glide. */
 export const pairSound = (a: number, b: number): Sound => ({
   events: [tone(a, 'piano', T7_NOTE_SECONDS, 0), tone(b, 'piano', T7_NOTE_SECONDS, T7_NOTE_SECONDS + T7_GAP_SECONDS)],
+});
+
+/** Notes one after the other at the pace of a pair (the cards of T7.10 and the sound after a path). */
+export const pathSound = (keys: readonly number[]): Sound => ({
+  events: keys.map((k, i) => tone(k, 'piano', T7_NOTE_SECONDS, i * (T7_NOTE_SECONDS + T7_GAP_SECONDS))),
 });
 
 // ---- keyboards
@@ -173,4 +187,4 @@ export function spotQuestion(
 export const pair = (a: PitchedNote, b: PitchedNote): PitchPair => [a, b];
 
 /** The key of a pair, to keep the pairs of a question (and of a round) different. */
-export const pairKey = ([a, b]: PitchPair) => `${spelledKey(a)}-${spelledKey(b)}`;
+export const pairKey = (p: PitchPair) => pairNotes(p).map(spelledKey).join('-');

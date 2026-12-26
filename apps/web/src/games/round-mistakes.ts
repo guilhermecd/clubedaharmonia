@@ -11,6 +11,7 @@ import { rhythmOptionWords } from '../game-text/rhythm-text';
 import { noteOfStaffText } from '../game-text/staff-game-text';
 import { gameName, substageTitle } from '../game-text/trail-text';
 import { noteName } from '../game-text/note-name';
+import { isT7Find, pitchOptionText } from '../game-text/pitch-text';
 import { nearestStep } from '../game-text/write-text';
 
 /** An answer already graded by the API. */
@@ -35,13 +36,38 @@ export function roundMistakes(
   return graded.flatMap((g, i) => {
     if (g.result.isCorrect) return [];
     const q = questions[i]!;
+    const part = parts[i] ?? substage;
+    // T7: a name, a word or a pair says what was missed; keys, cards, paths and drawings do not
+    if (q.kind === 'pitch') {
+      const right = q.options[g.result.correctIndex ?? -1];
+      const chosenAt = 'optionIndex' in g.answer ? g.answer.optionIndex : -1;
+      const chosen = q.options[chosenAt];
+      const subject = part ? substageTitle(t, part) : gameName(t, q.spot ? 'spot' : 'lightning');
+      if (!right || !chosen || !['word', 'name', 'pair'].includes(right.kind))
+        return [{ right: '', chosen: '', subject }];
+      return [
+        {
+          right: pitchOptionText(t, right, g.result.correctIndex ?? -1),
+          chosen: pitchOptionText(t, chosen, chosenAt),
+          subject,
+        },
+      ];
+    }
+    if (q.kind === 'notePairs') return [{ right: '', chosen: '', subject: gameName(t, 'pairs') }];
+    if (q.kind === 'pathSequence') return [{ right: '', chosen: '', subject: gameName(t, 'sequence') }];
+    if (q.kind === 'find' && isT7Find(q.prompt)) {
+      return [{ right: '', chosen: '', subject: part ? substageTitle(t, part) : gameName(t, 'find') }];
+    }
+    if (q.kind === 'place' && q.signs && q.prompt.type === 'spelled') {
+      // the note asked for, written on the staff with its sign: grouped by part, like the drawings
+      return [{ right: '', chosen: '', subject: part ? substageTitle(t, part) : gameName(t, 'place') }];
+    }
     if (q.kind === 'find' && 'keys' in g.answer) {
       return [findMistake(t, q.prompt, g.answer.keys, g.result.correctKeys ?? [])];
     }
     if (q.kind === 'listen' && 'optionIndex' in g.answer) {
       const right = q.options[g.result.correctIndex ?? -1];
       const chosen = q.options[g.answer.optionIndex];
-      const part = parts[i] ?? substage;
       const subject = part ? substageTitle(t, part) : listenQuestionText(t, q).title;
       // T6: a drawing heard (marks of the pulse, a written bar) says nothing in words: the subject alone
       if (right?.kind === 'pulses' || right?.kind === 'score') return [{ right: '', chosen: '', subject }];
@@ -85,7 +111,6 @@ export function roundMistakes(
       const right = q.options[g.result.correctIndex ?? -1];
       const chosen = 'optionIndex' in g.answer ? q.options[g.answer.optionIndex] : undefined;
       if (!right || !chosen) return [];
-      const part = parts[i] ?? substage;
       const words = { right: rhythmOptionWords(t, right), chosen: rhythmOptionWords(t, chosen) };
       return [{ ...words, ...(part ? { subject: substageTitle(t, part) } : {}) }];
     }
@@ -95,7 +120,6 @@ export function roundMistakes(
       const right = q.options[rightAt];
       const chosenAt = 'optionIndex' in g.answer ? g.answer.optionIndex : -1;
       const chosen = q.options[chosenAt];
-      const part = parts[i] ?? substage;
       const subject = part ? substageTitle(t, part) : gameName(t, q.spot ? 'spot' : 'lightning');
       if (!right || !chosen || ['score', 'pulses', 'symbol'].includes(right.kind)) {
         return [{ right: '', chosen: '', subject }];
@@ -122,7 +146,6 @@ export function roundMistakes(
       return [{ right: name, chosen: q.options[chosenAt] === 'yes' ? asked : t('keyChoice.otherNote') }];
     }
     // "Nota 2" and "Linha" say nothing alone: grouped by part, like the sounds
-    const part = parts[i] ?? substage;
     return [{ right, chosen, ...(part ? { subject: substageTitle(t, part) } : {}) }];
   });
 }

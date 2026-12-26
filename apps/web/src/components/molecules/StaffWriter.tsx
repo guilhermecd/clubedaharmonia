@@ -1,4 +1,4 @@
-import { type Clef, type PitchedNote, noteAtStep } from '@clube/theory';
+import { type Clef, PRINTED_SIGNS, type PitchedNote, type PrintedSign, noteAtStep } from '@clube/theory';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { barePlace, clefName } from '../../game-text/clef-text';
@@ -9,7 +9,13 @@ import { Staff, type StaffNote } from './Staff';
 export interface WrittenResult {
   step: number;
   right: number;
+  /** T7 (P4): the sign written and the right one. */
+  sign?: PrintedSign | undefined;
+  rightSign?: PrintedSign | undefined;
 }
+
+/** The glyph of each sign on its button ("Sem sinal" is written). */
+const SIGN_GLYPH: Readonly<Record<PrintedSign, string>> = { none: '', sharp: '♯', flat: '♭', natural: '♮' };
 
 /**
  * A staff to write on (Ponha na pauta): ↑ and ↓ move the blue note one place at a time and
@@ -27,6 +33,8 @@ export function useStaffWriter({
   keyboard = true,
   result,
   onReady,
+  signs = false,
+  context,
 }: {
   clef: Clef;
   /** Places are steps above the bottom line. */
@@ -40,14 +48,21 @@ export function useStaffWriter({
   keyboard?: boolean;
   /** The right note shows in green and, after a mistake, the student's in red. */
   result?: WrittenResult | undefined;
-  onReady: (step: number) => void;
+  onReady: (step: number, sign?: PrintedSign) => void;
+  /** T7 (P4): the sign is chosen apart (Sem sinal · ♯ · ♭ · ♮) and kept while the note moves. */
+  signs?: boolean;
+  /** T7 (P4 with ♮): a note written before it in the same bar, fixed, with its sign. */
+  context?: { step: number; sign: PrintedSign } | undefined;
 }): { staff: ReactNode; controls: ReactNode } {
   const { t } = useTranslation();
   const [step, setStep] = useState(start);
   // the start is never right: "Pronto" waits for the first move
   const [moved, setMoved] = useState(false);
+  // T7: no sign chosen yet (Sem sinal is a choice too)
+  const [sign, setSign] = useState<PrintedSign | undefined>();
   const open = !disabled && !result;
-  const canReady = open && moved;
+  const canReady = open && moved && (!signs || sign !== undefined);
+  const ready = () => onReady(step, signs ? sign : undefined);
   const move = (by: 1 | -1) => {
     const next = Math.min(maxStep, Math.max(minStep, step + by));
     if (!open || next === step) return;
@@ -66,25 +81,28 @@ export function useStaffWriter({
         // a button with the focus answers to Enter by itself
         if ((event.target as Element).closest('button, a')) return;
         event.preventDefault();
-        onReady(step);
+        ready();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const written = (at: number, tone: StaffNote['tone'], label?: string): StaffNote => ({
+  const written = (at: number, tone: StaffNote['tone'], label?: string, printed?: PrintedSign): StaffNote => ({
     note: noteAtStep(at, clef),
     tone,
     label,
+    ...(printed !== undefined ? { sign: printed } : {}),
   });
   const notes: StaffNote[] = reference ? [{ note: reference }] : [];
-  if (!result) notes.push(written(step, 'moving'));
-  else if (result.step === result.right) notes.push(written(result.right, 'correct'));
+  if (context) notes.push(written(context.step, 'plain', t('pitch.write.context'), context.sign));
+  if (!result) notes.push(written(step, 'moving', undefined, signs ? (sign ?? 'none') : undefined));
+  else if (result.step === result.right && result.sign === result.rightSign)
+    notes.push(written(result.right, 'correct', undefined, result.rightSign));
   else {
     notes.push(
-      written(result.step, 'tapped', t('staff.write.mine')),
-      written(result.right, 'correct', t('staff.write.right')),
+      written(result.step, 'tapped', t('staff.write.mine'), result.sign),
+      written(result.right, 'correct', t('staff.write.right'), result.rightSign),
     );
   }
 
@@ -115,13 +133,38 @@ export function useStaffWriter({
       </p>
     </>
   );
+  const signButtons = signs && !result && (
+    <div role="group" aria-label={t('pitch.write.signs')} className="grid grid-cols-4 gap-2">
+      {PRINTED_SIGNS.map((s) => (
+        <button
+          key={s}
+          type="button"
+          aria-pressed={sign === s}
+          aria-label={t(`pitch.words.${s === 'none' ? 'noSign' : s}`)}
+          disabled={!open}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => setSign(s)}
+          className={`flex min-h-14 items-center justify-center rounded-xl border-2 px-1 text-lg leading-6 font-extrabold transition-transform enabled:active:scale-[0.97] disabled:opacity-40 ${
+            sign === s
+              ? 'border-primaria bg-item-ativo text-texto ring-4 ring-primaria ring-inset'
+              : 'border-borda bg-fundo text-texto'
+          }`}
+        >
+          {s === 'none' ? t('pitch.words.noSign') : <span className="text-3xl leading-8">{SIGN_GLYPH[s]}</span>}
+        </button>
+      ))}
+    </div>
+  );
   const controls = !result && (
-    <div className="flex gap-3">
-      {arrow(1)}
-      {arrow(-1)}
-      <Button onClick={() => onReady(step)} disabled={!canReady} className="min-h-16 flex-[2]">
-        {t('staff.write.ready')}
-      </Button>
+    <div className="flex flex-col gap-3">
+      {signButtons}
+      <div className="flex gap-3">
+        {arrow(1)}
+        {arrow(-1)}
+        <Button onClick={ready} disabled={!canReady} className="min-h-16 flex-[2]">
+          {t('staff.write.ready')}
+        </Button>
+      </div>
     </div>
   );
   return { staff, controls };

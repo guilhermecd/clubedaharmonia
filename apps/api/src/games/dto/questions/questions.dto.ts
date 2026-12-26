@@ -22,7 +22,7 @@ import {
   type StaffAnswer,
   type StaffTextAsk,
 } from '@clube/games';
-import { type Clef, LETTERS, type Letter } from '@clube/theory';
+import { type Clef, LETTERS, type Letter, PRINTED_SIGNS, type PrintedSign } from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   CLEFS,
@@ -55,6 +55,7 @@ import {
   RhythmSequenceQuestionDto,
   RhythmSpotQuestionDto,
 } from './rhythm.dto.js';
+import { NotePairsQuestionDto, PathSequenceQuestionDto, PitchQuestionDto } from './pitch.dto.js';
 
 const INDEX = { example: 0, description: 'Position in the round, from 0' };
 const CLEF = { enum: CLEFS, description: 'Clef of the staff; treble when missing' };
@@ -213,6 +214,12 @@ export class SameNoteQuestionDto {
 }
 
 /** Ponha na pauta: the student moves a note up and down the staff. */
+/** T7 (P4 with ♮): the note written before, at its place, with its sign. */
+export class PlaceContextDto {
+  @ApiProperty({ example: 3 }) readonly step: number;
+  @ApiProperty({ enum: PRINTED_SIGNS }) readonly sign: PrintedSign;
+}
+
 export class PlaceQuestionDto {
   @ApiProperty({ enum: ['place'] }) readonly kind: 'place';
   @ApiProperty(INDEX) readonly index: number;
@@ -225,6 +232,10 @@ export class PlaceQuestionDto {
   readonly start: number;
   @ApiProperty({ example: -4 }) readonly minStep: number;
   @ApiProperty({ example: 12 }) readonly maxStep: number;
+  @ApiPropertyOptional({ description: 'T7: the sign is chosen apart and sent with the place (`step`, `sign`)' })
+  readonly signs?: boolean;
+  @ApiPropertyOptional({ type: PlaceContextDto, description: 'T7: a note written before it in the same bar' })
+  readonly context?: PlaceContextDto;
 }
 
 /** Pares: link each of 3 notes to its name, or to the same note on the other clef. */
@@ -337,6 +348,9 @@ export const QUESTION_DTOS = {
   fill: FillQuestionDto,
   rhythmSequence: RhythmSequenceQuestionDto,
   meter: MeterQuestionDto,
+  pitch: PitchQuestionDto,
+  notePairs: NotePairsQuestionDto,
+  pathSequence: PathSequenceQuestionDto,
 } as const;
 
 /** A question as the device gets it. */

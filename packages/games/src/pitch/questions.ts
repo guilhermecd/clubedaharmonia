@@ -19,7 +19,18 @@ import type { MeterScore } from '../rhythm/meter-questions';
  * Two notes shown as names, in the order they are read: the second is in the next written octave
  * when its octave is higher (Si–Dó, "o Dó seguinte"). Octaves are never shown as numbers.
  */
-export type PitchPair = readonly [PitchedNote, PitchedNote];
+export type PitchPair = readonly PitchedNote[];
+
+/**
+ * The two notes of a pair. A pair always has two (the drawing makes it so and the stored copy is
+ * read with exactly two); it is an array, not a tuple, because the contract goes through Swagger,
+ * which has no tuples.
+ */
+export function pairNotes(pair: PitchPair): readonly [PitchedNote, PitchedNote] {
+  const [first, second] = pair;
+  if (!first || !second || pair.length !== 2) throw new Error('a pair has two notes');
+  return [first, second];
+}
 
 /** A name of T7: the letter and the sign shown after it ("Lá♭"; `natural`: "Lá♮", Lá bequadro). */
 export interface NoteName {
@@ -181,6 +192,15 @@ export function gradePathSequence(question: PathSequenceQuestion, order: readonl
   const places = question.answer.length;
   return right === places ? 'correct' : right >= Math.ceil(places / 2) ? 'partial' : 'wrong';
 }
+
+/** Steps of a Caminho das notas right, each measured from the key chosen before (lit key first). */
+export const pathStepsRightOf = (
+  question: { readonly keyboard: KeyboardView; readonly prompt: { readonly type: string } },
+  keys: readonly number[],
+): number =>
+  question.prompt.type === 'path' && 'steps' in question.prompt
+    ? pathStepsRight(question.keyboard.lit[0]!, question.prompt.steps as readonly number[], keys).filter(Boolean).length
+    : 0;
 
 /**
  * Caminho das notas (`pitch_path`): ✓ the whole path; ~ at least half of the steps right (rounded up),

@@ -208,7 +208,7 @@ describe('every drawn question of T7', () => {
     for (const id of ['P4', 'Q1', 'Q2', 'Q4', 'Q5']) expect(modality[id], id).toBe('constructive');
     for (const id of ['D3', 'T1', 'K1', 'M4', 'C1', 'Q3', 'Q6']) expect(modality[id], id).toBe('visual');
     expect(central).toMatchObject({ D1: 'C17.a', D3: 'C17.a', L4: 'C17.d', T4: 'C17.c', A1: 'C18.a', A5: 'C18.b' });
-    expect(central).toMatchObject({ T2: 'C17.b', T5: 'C17', T6: 'C17' });
+    expect(central).toMatchObject({ T2: 'C17.b', T4: 'C17.c', T5: 'C17.b', T6: 'C17.b' });
     expect(central).toMatchObject({ E2: 'C19.a', E5: 'C19.b', P2: 'C08', P4: 'C09', K3: 'C18.c', K9: 'C18.d' });
     expect(central).toMatchObject({ M2: 'C17.c', M5: 'C17.b', C3: 'C19.c', Q1: 'C17.e', Q5: 'C17.e' });
   });
@@ -218,8 +218,7 @@ describe('every drawn question of T7', () => {
     for (const q of all()) {
       const listed = T7_OBJECTIVE_COMPETENCIES[q.origin ?? q.objective]!;
       for (const c of q.competencies)
-        // C17 alone (T5 and T6, T7-I01) stands under any of its dimensions
-        if (!listed.some((l) => l === c || l === c.split('.')[0] || l.startsWith(`${c}.`)))
+        if (!listed.includes(c) && !listed.includes(c.split('.')[0]!))
           outside.add(`${q.origin ?? q.objective} ${q.family} ${c}`);
     }
     expect([...outside]).toEqual([]);
@@ -250,6 +249,26 @@ describe('distances (T7.1, T7.2, T7.7, T7.8)', () => {
       expect(sizes.filter((s) => s >= 5 && s <= 7)).toHaveLength(1);
       expect(sizes[q.correctIndex]! > 2).toBe(q.ask === 'largerKeys');
     }
+  });
+
+  it('T6: two ways from the same lit key, one and two semitones, drawn as arrows; the right one is the size asked', () => {
+    const ways = { up: 0, down: 0 };
+    for (const q of pitchOf('T6')) {
+      const starts = q.options.map((o) => (o.kind === 'keys' ? o.from : undefined));
+      expect(starts[0]).toBeDefined();
+      expect(new Set(starts).size).toBe(1);
+      const sizes = q.options.map((o) => {
+        if (o.kind !== 'keys') throw new Error('T6 shows keys');
+        expect(o.keyboard.lit).toContain(o.from);
+        const to = o.keyboard.lit.find((k) => k !== o.from)!;
+        ways[to > o.from! ? 'up' : 'down']++;
+        return Math.abs(to - o.from!);
+      });
+      expect([...sizes].sort()).toEqual([1, 2]);
+      expect(sizes[q.correctIndex]).toBe(q.ask === 'whichMoveTone' ? 2 : 1);
+    }
+    // both ways about as often
+    expect(Math.abs(ways.up - ways.down)).toBeLessThanOrEqual((ways.up + ways.down) * 0.1);
   });
 
   it('T1, T3, T5, M1: "Semitom ou tom?" answers by the steps from key to key, never by the color', () => {

@@ -232,12 +232,9 @@ describe('stage T7 (built: open in homologação, closed in production)', () => 
         else expect(a.originObjectiveId).toBeNull();
         // the central competency only (a conservative reading of the sheet, as F5 of T6)
         expect(a.competencies).toHaveLength(1);
-        // C17 alone stands under its dimensions (T5 and T6 of T7.2.N2, pending T7-I01)
+        // a dimension (C18.a) counts under its competency when the objective lists the competency (C18)
         const c = a.competencies[0]!;
-        expect(
-          listed.some((l) => l === c || l === c.split('.')[0] || l.startsWith(`${c}.`)),
-          c,
-        ).toBe(true);
+        expect(listed.includes(c) || listed.includes(c.split('.')[0]!), c).toBe(true);
         expect(a.modality).toBe(
           AUDITORY.includes(a.family!) ? 'auditory' : CONSTRUCTIVE.includes(a.family!) ? 'constructive' : 'visual',
         );

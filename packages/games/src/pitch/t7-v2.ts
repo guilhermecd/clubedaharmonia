@@ -92,7 +92,8 @@ export const T7_OBJECTIVES = {
 export const T7_OBJECTIVE_COMPETENCIES: Readonly<Record<string, readonly string[]>> = {
   'T7.1.N1': ['C17.a', 'C01'],
   'T7.2.N1': ['C17.b', 'C06'],
-  'T7.2.N2': ['C17.c', 'C06', 'C02'],
+  // T7-I01: C17.c for T4 (builds the move), C17.b for T5 and T6 (recognize or compare distances)
+  'T7.2.N2': ['C17.c', 'C17.b', 'C06', 'C02'],
   'T7.3.N1': ['C18.a', 'C18.b', 'C17.c'],
   'T7.3.N2': ['C18.b', 'C17.c'],
   'T7.4.N1': ['C19.a', 'C18', 'C07'],
@@ -128,10 +129,10 @@ const EVIDENCE: Readonly<Record<string, { central: string; possible: readonly st
       { central: 'C17.d', possible: ['C01', 'C17.a'], modality: 'auditory' as const },
     ]),
   ),
-  ...Object.fromEntries(['T1', 'T2', 'T3'].map((id) => [id, { central: 'C17.b', possible: ['C06', 'C02'] }])),
-  // T7-I01: the table of evidence says C17.b, the objective T7.2.N2 lists C17.c; both agree only on
-  // C17. Recorded without the dimension until the pedagogical decision (as F5 of T6, T6-I01).
-  ...Object.fromEntries(['T5', 'T6'].map((id) => [id, { central: 'C17', possible: ['C06', 'C02'] }])),
+  // T5 and T6 (T7.2.N2) recognize or compare distances: C17.b, as T1–T3 (T7-I01)
+  ...Object.fromEntries(
+    ['T1', 'T2', 'T3', 'T5', 'T6'].map((id) => [id, { central: 'C17.b', possible: ['C06', 'C02'] }]),
+  ),
   T4: { central: 'C17.c', possible: ['C06', 'C02'] },
   A1: { central: 'C18.a', possible: ['C17.c', 'C02'] },
   A3: { central: 'C18.a', possible: ['C17.c', 'C02'] },

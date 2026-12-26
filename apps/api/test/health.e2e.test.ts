@@ -15,6 +15,8 @@ describe('health and docs', () => {
 
   it('Swagger documents every route with its DTOs', async () => {
     const { body } = await api(app).get('/docs-json').expect(200);
+    // on a computer the API answers at the root: "Try it out" calls it with no prefix
+    expect(body.servers).toEqual([]);
     expect(Object.keys(body.paths)).toEqual(
       expect.arrayContaining([
         '/health',

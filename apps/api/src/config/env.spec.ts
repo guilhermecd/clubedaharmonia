@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { describe, expect, it } from 'vitest';
-import { mayOpenEveryBuiltStage, validateEnv } from './env.js';
+import { isHomologationOrigin, mayOpenEveryBuiltStage, validateEnv } from './env.js';
 
 const base = { DATABASE_URL: 'postgres://x', JWT_SECRET: 'a secret long enough for the tests' };
 
@@ -33,5 +33,15 @@ describe('STAGE_AVAILABILITY', () => {
       validateEnv({ ...base, STAGE_AVAILABILITY: 'authorized', WEB_ORIGIN: 'https://clubedaharmonia.com.br' }),
     ).not.toThrow();
     expect(() => validateEnv({ ...base, STAGE_AVAILABILITY: 'everything' })).toThrow(/STAGE_AVAILABILITY/);
+  });
+});
+
+describe('isHomologationOrigin', () => {
+  it('only the site of homologação, alone', () => {
+    expect(isHomologationOrigin('https://teste.clubedaharmonia.com.br')).toBe(true);
+    expect(isHomologationOrigin(' https://teste.clubedaharmonia.com.br ')).toBe(true);
+    expect(isHomologationOrigin('https://clubedaharmonia.com.br')).toBe(false);
+    expect(isHomologationOrigin('http://localhost:5173')).toBe(false);
+    expect(isHomologationOrigin('https://teste.clubedaharmonia.com.br,https://clubedaharmonia.com.br')).toBe(false);
   });
 });

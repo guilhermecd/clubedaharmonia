@@ -1,3 +1,4 @@
+import { hasOptions, plannedTrailRound } from '@clube/games';
 import { ptBR } from '@clube/i18n';
 import { expect, test } from '@playwright/test';
 import { giveAnswer, rightAnswers } from './support/answers';
@@ -18,7 +19,11 @@ test('a slow reply: the answer stays marked, "Conferindo sua resposta…" at the
     await held;
     await route.continue();
   });
-  const { sessionId } = await tryRound(page, request, info, 'T3.4');
+  // a round that starts with a question of 4 names (T3.4 also asks to put the note on the staff)
+  const seed = Array.from({ length: 500 }, (_, i) => i + 1).find((s) =>
+    hasOptions(plannedTrailRound('T3.4', 1, s, 0, 0)[0]!.question),
+  );
+  const { sessionId } = await tryRound(page, request, info, 'T3.4', 1, seed);
   const { question, answer } = (await rightAnswers(sessionId))[0]!;
   await expect(page.getByRole('progressbar', { name: 'Pergunta 1 de 10' })).toBeVisible();
   await giveAnswer(page, question, answer);

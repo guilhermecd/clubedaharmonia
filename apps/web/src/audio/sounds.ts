@@ -2,6 +2,7 @@ import { type Instrument, type Noise, type Sound, type SoundEvent, type SynthWav
 import type * as ToneLib from 'tone';
 import type { Players, Sampler } from 'tone';
 import { settings } from '../settings/settings';
+import { loadTone, onContextReplaced, startAudio } from './audio-context';
 import { soundMs } from './sound-clock';
 
 /**
@@ -69,7 +70,7 @@ settings.subscribe(() => {
 export function loadInstrument(instrument: Instrument): Promise<Sampler> {
   let loading = samplers.get(instrument);
   if (!loading) {
-    loading = import('tone').then(
+    loading = loadTone().then(
       (Tone) =>
         new Promise<Sampler>((resolve, reject) => {
           const sampler = new Tone.Sampler({
@@ -88,7 +89,7 @@ export function loadInstrument(instrument: Instrument): Promise<Sampler> {
 }
 
 function loadNoises(): Promise<Players> {
-  players ??= import('tone').then(
+  players ??= loadTone().then(
     (Tone) =>
       new Promise<Players>((resolve, reject) => {
         const all: Players = new Tone.Players(
@@ -146,6 +147,13 @@ const NOISE_COLOR: Partial<Record<SynthWave, 'white' | 'pink' | 'brown'>> = {
 };
 /** The generated sounds still alive, to stop them. */
 const synths = new Set<{ dispose: () => unknown }>();
+
+// the samplers and players belong to the old context: they are loaded again on the new one
+onContextReplaced(() => {
+  samplers.clear();
+  players = undefined;
+  synths.clear();
+});
 
 /** Stops whatever is playing. */
 export async function stopSounds(): Promise<void> {
@@ -206,8 +214,9 @@ export async function playSound(sound: Sound, onEvent?: (index: number) => void)
 
 /** Hands every note to Tone.js, to sound from now on. */
 async function schedule(sound: Sound): Promise<void> {
-  const Tone = await import('tone');
-  await Tone.start();
+  const Tone = await loadTone();
+  // the context did not start (iOS): this sound plays in silence, the next tap tries again
+  if (!(await startAudio())) return;
   await preloadSounds([sound]);
   // turned off while it loaded
   if (!isSoundOn()) return;

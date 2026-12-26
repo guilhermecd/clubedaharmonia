@@ -24,6 +24,7 @@ import type {
   TrailQuestion,
 } from '../keyboard/questions';
 import type { ListenQuestion, Sound } from '../listen/questions';
+import type { MeterQuestion } from '../rhythm/meter-questions';
 import type {
   FillQuestion,
   RhythmPairsQuestion,
@@ -54,6 +55,8 @@ export type PublicRhythmPairsQuestion = Omit<RhythmPairsQuestion, 'matches'>;
 export type PublicFillQuestion = FillQuestion;
 /** T5 · Monte a sequência by ear: the rhythm is heard, its cards are the answer. */
 export type PublicRhythmSequenceQuestion = Omit<RhythmSequenceQuestion, 'answer'>;
+/** T6 · Relâmpago and Ache o erro about the bar: the options are shown, the right one is not. */
+export type PublicMeterQuestion = Omit<MeterQuestion, 'correctIndex'>;
 
 /** Monte a sequência on the staff: the notes are read to answer. */
 export interface PublicStaffSequenceQuestion {
@@ -113,7 +116,8 @@ export type PublicQuestion =
   | PublicRhythmSpotQuestion
   | PublicRhythmPairsQuestion
   | PublicFillQuestion
-  | PublicRhythmSequenceQuestion;
+  | PublicRhythmSequenceQuestion
+  | PublicMeterQuestion;
 
 /** The kinds of question, as the device gets them. */
 export type PublicKind = PublicQuestion['kind'];
@@ -139,6 +143,7 @@ export const SECRET_FIELDS = {
   rhythmPairs: ['matches'],
   fill: [],
   rhythmSequence: ['answer'],
+  meter: ['correctIndex'],
 } as const satisfies { readonly [K in TrailQuestion['kind']]: readonly string[] };
 
 /** Drops the named fields (the secrets of the kind). */
@@ -206,5 +211,7 @@ export function publicQuestion(q: TrailQuestion): PublicQuestion {
       return without(q, SECRET_FIELDS.fill);
     case 'rhythmSequence':
       return without(q, SECRET_FIELDS.rhythmSequence);
+    case 'meter':
+      return without(q, SECRET_FIELDS.meter);
   }
 }

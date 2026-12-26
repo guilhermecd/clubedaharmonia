@@ -13,7 +13,7 @@ import { type DrawState, evenly, pickNew, pickVaried } from '../drawing';
 import type { ListenOption } from '../listen/questions';
 import { pick, shuffle } from '../random';
 import type { Family } from '../v2/rounds';
-import { RHYTHM_CARDS, type RhythmCard, type RhythmSequenceQuestion, cardsLine } from './questions';
+import { type RhythmCard, type RhythmSequenceQuestion, T5_RHYTHM_CARDS, cardsLine } from './questions';
 import { rhythmSound } from './sounds';
 import { group, listenQuestion, twoSounds } from './t5-common';
 
@@ -21,8 +21,10 @@ import { group, listenQuestion, twoSounds } from './t5-common';
 export const LINE_WINDOW = 5;
 
 type CardCode = 'M' | 'S' | 'B' | 'R';
-const CARD_OF: Readonly<Record<CardCode, RhythmCard>> = { M: 'half', S: 'quarter', B: 'eighthPair', R: 'quarterRest' };
-const bank = (lines: string): RhythmCard[][] =>
+/** The cards of T5.7 (T6 adds colcheia and pausa de colcheia, never offered here). */
+type T5Card = Extract<RhythmCard, 'half' | 'quarter' | 'eighthPair' | 'quarterRest'>;
+const CARD_OF: Readonly<Record<CardCode, T5Card>> = { M: 'half', S: 'quarter', B: 'eighthPair', R: 'quarterRest' };
+const bank = (lines: string): T5Card[][] =>
   lines.split(' ').map((line) => [...line].map((code) => CARD_OF[code as CardCode]));
 
 /** `details.O15.bank`: lines of 4 beats with mínimas and semínimas. */
@@ -167,8 +169,8 @@ export const RS: Family = {
       index: state.index,
       heard: lineSound(target),
       places,
-      cards: [...RHYTHM_CARDS],
-      answer: target.map((card) => RHYTHM_CARDS.indexOf(card)),
+      cards: [...T5_RHYTHM_CARDS],
+      answer: target.map((card) => T5_RHYTHM_CARDS.indexOf(card)),
       mustHear: true,
       soundRequired: true,
     };

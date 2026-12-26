@@ -489,6 +489,12 @@ export const ptBR = {
           3: 'Comparar quanto tempo vale cada figura e pausa',
           4: 'Montar e ouvir ritmos com sons e pausas',
         },
+        T6: {
+          1: 'Separar a música em compassos e sentir o tempo forte',
+          2: 'Ler a fórmula de compasso e a figura que vale um tempo',
+          3: 'Completar, conferir e organizar compassos',
+          4: 'Usar ligadura e ponto, e reconhecer compassos de ouvido',
+        },
       },
       // nested like trail.substages: t('trail.goals.parts.T3.5')
       parts: {
@@ -541,6 +547,17 @@ export const ptBR = {
           6: 'Montar figuras e pausas que somam os tempos pedidos.',
           7: 'Ouvir um ritmo e montar como ele é escrito.',
           8: 'Rever a etapa com figuras e ritmos novos.',
+        },
+        T6: {
+          1: 'Encontrar as barras e contar os compassos.',
+          2: 'Ouvir e ver onde fica o tempo forte de cada grupo.',
+          3: 'Ler a fórmula: quantos tempos e qual figura vale um tempo.',
+          4: 'Completar compassos com figuras e pausas.',
+          5: 'Achar o compasso que não fecha e organizar a escrita.',
+          6: 'Somar e ouvir notas ligadas, também através da barra.',
+          7: 'Saber quanto vale uma figura com ponto.',
+          8: 'Ouvir se a música conta de 2, de 3 ou de 4 e montar o ritmo.',
+          9: 'Rever a etapa com compassos novos.',
         },
       },
     },
@@ -634,6 +651,21 @@ export const ptBR = {
         7: { 1: 'mínima e semínima de ouvido', 2: 'com colcheias', 3: 'com pausa: monte o ritmo' },
         8: { 1: 'revisão da etapa', 2: 'revisão final, em três rodadas' },
       },
+      T6: {
+        1: { 1: 'barras e compassos' },
+        2: { 1: 'qual batida é mais forte', 2: 'de quantos em quantos tempos' },
+        3: {
+          1: 'a fórmula: 2/4, 3/4, 4/4',
+          2: 'a fórmula nos compassos e o tempo dividido',
+          3: 'outras unidades: 2/2, 3/8, C',
+        },
+        4: { 1: 'monte com tempos inteiros', 2: 'monte com meios tempos', 3: 'monte com pausa' },
+        5: { 1: 'o compasso que não fecha', 2: 'barras, colcheias e pausa de compasso' },
+        6: { 1: 'notas ligadas', 2: 'ligadura através da barra' },
+        7: { 1: 'figuras pontuadas', 2: 'ponto dentro do compasso' },
+        8: { 1: 'de 2 ou de 3, de ouvido', 2: 'de 2, de 3 ou de 4, de ouvido', 3: 'ouça e monte o ritmo do compasso' },
+        9: { 1: 'revisão da etapa', 2: 'revisão final, em três rodadas' },
+      },
     },
     // nested so the part code works as a key path: t('trail.substages.T2.3')
     substages: {
@@ -686,6 +718,17 @@ export const ptBR = {
         6: 'Complete os tempos',
         7: 'Ouça o ritmo',
         8: 'Revisão',
+      },
+      T6: {
+        1: 'O compasso e as barras',
+        2: 'Tempo forte e tempos fracos',
+        3: 'Fórmula e unidades',
+        4: 'Monte o compasso',
+        5: 'O compasso está correto?',
+        6: 'Ligadura de prolongamento',
+        7: 'Ponto de aumento',
+        8: 'Ouça e reconstrua',
+        9: 'Revisão',
       },
     },
     cardExample: {
@@ -890,6 +933,44 @@ export const ptBR = {
         8: {
           title: 'Revisão',
           text: 'Um pouco de tudo da etapa: pulso, figuras, hastes, valores, pausas, montar e ouvir.',
+        },
+      },
+      T6: {
+        1: {
+          title: 'O compasso e as barras',
+          text: 'A música pode juntar os tempos em grupos. Cada grupo é um compasso, e a barra separa um compasso do outro.',
+        },
+        2: {
+          title: 'Tempo forte e tempos fracos',
+          text: 'Em cada grupo, uma batida aparece em destaque: é o tempo forte. Ele ajuda a sentir onde o grupo começa.',
+        },
+        3: {
+          title: 'Fórmula e unidades',
+          text: 'A fórmula de compasso tem dois números. O de cima diz quantos tempos; o de baixo, qual figura vale um tempo.',
+        },
+        4: {
+          title: 'Monte o compasso',
+          text: 'Complete o compasso até a soma combinar com a fórmula. O começo já está escrito.',
+        },
+        5: {
+          title: 'O compasso está correto?',
+          text: 'Para fechar o compasso, a soma das figuras e pausas precisa dar o que a fórmula pede.',
+        },
+        6: {
+          title: 'Ligadura de prolongamento',
+          text: 'A ligadura junta duas notas iguais: a segunda não é tocada de novo, o som só continua.',
+        },
+        7: {
+          title: 'Ponto de aumento',
+          text: 'O ponto ao lado da figura acrescenta metade do valor que ela já tinha.',
+        },
+        8: {
+          title: 'Ouça e reconstrua',
+          text: 'Escute quando o tempo mais forte volta: é isso que mostra o compasso. Depois, ouça e monte o ritmo.',
+        },
+        9: {
+          title: 'Revisão',
+          text: 'Agora junte tudo: leia, monte e escute os compassos.',
         },
       },
     },

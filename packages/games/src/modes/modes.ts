@@ -11,6 +11,7 @@ import {
   rightAnswerKey,
 } from '../keyboard/rounds';
 import { type TrailAnswer, type TrailQuestion, missedCard, missedNote } from '../keyboard/questions';
+import { optionKey } from '../listen/questions';
 import { findStage } from '../trail/stages';
 import { TRAIL_RULES, type Stage, type TrailGame } from '../trail/types';
 import { drawEvidencedRound, drawTrailRound, isPlayableSubstage, levelsOf } from '../v2';
@@ -161,6 +162,9 @@ export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
     case 'fill':
     case 'rhythmSequence':
       return q.kind;
+    // T6: what is asked about the bar (its part and level make the Revisão subject)
+    case 'meter':
+      return `meter:${q.ask}`;
     // T1 v2.0: what was built (the order or the arrows), never a note
     case 'soundSequence':
       return `soundSequence:${q.ask}:${q.answer.join('-')}`;
@@ -184,7 +188,12 @@ export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
     case 'listen': {
       const right = q.options[q.correctIndex]!;
       if (right.kind === 'staff') return `listen:${q.prompt}:${right.value.map(toScientificPitch).join('-')}`;
-      const value = right.kind === 'contour' || right.kind === 'names' ? right.value.join('-') : right.value;
+      const value =
+        right.kind === 'contour' || right.kind === 'names'
+          ? right.value.join('-')
+          : typeof right.value === 'object'
+            ? optionKey(right)
+            : right.value;
       return `listen:${q.prompt}:${value}`;
     }
   }
@@ -308,7 +317,7 @@ function isAbout(q: TrailQuestion, target: string, subject: PartSubject): boolea
 }
 
 /** T5: the questions about durations that are not by ear (those are `listen`). */
-const RHYTHM_KINDS: readonly string[] = ['rhythm', 'rhythmSpot', 'rhythmPairs', 'fill', 'rhythmSequence'];
+const RHYTHM_KINDS: readonly string[] = ['rhythm', 'rhythmSpot', 'rhythmPairs', 'fill', 'rhythmSequence', 'meter'];
 const isRhythmKind = (q: TrailQuestion) => RHYTHM_KINDS.includes(q.kind);
 
 /** With the names written on the keys there is nothing to remember. */

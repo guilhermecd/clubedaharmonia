@@ -7,7 +7,7 @@
  *
  * Imported from `@clube/games/stored` (only the API), so the app does not carry zod.
  */
-import { FIGURES, LETTERS } from '@clube/theory';
+import { FIGURES, LETTERS, METER_BEATS, METER_UNITS } from '@clube/theory';
 import { z } from 'zod';
 import {
   KEY_ANSWERS,
@@ -24,6 +24,7 @@ import {
 import type { PlannedQuestion } from '../keyboard/rounds';
 import { ARROW_WAYS, INSTRUMENTS, LISTEN_PROMPTS, NOISES, SYNTH_WAVES, TEXT_ANSWERS } from '../listen/questions';
 import { FIGURE_TRAITS, RHYTHM_CARDS, RHYTHM_WORDS } from '../rhythm/questions';
+import { METER_ASKS, METER_WORDS } from '../rhythm/meter-questions';
 import { MODALITIES } from '../v2/rounds';
 
 const optional = <T extends z.ZodType>(schema: T) => schema.exactOptional();
@@ -101,8 +102,57 @@ const placePrompt = z.union([
 
 // T5: durations
 const figure = z.enum(FIGURES);
-const rhythmGroup = z.object({ figure, rest: z.boolean(), count: int });
-const rhythmSymbol = z.object({ figure, rest: z.boolean() });
+const rhythmGroup = z.object({ figure, rest: z.boolean(), count: int, dotted: optional(z.boolean()) });
+const rhythmSymbol = z.object({ figure, rest: z.boolean(), dotted: optional(z.boolean()) });
+
+// T6: the bar
+const literals = <T extends number>(values: readonly T[]) =>
+  z.union(values.map((v) => z.literal(v)) as unknown as [z.ZodLiteral<T>, z.ZodLiteral<T>, ...z.ZodLiteral<T>[]]);
+const timeSignature = z.object({ beats: literals(METER_BEATS), unit: literals(METER_UNITS) });
+const meterSign = z.enum(['numbers', 'common', 'cut']);
+const meterNote = z.object({
+  figure,
+  rest: z.boolean(),
+  dotted: optional(z.boolean()),
+  tie: optional(z.boolean()),
+  pitch: optional(pitched),
+});
+const meterScore = z.object({
+  time: optional(timeSignature),
+  sign: optional(meterSign),
+  clef: optional(clef),
+  notes: z.array(meterNote),
+  bars: z.array(int),
+  end: z.enum(['final', 'none']),
+  beams: optional(z.array(z.array(int))),
+  pair: optional(int),
+  gap: optional(int),
+  markedBar: optional(z.union([int, z.literal('end')])),
+  slots: optional(z.array(int)),
+  fullRest: optional(z.boolean()),
+});
+const pulseDiagram = z.object({
+  marks: z.array(z.enum(['strong', 'medium', 'weak', 'plain'])),
+  group: optional(int),
+  bars: optional(z.boolean()),
+  numbers: optional(z.boolean()),
+  slots: optional(z.array(int)),
+});
+const meterVisual = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('score'), score: meterScore }),
+  z.object({ type: z.literal('pulses'), diagram: pulseDiagram }),
+  z.object({ type: z.literal('meter'), time: timeSignature, sign: optional(meterSign) }),
+]);
+const meterOption = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('word'), value: z.enum(METER_WORDS) }),
+  z.object({ kind: z.literal('count'), value: int }),
+  z.object({ kind: z.literal('units'), value: int }),
+  z.object({ kind: z.literal('meter'), time: timeSignature }),
+  z.object({ kind: z.literal('symbol'), symbol: rhythmSymbol }),
+  z.object({ kind: z.literal('score'), score: meterScore }),
+  z.object({ kind: z.literal('pulses'), diagram: pulseDiagram }),
+  z.object({ kind: z.literal('slot'), value: int }),
+]);
 const stem = z.object({ direction: upDown, side: z.enum(['left', 'right']) });
 
 const listenOption = z.discriminatedUnion('kind', [
@@ -117,6 +167,11 @@ const listenOption = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('beats'), value: int }),
   z.object({ kind: z.literal('figure'), value: figure }),
   z.object({ kind: z.literal('rhythm'), value: z.array(rhythmGroup) }),
+  // T6
+  z.object({ kind: z.literal('number'), value: int }),
+  z.object({ kind: z.literal('pulses'), value: pulseDiagram }),
+  z.object({ kind: z.literal('meter'), value: timeSignature }),
+  z.object({ kind: z.literal('score'), value: meterScore }),
 ]);
 
 const rhythmOption = z.discriminatedUnion('kind', [
@@ -265,6 +320,8 @@ const byKind = z.discriminatedUnion('kind', [
     correctSet: optional(z.array(int)),
     beats: optional(int),
     rhythm: optional(z.array(rhythmGroup)),
+    score: optional(meterScore),
+    meter: optional(timeSignature),
   }),
   z.object({
     kind: z.literal('spot'),
@@ -347,6 +404,9 @@ const byKind = z.discriminatedUnion('kind', [
     pieces: int,
     rests: int,
     bank: z.array(rhythmSymbol),
+    time: optional(timeSignature),
+    prefix: optional(z.array(rhythmSymbol)),
+    dotted: optional(int),
   }),
   z.object({
     kind: z.literal('rhythmSequence'),
@@ -357,6 +417,22 @@ const byKind = z.discriminatedUnion('kind', [
     answer: z.array(int),
     mustHear: flag,
     soundRequired: flag,
+    time: optional(timeSignature),
+    partialMinimum: optional(int),
+  }),
+  // T6
+  z.object({
+    kind: z.literal('meter'),
+    index: int,
+    ask: z.enum(METER_ASKS),
+    visual: optional(meterVisual),
+    options: z.array(meterOption),
+    correctIndex: int,
+    between: optional(int),
+    beats: optional(int),
+    figure: optional(figure),
+    confirm: flag,
+    spot: flag,
   }),
 ]);
 /** A stored trail question: by its kind, and Monte a sequência by its shape. */

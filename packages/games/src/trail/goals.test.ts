@@ -52,9 +52,10 @@ describe('goals on the trail', () => {
   it('every objective cited exists in the CONFIGURACAO.yaml of its stage', () => {
     for (const [key, ids] of Object.entries(GOAL_SOURCES)) {
       expect(ids.length, key).toBeGreaterThan(0);
+      // the stage is in the key (`trail.goals.parts.T6.3`); up to T5 also in the id (`T3-O05`)
+      const stage = key.split('.')[3]!;
       for (const id of ids) {
-        const stage = id.split('-')[0]!;
-        expect(key, id).toContain(`.${stage}.`);
+        if (id.includes('-O')) expect(id.split('-')[0], key).toBe(stage);
         expect(officialText(stage), `${key}: ${id}`).toMatch(new RegExp(`\\b${id}\\b`));
       }
     }

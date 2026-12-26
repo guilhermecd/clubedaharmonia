@@ -1,4 +1,16 @@
 export * from './questions';
+export * from './meter-questions';
+export {
+  ACCENT_GAIN,
+  METRIC_PULSES,
+  PULSE_TIMBRES,
+  T6_COUNT_IN,
+  isNeutral,
+  isNote,
+  isPulse,
+  type PulseTimbre,
+} from './meter-sounds';
+export { FILL_CATALOG, fillQuestionOf, type FillRequest } from './t6-measure';
 export { BEAT_SECONDS, COUNT_IN_BEATS, T5_BPM, clickPattern, eventsSound, isClick, rhythmSound } from './sounds';
 export { oneWrongStem } from './t5-figures';
 export { O12_FILL, O13_FILL, O14_FILL, fillRequests, type FillLevel } from './t5-fill';

@@ -143,32 +143,37 @@ describe('rounds of several parts', () => {
     }
   });
 
-  it('Treino livre of one part, for every part built (T1 to T5, every game): only that part, every level reached', () => {
-    for (const stage of STAGES) {
-      for (const part of stage.substages.filter((s) => s.assetsReady && levelsOf(s.id) > 0)) {
-        const levels = levelsOf(part.id);
-        // done: every level, each with its share; on level 2 (or 1): only the levels reached
-        for (const [reached, done, expected] of [
-          [levels, true, levels],
-          [Math.min(2, levels), false, Math.min(2, levels)],
-        ] as const) {
-          const plan = partPracticeLevels(part.id, reached, done);
-          expect(plan.map((p) => p.level)).toEqual(Array.from({ length: expected }, (_, i) => i + 1));
-          for (let seed = 1; seed <= 15; seed++) {
-            const round = drawMixedRound(plan, seed);
-            expect(round).toHaveLength(10);
-            expect(round.every((q) => q.substage === part.id && q.level <= expected)).toBe(true);
-            // each level gets 10 / levels questions (the first ones one more)
-            for (let level = 1; level <= expected; level++) {
-              expect(round.filter((q) => q.level === level).length).toBeGreaterThanOrEqual(Math.floor(10 / expected));
+  // it draws 30 Treino livre rounds of every part built: its time grows with each stage (T6 added 9 parts)
+  it(
+    'Treino livre of one part, for every part built (T1 to T6, every game): only that part, every level reached',
+    { timeout: 30_000 },
+    () => {
+      for (const stage of STAGES) {
+        for (const part of stage.substages.filter((s) => s.assetsReady && levelsOf(s.id) > 0)) {
+          const levels = levelsOf(part.id);
+          // done: every level, each with its share; on level 2 (or 1): only the levels reached
+          for (const [reached, done, expected] of [
+            [levels, true, levels],
+            [Math.min(2, levels), false, Math.min(2, levels)],
+          ] as const) {
+            const plan = partPracticeLevels(part.id, reached, done);
+            expect(plan.map((p) => p.level)).toEqual(Array.from({ length: expected }, (_, i) => i + 1));
+            for (let seed = 1; seed <= 15; seed++) {
+              const round = drawMixedRound(plan, seed);
+              expect(round).toHaveLength(10);
+              expect(round.every((q) => q.substage === part.id && q.level <= expected)).toBe(true);
+              // each level gets 10 / levels questions (the first ones one more)
+              for (let level = 1; level <= expected; level++) {
+                expect(round.filter((q) => q.level === level).length).toBeGreaterThanOrEqual(Math.floor(10 / expected));
+              }
+              expect(round.map((q) => q.question.index)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+              expect(drawMixedRound(plan, seed)).toEqual(round);
             }
-            expect(round.map((q) => q.question.index)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
-            expect(drawMixedRound(plan, seed)).toEqual(round);
           }
         }
       }
-    }
-  });
+    },
+  );
 
   it('Treino livre of one game brings only that game, the same for the same seed', () => {
     const parts = [

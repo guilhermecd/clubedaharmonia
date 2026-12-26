@@ -16,6 +16,7 @@ import {
   gradeFill,
   gradeRhythmSequence,
 } from '../rhythm/questions';
+import type { MeterQuestion } from '../rhythm/meter-questions';
 
 /** A keyboard on screen: where it starts, how many white keys, and what shows on it. */
 export interface KeyboardView {
@@ -556,7 +557,9 @@ export type TrailQuestion =
   | RhythmSpotQuestion
   | RhythmPairsQuestion
   | FillQuestion
-  | RhythmSequenceQuestion;
+  | RhythmSequenceQuestion
+  // T6
+  | MeterQuestion;
 
 /** The kinds of question the app draws and shows (content 2.0). */
 export const QUESTION_KINDS = [
@@ -579,6 +582,7 @@ export const QUESTION_KINDS = [
   'rhythmPairs',
   'fill',
   'rhythmSequence',
+  'meter',
 ] as const satisfies readonly TrailQuestion['kind'][];
 
 // every kind of TrailQuestion is in the list

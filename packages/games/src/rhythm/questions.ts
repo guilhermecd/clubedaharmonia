@@ -17,6 +17,7 @@ import {
   type RhythmGroup,
   type RhythmSymbol,
   type Stem,
+  type TimeSignature,
   rhythmSignature,
   unitsOf,
 } from '@clube/theory';
@@ -170,13 +171,22 @@ export interface FillQuestion {
   readonly rests: number;
   /** The pieces to choose from, each usable many times. */
   readonly bank: readonly RhythmSymbol[];
+  /**
+   * T6 Monte o compasso: the bar's time signature. The length to fill (`units`) is what the bar
+   * holds after the fixed start (`prefix`), never written on the screen.
+   */
+  readonly time?: TimeSignature;
+  /** T6: the pieces already in the bar, fixed, at its start. */
+  readonly prefix?: readonly RhythmSymbol[];
+  /** T6.7 (P01–P08): exactly this many dotted figures among the new pieces. */
+  readonly dotted?: number;
 }
 
 /**
  * The cards of Monte a sequência by ear (T5-O17): mínima (2 beats), semínima, two colcheias with
  * a beam (one card, two figures, two attacks) and the pausa de semínima.
  */
-export const RHYTHM_CARDS = ['half', 'quarter', 'eighthPair', 'quarterRest'] as const;
+export const RHYTHM_CARDS = ['half', 'quarter', 'eighthPair', 'quarterRest', 'eighth', 'eighthRest'] as const;
 export type RhythmCard = (typeof RHYTHM_CARDS)[number];
 
 /** What each card writes. */
@@ -185,7 +195,13 @@ export const CARD_GROUP: Readonly<Record<RhythmCard, RhythmGroup>> = {
   quarter: { figure: 'quarter', rest: false, count: 1 },
   eighthPair: { figure: 'eighth', rest: false, count: 2 },
   quarterRest: { figure: 'quarter', rest: true, count: 1 },
+  // T6 (O6): a colcheia alone and its rest
+  eighth: { figure: 'eighth', rest: false, count: 1 },
+  eighthRest: { figure: 'eighth', rest: true, count: 1 },
 };
+
+/** The four cards of T5 RS (T5-O17), in their order. */
+export const T5_RHYTHM_CARDS: readonly RhythmCard[] = ['half', 'quarter', 'eighthPair', 'quarterRest'];
 
 /**
  * Monte a sequência by ear: a rhythm of 4 beats heard (`heard`), rebuilt with 3 or 4 cards of the
@@ -202,6 +218,13 @@ export interface RhythmSequenceQuestion {
   /** The rhythm counts only heard to its end with the app's sound on. */
   readonly mustHear?: boolean;
   readonly soundRequired?: boolean;
+  /** T6 (O6): the time signature given; the sound never has to tell it. */
+  readonly time?: TimeSignature;
+  /**
+   * T6 (O6): places with the right card for ~ ("pelo menos a metade, arredondada para cima");
+   * absent: one (T5 RS).
+   */
+  readonly partialMinimum?: number;
 }
 
 /** A line written with cards. */
@@ -212,7 +235,7 @@ export const cardsLine = (cards: readonly RhythmCard[]): RhythmGroup[] => cards.
  * attacks, lengths and silences; ~ at least one place with the right card; ✗ none.
  */
 export function gradeRhythmSequence(
-  question: Pick<RhythmSequenceQuestion, 'cards' | 'answer'>,
+  question: Pick<RhythmSequenceQuestion, 'cards' | 'answer' | 'partialMinimum'>,
   order: readonly number[],
 ): { result: 'correct' | 'partial' | 'wrong'; right: number } {
   const chosen = order.map((i) => question.cards[i]!);
@@ -220,17 +243,26 @@ export function gradeRhythmSequence(
   const right = target.filter((card, i) => chosen[i] === card).length;
   const same =
     order.length === target.length && rhythmSignature(cardsLine(chosen)) === rhythmSignature(cardsLine(target));
-  return { result: same ? 'correct' : right > 0 ? 'partial' : 'wrong', right };
+  const partial = right >= (question.partialMinimum ?? 1);
+  return { result: same ? 'correct' : partial ? 'partial' : 'wrong', right };
 }
 
 /** How long the pieces chosen last, and how many are rests. */
 export function filled(
   question: Pick<FillQuestion, 'bank'>,
   order: readonly number[],
-): { units: number; rests: number } {
+): { units: number; rests: number; dotted: number } {
   const pieces = order.map((i) => question.bank[i]!);
-  return { units: pieces.reduce((sum, p) => sum + unitsOf(p), 0), rests: pieces.filter((p) => p.rest).length };
+  return {
+    units: pieces.reduce((sum, p) => sum + unitsOf(p), 0),
+    rests: pieces.filter((p) => p.rest).length,
+    dotted: pieces.filter((p) => p.dotted).length,
+  };
 }
+
+/** True when the pieces chosen have the composition asked: its rests and (T6.7) its dotted figures. */
+const composed = (question: FillQuestion, made: { rests: number; dotted: number }) =>
+  made.rests === question.rests && made.dotted === (question.dotted ?? 0);
 
 /** A difference up to one beat (4 sixteenths) is ~ (T5-P04). */
 export const FILL_PARTIAL_UNITS = 4;
@@ -241,9 +273,9 @@ export const FILL_PARTIAL_UNITS = 4;
  * one beat off, even with the composition right.
  */
 export function gradeFill(question: FillQuestion, order: readonly number[]): 'correct' | 'partial' | 'wrong' {
-  const { units, rests } = filled(question, order);
-  const off = Math.abs(units - question.units);
-  if (off === 0 && rests === question.rests) return 'correct';
+  const made = filled(question, order);
+  const off = Math.abs(made.units - question.units);
+  if (off === 0 && composed(question, made)) return 'correct';
   return off <= FILL_PARTIAL_UNITS ? 'partial' : 'wrong';
 }
 
@@ -253,7 +285,8 @@ export function fillSolutions(question: Omit<FillQuestion, 'kind' | 'index'>): n
   const walk = (chosen: number[], units: number) => {
     if (chosen.length === question.pieces) {
       const rests = chosen.filter((i) => question.bank[i]!.rest).length;
-      if (units === question.units && rests === question.rests) out.push(chosen);
+      const dotted = chosen.filter((i) => question.bank[i]!.dotted).length;
+      if (units === question.units && rests === question.rests && dotted === (question.dotted ?? 0)) out.push(chosen);
       return;
     }
     question.bank.forEach((piece, i) => {

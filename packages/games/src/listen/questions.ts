@@ -9,10 +9,13 @@ import {
   type Letter,
   type PitchedNote,
   type RhythmGroup,
+  type TimeSignature,
+  meterSignature,
   rhythmSignature,
   toScientificPitch,
 } from '@clube/theory';
 import type { KeyboardView } from '../keyboard/questions';
+import type { MeterScore, PulseDiagram } from '../rhythm/meter-questions';
 
 /** Pitched instruments the app has samples of. */
 export const INSTRUMENTS = ['piano', 'flute', 'guitar', 'violin', 'voice', 'xylophone'] as const;
@@ -159,6 +162,21 @@ export const LISTEN_PROMPTS = [
   't5WhichSound', // [AS] "Qual som tem a duração desta figura?" (`rhythm`)
   't5WhichLine', // [AL] "Qual linha rítmica você ouviu?"
   't5SoundOfLine', // [LA] "Qual som é esta linha rítmica?" (`rhythm`)
+  // T6 (sheet 2.1, families in brackets); 80 BPM, 2 neutral clicks before the metric ones
+  't6LoudestBeat', // [A1] "Qual batida foi mais forte?"
+  't6Louder', // [A2] "Qual som foi mais forte?"
+  't6Softer', // [A2] "Qual foi mais fraco?"
+  't6AccentEvery', // [A4] "De quantas em quantas batidas volta o tempo mais forte?"
+  't6WhichDiagram', // [A5, O3] "Qual desenho combina com o que ouviu?"
+  't6CountingBy', // [O1] "A música está contando de quantos em quantos tempos?"
+  't6WhichMeter', // [O2] "Qual som está em 3/4?" (`meter`)
+  't6TiedSound', // [L2] "Qual som corresponde às notas ligadas?" (`score`)
+  't6TwoAttacks', // [L2] "Qual som tem dois ataques?" (`score`)
+  't6NoReattack', // [L2] "Qual continuou sem tocar de novo?" (`score`)
+  't6NoAttackAtBar', // [L5] "Em qual o som continua na troca de compasso, sem novo ataque?" (`score`)
+  't6DottedSound', // [P4] "Qual som corresponde a esta figura pontuada?" (`score`)
+  't6SilentBeat', // [O4] "Em qual tempo do segundo compasso houve silêncio?" (`meter`)
+  't6WhichNotation', // [O5] "Qual escrita mostra o ritmo que você ouviu?" (`meter`)
 ] as const;
 export type ListenPrompt = (typeof LISTEN_PROMPTS)[number];
 
@@ -234,7 +252,15 @@ export type ListenOption =
   /** T5 (AI): a figure drawn. */
   | { readonly kind: 'figure'; readonly value: Figure }
   /** T5 (AL): a rhythm line drawn, without a staff. */
-  | { readonly kind: 'rhythm'; readonly value: readonly RhythmGroup[] };
+  | { readonly kind: 'rhythm'; readonly value: readonly RhythmGroup[] }
+  /** T6 (A1, A4, O4): a plain number (a beat, a count). */
+  | { readonly kind: 'number'; readonly value: number }
+  /** T6 (A5, O3): a pulse diagram, drawn still. */
+  | { readonly kind: 'pulses'; readonly value: PulseDiagram }
+  /** T6 (O1): a time signature with the name of its kind ("2/4 · binário"). */
+  | { readonly kind: 'meter'; readonly value: TimeSignature }
+  /** T6 (O5): a written bar. */
+  | { readonly kind: 'score'; readonly value: MeterScore };
 
 /** Ouça e responda. */
 export interface ListenQuestion {
@@ -320,6 +346,10 @@ export interface ListenQuestion {
   readonly beats?: number;
   /** T5 (AS, LA): the figure or the line written, to find among the sounds. */
   readonly rhythm?: readonly RhythmGroup[];
+  /** T6 (L2, L5, P4): what is written, to find among the sounds. */
+  readonly score?: MeterScore;
+  /** T6 (O2, O4, O5): the time signature given (the sound never has to tell it). */
+  readonly meter?: TimeSignature;
 }
 
 /** Key of an option, to compare options and keep answers from repeating. */
@@ -329,5 +359,9 @@ export function optionKey(option: ListenOption): string {
   }
   // T5: a line is what it sounds like
   if (option.kind === 'rhythm') return `rhythm:${rhythmSignature(option.value)}`;
+  // T6: a bar is what it sounds like; a diagram, its marks; a time signature, its numbers
+  if (option.kind === 'score') return `score:${meterSignature(option.value.notes)}`;
+  if (option.kind === 'pulses') return `pulses:${option.value.marks.join(',')}`;
+  if (option.kind === 'meter') return `meter:${option.value.beats}/${option.value.unit}`;
   return `${option.kind}:${Array.isArray(option.value) ? option.value.join(',') : String(option.value)}`;
 }

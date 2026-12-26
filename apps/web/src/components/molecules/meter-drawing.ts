@@ -1,0 +1,208 @@
+import type { MeterScore } from '@clube/games';
+import { type MeterNote, beatBeams, hasStem } from '@clube/theory';
+import { FIGURE_CODE } from './staff-drawing';
+
+/**
+ * T6 · How a written stretch is drawn (sheet T6, "Representação"): a rhythm line (one line, five
+ * when a pausa de semibreve or de mínima needs them to be read) or a treble staff; the time
+ * signature after the clef (numbers, C or C cortado), single bar lines between the measures and a
+ * final one at the end; dots, ties and beams of the colcheias of each beat. What a question points
+ * at is marked around it (the tied pair, a bar line, a "?", numbered places), never by the size
+ * or the color of the notes, so nothing tells the answer.
+ */
+export interface MeterDrawing {
+  score: MeterScore;
+  /** Color of the notes and lines. */
+  color: string;
+  /** Color of the marks (outline, "?", numbered places). */
+  markColor: string;
+  /** Width in VexFlow units (`meterWidth`). */
+  width: number;
+  /** E4: a bar line drawn at this numbered place (the one chosen, or the right one after the answer). */
+  barAt?: number | undefined;
+}
+
+/** Height shown, in VexFlow units (the staff, its stems and a row of numbers under it). */
+export const METER_HEIGHT = 112;
+const VIEW_TOP = 4;
+const TOP_LINE = 40;
+const GAP = 10;
+const BOTTOM_LINE = TOP_LINE + 4 * GAP;
+
+const PER_NOTE = 32;
+const PER_DOT = 8;
+const PER_BAR = 14;
+const CLEF = 34;
+const METER = 26;
+const ENDS = 18;
+
+/** The width a stretch needs, in units. */
+export function meterWidth(score: MeterScore): number {
+  const notes = score.notes.length + (score.gap === undefined ? 0 : 1);
+  const dots = score.notes.filter((n) => n.dotted).length;
+  return (
+    ENDS +
+    (score.clef ? CLEF : 0) +
+    (score.time ? METER : 0) +
+    PER_NOTE * Math.max(notes, score.fullRest ? 3 : 1) +
+    PER_DOT * dots +
+    PER_BAR * score.bars.length
+  );
+}
+
+/** True when a rest needs the five lines (semibreve hangs from the 4th, mínima sits on the 3rd). */
+const needsLines = (score: MeterScore) =>
+  Boolean(score.clef) || score.notes.some((n) => n.rest && (n.figure === 'whole' || n.figure === 'half'));
+
+const keyOf = (n: MeterNote, staff: boolean) =>
+  n.rest
+    ? n.figure === 'whole'
+      ? 'd/5'
+      : 'b/4'
+    : staff && n.pitch
+      ? `${n.pitch.note.letter.toLowerCase()}/${n.pitch.octave}`
+      : 'b/4';
+
+const SVG = 'http://www.w3.org/2000/svg';
+function add(svg: SVGSVGElement, tag: string, attributes: Record<string, string | number>, text?: string) {
+  const el = document.createElementNS(SVG, tag);
+  for (const [name, value] of Object.entries(attributes)) el.setAttribute(name, String(value));
+  if (text !== undefined) {
+    el.textContent = text;
+    el.style.fontFamily = getComputedStyle(document.body).fontFamily;
+  }
+  svg.append(el);
+  return el;
+}
+
+/** Draws a written stretch into the container, as SVG (VexFlow with Bravura, loaded with the first drawing). */
+export async function drawMeter(container: HTMLElement, drawing: MeterDrawing): Promise<void> {
+  const { BarNote, BarlineType, Beam, Dot, Formatter, GhostNote, Renderer, Stave, StaveNote, StaveTie, Voice } =
+    await import('vexflow/bravura');
+  await document.fonts?.load('30px Bravura');
+  const { score, color, markColor, width, barAt } = drawing;
+  container.replaceChildren();
+  const renderer = new Renderer(container as HTMLDivElement, Renderer.Backends.SVG);
+  renderer.resize(width, METER_HEIGHT + VIEW_TOP + 8);
+  const context = renderer.getContext();
+  context.setFillStyle(color);
+  context.setStrokeStyle(color);
+
+  const stave = new Stave(0, 0, width);
+  stave.setBegBarType(BarlineType.NONE);
+  stave.setEndBarType(score.end === 'final' ? BarlineType.END : BarlineType.NONE);
+  const five = needsLines(score);
+  // a rhythm line: the middle line alone
+  stave.setConfigForLines(Array.from({ length: 5 }, (_, i) => ({ visible: five || i === 2 })));
+  if (score.clef) stave.addClef(score.clef);
+  if (score.time) {
+    const sign = score.sign === 'common' ? 'C' : score.sign === 'cut' ? 'C|' : `${score.time.beats}/${score.time.unit}`;
+    stave.addTimeSignature(sign);
+  }
+  stave.setContext(context).draw();
+
+  const staff = Boolean(score.clef);
+  const made = score.notes.map((n) => {
+    const note = new StaveNote({
+      keys: [keyOf(n, staff)],
+      duration: `${FIGURE_CODE[n.figure]}${n.rest ? 'r' : ''}`,
+      clef: score.clef ?? 'treble',
+      // a rhythm line keeps every stem up; on the staff the stem follows the height
+      ...(!n.rest && hasStem(n.figure) && !staff ? { stemDirection: 1 } : {}),
+      ...(!staff ? {} : { autoStem: !n.rest }),
+      ...(score.fullRest ? { alignCenter: true } : {}),
+    });
+    if (n.dotted) Dot.buildAndAttach([note], { all: true });
+    note.setStyle({ fillStyle: color, strokeStyle: color });
+    note.setLedgerLineStyle({ fillStyle: color, strokeStyle: color, lineWidth: 1.6 });
+    return note;
+  });
+  const bars = new Set(score.bars);
+  const ghost = score.gap === undefined ? undefined : new GhostNote('q');
+  const tickables = made.flatMap((note, i) => [
+    ...(ghost && score.gap === i ? [ghost] : []),
+    ...(bars.has(i) && i > 0 ? [new BarNote(BarlineType.SINGLE)] : []),
+    note,
+  ]);
+  if (ghost && score.gap === made.length) tickables.push(ghost);
+  const barNotes = tickables.filter((t): t is InstanceType<typeof BarNote> => t instanceof BarNote);
+  if (tickables.length > 0) {
+    // bar lines and the "?" are tickables too: one soft voice, so any length of bar fits
+    const voice = new Voice().setMode(Voice.Mode.SOFT).addTickables(tickables);
+    new Formatter().joinVoices([voice]).formatToStave([voice], stave);
+    voice.draw(context, stave);
+  }
+
+  // beams: the ones asked (E5), or the colcheias of each beat
+  const groups = score.beams ?? (score.time ? beatBeams(score.notes, score.time) : []);
+  for (const group of groups) {
+    const beamed = group.flatMap((i) => (made[i] ? [made[i]] : []));
+    if (beamed.length > 1) new Beam(beamed).setContext(context).draw();
+  }
+  // ties: one sound
+  score.notes.forEach((n, i) => {
+    if (!n.tie || !made[i + 1]) return;
+    new StaveTie({ firstNote: made[i]!, lastNote: made[i + 1]!, firstIndexes: [0], lastIndexes: [0] })
+      .setContext(context)
+      .draw();
+  });
+
+  const svg = container.querySelector('svg');
+  if (!svg) return;
+  const mark = { fill: 'none', stroke: markColor, 'stroke-width': 2.5 };
+  // the tied pair asked about: one outline around both
+  if (score.pair !== undefined && made[score.pair] && made[score.pair + 1]) {
+    const left = made[score.pair]!.getAbsoluteX() - 8;
+    const right = made[score.pair + 1]!.getAbsoluteX() + made[score.pair + 1]!.getGlyphWidth() + 14;
+    add(svg, 'rect', {
+      ...mark,
+      x: left,
+      y: TOP_LINE - 26,
+      width: right - left,
+      height: BOTTOM_LINE - TOP_LINE + 40,
+      rx: 8,
+    });
+  }
+  // the bar line asked about
+  if (score.markedBar !== undefined) {
+    const x =
+      score.markedBar === 'end' ? width - 4 : (barNotes[score.bars.indexOf(score.markedBar)]?.getAbsoluteX() ?? 0) + 1;
+    add(svg, 'rect', { ...mark, x: x - 9, y: TOP_LINE - 10, width: 18, height: BOTTOM_LINE - TOP_LINE + 20, rx: 6 });
+  }
+  // the "?" of the missing figure
+  if (ghost) {
+    const x = ghost.getAbsoluteX();
+    add(svg, 'rect', { ...mark, 'stroke-dasharray': '5 4', x: x - 4, y: TOP_LINE - 4, width: 24, height: 48, rx: 5 });
+    add(
+      svg,
+      'text',
+      { x: x + 8, y: TOP_LINE + 28, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: markColor },
+      '?',
+    );
+  }
+  // numbered places between the notes (E4: where the bar line goes)
+  score.slots?.forEach((after, i) => {
+    const before = made[after - 1]!;
+    const next = made[after];
+    const x = next
+      ? (before.getAbsoluteX() + before.getGlyphWidth() + next.getAbsoluteX()) / 2 + 2
+      : before.getAbsoluteX() + 24;
+    if (barAt === i)
+      add(svg, 'line', { x1: x, x2: x, y1: TOP_LINE, y2: BOTTOM_LINE, stroke: color, 'stroke-width': 2 });
+    add(svg, 'circle', { ...mark, cx: x, cy: BOTTOM_LINE + 18, r: 11 });
+    add(
+      svg,
+      'text',
+      { x, y: BOTTOM_LINE + 24, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 800, fill: color },
+      String(i + 1),
+    );
+  });
+
+  svg.setAttribute('viewBox', `0 ${VIEW_TOP} ${width} ${METER_HEIGHT}`);
+  svg.removeAttribute('width');
+  svg.removeAttribute('height');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.style.width = '100%';
+  svg.style.height = 'auto';
+  svg.style.display = 'block';
+}

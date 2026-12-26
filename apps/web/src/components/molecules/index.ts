@@ -35,3 +35,5 @@ export * from './SettingsLink';
 export * from './SwitchField';
 export * from './UndoNotice';
 export { WayArrows } from './WayArrows';
+export * from './MeterScoreView';
+export * from './PulseDiagramView';

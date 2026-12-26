@@ -3,6 +3,7 @@ import { type Clef, type Letter, type PitchedNote, noteAtStep } from '@clube/the
 import type { TFunction } from 'i18next';
 import type { ReviewItemDto } from '../api/generated';
 import { listenQuestionText, optionLabel } from './listen-text';
+import { meterFillTitle, meterOptionWords, meterQuestionText } from './meter-text';
 import { fillTitle, rhythmOptionWords, rhythmQuestionText, rhythmSpotTitle } from './rhythm-text';
 import { findPromptText, keyName, letterName, nameQuestionText, noteToTap } from './keyboard-text';
 import { reportNoteLabel } from './report-text';
@@ -161,8 +162,24 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
       lastAnswer: chosen ? tr(`${said}.youChose`, { answer: chosen }) + times : missed,
     };
   }
+  // T6: the question itself; a chosen word, number or length is said, a card or a drawing is not
+  if (q.kind === 'meter') {
+    const drawn = (i: number) => ['score', 'pulses', 'symbol'].includes(q.options[i]?.kind ?? 'score');
+    const at = (i: number | undefined) =>
+      i === undefined || !q.options[i] || drawn(i) ? '' : meterOptionWords(t, q.options[i], i);
+    const chosen = at(item.lastAnswer.optionIndex);
+    return {
+      label,
+      origin,
+      // the right word with the question around it; a drawn answer: the question alone
+      subject: at(item.rightAnswer.optionIndex) || meterQuestionText(t, q).title,
+      ...(at(item.rightAnswer.optionIndex) ? { context: meterQuestionText(t, q).title } : {}),
+      lastAnswer: chosen ? tr(`${said}.youChose`, { answer: chosen }) + times : missed,
+    };
+  }
   if (q.kind === 'rhythmSpot') return { label, origin, subject: rhythmSpotTitle(t, q), lastAnswer: missed };
-  if (q.kind === 'fill') return { label, origin, subject: fillTitle(t, q), lastAnswer: missed };
+  if (q.kind === 'fill')
+    return { label, origin, subject: q.time ? meterFillTitle(t, q) : fillTitle(t, q), lastAnswer: missed };
   if (q.kind === 'rhythmPairs') {
     const rests = q.partners.every((g) => g.rest);
     return {
@@ -173,7 +190,12 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
     };
   }
   if (q.kind === 'rhythmSequence')
-    return { label, origin, subject: t('rhythm.questions.sequence'), lastAnswer: missed };
+    return {
+      label,
+      origin,
+      subject: t(q.time ? 'meter.questions.sequence' : 'rhythm.questions.sequence'),
+      lastAnswer: missed,
+    };
   // T1 v2.0: what was built, never the sounds in words
   if (q.kind === 'soundSequence')
     return { label, origin, subject: t(`soundSequence.subject.${q.ask}`), lastAnswer: missed };

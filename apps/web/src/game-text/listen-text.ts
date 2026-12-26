@@ -4,6 +4,7 @@ import { type Letter, type PitchedNote, diatonicIndex, staffPosition } from '@cl
 import type { TFunction } from 'i18next';
 import { keyName, letterName } from './keyboard-text';
 import { staffNoteWithPlace } from './staff-game-text';
+import { isT6Listen, t6ListenLine, t6ListenText, t6OptionLabel } from './meter-text';
 import { isT5Listen, t5ListenLine, t5ListenTitle, t5OptionLabel } from './rhythm-text';
 import { positionText } from './staff-text';
 import { barsLabel, movesOf, pathFeedback, t1Feedback, withReview } from './t1-text';
@@ -75,6 +76,12 @@ export function optionLabel(t: TFunction, option: ListenOption): string {
     case 'figure':
     case 'rhythm':
       return t5OptionLabel(t, option);
+    // T6: a number, a time signature, marks of the pulse or a written bar
+    case 'number':
+    case 'meter':
+    case 'pulses':
+    case 'score':
+      return t6OptionLabel(t, option, 0);
   }
 }
 
@@ -107,6 +114,7 @@ export function listenQuestionText(t: TFunction, q: PublicListen): { title: stri
       hint: tr(q.prompt === 't5Regular' ? 'rhythm.hints.regular' : 'rhythm.hints.listen'),
     };
   }
+  if (isT6Listen(q)) return t6ListenText(t, q);
   if (isT2Heard(q.prompt)) {
     const note = letterName(q.startLetter ?? 'C');
     const title = tr(`listen.questions.${q.prompt}`, { note });
@@ -263,6 +271,26 @@ export function listenFeedback(
     case 't5WhichLine':
     case 't5SoundOfLine': {
       const line = t5ListenLine(t, q, q.options.indexOf(right));
+      return correct
+        ? { title: yes, line }
+        : { title: tr('rhythm.feedback.wrong'), line: `${line} ${tr('rhythm.feedback.listenAgain')}` };
+    }
+    // T6: the pulse, the bar and ties by ear
+    case 't6LoudestBeat':
+    case 't6Louder':
+    case 't6Softer':
+    case 't6AccentEvery':
+    case 't6WhichDiagram':
+    case 't6CountingBy':
+    case 't6WhichMeter':
+    case 't6TiedSound':
+    case 't6TwoAttacks':
+    case 't6NoReattack':
+    case 't6NoAttackAtBar':
+    case 't6DottedSound':
+    case 't6SilentBeat':
+    case 't6WhichNotation': {
+      const line = t6ListenLine(t, q, q.options.indexOf(right));
       return correct
         ? { title: yes, line }
         : { title: tr('rhythm.feedback.wrong'), line: `${line} ${tr('rhythm.feedback.listenAgain')}` };

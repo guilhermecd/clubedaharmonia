@@ -709,6 +709,7 @@ export const ptBR = {
     partOf: 'parte {{number}} de {{total}}',
     partsDone: '{{done}} de {{total}} partes feitas',
     levelOf: 'Nível {{level}} de {{total}}',
+    lastLevelRounds: '{{done}} de {{total}} rodadas boas no último nível',
     opensAfter: 'Abre depois da {{stage}}',
     comingSoon: 'em breve',
     openedByTeacher: 'Aberta pelo professor',

@@ -240,6 +240,10 @@ describe('trail round', () => {
     expect(screen.getByRole('button', { name: 'Mais uma rodada' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Voltar à etapa' })).toHaveClass('border-primaria');
     expect(screen.getByText('Falta 1 rodada com 8 ou mais.')).toBeInTheDocument();
+    // the last level asks 2 good rounds: its bar in 2 pieces, the first one green
+    const bars = screen.getByRole('img', { name: 'Nível 1 de 1, 1 de 2 rodadas boas no último nível' });
+    const pieces = bars.querySelectorAll('[data-round]');
+    expect([...pieces].map((p) => p.classList.contains('bg-acerto'))).toEqual([true, false]);
     expect(screen.getByText(/^Era .*\. Você respondeu .*\.$/)).toBeInTheDocument();
   });
 
@@ -281,6 +285,9 @@ describe('trail round', () => {
   it('the round that finished the part shows its stamp after the grade', async () => {
     await play(outcome({ outcome: 'substageDone', goodRounds: 2, nextSubstage: 'T3.6', stampEarned: true }), 10);
     expect(await screen.findByRole('heading', { name: 'Parte concluída!' })).toBeInTheDocument();
+    // the part is done: every piece green, and nothing left to say
+    const done = screen.getByRole('img', { name: 'Nível 1 de 1' });
+    expect([...done.querySelectorAll('[data-round]')].every((p) => p.classList.contains('bg-acerto'))).toBe(true);
     const stamp = screen.getByRole('img', { name: /^Carimbo da parte 5, / });
     expect(screen.getByText('Você ganhou um carimbo!')).toBeInTheDocument();
     expect(screen.getByText(/^Parte 5 · /)).toBeInTheDocument();

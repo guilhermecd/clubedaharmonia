@@ -5,6 +5,7 @@ import type { AnswerResultDto } from '../api/generated';
 import type { Mistake } from '../components/organisms';
 import { findMistake, keyChoiceMistake, letterName } from '../game-text/keyboard-text';
 import { listenQuestionText, optionLabel } from '../game-text/listen-text';
+import { meterOptionWords } from '../game-text/meter-text';
 import { optionWords } from '../game-text/option-words';
 import { rhythmOptionWords } from '../game-text/rhythm-text';
 import { noteOfStaffText } from '../game-text/staff-game-text';
@@ -42,6 +43,8 @@ export function roundMistakes(
       const chosen = q.options[g.answer.optionIndex];
       const part = parts[i] ?? substage;
       const subject = part ? substageTitle(t, part) : listenQuestionText(t, q).title;
+      // T6: a drawing heard (marks of the pulse, a written bar) says nothing in words: the subject alone
+      if (right?.kind === 'pulses' || right?.kind === 'score') return [{ right: '', chosen: '', subject }];
       return right && chosen ? [{ right: optionLabel(t, right), chosen: optionLabel(t, chosen), subject }] : [];
     }
     if (q.kind === 'spot') return [{ right: '', chosen: '', subject: gameName(t, 'spot') }];
@@ -85,6 +88,19 @@ export function roundMistakes(
       const part = parts[i] ?? substage;
       const words = { right: rhythmOptionWords(t, right), chosen: rhythmOptionWords(t, chosen) };
       return [{ ...words, ...(part ? { subject: substageTitle(t, part) } : {}) }];
+    }
+    // T6: a word, a number, a length or a time signature says what was missed; a card or a drawing does not
+    if (q.kind === 'meter') {
+      const rightAt = g.result.correctIndex ?? -1;
+      const right = q.options[rightAt];
+      const chosenAt = 'optionIndex' in g.answer ? g.answer.optionIndex : -1;
+      const chosen = q.options[chosenAt];
+      const part = parts[i] ?? substage;
+      const subject = part ? substageTitle(t, part) : gameName(t, q.spot ? 'spot' : 'lightning');
+      if (!right || !chosen || ['score', 'pulses', 'symbol'].includes(right.kind)) {
+        return [{ right: '', chosen: '', subject }];
+      }
+      return [{ right: meterOptionWords(t, right, rightAt), chosen: meterOptionWords(t, chosen, chosenAt), subject }];
     }
     if (q.kind === 'rhythmSpot') return [{ right: '', chosen: '', subject: gameName(t, 'spot') }];
     if (q.kind === 'rhythmPairs') return [{ right: '', chosen: '', subject: gameName(t, 'pairs') }];

@@ -44,7 +44,8 @@ export async function giveAnswer(page: Page, question: TrailQuestion, answer: Tr
   } else if ('optionIndex' in answer) {
     await answers.getByRole('button').nth(answer.optionIndex).click();
     // T1 v2.0: a sound question is chosen, then sent with "Pronto"
-    if (question.kind === 'listen' && question.confirm) {
+    // T6 (E4): the place of the bar is chosen, then sent with "Pronto"
+    if ((question.kind === 'listen' || question.kind === 'meter') && question.confirm) {
       await answers.getByRole('button', { name: ptBR.sequence.ready }).click();
     }
   } else if ('optionIndexes' in answer) {

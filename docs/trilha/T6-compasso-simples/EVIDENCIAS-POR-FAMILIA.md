@@ -17,7 +17,7 @@ V=visual, A=auditiva, P=produção; modalidade depende do estímulo indispensáv
 | F2 | T6.3.N1 | lightning | V | C14.c | Escolher fórmula com UT informada | ✓ resposta única; ✗ demais |
 | F3 | T6.3.N1 | lightning | V | C14.c | Classificar número de tempos | ✓ resposta única; ✗ demais |
 | F4 | T6.3.N2 | lightning | V | C14.c | Associar soma à fórmula delimitada | ✓ resposta única; ✗ demais |
-| F5 | T6.3.N2 | lightning | V | C14.c/e | Escolher compasso de capacidade indicada | ✓ resposta única; ✗ demais |
+| F5 | T6.3.N2 | lightning | V | C14.c (C14.e pendente de avaliação pedagógica, sem registro; T6-I01) | Escolher compasso de capacidade indicada | ✓ resposta única; ✗ demais |
 | F6 | T6.3.N2 | lightning | V | C14.c/d | Subdivisão ou denominador conforme subtipo | ✓ resposta única; ✗ demais |
 | F7 | T6.3.N3 | lightning | V | C14.c | Identificar unidade de tempo | ✓ resposta única; ✗ demais |
 | F8 | T6.3.N3 | lightning | V | C14.c/e | Determinar capacidade/UC | ✓ resposta única; ✗ demais |

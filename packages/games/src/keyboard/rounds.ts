@@ -4,6 +4,7 @@ import { noteInClef } from '../staff/staff-notes';
 import type { TrailGame } from '../trail/types';
 import type { QuestionEvidence } from '../v2/rounds';
 import type { RhythmOption, RhythmQuestion, RhythmSpotQuestion } from '../rhythm/questions';
+import type { MeterOption } from '../rhythm/meter-questions';
 import { type OptionQuestion, type TrailQuestion, hasOptions } from './questions';
 
 /** A part at a level. */
@@ -31,7 +32,8 @@ export function longestRun(values: readonly (string | undefined)[]): number {
 }
 
 /** The game of a question: the one the student sees at the top of the round. */
-export function gameOf({ kind }: Pick<TrailQuestion, 'kind'>): TrailGame {
+export function gameOf(question: Pick<TrailQuestion, 'kind'> & { readonly spot?: boolean }): TrailGame {
+  const { kind } = question;
   switch (kind) {
     case 'name':
     case 'keyChoice':
@@ -57,6 +59,9 @@ export function gameOf({ kind }: Pick<TrailQuestion, 'kind'>): TrailGame {
       return 'pairs';
     case 'rhythmSequence':
       return 'sequence';
+    // T6: Relâmpago, or Ache o erro with four cards (E1, L3, L6)
+    case 'meter':
+      return question.spot ? 'spot' : 'lightning';
     default:
       return kind;
   }
@@ -69,7 +74,7 @@ const drawnOptions = (q: OptionQuestion): q is Extract<OptionQuestion, { kind: '
 /** True for a question answered with yes or no ("Dá" and "Não dá" too). */
 export function isYesNo(q: TrailQuestion): boolean {
   // T5 has no yes-or-no question (maxYesNo 0)
-  if (!hasOptions(q) || drawnOptions(q) || q.kind === 'rhythm') return false;
+  if (!hasOptions(q) || drawnOptions(q) || q.kind === 'rhythm' || q.kind === 'meter') return false;
   return q.options.some((o) => {
     const value = typeof o === 'string' ? o : o.value;
     return value === 'yes' || value === 'isSame';
@@ -116,6 +121,9 @@ export function questionType(q: TrailQuestion): string {
     case 'fill':
     case 'rhythmSequence':
       return q.kind;
+    // T6: what is asked
+    case 'meter':
+      return `meter:${q.ask}`;
     case 'place':
       return `place:${q.prompt.type}`;
     case 'listen': {
@@ -150,10 +158,14 @@ export function rightAnswerKey(q: TrailQuestion): string | undefined {
   if (drawnOptions(q)) return `option${q.correctIndex}`;
   // T5: a drawn figure changes place: what repeats is the button; a name or a value repeats itself
   if (q.kind === 'rhythm') return rhythmAnswerKey(q.options[q.correctIndex]!, q.correctIndex);
+  if (q.kind === 'meter') return meterAnswerKey(q.options[q.correctIndex]!, q.correctIndex);
   const option = q.options[q.correctIndex]!;
   if (typeof option === 'string') return option;
   // a drawing changes place: what repeats is the button
   if (option.kind === 'contour' || option.kind === 'names' || option.kind === 'staff') return `option${q.correctIndex}`;
+  // T6: a drawn diagram or bar changes place; a time signature repeats itself
+  if (option.kind === 'pulses' || option.kind === 'score') return `option${q.correctIndex}`;
+  if (option.kind === 'meter') return optionKey(option);
   return option.kind === 'instrument' ? optionKey(option) : String(option.value);
 }
 
@@ -194,12 +206,32 @@ export function noteAsked(q: TrailQuestion): string | undefined {
     case 'rhythmPairs':
     case 'fill':
     case 'rhythmSequence':
+    case 'meter':
     case 'pairs':
     case 'sequence':
     case 'keySequence':
     case 'listen':
     case 'statement':
       return undefined;
+  }
+}
+
+/**
+ * T6: the key of the right option (see `rightAnswerKey`): a value, a word or a time signature
+ * repeats itself; a drawn card, diagram or place changes place, so what repeats is the button.
+ */
+function meterAnswerKey(option: MeterOption, place: number): string {
+  switch (option.kind) {
+    case 'word':
+    case 'count':
+    case 'units':
+      return `${option.kind}:${option.value}`;
+    case 'meter':
+      return `meter:${option.time.beats}/${option.time.unit}`;
+    case 'symbol':
+      return `symbol:${option.symbol.figure}:${option.symbol.rest}:${option.symbol.dotted ?? false}`;
+    default:
+      return `option${place}`;
   }
 }
 

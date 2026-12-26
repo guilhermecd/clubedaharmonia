@@ -14,7 +14,19 @@ import {
   TEXT_ANSWERS,
   type TextAnswer,
 } from '@clube/games';
-import { type Accidental, type Clef, FIGURES, type Figure, LETTERS, type Letter } from '@clube/theory';
+import {
+  type Accidental,
+  type Clef,
+  FIGURES,
+  type Figure,
+  LETTERS,
+  type Letter,
+  METER_BEATS,
+  METER_UNITS,
+  type MeterBeats,
+  type MeterSign,
+  type MeterUnit,
+} from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional, getSchemaPath } from '@nestjs/swagger';
 
 export const CLEFS: readonly Clef[] = ['treble', 'bass'];
@@ -160,6 +172,65 @@ export class RhythmGroupDto {
   @ApiProperty({ enum: FIGURES }) readonly figure: Figure;
   @ApiProperty() readonly rest: boolean;
   @ApiProperty({ example: 2 }) readonly count: number;
+  @ApiPropertyOptional({ description: 'T6: dotted (half its value more)' }) readonly dotted?: boolean;
+}
+
+// T6 (Compasso simples): the pieces of a written bar
+const MARKS = ['strong', 'medium', 'weak', 'plain'] as const;
+
+/** A time signature: beats and the figure of one beat (4 = semínima). */
+export class TimeSignatureDto {
+  @ApiProperty({ enum: METER_BEATS, example: 3 }) readonly beats: MeterBeats;
+  @ApiProperty({ enum: METER_UNITS, example: 4, description: '2 mínima, 4 semínima, 8 colcheia' })
+  readonly unit: MeterUnit;
+}
+
+/** A note or rest of a bar: dotted, tied to the next, on a pitch of the staff. */
+export class MeterNoteDto {
+  @ApiProperty({ enum: FIGURES }) readonly figure: Figure;
+  @ApiProperty() readonly rest: boolean;
+  @ApiPropertyOptional({ description: 'The augmentation dot' }) readonly dotted?: boolean;
+  @ApiPropertyOptional({ description: 'Tied to the next note' }) readonly tie?: boolean;
+  @ApiPropertyOptional({ type: PitchDto, description: 'On a staff: its height' }) readonly pitch?: PitchDto;
+}
+
+/** A written stretch: notes, bar lines, the time signature and what the question points at. */
+export class MeterScoreDto {
+  @ApiPropertyOptional({ type: TimeSignatureDto }) readonly time?: TimeSignatureDto;
+  @ApiPropertyOptional({ enum: ['numbers', 'common', 'cut'], description: 'C or C cortado instead of the numbers' })
+  readonly sign?: MeterSign;
+  @ApiPropertyOptional({ enum: CLEFS, description: 'A staff with this clef; none: a rhythm line' })
+  readonly clef?: Clef;
+  @ApiProperty({ type: [MeterNoteDto] }) readonly notes: readonly MeterNoteDto[];
+  @ApiProperty({ type: [Number], description: 'A bar line after this many notes' }) readonly bars: readonly number[];
+  @ApiProperty({ enum: ['final', 'none'] }) readonly end: 'final' | 'none';
+  @ApiPropertyOptional({
+    type: 'array',
+    items: { type: 'array', items: { type: 'number' } },
+    description: 'Colcheias beamed together, by place',
+  })
+  readonly beams?: readonly (readonly number[])[];
+  @ApiPropertyOptional({ description: 'The tied pair asked about, by its first note' }) readonly pair?: number;
+  @ApiPropertyOptional({ description: 'A "?" before the note at this place' }) readonly gap?: number;
+  @ApiPropertyOptional({
+    oneOf: [{ type: 'number' }, { type: 'string', enum: ['end'] }],
+    description: 'The bar line asked about',
+  })
+  readonly markedBar?: number | 'end';
+  @ApiPropertyOptional({ type: [Number], description: 'Places marked 1 to 4, after this many notes' })
+  readonly slots?: readonly number[];
+  @ApiPropertyOptional({ description: 'The rest of a whole bar, in the middle of the bar' })
+  readonly fullRest?: boolean;
+}
+
+/** Marks of the pulse, each with its weight (or none). */
+export class PulseDiagramDto {
+  @ApiProperty({ enum: MARKS, isArray: true }) readonly marks: readonly (typeof MARKS)[number][];
+  @ApiPropertyOptional({ description: 'Groups of this many marks' }) readonly group?: number;
+  @ApiPropertyOptional({ description: 'A bar line between the groups' }) readonly bars?: boolean;
+  @ApiPropertyOptional({ description: 'Each group counted from 1' }) readonly numbers?: boolean;
+  @ApiPropertyOptional({ type: [Number], description: 'Places marked 1 to 4, after this many marks' })
+  readonly slots?: readonly number[];
 }
 
 // T5 (Figuras e pausas)
@@ -176,6 +247,24 @@ export class RhythmLineOptionDto {
   @ApiProperty({ type: [RhythmGroupDto], description: 'A written line' }) readonly value: readonly RhythmGroupDto[];
 }
 
+// T6
+export class NumberOptionDto {
+  @ApiProperty({ enum: ['number'] }) readonly kind: 'number';
+  @ApiProperty({ example: 2, description: 'A beat of the bar (1 to 4)' }) readonly value: number;
+}
+export class PulsesOptionDto {
+  @ApiProperty({ enum: ['pulses'] }) readonly kind: 'pulses';
+  @ApiProperty({ type: PulseDiagramDto }) readonly value: PulseDiagramDto;
+}
+export class MeterOptionDto {
+  @ApiProperty({ enum: ['meter'] }) readonly kind: 'meter';
+  @ApiProperty({ type: TimeSignatureDto }) readonly value: TimeSignatureDto;
+}
+export class ScoreOptionDto {
+  @ApiProperty({ enum: ['score'] }) readonly kind: 'score';
+  @ApiProperty({ type: MeterScoreDto }) readonly value: MeterScoreDto;
+}
+
 export const LISTEN_OPTIONS = {
   text: TextOptionDto,
   arrow: ArrowOptionDto,
@@ -188,6 +277,10 @@ export const LISTEN_OPTIONS = {
   beats: BeatsOptionDto,
   figure: FigureOptionDto,
   rhythm: RhythmLineOptionDto,
+  number: NumberOptionDto,
+  pulses: PulsesOptionDto,
+  meter: MeterOptionDto,
+  score: ScoreOptionDto,
 } as const;
 export type ListenOptionDto = InstanceType<(typeof LISTEN_OPTIONS)[keyof typeof LISTEN_OPTIONS]>;
 

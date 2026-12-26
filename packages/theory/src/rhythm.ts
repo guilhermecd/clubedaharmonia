@@ -29,6 +29,8 @@ export interface RhythmSymbol {
   readonly figure: Figure;
   /** True for the rest (pausa) of the figure: silence of the same length. */
   readonly rest: boolean;
+  /** T6: the augmentation dot (ponto de aumento), half the figure's value more. */
+  readonly dotted?: boolean;
 }
 
 /**
@@ -40,6 +42,8 @@ export interface RhythmGroup {
   readonly figure: Figure;
   readonly rest: boolean;
   readonly count: number;
+  /** T6: every figure of the group dotted (a group of one, in practice). */
+  readonly dotted?: boolean;
 }
 
 /** The parts of a figure: the head (open or filled), the stem and the flags (colchetes). */
@@ -66,15 +70,26 @@ export const hasStem = (figure: Figure): boolean => PARTS[figure].stem;
 /** True for the figures a beam can join (they have flags). */
 export const isBeamable = (figure: Figure): boolean => PARTS[figure].flags > 0;
 
-/** Sixteenths of a symbol. */
-export const unitsOf = ({ figure }: Pick<RhythmSymbol, 'figure'>): number => FIGURE_UNITS[figure];
+/**
+ * Sixteenths of a dotted figure: its value and half of it (mínima 8 + 4 = 12, semínima 4 + 2 = 6).
+ * Only figures of 2 sixteenths or more can be dotted with a whole result.
+ */
+export function dottedUnits(figure: Figure): number {
+  const units = FIGURE_UNITS[figure];
+  if (units < 2) throw new RangeError(`a dotted ${figure} has no whole number of sixteenths`);
+  return units + units / 2;
+}
+
+/** Sixteenths of a symbol (with its dot, when it has one). */
+export const unitsOf = ({ figure, dotted }: Pick<RhythmSymbol, 'figure' | 'dotted'>): number =>
+  dotted ? dottedUnits(figure) : FIGURE_UNITS[figure];
 
 /** Sixteenths of a group: its figure times how many. */
-export const groupUnits = (group: RhythmGroup): number => FIGURE_UNITS[group.figure] * group.count;
+export const groupUnits = (group: RhythmGroup): number => unitsOf(group) * group.count;
 
 /** Sixteenths of a line of symbols or groups. */
 export function totalUnits(items: readonly (RhythmSymbol | RhythmGroup)[]): number {
-  return items.reduce((sum, item) => sum + FIGURE_UNITS[item.figure] * ('count' in item ? item.count : 1), 0);
+  return items.reduce((sum, item) => sum + unitsOf(item) * ('count' in item ? item.count : 1), 0);
 }
 
 /** The figure that lasts exactly these sixteenths, if one does. */
@@ -123,7 +138,7 @@ export function rhythmEvents(items: readonly (RhythmSymbol | RhythmGroup)[]): Rh
   const events: RhythmEvent[] = [];
   let at = 0;
   for (const item of items) {
-    const length = FIGURE_UNITS[item.figure];
+    const length = unitsOf(item);
     const count = 'count' in item ? item.count : 1;
     for (let i = 0; i < count; i++) {
       const last = events.at(-1);

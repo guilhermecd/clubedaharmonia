@@ -8,6 +8,7 @@ import { useListen } from '../../settings/sound-notice';
 import { Icon } from '../atoms';
 import { PianoKeyboard } from '../molecules';
 import { ClefCardExample } from './ClefCardExample';
+import { MeterCardExample } from './MeterCardExample';
 import { RhythmCardExample } from './RhythmCardExample';
 import { StaffCardExample } from './StaffCardExample';
 
@@ -168,5 +169,6 @@ export function PartCardExample({ substage }: { substage: string }) {
   if (substage === 'T2.6') return <KeyboardNamesExample from="C4" label="keyboardOctave" octave />;
   if (substage.startsWith('T4.')) return <ClefCardExample substage={substage} />;
   if (substage.startsWith('T5.')) return <RhythmCardExample substage={substage} />;
+  if (substage.startsWith('T6.')) return <MeterCardExample substage={substage} />;
   return substage.startsWith('T3.') ? <StaffCardExample substage={substage} /> : <CardSounds substage={substage} />;
 }

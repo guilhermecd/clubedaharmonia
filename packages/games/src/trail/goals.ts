@@ -1,7 +1,10 @@
 import type { StageId } from './types';
 
-/** An official objective id from the stage sheets, such as `T3-O05`. */
-export type ObjectiveId = `${StageId}-O${string}`;
+/**
+ * An official objective id from the stage sheets: `T3-O05` up to T5; from T6 the sheets name them
+ * in words (`identificar_barras_e_contar_compassos`).
+ */
+export type ObjectiveId = `${StageId}-O${string}` | `${Lowercase<string>}_${Lowercase<string>}`;
 
 /** `T1-O02` … `T1-O10`. */
 function span(stage: StageId, from: number, to: number): ObjectiveId[] {
@@ -82,6 +85,47 @@ export const GOAL_SOURCES = {
   'trail.goals.parts.T5.6': span('T5', 12, 14),
   'trail.goals.parts.T5.7': span('T5', 15, 17),
   'trail.goals.parts.T5.8': one('T5', 18, 19),
+
+  // T6 (version 2.1): objectives named in words
+  'trail.goals.stages.T6.1': ['identificar_barras_e_contar_compassos', 'localizar_acento', 'interpretar_agrupamento'],
+  'trail.goals.stages.T6.2': [
+    'interpretar_formula',
+    'relacionar_compasso_e_subdivisao',
+    'generalizar_unidades_compasso_simples',
+  ],
+  'trail.goals.stages.T6.3': [
+    'completar_inteiros',
+    'completar_meios_tempos',
+    'completar_com_pausas',
+    'identificar_e_quantificar_erro_de_duracao',
+    'organizar_grafia_metrica',
+  ],
+  'trail.goals.stages.T6.4': [
+    'somar_e_ouvir_ligadura',
+    'interpretar_ligadura_entre_compassos',
+    'determinar_valor_pontuado',
+    'aplicar_ponto_no_compasso',
+    'distinguir_binario_ternario',
+    'distinguir_binario_ternario_quaternario',
+    'reconstruir_ritmo_em_metrica',
+  ],
+  'trail.goals.parts.T6.1': ['identificar_barras_e_contar_compassos'],
+  'trail.goals.parts.T6.2': ['localizar_acento', 'interpretar_agrupamento'],
+  'trail.goals.parts.T6.3': [
+    'interpretar_formula',
+    'relacionar_compasso_e_subdivisao',
+    'generalizar_unidades_compasso_simples',
+  ],
+  'trail.goals.parts.T6.4': ['completar_inteiros', 'completar_meios_tempos', 'completar_com_pausas'],
+  'trail.goals.parts.T6.5': ['identificar_e_quantificar_erro_de_duracao', 'organizar_grafia_metrica'],
+  'trail.goals.parts.T6.6': ['somar_e_ouvir_ligadura', 'interpretar_ligadura_entre_compassos'],
+  'trail.goals.parts.T6.7': ['determinar_valor_pontuado', 'aplicar_ponto_no_compasso'],
+  'trail.goals.parts.T6.8': [
+    'distinguir_binario_ternario',
+    'distinguir_binario_ternario_quaternario',
+    'reconstruir_ritmo_em_metrica',
+  ],
+  'trail.goals.parts.T6.9': ['integrar_compasso', 'transferir_conhecimentos_da_etapa'],
 } as const satisfies Readonly<Record<string, readonly ObjectiveId[]>>;
 
 /** A translation key of a goal: `trail.goals.stages.T3.2` or `trail.goals.parts.T3.5`. */

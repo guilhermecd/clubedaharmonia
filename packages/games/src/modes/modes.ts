@@ -11,6 +11,7 @@ import {
   rightAnswerKey,
 } from '../keyboard/rounds';
 import { type TrailAnswer, type TrailQuestion, missedCard, missedNote } from '../keyboard/questions';
+import { optionKey } from '../listen/questions';
 import { findStage } from '../trail/stages';
 import { TRAIL_RULES, type Stage, type TrailGame } from '../trail/types';
 import { drawEvidencedRound, drawTrailRound, isPlayableSubstage, levelsOf } from '../v2';
@@ -66,8 +67,8 @@ const MIXED_DRAWS = 4;
 const MIXED_TRIES = 200;
 
 /**
- * 10 questions drawn from several parts (Treino livre): each part gets the same share (the first
- * ones one more when 10 does not divide), drawn from the recipes of its level, so the questions
+ * 10 questions drawn from several parts (Treino livre): each part gets the same share (when 10
+ * does not divide, one more to some of them, turning with the seed), drawn from the recipes of its level, so the questions
  * are the trail's own. With a `game`, only questions of that game come. The round keeps the same
  * type at most 3 times in a row (unless every question has one type), the same right answer at
  * most 3, the same note at most 2 and Sim/Não at most 2, as far as the parts allow. The same
@@ -89,10 +90,14 @@ export function drawMixedRound(parts: readonly PartLevel[], seed: number, game?:
     })
     .filter((pool) => pool.length > 0);
   if (pools.length === 0) throw new Error('A mixed round needs at least one part with questions of this game');
+  // when 10 does not divide, the extra questions go to parts (or levels) that turn with the seed,
+  // never always to the first ones (a part of 3 levels would always give its level 1 four)
+  const extra = TRAIL_RULES.questionsPerRound % pools.length;
+  const first = Math.floor(random() * pools.length);
   const shares = pools.map(
     (_, i) =>
       Math.floor(TRAIL_RULES.questionsPerRound / pools.length) +
-      (i < TRAIL_RULES.questionsPerRound % pools.length ? 1 : 0),
+      ((i - first + pools.length) % pools.length < extra ? 1 : 0),
   );
   let round: PlannedQuestion[] = [];
   for (let tries = 0; tries < MIXED_TRIES; tries++) {
@@ -161,6 +166,9 @@ export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
     case 'fill':
     case 'rhythmSequence':
       return q.kind;
+    // T6: what is asked about the bar (its part and level make the Revisão subject)
+    case 'meter':
+      return `meter:${q.ask}`;
     // T1 v2.0: what was built (the order or the arrows), never a note
     case 'soundSequence':
       return `soundSequence:${q.ask}:${q.answer.join('-')}`;
@@ -184,7 +192,12 @@ export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
     case 'listen': {
       const right = q.options[q.correctIndex]!;
       if (right.kind === 'staff') return `listen:${q.prompt}:${right.value.map(toScientificPitch).join('-')}`;
-      const value = right.kind === 'contour' || right.kind === 'names' ? right.value.join('-') : right.value;
+      const value =
+        right.kind === 'contour' || right.kind === 'names'
+          ? right.value.join('-')
+          : typeof right.value === 'object'
+            ? optionKey(right)
+            : right.value;
       return `listen:${q.prompt}:${value}`;
     }
   }
@@ -308,7 +321,7 @@ function isAbout(q: TrailQuestion, target: string, subject: PartSubject): boolea
 }
 
 /** T5: the questions about durations that are not by ear (those are `listen`). */
-const RHYTHM_KINDS: readonly string[] = ['rhythm', 'rhythmSpot', 'rhythmPairs', 'fill', 'rhythmSequence'];
+const RHYTHM_KINDS: readonly string[] = ['rhythm', 'rhythmSpot', 'rhythmPairs', 'fill', 'rhythmSequence', 'meter'];
 const isRhythmKind = (q: TrailQuestion) => RHYTHM_KINDS.includes(q.kind);
 
 /** With the names written on the keys there is nothing to remember. */

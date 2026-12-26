@@ -5,6 +5,7 @@ import { T1_V2 } from '../listen/t1-v2';
 import { T3_V2 } from '../staff/t3-v2';
 import { T4_V2 } from '../staff/t4-v2';
 import { T5_V2 } from '../rhythm/t5-v2';
+import { T6_V2 } from '../rhythm/t6-v2';
 import { type LevelSpec, type V2Question, drawLevel, evidenceOf } from './rounds';
 
 export * from './rounds';
@@ -16,6 +17,14 @@ export {
   T5_RECIPES,
   T5_REVIEW_SOURCES,
 } from '../rhythm/t5-v2';
+export {
+  T6_FAMILIES,
+  T6_FINAL_VARIANTS,
+  T6_OBJECTIVES,
+  T6_OBJECTIVE_COMPETENCIES,
+  T6_RECIPES,
+  T6_REVIEW_SOURCES,
+} from '../rhythm/t6-v2';
 export { T3_OBJECTIVE_COMPETENCIES, T3_POSSIBLE_COMPETENCIES, stepsOfMovement } from '../staff/t3-v2';
 export { T2_FAMILY_COMPETENCIES, T2_OBJECTIVE_COMPETENCIES, T2_PREPARATORY_FAMILIES } from '../keyboard/t2-v2';
 export { T1_FAMILY_COMPETENCIES, T1_OBJECTIVE_COMPETENCIES, STATEMENT_PAIRS, rightStatement } from '../listen/t1-v2';
@@ -24,7 +33,14 @@ export { T1_FAMILY_COMPETENCIES, T1_OBJECTIVE_COMPETENCIES, STATEMENT_PAIRS, rig
  * The levels of every part of the trail, by part: each level is the recipe of its sheet (content
  * version 2.0, the only one the app plays).
  */
-const LEVELS: Readonly<Record<string, readonly LevelSpec[]>> = { ...T1_V2, ...T2_V2, ...T3_V2, ...T4_V2, ...T5_V2 };
+const LEVELS: Readonly<Record<string, readonly LevelSpec[]>> = {
+  ...T1_V2,
+  ...T2_V2,
+  ...T3_V2,
+  ...T4_V2,
+  ...T5_V2,
+  ...T6_V2,
+};
 
 /** The level of a part (from 1), or undefined while it is not built. */
 export const levelSpec = (substage: string, level: number): LevelSpec | undefined => LEVELS[substage]?.[level - 1];

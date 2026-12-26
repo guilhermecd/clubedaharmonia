@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/atoms';
 import type { KeyMark } from '../components/molecules/PianoKeyboard';
-import { AnswerGrid, PianoKeyboard, RhythmLine, Staff } from '../components/molecules';
+import { AnswerGrid, MeterScoreView, PianoKeyboard, RhythmLine, Staff } from '../components/molecules';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import { clefName } from '../game-text/clef-text';
@@ -15,6 +15,7 @@ import {
   staffPlacesLabel,
 } from '../game-text/listen-text';
 import { noteName } from '../game-text/note-name';
+import { scoreLabel, t6OptionLabel, timeText } from '../game-text/meter-text';
 import { lineLabel, t5OptionLabel } from '../game-text/rhythm-text';
 import { barsLabel, contourMovesLabel } from '../game-text/t1-text';
 import { soundMs } from '../audio/sound-clock';
@@ -74,9 +75,11 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
         ? barsLabel(t, o.value)
         : o.kind === 'rhythm'
           ? t5OptionLabel(t, o, i)
-          : o.kind === 'staff'
-            ? `${t('listen.staffOption', { number: i + 1 })}: ${question.replayAfterAnswer ? staffPlacesLabel(t, o.value) : optionLabel(t, o)}`
-            : optionLabel(t, o),
+          : o.kind === 'pulses' || o.kind === 'score'
+            ? t6OptionLabel(t, o, i)
+            : o.kind === 'staff'
+              ? `${t('listen.staffOption', { number: i + 1 })}: ${question.replayAfterAnswer ? staffPlacesLabel(t, o.value) : optionLabel(t, o)}`
+              : optionLabel(t, o),
   );
   // a word too long for a third of the screen next to its ✓ or ✗ ("Continuou igual")
   const longWord =
@@ -235,6 +238,17 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
           {question.rhythm && (
             <RhythmLine size="option" groups={question.rhythm} label={lineLabel(t, question.rhythm)} />
           )}
+          {/* T6: the written bar asked about, or the time signature given */}
+          {question.score && (
+            <MeterScoreView size="option" score={question.score} label={scoreLabel(t, question.score)} />
+          )}
+          {question.meter && !question.score && question.prompt !== 't6WhichMeter' && (
+            <MeterScoreView
+              size="piece"
+              score={{ time: question.meter, notes: [], bars: [], end: 'none' }}
+              label={t('meter.labels.time', { time: timeText(question.meter) })}
+            />
+          )}
           {gapShown}
           {sounds}
         </>
@@ -275,14 +289,17 @@ export function ListenView({ question, game, paused, errorLine, frame }: Questio
         columns={
           // T3 v2.0 AM/AX: the two staves one under the other, long enough to read 5 notes on a phone
           // T1.5 IE: a word as long as "Continuou", with its ✓ or ✗, does not fit 3 side by side
-          kinds.has('names') || wideStaves || longWord
+          // T6: marks of the pulse as wide as the screen, so 12 of them stay readable
+          kinds.has('names') || wideStaves || longWord || kinds.has('pulses')
             ? 1
             : question.options.length === 3 && !kinds.has('instrument')
               ? 3
               : 2
         }
         compact={labels.some((l) => l.length > 8) || kinds.has('instrument')}
-        plain={kinds.has('staff') || kinds.has('rhythm') || kinds.has('figure')}
+        plain={
+          kinds.has('staff') || kinds.has('rhythm') || kinds.has('figure') || kinds.has('pulses') || kinds.has('score')
+        }
         renderOption={
           question.options.some(isDrawn)
             ? (i) =>

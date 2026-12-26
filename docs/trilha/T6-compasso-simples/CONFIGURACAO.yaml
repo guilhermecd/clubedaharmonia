@@ -1,6 +1,6 @@
 stage: T6
 title: Compasso simples
-status: consolidacao_candidata_validacao_pendente
+status: implementada-aberta-em-homologacao-nao-autorizada-em-producao-validacao-v1-v5-pendente
 parts: 9
 levels: 20
 minimumRounds: 30
@@ -748,7 +748,8 @@ familyContracts:
     modality: "V"
     soundRequired: false
     origin: "T6.3.N2"
-    possibleCompetence: "C14.c/e"
+    # C14.e: possibilidade pendente de avaliação pedagógica, sem registro ativo (T6-I01).
+    possibleCompetence: "C14.c"
     operation: "Escolher compasso de capacidade indicada"
     correction: unique_selection
   F6:

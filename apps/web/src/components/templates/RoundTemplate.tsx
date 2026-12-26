@@ -1,11 +1,14 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 /**
  * The round screen shared by every game, in five bands from top to bottom:
  * 1. bar (RoundBar), 2. question, 3. stimulus (staff, squares, listen button...),
  * 4. answers, 5. feedback.
- * Phone: everything stacked, answers in the lower half (thumb reach), nothing scrolls.
+ * Phone: everything stacked, answers in the lower half (thumb reach), nothing scrolls. When the
+ * screen is too short for the feedback (a phone browser's bars take ~180px), the question band
+ * scrolls instead of running under the feedback, and it scrolls to the answers when the feedback
+ * opens, so the marked answers stay just above it.
  * Computer (≥ 760px): up to 1040px wide, stimulus on the left, answers on the right.
  */
 export function RoundTemplate({
@@ -48,12 +51,21 @@ export function RoundTemplate({
   tight?: boolean;
 }) {
   const { t } = useTranslation();
+  const mainRef = useRef<HTMLElement>(null);
+  const hasFeedback = Boolean(feedback);
+  useLayoutEffect(() => {
+    const main = mainRef.current;
+    if (hasFeedback && main) main.scrollTop = main.scrollHeight;
+  }, [hasFeedback]);
   return (
     <div className="flex h-dvh flex-col overflow-hidden md:h-auto md:min-h-dvh md:overflow-visible">
       <header className="md:border-b md:border-borda">
         <div className="mx-auto max-w-[1040px] pt-2 pr-4 pl-2 md:px-6 md:py-3">{bar}</div>
       </header>
-      <main className="mx-auto flex min-h-0 w-full max-w-[1040px] flex-1 flex-col px-4 md:flex-row md:flex-wrap md:content-center md:items-center md:gap-10 md:px-6 md:py-10">
+      <main
+        ref={mainRef}
+        className="mx-auto flex min-h-0 w-full max-w-[1040px] flex-1 flex-col overflow-y-auto px-4 md:flex-row md:flex-wrap md:content-center md:items-center md:gap-10 md:overflow-visible md:px-6 md:py-10"
+      >
         <section
           aria-label={t('round.questionRegion')}
           className={`flex min-w-0 flex-col gap-2 md:flex-[1_1_380px] md:gap-4 md:pt-0 ${note ? 'pt-1' : 'pt-5'}`}
@@ -83,7 +95,7 @@ export function RoundTemplate({
           {answersHint && <p className="hidden text-base text-texto-secundario md:block">{answersHint}</p>}
         </section>
       </main>
-      {feedback}
+      {feedback && <div className="relative z-10">{feedback}</div>}
       {dialog}
     </div>
   );

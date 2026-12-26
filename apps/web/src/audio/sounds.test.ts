@@ -4,7 +4,7 @@ import { settings } from '../settings/settings';
 import { playKey, playNote, preloadPiano } from './piano';
 import { SYNTH_TRIM_DB, playSound, preloadSounds } from './sounds';
 
-const tone = vi.hoisted(() => ({ start: vi.fn(), notes: vi.fn(), samplers: vi.fn() }));
+const tone = vi.hoisted(() => ({ start: vi.fn(() => Promise.resolve()), notes: vi.fn(), samplers: vi.fn() }));
 const synth = vi.hoisted(() => ({
   gains: [] as number[],
   ramps: [] as number[],
@@ -46,6 +46,7 @@ vi.mock('tone', () => {
     Synth,
     NoiseSynth,
     start: tone.start,
+    getContext: () => ({ state: 'running', resume: () => Promise.resolve() }),
     now: () => 0,
     Sampler: class {
       constructor(options: { onload: () => void }) {

@@ -5,8 +5,9 @@ import { TextLink } from '../atoms';
 export const CREDITS_PATH = '/credits';
 
 /**
- * Link to the credits of the sounds. CC-BY asks for visible credit: a link at the end of each
- * round and on the start screens, to a page with the full text (also in the README).
+ * Link to the credits of the sounds. CC-BY asks for visible credit: a link on the start screens,
+ * under the parts of each stage of the trail and at the end of the other rounds, to a page with
+ * the full text (also in the README).
  */
 export function SoundCredits({ className = '' }: { className?: string }) {
   const { t } = useTranslation();

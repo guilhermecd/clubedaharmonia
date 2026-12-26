@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { useGetTrailStage } from '../api/generated';
 import { Alert, LoadingText, ProgressBar } from '../components/atoms';
+import { SoundCredits } from '../components/molecules';
 import { SubstageList } from '../components/organisms';
 import { StudentTemplate } from '../components/templates';
 import { partCardPath, partPlayPath } from './trail-paths';
@@ -42,6 +43,8 @@ export function StagePage() {
           }
         />
       )}
+      {/* once, under the last part of the stage, never on each round's result */}
+      {detail.data && <SoundCredits />}
     </StudentTemplate>
   );
 }

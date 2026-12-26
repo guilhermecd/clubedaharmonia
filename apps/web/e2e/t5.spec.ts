@@ -1,5 +1,6 @@
 import { ptBR } from '@clube/i18n';
 import { expect, test } from '@playwright/test';
+import { giveAnswer, rightAnswers } from './support/answers';
 import { fits, playRound, tryPart, tryRound } from './support/trial';
 
 /*
@@ -26,6 +27,22 @@ for (const [part, level, about] of LEVELS) {
     await expect(page.getByRole('button', { name: ptBR.trial.backToClass })).toBeVisible();
   });
 }
+
+// an iPhone in Safari: 390 wide, but the browser's bars leave ~664 of the 844 to the page
+test('T5.1 on a short phone, every answer wrong: the feedback covers no answer', async ({ page, request }, info) => {
+  test.skip(!info.project.name.includes('phone'), 'phones only');
+  test.slow();
+  await page.setViewportSize({ width: info.project.name === 'phone-360' ? 360 : 390, height: 664 });
+  const { sessionId } = await tryRound(page, request, info, 'T5.1', 1);
+  for (const [i, { question, answer }] of (await rightAnswers(sessionId)).entries()) {
+    await expect(page.getByRole('progressbar', { name: `Pergunta ${i + 1} de 10` })).toBeVisible();
+    if (!('optionIndex' in answer) || !('options' in question)) throw new Error('T5.1 answers with options');
+    await giveAnswer(page, question, { optionIndex: (answer.optionIndex + 1) % question.options.length });
+    await expect(page.getByRole('status')).toHaveAttribute('data-result', 'wrong');
+    await fits(page, info);
+    await page.getByRole('button', { name: ptBR.round.continue }).click();
+  }
+});
 
 test('Complete os tempos: a line one beat short is ~, and a right way shows', async ({ page, request }, info) => {
   const questions = await tryPart(page, request, info, 'T5.6', 1);

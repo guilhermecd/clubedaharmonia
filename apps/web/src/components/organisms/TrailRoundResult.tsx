@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import type { TrailOutcomeDto } from '../../api/generated';
 import { Button, Card, Heading } from '../atoms';
-import { AnswerMarks, EarnedStamp, LevelBars, type QuestionResult, SoundCredits } from '../molecules';
+import { AnswerMarks, EarnedStamp, LevelBars, type QuestionResult } from '../molecules';
 
 /** A wrong answer of the round, already in words: "Era Lá. Você respondeu Si." */
 export interface Mistake {
@@ -167,7 +167,6 @@ export function TrailRoundResult({
             )}
           </>
         )}
-        <SoundCredits className="text-center" />
       </div>
     </main>
   );

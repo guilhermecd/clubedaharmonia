@@ -3085,7 +3085,7 @@ export const ptBR = {
       },
       T7_2_N2: {
         title: 'Caminhe nos dois sentidos',
-        text: 'Um tom ou um semitom pode ir para o agudo ou para o grave. A tecla do meio pode ser branca ou preta.',
+        text: 'Um tom ou um semitom pode ir para o grave ou para o agudo. A tecla do meio pode ser branca ou preta.',
         example: 'De Ré, um tom abaixo chega ao Dó; um semitom acima chega à preta seguinte.',
       },
       T7_3_N1: {

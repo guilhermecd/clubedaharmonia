@@ -1,4 +1,5 @@
 import {
+  T7_BETWEEN_PAIRS_SECONDS,
   type KeyboardView,
   type MeterScore,
   type Sound,
@@ -33,9 +34,9 @@ const at = (place: string, figure: MeterNote['figure'], sign: PrintedSign = 'non
   ...(tie ? { tie: true } : {}),
 });
 
-/** Two sounds one after the other, with a short silence between them (two pairs to compare). */
+/** Two pairs one after the other, with the silence the sheet proposes between them (450 ms). */
 const twoPairs = (a: Sound, b: Sound): Sound => {
-  const shift = Math.max(...a.events.map((e) => e.at + e.duration)) + 0.6;
+  const shift = Math.max(...a.events.map((e) => e.at + e.duration)) + T7_BETWEEN_PAIRS_SECONDS;
   return { events: [...a.events, ...b.events.map((e) => ({ ...e, at: e.at + shift }))] };
 };
 

@@ -24,8 +24,8 @@ import {
 } from '@clube/theory';
 import type { DrawState } from '../drawing';
 import type { FindPrompt, FindQuestion, KeyboardView } from '../keyboard/questions';
-import { tone } from '../listen/t1-v2';
-import type { Sound } from '../listen/questions';
+import { pitchName } from '../listen/pitch';
+import type { Sound, SoundEvent } from '../listen/questions';
 import { pick, shuffle } from '../random';
 import {
   type NoteName,
@@ -44,15 +44,27 @@ import {
 export const T7_NOTE_SECONDS = 0.55;
 /** Seconds of silence between the two notes of a pair (180 ms, proposed). */
 export const T7_GAP_SECONDS = 0.18;
+/** Seconds of silence between two pairs heard one after the other (450 ms, proposed: `betweenPairsMsProposed`). */
+export const T7_BETWEEN_PAIRS_SECONDS = 0.45;
+
+/** A piano note of T7, at the reference level (0 dB): every note the same length and level. */
+const pianoTone = (midi: number, at: number): SoundEvent => ({
+  at,
+  duration: T7_NOTE_SECONDS,
+  pitch: pitchName(midi),
+  instrument: 'piano',
+  levelDb: 0,
+  gain: 1,
+});
 
 /** Two piano notes one after the other, the same length and level: never together, never a glide. */
 export const pairSound = (a: number, b: number): Sound => ({
-  events: [tone(a, 'piano', T7_NOTE_SECONDS, 0), tone(b, 'piano', T7_NOTE_SECONDS, T7_NOTE_SECONDS + T7_GAP_SECONDS)],
+  events: [pianoTone(a, 0), pianoTone(b, T7_NOTE_SECONDS + T7_GAP_SECONDS)],
 });
 
 /** Notes one after the other at the pace of a pair (the cards of T7.10 and the sound after a path). */
 export const pathSound = (keys: readonly number[]): Sound => ({
-  events: keys.map((k, i) => tone(k, 'piano', T7_NOTE_SECONDS, i * (T7_NOTE_SECONDS + T7_GAP_SECONDS))),
+  events: keys.map((k, i) => pianoTone(k, i * (T7_NOTE_SECONDS + T7_GAP_SECONDS))),
 });
 
 // ---- keyboards

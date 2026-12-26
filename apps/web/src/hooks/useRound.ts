@@ -29,7 +29,14 @@ export interface RoundSnapshot<Q, A, R extends GradeResult> {
 /** How a game talks to the API: open a round, send one answer, take an interrupted round up again. */
 export interface RoundSource<Q, A, R extends GradeResult> {
   open: () => Promise<{ sessionId: string; questions: Q[] }>;
-  submit: (input: { sessionId: string; position: number; answer: A; timeMs: number }) => Promise<R>;
+  /** `signal` aborts the request when the API takes too long (`ANSWER_TIMEOUT_MS`). */
+  submit: (input: {
+    sessionId: string;
+    position: number;
+    answer: A;
+    timeMs: number;
+    signal: AbortSignal;
+  }) => Promise<R>;
   /** The interrupted round of this flow the API can take up again, or null. */
   resume?: (() => Promise<RoundSnapshot<Q, A, R> | null>) | undefined;
   /** The round as the API keeps it now (after an answer it refused: another tab, a lost grade). */
@@ -38,8 +45,11 @@ export interface RoundSource<Q, A, R extends GradeResult> {
   canStartOver?: boolean;
 }
 
-/** Why an answer did not reach the API: no connection, or the API could not take it now. */
-export type SendProblem = 'offline' | 'server';
+/**
+ * Why an answer is not confirmed: no connection, the API could not take it now, or no reply in
+ * `ANSWER_TIMEOUT_MS` (the API may have it already: it goes again, and the API answers it again).
+ */
+export type SendProblem = 'offline' | 'server' | 'timeout';
 
 /** An answer not confirmed by the API: it is sent again, never counted until the API grades it. */
 export interface Unsent<A> {
@@ -50,6 +60,24 @@ export interface Unsent<A> {
 
 /** Waits before sending an unconfirmed answer again on its own (then only by the button or when online). */
 const RETRY_DELAYS_MS = [2000, 5000, 10000];
+
+/**
+ * How long an answer on its way goes without a word: most are graded before this (about 0.4 s
+ * from Brazil to the API), and a message that flashes for a moment would only distract.
+ */
+export const CHECKING_AFTER_MS = 800;
+/** From here on, the wait is long enough to say so again ("Ainda conferindo…"). */
+export const STILL_CHECKING_AFTER_MS = 3000;
+/**
+ * A request with no reply by now is given up (a stalled phone connection never ends on its own):
+ * the answer waits on the device and goes again, and the API, which may have recorded it, gives
+ * the same grade without recording it twice. Far above a slow reply, so a round's last answer,
+ * which also moves the trail, is almost never sent twice (a repeat does not bring the trail outcome).
+ */
+export const ANSWER_TIMEOUT_MS = 15000;
+
+/** How long the answer on its way has waited: nothing to say yet, `checking`, or `stillChecking`. */
+export type SendWait = 'checking' | 'stillChecking';
 
 /**
  * State of a round shared by every game: on mount it takes up the interrupted round of the flow
@@ -70,7 +98,11 @@ export function useRound<Q, A, R extends GradeResult>(source: RoundSource<Q, A, 
   const [closed, setClosed] = useState(false);
   const [current, setCurrent] = useState(0);
   const [graded, setGraded] = useState<Graded<A, R>[]>([]);
-  const [pending, setPending] = useState<A | undefined>(undefined);
+  // the answer on its way to the API (one request at a time), with a number for each sending
+  const [pending, setPending] = useState<{ answer: A; id: number } | undefined>(undefined);
+  // how long the sending of that number has waited
+  const [slow, setSlow] = useState<{ id: number; wait: SendWait } | undefined>();
+  const sends = useRef(0);
   const [unsent, setUnsent] = useState<Unsent<A> | undefined>();
   const [refused, setRefused] = useState(false);
   const [finished, setFinished] = useState(false);
@@ -91,37 +123,59 @@ export function useRound<Q, A, R extends GradeResult>(source: RoundSource<Q, A, 
   // set below, once `adopt` exists: a refused answer reads the round again from the API
   const reloadRef = useRef<(sessionId: string) => Promise<void>>(async () => undefined);
 
-  /** Sends an answer to the question at `position`; the device keeps it until the API confirms it. */
+  /**
+   * Sends an answer to the question at `position`; the device keeps it until the API confirms it.
+   * The answer stays on the screen, closed, until the API grades it: an answer not confirmed goes
+   * again as it is, never replaced by another one (the API may have it already).
+   */
   const send = useCallback((sessionId: string, position: number, value: A, timeMs: number) => {
-    setPending(value);
+    const id = ++sends.current;
+    setPending({ answer: value, id });
     setUnsent(undefined);
     setRefused(false);
     pendingAnswers.save(sessionId, { position, answer: value, timeMs });
-    sourceRef.current.submit({ sessionId, position, answer: value, timeMs }).then(
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), ANSWER_TIMEOUT_MS);
+    sourceRef.current.submit({ sessionId, position, answer: value, timeMs, signal: controller.signal }).then(
       (result) => {
+        window.clearTimeout(timeout);
         pendingAnswers.clear(sessionId);
         retries.current = 0;
         setPending(undefined);
         setGraded((previous) => (previous.length === position ? [...previous, { answer: value, result }] : previous));
       },
       (error: unknown) => {
-        // the answers open again, to try once more
-        setPending(undefined);
+        window.clearTimeout(timeout);
         if (error instanceof ApiError && error.status === 409) {
           // the API has this question already (another tab, another device) or the round closed:
-          // what it keeps is what counts
+          // what it keeps is what counts; the answer stays closed until the round is read again
           pendingAnswers.clear(sessionId);
           void reloadRef.current(sessionId);
         } else if (error instanceof ApiError && error.status < 500 && error.status !== 408 && error.status !== 429) {
-          // refused (a login that expired, an answer that does not fit): a calm message, no retry
+          // refused (a login that expired, an answer that does not fit): a calm message, no retry;
+          // the answers open again, to try once more
+          setPending(undefined);
           pendingAnswers.clear(sessionId);
           setRefused(true);
         } else {
-          setUnsent({ answer: value, timeMs, problem: error instanceof ApiError ? 'server' : 'offline' });
+          setPending(undefined);
+          const problem = controller.signal.aborted ? 'timeout' : error instanceof ApiError ? 'server' : 'offline';
+          setUnsent({ answer: value, timeMs, problem });
         }
       },
     );
   }, []);
+
+  // say how long the answer on its way has waited; each sending counts from its own start
+  const sendingId = pending?.id;
+  useEffect(() => {
+    if (sendingId === undefined) return;
+    const timers = [
+      window.setTimeout(() => setSlow({ id: sendingId, wait: 'checking' }), CHECKING_AFTER_MS),
+      window.setTimeout(() => setSlow({ id: sendingId, wait: 'stillChecking' }), STILL_CHECKING_AFTER_MS),
+    ];
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [sendingId]);
 
   /** Shows a round as the API keeps it, from its next question; the answer kept on the device goes now. */
   const adopt = useCallback(
@@ -156,12 +210,14 @@ export function useRound<Q, A, R extends GradeResult>(source: RoundSource<Q, A, 
     reloadRef.current = async (sessionId: string) => {
       const reload = sourceRef.current.reload;
       if (!reload) {
+        setPending(undefined);
         setRefused(true);
         return;
       }
       try {
         adopt(await reload(sessionId));
       } catch {
+        setPending(undefined);
         setRefused(true);
       }
     };
@@ -224,14 +280,16 @@ export function useRound<Q, A, R extends GradeResult>(source: RoundSource<Q, A, 
   const question = round?.questions[current];
   const grade = graded[current];
   const isPending = pending !== undefined;
+  // the answer given and not graded yet: on its way, or waiting to go again
+  const given = pending?.answer ?? unsent?.answer;
 
   /** Sends an answer to the question on screen; ignored while one is being graded. */
   const answer = useCallback(
     (value: A) => {
-      if (!round || !question || grade || isPending || closed) return;
+      if (!round || !question || grade || given !== undefined || closed) return;
       send(round.sessionId, current, value, Math.round(performance.now() - shownAt.current));
     },
-    [round, question, grade, isPending, closed, current, send],
+    [round, question, grade, given, closed, current, send],
   );
 
   /** Sends the unconfirmed answer again. */
@@ -292,7 +350,15 @@ export function useRound<Q, A, R extends GradeResult>(source: RoundSource<Q, A, 
     graded,
     results,
     correctCount: graded.filter((g) => g.result.isCorrect).length,
-    pending,
+    /**
+     * The answer given and not graded yet (on its way, or waiting to go again): it stays shown and
+     * the answers stay closed. Never a grade.
+     */
+    pending: given,
+    /** True while the answer is on its way to the API (not while it waits to go again). */
+    sending: isPending,
+    /** The answer on its way has waited long enough to say so; undefined before (and when it is not on its way). */
+    wait: pending && slow?.id === pending.id ? slow.wait : undefined,
     /** The answer on screen did not reach the API yet: it goes again (`retry`, on its own, online). */
     unsent,
     /** The API could not take the answer (not the connection): try once more. */

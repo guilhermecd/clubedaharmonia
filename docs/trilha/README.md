@@ -7,7 +7,7 @@
 - [T5-figuras-e-pausas](T5-figuras-e-pausas/README.md) — v2.0 implementada: aberta na homologação, fechada em produção (não autorizada); V1–V5 pendentes.
 - [T6-compasso-simples](T6-compasso-simples/README.md) — candidata v2.1 implementada: aberta na homologação, fechada em produção (não autorizada); V1–V5 pendentes.
 
-- [T7 — Tom e semitom](T7-tom-e-semitom/README.md) — v2.0 aprovada, consolidada documentalmente; histórico no Git, V1–V5 e implementação pendentes.
+- [T7 — Tom e semitom](T7-tom-e-semitom/README.md) — v2.0 implementada: aberta na homologação, fechada em produção (não autorizada); V1–V5 pendentes.
 
 - [T8 — Escala maior](T8-escala-maior/README.md) — Especificação pedagógica aprovada; não implementada.
 - [T9 — Armaduras de clave](T9-armaduras-de-clave/README.md) — Especificação pedagógica aprovada, inativa; V1–V5 pendentes.
@@ -20,7 +20,7 @@ T1–T4 têm v2.0 oficial na pasta principal; T5–T7 também usam a pasta princ
 
 ## Configuração
 
-Cada etapa tem `FICHA.md` para a especificação pedagógica e `CONFIGURACAO.yaml` como fonte canônica dos dados estruturados. O teste `packages/games/src/trail/versions.test.ts` lê o `CONFIGURACAO.yaml` de T1 a T4 (a v2.0, na pasta principal) e confere que o código bate com ele: partes, títulos, níveis, objetivos e rodadas finais. A T5 e a T6 são conferidas contra os seus YAML em `packages/games/src/rhythm/t5-v2.test.ts` e `t6-v2.test.ts`; a T7 é especificação ainda não implementada e entra no teste junto com o código. A [migração](MIGRACAO-TESTES-YAML.md) das fichas antigas foi concluída em 17/12/2026.
+Cada etapa tem `FICHA.md` para a especificação pedagógica e `CONFIGURACAO.yaml` como fonte canônica dos dados estruturados. O teste `packages/games/src/trail/versions.test.ts` lê o `CONFIGURACAO.yaml` de T1 a T4 (a v2.0, na pasta principal) e confere que o código bate com ele: partes, títulos, níveis, objetivos e rodadas finais. A T5, a T6 e a T7 são conferidas contra os seus YAML em `packages/games/src/rhythm/t5-v2.test.ts`, `t6-v2.test.ts` e `packages/games/src/pitch/t7-v2.test.ts`. A [migração](MIGRACAO-TESTES-YAML.md) das fichas antigas foi concluída em 17/12/2026.
 
 **Objetivos para o aluno** ("Nesta etapa você vai treinar", "Nesta parte você vai treinar"): os textos ficam em `packages/i18n` (`trail.goals`) e os objetivos oficiais que cada texto resume, em `packages/games/src/trail/goals.ts` (`GOAL_SOURCES`). O teste `goals.test.ts` confere que toda etapa construída tem de 2 a 4 itens, toda parte jogável tem a sua frase e todo ID citado existe no `CONFIGURACAO.yaml` da etapa (nunca no Markdown: mudança só em documentação não roda os testes do app). Etapa nova traz os seus textos no PR que a constrói.
 

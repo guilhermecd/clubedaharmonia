@@ -58,3 +58,14 @@ E06 separação YAML; E07 incluir Q6 e place principal N3; E08 classes D2 e proi
 | T7-CON09 | Pendência | V1–V5, som, renderização, gabaritos gerados, acessibilidade, banco e preview. Dia 30, reconstrução auditiva, feedback enxuto e evidência de laboratório exigem decisão específica. |
 
 Sem alteração curricular substancial, código, migração ou ativação.
+
+## Implementação (fase 9, 26/12/2026)
+
+Decisões tomadas na implementação ([IMPLEMENTACAO.md](IMPLEMENTACAO.md)), sem alterar a especificação aprovada.
+
+| ID | Decisão | Justificativa |
+|---|---|---|
+| T7-I01 | T5 e T6 (T7.2.N2) gravam `C17`, sem dimensão, até a decisão pedagógica entre `C17.b` e `C17.c` | O quadro de evidências dá `C17.b`; o objetivo T7.2.N2 lista `C17.c`. Os dois só concordam em C17. Leitura conservadora, como a T6-I01 |
+| T7-I02 | Evidência só com a competência central; as condicionais ("C06 se ordem/nome exigido") não são gravadas | O app não sabe, pergunta por pergunta, se a condição foi exigida; gravar sem saber ampliaria a evidência |
+| T7-I03 | `pitch_path` é um prompt (`path`) do Ache no instrumento, não um tipo de pergunta novo | O YAML o declara variante do `find` (`baseGame: find`) |
+| T7-I04 | Integração com o Laboratório de Escalas não construída | T7-CON05 e o documento do Laboratório não autorizam implementação |

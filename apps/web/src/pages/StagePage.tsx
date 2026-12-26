@@ -5,10 +5,13 @@ import { Alert, LoadingText, ProgressBar } from '../components/atoms';
 import { GoalList } from '../components/molecules';
 import { SubstageList } from '../components/organisms';
 import { StudentTemplate } from '../components/templates';
-import { partCardPath, partPlayPath } from './trail-paths';
+import { partStartPath } from './trail-paths';
 import { stageGoals, stageTitle } from '../game-text/trail-text';
 
-/** One stage of the trail ("Etapa-T2"): its parts and where the student is. */
+/**
+ * One stage of the trail ("Etapa-T2"): its parts, where the student is and what the stage trains
+ * (above the parts until one is done, then under them, so "Continuar" stays in view on the phone).
+ */
 export function StagePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -16,6 +19,8 @@ export function StagePage() {
   const detail = useGetTrailStage(stage);
   const substages = detail.data?.substages ?? [];
   const done = substages.filter((s) => s.state === 'done').length;
+  const started = done > 0;
+  const goals = <GoalList boxed title={t('trail.goals.stageTitle')} items={stageGoals(t, stage)} />;
 
   return (
     <StudentTemplate
@@ -33,17 +38,12 @@ export function StagePage() {
           </>
         )}
       </div>
-      <GoalList boxed title={t('trail.goals.stageTitle')} items={stageGoals(t, stage)} />
+      {/* before the first part is done, the goals open the stage; after that "Continuar" comes first */}
+      {detail.data && !started && goals}
       {detail.isPending && <LoadingText />}
       {detail.isError && <Alert>{t('trail.loadError')}</Alert>}
-      {detail.data && (
-        <SubstageList
-          substages={substages}
-          onContinue={(s) =>
-            void navigate(s.hasCard && !s.cardSeen ? partCardPath(s.substage) : partPlayPath(s.substage))
-          }
-        />
-      )}
+      {detail.data && <SubstageList substages={substages} onContinue={(s) => void navigate(partStartPath(s))} />}
+      {detail.data && started && goals}
     </StudentTemplate>
   );
 }

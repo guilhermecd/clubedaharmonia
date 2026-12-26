@@ -41,7 +41,7 @@ export function mistakeLines(t: TFunction, mistakes: readonly Mistake[]): string
  * that opened, the levels of the part and the mistakes. With fewer ("quase"): the level
  * stays, where the student missed most, and the way back to the card. The stamp, after the grade,
  * only when the API says this round earned it (`stampEarned`). The part that opened next names the
- * button ("Continuar: Leia e toque"); with none (stage done, the rest already open), "Voltar à etapa".
+ * button ("Continuar: Leia e toque") and opens it, card first; with none (stage done, the rest already open), "Voltar à etapa".
  */
 export function TrailRoundResult({
   outcome,
@@ -52,6 +52,7 @@ export function TrailRoundResult({
   hasCard,
   onPlay,
   onBackToStage,
+  onNextPart,
   onSeeCard,
 }: {
   outcome: TrailOutcomeDto;
@@ -64,6 +65,8 @@ export function TrailRoundResult({
   /** Plays the part again, at its (new) level. */
   onPlay: () => void;
   onBackToStage: () => void;
+  /** Opens the part that opened next ("Continuar: Leia e toque"): its card first, when it has one. */
+  onNextPart: (substage: string) => void;
   onSeeCard: () => void;
 }) {
   const { t } = useTranslation();
@@ -71,6 +74,7 @@ export function TrailRoundResult({
   const passed = outcome.outcome !== 'repeat';
   const lastLevel = outcome.level === outcome.levels;
   const roundsLeft = outcome.roundsNeeded - outcome.goodRounds;
+  const nextPart = outcome.nextSubstage;
 
   const heading = {
     repeat: t('trail.result.repeatTitle'),
@@ -146,11 +150,15 @@ export function TrailRoundResult({
 
       <div className="mt-auto flex flex-col gap-3">
         {outcome.outcome === 'substageDone' ? (
-          <Button variant="accent" fullWidth onClick={onBackToStage}>
-            {outcome.nextSubstage
-              ? t('trail.result.continueTo', { part: substageTitle(t, outcome.nextSubstage) })
-              : t('trail.result.backToStage')}
-          </Button>
+          nextPart ? (
+            <Button variant="accent" fullWidth onClick={() => onNextPart(nextPart)}>
+              {t('trail.result.continueTo', { part: substageTitle(t, nextPart) })}
+            </Button>
+          ) : (
+            <Button variant="accent" fullWidth onClick={onBackToStage}>
+              {t('trail.result.backToStage')}
+            </Button>
+          )
         ) : (
           <>
             <Button variant="accent" fullWidth onClick={onPlay}>

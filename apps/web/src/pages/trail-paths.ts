@@ -9,6 +9,13 @@ export const partCardPath = (substage: string) => `/student/trail/part/${substag
 export const partPlayPath = (substage: string, fromCard = false) =>
   `/student/trail/part/${substage}/play${fromCard ? '?card=1' : ''}`;
 
+/**
+ * Where a part starts: its card the first time (when it has one and the student has not seen it),
+ * otherwise the round. The stage screen and "Continuar: <parte>" follow the same rule.
+ */
+export const partStartPath = (part: { substage: string; hasCard: boolean; cardSeen: boolean }) =>
+  part.hasCard && !part.cardSeen ? partCardPath(part.substage) : partPlayPath(part.substage);
+
 /** Parts with sounds to listen to: the sound must be on (SoundGate). */
 export function needsListening(substage: string): boolean {
   // a level with a family to listen to

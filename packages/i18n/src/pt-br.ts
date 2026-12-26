@@ -778,7 +778,7 @@ export const ptBR = {
       T2: {
         2: {
           title: 'Ache o Dó',
-          text: 'O Dó mora logo à esquerda das 2 pretas.',
+          text: 'O Dó fica logo à esquerda das 2 pretas.',
         },
         3: {
           title: 'Cada tecla branca tem um nome',
@@ -812,17 +812,17 @@ export const ptBR = {
         },
         3: {
           title: 'A clave de sol',
-          text: 'A clave de sol começa na 2ª linha. Nessa linha mora o Sol.',
+          text: 'A clave de sol começa na 2ª linha. Nessa linha fica o Sol.',
         },
         5: {
           title: 'Dó central',
-          text: 'Embaixo da pauta, numa linha a mais, mora o Dó central. É o Dó do meio do teclado.',
+          text: 'Embaixo da pauta, numa linha a mais, fica o Dó central. É o Dó do meio do teclado.',
         },
       },
       T4: {
         1: {
           title: 'A clave de fá',
-          text: 'A clave de fá é para os sons graves. Os dois pontinhos mostram a 4ª linha: ali mora o Fá.',
+          text: 'A clave de fá é para os sons graves. Os dois pontinhos mostram a 4ª linha: ali fica o Fá.',
         },
         2: {
           title: 'As notas na clave de fá',
@@ -838,7 +838,7 @@ export const ptBR = {
         },
         5: {
           title: 'As duas claves',
-          text: 'Olhe a clave antes de ler. Na 3ª linha mora o Si na clave de sol e o Ré na clave de fá.',
+          text: 'Olhe a clave antes de ler. Na 3ª linha fica o Si na clave de sol e o Ré na clave de fá.',
         },
         6: {
           title: 'Escreva a nota',

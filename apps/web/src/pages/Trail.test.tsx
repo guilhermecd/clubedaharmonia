@@ -1,6 +1,6 @@
 import { drawTrebleReadingRound, publicQuestion } from '@clube/games';
 import { ptBR } from '@clube/i18n';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { session } from '../auth/session';
@@ -99,13 +99,31 @@ describe('trail screens', () => {
         .getAllByRole('listitem')
         .map((li) => li.textContent),
     ).toEqual(Object.values(ptBR.trail.goals.stages.T2));
-    expect(
-      screen.getByRole('progressbar').compareDocumentPosition(goals) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    // a part is done: under the parts, so the current one comes first on the phone
+    const lastPart = screen.getByText('Que nota é esta?');
+    expect(lastPart.compareDocumentPosition(goals) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Fechar/ })).not.toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Nível 2 de 3' })).toBeInTheDocument();
     expect(screen.getByText(ptBR.trail.notPlayableYet)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Continuar/ })).not.toBeInTheDocument();
+  });
+
+  it('before any part is done, the goals come before the parts', async () => {
+    fakeApiRoutes({
+      'GET /trail/stages/T2': [
+        200,
+        {
+          stage: 'T2',
+          stageNumber: 2,
+          state: 'open',
+          substages: [part(1, 'open', { playable: true }), part(2, 'locked')],
+        },
+      ],
+    });
+    renderAt('/student/trail/T2');
+    const goals = await screen.findByRole('list', { name: 'Nesta etapa você vai treinar:' });
+    const firstPart = screen.getByRole('button', { name: /^Continuar: / });
+    expect(goals.compareDocumentPosition(firstPart) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('"Continuar" opens the card the first time, then the round', async () => {
@@ -169,6 +187,8 @@ describe('trail round', () => {
     ...extra,
   });
 
+  let router: ReturnType<typeof renderAt>;
+
   /** Plays the round answering right on the first `right` questions. */
   async function play(trailOutcome: object | null, right: number) {
     const sent: unknown[] = [];
@@ -193,7 +213,7 @@ describe('trail round', () => {
       },
     });
     const user = userEvent.setup();
-    renderAt('/student/trail/part/T3.5/play');
+    router = renderAt('/student/trail/part/T3.5/play');
     await screen.findByRole('heading', { name: 'Que nota é esta?' });
     for (let i = 0; i < 10; i++) {
       const q = questions[i]!;
@@ -268,6 +288,21 @@ describe('trail round', () => {
     expect(screen.getByRole('button', { name: 'Continuar: Leia e toque' })).toBeInTheDocument();
     // after the grade, never before it
     expect(screen.getByRole('status').compareDocumentPosition(stamp) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('"Continuar: <parte>" opens the part that opened next: its round when it has no card', async () => {
+    const sent = await play(outcome({ outcome: 'substageDone', goodRounds: 2, nextSubstage: 'T3.6' }), 10);
+    await userEvent.click(await screen.findByRole('button', { name: 'Continuar: Leia e toque' }));
+    expect(router.state.location.pathname).toBe('/student/trail/part/T3.6/play');
+    // a new round, of the new part
+    await waitFor(() => expect(sent).toContainEqual({ substage: 'T3.6', cardSeen: false }));
+  });
+
+  it('"Continuar: <parte>" goes through the card of the next part, never seen yet', async () => {
+    // a teacher opened the stage from the middle: the part left behind comes next
+    await play(outcome({ outcome: 'substageDone', goodRounds: 2, nextSubstage: 'T3.3' }), 10);
+    await userEvent.click(await screen.findByRole('button', { name: 'Continuar: A clave de sol' }));
+    expect(router.state.location.pathname).toBe('/student/trail/part/T3.3');
   });
 
   it('a part already finished (another tab) or an answer sent again announce no stamp', async () => {

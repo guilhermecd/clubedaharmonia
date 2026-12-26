@@ -520,7 +520,7 @@
             "name": "flow",
             "required": true,
             "in": "query",
-            "description": "trail (give substage), trial (teacher; give substage and level), free_practice (give stage and game), review, daily_challenge",
+            "description": "trail (give substage), trial (teacher; give substage and level), free_practice (give stage and game, or the substage of a round of one part), review, daily_challenge",
             "schema": {
               "type": "string",
               "enum": [
@@ -1197,11 +1197,14 @@
               }
             }
           },
+          "400": {
+            "description": "Neither a game nor a part, or both"
+          },
           "403": {
             "description": "Only students; or a token without a class"
           },
           "409": {
-            "description": "No open part of the stage uses this game"
+            "description": "No open part of the stage uses this game, or the part is not open to train"
           }
         },
         "security": [
@@ -1209,7 +1212,7 @@
             "bearer": []
           }
         ],
-        "summary": "Treino livre: 10 questions of a game from the open parts of a stage (not for the trail)",
+        "summary": "Treino livre: 10 questions of a game from the open parts of a stage, or of one open part at every level reached (not for the trail)",
         "tags": [
           "modes"
         ]
@@ -3761,12 +3764,24 @@
             "items": {
               "$ref": "#/components/schemas/PracticeGameDto"
             }
+          },
+          "parts": {
+            "example": [
+              "T1.1",
+              "T1.2"
+            ],
+            "description": "The parts of the stage the student has opened and the app can play, to train one alone",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
           "stage",
           "open",
-          "games"
+          "games",
+          "parts"
         ]
       },
       "PracticeOptionsDto": {
@@ -3816,12 +3831,17 @@
               "sequence",
               "fill"
             ],
-            "example": "find"
+            "example": "find",
+            "description": "The game, for a round of the whole stage; not with substage (a part plays its own games)"
+          },
+          "substage": {
+            "type": "string",
+            "example": "T1.6",
+            "description": "One part of the stage, open to the student, to train alone, at every level reached (all for a part done)"
           }
         },
         "required": [
-          "stage",
-          "game"
+          "stage"
         ]
       },
       "MixedRoundDto": {

@@ -108,6 +108,35 @@ describe('trail screens', () => {
     expect(screen.queryByRole('button', { name: /Continuar/ })).not.toBeInTheDocument();
   });
 
+  it('a part done keeps its ✓ and offers "Treinar": a Treino livre of the part, back to the stage', async () => {
+    fakeApiRoutes({
+      'GET /trail/stages/T2': [
+        200,
+        {
+          stage: 'T2',
+          stageNumber: 2,
+          state: 'open',
+          substages: [
+            part(1, 'done', { playable: true }),
+            part(2, 'done'),
+            part(3, 'open', { playable: true }),
+            part(4, 'locked', { playable: true }),
+          ],
+        },
+      ],
+    });
+    renderAt('/student/trail/T2');
+    const train = await screen.findByRole('link', { name: `Treinar: ${ptBR.trail.substages.T2['1']}` });
+    expect(train).toHaveAttribute('href', '/student/practice/play?stage=T2&part=T2.1&from=trail');
+    expect(train).toHaveTextContent('Treinar');
+    // outlined, never orange: "Continuar" stays the main action
+    expect(train.className).not.toMatch(/bg-destaque/);
+    expect(screen.getByRole('button', { name: /^Continuar: / }).className).toMatch(/bg-destaque/);
+    // only parts done with a game the app plays; never an open or closed one
+    expect(screen.getAllByRole('link', { name: /^Treinar/ })).toHaveLength(1);
+    expect(screen.getAllByText(ptBR.trail.doneMark)).toHaveLength(2);
+  });
+
   it('before any part is done, the goals come before the parts', async () => {
     fakeApiRoutes({
       'GET /trail/stages/T2': [

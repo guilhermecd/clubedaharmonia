@@ -1,4 +1,5 @@
 import { drawTrailRound } from '@clube/games';
+import { ptBR } from '@clube/i18n';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -41,9 +42,10 @@ const practice = {
       stage: 'T1',
       open: true,
       games: games(true, ['listen'], ['find', 'lightning', 'spot', 'pairs', 'place', 'sequence']),
+      parts: ['T1.1', 'T1.2'],
     },
-    { stage: 'T2', open: true, games: games(true, ['find', 'lightning'], []) },
-    { stage: 'T3', open: false, games: games(false, [], ['find', 'listen']) },
+    { stage: 'T2', open: true, games: games(true, ['find', 'lightning'], []), parts: ['T2.1', 'T2.2', 'T2.3'] },
+    { stage: 'T3', open: false, games: games(false, [], ['find', 'listen']), parts: [] },
   ],
 };
 
@@ -213,6 +215,33 @@ describe('start screen, Treino livre, Desafio do dia and Revisão', () => {
     await user.click(screen.getByRole('button', { name: 'Jogar 10 perguntas' }));
     expect(router.state.location.search).toBe('?stage=T1&game=listen');
     expect(fetch).toHaveBeenCalled();
+  });
+
+  it('Treino livre of one part: the part instead of the game, every open part of the stage, and back', async () => {
+    const titles = ptBR.trail.substages as unknown as Record<string, Record<string, string>>;
+    fakeApiRoutes({ 'GET /practice': [200, practice] });
+    const user = userEvent.setup();
+    const router = renderAt('/student/practice');
+    const part = await screen.findByRole('combobox', { name: '2. Parte' });
+    // the whole stage by default, as before
+    expect(part).toHaveValue('');
+    expect(
+      within(part)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Todas as partes abertas', ...['1', '2', '3'].map((n) => `T2.${n} · ${titles.T2![n]}`)]);
+    expect(screen.getByRole('group', { name: '3. Jogo' })).toBeInTheDocument();
+
+    // a part plays its own games: no game to choose
+    await user.selectOptions(part, 'T2.2');
+    expect(screen.queryByRole('group', { name: '3. Jogo' })).not.toBeInTheDocument();
+    expect(screen.getByText(ptBR.modes.practice.partLine)).toBeInTheDocument();
+    // another stage: back to every part
+    await user.click(screen.getByRole('button', { name: 'T1' }));
+    expect(screen.getByRole('combobox', { name: '2. Parte' })).toHaveValue('');
+    await user.selectOptions(screen.getByRole('combobox', { name: '2. Parte' }), 'T1.2');
+    await user.click(screen.getByRole('button', { name: 'Jogar 10 perguntas' }));
+    expect(router.state.location.search).toBe('?stage=T1&part=T1.2');
   });
 
   it('Revisão: each error with where it came from, the subject, the last answer and its 2 dots', async () => {

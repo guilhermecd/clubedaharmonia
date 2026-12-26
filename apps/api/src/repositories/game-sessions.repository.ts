@@ -50,7 +50,8 @@ export class GameSessionsRepository {
     mode: GameMode;
     isTeacherTrial: boolean;
     classroomsId?: string | null;
-    substage?: string;
+    /** null: only rounds of no part (a Treino livre of a whole stage). */
+    substage?: string | null;
     level?: number;
     stage?: string;
     game?: string;

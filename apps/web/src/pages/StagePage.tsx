@@ -5,6 +5,7 @@ import { Alert, LoadingText, ProgressBar } from '../components/atoms';
 import { GoalList, SoundCredits } from '../components/molecules';
 import { SubstageList } from '../components/organisms';
 import { StudentTemplate } from '../components/templates';
+import { practicePartPath } from './practice-paths';
 import { partStartPath } from './trail-paths';
 import { stageGoals, stageTitle } from '../game-text/trail-text';
 
@@ -42,7 +43,13 @@ export function StagePage() {
       {detail.data && !started && goals}
       {detail.isPending && <LoadingText />}
       {detail.isError && <Alert>{t('trail.loadError')}</Alert>}
-      {detail.data && <SubstageList substages={substages} onContinue={(s) => void navigate(partStartPath(s))} />}
+      {detail.data && (
+        <SubstageList
+          substages={substages}
+          onContinue={(s) => void navigate(partStartPath(s))}
+          trainPath={(s) => practicePartPath(stage, s.substage, true)}
+        />
+      )}
       {detail.data && started && goals}
       {/* once, at the end of the stage screen, never on each round's result */}
       {detail.data && <SoundCredits />}

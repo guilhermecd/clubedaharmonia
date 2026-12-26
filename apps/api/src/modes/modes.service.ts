@@ -4,10 +4,12 @@ import {
   TRAIL_RULES,
   drawMixedRound,
   drawReviewRound,
+  isPlayableSubstage,
   newSeed,
+  partPracticeLevels,
   partsWithGame,
 } from '@clube/games';
-import { ConflictException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import type { AuthUser } from '../common/auth/auth-user.js';
 import { studentClassroom } from '../common/student-classroom.js';
 import type { MixedRoundDto } from '../games/dto/mixed-round.dto.js';
@@ -21,6 +23,10 @@ import { StageCatalog } from '../trail/stage-catalog.js';
 import { TrailService } from '../trail/trail.service.js';
 import type { PracticeOptionsDto, ReviewListDto, StudentSummaryDto } from './dto/modes.dto.js';
 import { toReviewItemDto } from './review-item.mapper.js';
+
+/** A part the app can play (ready and built). */
+const trainable = (substage: { id: string; assetsReady: boolean }) =>
+  substage.assetsReady && isPlayableSubstage(substage.id);
 
 /** Most errors a Revisão round asks. */
 const REVIEW_ROUND = TRAIL_RULES.questionsPerRound;
@@ -58,6 +64,7 @@ export class ModesService {
             const blocked = parts.length === 0 ? 'notInStage' : parts.some((p) => opened.has(p)) ? null : 'notOpenYet';
             return { game, available: open && blocked === null, blocked };
           }),
+          parts: stage.substages.filter((s) => opened.has(s.id) && trainable(s)).map((s) => s.id),
         };
       }),
     };
@@ -88,6 +95,41 @@ export class ModesService {
       seed,
       questions: drawMixedRound(parts, seed, game),
     });
+  }
+
+  /**
+   * 10 questions of one part the student has opened, done or not, from every level reached there
+   * (`partPracticeLevels`): a part done stays done on the trail, and is trained here. Of its own
+   * games, never moving the student on the trail, never earning its stamp again.
+   */
+  async openPartPractice(user: AuthUser, stageId: string, substageId: string): Promise<MixedRoundDto> {
+    const classroomsId = await studentClassroom(this.enrollments, user);
+    const found = this.catalog.findSubstage(substageId);
+    if (!found || found.stage.id !== stageId || !trainable(found.substage)) {
+      throw new ConflictException('this part cannot be trained');
+    }
+    const row = (await this.trail.progress(user.id, classroomsId)).find((r) => r.substage === substageId);
+    if (!row) throw new ConflictException('this part cannot be trained');
+    const seed = newSeed();
+    return this.games.openPlannedRound(user, {
+      classroomsId,
+      mode: 'free_practice',
+      game: found.substage.game,
+      stage: stageId,
+      substage: substageId,
+      seed,
+      questions: drawMixedRound(partPracticeLevels(substageId, row.level, row.completedAt !== null), seed),
+    });
+  }
+
+  /** A Treino livre round: of a game of the stage, or of one part (never both). */
+  startPractice(user: AuthUser, stage: string, game?: PracticeGame, substage?: string): Promise<MixedRoundDto> {
+    if (substage !== undefined) {
+      if (game !== undefined) throw new BadRequestException('give a game or a part, not both');
+      return this.openPartPractice(user, stage, substage);
+    }
+    if (game === undefined) throw new BadRequestException('give a game or a part');
+    return this.openPractice(user, stage, game);
   }
 
   // ---- Revisão dos erros

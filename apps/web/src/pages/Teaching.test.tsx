@@ -231,6 +231,27 @@ describe('teacher: task, class trail, student report', () => {
               total: 10,
               result: 'practice',
             },
+            // a Treino livre of one part says the part; of a whole stage, the stage
+            {
+              at: '2026-12-12T13:00:00.000Z',
+              mode: 'free_practice',
+              substage: 'T1.6',
+              level: null,
+              stage: 'T1',
+              correct: 10,
+              total: 10,
+              result: 'practice',
+            },
+            {
+              at: '2026-12-11T13:00:00.000Z',
+              mode: 'free_practice',
+              substage: null,
+              level: null,
+              stage: 'T1',
+              correct: 8,
+              total: 10,
+              result: 'practice',
+            },
           ],
           nextSubstage: 'T2.4',
         },
@@ -243,7 +264,9 @@ describe('teacher: task, class trail, student report', () => {
     expect(screen.getByText('5 dias · 22 min')).toBeInTheDocument();
     expect(screen.getByText('6 erros')).toBeInTheDocument();
     expect(screen.getByText(ptBR.teaching.student.passed)).toBeInTheDocument();
-    expect(screen.getByText(ptBR.teaching.student.practice)).toBeInTheDocument();
+    expect(screen.getAllByText(ptBR.teaching.student.practice)).toHaveLength(3);
+    expect(screen.getByText('Treino livre · T1.6')).toBeInTheDocument();
+    expect(screen.getByText('Treino livre · T1')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Abrir a T2\.4/ })).toBeInTheDocument();
     expect(screen.getByText('14/12/2026 10:00')).toBeInTheDocument(); // São Paulo
     await userEvent.type(screen.getByRole('searchbox', { name: ptBR.teaching.student.searchRounds }), 'desafio');

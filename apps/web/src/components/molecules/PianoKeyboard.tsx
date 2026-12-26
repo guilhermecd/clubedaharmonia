@@ -205,7 +205,9 @@ export function PianoKeyboard({
   const Key = interactive ? 'button' : 'div';
 
   return (
-    <div className={`flex flex-col ${mini ? 'w-full gap-1' : 'gap-2'}`}>
+    // `fit` and `mini` take the width they are given: inside a centered column, keys with no width of
+    // their own would shrink to nothing
+    <div className={`flex flex-col ${mini || fit ? 'w-full' : ''} ${mini ? 'gap-1' : 'gap-2'}`}>
       <div
         ref={scroller}
         onScroll={findMiddleC}

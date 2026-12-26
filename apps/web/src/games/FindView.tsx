@@ -1,8 +1,11 @@
 import { midiOf, whiteKeyNote } from '@clube/theory';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { pathSound } from '@clube/games';
 import { playKey } from '../audio/piano';
+import { playSound, stopSounds } from '../audio/sounds';
 import {
+  MeterScoreView,
   KeyboardMinimap,
   type KeyMark,
   type MiddleCPlace,
@@ -17,6 +20,7 @@ import { clefName, readsWithClefs } from '../game-text/clef-text';
 import { findFeedback, findPromptText, noteToTap, referenceName } from '../game-text/keyboard-text';
 import { staffNoteName } from '../game-text/staff-game-text';
 import { noteName } from '../game-text/note-name';
+import { isT7Find, t7FindFeedback, t7FindText, visualLabel } from '../game-text/pitch-text';
 import { type QuestionViewProps, highlightNote, resultOf } from './question-view';
 
 /** What is said over the 15 keys: what the dot is, or which way to drag to find it. */
@@ -48,7 +52,11 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
   const [middleCPlace, setMiddleCPlace] = useState<MiddleCPlace>('inView');
   // T2 v2.0 (R3): select and unselect in silence, "Pronto" sends; nothing says how many
   const multi = Boolean(question.multiSelect);
-  const prompt = findPromptText(t, question.prompt, multi ? 0 : question.taps);
+  // T7.10, Caminho das notas: one key per step, a key may come again; "Apagar" and "Pronto"
+  const path = question.prompt.type === 'path';
+  const prompt = isT7Find(question.prompt)
+    ? t7FindText(t, question.prompt, question.keyboard.lit)
+    : findPromptText(t, question.prompt, multi ? 0 : question.taps);
   const confirm = Boolean(question.confirm);
   const reference = question.keyboard.reference;
   const tap = (midi: number) => {
@@ -56,6 +64,12 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
       if (grade || game.pending !== undefined) return;
       const keys = tapped.includes(midi) ? tapped.filter((k) => k !== midi) : [...tapped, midi];
       setTaps({ question: current, keys });
+      return;
+    }
+    if (path) {
+      void playKey(midi);
+      if (grade || game.pending !== undefined || tapped.length >= question.taps) return;
+      setTaps({ question: current, keys: [...tapped, midi] });
       return;
     }
     if (confirm) {
@@ -75,6 +89,17 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
   useEffect(() => {
     if (rightKey !== undefined) void playKey(rightKey);
   }, [rightKey, current]);
+  // T7.10: after the answer, the right path sounds from the lit key (FICHA: "tocar caminho correto")
+  const rightPath =
+    path && grade ? [question.keyboard.lit[0]!, ...(grade.result.correctKeys ?? [])].join(',') : undefined;
+  const playPath = (keys: string) =>
+    void stopSounds()
+      .catch(() => undefined)
+      .then(() => playSound(pathSound(keys.split(',').map(Number))))
+      .catch(() => undefined);
+  useEffect(() => {
+    if (rightPath !== undefined) playPath(rightPath);
+  }, [rightPath, current]);
   const marks: Record<number, KeyMark> = {};
   for (const key of answeredKeys) marks[key] = 'chosen';
   if (grade) {
@@ -103,51 +128,69 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
         }));
   const feedbackText =
     grade &&
-    findFeedback(
-      t,
-      question.prompt,
-      answeredKeys,
-      resultOf(grade.result),
-      grade.result.correctKeys ?? [],
-      readsWithClefs(part) ? clef : undefined,
-      Boolean(question.naturalOnly),
-      multi,
-    );
+    (isT7Find(question.prompt)
+      ? t7FindFeedback(
+          t,
+          question.prompt,
+          resultOf(grade.result),
+          answeredKeys,
+          question.keyboard.lit[0],
+          grade.result.correctKeys ?? [],
+        )
+      : findFeedback(
+          t,
+          question.prompt,
+          answeredKeys,
+          resultOf(grade.result),
+          grade.result.correctKeys ?? [],
+          readsWithClefs(part) ? clef : undefined,
+          Boolean(question.naturalOnly),
+          multi,
+        ));
   return (
     <RoundTemplate
       {...frame}
       question={'letter' in question.prompt ? highlightNote(prompt.title, question.prompt.letter) : prompt.title}
       stimulus={
-        staffNote && (
-          <Staff
-            notes={staffNotes}
-            clef={clef}
-            label={
-              tappedNote
-                ? t('staff.askedAndTapped')
-                : pair
-                  ? t('staff.twoNotesLabel')
-                  : grade
-                    ? t('lightning.staffLabelAnswered', {
-                        note: staffNoteName(t, staffNote),
-                        clef: clefName(t, clef),
-                      })
-                    : t('lightning.staffLabel', { clef: clefName(t, clef) })
-            }
+        question.prompt.type === 'measure' ? (
+          <MeterScoreView
+            score={question.prompt.score}
+            label={visualLabel(t, { type: 'measure', score: question.prompt.score })}
           />
+        ) : (
+          staffNote && (
+            <Staff
+              notes={staffNotes}
+              clef={clef}
+              label={
+                tappedNote
+                  ? t('staff.askedAndTapped')
+                  : pair
+                    ? t('staff.twoNotesLabel')
+                    : grade
+                      ? t('lightning.staffLabelAnswered', {
+                          note: staffNoteName(t, staffNote),
+                          clef: clefName(t, clef),
+                        })
+                      : t('lightning.staffLabel', { clef: clefName(t, clef) })
+              }
+            />
+          )
         )
       }
       wideAnswers={question.keyboard.whiteKeys > 7}
       // T2.6 (15 white keys): the feedback is long, and the keyboard stays clear of it
       tight={Boolean((staffNote || question.keyboard.whiteKeys > 8) && grade)}
       questionHint={
-        question.taps > 1 && !grade && tapped.length > 0
-          ? t('find.tapsLeft', { count: left })
-          : confirm && !grade
-            ? t('find.confirmHint')
-            : question.groupArea && !grade
-              ? t('find.hintGroupArea')
-              : prompt.hint
+        path && !grade
+          ? `${prompt.hint ?? ''} ${t('pitch.find.stepsDone', { done: tapped.length, total: question.taps })}`
+          : question.taps > 1 && !grade && tapped.length > 0
+            ? t('find.tapsLeft', { count: left })
+            : confirm && !grade
+              ? t('find.confirmHint')
+              : question.groupArea && !grade
+                ? t('find.hintGroupArea')
+                : prompt.hint
       }
       answers={
         <>
@@ -185,6 +228,25 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
             groupAreas={Boolean(question.groupArea)}
             noteName={(n) => noteName(n.note)}
           />
+          {path && !grade && (
+            <div className="flex gap-3">
+              <Button
+                variant="secondary"
+                className="flex-1"
+                disabled={tapped.length === 0 || game.pending !== undefined || paused}
+                onClick={() => setTaps({ question: current, keys: tapped.slice(0, -1) })}
+              >
+                {t('pitch.find.erase')}
+              </Button>
+              <Button
+                className="flex-[2]"
+                disabled={tapped.length < question.taps || game.pending !== undefined || paused}
+                onClick={() => game.answer({ keys: tapped })}
+              >
+                {t('sequence.ready')}
+              </Button>
+            </div>
+          )}
           {(confirm || multi) && !grade && (
             <Button
               fullWidth
@@ -205,7 +267,11 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
             result={resultOf(grade.result)}
             title={feedbackText!.title}
             line={feedbackText!.line}
-            onListen={() => void playKey(grade.result.correctKeys?.[0] ?? answeredKeys[0]!)}
+            onListen={() =>
+              rightPath !== undefined
+                ? playPath(rightPath)
+                : void playKey(grade.result.correctKeys?.[0] ?? answeredKeys[0]!)
+            }
             onContinue={game.next}
           />
         )

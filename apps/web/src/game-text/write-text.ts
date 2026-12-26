@@ -11,6 +11,7 @@ import {
 import type { TFunction } from 'i18next';
 import { clefName, placeInClef, readReason, sitsText } from './clef-text';
 import { letterName } from './keyboard-text';
+import { writeSpelledTitle } from './pitch-text';
 import { staffNoteName } from './staff-text';
 
 /** Texts of the two games of T4 answered by placing or linking notes: Ponha na pauta and Pares. */
@@ -37,6 +38,9 @@ export function writeQuestionText(t: TFunction, prompt: Place['prompt']): string
       return t(prompt.direction === 'up' ? 'staff.write.stepUp' : 'staff.write.stepDown');
     case 'otherClef':
       return t('staff.write.otherClef');
+    // T7 (P4): the name with its sign
+    case 'spelled':
+      return writeSpelledTitle(t, prompt);
   }
 }
 

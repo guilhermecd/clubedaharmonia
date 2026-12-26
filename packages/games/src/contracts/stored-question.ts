@@ -7,7 +7,7 @@
  *
  * Imported from `@clube/games/stored` (only the API), so the app does not carry zod.
  */
-import { FIGURES, LETTERS, METER_BEATS, METER_UNITS } from '@clube/theory';
+import { FIGURES, LETTERS, METER_BEATS, METER_UNITS, PRINTED_SIGNS } from '@clube/theory';
 import { z } from 'zod';
 import {
   KEY_ANSWERS,
@@ -26,6 +26,7 @@ import { ARROW_WAYS, INSTRUMENTS, LISTEN_PROMPTS, NOISES, SYNTH_WAVES, TEXT_ANSW
 import { FIGURE_TRAITS, RHYTHM_CARDS, RHYTHM_WORDS } from '../rhythm/questions';
 import { METER_ASKS, METER_WORDS } from '../rhythm/meter-questions';
 import { MODALITIES } from '../v2/rounds';
+import { PITCH_ASKS, PITCH_WORDS } from '../pitch/questions';
 
 const optional = <T extends z.ZodType>(schema: T) => schema.exactOptional();
 const int = z.number().int();
@@ -40,6 +41,8 @@ const note = z.object({
   accidental: z.union([z.literal(-2), z.literal(-1), z.literal(0), z.literal(1), z.literal(2)]),
 });
 const pitched = z.object({ note, octave: int });
+// T7: the sign printed before a note
+const printedSign = z.enum(PRINTED_SIGNS);
 
 const keyboardView = z.object({
   first: pitched,
@@ -79,6 +82,17 @@ const findPrompt = z.union([
   z.object({ type: z.literal('octave'), letter, direction: upDown, nearest: optional(z.literal(true)) }),
   z.object({ type: z.literal('staff'), note: pitched, clefSign: optional(clef) }),
   z.object({ type: z.literal('staffPair'), notes: z.array(pitched), direction: upDown, clefSign: optional(clef) }),
+  // T7
+  z.object({
+    type: z.literal('move'),
+    distance: z.union([z.literal(1), z.literal(2)]),
+    direction: upDown,
+    from: optional(pitched),
+  }),
+  z.object({ type: z.literal('spelled'), note: pitched }),
+  z.object({ type: z.literal('cancel'), note: pitched }),
+  z.object({ type: z.literal('path'), steps: z.array(int) }),
+  z.object({ type: z.literal('measure'), score: z.lazy(() => meterScore) }),
 ]);
 
 const nameStimulus = z.union([
@@ -98,6 +112,8 @@ const placePrompt = z.union([
   z.object({ type: z.literal('key'), keyboard: keyboardView }),
   z.object({ type: z.literal('step'), direction: upDown, reference: pitched }),
   z.object({ type: z.literal('otherClef'), reference: pitched }),
+  // T7
+  z.object({ type: z.literal('spelled'), letter, sign: printedSign }),
 ]);
 
 // T5: durations
@@ -116,6 +132,7 @@ const meterNote = z.object({
   dotted: optional(z.boolean()),
   tie: optional(z.boolean()),
   pitch: optional(pitched),
+  sign: optional(printedSign),
 });
 const meterScore = z.object({
   time: optional(timeSignature),
@@ -130,6 +147,7 @@ const meterScore = z.object({
   markedBar: optional(z.union([int, z.literal('end')])),
   slots: optional(z.array(int)),
   fullRest: optional(z.boolean()),
+  marked: optional(int),
 });
 const pulseDiagram = z.object({
   marks: z.array(z.enum(['strong', 'medium', 'weak', 'plain'])),
@@ -172,6 +190,38 @@ const listenOption = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('pulses'), value: pulseDiagram }),
   z.object({ kind: z.literal('meter'), value: timeSignature }),
   z.object({ kind: z.literal('score'), value: meterScore }),
+  // T7
+  z.object({ kind: z.literal('leap'), value: z.enum(['short', 'long']), direction: upDown }),
+]);
+
+// T7
+// a pair is an array of exactly two (Swagger has no tuples)
+const pitchPair = z.array(pitched).length(2);
+const writtenNote = z.object({
+  letter,
+  octave: int,
+  sign: printedSign,
+  tiedFromPrevious: optional(z.boolean()),
+});
+const pitchVisual = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('keys'), keyboard: keyboardView, names: optional(pitchPair) }),
+  z.object({ type: z.literal('names'), pair: pitchPair }),
+  z.object({ type: z.literal('staff'), clef, notes: z.array(writtenNote) }),
+  z.object({ type: z.literal('measure'), score: meterScore }),
+  z.object({ type: z.literal('path'), start: pitched, steps: z.array(int), names: z.array(pitched.nullable()) }),
+]);
+const noteName = z.object({ letter, sign: printedSign });
+const pitchClaim = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('name'), name: noteName }),
+  z.object({ type: z.literal('word'), value: z.enum(PITCH_WORDS) }),
+  z.object({ type: z.literal('none') }),
+]);
+const pitchOption = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('word'), value: z.enum(PITCH_WORDS) }),
+  z.object({ kind: z.literal('name'), name: noteName, register: optional(z.enum(['above', 'below'])) }),
+  z.object({ kind: z.literal('keys'), keyboard: keyboardView, names: optional(pitchPair), from: optional(int) }),
+  z.object({ kind: z.literal('pair'), pair: pitchPair }),
+  z.object({ kind: z.literal('card'), visual: pitchVisual, claim: pitchClaim }),
 ]);
 
 const rhythmOption = z.discriminatedUnion('kind', [
@@ -347,6 +397,8 @@ const byKind = z.discriminatedUnion('kind', [
     minStep: int,
     maxStep: int,
     targets: z.array(int),
+    signs: flag,
+    context: optional(z.object({ step: int, sign: printedSign })),
   }),
   z.object({
     kind: z.literal('pairs'),
@@ -434,6 +486,33 @@ const byKind = z.discriminatedUnion('kind', [
     confirm: flag,
     spot: flag,
   }),
+  // T7
+  z.object({
+    kind: z.literal('pitch'),
+    index: int,
+    ask: z.enum(PITCH_ASKS),
+    visual: optional(pitchVisual),
+    options: z.array(pitchOption),
+    correctIndex: int,
+    note: optional(pitched),
+    sign: optional(printedSign),
+    spot: flag,
+  }),
+  z.object({
+    kind: z.literal('notePairs'),
+    index: int,
+    left: z.array(pitched),
+    right: z.array(pitched),
+    matches: z.array(int),
+  }),
+  z.object({
+    kind: z.literal('pathSequence'),
+    index: int,
+    start: pitched,
+    steps: z.array(int),
+    cards: z.array(pitched),
+    answer: z.array(int),
+  }),
 ]);
 /** A stored trail question: by its kind, and Monte a sequência by its shape. */
 const trailQuestion = byKind;
@@ -459,6 +538,8 @@ export const plannedQuestionSchema = z.object({
 const trailAnswer = z.union([
   z.object({ optionIndex: int }),
   z.object({ keys: z.array(int) }),
+  // T7 (P4): before `{ step }`, which would read it and drop its sign
+  z.object({ step: int, sign: printedSign }),
   z.object({ step: int }),
   z.object({ pairs: z.array(int) }),
   z.object({ names: z.array(letter) }),

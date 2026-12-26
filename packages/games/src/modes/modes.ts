@@ -169,6 +169,12 @@ export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
     // T6: what is asked about the bar (its part and level make the Revisão subject)
     case 'meter':
       return `meter:${q.ask}`;
+    // T7: what is asked (its part and level make the Revisão subject, see `reviewTarget`)
+    case 'pitch':
+      return `pitch:${q.ask}`;
+    case 'notePairs':
+    case 'pathSequence':
+      return q.kind;
     // T1 v2.0: what was built (the order or the arrows), never a note
     case 'soundSequence':
       return `soundSequence:${q.ask}:${q.answer.join('-')}`;
@@ -187,6 +193,16 @@ export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
       if (p.type === 'staff' || p.type === 'staffPair') return `${staffOf(p)}:${noteAsked(q)}`;
       if (p.type === 'group' || p.type === 'inside') return `find:${p.type}:${p.size}`;
       if (p.type === 'neighbor') return `find:neighbor:${p.side}:${p.size}`;
+      // T7: a key reached from another, a path, a note in a bar
+      if (
+        p.type === 'move' ||
+        p.type === 'spelled' ||
+        p.type === 'cancel' ||
+        p.type === 'path' ||
+        p.type === 'measure'
+      ) {
+        return `find:${p.type}`;
+      }
       return `note:${noteAsked(q)}`;
     }
     case 'listen': {
@@ -226,6 +242,8 @@ export function reviewTarget(q: TrailQuestion, level: number, answer?: TrailAnsw
   if (isAboutPart(q)) return `staff:L${level}`;
   // T5: the subject is the part and level ("rhythm:L2"): the figure asked changes at every draw
   if (isRhythmKind(q)) return `rhythm:L${level}`;
+  // T7: distances, signs and spellings change at every draw: the subject is the part and level
+  if (isPitchKind(q)) return `pitch:L${level}`;
   if (q.kind !== 'listen') return questionTarget(q, answer);
   const right = q.options[q.correctIndex]!;
   const chosen = answer && 'optionIndex' in answer ? q.options[answer.optionIndex] : undefined;
@@ -243,7 +261,7 @@ export interface PartSubject {
 
 /** Reads a part-and-level subject from a review target; undefined for a note subject. */
 export function partSubject(target: string): PartSubject | undefined {
-  const match = /^(?:listen|staff|rhythm):L(\d+)(?::pair:([a-z]+):([a-z]+))?$/.exec(target);
+  const match = /^(?:listen|staff|rhythm|pitch):L(\d+)(?::pair:([a-z]+):([a-z]+))?$/.exec(target);
   if (!match) return undefined;
   const level = Number(match[1]);
   return match[2] && match[3] ? { level, pair: [match[2], match[3]] } : { level };
@@ -309,6 +327,7 @@ function isAbout(q: TrailQuestion, target: string, subject: PartSubject): boolea
   // a review part mixes games: only the ones with this kind of subject
   if (target.startsWith('staff:')) return isAboutPart(q);
   if (target.startsWith('rhythm:')) return isRhythmKind(q);
+  if (target.startsWith('pitch:')) return isPitchKind(q);
   if (q.kind !== 'listen') return false;
   const { pair } = subject;
   if (!pair) return true;
@@ -323,6 +342,20 @@ function isAbout(q: TrailQuestion, target: string, subject: PartSubject): boolea
 /** T5: the questions about durations that are not by ear (those are `listen`). */
 const RHYTHM_KINDS: readonly string[] = ['rhythm', 'rhythmSpot', 'rhythmPairs', 'fill', 'rhythmSequence', 'meter'];
 const isRhythmKind = (q: TrailQuestion) => RHYTHM_KINDS.includes(q.kind);
+
+/** T7 prompts of Ache no instrumento about distances, signs, paths and bars. */
+const T7_FIND_PROMPTS: readonly string[] = ['move', 'spelled', 'cancel', 'path', 'measure'];
+
+/**
+ * T7: the questions about distances, signs and spellings that are not by ear (those are `listen`)
+ * nor the reading of one note on the staff (P2, a note subject as in T4).
+ */
+const isPitchKind = (q: TrailQuestion) =>
+  q.kind === 'pitch' ||
+  q.kind === 'notePairs' ||
+  q.kind === 'pathSequence' ||
+  (q.kind === 'find' && T7_FIND_PROMPTS.includes(q.prompt.type)) ||
+  (q.kind === 'place' && Boolean(q.signs));
 
 /** With the names written on the keys there is nothing to remember. */
 const namesOnKeys = (q: TrailQuestion) => q.kind === 'find' && q.keyboard.labels;

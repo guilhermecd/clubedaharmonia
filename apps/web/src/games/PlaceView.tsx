@@ -1,4 +1,13 @@
-import { diatonicDistance, noteAtStep, otherClef, whiteKeyNote } from '@clube/theory';
+import {
+  type PrintedSign,
+  accidentalOfSign,
+  diatonicDistance,
+  midiOf,
+  noteAtStep,
+  otherClef,
+  pitchedNote,
+  whiteKeyNote,
+} from '@clube/theory';
 import type { KeyboardView } from '@clube/games';
 import { type ReactNode, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +20,7 @@ import { MIDDLE_C } from '../game-text/staff-text';
 import { noteName } from '../game-text/note-name';
 import { nearestStep, writeFeedback, writeQuestionText } from '../game-text/write-text';
 import { referenceName } from '../game-text/keyboard-text';
+import { writeSpelledFeedback } from '../game-text/pitch-text';
 import { type QuestionViewProps, highlightNote, resultOf } from './question-view';
 
 /** Ponha na pauta: the student moves a note on the staff. The right note sounds after "Pronto". */
@@ -32,11 +42,28 @@ function PlaceQuestionView({ question, game, paused, errorLine, frame }: Questio
   const clef = question.clefSign ?? 'treble';
   const step = grade && 'step' in grade.answer ? grade.answer.step : undefined;
   const right = grade && step !== undefined ? nearestStep(grade.result.correctSteps ?? [step], step) : undefined;
-  const result = step !== undefined && right !== undefined ? { step, right } : undefined;
+  // T7 (P4): the sign written and the one asked for
+  const sign = grade && 'sign' in grade.answer ? grade.answer.sign : undefined;
+  const rightSign = grade?.result.correctSign as PrintedSign | undefined;
+  const result =
+    step !== undefined && right !== undefined
+      ? { step, right, ...(question.signs ? { sign, rightSign } : {}) }
+      : undefined;
+  /** The pitch of a written note with its sign; no sign keeps the one written before at that place (P4 with ♮). */
+  const sounding = (at: number, printed: PrintedSign | undefined) => {
+    const note = noteAtStep(at, clef);
+    const held =
+      printed === 'none' && question.context?.step === at ? (accidentalOfSign(question.context.sign) ?? 0) : 0;
+    const accidental = printed === undefined ? 0 : (accidentalOfSign(printed) ?? held);
+    return pitchedNote(note.note.letter, note.octave, accidental);
+  };
+  const rightNote = right !== undefined ? sounding(right, question.signs ? rightSign : undefined) : undefined;
 
   useEffect(() => {
-    if (right !== undefined) void playNote(noteAtStep(right, clef));
-  }, [right, clef, current]);
+    if (rightNote !== undefined) void playNote(rightNote);
+    // the right note, once per answer
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [right, rightSign, clef, current]);
 
   const { staff, controls } = useStaffWriter({
     clef,
@@ -47,7 +74,9 @@ function PlaceQuestionView({ question, game, paused, errorLine, frame }: Questio
     disabled: game.pending !== undefined,
     keyboard: !paused,
     result,
-    onReady: (at) => game.answer({ step: at }),
+    signs: Boolean(question.signs),
+    context: question.context,
+    onReady: (at, chosen) => game.answer(chosen !== undefined ? { step: at, sign: chosen } : { step: at }),
   });
   // under the question; with a keyboard or another staff there, it goes with the buttons
   let stimulus: ReactNode;
@@ -89,7 +118,19 @@ function PlaceQuestionView({ question, game, paused, errorLine, frame }: Questio
     );
   }
   const title = writeQuestionText(t, prompt);
-  const feedback = grade && result && writeFeedback(t, question, result, resultOf(grade.result));
+  const feedback =
+    grade &&
+    result &&
+    (question.signs && prompt.type === 'spelled' && rightSign
+      ? writeSpelledFeedback(
+          t,
+          { letter: prompt.letter, sign: prompt.sign },
+          { step: result.step, sign: sign ?? 'none' },
+          { step: result.right, sign: rightSign },
+          resultOf(grade.result),
+          midiOf(sounding(result.step, sign)) === midiOf(sounding(result.right, rightSign)),
+        )
+      : writeFeedback(t, question, result, resultOf(grade.result)));
 
   return (
     <RoundTemplate
@@ -111,7 +152,7 @@ function PlaceQuestionView({ question, game, paused, errorLine, frame }: Questio
           {errorLine}
         </>
       }
-      answersHint={grade ? undefined : t('staff.write.shortcuts')}
+      answersHint={grade ? undefined : t(question.signs ? 'pitch.write.hint' : 'staff.write.shortcuts')}
       feedback={
         feedback &&
         grade &&
@@ -121,7 +162,7 @@ function PlaceQuestionView({ question, game, paused, errorLine, frame }: Questio
             result={resultOf(grade.result)}
             title={feedback.title}
             line={feedback.line}
-            onListen={() => void playNote(noteAtStep(result.right, clef))}
+            onListen={() => void playNote(rightNote ?? noteAtStep(result.right, clef))}
             onContinue={game.next}
           />
         )

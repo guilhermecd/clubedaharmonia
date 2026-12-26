@@ -1,6 +1,6 @@
 stage: T7
 title: Tom e semitom
-status: revisao_pedagogica_aprovada_validacao_pendente
+status: implementada-aberta-em-homologacao-nao-autorizada-em-producao-validacao-v1-v5-pendente
 version: '2.0'
 minimumRoundsPilot: 24
 minimumQuestionsPilot: 240

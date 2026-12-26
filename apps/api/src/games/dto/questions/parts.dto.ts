@@ -26,6 +26,8 @@ import {
   type MeterBeats,
   type MeterSign,
   type MeterUnit,
+  PRINTED_SIGNS,
+  type PrintedSign,
 } from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional, getSchemaPath } from '@nestjs/swagger';
 
@@ -192,6 +194,11 @@ export class MeterNoteDto {
   @ApiPropertyOptional({ description: 'The augmentation dot' }) readonly dotted?: boolean;
   @ApiPropertyOptional({ description: 'Tied to the next note' }) readonly tie?: boolean;
   @ApiPropertyOptional({ type: PitchDto, description: 'On a staff: its height' }) readonly pitch?: PitchDto;
+  @ApiPropertyOptional({
+    enum: PRINTED_SIGNS,
+    description: 'T7.6: the sign printed before the note; `pitch` is then only the written place',
+  })
+  readonly sign?: PrintedSign;
 }
 
 /** A written stretch: notes, bar lines, the time signature and what the question points at. */
@@ -221,6 +228,8 @@ export class MeterScoreDto {
   readonly slots?: readonly number[];
   @ApiPropertyOptional({ description: 'The rest of a whole bar, in the middle of the bar' })
   readonly fullRest?: boolean;
+  @ApiPropertyOptional({ description: 'T7.6: the note asked about, outlined, by its place' })
+  readonly marked?: number;
 }
 
 /** Marks of the pulse, each with its weight (or none). */
@@ -265,6 +274,14 @@ export class ScoreOptionDto {
   @ApiProperty({ type: MeterScoreDto }) readonly value: MeterScoreDto;
 }
 
+// T7
+export class LeapOptionDto {
+  @ApiProperty({ enum: ['leap'] }) readonly kind: 'leap';
+  @ApiProperty({ enum: ['short', 'long'], description: 'A short or a long way between two dots' })
+  readonly value: 'short' | 'long';
+  @ApiProperty({ enum: UP_DOWN }) readonly direction: 'up' | 'down';
+}
+
 export const LISTEN_OPTIONS = {
   text: TextOptionDto,
   arrow: ArrowOptionDto,
@@ -281,6 +298,7 @@ export const LISTEN_OPTIONS = {
   pulses: PulsesOptionDto,
   meter: MeterOptionDto,
   score: ScoreOptionDto,
+  leap: LeapOptionDto,
 } as const;
 export type ListenOptionDto = InstanceType<(typeof LISTEN_OPTIONS)[keyof typeof LISTEN_OPTIONS]>;
 

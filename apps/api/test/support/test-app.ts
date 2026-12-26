@@ -83,11 +83,19 @@ export function answerTo(q: TrailQuestion, right: boolean): TrailAnswer {
     return { optionIndexes: right ? [...q.correctSet] : [out, q.correctSet[0]!] };
   }
   if (hasOptions(q)) return { optionIndex: right ? q.correctIndex : (q.correctIndex + 1) % q.options.length };
+  // T7 (P4): the place and the sign asked for, or the sign asked for far from its place
+  if (q.kind === 'place' && q.signs && q.prompt.type === 'spelled') {
+    const [step] = q.targets as [number];
+    return { step: right ? step : step - q.minStep > 3 ? q.minStep : q.maxStep, sign: q.prompt.sign };
+  }
   if (q.kind === 'place') {
     const [step] = q.targets as [number];
     return { step: right ? step : step === q.maxStep ? step - 1 : step + 1 };
   }
-  if (q.kind === 'pairs' || q.kind === 'rhythmPairs') {
+  // T7.10: each place with the card of the next one (no place right)
+  if (q.kind === 'pathSequence')
+    return { order: right ? [...q.answer] : q.answer.map((_, i) => q.answer[(i + 1) % q.answer.length]!) };
+  if (q.kind === 'pairs' || q.kind === 'rhythmPairs' || q.kind === 'notePairs') {
     return { pairs: right ? q.matches : [...q.matches.slice(1), q.matches[0]!] };
   }
   // T5: a way to fill the length, or the longest piece in every place (always too long, and no rest)
@@ -103,6 +111,8 @@ export function answerTo(q: TrailQuestion, right: boolean): TrailAnswer {
     if (right) return { order: [...q.answer] };
     return { order: q.answer.map((a, i) => (q.ask === 'path' ? (a + 1) % 3 : q.answer[(i + 1) % q.places]!)) };
   }
+  // T7.10 (pitch_path): the lit key again and again: every step of size 0, none right
+  if (q.prompt.type === 'path' && !right) return { keys: q.targets.map(() => q.keyboard.lit[0]!) };
   // T2 v2.0 (R3): every key asked for
   if (right) return { keys: q.multiSelect ? [...q.targets] : q.targets.slice(0, q.taps) };
   // a key that is not an answer: one semitone below the lowest target is never one

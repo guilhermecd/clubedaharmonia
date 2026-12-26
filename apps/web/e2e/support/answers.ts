@@ -55,7 +55,10 @@ export async function giveAnswer(page: Page, question: TrailQuestion, answer: Tr
     await answers.getByRole('button', { name: ptBR.sequence.ready }).click();
   } else if (
     'order' in answer &&
-    (question.kind === 'soundSequence' || question.kind === 'fill' || question.kind === 'rhythmSequence')
+    (question.kind === 'soundSequence' ||
+      question.kind === 'fill' ||
+      question.kind === 'rhythmSequence' ||
+      question.kind === 'pathSequence')
   ) {
     // T1 v2.0: a card (or an arrow) for each place, in order, then "Pronto"
     const group = answers.getByRole('group');
@@ -65,10 +68,19 @@ export async function giveAnswer(page: Page, question: TrailQuestion, answer: Tr
     for (const key of answer.keys) await answers.locator(`button[data-midi="${key}"]`).click();
     // Monte a sequência no teclado waits for "Pronto"
     // and so does a key chosen in silence (T3 v2.0)
-    if (question.kind === 'keySequence' || (question.kind === 'find' && (question.confirm || question.multiSelect))) {
+    // and so does a path of notes (T7.10), a key for each step
+    if (
+      question.kind === 'keySequence' ||
+      (question.kind === 'find' && (question.confirm || question.multiSelect || question.prompt.type === 'path'))
+    ) {
       await answers.getByRole('button', { name: ptBR.sequence.ready }).click();
     }
   } else if ('step' in answer && question.kind === 'place') {
+    // T7 (P4): the sign first, chosen apart, then the place
+    if ('sign' in answer)
+      await page
+        .getByRole('button', { name: ptBR.pitch.words[answer.sign === 'none' ? 'noSign' : answer.sign], exact: true })
+        .click();
     const moves = answer.step - question.start;
     const arrow = page.getByRole('button', { name: moves > 0 ? ptBR.staff.write.up : ptBR.staff.write.down });
     for (let i = 0; i < Math.abs(moves); i++) await arrow.click();

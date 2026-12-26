@@ -1,4 +1,4 @@
-import { LETTERS, type Letter } from '@clube/theory';
+import { LETTERS, type Letter, PRINTED_SIGNS, type PrintedSign } from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ArrayMaxSize, ArrayMinSize, IsArray, IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
 import { TrailOutcomeDto } from '../../trail/dto/trail-outcome.dto.js';
@@ -62,6 +62,14 @@ export class SubmitAnswerDto {
   @Min(-4)
   @Max(12)
   step?: number;
+
+  @ApiPropertyOptional({
+    enum: PRINTED_SIGNS,
+    description: 'T7, Ponha na pauta with signs: the sign chosen for the note (sent with `step`)',
+  })
+  @IsOptional()
+  @IsIn(PRINTED_SIGNS)
+  sign?: PrintedSign;
 
   @ApiPropertyOptional({
     type: [Number],
@@ -139,7 +147,8 @@ export class AnswerResultDto {
     description:
       '✓, ~ (some of the keys or pairs, half of the names in order or more, the right name in another octave; T1 v2.0, soundSequence: at least one place right; X2: one of the two; ' +
       'T5 v2.0, fill: a length at most 1 beat away, or the right length with the wrong rests; rhythmSequence: at least one place right; ' +
-      'T6, fill: a length at most 1 beat away, or the right length with the wrong rests or dotted figures; rhythmSequence (O6): at least half the places right) or ✗',
+      'T6, fill: a length at most 1 beat away, or the right length with the wrong rests or dotted figures; rhythmSequence (O6): at least half the places right; ' +
+      'T7, Caminho das notas and pathSequence: at least half the steps or places right; notePairs: one link; place with signs: the right place with another sign, the letter and sign in another octave, or the same sound under another name) or ✗',
   })
   result: string;
 
@@ -154,6 +163,9 @@ export class AnswerResultDto {
 
   @ApiPropertyOptional({ type: [Number], description: 'Ponha na pauta: the right places (2 when any octave will do)' })
   correctSteps?: number[];
+
+  @ApiPropertyOptional({ enum: PRINTED_SIGNS, description: 'T7, Ponha na pauta with signs: the sign to write' })
+  correctSign?: PrintedSign;
 
   @ApiPropertyOptional({ type: [Number], description: 'Pares: for each card, the position of its name' })
   correctPairs?: number[];

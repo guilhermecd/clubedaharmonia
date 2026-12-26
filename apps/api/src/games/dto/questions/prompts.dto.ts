@@ -2,9 +2,9 @@
  * What a question asks, when it has several shapes: Ache no instrumento (`FindPrompt`), the
  * Relâmpago without a staff (`NameStimulus`) and Ponha na pauta (`PlacePrompt`).
  */
-import { type Clef, LETTERS, type Letter } from '@clube/theory';
+import { type Clef, LETTERS, type Letter, PRINTED_SIGNS, type PrintedSign } from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { CLEFS, KeyboardDto, PitchDto, UP_DOWN, oneOfBy, ref } from './parts.dto.js';
+import { CLEFS, KeyboardDto, MeterScoreDto, PitchDto, UP_DOWN, oneOfBy, ref } from './parts.dto.js';
 
 // ---- Ache no instrumento
 
@@ -69,6 +69,36 @@ export class StaffPairPromptDto {
   @ApiPropertyOptional({ enum: CLEFS, description: 'Without it, treble' }) readonly clefSign?: Clef;
 }
 
+// T7 · Tom e semitom
+export class MovePromptDto {
+  @ApiProperty({ enum: ['move'], description: '"Toque um semitom (tom) mais agudo (grave)" from the lit key' })
+  readonly type: 'move';
+  @ApiProperty({ enum: [1, 2], description: '1 semitone, 2 a tone' }) readonly distance: 1 | 2;
+  @ApiProperty({ enum: UP_DOWN }) readonly direction: 'up' | 'down';
+  @ApiPropertyOptional({ type: PitchDto, description: 'The name of the lit key, when told ("a partir do Fá♯")' })
+  readonly from?: PitchDto;
+}
+export class SpelledPromptDto {
+  @ApiProperty({ enum: ['spelled'], description: '"Toque o Mi♭" (the lit key, if any, is the natural)' })
+  readonly type: 'spelled';
+  @ApiProperty({ type: PitchDto }) readonly note: PitchDto;
+}
+export class CancelPromptDto {
+  @ApiProperty({ enum: ['cancel'], description: '"Toque a nota depois do bequadro" (the lit key is this note)' })
+  readonly type: 'cancel';
+  @ApiProperty({ type: PitchDto }) readonly note: PitchDto;
+}
+export class PathPromptDto {
+  @ApiProperty({ enum: ['path'], description: 'Caminho das notas: one key per step, from the key before' })
+  readonly type: 'path';
+  @ApiProperty({ type: [Number], example: [2, -1], description: 'Semitones of each step, + going up' })
+  readonly steps: readonly number[];
+}
+export class MeasurePromptDto {
+  @ApiProperty({ enum: ['measure'], description: '"Toque a nota marcada" in whole bars' }) readonly type: 'measure';
+  @ApiProperty({ type: MeterScoreDto }) readonly score: MeterScoreDto;
+}
+
 /** The two shapes of `inside`, registered as one schema (`question-unions.ts`). */
 export const INSIDE_PROMPT = { name: 'InsidePromptDto', models: [InsideTwoPromptDto, InsideThreePromptDto] } as const;
 
@@ -82,6 +112,11 @@ export const FIND_PROMPTS = {
   octave: OctavePromptDto,
   staff: StaffPromptDto,
   staffPair: StaffPairPromptDto,
+  move: MovePromptDto,
+  spelled: SpelledPromptDto,
+  cancel: CancelPromptDto,
+  path: PathPromptDto,
+  measure: MeasurePromptDto,
 } as const;
 export type FindPromptDto =
   InstanceType<(typeof FIND_PROMPTS)[keyof typeof FIND_PROMPTS]> | InsideTwoPromptDto | InsideThreePromptDto;
@@ -157,10 +192,17 @@ export class OtherClefPlacePromptDto {
   readonly type: 'otherClef';
   @ApiProperty({ type: PitchDto }) readonly reference: PitchDto;
 }
+export class SpelledPlacePromptDto {
+  @ApiProperty({ enum: ['spelled'], description: 'T7: "Escreva o Lá♭" (the letter and the sign)' })
+  readonly type: 'spelled';
+  @ApiProperty({ enum: LETTERS }) readonly letter: Letter;
+  @ApiProperty({ enum: PRINTED_SIGNS }) readonly sign: PrintedSign;
+}
 export const PLACE_PROMPTS = {
   note: NotePlacePromptDto,
   key: KeyPlacePromptDto,
   step: StepPlacePromptDto,
   otherClef: OtherClefPlacePromptDto,
+  spelled: SpelledPlacePromptDto,
 } as const;
 export type PlacePromptDto = InstanceType<(typeof PLACE_PROMPTS)[keyof typeof PLACE_PROMPTS]>;

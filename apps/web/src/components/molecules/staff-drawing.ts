@@ -1,4 +1,12 @@
-import { type Clef, type Figure, type PitchedNote, type Stem, isBeamable, stemSide } from '@clube/theory';
+import {
+  type Clef,
+  type Figure,
+  type PitchedNote,
+  type PrintedSign,
+  type Stem,
+  isBeamable,
+  stemSide,
+} from '@clube/theory';
 
 /** A note to draw: whole note (no stem), with its color and, if any, a word under it. */
 export interface DrawnNote {
@@ -17,7 +25,15 @@ export interface DrawnNote {
    * side is VexFlow's, with the flags; on the wrong side (mínima, semínima) it is drawn apart.
    */
   figure?: Figure | undefined;
+  /**
+   * T7: the sign printed before the note (none, ♯, ♭, ♮), in place of the one its accidental
+   * gives: a bequadro has accidental 0 and still shows.
+   */
+  sign?: PrintedSign | undefined;
 }
+
+/** VexFlow's code of each printed sign (none: no glyph). */
+export const SIGN_CODE: Readonly<Record<PrintedSign, string>> = { none: '', sharp: '#', flat: 'b', natural: 'n' };
 
 /** VexFlow's code of each figure (`r` after it for the rest). */
 export const FIGURE_CODE: Readonly<Record<Figure, string>> = {
@@ -195,10 +211,11 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
       clef: drawing.clef ?? 'treble',
       ...(native ? { stemDirection: native.direction === 'up' ? 1 : -1 } : {}),
     });
-    if (accidental !== 0) {
-      const symbol = { '-2': 'bb', '-1': 'b', '1': '#', '2': '##' }[String(accidental)] ?? '';
-      staveNote.addModifier(new Accidental(symbol), 0);
-    }
+    const symbol =
+      drawn.sign !== undefined
+        ? SIGN_CODE[drawn.sign]
+        : ({ '-2': 'bb', '-1': 'b', '1': '#', '2': '##' }[String(accidental)] ?? '');
+    if (symbol) staveNote.addModifier(new Accidental(symbol), 0);
     staveNote.setStyle({ fillStyle: color, strokeStyle: color });
     staveNote.setLedgerLineStyle({ fillStyle: lineColor, strokeStyle: lineColor, lineWidth: 1.6 });
     return staveNote;

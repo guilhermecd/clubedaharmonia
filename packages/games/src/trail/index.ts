@@ -8,5 +8,6 @@ export { T3 } from './t3';
 export { T4 } from './t4';
 export { T5 } from './t5';
 export { T6 } from './t6';
+export { T7 } from './t7';
 export * from './versions';
 export * from './migration';

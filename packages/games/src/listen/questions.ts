@@ -177,6 +177,16 @@ export const LISTEN_PROMPTS = [
   't6DottedSound', // [P4] "Qual som corresponde a esta figura pontuada?" (`score`)
   't6SilentBeat', // [O4] "Em qual tempo do segundo compasso houve silêncio?" (`meter`)
   't6WhichNotation', // [O5] "Qual escrita mostra o ritmo que você ouviu?" (`meter`)
+  // T7 (sheet 2.0, families in brackets); each sound is two piano notes, one after the other
+  't7SmallerLeap', // [D1] "Qual caminho foi menor?"
+  't7LargerLeap', // [D1] "Qual caminho foi maior?"
+  't7WhichLeap', // [D2] "Qual desenho mostra o caminho deste som?"
+  't7LessChange', // [L1] "Qual mudou menos de altura?"
+  't7MoreChange', // [L1] "Qual mudou mais de altura?"
+  't7WhichTone', // [L2, L5, L8] "Qual é o tom?"
+  't7WhichSemitone', // [L2, L5, L8] "Qual é o semitom?"
+  't7SameSize', // [L3, L6, L9] "Qual tem a mesma distância que a referência?"
+  't7ToneOrSemitone', // [L4, L7] "Tom ou semitom?"
 ] as const;
 export type ListenPrompt = (typeof LISTEN_PROMPTS)[number];
 
@@ -226,6 +236,9 @@ export const TEXT_ANSWERS = [
   'duration',
   'dynamics',
   'timbre',
+  // T7 (L4, L7): "Semitom" and "Tom", in this order (the smaller first)
+  'semitone',
+  'tone',
 ] as const;
 export type TextAnswer = (typeof TEXT_ANSWERS)[number];
 
@@ -260,7 +273,12 @@ export type ListenOption =
   /** T6 (O1): a time signature with the name of its kind ("2/4 · binário"). */
   | { readonly kind: 'meter'; readonly value: TimeSignature }
   /** T6 (O5): a written bar. */
-  | { readonly kind: 'score'; readonly value: MeterScore };
+  | { readonly kind: 'score'; readonly value: MeterScore }
+  /**
+   * T7 (D2): a still drawing of two dots, the second higher (`up`) or lower, a short or a long way
+   * from the first. No note names.
+   */
+  | { readonly kind: 'leap'; readonly value: 'short' | 'long'; readonly direction: 'up' | 'down' };
 
 /** Ouça e responda. */
 export interface ListenQuestion {

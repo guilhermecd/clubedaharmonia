@@ -23,6 +23,7 @@ const DRAWN = new Set<Option['kind']>([
   'rhythm',
   'pulses',
   'score',
+  'leap',
 ]);
 
 /** True for an answer drawn inside its button (`ListenOption`); the others show their label. */
@@ -105,6 +106,25 @@ export function ListenOption({
         ) : (
           <MeterScoreView option size="piece" score={o.value} label="" />
         )}
+        <span className="flex items-center gap-1 text-lg leading-6">
+          {right && <Icon name="check" size={20} />}
+          {chosenWrong && <Icon name="cross" size={20} />}
+          {index + 1}
+        </span>
+      </span>
+    );
+  }
+  // T7 (D2): a short or a long way up, two dots and a line; the same size of drawing for both
+  if (o.kind === 'leap') {
+    const [x1, y1, x2, y2] = o.value === 'short' ? [44, 40, 76, 28] : [16, 44, 104, 8];
+    const [from, to] = o.direction === 'up' ? [y1, y2] : [y2, y1];
+    return (
+      <span className="flex w-full flex-col items-center gap-1" aria-hidden="true">
+        <svg viewBox="0 0 120 52" className="h-14 w-32" fill="currentColor" stroke="currentColor">
+          <line x1={x1} y1={from} x2={x2} y2={to} strokeWidth={3} strokeLinecap="round" />
+          <circle cx={x1} cy={from} r={6} />
+          <circle cx={x2} cy={to} r={6} />
+        </svg>
         <span className="flex items-center gap-1 text-lg leading-6">
           {right && <Icon name="check" size={20} />}
           {chosenWrong && <Icon name="cross" size={20} />}

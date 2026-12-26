@@ -1,5 +1,5 @@
 import { PRACTICE_GAMES, STAGE_IDS } from '@clube/games';
-import { LETTERS, type Letter } from '@clube/theory';
+import { LETTERS, type Letter, PRINTED_SIGNS, type PrintedSign } from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsOptional, Matches, ValidateIf } from 'class-validator';
 import { SUBSTAGE_PATTERN } from '../../trail/dto/trail.dto.js';
@@ -128,6 +128,9 @@ export class StoredAnswerDto {
 
   @ApiPropertyOptional()
   readonly step?: number;
+
+  @ApiPropertyOptional({ enum: PRINTED_SIGNS, description: 'T7 (P4): the sign written with the place' })
+  readonly sign?: PrintedSign;
 
   @ApiPropertyOptional({ type: [Number] })
   readonly pairs?: readonly number[];

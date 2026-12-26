@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { isBlackKey, keyboard, midiOf, parsePitchedNote, whiteKeyNote } from '@clube/theory';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import {
   type FindQuestion,
@@ -964,6 +964,9 @@ describe('T2.7 · Ouça e descubra as notas (O14, O15, O16)', () => {
     const kind = (n: readonly string[]) => `${repeatsIn(n)}:${turnsIn(n)}`;
     return walks.filter((w) => kind(w.map((p) => W[p % 7]!)) === kind(names)).length;
   };
+
+  // the slowest draws of T2 (melodies that fit the rules), drawn before the tests as in T6
+  beforeAll(() => [1, 2, 3].forEach((level) => rounds('T2.7', level)), 600_000);
 
   for (const level of [1, 2, 3]) {
     it(`level ${level}: keeps the recipe and the balance`, () => expectRounds('T2.7', level));

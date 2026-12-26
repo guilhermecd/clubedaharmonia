@@ -36,7 +36,7 @@ Critério de passagem de cada objetivo: ≥8 ✓/10 válidos independentes, roda
 |---|---|---|---|---|---|
 | T7.1.N1 | C17.a | C01; contraste 1–2 vs 5–7 ST, D2 som→representação | confunde direção, intensidade ou extensão | T1 C01/C02 | OL-C 53–54; MR 67 |
 | T7.2.N1 | C17.b | C06; sete pares adjacentes, Mi–Fá e Si–Dó | conta teclas inclusivamente | T2 C06/C07 | OL-C 53–54; BM 30–38 |
-| T7.2.N2 | C17.c | C06/C02 quando exigidas; ambas direções, brancas e pretas | ignora tecla preta ou inverte direção | T7.2.N1 | AC 57–58; IG 13–17 |
+| T7.2.N2 | C17.c (T4, constrói o deslocamento); C17.b (T5, T6, reconhecem ou comparam distâncias) | C06/C02 quando exigidas; ambas direções, brancas e pretas | ignora tecla preta ou inverte direção | T7.2.N1 | AC 57–58; IG 13–17 |
 | T7.3.N1 | C18.a/b | C17.c quando deslocamento; ♯ e ♭ em naturais | associa sinal exclusivamente à tecla preta | T7.2.N2 | OL-C 55–58; BM 30–38 |
 | T7.3.N2 | C18.b | C17 se deslocamento; ♯ e ♭ cancelados | bequadro sempre abaixa | T7.3.N1 | OL-C 55–58; BM 30–38 |
 | T7.4.N1 | C19.a | C18/C07 conforme item; cinco pares de pretas | nome único para altura | T7.3.N1 | AC 59; BM 82–83 |

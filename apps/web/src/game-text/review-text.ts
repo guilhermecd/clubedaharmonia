@@ -4,6 +4,7 @@ import type { TFunction } from 'i18next';
 import type { ReviewItemDto } from '../api/generated';
 import { listenQuestionText, optionLabel } from './listen-text';
 import { meterFillTitle, meterOptionWords, meterQuestionText } from './meter-text';
+import { pitchOptionText, pitchQuestionText } from './pitch-text';
 import { fillTitle, rhythmOptionWords, rhythmQuestionText, rhythmSpotTitle } from './rhythm-text';
 import { findPromptText, keyName, letterName, nameQuestionText, noteToTap } from './keyboard-text';
 import { reportNoteLabel } from './report-text';
@@ -196,6 +197,25 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
       subject: t(q.time ? 'meter.questions.sequence' : 'rhythm.questions.sequence'),
       lastAnswer: missed,
     };
+  // T7: the question itself; a chosen word or name is said, a card, a keyboard or a pair is not
+  if (q.kind === 'pitch') {
+    const words = (i: number | undefined) =>
+      i === undefined || !q.options[i] || !['word', 'name'].includes(q.options[i].kind)
+        ? ''
+        : pitchOptionText(t, q.options[i], i);
+    const chosen = words(item.lastAnswer.optionIndex);
+    const title = pitchQuestionText(t, q).title;
+    const rightWords = words(item.rightAnswer.optionIndex);
+    return {
+      label,
+      origin,
+      subject: rightWords || title,
+      ...(rightWords ? { context: title } : {}),
+      lastAnswer: chosen ? tr(`${said}.youChose`, { answer: chosen }) + times : missed,
+    };
+  }
+  if (q.kind === 'notePairs') return { label, origin, subject: t('pitch.pairs.question'), lastAnswer: missed };
+  if (q.kind === 'pathSequence') return { label, origin, subject: t('pitch.sequence.question'), lastAnswer: missed };
   // T1 v2.0: what was built, never the sounds in words
   if (q.kind === 'soundSequence')
     return { label, origin, subject: t(`soundSequence.subject.${q.ask}`), lastAnswer: missed };

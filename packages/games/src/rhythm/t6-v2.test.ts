@@ -181,15 +181,18 @@ describe('every round of T6 keeps the rules of the round', () => {
       text.split('/').map((part, i, all) => (part.startsWith('C') ? part : `${all[0]!.split('.')[0]}.${part}`));
     // A+P (O6, rebuilt by ear) needs the sound: auditory; V+P (M1, P5, E4) is constructive
     const MODALITY: Record<string, string> = { A: 'auditory', 'A+P': 'auditory', V: 'visual', 'V+P': 'constructive' };
+    // every mismatch gathered and checked once: an expect per question made this test the slowest of T6
+    const wrong = new Set<string>();
     for (const q of all()) {
       const contract = sheet.familyContracts[q.family];
-      expect(q.modality, q.family).toBe(MODALITY[contract.modality]);
-      expect(q.competencies.length, q.family).toBeGreaterThan(0);
+      if (q.modality !== MODALITY[contract.modality]) wrong.add(`${q.family} modality ${q.modality}`);
+      if (q.competencies.length === 0) wrong.add(`${q.family} without competency`);
       for (const c of q.competencies) {
-        expect(possible(contract.possibleCompetence), q.family).toContain(c);
-        expect(q.objectiveCompetencies, `${q.objective} ${q.family}`).toContain(c);
+        if (!possible(contract.possibleCompetence).includes(c)) wrong.add(`${q.family} ${c} not in its contract`);
+        if (!q.objectiveCompetencies.includes(c)) wrong.add(`${q.objective} ${q.family} ${c} not in its objective`);
       }
     }
+    expect([...wrong]).toEqual([]);
   });
 
   it('10 questions, no yes or no, the same type at most 3 in a row, 3 or 4 families in a regular round', () => {

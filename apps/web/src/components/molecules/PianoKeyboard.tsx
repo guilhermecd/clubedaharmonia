@@ -79,8 +79,11 @@ export function PianoKeyboard({
   short = false,
   mini = false,
   groupAreas = false,
+  way,
 }: {
   view: KeyboardViewProps;
+  /** T7 (T6): an arrow under the keys, from the start of a way to its arrival, over the real keys. */
+  way?: { readonly from: number; readonly to: number } | undefined;
   marks?: Readonly<Record<number, KeyMark>>;
   onTap?: ((midi: number) => void) | undefined;
   disabled?: boolean;
@@ -282,6 +285,7 @@ export function PianoKeyboard({
             );
           })}
         </div>
+        {way && <WayArrow keys={keys} whites={n} way={way} />}
         {numbers && (
           <div
             className={`mx-auto flex font-extrabold ${mini ? 'text-xl leading-6' : 'pt-1 text-2xl leading-7 text-texto'}`}
@@ -305,5 +309,42 @@ export function PianoKeyboard({
         </p>
       )}
     </div>
+  );
+}
+
+/**
+ * The arrow of a way (T7, T6 "setas de percurso"): a dot under the start key and an arrow head under
+ * the arrival, at the center of each key (a black key sits on the line between two whites). Drawn
+ * the same for one key or two away, so only the keys it covers tell the distance.
+ */
+function WayArrow({
+  keys,
+  whites,
+  way,
+}: {
+  keys: readonly { midi: number; color: string; whiteIndex: number }[];
+  whites: number;
+  way: { readonly from: number; readonly to: number };
+}) {
+  const at = (midi: number) => {
+    const key = keys.find((k) => k.midi === midi);
+    if (!key) return 50;
+    return ((key.color === 'white' ? key.whiteIndex + 0.5 : key.whiteIndex + 1) / whites) * 100;
+  };
+  const [x1, x2] = [at(way.from), at(way.to)];
+  const head = x2 > x1 ? -1 : 1;
+  return (
+    <svg
+      className="mx-auto block h-5 w-full overflow-visible text-texto"
+      style={{ maxWidth: whites * MAX_WHITE }}
+      aria-hidden="true"
+      data-way
+    >
+      <line x1={`${x1}%`} y1="10" x2={`${x2}%`} y2="10" stroke="currentColor" strokeWidth="2" />
+      <circle cx={`${x1}%`} cy="10" r="3" fill="currentColor" />
+      <svg x={`${x2}%`} y="10" overflow="visible">
+        <path d={`M0 0 L${head * 6} -5 L${head * 6} 5 Z`} fill="currentColor" />
+      </svg>
+    </svg>
   );
 }

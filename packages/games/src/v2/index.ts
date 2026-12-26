@@ -6,6 +6,15 @@ import { T3_V2 } from '../staff/t3-v2';
 import { T4_V2 } from '../staff/t4-v2';
 import { T5_V2 } from '../rhythm/t5-v2';
 import { T6_V2 } from '../rhythm/t6-v2';
+export {
+  T7_FAMILIES,
+  T7_FINAL_VARIANTS,
+  T7_OBJECTIVES,
+  T7_OBJECTIVE_COMPETENCIES,
+  T7_RECIPES,
+  T7_REVIEW_SOURCES,
+} from '../pitch/t7-v2';
+import { T7_V2 } from '../pitch/t7-v2';
 import { type LevelSpec, type V2Question, drawLevel, evidenceOf } from './rounds';
 
 export * from './rounds';
@@ -40,6 +49,7 @@ const LEVELS: Readonly<Record<string, readonly LevelSpec[]>> = {
   ...T4_V2,
   ...T5_V2,
   ...T6_V2,
+  ...T7_V2,
 };
 
 /** The level of a part (from 1), or undefined while it is not built. */

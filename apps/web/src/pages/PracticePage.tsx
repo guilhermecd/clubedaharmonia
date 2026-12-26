@@ -3,19 +3,18 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { type PracticeStageDto, usePracticeOptions } from '../api/generated';
-import { Alert, Button, Heading, Icon } from '../components/atoms';
+import { Alert, Button, Heading, Icon, Select } from '../components/atoms';
 import { RadioCard, SwitchField } from '../components/molecules';
 import { StudentTemplate } from '../components/templates';
-import { stageTitle } from '../game-text/trail-text';
-
-/** Path of a Treino livre round. */
-export const practicePlayPath = (stage: string, game: string) => `/student/practice/play?stage=${stage}&game=${game}`;
+import { stageTitle, substageTitle } from '../game-text/trail-text';
+import { practicePartPath, practicePlayPath } from './practice-paths';
 
 const chip =
   'flex min-h-toque-min min-w-14 items-center justify-center gap-1 rounded-2xl border-2 px-3 text-lg font-extrabold';
 
 /**
- * Treino livre: a stage the student has opened and one of its games. 10 questions from the
+ * Treino livre: a stage the student has opened and one of its games, or one of its parts alone
+ * (done or not: a part done stays done on the trail and is trained here). 10 questions from the
  * parts already opened; never counts for the trail.
  */
 export function PracticePage() {
@@ -29,6 +28,9 @@ export function PracticePage() {
   const [pickedGame, setGame] = useState<string>();
   const available = stage?.games.filter((g) => g.available) ?? [];
   const game = available.find((g) => g.game === pickedGame)?.game ?? available[0]?.game;
+  // '' : every open part, by game; a part of another stage chosen before does not count
+  const [pickedPart, setPart] = useState('');
+  const part = stage?.parts.includes(pickedPart) ? pickedPart : '';
 
   return (
     <StudentTemplate back={{ to: '/student', label: t('trail.backHome') }} crumb={t('modes.practice.name')}>
@@ -53,7 +55,10 @@ export function PracticePage() {
                   disabled={!s.open}
                   aria-pressed={s.stage === stage.stage}
                   aria-label={s.open ? s.stage : t('modes.practice.stageLocked', { stage: s.stage })}
-                  onClick={() => setChosen(s.stage)}
+                  onClick={() => {
+                    setChosen(s.stage);
+                    setPart('');
+                  }}
                   className={[
                     chip,
                     s.stage === stage.stage
@@ -71,26 +76,44 @@ export function PracticePage() {
             </p>
           </section>
 
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-xl leading-7 font-bold">{t('modes.practice.game')}</legend>
-            {stage.games.map((g) => (
-              <RadioCard
-                key={g.game}
-                group="game"
-                title={t(`modes.practice.games.${g.game as PracticeGame}`)}
-                line={
-                  g.available
-                    ? t(`modes.practice.examples.${g.game as PracticeGame}`)
-                    : g.blocked === 'notOpenYet'
-                      ? t('modes.practice.notOpenYet')
-                      : t('modes.practice.notInStage', { stage: stage.stage })
-                }
-                checked={g.game === game}
-                disabled={!g.available}
-                onChoose={() => setGame(g.game)}
-              />
-            ))}
-          </fieldset>
+          <section aria-labelledby="part" className="flex flex-col gap-3">
+            <Heading level={2} size="card" id="part">
+              {t('modes.practice.part')}
+            </Heading>
+            <Select aria-labelledby="part" value={part} onChange={(e) => setPart(e.target.value)}>
+              <option value="">{t('modes.practice.allParts')}</option>
+              {stage.parts.map((p) => (
+                <option key={p} value={p}>
+                  {t('modes.practice.partOption', { part: p, title: substageTitle(t, p) })}
+                </option>
+              ))}
+            </Select>
+            {part && <p className="text-base leading-6 text-texto-secundario">{t('modes.practice.partLine')}</p>}
+          </section>
+
+          {/* a part plays its own games: the game is chosen only for the whole stage */}
+          {!part && (
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-2 text-xl leading-7 font-bold">{t('modes.practice.game')}</legend>
+              {stage.games.map((g) => (
+                <RadioCard
+                  key={g.game}
+                  group="game"
+                  title={t(`modes.practice.games.${g.game as PracticeGame}`)}
+                  line={
+                    g.available
+                      ? t(`modes.practice.examples.${g.game as PracticeGame}`)
+                      : g.blocked === 'notOpenYet'
+                        ? t('modes.practice.notOpenYet')
+                        : t('modes.practice.notInStage', { stage: stage.stage })
+                  }
+                  checked={g.game === game}
+                  disabled={!g.available}
+                  onChoose={() => setGame(g.game)}
+                />
+              ))}
+            </fieldset>
+          )}
           {/* not a game but a way to play one; off until the student passes the stage */}
           <SwitchField
             label={t('modes.practice.clock')}
@@ -102,8 +125,11 @@ export function PracticePage() {
           <Button
             variant="accent"
             fullWidth
-            disabled={!game}
-            onClick={() => game && void navigate(practicePlayPath(stage.stage, game))}
+            disabled={!part && !game}
+            onClick={() => {
+              if (part) void navigate(practicePartPath(stage.stage, part));
+              else if (game) void navigate(practicePlayPath(stage.stage, game));
+            }}
           >
             {t('modes.practice.play')}
           </Button>

@@ -1,7 +1,8 @@
 import { PRACTICE_GAMES, STAGE_IDS } from '@clube/games';
 import { LETTERS, type Letter } from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsIn, IsOptional } from 'class-validator';
+import { IsBoolean, IsIn, IsOptional, Matches, ValidateIf } from 'class-validator';
+import { SUBSTAGE_PATTERN } from '../../trail/dto/trail.dto.js';
 import { questionSchema } from '../../games/dto/questions/question-unions.js';
 import type { QuestionDto } from '../../games/dto/questions/questions.dto.js';
 
@@ -36,6 +37,13 @@ export class PracticeStageDto {
 
   @ApiProperty({ type: [PracticeGameDto] })
   games: PracticeGameDto[];
+
+  @ApiProperty({
+    type: [String],
+    example: ['T1.1', 'T1.2'],
+    description: 'The parts of the stage the student has opened and the app can play, to train one alone',
+  })
+  parts: string[];
 }
 
 export class PracticeOptionsDto {
@@ -48,9 +56,23 @@ export class StartPracticeDto {
   @IsIn(STAGES)
   stage: string;
 
-  @ApiProperty({ enum: GAMES, example: 'find' })
+  @ApiPropertyOptional({
+    enum: GAMES,
+    example: 'find',
+    description: 'The game, for a round of the whole stage; not with substage (a part plays its own games)',
+  })
+  @ValidateIf((dto: StartPracticeDto) => dto.substage === undefined || dto.game !== undefined)
   @IsIn(GAMES)
-  game: string;
+  game?: string;
+
+  @ApiPropertyOptional({
+    example: 'T1.6',
+    description:
+      'One part of the stage, open to the student, to train alone, at every level reached (all for a part done)',
+  })
+  @IsOptional()
+  @Matches(SUBSTAGE_PATTERN)
+  substage?: string;
 }
 
 export class ChallengePlayedDto {

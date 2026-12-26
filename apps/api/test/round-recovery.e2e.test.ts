@@ -270,6 +270,56 @@ describe('round recovery', () => {
     });
   });
 
+  it('a Treino livre of one part is taken up by its part, never as another part or the whole stage', async () => {
+    const { teacher, lia } = await student('rr-part');
+    await get(lia.token, '/practice').expect(200);
+    await prisma.stageProgress.updateMany({
+      where: { studentId: lia.studentId, substage: 'T1.1' },
+      data: { goodRounds: 2, completedAt: new Date() },
+    });
+    await prisma.stageProgress.create({
+      data: { studentId: lia.studentId, classroomsId: teacher.classroomId, stage: 'T1', substage: 'T1.2' },
+    });
+    const { body: part } = await post(lia.token, '/practice/rounds', { stage: 'T1', substage: 'T1.1' }).expect(200);
+    await answerRound(app, lia.token, part.sessionId, 2, 3);
+
+    // the page reloaded: the same round of the part, its 3 answers, from the 4th question
+    const { body } = await resumable(lia.token, 'flow=free_practice&substage=T1.1').expect(200);
+    expect(body.round).toMatchObject({ sessionId: part.sessionId, flow: 'free_practice', status: 'open' });
+    expect(body.round.questions.map((q: { question: unknown }) => q.question)).toEqual(
+      part.questions.map((q: { question: unknown }) => q.question),
+    );
+    expect(body.round.answers.map((a: { position: number }) => a.position)).toEqual([0, 1, 2]);
+    // another part, and the whole stage with the part's own game, are other flows
+    expect((await resumable(lia.token, 'flow=free_practice&substage=T1.2').expect(200)).body.round).toBeNull();
+    expect((await resumable(lia.token, 'flow=free_practice&stage=T1&game=listen').expect(200)).body.round).toBeNull();
+
+    // an answer sent again (the connection lost after the API recorded it): the same grade, once
+    const [third] = (await questionsOf(app, part.sessionId)).slice(2);
+    const { body: again } = await post(lia.token, `/games/sessions/${part.sessionId}/answers`, {
+      position: 2,
+      ...answerTo(third!, false),
+    }).expect(200);
+    expect(again).toMatchObject({ isCorrect: false });
+    expect(await prisma.answer.count({ where: { gameSessionsId: part.sessionId } })).toBe(3);
+
+    // a round of the whole stage opened later is not taken as the part's
+    const { body: stage } = await post(lia.token, '/practice/rounds', { stage: 'T1', game: 'listen' }).expect(200);
+    expect(
+      (await resumable(lia.token, 'flow=free_practice&stage=T1&game=listen').expect(200)).body.round,
+    ).toMatchObject({ sessionId: stage.sessionId });
+    expect((await resumable(lia.token, 'flow=free_practice&substage=T1.1').expect(200)).body.round).toMatchObject({
+      sessionId: part.sessionId,
+    });
+
+    // finished: nothing left to take up, and the trail never moved
+    await answerFrom(lia.token, part.sessionId, 3, 10);
+    expect((await resumable(lia.token, 'flow=free_practice&substage=T1.1').expect(200)).body.round).toBeNull();
+    expect(
+      await prisma.stageProgress.findFirstOrThrow({ where: { studentId: lia.studentId, substage: 'T1.2' } }),
+    ).toMatchObject({ level: 1, goodRounds: 0, completedAt: null });
+  });
+
   it('who may ask: a round of someone else is not seen; trial is for teachers, the rest for students', async () => {
     const { teacher, lia } = await student('rr10');
     const teo = await joinAsStudent(app, teacher.inviteCode, 'Teo');

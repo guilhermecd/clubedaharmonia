@@ -1,6 +1,6 @@
 import type { StoredQuestion } from '../src/games/stored-question.js';
 import type { INestApplication } from '@nestjs/common';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { localDate, weekOf } from '../src/reports/week.js';
 import {
@@ -9,6 +9,7 @@ import {
   joinAsStudent,
   resetDatabase,
   answerTo,
+  stageAvailability,
   teacherWithClassroom,
   questionsOf,
 } from './support/test-app.js';
@@ -21,6 +22,7 @@ describe('Treino livre, Desafio do dia and Revisão', () => {
     prisma = app.get(PrismaService);
   });
   beforeEach(() => resetDatabase(app));
+  afterEach(() => vi.restoreAllMocks());
   afterAll(() => app.close());
 
   const get = (token: string, path: string) => api(app).get(path).auth(token, { type: 'bearer' });
@@ -119,6 +121,133 @@ describe('Treino livre, Desafio do dia and Revisão', () => {
     expect(progress).toMatchObject({ substage: 'T1.1', level: 1, goodRounds: 0, completedAt: null });
     const session = await prisma.gameSession.findUniqueOrThrow({ where: { id: round.sessionId } });
     expect(session.mode).toBe('free_practice');
+  });
+
+  describe('Treino livre of one part', () => {
+    /** Lia with T1.1 open (as everyone), T1.2 done at its 5 levels and T1.3 on level 2. */
+    const withParts = async (prefix: string) => {
+      const teacher = await teacherWithClassroom(app, prefix);
+      const lia = await joinAsStudent(app, teacher.inviteCode, 'Lia');
+      await get(lia.token, '/practice').expect(200);
+      const at = { studentId: lia.studentId, classroomsId: teacher.classroomId, stage: 'T1' };
+      await prisma.stageProgress.updateMany({
+        where: { studentId: lia.studentId, substage: 'T1.1' },
+        data: { goodRounds: 2, completedAt: new Date('2026-12-01T12:00:00Z') },
+      });
+      await prisma.stageProgress.createMany({
+        data: [
+          { ...at, substage: 'T1.2', level: 5, goodRounds: 2, completedAt: new Date('2026-12-02T12:00:00Z') },
+          { ...at, substage: 'T1.3', level: 2, goodRounds: 0 },
+        ],
+      });
+      return { teacher, lia };
+    };
+    const levelsOfRound = async (sessionId: string) => {
+      const session = await prisma.gameSession.findUniqueOrThrow({ where: { id: sessionId } });
+      return (session.questions as unknown as StoredQuestion[]).map((q) => `${q.substage}:${q.level}`).sort();
+    };
+
+    it('a part done or open: only its questions, from every level reached; the stage round as before', async () => {
+      const { lia } = await withParts('part-practice');
+      const { body: options } = await get(lia.token, '/practice').expect(200);
+      // the open parts the app can play, to train one alone
+      expect(options.stages.find((s: { stage: string }) => s.stage === 'T1').parts).toEqual(['T1.1', 'T1.2', 'T1.3']);
+      expect(options.stages.find((s: { stage: string }) => s.stage === 'T2').parts).toEqual([]);
+
+      // T1.2 done: its 5 levels, 2 questions each (each level has an objective of its own)
+      const { body: done } = await post(lia.token, '/practice/rounds', { stage: 'T1', substage: 'T1.2' }).expect(200);
+      expect(done.questions).toHaveLength(10);
+      expect(done.questions.every((q: { substage: string }) => q.substage === 'T1.2')).toBe(true);
+      expect(JSON.stringify(done)).not.toMatch(/correctIndex|targets|seed/);
+      expect(await levelsOfRound(done.sessionId)).toEqual([
+        'T1.2:1',
+        'T1.2:1',
+        'T1.2:2',
+        'T1.2:2',
+        'T1.2:3',
+        'T1.2:3',
+        'T1.2:4',
+        'T1.2:4',
+        'T1.2:5',
+        'T1.2:5',
+      ]);
+      expect(await prisma.gameSession.findUniqueOrThrow({ where: { id: done.sessionId } })).toMatchObject({
+        mode: 'free_practice',
+        stage: 'T1',
+        substage: 'T1.2',
+      });
+
+      // T1.3 on level 2: levels 1 and 2 only, never one not reached yet
+      const { body: open } = await post(lia.token, '/practice/rounds', { stage: 'T1', substage: 'T1.3' }).expect(200);
+      expect(new Set(await levelsOfRound(open.sessionId))).toEqual(new Set(['T1.3:1', 'T1.3:2']));
+
+      // the round of a game of the whole stage is as it was: every open part with that game
+      const { body: stage } = await post(lia.token, '/practice/rounds', { stage: 'T1', game: 'listen' }).expect(200);
+      expect(new Set(stage.questions.map((q: { substage: string }) => q.substage)).size).toBeGreaterThan(1);
+      expect((await prisma.gameSession.findUniqueOrThrow({ where: { id: stage.sessionId } })).substage).toBeNull();
+    });
+
+    it('only a part open to the student, of that stage and of this environment; a game or a part, not both', async () => {
+      const { teacher, lia } = await withParts('part-practice-rules');
+      await post(lia.token, '/practice/rounds', { stage: 'T1', substage: 'T1.5' }).expect(409); // not open yet
+      await post(lia.token, '/practice/rounds', { stage: 'T2', substage: 'T1.2' }).expect(409); // of another stage
+      await post(lia.token, '/practice/rounds', { stage: 'T1', substage: 'T1.99' }).expect(409);
+      await post(lia.token, '/practice/rounds', { stage: 'T1', substage: 'nonsense' }).expect(400);
+      await post(lia.token, '/practice/rounds', { stage: 'T1', game: 'listen', substage: 'T1.2' }).expect(400);
+      await post(lia.token, '/practice/rounds', { stage: 'T1' }).expect(400);
+
+      // a part of a stage built but closed here (T5 in production) is not trained, even with a row
+      await prisma.stageProgress.create({
+        data: { studentId: lia.studentId, classroomsId: teacher.classroomId, stage: 'T5', substage: 'T5.1' },
+      });
+      await post(lia.token, '/practice/rounds', { stage: 'T5', substage: 'T5.1' }).expect(409);
+      stageAvailability(app, 'implemented');
+      await post(lia.token, '/practice/rounds', { stage: 'T5', substage: 'T5.1' }).expect(200);
+
+      // a teacher does not train as a student
+      await post(teacher.token, '/practice/rounds', { stage: 'T1', substage: 'T1.2' }).expect(403);
+    });
+
+    it('never moves the trail nor earns the stamp again; the teacher sees it as practice of the part', async () => {
+      const { teacher, lia } = await withParts('part-practice-trail');
+      const before = await prisma.stageProgress.findMany({
+        where: { studentId: lia.studentId },
+        orderBy: { substage: 'asc' },
+      });
+      const stampsBefore = (await get(lia.token, '/trail/stamps').expect(200)).body.stamps;
+
+      for (const substage of ['T1.2', 'T1.3']) {
+        const { body: round } = await post(lia.token, '/practice/rounds', { stage: 'T1', substage }).expect(200);
+        const { last } = await play(lia.token, round.sessionId, () => true);
+        expect(last).toMatchObject({ finished: true, correctCount: 10 });
+        expect(last.trail).toBeUndefined();
+        expect(last.stampEarned).toBeUndefined();
+      }
+      const after = await prisma.stageProgress.findMany({
+        where: { studentId: lia.studentId },
+        orderBy: { substage: 'asc' },
+      });
+      expect(after.map(({ updatedAt: _u, ...row }) => row)).toEqual(before.map(({ updatedAt: _u, ...row }) => row));
+      expect((await get(lia.token, '/trail/stamps').expect(200)).body.stamps).toEqual(stampsBefore);
+
+      const { body: report } = await get(
+        teacher.token,
+        `/classrooms/${teacher.classroomId}/students/${lia.studentId}/report`,
+      ).expect(200);
+      expect(report.rounds).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            mode: 'free_practice',
+            stage: 'T1',
+            substage: 'T1.2',
+            level: null,
+            result: 'practice',
+            correct: 10,
+          }),
+          expect.objectContaining({ mode: 'free_practice', stage: 'T1', substage: 'T1.3', result: 'practice' }),
+        ]),
+      );
+    });
   });
 
   it('Revisão: an error becomes one item per subject; 2 right answers in the Revisão take it off', async () => {

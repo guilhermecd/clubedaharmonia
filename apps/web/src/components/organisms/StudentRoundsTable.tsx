@@ -10,8 +10,10 @@ const RESULT_TONE: Record<string, PillTone> = { passed: 'done', repeat: 'partial
 export function StudentRoundsTable({ rounds }: { rounds: readonly StudentRoundDto[] }) {
   const { t } = useTranslation();
   const tr = t as unknown as (key: string, o?: Record<string, unknown>) => string;
+  // a Treino livre of one part says the part
+  const mode = (r: StudentRoundDto) => (r.mode === 'free_practice' && r.substage ? 'free_practice_part' : r.mode);
   const part = (r: StudentRoundDto) =>
-    tr(`teaching.student.modes.${r.mode}`, { part: r.substage ?? '', level: r.level ?? 1, stage: r.stage ?? '' });
+    tr(`teaching.student.modes.${mode(r)}`, { part: r.substage ?? '', level: r.level ?? 1, stage: r.stage ?? '' });
   const result = (r: StudentRoundDto) => tr(`teaching.student.${r.result}`);
 
   const columns: Column<StudentRoundDto>[] = [

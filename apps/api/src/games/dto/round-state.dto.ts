@@ -19,7 +19,7 @@ export class ResumableRoundQueryDto {
   @ApiProperty({
     enum: ROUND_FLOWS,
     description:
-      'trail (give substage), trial (teacher; give substage and level), free_practice (give stage and game), review, daily_challenge',
+      'trail (give substage), trial (teacher; give substage and level), free_practice (give stage and game, or the substage of a round of one part), review, daily_challenge',
   })
   @IsIn(ROUND_FLOWS)
   flow: RoundFlow;

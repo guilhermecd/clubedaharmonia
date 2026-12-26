@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiBadRequestResponse,
   ApiConflictResponse,
   ApiForbiddenResponse,
   ApiOkResponse,
@@ -44,12 +45,16 @@ export class ModesController {
 
   @Post('practice/rounds')
   @HttpCode(200)
-  @ApiOperation({ summary: 'Treino livre: 10 questions of a game from the open parts of a stage (not for the trail)' })
+  @ApiOperation({
+    summary:
+      'Treino livre: 10 questions of a game from the open parts of a stage, or of one open part at every level reached (not for the trail)',
+  })
   @ApiOkResponse({ type: MixedRoundDto })
+  @ApiBadRequestResponse({ description: 'Neither a game nor a part, or both' })
   @ApiForbiddenResponse({ description: FORBIDDEN })
-  @ApiConflictResponse({ description: 'No open part of the stage uses this game' })
+  @ApiConflictResponse({ description: 'No open part of the stage uses this game, or the part is not open to train' })
   openPractice(@CurrentUser() user: AuthUser, @Body() body: StartPracticeDto): Promise<MixedRoundDto> {
-    return this.modes.openPractice(user, body.stage, body.game as PracticeGame);
+    return this.modes.startPractice(user, body.stage, body.game as PracticeGame | undefined, body.substage);
   }
 
   @Get('daily-challenge')

@@ -1,19 +1,23 @@
 import { useTranslation } from 'react-i18next';
 import type { SubstageDto } from '../../api/generated';
-import { Button, Icon } from '../atoms';
+import { Button, ButtonLink, Icon } from '../atoms';
 import { LevelBars } from '../molecules';
 import { gameName, substageTitle } from '../../game-text/trail-text';
 
 /**
- * The parts of a stage: finished ones with ✓, open ones as a card with the level and
- * "Continuar" (only the first gets the orange button), closed ones dashed.
+ * The parts of a stage: finished ones with ✓ and "Treinar" (a Treino livre of the part: done on the
+ * trail, still there to practise), open ones as a card with the level and "Continuar" (only the
+ * first gets the orange button), closed ones dashed.
  */
 export function SubstageList({
   substages,
   onContinue,
+  trainPath,
 }: {
   substages: readonly SubstageDto[];
   onContinue: (substage: SubstageDto) => void;
+  /** Where "Treinar" goes for a part done. */
+  trainPath: (substage: SubstageDto) => string;
 }) {
   const { t } = useTranslation();
   const firstOpen = substages.find((s) => s.state === 'open')?.substage;
@@ -83,6 +87,11 @@ export function SubstageList({
               </span>
             </span>
             <span className="sr-only">{t(done ? 'trail.doneMark' : 'trail.lockedMark')}</span>
+            {done && s.playable && (
+              <ButtonLink to={trainPath(s)} className="shrink-0 px-4" aria-label={t('trail.trainPart', { title })}>
+                {t('trail.train')}
+              </ButtonLink>
+            )}
           </li>
         );
       })}

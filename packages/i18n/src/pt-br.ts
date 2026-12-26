@@ -314,6 +314,7 @@ export const ptBR = {
       practice: 'Treino',
       modes: {
         free_practice: 'Treino livre · {{stage}}',
+        free_practice_part: 'Treino livre · {{part}}',
         daily_challenge: 'Desafio do dia',
         review: 'Revisão dos erros',
         assignment: 'Tarefa',
@@ -725,6 +726,9 @@ export const ptBR = {
     backHome: 'Voltar ao início',
     backTrail: 'Voltar à trilha',
     backStage: 'Voltar à etapa',
+    /** On a part done: a Treino livre of it (never moves the trail). */
+    train: 'Treinar',
+    trainPart: 'Treinar: {{title}}',
     done: 'Concluída',
     doneMark: 'concluída',
     lockedMark: 'fechada',
@@ -1718,7 +1722,11 @@ export const ptBR = {
       title: 'Treine o que quiser',
       intro: 'Não conta para a trilha. Só as etapas que você já abriu.',
       subject: '1. Assunto',
-      game: '2. Jogo',
+      part: '2. Parte',
+      allParts: 'Todas as partes abertas',
+      partOption: '{{part}} · {{title}}',
+      partLine: 'Perguntas de todos os níveis que você já alcançou nesta parte, com os jogos dela.',
+      game: '3. Jogo',
       partsLine: '{{stage}} · {{title}}: as partes que você já abriu',
       stageLocked: '{{stage}}, ainda fechada',
       games: {

@@ -98,8 +98,10 @@ export class RoundRecoveryService {
         if (!query.substage) throw new BadRequestException('give substage');
         return { ...student, mode: 'trail' as const, substage: query.substage };
       case 'free_practice':
-        if (!query.stage || !query.game) throw new BadRequestException('give stage and game');
-        return { ...student, mode: 'free_practice' as const, stage: query.stage, game: query.game };
+        // a round of one part is found by its part; a round of a game of the stage never takes one of a part
+        if (query.substage) return { ...student, mode: 'free_practice' as const, substage: query.substage };
+        if (!query.stage || !query.game) throw new BadRequestException('give stage and game, or substage');
+        return { ...student, mode: 'free_practice' as const, stage: query.stage, game: query.game, substage: null };
       case 'review':
         return { ...student, mode: 'review' as const };
       case 'daily_challenge':

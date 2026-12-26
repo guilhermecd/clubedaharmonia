@@ -48,6 +48,18 @@ export function practiceGamesOf(stageId: string, trail: readonly Stage[]): Pract
   return PRACTICE_GAMES.filter((g) => partsWithGame(stage, g).length > 0);
 }
 
+/**
+ * The levels a Treino livre round of one part draws from: every level the student has reached
+ * there, all of them for a part already done. Each level of a part keeps its own objective (T1.2
+ * goes from grave/agudo to the order of several sounds), so the last level alone would leave the
+ * first ones out; one entry per level gives each the same share of the 10 questions.
+ */
+export function partPracticeLevels(substage: string, reachedLevel: number, done: boolean): PartLevel[] {
+  const levels = levelsOf(substage);
+  const top = done ? levels : Math.min(Math.max(reachedLevel, 1), levels);
+  return Array.from({ length: top }, (_, i) => ({ substage, level: i + 1 }));
+}
+
 /** Trail rounds drawn per part, at most, to fill its share of a Treino livre round. */
 const MIXED_DRAWS = 4;
 /** Orders tried until a Treino livre round keeps the rules of every round. */

@@ -158,7 +158,9 @@ export const F5: Family = {
   game: 'lightning',
   options: 3,
   possibleCompetencies: ['C14.c', 'C14.e'],
-  evidence: () => ['C14.c', 'C14.e'],
+  // the family may give C14.c/e, but its objective lists C14.c/d and C11: only what both say
+  // (divergence recorded in IMPLEMENTACAO.md)
+  evidence: () => ['C14.c'],
   draw: ({ state, want }) => {
     const beats = pickVaried(state, METER_BEATS, (b) => `f5${b}`);
     const card = (b: number): MeterScore =>

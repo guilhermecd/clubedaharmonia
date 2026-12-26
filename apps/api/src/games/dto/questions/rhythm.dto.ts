@@ -6,6 +6,10 @@
 import {
   FIGURE_TRAITS,
   type FigureTrait,
+  METER_ASKS,
+  METER_WORDS,
+  type MeterAsk,
+  type MeterWord,
   RHYTHM_CARDS,
   RHYTHM_WORDS,
   type RhythmCard,
@@ -13,7 +17,17 @@ import {
 } from '@clube/games';
 import { type Clef, FIGURES, type Figure } from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { CLEFS, PitchDto, RhythmGroupDto, SoundDto, UP_DOWN, oneOfBy } from './parts.dto.js';
+import {
+  CLEFS,
+  MeterScoreDto,
+  PitchDto,
+  PulseDiagramDto,
+  RhythmGroupDto,
+  SoundDto,
+  TimeSignatureDto,
+  UP_DOWN,
+  oneOfBy,
+} from './parts.dto.js';
 
 const INDEX = { example: 0, description: 'Position in the round, from 0' };
 const FIGURE = { enum: FIGURES, description: 'whole, half, quarter, eighth, sixteenth' };
@@ -25,6 +39,7 @@ const UNITS = { example: 4, description: 'A length in sixteenths (a semínima, o
 export class RhythmSymbolDto {
   @ApiProperty(FIGURE) readonly figure: Figure;
   @ApiProperty({ description: 'The rest of the figure' }) readonly rest: boolean;
+  @ApiPropertyOptional({ description: 'T6: dotted (half its value more)' }) readonly dotted?: boolean;
 }
 
 /** A stem: its way and the side of the head it is on. */
@@ -240,6 +255,11 @@ export class FillQuestionDto {
   @ApiProperty({ example: 0, description: 'Exactly this many of them rests' }) readonly rests: number;
   @ApiProperty({ type: [RhythmSymbolDto], description: 'The pieces, each usable many times' })
   readonly bank: readonly RhythmSymbolDto[];
+  @ApiPropertyOptional({ type: TimeSignatureDto, description: 'T6 (Monte o compasso): the bar to complete' })
+  readonly time?: TimeSignatureDto;
+  @ApiPropertyOptional({ type: [RhythmSymbolDto], description: 'T6: the start of the bar, already written' })
+  readonly prefix?: readonly RhythmSymbolDto[];
+  @ApiPropertyOptional({ example: 1, description: 'T6.7: exactly this many dotted figures' }) readonly dotted?: number;
 }
 
 /** T5 · Monte a sequência by ear: the rhythm heard, rebuilt with reusable cards. */
@@ -252,6 +272,94 @@ export class RhythmSequenceQuestionDto {
   readonly cards: readonly RhythmCard[];
   @ApiPropertyOptional() readonly mustHear?: boolean;
   @ApiPropertyOptional() readonly soundRequired?: boolean;
+  @ApiPropertyOptional({ type: TimeSignatureDto, description: 'T6 (O6): the bar heard, its time signature given' })
+  readonly time?: TimeSignatureDto;
+  @ApiPropertyOptional({ example: 2, description: 'T6 (O6): places right for "quase" (~), never a right answer' })
+  readonly partialMinimum?: number;
+}
+
+// ---- T6 · Compasso simples: Relâmpago and Ache o erro about the bar
+
+export class MeterWordOptionDto {
+  @ApiProperty({ enum: ['word'] }) readonly kind: 'word';
+  @ApiProperty({ enum: METER_WORDS }) readonly value: MeterWord;
+}
+export class MeterCountOptionDto {
+  @ApiProperty({ enum: ['count'] }) readonly kind: 'count';
+  @ApiProperty({ example: 3, description: 'A plain number (measures, beats)' }) readonly value: number;
+}
+export class MeterUnitsOptionDto {
+  @ApiProperty({ enum: ['units'] }) readonly kind: 'units';
+  @ApiProperty(UNITS) readonly value: number;
+}
+export class MeterTimeOptionDto {
+  @ApiProperty({ enum: ['meter'] }) readonly kind: 'meter';
+  @ApiProperty({ type: TimeSignatureDto }) readonly time: TimeSignatureDto;
+}
+export class MeterSymbolOptionDto {
+  @ApiProperty({ enum: ['symbol'] }) readonly kind: 'symbol';
+  @ApiProperty({ type: RhythmSymbolDto }) readonly symbol: RhythmSymbolDto;
+}
+export class MeterScoreOptionDto {
+  @ApiProperty({ enum: ['score'] }) readonly kind: 'score';
+  @ApiProperty({ type: MeterScoreDto }) readonly score: MeterScoreDto;
+}
+export class MeterPulsesOptionDto {
+  @ApiProperty({ enum: ['pulses'] }) readonly kind: 'pulses';
+  @ApiProperty({ type: PulseDiagramDto }) readonly diagram: PulseDiagramDto;
+}
+export class MeterSlotOptionDto {
+  @ApiProperty({ enum: ['slot'] }) readonly kind: 'slot';
+  @ApiProperty({ example: 0, description: 'A place marked on the drawing, from 0' }) readonly value: number;
+}
+export const METER_OPTIONS = {
+  word: MeterWordOptionDto,
+  count: MeterCountOptionDto,
+  units: MeterUnitsOptionDto,
+  meter: MeterTimeOptionDto,
+  symbol: MeterSymbolOptionDto,
+  score: MeterScoreOptionDto,
+  pulses: MeterPulsesOptionDto,
+  slot: MeterSlotOptionDto,
+} as const;
+export type MeterOptionDto = InstanceType<(typeof METER_OPTIONS)[keyof typeof METER_OPTIONS]>;
+
+export class MeterScoreVisualDto {
+  @ApiProperty({ enum: ['score'] }) readonly type: 'score';
+  @ApiProperty({ type: MeterScoreDto }) readonly score: MeterScoreDto;
+}
+export class MeterPulsesVisualDto {
+  @ApiProperty({ enum: ['pulses'] }) readonly type: 'pulses';
+  @ApiProperty({ type: PulseDiagramDto }) readonly diagram: PulseDiagramDto;
+}
+export class MeterTimeVisualDto {
+  @ApiProperty({ enum: ['meter'] }) readonly type: 'meter';
+  @ApiProperty({ type: TimeSignatureDto }) readonly time: TimeSignatureDto;
+  @ApiPropertyOptional({ enum: ['numbers', 'common', 'cut'] }) readonly sign?: 'numbers' | 'common' | 'cut';
+}
+export const METER_VISUALS = {
+  score: MeterScoreVisualDto,
+  pulses: MeterPulsesVisualDto,
+  meter: MeterTimeVisualDto,
+} as const;
+export type MeterVisualDto = InstanceType<(typeof METER_VISUALS)[keyof typeof METER_VISUALS]>;
+
+/** T6 · a question about the bar: what is shown, the options (one right, nothing partial). */
+export class MeterQuestionDto {
+  @ApiProperty({ enum: ['meter'] }) readonly kind: 'meter';
+  @ApiProperty(INDEX) readonly index: number;
+  @ApiProperty({ enum: METER_ASKS, description: 'What the question asks (its text)' }) readonly ask: MeterAsk;
+  @ApiPropertyOptional({ ...oneOfBy('type', METER_VISUALS), description: 'What is shown above the options' })
+  readonly visual?: MeterVisualDto;
+  @ApiProperty({ type: 'array', items: oneOfBy('kind', METER_OPTIONS), description: 'The answers' })
+  readonly options: readonly MeterOptionDto[];
+  @ApiPropertyOptional({ example: 1, description: 'B3: the measures on each side of the place asked' })
+  readonly between?: number;
+  @ApiPropertyOptional({ example: 3, description: 'F9: the beats said in words' }) readonly beats?: number;
+  @ApiPropertyOptional({ ...FIGURE, description: 'F9: the figure of one beat, said in words' })
+  readonly figure?: Figure;
+  @ApiPropertyOptional({ description: 'E4: choose a place, then "Pronto"' }) readonly confirm?: boolean;
+  @ApiPropertyOptional({ description: 'E1, L3, L6: Ache o erro (four cards, one wrong)' }) readonly spot?: boolean;
 }
 
 /** Every class of this file, for Swagger to document. */
@@ -259,4 +367,7 @@ export const RHYTHM_MODELS = [
   ...Object.values(RHYTHM_OPTIONS),
   ...Object.values(RHYTHM_PROMPTS),
   ...Object.values(RHYTHM_SPOT_CARDS),
+  ...Object.values(METER_OPTIONS),
+  ...Object.values(METER_VISUALS),
+  RhythmSymbolDto,
 ];

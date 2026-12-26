@@ -2366,6 +2366,9 @@
                 "$ref": "#/components/schemas/RhythmSequenceQuestionDto"
               },
               {
+                "$ref": "#/components/schemas/MeterQuestionDto"
+              },
+              {
                 "$ref": "#/components/schemas/SequenceQuestionDto"
               }
             ],
@@ -2390,6 +2393,7 @@
                 "rhythmPairs": "#/components/schemas/RhythmPairsQuestionDto",
                 "fill": "#/components/schemas/FillQuestionDto",
                 "rhythmSequence": "#/components/schemas/RhythmSequenceQuestionDto",
+                "meter": "#/components/schemas/MeterQuestionDto",
                 "sequence": "#/components/schemas/SequenceQuestionDto"
               }
             },
@@ -2549,7 +2553,7 @@
               "partial",
               "wrong"
             ],
-            "description": "✓, ~ (some of the keys or pairs, half of the names in order or more, the right name in another octave; T1 v2.0, soundSequence: at least one place right; X2: one of the two; T5 v2.0, fill: a length at most 1 beat away, or the right length with the wrong rests; rhythmSequence: at least one place right) or ✗"
+            "description": "✓, ~ (some of the keys or pairs, half of the names in order or more, the right name in another octave; T1 v2.0, soundSequence: at least one place right; X2: one of the two; T5 v2.0, fill: a length at most 1 beat away, or the right length with the wrong rests; rhythmSequence: at least one place right; T6, fill: a length at most 1 beat away, or the right length with the wrong rests or dotted figures; rhythmSequence (O6): at least half the places right) or ✗"
           },
           "correctIndex": {
             "type": "number",
@@ -2812,7 +2816,7 @@
               0,
               1
             ],
-            "description": "T1 v2.0, soundSequence: the card (pitchOrder, lengthOrder: each card once) or the arrow (path: by its position in `arrows`, any number of times) put in each place, in order. T5 v2.0, fill: the pieces chosen, by their position in `bank` (exactly `pieces`, any of them many times, any order); rhythmSequence: the card of each place, by its position in `cards`",
+            "description": "T1 v2.0, soundSequence: the card (pitchOrder, lengthOrder: each card once) or the arrow (path: by its position in `arrows`, any number of times) put in each place, in order. T5 v2.0, fill: the pieces chosen, by their position in `bank` (exactly `pieces`, any of them many times, any order; T6: one piece when the bar lacks one); rhythmSequence: the card of each place, by its position in `cards`",
             "type": "array",
             "items": {
               "type": "number"
@@ -2954,6 +2958,9 @@
                   "$ref": "#/components/schemas/RhythmSequenceQuestionDto"
                 },
                 {
+                  "$ref": "#/components/schemas/MeterQuestionDto"
+                },
+                {
                   "$ref": "#/components/schemas/SequenceQuestionDto"
                 }
               ],
@@ -2978,6 +2985,7 @@
                   "rhythmPairs": "#/components/schemas/RhythmPairsQuestionDto",
                   "fill": "#/components/schemas/FillQuestionDto",
                   "rhythmSequence": "#/components/schemas/RhythmSequenceQuestionDto",
+                  "meter": "#/components/schemas/MeterQuestionDto",
                   "sequence": "#/components/schemas/SequenceQuestionDto"
                 }
               }
@@ -4024,6 +4032,9 @@
                 "$ref": "#/components/schemas/RhythmSequenceQuestionDto"
               },
               {
+                "$ref": "#/components/schemas/MeterQuestionDto"
+              },
+              {
                 "$ref": "#/components/schemas/SequenceQuestionDto"
               }
             ],
@@ -4048,6 +4059,7 @@
                 "rhythmPairs": "#/components/schemas/RhythmPairsQuestionDto",
                 "fill": "#/components/schemas/FillQuestionDto",
                 "rhythmSequence": "#/components/schemas/RhythmSequenceQuestionDto",
+                "meter": "#/components/schemas/MeterQuestionDto",
                 "sequence": "#/components/schemas/SequenceQuestionDto"
               }
             },
@@ -5807,12 +5819,175 @@
           "count": {
             "type": "number",
             "example": 2
+          },
+          "dotted": {
+            "type": "boolean",
+            "description": "T6: dotted (half its value more)"
           }
         },
         "required": [
           "figure",
           "rest",
           "count"
+        ]
+      },
+      "TimeSignatureDto": {
+        "type": "object",
+        "properties": {
+          "beats": {
+            "type": "number",
+            "enum": [
+              2,
+              3,
+              4
+            ],
+            "example": 3
+          },
+          "unit": {
+            "type": "number",
+            "enum": [
+              2,
+              4,
+              8
+            ],
+            "example": 4,
+            "description": "2 mínima, 4 semínima, 8 colcheia"
+          }
+        },
+        "required": [
+          "beats",
+          "unit"
+        ]
+      },
+      "MeterNoteDto": {
+        "type": "object",
+        "properties": {
+          "figure": {
+            "type": "string",
+            "enum": [
+              "whole",
+              "half",
+              "quarter",
+              "eighth",
+              "sixteenth"
+            ]
+          },
+          "rest": {
+            "type": "boolean"
+          },
+          "dotted": {
+            "type": "boolean",
+            "description": "The augmentation dot"
+          },
+          "tie": {
+            "type": "boolean",
+            "description": "Tied to the next note"
+          },
+          "pitch": {
+            "description": "On a staff: its height",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "figure",
+          "rest"
+        ]
+      },
+      "MeterScoreDto": {
+        "type": "object",
+        "properties": {
+          "time": {
+            "$ref": "#/components/schemas/TimeSignatureDto"
+          },
+          "sign": {
+            "type": "string",
+            "enum": [
+              "numbers",
+              "common",
+              "cut"
+            ],
+            "description": "C or C cortado instead of the numbers"
+          },
+          "clef": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "A staff with this clef; none: a rhythm line"
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MeterNoteDto"
+            }
+          },
+          "bars": {
+            "description": "A bar line after this many notes",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "end": {
+            "type": "string",
+            "enum": [
+              "final",
+              "none"
+            ]
+          },
+          "beams": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "Colcheias beamed together, by place"
+          },
+          "pair": {
+            "type": "number",
+            "description": "The tied pair asked about, by its first note"
+          },
+          "gap": {
+            "type": "number",
+            "description": "A \"?\" before the note at this place"
+          },
+          "markedBar": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "end"
+                ]
+              }
+            ],
+            "description": "The bar line asked about"
+          },
+          "slots": {
+            "description": "Places marked 1 to 4, after this many notes",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "fullRest": {
+            "type": "boolean",
+            "description": "The rest of a whole bar, in the middle of the bar"
+          }
+        },
+        "required": [
+          "notes",
+          "bars",
+          "end"
         ]
       },
       "ListenQuestionDto": {
@@ -5916,7 +6091,21 @@
               "t5WhichFigure",
               "t5WhichSound",
               "t5WhichLine",
-              "t5SoundOfLine"
+              "t5SoundOfLine",
+              "t6LoudestBeat",
+              "t6Louder",
+              "t6Softer",
+              "t6AccentEvery",
+              "t6WhichDiagram",
+              "t6CountingBy",
+              "t6WhichMeter",
+              "t6TiedSound",
+              "t6TwoAttacks",
+              "t6NoReattack",
+              "t6NoAttackAtBar",
+              "t6DottedSound",
+              "t6SilentBeat",
+              "t6WhichNotation"
             ],
             "description": "What the question asks"
           },
@@ -5963,6 +6152,18 @@
                 },
                 {
                   "$ref": "#/components/schemas/RhythmLineOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/NumberOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/PulsesOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/MeterOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/ScoreOptionDto"
                 }
               ],
               "discriminator": {
@@ -5978,7 +6179,11 @@
                   "key": "#/components/schemas/KeyOptionDto",
                   "beats": "#/components/schemas/BeatsOptionDto",
                   "figure": "#/components/schemas/FigureOptionDto",
-                  "rhythm": "#/components/schemas/RhythmLineOptionDto"
+                  "rhythm": "#/components/schemas/RhythmLineOptionDto",
+                  "number": "#/components/schemas/NumberOptionDto",
+                  "pulses": "#/components/schemas/PulsesOptionDto",
+                  "meter": "#/components/schemas/MeterOptionDto",
+                  "score": "#/components/schemas/ScoreOptionDto"
                 }
               }
             },
@@ -6110,6 +6315,22 @@
             "items": {
               "$ref": "#/components/schemas/RhythmGroupDto"
             }
+          },
+          "score": {
+            "description": "T6: the bars or notes written, heard as asked",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MeterScoreDto"
+              }
+            ]
+          },
+          "meter": {
+            "description": "T6: the time signature given (never asked of the sound)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TimeSignatureDto"
+              }
+            ]
           }
         },
         "required": [
@@ -6725,6 +6946,10 @@
           "rest": {
             "type": "boolean",
             "description": "The rest of the figure"
+          },
+          "dotted": {
+            "type": "boolean",
+            "description": "T6: dotted (half its value more)"
           }
         },
         "required": [
@@ -6767,6 +6992,26 @@
             "items": {
               "$ref": "#/components/schemas/RhythmSymbolDto"
             }
+          },
+          "time": {
+            "description": "T6 (Monte o compasso): the bar to complete",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TimeSignatureDto"
+              }
+            ]
+          },
+          "prefix": {
+            "description": "T6: the start of the bar, already written",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RhythmSymbolDto"
+            }
+          },
+          "dotted": {
+            "type": "number",
+            "example": 1,
+            "description": "T6.7: exactly this many dotted figures"
           }
         },
         "required": [
@@ -6813,7 +7058,9 @@
                 "half",
                 "quarter",
                 "eighthPair",
-                "quarterRest"
+                "quarterRest",
+                "eighth",
+                "eighthRest"
               ]
             }
           },
@@ -6822,6 +7069,19 @@
           },
           "soundRequired": {
             "type": "boolean"
+          },
+          "time": {
+            "description": "T6 (O6): the bar heard, its time signature given",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TimeSignatureDto"
+              }
+            ]
+          },
+          "partialMinimum": {
+            "type": "number",
+            "example": 2,
+            "description": "T6 (O6): places right for \"quase\" (~), never a right answer"
           }
         },
         "required": [
@@ -6830,6 +7090,164 @@
           "heard",
           "places",
           "cards"
+        ]
+      },
+      "MeterQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "meter"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "ask": {
+            "type": "string",
+            "enum": [
+              "whichBar",
+              "countMeasures",
+              "whichSlot",
+              "startsStrong",
+              "beatsPerGroup",
+              "whichHasMedium",
+              "beatsOfMeter",
+              "meterOfPulses",
+              "meterKind",
+              "meterOfBars",
+              "barOfMeter",
+              "splitsBeat",
+              "eighthsInBeat",
+              "denominatorFigure",
+              "beatFigure",
+              "fillsMeasure",
+              "figureFillsMeasure",
+              "signMeans",
+              "meterFromWords",
+              "missingFigure",
+              "missingRest",
+              "howMuchMissing",
+              "barWrong",
+              "howMuchExtra",
+              "whereBar",
+              "whichBeaming",
+              "fullRestBeats",
+              "tiedLength",
+              "tiedSpan",
+              "notATie",
+              "dotAdds",
+              "dottedLength",
+              "sameSoundWriting",
+              "sameSoundFigure"
+            ],
+            "description": "What the question asks (its text)"
+          },
+          "visual": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MeterScoreVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/MeterPulsesVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/MeterTimeVisualDto"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "score": "#/components/schemas/MeterScoreVisualDto",
+                "pulses": "#/components/schemas/MeterPulsesVisualDto",
+                "meter": "#/components/schemas/MeterTimeVisualDto"
+              }
+            },
+            "description": "What is shown above the options"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/MeterWordOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/MeterCountOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/MeterUnitsOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/MeterTimeOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/MeterSymbolOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/MeterScoreOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/MeterPulsesOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/MeterSlotOptionDto"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "word": "#/components/schemas/MeterWordOptionDto",
+                  "count": "#/components/schemas/MeterCountOptionDto",
+                  "units": "#/components/schemas/MeterUnitsOptionDto",
+                  "meter": "#/components/schemas/MeterTimeOptionDto",
+                  "symbol": "#/components/schemas/MeterSymbolOptionDto",
+                  "score": "#/components/schemas/MeterScoreOptionDto",
+                  "pulses": "#/components/schemas/MeterPulsesOptionDto",
+                  "slot": "#/components/schemas/MeterSlotOptionDto"
+                }
+              }
+            },
+            "description": "The answers"
+          },
+          "between": {
+            "type": "number",
+            "example": 1,
+            "description": "B3: the measures on each side of the place asked"
+          },
+          "beats": {
+            "type": "number",
+            "example": 3,
+            "description": "F9: the beats said in words"
+          },
+          "figure": {
+            "type": "string",
+            "enum": [
+              "whole",
+              "half",
+              "quarter",
+              "eighth",
+              "sixteenth"
+            ],
+            "description": "F9: the figure of one beat, said in words"
+          },
+          "confirm": {
+            "type": "boolean",
+            "description": "E4: choose a place, then \"Pronto\""
+          },
+          "spot": {
+            "type": "boolean",
+            "description": "E1, L3, L6: Ache o erro (four cards, one wrong)"
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "ask",
+          "options"
         ]
       },
       "StaffSequenceQuestionDto": {
@@ -7933,6 +8351,119 @@
           "value"
         ]
       },
+      "NumberOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "number"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "example": 2,
+            "description": "A beat of the bar (1 to 4)"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "PulseDiagramDto": {
+        "type": "object",
+        "properties": {
+          "marks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "strong",
+                "medium",
+                "weak",
+                "plain"
+              ]
+            }
+          },
+          "group": {
+            "type": "number",
+            "description": "Groups of this many marks"
+          },
+          "bars": {
+            "type": "boolean",
+            "description": "A bar line between the groups"
+          },
+          "numbers": {
+            "type": "boolean",
+            "description": "Each group counted from 1"
+          },
+          "slots": {
+            "description": "Places marked 1 to 4, after this many marks",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "marks"
+        ]
+      },
+      "PulsesOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pulses"
+            ]
+          },
+          "value": {
+            "$ref": "#/components/schemas/PulseDiagramDto"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "MeterOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "meter"
+            ]
+          },
+          "value": {
+            "$ref": "#/components/schemas/TimeSignatureDto"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "ScoreOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "score"
+            ]
+          },
+          "value": {
+            "$ref": "#/components/schemas/MeterScoreDto"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
       "RhythmNameOptionDto": {
         "type": "object",
         "properties": {
@@ -8586,6 +9117,225 @@
           "note",
           "figure",
           "stem"
+        ]
+      },
+      "MeterWordOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "word"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "enum": [
+              "singleBar",
+              "finalBar",
+              "binary",
+              "ternary",
+              "quaternary"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "MeterCountOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "count"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "example": 3,
+            "description": "A plain number (measures, beats)"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "MeterUnitsOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "units"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "example": 4,
+            "description": "A length in sixteenths (a semínima, one beat, is 4)"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "MeterTimeOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "meter"
+            ]
+          },
+          "time": {
+            "$ref": "#/components/schemas/TimeSignatureDto"
+          }
+        },
+        "required": [
+          "kind",
+          "time"
+        ]
+      },
+      "MeterSymbolOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "symbol"
+            ]
+          },
+          "symbol": {
+            "$ref": "#/components/schemas/RhythmSymbolDto"
+          }
+        },
+        "required": [
+          "kind",
+          "symbol"
+        ]
+      },
+      "MeterScoreOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "score"
+            ]
+          },
+          "score": {
+            "$ref": "#/components/schemas/MeterScoreDto"
+          }
+        },
+        "required": [
+          "kind",
+          "score"
+        ]
+      },
+      "MeterPulsesOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pulses"
+            ]
+          },
+          "diagram": {
+            "$ref": "#/components/schemas/PulseDiagramDto"
+          }
+        },
+        "required": [
+          "kind",
+          "diagram"
+        ]
+      },
+      "MeterSlotOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "slot"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "example": 0,
+            "description": "A place marked on the drawing, from 0"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "MeterScoreVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "score"
+            ]
+          },
+          "score": {
+            "$ref": "#/components/schemas/MeterScoreDto"
+          }
+        },
+        "required": [
+          "type",
+          "score"
+        ]
+      },
+      "MeterPulsesVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "pulses"
+            ]
+          },
+          "diagram": {
+            "$ref": "#/components/schemas/PulseDiagramDto"
+          }
+        },
+        "required": [
+          "type",
+          "diagram"
+        ]
+      },
+      "MeterTimeVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "meter"
+            ]
+          },
+          "time": {
+            "$ref": "#/components/schemas/TimeSignatureDto"
+          },
+          "sign": {
+            "type": "string",
+            "enum": [
+              "numbers",
+              "common",
+              "cut"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "time"
         ]
       },
       "SequenceQuestionDto": {

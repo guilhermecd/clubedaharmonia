@@ -175,6 +175,23 @@ describe('T6 follows its sheet', () => {
 beforeAll(() => void all(), 600_000);
 
 describe('every round of T6 keeps the rules of the round', () => {
+  it('each question records what its family may evidence, by the modality of the sheet', () => {
+    // "C14.a/e" is C14.a and C14.e; "C12/C13" is C12 and C13
+    const possible = (text: string) =>
+      text.split('/').map((part, i, all) => (part.startsWith('C') ? part : `${all[0]!.split('.')[0]}.${part}`));
+    // A+P (O6, rebuilt by ear) needs the sound: auditory; V+P (M1, P5, E4) is constructive
+    const MODALITY: Record<string, string> = { A: 'auditory', 'A+P': 'auditory', V: 'visual', 'V+P': 'constructive' };
+    for (const q of all()) {
+      const contract = sheet.familyContracts[q.family];
+      expect(q.modality, q.family).toBe(MODALITY[contract.modality]);
+      expect(q.competencies.length, q.family).toBeGreaterThan(0);
+      for (const c of q.competencies) {
+        expect(possible(contract.possibleCompetence), q.family).toContain(c);
+        expect(q.objectiveCompetencies, `${q.objective} ${q.family}`).toContain(c);
+      }
+    }
+  });
+
   it('10 questions, no yes or no, the same type at most 3 in a row, 3 or 4 families in a regular round', () => {
     for (const [part, level] of LEVELS) {
       for (const round of rounds(part, level)) {

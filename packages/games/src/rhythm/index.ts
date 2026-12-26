@@ -8,6 +8,10 @@ export {
   isNeutral,
   isNote,
   isPulse,
+  loudestOfFour,
+  measuresSound,
+  metricSound,
+  notesSound,
   type PulseTimbre,
 } from './meter-sounds';
 export { FILL_CATALOG, fillQuestionOf, type FillRequest } from './t6-measure';

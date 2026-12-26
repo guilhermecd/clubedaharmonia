@@ -30,10 +30,12 @@ import {
   LISTEN_OPTIONS,
   type ListenOptionDto,
   PairCardDto,
+  MeterScoreDto,
   PitchDto,
   RhythmGroupDto,
   SoundDto,
   SpotCardDto,
+  TimeSignatureDto,
   UP_DOWN,
   oneOfBy,
 } from './parts.dto.js';
@@ -47,6 +49,7 @@ import {
 } from './prompts.dto.js';
 import {
   FillQuestionDto,
+  MeterQuestionDto,
   RhythmPairsQuestionDto,
   RhythmQuestionDto,
   RhythmSequenceQuestionDto,
@@ -181,6 +184,13 @@ export class ListenQuestionDto {
     description: 'T5 (AS, LA): the figure or line written, whose sound is asked for',
   })
   readonly rhythm?: readonly RhythmGroupDto[];
+  @ApiPropertyOptional({ type: MeterScoreDto, description: 'T6: the bars or notes written, heard as asked' })
+  readonly score?: MeterScoreDto;
+  @ApiPropertyOptional({
+    type: TimeSignatureDto,
+    description: 'T6: the time signature given (never asked of the sound)',
+  })
+  readonly meter?: TimeSignatureDto;
 }
 
 /** Ache o erro: 4 cards, one with the wrong name. */
@@ -326,6 +336,7 @@ export const QUESTION_DTOS = {
   rhythmPairs: RhythmPairsQuestionDto,
   fill: FillQuestionDto,
   rhythmSequence: RhythmSequenceQuestionDto,
+  meter: MeterQuestionDto,
 } as const;
 
 /** A question as the device gets it. */

@@ -204,7 +204,7 @@ describe('stage T5 (built: open in homologação, closed in production)', () => 
     it('the API says T1 to T5; who finishes T4 gets T5.1, and the map shows T5 open', async () => {
       const { student } = await classAtT5('t5-next');
       const open = await get('/trail/availability', student.token).expect(200);
-      expect(open.body).toEqual({ stages: ['T1', 'T2', 'T3', 'T4', 'T5'] });
+      expect(open.body).toEqual({ stages: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'] });
       const map = await get('/trail', student.token).expect(200);
       expect(map.body.stages[4]).toMatchObject({ stage: 'T5', state: 'open', currentNumber: 1 });
       const stage = await get('/trail/stages/T5', student.token).expect(200);

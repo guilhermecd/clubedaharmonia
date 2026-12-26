@@ -30,6 +30,9 @@ import type {
   PublicRhythmPairsQuestion,
   PublicFillQuestion,
   PublicRhythmSequenceQuestion,
+  PublicMeterQuestion,
+  MeterOption,
+  MeterVisual,
   RhythmOption,
   RhythmPrompt,
   RhythmSpotCard,
@@ -77,6 +80,9 @@ export const CONTRACT: Record<string, true> = {
   rhythmOption: true satisfies Same<R.RhythmOptionDto, RhythmOption>,
   rhythmPrompt: true satisfies Same<R.RhythmPromptDto, RhythmPrompt>,
   rhythmSpotCard: true satisfies Same<R.RhythmSpotCardDto, RhythmSpotCard>,
+  meter: true satisfies Same<R.MeterQuestionDto, PublicMeterQuestion>,
+  meterOption: true satisfies Same<R.MeterOptionDto, MeterOption>,
+  meterVisual: true satisfies Same<R.MeterVisualDto, MeterVisual>,
   // every kind has its class
   all: true satisfies Same<Q.QuestionDto, PublicQuestion>,
 };

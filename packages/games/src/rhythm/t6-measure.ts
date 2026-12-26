@@ -463,6 +463,8 @@ export const E4: Family = {
   id: 'E4',
   game: 'lightning',
   options: 4,
+  // V+P in the sheet: the student places the bar line (chosen, changed, then "Pronto")
+  modality: 'constructive',
   possibleCompetencies: ['C14.a', 'C14.e'],
   evidence: () => ['C14.a', 'C14.e'],
   draw: ({ state, want }) => {

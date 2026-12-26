@@ -68,7 +68,9 @@ describe('the dot adds half of the value', () => {
   });
 
   it('a dotted mínima sounds like a mínima tied to a semínima', () => {
-    expect(meterSignature([n('half', { dotted: true })])).toBe(meterSignature([n('half', { tie: true }), n('quarter')]));
+    expect(meterSignature([n('half', { dotted: true })])).toBe(
+      meterSignature([n('half', { tie: true }), n('quarter')]),
+    );
     expect(totalUnits([n('quarter', { dotted: true }), n('eighth')])).toBe(8);
   });
 });
@@ -80,7 +82,9 @@ describe('ties: one attack, each figure keeps its written length', () => {
 
   it('untied, the same notes are two attacks', () => {
     expect(meterEvents([n('quarter'), n('quarter')])).toHaveLength(2);
-    expect(meterSignature([n('quarter'), n('quarter')])).not.toBe(meterSignature([n('quarter', { tie: true }), n('quarter')]));
+    expect(meterSignature([n('quarter'), n('quarter')])).not.toBe(
+      meterSignature([n('quarter', { tie: true }), n('quarter')]),
+    );
   });
 
   it('only the same pitch, and never a rest, can be tied', () => {

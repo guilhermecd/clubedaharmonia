@@ -138,10 +138,14 @@ export function componentsOf(question: TrailQuestion, answer: TrailAnswer) {
         total: question.units,
         rests: pieces.filter((p) => p.rest).length,
         restsAsked: question.rests,
+        // T6.7: the dotted figures, against those asked for
+        ...(question.dotted === undefined
+          ? {}
+          : { dotted: pieces.filter((p) => p.dotted).length, dottedAsked: question.dotted }),
       },
     };
   }
-  // T5 v2.0 (RS): the cards right in their place, out of all
+  // T5 v2.0 (RS) and T6 (O6): the cards right in their place, out of all
   if (question.kind === 'rhythmSequence' && 'order' in answer) {
     return {
       components: {

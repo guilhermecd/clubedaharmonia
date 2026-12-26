@@ -119,3 +119,20 @@ test('T6 (T7.2): the two ways start on the same key, each with its arrow over th
   await expect(answers.locator('[data-way]')).toHaveCount(2);
   await fits(page, info);
 });
+
+test('T7.2: the keyboard of a question takes the width of the screen, never a thin strip', async ({
+  page,
+  request,
+}, info) => {
+  for (const level of [1, 2]) {
+    const { sessionId, questions } = await tryRound(page, request, info, 'T7.2', level);
+    const at = questions.findIndex((q) => q.kind === 'pitch' && q.visual?.type === 'keys');
+    if (at < 0) continue;
+    await upTo(page, sessionId, at);
+    const keyboard = page.locator('main [role="img"]').first();
+    const main = (await page.locator('main').boundingBox())!;
+    expect((await keyboard.boundingBox())!.width).toBeGreaterThan(Math.min(main.width - 64, 400));
+    return;
+  }
+  test.skip(true, 'no keyboard question in these rounds');
+});

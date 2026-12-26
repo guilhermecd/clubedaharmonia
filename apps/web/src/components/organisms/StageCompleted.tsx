@@ -2,7 +2,7 @@ import { STAGE_IDS } from '@clube/games';
 import { useTranslation } from 'react-i18next';
 import type { TrailOutcomeDto } from '../../api/generated';
 import { Button, Icon } from '../atoms';
-import { EarnedStamp, SoundCredits } from '../molecules';
+import { EarnedStamp } from '../molecules';
 import { stageTitle } from '../../game-text/trail-text';
 
 /**
@@ -85,7 +85,6 @@ export function StageCompleted({
         <Button variant={nextReady ? 'secondary' : 'accent'} fullWidth onClick={onHome}>
           {t('trail.result.backHome')}
         </Button>
-        <SoundCredits className="text-center" />
       </div>
     </main>
   );

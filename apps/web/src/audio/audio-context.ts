@@ -10,11 +10,16 @@ import type * as ToneLib from 'tone';
  * - waiting for the context never hangs: after `START_TIMEOUT_MS` the sound is given up;
  * - a context that did not start, or that iOS marks as interrupted, is replaced by a new one at
  *   the next tap, which is what reloading the page did. The samplers belong to the old context
- *   and are made again (`onContextReplaced`).
+ *   and are made again (`onContextReplaced`);
+ * - so is the context of a page that went out of sight (screen locked, another app): after the
+ *   screen is unlocked, iOS may still call it `running` while nothing comes out, and only a new
+ *   context plays again.
  */
 let tone: typeof ToneLib | undefined;
 /** The last start did not reach `running`: the next tap makes a new context. */
 let stuck = false;
+/** The page went out of sight since the last tap: the next tap makes a new context. */
+let wasHidden = false;
 const replacedListeners = new Set<() => void>();
 
 /** How long a start may take before the sound is given up (ms). */
@@ -37,6 +42,7 @@ const isRunning = (Tone: typeof ToneLib) => (Tone.getContext().state as string) 
 function replaceContext(Tone: typeof ToneLib): void {
   Tone.setContext(new Tone.Context(), true);
   stuck = false;
+  wasHidden = false;
   for (const listener of replacedListeners) listener();
 }
 
@@ -48,8 +54,8 @@ export function wakeAudio(): void {
   const Tone = tone;
   if (!Tone) return;
   const state = Tone.getContext().state as string;
-  if (state === 'running' && !stuck) return;
-  if (stuck || state === 'interrupted' || state === 'closed') replaceContext(Tone);
+  if (state === 'running' && !stuck && !wasHidden) return;
+  if (stuck || wasHidden || state === 'interrupted' || state === 'closed') replaceContext(Tone);
   Tone.getContext()
     .resume()
     .catch(() => undefined);
@@ -79,4 +85,7 @@ export function installAudioWake(): void {
   for (const type of ['pointerdown', 'touchend', 'keydown'] as const) {
     document.addEventListener(type, wakeAudio, { capture: true, passive: true });
   }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') wasHidden = true;
+  });
 }

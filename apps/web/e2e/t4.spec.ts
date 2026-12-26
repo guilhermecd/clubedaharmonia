@@ -1,10 +1,14 @@
 import { ptBR } from '@clube/i18n';
 import { type TrailQuestion, drawTrailRound } from '@clube/games';
 import { diatonicShift, midiOf } from '@clube/theory';
-import { expect, test } from '@playwright/test';
+import { type Page, expect, test } from '@playwright/test';
 import { giveAnswer, query, rightAnswers } from './support/answers';
 import { E2E_API_URL } from '../playwright.config';
 import { fits, nextWhite, playRound, tryPart, tryRound, uniqueTag } from './support/trial';
+
+/** The clock of the sounds for what comes next (`src/audio/sound-clock.ts`): 1 is real time. */
+const setSoundTime = (page: Page, scale: number) =>
+  page.evaluate((s) => ((window as { __clubeSoundTime?: number }).__clubeSoundTime = s), scale);
 
 test('Ache o erro: find the wrong card, miss it, and go on', async ({ page, request }, info) => {
   const questions = await tryPart(page, request, info, 'T4.4');
@@ -19,9 +23,16 @@ test('Ache o erro: find the wrong card, miss it, and go on', async ({ page, requ
       await expect(page.getByRole('heading', { name: ptBR.staff.spot.question })).toBeVisible();
       await expect(buttons).toHaveCount(4);
       await fits(page, info);
+      // the cards sound in real time here (4 × 0,5 s): with the test clock (0,05) the notes step back
+      // for a tenth of a second, too short to be seen on a busy machine
+      if (right) await setSoundTime(page, 1);
       await buttons.nth(right ? wrongCard : (wrongCard + 1) % 4).click();
       // while a card sounds, the notes of the others step back
-      if (right) await expect(page.locator('main .vf-stavenote[opacity]')).toHaveCount(3);
+      if (right) {
+        // the first sound of the page loads the piano before it plays: on a busy machine, longer than 5 s
+        await expect(page.locator('main .vf-stavenote[opacity]')).toHaveCount(3, { timeout: 20_000 });
+        await setSoundTime(page, 0.05);
+      }
       await expect(feedback).toHaveAttribute('data-result', right ? 'correct' : 'wrong');
       await expect(feedback).toContainText(right ? 'Aqui está escrito' : ptBR.staff.spot.wrong);
       await expect(buttons.nth(wrongCard)).toHaveAttribute('data-state', 'correct');

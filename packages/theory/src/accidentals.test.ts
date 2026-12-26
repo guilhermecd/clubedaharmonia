@@ -128,9 +128,20 @@ const bar = (...notes: string[]): WrittenNote[] =>
   notes.map((text) => {
     const tied = text.startsWith('~');
     const body = tied ? text.slice(1) : text;
-    const sign = body.endsWith('#') ? 'sharp' : body.endsWith('b') && body.length > 2 ? 'flat' : body.endsWith('n') ? 'natural' : 'none';
+    const sign = body.endsWith('#')
+      ? 'sharp'
+      : body.endsWith('b') && body.length > 2
+        ? 'flat'
+        : body.endsWith('n')
+          ? 'natural'
+          : 'none';
     const place = sign === 'none' ? body : body.slice(0, -1);
-    return { letter: place[0] as Letter, octave: Number(place.slice(1)), sign, ...(tied ? { tiedFromPrevious: true } : {}) };
+    return {
+      letter: place[0] as Letter,
+      octave: Number(place.slice(1)),
+      sign,
+      ...(tied ? { tiedFromPrevious: true } : {}),
+    };
   });
 const sounds = (...bars: WrittenNote[][]) => names(effectivePitches(bars));
 

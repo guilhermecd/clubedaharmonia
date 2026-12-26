@@ -13,6 +13,7 @@ export * from './keyboard';
 export * from './staff';
 export * from './listen';
 export * from './rhythm';
+export * from './pitch';
 export * from './modes';
 export * from './recipe';
 export * from './v2';

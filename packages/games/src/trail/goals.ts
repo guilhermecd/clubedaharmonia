@@ -1,10 +1,11 @@
 import type { StageId } from './types';
 
 /**
- * An official objective id from the stage sheets: `T3-O05` up to T5; from T6 the sheets name them
- * in words (`identificar_barras_e_contar_compassos`).
+ * An official objective id from the stage sheets: `T3-O05` up to T5; T6 names them in words
+ * (`identificar_barras_e_contar_compassos`); T7 by part and level (`T7.5.N3`).
  */
-export type ObjectiveId = `${StageId}-O${string}` | `${Lowercase<string>}_${Lowercase<string>}`;
+export type ObjectiveId =
+  `${StageId}-O${string}` | `${Lowercase<string>}_${Lowercase<string>}` | `${StageId}.${number}.N${number}`;
 
 /** `T1-O02` … `T1-O10`. */
 function span(stage: StageId, from: number, to: number): ObjectiveId[] {
@@ -126,6 +127,23 @@ export const GOAL_SOURCES = {
     'reconstruir_ritmo_em_metrica',
   ],
   'trail.goals.parts.T6.9': ['integrar_compasso', 'transferir_conhecimentos_da_etapa'],
+
+  // T7 (version 2.0): objectives by part and level
+  'trail.goals.stages.T7.1': ['T7.1.N1', 'T7.2.N1', 'T7.2.N2'],
+  'trail.goals.stages.T7.2': ['T7.3.N1', 'T7.3.N2', 'T7.4.N1', 'T7.4.N2'],
+  'trail.goals.stages.T7.3': ['T7.5.N1', 'T7.5.N2', 'T7.5.N3', 'T7.6.N1', 'T7.6.N2', 'T7.6.N3'],
+  'trail.goals.stages.T7.4': ['T7.7.N1', 'T7.7.N2', 'T7.8.N1', 'T7.9.N1', 'T7.9.N2', 'T7.9.N3', 'T7.10.N1', 'T7.10.N2'],
+  'trail.goals.parts.T7.1': ['T7.1.N1'],
+  'trail.goals.parts.T7.2': ['T7.2.N1', 'T7.2.N2'],
+  'trail.goals.parts.T7.3': ['T7.3.N1', 'T7.3.N2'],
+  'trail.goals.parts.T7.4': ['T7.4.N1', 'T7.4.N2'],
+  'trail.goals.parts.T7.5': ['T7.5.N1', 'T7.5.N2', 'T7.5.N3'],
+  'trail.goals.parts.T7.6': ['T7.6.N1', 'T7.6.N2', 'T7.6.N3'],
+  'trail.goals.parts.T7.7': ['T7.7.N1', 'T7.7.N2'],
+  'trail.goals.parts.T7.8': ['T7.8.N1'],
+  'trail.goals.parts.T7.9': ['T7.9.N1', 'T7.9.N2', 'T7.9.N3'],
+  'trail.goals.parts.T7.10': ['T7.10.N1', 'T7.10.N2'],
+  'trail.goals.parts.T7.11': ['T7.11.N1', 'T7.11.N2'],
 } as const satisfies Readonly<Record<string, readonly ObjectiveId[]>>;
 
 /** A translation key of a goal: `trail.goals.stages.T3.2` or `trail.goals.parts.T3.5`. */

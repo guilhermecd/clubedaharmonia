@@ -46,6 +46,8 @@ export interface MeterScore {
    * bar: silence for the whole bar, whatever the time signature (not the 4 beats of its name).
    */
   readonly fullRest?: boolean;
+  /** T7.6: the note asked about, by its place, outlined (never by its size or its color). */
+  readonly marked?: number;
 }
 
 /** One mark of a pulse diagram: its weight (forte, meio-forte, fraco) or no weight at all. */

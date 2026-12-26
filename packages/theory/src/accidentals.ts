@@ -53,7 +53,8 @@ export function distanceClass(semitones: number): DistanceClass {
 
 /** Two spellings of the same pitch (Fá♯4 and Sol♭4; Si♯4 and Dó5): the same sound, different notes. */
 export function areEnharmonicPitches(a: PitchedNote, b: PitchedNote): boolean {
-  const sameSpelling = a.octave === b.octave && a.note.letter === b.note.letter && a.note.accidental === b.note.accidental;
+  const sameSpelling =
+    a.octave === b.octave && a.note.letter === b.note.letter && a.note.accidental === b.note.accidental;
   return !sameSpelling && midiOf(a) === midiOf(b);
 }
 

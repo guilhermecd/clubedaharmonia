@@ -25,6 +25,7 @@ import type {
 } from '../keyboard/questions';
 import type { ListenQuestion, Sound } from '../listen/questions';
 import type { MeterQuestion } from '../rhythm/meter-questions';
+import type { NotePairsQuestion, PathSequenceQuestion, PitchQuestion } from '../pitch/questions';
 import type {
   FillQuestion,
   RhythmPairsQuestion,
@@ -57,6 +58,12 @@ export type PublicFillQuestion = FillQuestion;
 export type PublicRhythmSequenceQuestion = Omit<RhythmSequenceQuestion, 'answer'>;
 /** T6 · Relâmpago and Ache o erro about the bar: the options are shown, the right one is not. */
 export type PublicMeterQuestion = Omit<MeterQuestion, 'correctIndex'>;
+/** T7 · Relâmpago and Ache o erro about distances, signs and spellings. */
+export type PublicPitchQuestion = Omit<PitchQuestion, 'correctIndex'>;
+/** T7 · Pares of names of the same pitch. */
+export type PublicNotePairsQuestion = Omit<NotePairsQuestion, 'matches'>;
+/** T7.10 · Monte a sequência of a path: the start, the steps and the bank; the order is the answer. */
+export type PublicPathSequenceQuestion = Omit<PathSequenceQuestion, 'answer'>;
 
 /** Monte a sequência on the staff: the notes are read to answer. */
 export interface PublicStaffSequenceQuestion {
@@ -117,7 +124,10 @@ export type PublicQuestion =
   | PublicRhythmPairsQuestion
   | PublicFillQuestion
   | PublicRhythmSequenceQuestion
-  | PublicMeterQuestion;
+  | PublicMeterQuestion
+  | PublicPitchQuestion
+  | PublicNotePairsQuestion
+  | PublicPathSequenceQuestion;
 
 /** The kinds of question, as the device gets them. */
 export type PublicKind = PublicQuestion['kind'];
@@ -144,6 +154,9 @@ export const SECRET_FIELDS = {
   fill: [],
   rhythmSequence: ['answer'],
   meter: ['correctIndex'],
+  pitch: ['correctIndex'],
+  notePairs: ['matches'],
+  pathSequence: ['answer'],
 } as const satisfies { readonly [K in TrailQuestion['kind']]: readonly string[] };
 
 /** Drops the named fields (the secrets of the kind). */
@@ -213,5 +226,11 @@ export function publicQuestion(q: TrailQuestion): PublicQuestion {
       return without(q, SECRET_FIELDS.rhythmSequence);
     case 'meter':
       return without(q, SECRET_FIELDS.meter);
+    case 'pitch':
+      return without(q, SECRET_FIELDS.pitch);
+    case 'notePairs':
+      return without(q, SECRET_FIELDS.notePairs);
+    case 'pathSequence':
+      return without(q, SECRET_FIELDS.pathSequence);
   }
 }

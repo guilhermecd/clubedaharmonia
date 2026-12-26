@@ -7,6 +7,7 @@
  * two. The denominator is never a number of beats, and the semínima is the beat only when it is 4.
  */
 import { type Figure, type RhythmSymbol, figureOfUnits, unitsOf } from './rhythm';
+import type { PrintedSign } from './accidentals';
 import { type PitchedNote, samePitchedNote } from './staff';
 
 /** The unit of a simple time signature, as a fraction of the semibreve. */
@@ -82,6 +83,13 @@ export const accentsOf = (beats: MeterBeats, count: number): Accent[] =>
 export interface MeterNote extends RhythmSymbol {
   readonly tie?: boolean;
   readonly pitch?: PitchedNote;
+  /**
+   * T7.6: the sign printed before the note (none, ♯, ♭, ♮). `pitch` is then only the written place
+   * (letter and octave, accidental 0): what the note sounds comes from the state of its bar
+   * (`effectivePitches`), never from the score, so the score does not tell the answer. Without it
+   * (T6), the accidental of `pitch` is what is printed.
+   */
+  readonly sign?: PrintedSign;
 }
 
 /** Sixteenths of a line of notes. */

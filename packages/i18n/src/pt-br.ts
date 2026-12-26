@@ -495,6 +495,12 @@ export const ptBR = {
           3: 'Completar, conferir e organizar compassos',
           4: 'Usar ligadura e ponto, e reconhecer compassos de ouvido',
         },
+        T7: {
+          1: 'Medir a distância entre dois sons: tom e semitom',
+          2: 'Usar sustenido, bemol e bequadro, e dar dois nomes à mesma tecla',
+          3: 'Ler e escrever notas alteradas e saber até onde vale o acidente',
+          4: 'Medir, ouvir e montar caminhos de tons e semitons',
+        },
       },
       // nested like trail.substages: t('trail.goals.parts.T3.5')
       parts: {
@@ -558,6 +564,19 @@ export const ptBR = {
           7: 'Saber quanto vale uma figura com ponto.',
           8: 'Ouvir se a música conta de 2, de 3 ou de 4 e montar o ritmo.',
           9: 'Rever a etapa com compassos novos.',
+        },
+        T7: {
+          1: 'Comparar distâncias entre sons: um passo pequeno ou um salto grande.',
+          2: 'Reconhecer e tocar tons e semitons, inclusive Mi–Fá e Si–Dó.',
+          3: 'Usar o sustenido e o bemol, e cancelar a alteração com o bequadro.',
+          4: 'Reconhecer a mesma tecla com dois nomes, nas pretas e nas brancas.',
+          5: 'Ler e escrever notas alteradas nas claves de sol e de fá.',
+          6: 'Saber até onde vale um acidente: barra, bequadro, outra oitava e ligadura.',
+          7: 'Medir tons e semitons entre notas alteradas, com e sem teclado.',
+          8: 'Diferenciar o semitom cromático do diatônico pelos nomes das notas.',
+          9: 'Ouvir e reconhecer o tom e o semitom, subindo e descendo.',
+          10: 'Montar caminhos de notas com tons e semitons.',
+          11: 'Rever a etapa com distâncias, sinais, leitura, escuta e caminhos.',
         },
       },
     },

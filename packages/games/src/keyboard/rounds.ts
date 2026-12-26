@@ -5,6 +5,7 @@ import type { TrailGame } from '../trail/types';
 import type { QuestionEvidence } from '../v2/rounds';
 import type { RhythmOption, RhythmQuestion, RhythmSpotQuestion } from '../rhythm/questions';
 import type { MeterOption } from '../rhythm/meter-questions';
+import type { PitchOption } from '../pitch/questions';
 import { type OptionQuestion, type TrailQuestion, hasOptions } from './questions';
 
 /** A part at a level. */
@@ -62,6 +63,13 @@ export function gameOf(question: Pick<TrailQuestion, 'kind'> & { readonly spot?:
     // T6: Relâmpago, or Ache o erro with four cards (E1, L3, L6)
     case 'meter':
       return question.spot ? 'spot' : 'lightning';
+    // T7: Relâmpago or Ache o erro, Pares of names, Monte a sequência of a path
+    case 'pitch':
+      return question.spot ? 'spot' : 'lightning';
+    case 'notePairs':
+      return 'pairs';
+    case 'pathSequence':
+      return 'sequence';
     default:
       return kind;
   }
@@ -74,7 +82,8 @@ const drawnOptions = (q: OptionQuestion): q is Extract<OptionQuestion, { kind: '
 /** True for a question answered with yes or no ("Dá" and "Não dá" too). */
 export function isYesNo(q: TrailQuestion): boolean {
   // T5 has no yes-or-no question (maxYesNo 0)
-  if (!hasOptions(q) || drawnOptions(q) || q.kind === 'rhythm' || q.kind === 'meter') return false;
+  if (!hasOptions(q) || drawnOptions(q) || q.kind === 'rhythm' || q.kind === 'meter' || q.kind === 'pitch')
+    return false;
   return q.options.some((o) => {
     const value = typeof o === 'string' ? o : o.value;
     return value === 'yes' || value === 'isSame';
@@ -124,6 +133,12 @@ export function questionType(q: TrailQuestion): string {
     // T6: what is asked
     case 'meter':
       return `meter:${q.ask}`;
+    // T7: what is asked; Pares of names and Monte a sequência of a path
+    case 'pitch':
+      return `pitch:${q.ask}`;
+    case 'notePairs':
+    case 'pathSequence':
+      return q.kind;
     case 'place':
       return `place:${q.prompt.type}`;
     case 'listen': {
@@ -149,7 +164,8 @@ export function rightAnswerKey(q: TrailQuestion): string | undefined {
   if (q.kind === 'sequence') return q.answer.join('-');
   if (q.kind === 'keySequence') return q.targets.join('-');
   if (q.kind === 'soundSequence' || q.kind === 'rhythmSequence') return q.answer.join('-');
-  if (q.kind === 'rhythmPairs') return q.matches.join('-');
+  if (q.kind === 'rhythmPairs' || q.kind === 'notePairs') return q.matches.join('-');
+  if (q.kind === 'pathSequence') return q.answer.join('-');
   // any right way of filling: no answer to repeat
   if (q.kind === 'fill') return undefined;
   if (!hasOptions(q)) return undefined;
@@ -159,6 +175,7 @@ export function rightAnswerKey(q: TrailQuestion): string | undefined {
   // T5: a drawn figure changes place: what repeats is the button; a name or a value repeats itself
   if (q.kind === 'rhythm') return rhythmAnswerKey(q.options[q.correctIndex]!, q.correctIndex);
   if (q.kind === 'meter') return meterAnswerKey(q.options[q.correctIndex]!, q.correctIndex);
+  if (q.kind === 'pitch') return pitchAnswerKey(q.options[q.correctIndex]!, q.correctIndex);
   const option = q.options[q.correctIndex]!;
   if (typeof option === 'string') return option;
   // a drawing changes place: what repeats is the button
@@ -177,6 +194,12 @@ export function noteAsked(q: TrailQuestion): string | undefined {
       if (p.type === 'group' || p.type === 'neighbor' || p.type === 'inside') return undefined;
       if (p.type === 'staff') return toScientificPitch(p.note);
       if (p.type === 'staffPair') return toScientificPitch(whiteKeyNote(q.targets[0]!)!);
+      // T7: a key reached from another, or the pitch of a name: the key is what repeats
+      if (p.type === 'move' || p.type === 'spelled' || p.type === 'cancel' || p.type === 'measure') {
+        return `key:${q.targets[0]}`;
+      }
+      // T7.10: several keys
+      if (p.type === 'path') return undefined;
       return p.type === 'between' ? whiteKeyNote(q.targets[0]!)!.note.letter : p.letter;
     }
     case 'name':
@@ -207,6 +230,9 @@ export function noteAsked(q: TrailQuestion): string | undefined {
     case 'fill':
     case 'rhythmSequence':
     case 'meter':
+    case 'pitch':
+    case 'notePairs':
+    case 'pathSequence':
     case 'pairs':
     case 'sequence':
     case 'keySequence':
@@ -233,6 +259,16 @@ function meterAnswerKey(option: MeterOption, place: number): string {
     default:
       return `option${place}`;
   }
+}
+
+/**
+ * T7: the key of the right option (see `rightAnswerKey`): a word or a name repeats itself; a card
+ * (keys, a pair, an Ache o erro card) changes place, so what repeats is the button.
+ */
+function pitchAnswerKey(option: PitchOption, place: number): string {
+  if (option.kind === 'word') return `word:${option.value}`;
+  if (option.kind === 'name') return `name:${option.name.letter}:${option.name.sign}:${option.register ?? ''}`;
+  return `option${place}`;
 }
 
 /** T5: the key of the right option of a Relâmpago about durations (see `rightAnswerKey`). */

@@ -3054,6 +3054,9 @@ export const ptBR = {
       missing: 'A nota que falta é {{note}}.',
       pathRight: 'Todos os passos certos.',
       pathSteps: '{{right}} de {{total}} passos certos, contando cada um a partir da tecla tocada antes.',
+      pathFirstWrong: 'O primeiro que não confere é o {{number}}º ({{step}}).',
+      pathCarried:
+        'Depois dele, você mediu certo a partir da sua tecla, mas o caminho já tinha saído do lugar: por isso as teclas finais são outras.',
       pairsRight: 'Todos os nomes ligados ao mesmo som.',
       pairsSome: 'Confira as ligações: cada nome tem o mesmo som que o seu par.',
       sequenceRight: 'Todas as notas no lugar.',

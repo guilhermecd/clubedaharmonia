@@ -1,7 +1,9 @@
 import { midiOf, whiteKeyNote } from '@clube/theory';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { pathSound } from '@clube/games';
 import { playKey } from '../audio/piano';
+import { playSound, stopSounds } from '../audio/sounds';
 import {
   MeterScoreView,
   KeyboardMinimap,
@@ -87,6 +89,17 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
   useEffect(() => {
     if (rightKey !== undefined) void playKey(rightKey);
   }, [rightKey, current]);
+  // T7.10: after the answer, the right path sounds from the lit key (FICHA: "tocar caminho correto")
+  const rightPath =
+    path && grade ? [question.keyboard.lit[0]!, ...(grade.result.correctKeys ?? [])].join(',') : undefined;
+  const playPath = (keys: string) =>
+    void stopSounds()
+      .catch(() => undefined)
+      .then(() => playSound(pathSound(keys.split(',').map(Number))))
+      .catch(() => undefined);
+  useEffect(() => {
+    if (rightPath !== undefined) playPath(rightPath);
+  }, [rightPath, current]);
   const marks: Record<number, KeyMark> = {};
   for (const key of answeredKeys) marks[key] = 'chosen';
   if (grade) {
@@ -116,7 +129,14 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
   const feedbackText =
     grade &&
     (isT7Find(question.prompt)
-      ? t7FindFeedback(t, question.prompt, resultOf(grade.result), answeredKeys, question.keyboard.lit[0])
+      ? t7FindFeedback(
+          t,
+          question.prompt,
+          resultOf(grade.result),
+          answeredKeys,
+          question.keyboard.lit[0],
+          grade.result.correctKeys ?? [],
+        )
       : findFeedback(
           t,
           question.prompt,
@@ -247,7 +267,11 @@ export function FindView({ question, game, part, paused, errorLine, frame }: Que
             result={resultOf(grade.result)}
             title={feedbackText!.title}
             line={feedbackText!.line}
-            onListen={() => void playKey(grade.result.correctKeys?.[0] ?? answeredKeys[0]!)}
+            onListen={() =>
+              rightPath !== undefined
+                ? playPath(rightPath)
+                : void playKey(grade.result.correctKeys?.[0] ?? answeredKeys[0]!)
+            }
             onContinue={game.next}
           />
         )

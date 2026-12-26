@@ -288,6 +288,7 @@ export function t7FindFeedback(
   result: Result,
   tapped: readonly number[],
   start: number | undefined,
+  correctKeys: readonly number[] = [],
 ): { title: string; line: string } {
   const f = tr(t);
   const title = f(`pitch.feedback.${result}`);
@@ -308,10 +309,19 @@ export function t7FindFeedback(
       return { title, line: f('pitch.hints.bar') };
     case 'path': {
       if (result === 'correct') return { title, line: f('pitch.feedback.pathRight') };
-      // each step from the key tapped before (the first from the lit key)
+      // each step from the key tapped before (the first from the lit key): an early mistake never hides
+      // the steps measured right after it (FICHA, Caminho das notas)
       const from = [start ?? 0, ...tapped];
-      const right = p.steps.filter((s, i) => tapped[i] !== undefined && tapped[i]! - from[i]! === s).length;
-      return { title, line: f('pitch.feedback.pathSteps', { right, total: p.steps.length }) };
+      const stepRight = p.steps.map((s, i) => tapped[i] !== undefined && tapped[i]! - from[i]! === s);
+      const right = stepRight.filter(Boolean).length;
+      const first = stepRight.indexOf(false);
+      const lines = [f('pitch.feedback.pathSteps', { right, total: p.steps.length })];
+      if (first >= 0)
+        lines.push(f('pitch.feedback.pathFirstWrong', { number: first + 1, step: stepText(t, p.steps[first]!) }));
+      // a step measured right from a key already off the path: the mistake carried on
+      if (stepRight.some((ok, i) => ok && correctKeys[i] !== undefined && tapped[i] !== correctKeys[i]))
+        lines.push(f('pitch.feedback.pathCarried'));
+      return { title, line: lines.join(' ') };
     }
   }
 }

@@ -1,6 +1,7 @@
 import { type KeyboardKey, type PitchedNote, keyboard } from '@clube/theory';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useMediaQuery } from '../../hooks';
 import { Icon } from '../atoms';
 
 /** How a key shows after a tap or an answer. */
@@ -132,6 +133,16 @@ export function PianoKeyboard({
   const blacks = keys.filter((k) => k.color === 'black');
   const scroller = useRef<HTMLDivElement>(null);
   const [scrolls, setScrolls] = useState(false);
+  // keys hidden past each end, for the arrows over the edges
+  const [hidden, setHidden] = useState({ left: false, right: false });
+  const portrait = useMediaQuery('(orientation: portrait)');
+  const findHidden = () => {
+    const box = scroller.current;
+    if (!box) return;
+    const left = box.scrollLeft > 1;
+    const right = box.scrollLeft + box.clientWidth < box.scrollWidth - 1;
+    if (left !== hidden.left || right !== hidden.right) setHidden({ left, right });
+  };
   const litKey = view.lit[0];
   // two keys lit (Tecla 1 or 2): the middle between them, so both are whole on a narrow screen
   const lastLit = view.lit.at(-1);
@@ -168,11 +179,15 @@ export function PianoKeyboard({
     window.addEventListener('resize', check);
     return () => window.removeEventListener('resize', check);
   }, [litKey, lastLit, reveal, view.first, view.whiteKeys, fit]);
-  // after the effect above, which moves the keyboard
+  // after the effect above, which moves the keyboard; each only sets what changed
   useEffect(() => {
-    findMiddleC();
-    window.addEventListener('resize', findMiddleC);
-    return () => window.removeEventListener('resize', findMiddleC);
+    const look = () => {
+      findMiddleC();
+      findHidden();
+    };
+    look();
+    window.addEventListener('resize', look);
+    return () => window.removeEventListener('resize', look);
   });
 
   const n = whites.length;
@@ -208,111 +223,148 @@ export function PianoKeyboard({
     // `fit` and `mini` take the width they are given: inside a centered column, keys with no width of
     // their own would shrink to nothing
     <div className={`flex flex-col ${mini || fit ? 'w-full' : ''} ${mini ? 'gap-1' : 'gap-2'}`}>
-      <div
-        ref={scroller}
-        onScroll={findMiddleC}
-        className="overflow-x-auto overscroll-x-contain rounded-xl"
-        role={interactive ? 'group' : 'img'}
-        aria-label={
-          interactive
-            ? t('keyboard.label', { count: n })
-            : (label ?? t(view.lit.length > 0 ? 'keyboard.litLabel' : 'keyboard.label', { count: n }))
-        }
-      >
-        {groups.length > 0 && (
-          <div className="relative mx-auto h-12" style={{ minWidth: fit ? 0 : n * MIN_WHITE, maxWidth: n * MAX_WHITE }}>
-            {groups.map((group, i) => {
-              const first = group[0]!;
-              const last = group.at(-1)!;
+      <div className="relative">
+        <div
+          ref={scroller}
+          onScroll={() => {
+            findMiddleC();
+            findHidden();
+          }}
+          className="overflow-x-auto overscroll-x-contain rounded-xl"
+          role={interactive ? 'group' : 'img'}
+          aria-label={
+            interactive
+              ? t('keyboard.label', { count: n })
+              : (label ?? t(view.lit.length > 0 ? 'keyboard.litLabel' : 'keyboard.label', { count: n }))
+          }
+        >
+          {groups.length > 0 && (
+            <div
+              className="relative mx-auto h-12"
+              style={{ minWidth: fit ? 0 : n * MIN_WHITE, maxWidth: n * MAX_WHITE }}
+            >
+              {groups.map((group, i) => {
+                const first = group[0]!;
+                const last = group.at(-1)!;
+                return (
+                  <button
+                    key={first.midi}
+                    type="button"
+                    data-group-area={first.midi}
+                    aria-label={t('keyboard.groupArea', { number: i + 1 })}
+                    disabled={disabled}
+                    onClick={() => onTap?.(first.midi)}
+                    className="absolute inset-y-0 rounded-t-xl border-2 border-b-0 border-borda bg-superficie"
+                    style={{
+                      left: `${((first.whiteIndex + 1 - 0.29) / n) * 100}%`,
+                      width: `${((last.whiteIndex - first.whiteIndex + 0.58) / n) * 100}%`,
+                    }}
+                  />
+                );
+              })}
+            </div>
+          )}
+          <div
+            className={`relative mx-auto flex ${mini ? 'h-[64px] md:h-[96px]' : `${short ? 'h-[160px]' : 'h-[196px]'} deitado:h-[128px] md:h-[220px]`}`}
+            style={{ minWidth: fit ? 0 : n * MIN_WHITE, maxWidth: n * MAX_WHITE }}
+          >
+            {whites.map((key, i) => {
+              const icon = markIcon(key.midi);
               return (
-                <button
-                  key={first.midi}
-                  type="button"
-                  data-group-area={first.midi}
-                  aria-label={t('keyboard.groupArea', { number: i + 1 })}
-                  disabled={disabled}
-                  onClick={() => onTap?.(first.midi)}
-                  className="absolute inset-y-0 rounded-t-xl border-2 border-b-0 border-borda bg-superficie"
-                  style={{
-                    left: `${((first.whiteIndex + 1 - 0.29) / n) * 100}%`,
-                    width: `${((last.whiteIndex - first.whiteIndex + 0.58) / n) * 100}%`,
-                  }}
-                />
+                <Key
+                  key={key.midi}
+                  data-midi={key.midi}
+                  data-mark={marks[key.midi]}
+                  {...keyProps(key.midi, whiteName(i))}
+                  className={[
+                    'flex h-full flex-1 flex-col items-center justify-end gap-1 rounded-b-xl border border-fora-borda pb-3 text-base font-bold transition-[background-color,transform]',
+                    KEY_FACE[face(key.midi)].white,
+                    interactive && !disabled ? 'active:scale-y-[0.98]' : '',
+                  ].join(' ')}
+                >
+                  {icon && <Icon name={icon} size={marks[key.midi] === 'missed' ? 16 : 22} />}
+                  {((middleC && key.midi === MIDDLE_C) || key.midi === dot) && (
+                    <span data-middle-c className="size-3 rounded-full bg-current" />
+                  )}
+                  {view.labels && <span>{noteName(key.note!)}</span>}
+                </Key>
+              );
+            })}
+            {blacks.map((key, i) => {
+              const icon = markIcon(key.midi);
+              return (
+                <Key
+                  key={key.midi}
+                  data-midi={key.midi}
+                  data-mark={marks[key.midi]}
+                  {...keyProps(key.midi, t('keyboard.blackKey', { number: i + 1 }))}
+                  className={[
+                    // the outline in the white of the keys is the gap of a real piano: a black key never
+                    // melts into a white one of the same color (two lit keys side by side, T7)
+                    'absolute top-0 flex h-[58%] -translate-x-1/2 flex-col items-center justify-end rounded-b-lg border-t-0 border-tecla-branca pb-2 text-texto-sobre-primaria',
+                    mini ? 'border' : 'border-2',
+                    KEY_FACE[face(key.midi)].black,
+                  ].join(' ')}
+                  style={{ left: `${((key.whiteIndex + 1) / n) * 100}%`, width: `${(0.58 / n) * 100}%` }}
+                >
+                  {icon && <Icon name={icon} size={18} />}
+                </Key>
               );
             })}
           </div>
-        )}
-        <div
-          className={`relative mx-auto flex ${mini ? 'h-[64px] md:h-[96px]' : `${short ? 'h-[160px]' : 'h-[196px]'} md:h-[220px]`}`}
-          style={{ minWidth: fit ? 0 : n * MIN_WHITE, maxWidth: n * MAX_WHITE }}
-        >
-          {whites.map((key, i) => {
-            const icon = markIcon(key.midi);
-            return (
-              <Key
-                key={key.midi}
-                data-midi={key.midi}
-                data-mark={marks[key.midi]}
-                {...keyProps(key.midi, whiteName(i))}
-                className={[
-                  'flex h-full flex-1 flex-col items-center justify-end gap-1 rounded-b-xl border border-fora-borda pb-3 text-base font-bold transition-[background-color,transform]',
-                  KEY_FACE[face(key.midi)].white,
-                  interactive && !disabled ? 'active:scale-y-[0.98]' : '',
-                ].join(' ')}
-              >
-                {icon && <Icon name={icon} size={marks[key.midi] === 'missed' ? 16 : 22} />}
-                {((middleC && key.midi === MIDDLE_C) || key.midi === dot) && (
-                  <span data-middle-c className="size-3 rounded-full bg-current" />
-                )}
-                {view.labels && <span>{noteName(key.note!)}</span>}
-              </Key>
-            );
-          })}
-          {blacks.map((key, i) => {
-            const icon = markIcon(key.midi);
-            return (
-              <Key
-                key={key.midi}
-                data-midi={key.midi}
-                data-mark={marks[key.midi]}
-                {...keyProps(key.midi, t('keyboard.blackKey', { number: i + 1 }))}
-                className={[
-                  // the outline in the white of the keys is the gap of a real piano: a black key never
-                  // melts into a white one of the same color (two lit keys side by side, T7)
-                  'absolute top-0 flex h-[58%] -translate-x-1/2 flex-col items-center justify-end rounded-b-lg border-t-0 border-tecla-branca pb-2 text-texto-sobre-primaria',
-                  mini ? 'border' : 'border-2',
-                  KEY_FACE[face(key.midi)].black,
-                ].join(' ')}
-                style={{ left: `${((key.whiteIndex + 1) / n) * 100}%`, width: `${(0.58 / n) * 100}%` }}
-              >
-                {icon && <Icon name={icon} size={18} />}
-              </Key>
-            );
-          })}
+          {way && <WayArrow keys={keys} whites={n} way={way} />}
+          {numbers && (
+            <div
+              className={`mx-auto flex font-extrabold ${mini ? 'text-xl leading-6' : 'pt-1 text-2xl leading-7 text-texto'}`}
+              style={{ minWidth: fit ? 0 : n * MIN_WHITE, maxWidth: n * MAX_WHITE }}
+              aria-hidden="true"
+            >
+              {whites.map((key) => (
+                <span key={key.midi} className="flex-1 text-center">
+                  {numbers.includes(key.midi) ? numbers.indexOf(key.midi) + 1 : ''}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
-        {way && <WayArrow keys={keys} whites={n} way={way} />}
-        {numbers && (
-          <div
-            className={`mx-auto flex font-extrabold ${mini ? 'text-xl leading-6' : 'pt-1 text-2xl leading-7 text-texto'}`}
-            style={{ minWidth: fit ? 0 : n * MIN_WHITE, maxWidth: n * MAX_WHITE }}
-            aria-hidden="true"
-          >
-            {whites.map((key) => (
-              <span key={key.midi} className="flex-1 text-center">
-                {numbers.includes(key.midi) ? numbers.indexOf(key.midi) + 1 : ''}
-              </span>
-            ))}
-          </div>
+        {interactive && scrolls && !fit && (
+          <>
+            {hidden.left && <EdgeArrow side="left" />}
+            {hidden.right && <EdgeArrow side="right" />}
+          </>
         )}
       </div>
       {interactive && scrolls && !fit && (
-        // keeps its place when the caller says it: the keys never move under the finger
+        // keeps its place when the caller says it: the keys never move under the finger. A phone
+        // held upright is told to turn: lying down, 15 white keys fit without dragging
         <p
-          className={`text-base text-texto-secundario ${middleCPlace === 'left' || middleCPlace === 'right' ? 'invisible' : ''}`}
+          className={`flex items-center gap-2 text-base ${portrait ? 'font-semibold text-texto' : 'text-texto-secundario'} ${middleCPlace === 'left' || middleCPlace === 'right' ? 'invisible' : ''}`}
         >
-          {t('keyboard.drag')}
+          {portrait && <Icon name="rotate" size={22} />}
+          {t(portrait ? 'keyboard.turn' : 'keyboard.drag')}
         </p>
       )}
+    </div>
+  );
+}
+
+/**
+ * Over an end of a keyboard that goes on past it: the keys fade into the page under an arrow, so
+ * the hidden keys are seen to be there. It lets taps through, and never points at the answer:
+ * it is there whenever keys are hidden on that side.
+ */
+function EdgeArrow({ side }: { side: 'left' | 'right' }) {
+  return (
+    <div
+      aria-hidden="true"
+      data-edge={side}
+      className={`pointer-events-none absolute inset-y-0 flex w-10 items-center text-texto ${
+        side === 'left'
+          ? 'left-0 justify-start rounded-l-xl bg-gradient-to-r'
+          : 'right-0 justify-end rounded-r-xl bg-gradient-to-l'
+      } from-fundo to-transparent`}
+    >
+      <Icon name={side === 'left' ? 'back' : 'forward'} size={28} />
     </div>
   );
 }

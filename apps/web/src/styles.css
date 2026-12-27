@@ -80,6 +80,16 @@
   --spacing-toque-min: var(--toque-min);
 }
 
+/*
+ * md: wide AND tall enough. A phone lying down (844×390) is wide but short: it keeps the phone
+ * layout (the round fills the screen, the feedback at the foot), never the computer one, where the
+ * title takes the whole screen and the keys fall below it. Same rule for max-md.
+ */
+@custom-variant md (@media (width >= 48rem) and (height > 30rem));
+@custom-variant max-md (@media not all and (width >= 48rem) and (height > 30rem));
+/* a phone lying down: the round drops what can wait, so the keys fit under the question */
+@custom-variant deitado (@media (orientation: landscape) and (height <= 30rem));
+
 /* Tailwind dark mode follows the same rule as the color tokens */
 @custom-variant dark {
   &:where([data-tema='escuro'], [data-tema='escuro'] *) {

@@ -5,6 +5,7 @@
 import { type Clef, LETTERS, type Letter, PRINTED_SIGNS, type PrintedSign } from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CLEFS, KeyboardDto, MeterScoreDto, PitchDto, UP_DOWN, oneOfBy, ref } from './parts.dto.js';
+import { SpelledNameDto, WrittenNoteDto } from './pitch.dto.js';
 
 // ---- Ache no instrumento
 
@@ -93,6 +94,27 @@ export class PathPromptDto {
   readonly type: 'path';
   @ApiProperty({ type: [Number], example: [2, -1], description: 'Semitones of each step, + going up' })
   readonly steps: readonly number[];
+  @ApiPropertyOptional({ type: SpelledNameDto, description: 'T8 (EM26, EM33): the scale the steps come from' })
+  readonly scale?: SpelledNameDto;
+}
+export class ScalePathPromptDto {
+  @ApiProperty({
+    enum: ['scalePath'],
+    description: 'T8: "Construa Ré maior subindo": one key per place from the last lit key; the steps are not told',
+  })
+  readonly type: 'scalePath';
+  @ApiProperty({ type: SpelledNameDto, description: 'The tonic of the scale' }) readonly scale: SpelledNameDto;
+  @ApiProperty({ enum: UP_DOWN }) readonly direction: 'up' | 'down';
+}
+export class InScalePromptDto {
+  @ApiProperty({
+    enum: ['inScale'],
+    description: 'T8 (EM60): "toque qualquer nota de Dó maior mais aguda, até o Sol": any right key counts',
+  })
+  readonly type: 'inScale';
+  @ApiProperty({ type: SpelledNameDto }) readonly scale: SpelledNameDto;
+  @ApiProperty({ enum: UP_DOWN }) readonly direction: 'up' | 'down';
+  @ApiProperty({ type: PitchDto, description: 'The last note allowed' }) readonly limit: PitchDto;
 }
 export class MeasurePromptDto {
   @ApiProperty({ enum: ['measure'], description: '"Toque a nota marcada" in whole bars' }) readonly type: 'measure';
@@ -117,6 +139,8 @@ export const FIND_PROMPTS = {
   cancel: CancelPromptDto,
   path: PathPromptDto,
   measure: MeasurePromptDto,
+  scalePath: ScalePathPromptDto,
+  inScale: InScalePromptDto,
 } as const;
 export type FindPromptDto =
   InstanceType<(typeof FIND_PROMPTS)[keyof typeof FIND_PROMPTS]> | InsideTwoPromptDto | InsideThreePromptDto;
@@ -198,11 +222,27 @@ export class SpelledPlacePromptDto {
   @ApiProperty({ enum: LETTERS }) readonly letter: Letter;
   @ApiProperty({ enum: PRINTED_SIGNS }) readonly sign: PrintedSign;
 }
+export class ScaleDegreePlacePromptDto {
+  @ApiProperty({ enum: ['scaleDegree'], description: 'T8 (EM40): "Escreva o grau 7 de Sol maior" (place and sign)' })
+  readonly type: 'scaleDegree';
+  @ApiProperty({ type: SpelledNameDto }) readonly scale: SpelledNameDto;
+  @ApiProperty({ example: 7, description: '2 to 7' }) readonly degree: number;
+}
+export class FixWrittenPlacePromptDto {
+  @ApiProperty({ enum: ['fixWritten'], description: 'T8 (EM46): "Corrija o grau 7 de Dó maior" from the wrong note' })
+  readonly type: 'fixWritten';
+  @ApiProperty({ type: SpelledNameDto }) readonly scale: SpelledNameDto;
+  @ApiProperty({ example: 7 }) readonly degree: number;
+  @ApiProperty({ type: WrittenNoteDto, description: 'The note as it was written (wrong)' })
+  readonly written: WrittenNoteDto;
+}
 export const PLACE_PROMPTS = {
   note: NotePlacePromptDto,
   key: KeyPlacePromptDto,
   step: StepPlacePromptDto,
   otherClef: OtherClefPlacePromptDto,
   spelled: SpelledPlacePromptDto,
+  scaleDegree: ScaleDegreePlacePromptDto,
+  fixWritten: FixWrittenPlacePromptDto,
 } as const;
 export type PlacePromptDto = InstanceType<(typeof PLACE_PROMPTS)[keyof typeof PLACE_PROMPTS]>;

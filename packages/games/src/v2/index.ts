@@ -15,6 +15,15 @@ export {
   T7_REVIEW_SOURCES,
 } from '../pitch/t7-v2';
 import { T7_V2 } from '../pitch/t7-v2';
+export {
+  T8_FAMILIES,
+  T8_FINAL_VARIANTS,
+  T8_MODALITIES,
+  T8_OBJECTIVES,
+  T8_OBJECTIVE_COMPETENCIES,
+  T8_RECIPES,
+  T8_REVIEW_SOURCES,
+} from '../scale/t8-v2';
 import { T8_V2 } from '../scale/t8-v2';
 import { type LevelSpec, type V2Question, drawLevel, evidenceOf } from './rounds';
 

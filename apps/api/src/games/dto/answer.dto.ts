@@ -104,16 +104,17 @@ export class SubmitAnswerDto {
     example: [2, 0, 1],
     description:
       'T1 v2.0, soundSequence: the card (pitchOrder, lengthOrder: each card once) or the arrow (path: by its position in `arrows`, any number of times) put in each place, in order. ' +
-      'T5 v2.0, fill: the pieces chosen, by their position in `bank` (exactly `pieces`, any of them many times, any order; T6: one piece when the bar lacks one); rhythmSequence: the card of each place, by its position in `cards`',
+      'T5 v2.0, fill: the pieces chosen, by their position in `bank` (exactly `pieces`, any of them many times, any order; T6: one piece when the bar lacks one); rhythmSequence: the card of each place, by its position in `cards`. ' +
+      'T8, scaleSequence: the bank item put in each empty place, in order (up to 7 places; a bank of up to 21 items)',
   })
   @IsOptional()
   @IsArray()
   // T6 (Monte o compasso): a bar may lack a single piece; each question checks its own count
   @ArrayMinSize(1)
-  @ArrayMaxSize(6)
+  @ArrayMaxSize(7)
   @IsInt({ each: true })
   @Min(0, { each: true })
-  @Max(5, { each: true })
+  @Max(20, { each: true })
   order?: number[];
 
   @ApiPropertyOptional({

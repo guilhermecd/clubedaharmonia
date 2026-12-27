@@ -7,6 +7,7 @@ import {
   isPlayableSubstage,
   newSeed,
   partPracticeLevels,
+  levelHasGame,
   partsWithGame,
 } from '@clube/games';
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
@@ -52,7 +53,9 @@ export class ModesService {
   /** The stages the student has opened and the games of each one. */
   async practiceOptions(user: AuthUser): Promise<PracticeOptionsDto> {
     const classroomsId = await studentClassroom(this.enrollments, user);
-    const opened = new Set((await this.trail.progress(user.id, classroomsId)).map((r) => r.substage));
+    const rows = await this.trail.progress(user.id, classroomsId);
+    const opened = new Set(rows.map((r) => r.substage));
+    const reached = new Map(rows.map((r) => [r.substage, this.practiceLevel(r)]));
     return {
       stages: this.catalog.trail().map((stage) => {
         const open = stage.substages.some((s) => opened.has(s.id));
@@ -61,13 +64,21 @@ export class ModesService {
           open,
           games: PRACTICE_GAMES.map((game) => {
             const parts = partsWithGame(stage, game);
-            const blocked = parts.length === 0 ? 'notInStage' : parts.some((p) => opened.has(p)) ? null : 'notOpenYet';
+            // open, and with questions of the game at the level reached there
+            const ready = parts.some((p) => reached.has(p) && levelHasGame(p, reached.get(p)!, game));
+            const blocked = parts.length === 0 ? 'notInStage' : ready ? null : 'notOpenYet';
             return { game, available: open && blocked === null, blocked };
           }),
           parts: stage.substages.filter((s) => opened.has(s.id) && trainable(s)).map((s) => s.id),
         };
       }),
     };
+  }
+
+  /** The level a part is trained at in Treino livre: the one reached, the last for a part done. */
+  private practiceLevel(row: { substage: string; level: number; completedAt: Date | null }): number {
+    const levels = this.catalog.findSubstage(row.substage)!.substage.levels;
+    return row.completedAt ? levels : Math.min(row.level, levels);
   }
 
   /**
@@ -82,8 +93,8 @@ export class ModesService {
     const parts = partsWithGame(stage, game).flatMap((id) => {
       const row = rows.get(id);
       if (!row) return [];
-      const levels = this.catalog.findSubstage(id)!.substage.levels;
-      return [{ substage: id, level: row.completedAt ? levels : Math.min(row.level, levels) }];
+      const level = this.practiceLevel(row);
+      return levelHasGame(id, level, game) ? [{ substage: id, level }] : [];
     });
     if (parts.length === 0) throw new ConflictException('no open part of this stage uses this game');
     const seed = newSeed();

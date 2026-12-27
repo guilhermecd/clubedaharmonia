@@ -282,6 +282,17 @@ export class LeapOptionDto {
   @ApiProperty({ enum: UP_DOWN }) readonly direction: 'up' | 'down';
 }
 
+// T8
+export class StepsOptionDto {
+  @ApiProperty({ enum: ['steps'] }) readonly kind: 'steps';
+  @ApiProperty({ type: [Number], example: [2, 2, 1, 2, 2, 2, 1], description: 'A still diagram of steps: 1 ST, 2 T' })
+  readonly value: readonly number[];
+}
+export class KeysOptionDto {
+  @ApiProperty({ enum: ['keys'] }) readonly kind: 'keys';
+  @ApiProperty({ type: KeyboardDto, description: 'A still keyboard with the keys heard lit' }) readonly value: KeyboardDto;
+}
+
 export const LISTEN_OPTIONS = {
   text: TextOptionDto,
   arrow: ArrowOptionDto,
@@ -299,6 +310,8 @@ export const LISTEN_OPTIONS = {
   meter: MeterOptionDto,
   score: ScoreOptionDto,
   leap: LeapOptionDto,
+  steps: StepsOptionDto,
+  keys: KeysOptionDto,
 } as const;
 export type ListenOptionDto = InstanceType<(typeof LISTEN_OPTIONS)[keyof typeof LISTEN_OPTIONS]>;
 

@@ -11,6 +11,7 @@ import { FIND_PROMPTS, INSIDE_PROMPT, NAME_STIMULI, PLACE_PROMPTS } from './prom
 import { QUESTION_DTOS, SEQUENCE_QUESTION } from './questions.dto.js';
 import { PITCH_MODELS } from './pitch.dto.js';
 import { RHYTHM_MODELS } from './rhythm.dto.js';
+import { SCALE_MODELS } from './scale.dto.js';
 
 const UNIONS = [SEQUENCE_QUESTION, INSIDE_PROMPT] as const;
 
@@ -38,6 +39,7 @@ export const QUESTION_MODELS = [
     ...Object.values(LISTEN_OPTIONS),
     ...RHYTHM_MODELS,
     ...PITCH_MODELS,
+    ...SCALE_MODELS,
   ]),
 ];
 

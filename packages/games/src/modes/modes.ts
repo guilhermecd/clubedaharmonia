@@ -14,7 +14,7 @@ import { type TrailAnswer, type TrailQuestion, missedCard, missedNote } from '..
 import { optionKey } from '../listen/questions';
 import { findStage } from '../trail/stages';
 import { TRAIL_RULES, type Stage, type TrailGame } from '../trail/types';
-import { drawEvidencedRound, drawTrailRound, isPlayableSubstage, levelsOf } from '../v2';
+import { drawEvidencedRound, drawTrailRound, isPlayableSubstage, levelSpec, levelsOf } from '../v2';
 import { evidenceOf } from '../v2/rounds';
 
 /**
@@ -40,6 +40,17 @@ export function partsWithGame(stage: Stage, game: TrailGame): string[] {
   return stage.substages
     .filter((s) => (s.game === game || s.extraGames?.includes(game)) && s.assetsReady && isPlayableSubstage(s.id))
     .map((s) => s.id);
+}
+
+/**
+ * True when a level of a part has questions of a game (its recipe or a variant of it): a part
+ * may use a game only from a later level (T8.2 builds the formula from its level 2), so the game
+ * is not there yet for who has reached only the first one.
+ */
+export function levelHasGame(substage: string, level: number, game: TrailGame): boolean {
+  const spec = levelSpec(substage, level);
+  if (!spec) return true;
+  return [spec.recipe, ...(spec.variants ?? [])].some((recipe) => recipe.some((line) => line.family.game === game));
 }
 
 /** The games of Treino livre a stage of a trail has (playable parts only). */

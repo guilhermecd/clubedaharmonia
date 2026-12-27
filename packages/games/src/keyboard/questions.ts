@@ -850,7 +850,8 @@ export function answerFits(question: TrailQuestion, answer: TrailAnswer): boolea
     return 'pairs' in answer && [...answer.pairs].sort().join() === question.cards.map((_, i) => i).join();
   }
   if (question.kind === 'notePairs') {
-    return 'pairs' in answer && [...answer.pairs].sort().join() === question.left.map((_, i) => i).join();
+    // T8 (EM20): the degrees instead of names on the left
+    return 'pairs' in answer && [...answer.pairs].sort().join() === question.matches.map((_, i) => i).join();
   }
   if (question.kind === 'sequence') {
     if (!('names' in answer) || answer.names.length !== question.notes.length) return false;

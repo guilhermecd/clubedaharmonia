@@ -145,7 +145,7 @@ bloqueada, outro app, gravação de tela) e o `resume()` pode nunca terminar: o 
 em silêncio, até recarregar a página. Por isso todo toque retoma o contexto dentro do próprio toque
 (`installAudioWake`), a espera tem limite (`START_TIMEOUT_MS`) e um contexto travado ou
 interrompido é trocado por um novo no toque seguinte; o que era do contexto antigo (samplers) se
-recarrega por `onContextReplaced`.
+recarrega por `onContextReplaced`. Depois que a página sai da tela (tela bloqueada, outro app), o primeiro toque na volta também troca o contexto: o iOS pode dizer `running` sem que nada saia.
 
 ## 4. Mecânica nova (T5 à T12): o caminho
 

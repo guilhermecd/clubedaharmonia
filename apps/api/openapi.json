@@ -2543,6 +2543,10 @@
           "stampEarned": {
             "type": "boolean",
             "description": "This round finished the part by the trail rule and saved it now: the student earned its stamp. False when the part was already finished (another tab), not saved, or not finished"
+          },
+          "stageStampEarned": {
+            "type": "boolean",
+            "description": "This round finished the stage's last part and saved it now: the student earned the stage's special sticker too (stageDone and stampEarned)"
           }
         },
         "required": [
@@ -2558,7 +2562,8 @@
           "nextStage",
           "nextStageReady",
           "roundsInStage",
-          "stampEarned"
+          "stampEarned",
+          "stageStampEarned"
         ]
       },
       "AnswerResultDto": {
@@ -3352,18 +3357,45 @@
           "earnedOn"
         ]
       },
+      "StageStampDto": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "example": "T2"
+          },
+          "earnedOn": {
+            "type": "string",
+            "example": "2026-12-12",
+            "description": "Day the last part of the stage was finished (São Paulo)"
+          }
+        },
+        "required": [
+          "stage",
+          "earnedOn"
+        ]
+      },
       "StampsDto": {
         "type": "object",
         "properties": {
           "stamps": {
+            "description": "One per part finished by the trail rule",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/StampDto"
             }
+          },
+          "stages": {
+            "description": "One per stage done, read from its parts (nothing saved apart)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StageStampDto"
+            }
           }
         },
         "required": [
-          "stamps"
+          "stamps",
+          "stages"
         ]
       },
       "SubstageDto": {

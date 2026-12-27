@@ -308,8 +308,20 @@ export class StampDto {
   earnedOn: string;
 }
 
+/** The special sticker of a stage: every ready part of it finished by the trail rule. */
+export class StageStampDto {
+  @ApiProperty({ example: 'T2' })
+  stage: string;
+
+  @ApiProperty({ example: '2026-12-12', description: 'Day the last part of the stage was finished (São Paulo)' })
+  earnedOn: string;
+}
+
 /** The student's stamps, in trail order: only the ones they have. */
 export class StampsDto {
-  @ApiProperty({ type: [StampDto] })
+  @ApiProperty({ type: [StampDto], description: 'One per part finished by the trail rule' })
   stamps: StampDto[];
+
+  @ApiProperty({ type: [StageStampDto], description: 'One per stage done, read from its parts (nothing saved apart)' })
+  stages: StageStampDto[];
 }

@@ -60,7 +60,7 @@
     }
   }
 
-  /* a stamp just earned (round result): pressed in once, short; off with prefers-reduced-motion */
+  /* a sticker just earned (round result): pressed in once, short; off with prefers-reduced-motion */
   --animate-stamp: stamp 0.35s ease-out both;
   @keyframes stamp {
     from {

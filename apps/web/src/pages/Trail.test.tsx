@@ -213,6 +213,7 @@ describe('trail round', () => {
     nextStageReady: false,
     roundsInStage: 1,
     stampEarned: false,
+    stageStampEarned: false,
     ...extra,
   });
 
@@ -311,15 +312,17 @@ describe('trail round', () => {
     expect(screen.getByRole('button', { name: 'Voltar ao início' })).toBeInTheDocument();
   });
 
-  it('the round that finished the part shows its stamp after the grade', async () => {
+  it('the round that finished the part shows its sticker after the grade', async () => {
     await play(outcome({ outcome: 'substageDone', goodRounds: 2, nextSubstage: 'T3.6', stampEarned: true }), 10);
     expect(await screen.findByRole('heading', { name: 'Parte concluída!' })).toBeInTheDocument();
     // the part is done: every piece green, and nothing left to say
     const done = screen.getByRole('img', { name: 'Nível 1 de 1' });
     expect([...done.querySelectorAll('[data-round]')].every((p) => p.classList.contains('bg-acerto'))).toBe(true);
-    const stamp = screen.getByRole('img', { name: /^Carimbo da parte 5, / });
-    expect(screen.getByText('Você ganhou um carimbo!')).toBeInTheDocument();
+    const stamp = screen.getByRole('img', { name: /^Figurinha da parte 5, / });
+    expect(stamp).toHaveAttribute('data-tier', 'part');
+    expect(screen.getByText('Nova figurinha!')).toBeInTheDocument();
     expect(screen.getByText(/^Parte 5 · /)).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /^Figurinha especial/ })).not.toBeInTheDocument();
     // the part that opened names the button
     expect(screen.getByRole('button', { name: 'Continuar: Leia e toque' })).toBeInTheDocument();
     // after the grade, never before it
@@ -341,48 +344,61 @@ describe('trail round', () => {
     expect(router.state.location.pathname).toBe('/student/trail/part/T3.3');
   });
 
-  it('a part already finished (another tab) or an answer sent again announce no stamp', async () => {
+  it('a part already finished (another tab) or an answer sent again announce no sticker', async () => {
     await play(outcome({ outcome: 'substageDone', goodRounds: 2, stampEarned: false }), 10);
     expect(await screen.findByRole('heading', { name: 'Parte concluída!' })).toBeInTheDocument();
-    expect(screen.queryByText('Você ganhou um carimbo!')).not.toBeInTheDocument();
+    expect(screen.queryByText('Nova figurinha!')).not.toBeInTheDocument();
     // no part opened next: the button stays as it was
     expect(screen.getByRole('button', { name: 'Voltar à etapa' })).toBeInTheDocument();
   });
 
-  it('the grade came back without the trail result: the plain result, no stamp', async () => {
+  it('the grade came back without the trail result: the plain result, no sticker', async () => {
     await play(null, 10);
     expect(await screen.findByRole('button', { name: 'Jogar de novo' })).toBeInTheDocument();
-    expect(screen.queryByText('Você ganhou um carimbo!')).not.toBeInTheDocument();
-    expect(screen.queryByRole('img', { name: /^Carimbo/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/figurinha/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /^Figurinha/ })).not.toBeInTheDocument();
   });
 
-  it('the last part of the stage: the stamp right under the title', async () => {
-    await play(outcome({ outcome: 'stageDone', goodRounds: 2, nextStage: 'T4', stampEarned: true }), 10);
+  it("the last part of the stage: one card with the stage's silver sticker and the part's, under the title", async () => {
+    await play(
+      outcome({ outcome: 'stageDone', goodRounds: 2, nextStage: 'T4', stampEarned: true, stageStampEarned: true }),
+      10,
+    );
     const title = await screen.findByRole('heading', { name: 'Etapa concluída!' });
-    const stamp = screen.getByRole('img', { name: /^Carimbo da parte 5, / });
-    expect(title.compareDocumentPosition(stamp) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getByText('Você ganhou um carimbo!')).toBeInTheDocument();
+    const medal = screen.getByRole('img', { name: 'Figurinha especial da etapa T3, Pauta e clave de sol' });
+    const part = screen.getByRole('img', { name: /^Figurinha da parte 5, / });
+    expect(medal).toHaveAttribute('data-tier', 'stage');
+    expect(title.compareDocumentPosition(medal) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // both in the same card, said once
+    expect(medal.closest('[data-earned]')).toBe(part.closest('[data-earned]'));
+    expect(screen.getByText('Novas figurinhas!')).toBeInTheDocument();
+    expect(screen.queryByText('Nova figurinha!')).not.toBeInTheDocument();
+    expect(screen.getByText('Figurinha especial da etapa T3 · Pauta e clave de sol')).toBeInTheDocument();
   });
 });
 
-describe('Meus carimbos', () => {
+describe('Meu álbum musical', () => {
   beforeEach(() => session.set({ accessToken: 'token', user: student as never }));
 
   it('the map leads to it', async () => {
     fakeApiRoutes({ 'GET /trail': [200, trail] });
     renderAt('/student/trail');
-    expect(await screen.findByRole('link', { name: 'Meus carimbos' })).toHaveAttribute('href', '/student/stamps');
+    expect(await screen.findByRole('link', { name: 'Meu álbum musical' })).toHaveAttribute('href', '/student/stamps');
   });
 
-  it('without stamps: how to earn the first one', async () => {
-    fakeApiRoutes({ 'GET /trail/stamps': [200, { stamps: [] }] });
+  it('without stickers: a page for each stage reached, every place empty, and how the first one comes', async () => {
+    fakeApiRoutes({ 'GET /trail': [200, trail], 'GET /trail/stamps': [200, { stamps: [], stages: [] }] });
     renderAt('/student/stamps');
-    expect(await screen.findByText('Conclua uma parte da trilha para ganhar o primeiro carimbo.')).toBeInTheDocument();
-    expect(screen.queryByRole('img', { name: /^Carimbo/ })).not.toBeInTheDocument();
+    expect(await screen.findByText(ptBR.trail.stamps.empty)).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: /^Figurinha/ })).not.toBeInTheDocument();
+    const t1 = screen.getByRole('region', { name: 'T1 · O som' });
+    expect(within(t1).getAllByRole('img', { name: /^Espaço da figurinha da parte/ })).toHaveLength(7);
+    expect(within(t1).getByRole('img', { name: 'Espaço da figurinha especial da etapa T1' })).toBeInTheDocument();
   });
 
-  it('only the stamps the student has, by stage, with the part and the day', async () => {
+  it('pages only for the stages reached, in trail order; earned stickers with the part and the day, the rest as places', async () => {
     fakeApiRoutes({
+      'GET /trail': [200, trail],
       'GET /trail/stamps': [
         200,
         {
@@ -390,17 +406,43 @@ describe('Meus carimbos', () => {
             { stage: 'T1', substage: 'T1.1', earnedOn: '2026-12-10' },
             { stage: 'T2', substage: 'T2.3', earnedOn: '2026-12-12' },
           ],
+          stages: [],
         },
       ],
     });
     renderAt('/student/stamps');
     const t2 = await screen.findByRole('region', { name: 'T2 · Notas no teclado' });
-    expect(within(t2).getByRole('img', { name: 'Carimbo da parte 3, Toque a nota' })).toBeInTheDocument();
-    expect(within(t2).getByText('Toque a nota')).toBeInTheDocument();
+    expect(within(t2).getByRole('img', { name: 'Figurinha da parte 3, Toque a nota' })).toBeInTheDocument();
     expect(within(t2).getByText('12 de dezembro')).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: /^T1 · / })).toBeInTheDocument();
-    expect(screen.getAllByRole('img', { name: /^Carimbo/ })).toHaveLength(2);
-    // no percentage and no list of what is missing
-    expect(screen.queryByText(/%|faltam|de \d+ partes/i)).not.toBeInTheDocument();
+    expect(within(t2).getAllByRole('img', { name: /^Espaço da figurinha da parte/ })).toHaveLength(7);
+    expect(screen.getAllByRole('region').map((r) => r.getAttribute('data-album-stage'))).toEqual(['T1', 'T2']);
+    // the locked T3 and the stages not built have no page: nothing that cannot be earned now
+    expect(screen.queryByRole('region', { name: /^T3 · / })).not.toBeInTheDocument();
+    expect(screen.getByText(ptBR.trail.stamps.more)).toBeInTheDocument();
+    expect(screen.getAllByRole('img', { name: /^Figurinha da parte/ })).toHaveLength(2);
+    // no count, no percentage, no comparison
+    expect(screen.queryByText(/%|faltam|de \d+|ranking|colegas/i)).not.toBeInTheDocument();
+  });
+
+  it('a stage done: its silver sticker at the top of its page, with the day', async () => {
+    fakeApiRoutes({
+      'GET /trail': [200, trail],
+      'GET /trail/stamps': [
+        200,
+        {
+          stamps: [1, 2, 3, 4, 5, 6, 7].map((n) => ({ stage: 'T1', substage: `T1.${n}`, earnedOn: '2026-12-10' })),
+          stages: [{ stage: 'T1', earnedOn: '2026-12-11' }],
+        },
+      ],
+    });
+    renderAt('/student/stamps');
+    const t1 = await screen.findByRole('region', { name: 'T1 · O som' });
+    const medal = within(t1).getByRole('img', { name: 'Figurinha especial da etapa T1, O som' });
+    expect(medal).toHaveAttribute('data-tier', 'stage');
+    expect(within(t1).getByText('Figurinha especial da etapa T1 · 11 de dezembro')).toBeInTheDocument();
+    expect(within(t1).queryByRole('img', { name: /^Espaço/ })).not.toBeInTheDocument();
+    // T2 is open: its special place still waits
+    const t2 = screen.getByRole('region', { name: 'T2 · Notas no teclado' });
+    expect(within(t2).getByRole('img', { name: 'Espaço da figurinha especial da etapa T2' })).toBeInTheDocument();
   });
 });

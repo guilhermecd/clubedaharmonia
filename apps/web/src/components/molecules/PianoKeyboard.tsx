@@ -277,7 +277,10 @@ export function PianoKeyboard({
                 data-mark={marks[key.midi]}
                 {...keyProps(key.midi, t('keyboard.blackKey', { number: i + 1 }))}
                 className={[
-                  'absolute top-0 flex h-[58%] -translate-x-1/2 flex-col items-center justify-end rounded-b-lg pb-2 text-texto-sobre-primaria',
+                  // the outline in the white of the keys is the gap of a real piano: a black key never
+                  // melts into a white one of the same color (two lit keys side by side, T7)
+                  'absolute top-0 flex h-[58%] -translate-x-1/2 flex-col items-center justify-end rounded-b-lg border-t-0 border-tecla-branca pb-2 text-texto-sobre-primaria',
+                  mini ? 'border' : 'border-2',
                   KEY_FACE[face(key.midi)].black,
                 ].join(' ')}
                 style={{ left: `${((key.whiteIndex + 1) / n) * 100}%`, width: `${(0.58 / n) * 100}%` }}

@@ -90,6 +90,23 @@ describe('the audio context on phones (iOS suspends it)', () => {
     expect(audio.made).toBe(made + 1);
   });
 
+  it('after the screen is locked, the next tap makes a new context even if iOS still says running', async () => {
+    const { installAudioWake, loadTone } = await load();
+    installAudioWake();
+    await loadTone();
+    const made = audio.made;
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+    visibility.mockReturnValue('visible');
+    document.dispatchEvent(new Event('visibilitychange'));
+    document.dispatchEvent(new Event('pointerdown'));
+    expect(audio.made).toBe(made + 1);
+    // once: the taps after that keep the new context
+    document.dispatchEvent(new Event('pointerdown'));
+    expect(audio.made).toBe(made + 1);
+    visibility.mockRestore();
+  });
+
   it('before the first sound, a tap does nothing (Tone.js is not loaded yet)', async () => {
     const { wakeAudio } = await load();
     wakeAudio();

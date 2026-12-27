@@ -10,6 +10,7 @@ import {
   TRAIL,
 } from '@clube/games';
 import { ptBR } from '@clube/i18n';
+import { midiOf, parsePitchedNote } from '@clube/theory';
 import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -794,5 +795,74 @@ describe('v2.0: what the 1.0 screens also tested', () => {
     expect(feedback).toHaveTextContent(`Quase! ${rest.length} de ${q.answer.length} certas.`);
     const places = within(screen.getByRole('list', { name: 'Sua sequência' })).getAllByRole('listitem');
     expect(places.map((li) => li.dataset.result)).toEqual(['wrong', 'wrong', ...rest.map(() => 'correct')]);
+  });
+});
+
+describe('T8 · Monte a escala com nome e sinal (EM25): the pitches sent to the audio', () => {
+  beforeEach(() => {
+    session.set({ accessToken: 'token', user: student as never });
+    localStorage.setItem('clube.volumeChecked', '1');
+    sounds.playSound.mockClear();
+  });
+
+  /** Fills each place with the sign and then the letter of a bank name, and taps "Pronto". */
+  async function spell(q: Extract<TrailQuestion, { kind: 'scaleSequence' }>, order: readonly number[]) {
+    const user = userEvent.setup();
+    const signs = await screen.findByRole('group', { name: ptBR.scale.sequence.signs });
+    const letters = screen.getByRole('group', { name: ptBR.scale.sequence.letters });
+    for (const i of order) {
+      const card = q.bank[i]!;
+      if (card.kind !== 'name') throw new Error('EM25 has names');
+      const { letter, accidental } = card.note.note;
+      const sign =
+        accidental > 0 ? ptBR.pitch.signs.sharp : accidental < 0 ? ptBR.pitch.signs.flat : ptBR.scale.sequence.noSign;
+      await user.click(within(signs).getByRole('button', { name: sign }));
+      await user.click(within(letters).getAllByRole('button')['CDEFGAB'.indexOf(letter)]!);
+    }
+    await user.click(screen.getByRole('button', { name: ptBR.sequence.ready }));
+    const feedback = await screen.findByRole('status');
+    await user.click(within(feedback).getByRole('button', { name: ptBR.round.listenNote }));
+    return feedback;
+  }
+  const heard = () =>
+    (sounds.playSound.mock.lastCall![0] as { events: { pitch: string }[] }).events.map((e) => e.pitch);
+  const semitones = (pitches: readonly string[]) => {
+    const midi = pitches.map((p) => midiOf(parsePitchedNote(p)));
+    return midi.slice(1).map((m, i) => m - midi[i]!);
+  };
+  const whole = (q: TrailQuestion) => q.kind === 'scaleSequence' && q.spelling === true && q.slots.length === 8;
+
+  it('the whole scale right sounds one octave up, T T ST T T T ST: never back an octave after the Si', async () => {
+    const { questions } = serve('T8.4', 1, whole, (part, level, seed) =>
+      drawEvidencedRound(part, level, seed).map((q) => q.question),
+    );
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'scaleSequence' }>;
+    renderAt('/student/trail/part/T8.4/play');
+    const feedback = await spell(q, q.answer);
+    expect(feedback).toHaveAttribute('data-result', 'correct');
+    const pitches = heard();
+    expect(pitches).toHaveLength(8);
+    expect(semitones(pitches)).toEqual([2, 2, 1, 2, 2, 2, 1]);
+    expect(pitches[0]!.slice(0, -1)).toBe(pitches[7]!.slice(0, -1));
+  });
+
+  it('a wrong spelling is ~ or ✗, and the right scale sounds, in its register', async () => {
+    const { questions } = serve('T8.4', 1, whole, (part, level, seed) =>
+      drawEvidencedRound(part, level, seed).map((q) => q.question),
+    );
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'scaleSequence' }>;
+    renderAt('/student/trail/part/T8.4/play');
+    // every name with no sign: the place of the ♯ is wrong
+    const unsigned = q.answer.map((i) => {
+      const card = q.bank[i]!;
+      if (card.kind !== 'name') throw new Error('EM25 has names');
+      return q.bank.findIndex(
+        (b) => b.kind === 'name' && b.note.note.letter === card.note.note.letter && b.note.note.accidental === 0,
+      );
+    });
+    const feedback = await spell(q, unsigned);
+    expect(feedback).not.toHaveAttribute('data-result', 'correct');
+    expect(semitones(heard())).toEqual([2, 2, 1, 2, 2, 2, 1]);
+    expect(heard().some((p) => p.includes('#'))).toBe(true);
   });
 });

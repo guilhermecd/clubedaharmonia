@@ -79,6 +79,19 @@ export function midiOf(p: PitchedNote): number {
   return (p.octave + 1) * 12 + letterSemitones(p.note.letter) + p.note.accidental;
 }
 
+/**
+ * A name put in the register of a line that goes one way: the nearest note with its letter above
+ * `from` (up) or below it (down), by the letters, never by the sound. The octave follows the
+ * spelling: after Si4 going up, Dó is Dó5; after Dó5 going down, Si is Si4; after Si4, Si♯ is a
+ * step of seven letters (Si♯5), never the same letter again. Used to sound names written without
+ * a register (the bank of names and signs of T8).
+ */
+export function nextInRegister(from: PitchedNote, note: Note, direction: 'up' | 'down'): PitchedNote {
+  const ahead = (letterIndex(note.letter) - letterIndex(from.note.letter) + 7) % 7 || 7;
+  const steps = direction === 'up' ? ahead : -((7 - ahead) % 7 || 7);
+  return { note, octave: diatonicShift(from, steps).octave };
+}
+
 /** Name used by audio libraries such as Tone.js: "C4", "F#5", "Bb3". */
 export function toScientificPitch(p: PitchedNote): string {
   const accidental = p.note.accidental > 0 ? '#'.repeat(p.note.accidental) : 'b'.repeat(-p.note.accidental);

@@ -1,4 +1,4 @@
-import { type ScaleItem, filledRow, melodyPlacesRight, scaleItemKey } from '@clube/games';
+import { type ScaleItem, filledRow, melodyPlacesRight, rowPitches, scaleItemKey } from '@clube/games';
 import { type Letter, type PrintedSign, pitchedNote } from '@clube/theory';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -55,13 +55,11 @@ export function ScaleSequenceView({ question, game, paused, frame }: QuestionVie
   const rightCount = right && given ? placesRight(question.bank, right, given, rightPlaces) : 0;
   const example = right ? filledRow(question, right).map((item) => scaleItemWord(t, item)) : [];
   const feedback = result && scaleSequenceFeedback(t, question, result, rightCount, example);
-  // after the answer the row sounds: the student's when right, else the right one
-  const heard = (order: readonly number[]) =>
-    filledRow(question, order).flatMap((item) => (item.kind === 'name' ? [item.note] : []));
+  // after the answer the row sounds, each name in its register: the student's when right, else the right one
   const playRow =
     question.ask === 'buildSteps' || !right
       ? undefined
-      : () => void playStaffNotes(heard(result === 'correct' && given ? given : right));
+      : () => void playStaffNotes(rowPitches(question, result === 'correct' && given ? given : right));
   return (
     <RoundTemplate
       {...frame}

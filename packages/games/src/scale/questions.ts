@@ -8,7 +8,7 @@
  * is right by what is put in it (a name by its spelling, a step by its size), never by which card:
  * two cards with the same name are the same answer.
  */
-import { type Clef, type PitchedNote, type WrittenNote, belongsToMajor, midiOf } from '@clube/theory';
+import { type Clef, type PitchedNote, type WrittenNote, belongsToMajor, midiOf, nextInRegister } from '@clube/theory';
 import type { NoteName } from '../pitch/questions';
 
 /** What goes in a place: a name (its octave kept for the sound, never shown) or a step (1 ST, 2 T). */
@@ -66,6 +66,27 @@ export const emptyPlaces = (q: Pick<ScaleSequenceQuestion, 'slots'>): number =>
 export function filledRow(q: Pick<ScaleSequenceQuestion, 'slots' | 'bank'>, order: readonly number[]): ScaleItem[] {
   let next = 0;
   return q.slots.map((slot) => slot ?? q.bank[order[next++]!]!);
+}
+
+/**
+ * The notes a row sounds, in order (steps sound nothing). The names of the bank of names and signs
+ * (`spelling`, EM25) carry no register (the same 21 cards serve every scale): each is put after the
+ * note before it, the way the row goes, from the given first name (`nextInRegister`), so Sol maior
+ * sounds Sol4 … Si4 Dó5 … Sol5 and never jumps back an octave. The other rows sound the octaves
+ * their cards were drawn with.
+ */
+export function rowPitches(
+  q: Pick<ScaleSequenceQuestion, 'slots' | 'bank' | 'direction' | 'spelling'>,
+  order: readonly number[],
+): PitchedNote[] {
+  const names = filledRow(q, order).flatMap((item) => (item.kind === 'name' ? [item.note] : []));
+  if (!q.spelling) return names;
+  const pitches: PitchedNote[] = [];
+  for (const name of names) {
+    const before = pitches.at(-1);
+    pitches.push(before ? nextInRegister(before, name.note, q.direction) : name);
+  }
+  return pitches;
 }
 
 /**

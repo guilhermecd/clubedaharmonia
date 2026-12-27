@@ -11,9 +11,14 @@ import {
   belongsToMajor,
   isBlackKey,
   keyboard,
+  majorScale,
   midiOf,
   noteAtStep,
+  pitchedNote,
+  sameNote,
+  samePitchedNote,
   stepsOf,
+  toScientificPitch,
 } from '@clube/theory';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
@@ -36,7 +41,8 @@ import { midiOfPitchName } from '../listen/pitch';
 import type { ListenQuestion } from '../listen/questions';
 import type { NoteName, NotePairsQuestion, PitchOption, PitchQuestion } from '../pitch/questions';
 import { T8 } from '../trail/t8';
-import { type ScaleSequenceQuestion, filledRow, gradeScaleSequence, scaleItemKey } from './questions';
+import { type ScaleSequenceQuestion, filledRow, gradeScaleSequence, rowPitches, scaleItemKey } from './questions';
+import { SPELLING_BANK } from './t8-build';
 import { T8_ATTACK_SECONDS, T8_NOTE_SECONDS, scaleOfName, scaleRun } from './t8-common';
 import { MAJOR_SHAPE, NOT_MAJOR } from './t8-listen';
 import {
@@ -523,7 +529,7 @@ describe('listening (T8.8)', () => {
         }
       }
     }
-  });
+  }, 20_000); // draws many rounds of the five listening levels: about 3 s alone, more on a busy machine
 
   it('EM50 shows only tones and semitones, three different diagrams, the heard one among them', () => {
     for (const q of listenOf('EM50')) {
@@ -602,6 +608,112 @@ describe('pairs and degrees', () => {
       const row = filledRow(q, q.answer);
       const notes = row.map((r) => (r as { note: PitchedNote }).note);
       expect(stepsOf(notes).map(Math.abs)).toEqual(q.direction === 'down' ? MAJOR_STEPS_DOWN : MAJOR_STEPS_UP);
+    }
+  });
+});
+
+describe('the sound of a row (rowPitches): the pitches sent to the audio, not only the names', () => {
+  const SCALES = ['C', 'G', 'D', 'F', 'Bb'] as const;
+  const semitones = (notes: readonly PitchedNote[]) => notes.slice(1).map((n, i) => midiOf(n) - midiOf(notes[i]!));
+  const keys = (notes: readonly PitchedNote[]) => notes.map(toScientificPitch).join(' ');
+  /** A row of the bank of names and signs (EM25), with `from` given and the rest of `run` to fill. */
+  const spelled = (run: readonly PitchedNote[], direction: 'up' | 'down') => {
+    const order = run
+      .slice(1)
+      .map((n) => SPELLING_BANK.findIndex((b) => b.kind === 'name' && sameNote(b.note.note, n.note)));
+    const q = {
+      slots: [{ kind: 'name' as const, note: run[0]! }, ...run.slice(1).map(() => null)],
+      bank: SPELLING_BANK,
+      direction,
+      spelling: true,
+    };
+    return { q, order };
+  };
+
+  it.each(SCALES)('%s maior built whole with names and signs sounds T T ST T T T ST, one octave up', (id) => {
+    const run = scaleRun(id);
+    const { q, order } = spelled(run, 'up');
+    const heard = rowPitches(q, order);
+    expect(semitones(heard)).toEqual([2, 2, 1, 2, 2, 2, 1]);
+    expect(keys(heard)).toBe(keys(run));
+    // the spelling is kept: the names are the bank's, only the register is put back
+    expect(heard.map((n) => n.note)).toEqual(run.map((n) => n.note));
+  });
+
+  it('Sol maior sounds Sol4 Lá4 Si4 Dó5 Ré5 Mi5 Fá♯5 Sol5 (never back to Dó4 after Si4)', () => {
+    const { q, order } = spelled(majorScale(pitchedNote('G', 4)), 'up');
+    expect(keys(rowPitches(q, order))).toBe('G4 A4 B4 C5 D5 E5 F#5 G5');
+  });
+
+  it.each(SCALES)('%s maior: every segment of four, across the octave too, sounds the steps of the scale', (id) => {
+    const run = scaleRun(id);
+    for (let from = 0; from <= 4; from++) {
+      const part = run.slice(from, from + 4);
+      const { q, order } = spelled(part, 'up');
+      expect(keys(rowPitches(q, order)), `${id} from ${from}`).toBe(keys(part));
+    }
+  });
+
+  it.each(SCALES)('%s maior going down, with names and signs, sounds ST T T T ST T T', (id) => {
+    const run = scaleRun(id, 'down');
+    const { q, order } = spelled(run, 'down');
+    const heard = rowPitches(q, order);
+    expect(semitones(heard)).toEqual([-1, -2, -2, -2, -1, -2, -2]);
+    expect(keys(heard)).toBe(keys(run));
+  });
+
+  it('every EM25 drawn sounds its scale in register, and its grading stays by the spelling', () => {
+    let seen = 0;
+    for (const [part, level] of [
+      ['T8.4', 1],
+      ['T8.4', 2],
+      ['T8.5', 1],
+      ['T8.5', 2],
+      ['T8.10', 1],
+    ] as const) {
+      for (let seed = 1; seed <= 150; seed++) {
+        for (const { question: q } of drawEvidencedRound(part, level, seed, seed % 3)) {
+          if (q.kind !== 'scaleSequence' || !q.spelling) continue;
+          seen++;
+          const heard = rowPitches(q, q.answer);
+          const run = scaleRun(scaleOfName(q.scale!)!);
+          const at = run.findIndex((n) => samePitchedNote(n, heard[0]!));
+          expect(at, `${part} ${seed}`).toBeGreaterThanOrEqual(0);
+          expect(keys(heard), `${part} ${seed}`).toBe(keys(run.slice(at, at + heard.length)));
+          expect(gradeScaleSequence(q, q.answer)).toBe('correct');
+          // the same names with no sign where the scale has one are not right (the spelling counts)
+          const unsigned = q.answer.map((i) => {
+            const item = SPELLING_BANK[i]!;
+            return item.kind === 'name'
+              ? SPELLING_BANK.findIndex(
+                  (b) =>
+                    b.kind === 'name' && b.note.note.letter === item.note.note.letter && b.note.note.accidental === 0,
+                )
+              : i;
+          });
+          if (unsigned.some((i, k) => i !== q.answer[k])) expect(gradeScaleSequence(q, unsigned)).not.toBe('correct');
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(300);
+  });
+
+  it('the other rows sound the octaves of their cards, unchanged (EM04, EM05, EM31, EM35, EM42, EM61)', () => {
+    for (const [part, level] of [
+      ['T8.1', 2],
+      ['T8.6', 1],
+      ['T8.7', 3],
+      ['T8.9', 2],
+    ] as const) {
+      for (let seed = 1; seed <= 60; seed++) {
+        for (const { question: q } of drawEvidencedRound(part, level, seed, seed % 3)) {
+          if (q.kind !== 'scaleSequence' || q.spelling) continue;
+          const names = filledRow(q, q.answer).flatMap((i) => (i.kind === 'name' ? [i.note] : []));
+          expect(rowPitches(q, q.answer)).toEqual(names);
+          if (q.ask !== 'melody' && names.length > 1)
+            for (const step of semitones(names)) expect(Math.abs(step), `${part} ${seed}`).toBeLessThanOrEqual(2);
+        }
+      }
     }
   });
 });

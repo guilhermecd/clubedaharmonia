@@ -1,14 +1,18 @@
 import { Note as TonalNote, Scale } from 'tonal';
 import { describe, expect, it } from 'vitest';
 import {
+  type Accidental,
+  type Letter,
   diatonicDistance,
   diatonicShift,
   ledgerLineOf,
   midiOf,
   nearestPitchedNote,
+  nextInRegister,
   note,
   noteAtStep,
   parsePitchedNote,
+  pitchedNote,
   samePitchedNote,
   samePlaceInOtherClef,
   staffPosition,
@@ -158,5 +162,28 @@ describe('bass clef, ledger lines and stems (T4)', () => {
     expect([stemSide('up'), stemSide('down')]).toEqual(['right', 'left']);
     expect(stemOf(p('E4'), 'treble')).toEqual({ direction: 'up', side: 'right' });
     expect(stemOf(p('F5'), 'treble')).toEqual({ direction: 'down', side: 'left' });
+  });
+});
+
+describe('nextInRegister: a name put in the register of a line, by the letters', () => {
+  const at = (letter: Letter, octave: number, accidental: Accidental = 0) => pitchedNote(letter, octave, accidental);
+  const n = (letter: Letter, accidental: Accidental = 0) => ({ letter, accidental });
+
+  it('going up, the nearest note with that letter above: after Si4, Dó is Dó5 (never Dó4)', () => {
+    expect(nextInRegister(at('B', 4), n('C'), 'up')).toEqual(at('C', 5));
+    expect(nextInRegister(at('G', 4), n('A'), 'up')).toEqual(at('A', 4));
+    expect(nextInRegister(at('E', 5), n('F', 1), 'up')).toEqual(at('F', 5, 1));
+  });
+
+  it('going down, the nearest below: after Dó5, Si is Si4; after Fá4, Mi♭ is Mi♭4', () => {
+    expect(nextInRegister(at('C', 5), n('B'), 'down')).toEqual(at('B', 4));
+    expect(nextInRegister(at('F', 4), n('E', -1), 'down')).toEqual(at('E', 4, -1));
+    expect(nextInRegister(at('D', 4), n('C', 1), 'down')).toEqual(at('C', 4, 1));
+  });
+
+  it('the octave follows the spelling, not the sound: Si♯ after Si4 is Si♯5; Dó♭ after Si4 is Dó♭5', () => {
+    expect(nextInRegister(at('B', 4), n('B', 1), 'up')).toEqual(at('B', 5, 1));
+    expect(nextInRegister(at('B', 4), n('C', -1), 'up')).toEqual(at('C', 5, -1));
+    expect(nextInRegister(at('C', 5), n('C', -1), 'down')).toEqual(at('C', 4, -1));
   });
 });

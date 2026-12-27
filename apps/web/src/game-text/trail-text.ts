@@ -24,7 +24,12 @@ export function substageTitle(t: TFunction, substage: string): string {
   return (lookup(table, substage.split('.')) ?? substage) as string;
 }
 
-/** What a screen reader says for a stamp: "Carimbo da parte 3, Toque a nota" for "T2.3". */
+/** What a screen reader says for a stage's special sticker: "Figurinha especial da etapa T2, Notas no teclado". */
+export function stageStampLabel(t: TFunction, stage: string): string {
+  return t('trail.stamps.stageLabel', { stage, name: stageTitle(t, stage) });
+}
+
+/** What a screen reader says for a part's sticker: "Figurinha da parte 3, Toque a nota" for "T2.3". */
 export function stampLabel(t: TFunction, substage: string): string {
   return t('trail.stamps.label', { number: substage.split('.')[1] ?? substage, name: substageTitle(t, substage) });
 }

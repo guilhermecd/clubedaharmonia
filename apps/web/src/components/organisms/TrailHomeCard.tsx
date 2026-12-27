@@ -75,7 +75,7 @@ export function TrailHomeCard({
         {current ? t('trail.continue') : t('trail.openMap')}
       </ButtonLink>
       {current && (
-        // the map (every stage, and "Meus carimbos") stays one tap away, without a second filled button
+        // the map (every stage, and "Meu álbum musical") stays one tap away, without a second filled button
         <ButtonLink variant="ghost" to="/student/trail" className="self-center">
           {t('trail.openMap')}
         </ButtonLink>

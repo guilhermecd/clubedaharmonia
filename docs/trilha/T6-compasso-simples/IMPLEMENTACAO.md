@@ -51,7 +51,7 @@ São 80 BPM, com 2 cliques neutros de preparação, os pulsos com os acentos da 
 - **`MeterView`**: uma tela para o Relâmpago e o Ache o erro da T6, com as opções desenhadas todas do mesmo jeito. Cartões longos e fileiras de pulsos ficam um embaixo do outro, na largura da tela.
 - Telas que já existiam ganharam o que a T6 precisa: `FillView` (fórmula, começo fixo, figuras pontuadas, "um jeito certo" escrito no compasso), `RhythmSequenceView` (fórmula, cartões de colcheia e de pausa de colcheia, "~" da O6), `ListenView` e `ListenOption` (opções de número, fórmula, pulsos e compasso escrito, e o compasso perguntado acima do som).
 - **Cartões** (`MeterCardExample`): um por nível, com texto curto, exemplo resolvido, desenho e, nos de ouvido, o som.
-- **Carimbo:** o símbolo da T6 é a fórmula 3/4, com os glifos da Bravura (`stamp-symbols.ts`).
+- **Carimbo:** o símbolo da T6 é a fórmula 3/4, com os glifos da Bravura (desde a Fase 9.2, no catálogo de figurinhas, `apps/web/src/components/atoms/stickers/catalog.ts`).
 
 ## Decisões de implementação
 

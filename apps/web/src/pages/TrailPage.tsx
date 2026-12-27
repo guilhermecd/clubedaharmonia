@@ -4,7 +4,7 @@ import { Alert, LoadingText, ProgressBar, TextLink } from '../components/atoms';
 import { StageMap } from '../components/organisms';
 import { StudentTemplate } from '../components/templates';
 
-/** The trail map ("Trilha"): the 12 stages of phase 1 by block, and the way to "Meus carimbos". */
+/** The trail map ("Trilha"): the 12 stages of phase 1 by block, and the way to "Meu álbum musical". */
 export function TrailPage() {
   const { t } = useTranslation();
   const trail = useGetTrail();

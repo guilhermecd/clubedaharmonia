@@ -5,8 +5,8 @@ import { EarnedStamp, GoalList } from '../molecules';
 import { stageGoals, stageTitle } from '../../game-text/trail-text';
 
 /**
- * A stage is done ("Etapa concluída!"): its name, the stamp of the last part (only when the API says
- * this round earned it), what the stage trained (the same goals shown when it started) and the next
+ * A stage is done ("Etapa concluída!"): its name, the stickers of the last part and of the stage, in
+ * one card (only when the API says this round earned them), what the stage trained (the same goals shown when it started) and the next
  * stage, open (orange border) or "em breve". After the last stage there is no next line.
  */
 export function StageCompleted({
@@ -29,7 +29,7 @@ export function StageCompleted({
           {t('trail.stageCode', { stage: outcome.stage, title: stageTitle(t, outcome.stage) })}
         </p>
       </div>
-      {outcome.stampEarned && <EarnedStamp substage={outcome.substage} />}
+      {outcome.stampEarned && <EarnedStamp substage={outcome.substage} withStage={outcome.stageStampEarned} />}
 
       <GoalList title={t('trail.goals.stageDoneTitle')} items={stageGoals(t, outcome.stage)} />
 

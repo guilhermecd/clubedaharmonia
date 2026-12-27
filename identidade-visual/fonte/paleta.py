@@ -186,6 +186,29 @@ ESCURO = {
     "veu": "rgba(15, 28, 55, 0.7)",
 }
 
+# --- Figurinhas do Meu álbum musical (Fase 9.2) ------------------------------------
+# A figurinha é um objeto colado no álbum: as mesmas cores nos dois temas, como as teclas do piano.
+# O acabamento diz o tamanho da conquista (parte, etapa, trilha, formação), nunca o desempenho;
+# cada etapa tem seu papel (fundo) e sua tinta (desenho), da mesma família de luz e croma.
+METAIS = {
+    "bronze": ("#F6DDC2", "#B8733A", "#7A4420"),
+    "prata": ("#F1F4F8", "#A7B3C4", "#56657B"),
+    "ouro": ("#FFF1B8", "#E2B13C", "#8A5D0E"),
+    "diamante": ("#EAF6FF", "#8FC8EE", "#2F6C99"),
+}
+# um tom por etapa, da T1 à T12, espalhados pelo círculo para as páginas vizinhas não se repetirem
+TONS_ETAPAS = [25, 150, 300, 245, 350, 80, 275, 190, 50, 125, 325, 215]
+FIGURINHAS = {}
+for nome, (claro, medio, escuro) in METAIS.items():
+    FIGURINHAS[f"figurinha-{nome}-claro"] = claro
+    FIGURINHAS[f"figurinha-{nome}"] = medio
+    FIGURINHAS[f"figurinha-{nome}-escuro"] = escuro
+for i, tom in enumerate(TONS_ETAPAS, start=1):
+    FIGURINHAS[f"figurinha-t{i}-papel"] = oklch_para_hex(0.95, 0.035, tom)
+    FIGURINHAS[f"figurinha-t{i}-tinta"] = oklch_para_hex(0.42, 0.11, tom)
+CLARO.update(FIGURINHAS)
+ESCURO.update(FIGURINHAS)
+
 # Conferência de contraste dos pares de texto
 PARES = [
     ("texto", "fundo"), ("texto-secundario", "fundo"), ("link", "fundo"), ("texto", "item-ativo"),
@@ -193,6 +216,9 @@ PARES = [
     ("texto-sobre-acerto", "acerto"), ("texto-sobre-parcial", "parcial"), ("texto-sobre-fora", "fora"), ("texto-sobre-erro", "erro"),
     ("erro", "fundo"), ("aviso", "fundo"),
     ("pauta", "superficie"), ("nota-movel", "superficie"), ("fora-borda", "fundo"), ("parcial-borda", "fundo"), ("vazio-borda", "fundo"),
+    # figurinhas: o desenho sobre o papel da etapa, e o código em branco sobre o metal escuro
+    *[(f"figurinha-t{i}-tinta", f"figurinha-t{i}-papel") for i in range(1, 13)],
+    *[(f"figurinha-{m}-claro", f"figurinha-{m}-escuro") for m in ("bronze", "prata", "ouro", "diamante")],
 ]
 relatorio = []
 for nome_tema, tema in (("claro", CLARO), ("escuro", ESCURO)):

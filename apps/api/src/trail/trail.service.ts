@@ -239,6 +239,8 @@ export class TrailService {
       nextStageReady: stageDone && Boolean(nextReady),
       roundsInStage: await this.sessions.countFinishedInStage(session.studentId, session.classroomsId, stage.id),
       stampEarned,
+      // the round that finished the stage's last part finished the stage: its special sticker too
+      stageStampEarned: stageDone && stampEarned,
     };
   }
 
@@ -246,6 +248,10 @@ export class TrailService {
    * The student's stamps in the current class: one per part finished by the trail rule (the part's
    * `completedAt`, which only `applyFinishedRound` writes), with the day, in trail order. A part
    * only opened by the teacher has none; parts finished in content 1.0 keep theirs.
+   *
+   * Phase 9.2: and one per stage done, read from the same rows (every ready part of the stage
+   * finished, as the trail map says "done"), on the day of its last part. Nothing is saved for it:
+   * who finished a stage before has its sticker, and a resent last answer cannot count it twice.
    */
   async stamps(user: AuthUser): Promise<StampsDto> {
     const classroomsId = await studentClassroom(this.enrollments, user);
@@ -257,10 +263,19 @@ export class TrailService {
       const [sb = 0, pb = 0] = place(b);
       return sa - sb || pa - pb;
     };
+    const finished = new Map(rows.map((r) => [r.substage, r.completedAt]));
+    const stages = this.catalog.trail().flatMap((stage) => {
+      const ready = readySubstages(stage);
+      const days = ready.map((s) => finished.get(s.id));
+      if (ready.length === 0 || days.some((d) => !d)) return [];
+      const last = Math.max(...days.map((d) => d!.getTime()));
+      return [{ stage: stage.id, earnedOn: localDate(new Date(last)) }];
+    });
     return {
       stamps: rows
         .sort((a, b) => before(a.substage, b.substage))
         .map((r) => ({ stage: r.stage, substage: r.substage, earnedOn: localDate(r.completedAt) })),
+      stages,
     };
   }
 

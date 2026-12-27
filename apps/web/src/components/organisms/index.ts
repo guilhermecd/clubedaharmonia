@@ -39,3 +39,4 @@ export * from './AccountMenu';
 export * from './TeacherClassrooms';
 export * from './TeacherDrawer';
 export * from './TeacherMenu';
+export * from './AlbumStage';

@@ -1,0 +1,573 @@
+import type { StageId } from '@clube/games';
+import type { Letter, Piece } from './art';
+import { keyCenter } from './art';
+import { GLYPHS, type GlyphName } from './glyphs';
+
+/**
+ * The sticker catalog of "Meu álbum musical" (Fase 9.2): for each stage its silhouette, its symbol
+ * (the stage's special sticker) and a drawing for each part, about what the part teaches. All
+ * declarative, in the 100×100 box of `Piece`. A new stage adds its entry here; the frames, the
+ * colors (`--cor-figurinha-t<n>-*`) and the album need no change. A part without a drawing shows
+ * the stage's symbol; a stage without an entry shows its code.
+ */
+export interface StageStickers {
+  shape: Shape;
+  symbol: readonly Piece[];
+  parts: Readonly<Record<number, readonly Piece[]>>;
+}
+
+/** The silhouettes of the part stickers: one per stage, so neighbouring pages look different. */
+export type Shape = 'scallop' | 'rounded' | 'ticket' | 'hexagon' | 'flower' | 'octagon' | 'shield' | 'circle';
+
+// ---- Drawing helpers --------------------------------------------------------------------------
+
+/** A Bravura glyph's width in the box, at a staff space. */
+const glyphWidth = (name: GlyphName, space: number) => ((GLYPHS[name].box[2] - GLYPHS[name].box[0]) * space) / 250;
+
+const glyph = (name: GlyphName, x: number, y: number, space: number, accent = false): Piece => ({
+  type: 'glyph',
+  name,
+  x,
+  y,
+  space,
+  accent,
+});
+
+interface Staff {
+  x: number;
+  y: number;
+  width: number;
+  space: number;
+}
+
+const staff = (x: number, y: number, width: number, space: number): Staff => ({ x, y, width, space });
+const lines = (st: Staff): Piece => ({ type: 'staff', ...st });
+
+/** The height of a position on a staff: 0 the bottom line, 1 the space above it, 8 the top line. */
+const at = (st: Staff, position: number) => st.y + (4 - position / 2) * st.space;
+
+/** A treble clef on its G line (position 2); a bass clef on its F line (position 6). */
+const clef = (st: Staff, kind: 'gClef' | 'fClef', dx = 2): Piece =>
+  glyph(kind, st.x + dx, at(st, kind === 'gClef' ? 2 : 6), st.space);
+
+/** A notehead on a staff, with its ledger lines below or above the five lines. */
+function head(st: Staff, x: number, position: number, accent = false, name: GlyphName = 'noteheadBlack'): Piece[] {
+  const w = glyphWidth(name, st.space);
+  const ledgers: number[] = [];
+  for (let p = -2; p >= position; p -= 2) ledgers.push(p);
+  for (let p = 10; p <= position; p += 2) ledgers.push(p);
+  return [
+    ...ledgers.map((p): Piece => ({
+      type: 'stroke',
+      d: `M${x - st.space * 0.4} ${at(st, p)}h${w + st.space * 0.8}`,
+      stroke: Math.max(1.2, st.space / 7),
+    })),
+    glyph(name, x, at(st, position), st.space, accent),
+  ];
+}
+
+/** An accidental before a note, on the note's line or space. */
+const sign = (st: Staff, name: 'sharp' | 'flat' | 'natural', x: number, position: number): Piece =>
+  glyph(name, x, at(st, position), st.space);
+
+/** A barline across a staff. */
+const bar = (st: Staff, x: number, stroke = 1.6): Piece => ({
+  type: 'stroke',
+  d: `M${x} ${st.y}V${st.y + 4 * st.space}`,
+  stroke,
+});
+
+/** A time signature: the top digit on the 4th line, the bottom one on the 2nd. */
+const meter = (st: Staff, x: number, top: 2 | 3 | 4, bottom: 4): Piece[] => [
+  glyph(`timeSig${top}`, x, at(st, 6), st.space),
+  glyph(`timeSig${bottom}`, x, at(st, 2), st.space),
+];
+
+/** A four-pointed sparkle. */
+const sparkle = (cx: number, cy: number, r: number, accent = true): Piece => ({
+  type: 'fill',
+  d: `M${cx} ${cy - r}Q${cx + r * 0.18} ${cy - r * 0.18} ${cx + r} ${cy}Q${cx + r * 0.18} ${cy + r * 0.18} ${cx} ${cy + r}Q${cx - r * 0.18} ${cy + r * 0.18} ${cx - r} ${cy}Q${cx - r * 0.18} ${cy - r * 0.18} ${cx} ${cy - r}Z`,
+  accent,
+});
+
+/** An arc over two points, for a step between keys ("tom", "semitom"). */
+const hop = (x1: number, x2: number, y: number, rise: number, accent = false): Piece => ({
+  type: 'stroke',
+  d: `M${x1} ${y}Q${(x1 + x2) / 2} ${y - rise * 2} ${x2} ${y}`,
+  stroke: 3,
+  accent,
+});
+
+/** A small arrow head at (x, y), pointing down, up, left or right. */
+const head3 = (x: number, y: number, to: 'down' | 'up' | 'left' | 'right', size = 5): Piece => {
+  const d = {
+    down: `M${x - size} ${y - size}L${x} ${y}L${x + size} ${y - size}`,
+    up: `M${x - size} ${y + size}L${x} ${y}L${x + size} ${y + size}`,
+    left: `M${x + size} ${y - size}L${x} ${y}L${x + size} ${y + size}`,
+    right: `M${x - size} ${y - size}L${x} ${y}L${x - size} ${y + size}`,
+  }[to];
+  return { type: 'stroke', d, stroke: 3 };
+};
+
+const keys = (
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  whites: number,
+  lit: readonly (number | `b${number}`)[] = [],
+  first: Letter = 'C',
+): Extract<Piece, { type: 'keys' }> => ({ type: 'keys', x, y, width, height, whites, lit, first });
+
+const wave = (x: number, y: number, width: number, amp: number, cycles: number, stroke = 4, accent = false): Piece => ({
+  type: 'wave',
+  x,
+  y,
+  width,
+  amp,
+  cycles,
+  stroke,
+  accent,
+});
+
+/** A review part: the stage's symbol a little smaller, under three sparkles. */
+const review = (symbol: readonly Piece[]): Piece[] => [
+  { type: 'group', transform: 'translate(12 18) scale(0.76)', pieces: symbol },
+  sparkle(18, 14, 7),
+  sparkle(50, 8, 8),
+  sparkle(82, 14, 7),
+];
+
+/** A quarter note with its stem up, on a line at y (no staff). */
+const quarter = (x: number, y: number, space: number, accent = false) => glyph('noteQuarterUp', x, y, space, accent);
+
+/** Two eighth notes under one beam, heads at y. */
+function beamed(x1: number, x2: number, y: number, space: number): Piece[] {
+  const w = glyphWidth('noteheadBlack', space);
+  const top = y - space * 3.4;
+  const stem = Math.max(1.4, space / 6);
+  return [
+    glyph('noteheadBlack', x1, y, space),
+    glyph('noteheadBlack', x2, y, space),
+    { type: 'stroke', d: `M${x1 + w - stem / 2} ${y - 1}V${top}M${x2 + w - stem / 2} ${y - 1}V${top}`, stroke: stem },
+    { type: 'fill', d: `M${x1 + w - stem} ${top}H${x2 + w}V${top + space * 0.5}H${x1 + w - stem}Z` },
+  ];
+}
+
+// ---- The stages -------------------------------------------------------------------------------
+
+const T1_SYMBOL: Piece[] = [wave(10, 50, 80, 16, 2, 7)];
+const T2_SYMBOL: Piece[] = [keys(10, 24, 80, 54, 7)];
+const T3_STAFF = staff(10, 30, 80, 10);
+const T3_SYMBOL: Piece[] = [lines(T3_STAFF), clef(T3_STAFF, 'gClef', 22)];
+const T4_STAFF = staff(10, 30, 80, 10);
+const T4_SYMBOL: Piece[] = [lines(T4_STAFF), clef(T4_STAFF, 'fClef', 22)];
+const T5_SYMBOL: Piece[] = [glyph('noteEighthUp', 36, 82, 15)];
+const T6_SYMBOL: Piece[] = [glyph('timeSig3', 37, 34, 16), glyph('timeSig4', 36, 68, 16)];
+const T7_SYMBOL: Piece[] = [glyph('sharp', 40, 52, 19)];
+
+// staves used by several parts
+const S = staff(8, 30, 84, 9);
+const SMALL_TOP = staff(10, 8, 80, 7);
+
+const T2_LIT_E = keys(10, 30, 80, 54, 7, [2]);
+
+export const STAGE_STICKERS: Partial<Record<StageId, StageStickers>> = {
+  T1: {
+    shape: 'scallop',
+    symbol: T1_SYMBOL,
+    parts: {
+      // Descobrindo os sons: a sound spreading from where it is made
+      1: [
+        { type: 'fill', d: 'M14 50a8 8 0 1 0 16 0a8 8 0 1 0-16 0', accent: true },
+        { type: 'stroke', d: 'M38 36a20 20 0 0 1 0 28M50 26a34 34 0 0 1 0 48M62 16a48 48 0 0 1 0 68', stroke: 5 },
+      ],
+      // Grave e agudo: the high sound waves fast, above; the low one slowly, below
+      2: [wave(10, 30, 80, 9, 4, 4, true), wave(10, 72, 80, 11, 1.5, 4)],
+      // O caminho do som: a sound that goes up and comes down
+      3: [
+        { type: 'stroke', d: 'M12 74L32 50L52 30L72 48L88 62', stroke: 4 },
+        ...[
+          [12, 74],
+          [32, 50],
+          [52, 30],
+          [72, 48],
+        ].map(([x, y]): Piece => ({ type: 'fill', d: `M${x! - 6} ${y}a6 6 0 1 0 12 0a6 6 0 1 0-12 0` })),
+        { type: 'fill', d: 'M82 62a6 6 0 1 0 12 0a6 6 0 1 0-12 0', accent: true },
+      ],
+      // Curto e longo: a short sound and a long one
+      4: [
+        { type: 'fill', d: 'M14 28h24a7 7 0 0 1 0 14h-24a7 7 0 0 1 0-14z', accent: true },
+        { type: 'fill', d: 'M14 60h72a7 7 0 0 1 0 14h-72a7 7 0 0 1 0-14z' },
+      ],
+      // Forte e fraco: the same sound, loud (tall) and soft (low)
+      5: [wave(10, 32, 80, 17, 2, 6, true), wave(10, 76, 80, 6, 2, 3)],
+      // Timbre e instrumentos: two instruments, two colors of sound
+      6: [
+        { type: 'icon', name: 'guitar', x: -2, y: 4, size: 62 },
+        { type: 'icon', name: 'violin', x: 42, y: 34, size: 60 },
+      ],
+      // Desafio dos sons
+      7: review(T1_SYMBOL),
+    },
+  },
+  T2: {
+    shape: 'rounded',
+    symbol: T2_SYMBOL,
+    parts: {
+      // Teclas brancas e pretas: the black keys in groups of two and three
+      1: [keys(10, 24, 80, 54, 7, ['b0', 'b1', 'b3', 'b4', 'b5'])],
+      // Ache o Dó: the white key just left of the two black keys
+      2: [keys(10, 24, 80, 54, 7, [2], 'A')],
+      // Toque a nota: a key to tap
+      3: [
+        T2_LIT_E,
+        { type: 'stroke', d: `M${keyCenter(T2_LIT_E, 2)} 6V22`, stroke: 4 },
+        head3(keyCenter(T2_LIT_E, 2), 23, 'down'),
+      ],
+      // Que nota é esta?: a lit key, and its name to tell
+      4: [
+        keys(10, 34, 80, 52, 7, [4]),
+        { type: 'text', x: keyCenter(keys(10, 34, 80, 52, 7), 4), y: 28, text: '?', size: 28 },
+      ],
+      // Antes e depois: the keys before and after a key
+      5: (() => {
+        const k = keys(10, 34, 80, 52, 7, [1]);
+        return [
+          k,
+          { type: 'stroke', d: `M${keyCenter(k, 1) - 5} 18H${keyCenter(k, 0) + 1}`, stroke: 3 },
+          head3(keyCenter(k, 0), 18, 'left'),
+          { type: 'stroke', d: `M${keyCenter(k, 1) + 5} 18H${keyCenter(k, 2) - 1}`, stroke: 3 },
+          head3(keyCenter(k, 2), 18, 'right'),
+        ];
+      })(),
+      // Os nomes se repetem: two keys with the same name, an octave apart
+      6: (() => {
+        const k = keys(6, 38, 88, 46, 14, [0, 7]);
+        return [k, hop(keyCenter(k, 0), keyCenter(k, 7), 32, 10, true)];
+      })(),
+      // Ouça e descubra as notas: a sound over the keys
+      7: [wave(14, 16, 72, 7, 3, 3.5), keys(10, 36, 80, 50, 7, [2])],
+      8: review(T2_SYMBOL),
+    },
+  },
+  T3: {
+    shape: 'ticket',
+    symbol: T3_SYMBOL,
+    parts: {
+      // Linhas e espaços: a note on a line, a note in a space
+      1: [lines(S), ...head(S, 30, 4, true), ...head(S, 60, 5)],
+      // Mais agudo na pauta: higher on the staff is higher in sound
+      2: [lines(S), ...head(S, 20, 0), ...head(S, 44, 3), ...head(S, 68, 6, true)],
+      // A clave de sol: it marks the Sol on the second line
+      3: [
+        lines(S),
+        { type: 'stroke', d: `M${S.x} ${at(S, 2)}h${S.width}`, stroke: 2.4, accent: true },
+        clef(S, 'gClef'),
+        ...head(S, 62, 2, true),
+      ],
+      // As notas da pauta: the notes on the lines
+      4: [lines(S), clef(S, 'gClef'), ...[0, 2, 4, 6, 8].map((p, i) => head(S, 36 + i * 11, p)).flat()],
+      // Dó central: on its own short line, below the staff
+      5: [lines(staff(8, 24, 84, 9)), clef(staff(8, 24, 84, 9), 'gClef'), ...head(staff(8, 24, 84, 9), 60, -2, true)],
+      // Leia e toque: a note on the staff, and its key
+      6: [lines(SMALL_TOP), clef(SMALL_TOP, 'gClef'), ...head(SMALL_TOP, 56, 2, true), keys(14, 58, 72, 34, 7, [4])],
+      // Ouça na pauta: a sound, and its notes on the staff
+      7: [
+        wave(14, 14, 72, 6, 3, 3.5),
+        lines(staff(8, 36, 84, 8)),
+        ...head(staff(8, 36, 84, 8), 28, 1),
+        ...head(staff(8, 36, 84, 8), 52, 3),
+        ...head(staff(8, 36, 84, 8), 76, 5, true),
+      ],
+      8: review(T3_SYMBOL),
+    },
+  },
+  T4: {
+    shape: 'hexagon',
+    symbol: T4_SYMBOL,
+    parts: {
+      // A clave de fá: it marks the Fá on the fourth line
+      1: [
+        lines(S),
+        { type: 'stroke', d: `M${S.x} ${at(S, 6)}h${S.width}`, stroke: 2.4, accent: true },
+        clef(S, 'fClef'),
+        ...head(S, 64, 6, true),
+      ],
+      // As notas na clave de fá: notes in the spaces
+      2: [lines(S), clef(S, 'fClef'), ...[1, 3, 5, 7].map((p, i) => head(S, 46 + i * 12, p)).flat()],
+      // Linhas suplementares na clave de sol: a note above the staff, on its own lines
+      3: [lines(staff(8, 42, 84, 8)), clef(staff(8, 42, 84, 8), 'gClef'), ...head(staff(8, 42, 84, 8), 62, 12, true)],
+      // Linhas suplementares na clave de fá: a note below the staff
+      4: [lines(staff(8, 20, 84, 8)), clef(staff(8, 20, 84, 8), 'fClef'), ...head(staff(8, 20, 84, 8), 62, -4, true)],
+      // As duas claves: the treble and bass staves joined by a brace
+      5: (() => {
+        const top = staff(16, 12, 76, 7);
+        const low = staff(16, 60, 76, 7);
+        const braceSpace = ((low.y + 4 * low.space - top.y) * 250) / (GLYPHS.brace.box[3] - GLYPHS.brace.box[1]);
+        return [
+          lines(top),
+          lines(low),
+          bar(top, 16),
+          { type: 'stroke', d: `M16 ${top.y}V${low.y + 4 * low.space}`, stroke: 1.6 },
+          glyph('brace', 4, low.y + 4 * low.space, braceSpace),
+          clef(top, 'gClef'),
+          clef(low, 'fClef'),
+          ...head(top, 66, -2, true),
+        ];
+      })(),
+      // Escreva a nota: a pencil writing a note on the staff
+      6: [
+        lines(S),
+        ...head(S, 36, 4, true),
+        { type: 'stroke', d: 'M58 74L84 40', stroke: 9 },
+        { type: 'stroke', d: 'M80 45L84 40', stroke: 9, accent: true },
+        { type: 'fill', d: 'M51 84L54 72L62 78Z' },
+      ],
+      // Leia e toque: a note in the bass clef, and its key
+      7: [lines(SMALL_TOP), clef(SMALL_TOP, 'fClef'), ...head(SMALL_TOP, 56, 6, true), keys(14, 58, 72, 34, 7, [3])],
+      // Ouça nas duas claves
+      8: [
+        wave(14, 12, 72, 5, 3, 3),
+        lines(staff(10, 30, 80, 5)),
+        clef(staff(10, 30, 80, 5), 'gClef'),
+        ...head(staff(10, 30, 80, 5), 60, 4, true),
+        lines(staff(10, 66, 80, 5)),
+        clef(staff(10, 66, 80, 5), 'fClef'),
+        ...head(staff(10, 66, 80, 5), 60, 4),
+      ],
+      9: review(T4_SYMBOL),
+    },
+  },
+  T5: {
+    shape: 'flower',
+    symbol: T5_SYMBOL,
+    parts: {
+      // O pulso: steady beats
+      1: [
+        ...[10, 32, 54, 76].map((x) => quarter(x, 66, 9)),
+        ...[10, 32, 54, 76].map((x): Piece => ({ type: 'stroke', d: `M${x + 5} 80V90`, stroke: 4, accent: true })),
+      ],
+      // As figuras e suas partes: head, stem and flag
+      2: [glyph('noteEighthUp', 30, 80, 14), glyph('noteheadBlack', 30, 80, 14, true)],
+      // Quanto vale: one whole note lasts as long as two half notes
+      3: [
+        glyph('noteWhole', 38, 26, 12),
+        { type: 'stroke', d: 'M50 36L32 52M50 36L68 52', stroke: 3 },
+        glyph('noteHalfUp', 24, 88, 10),
+        glyph('noteHalfUp', 60, 88, 10),
+      ],
+      // Dobro e metade: a half note is two quarter notes
+      4: [
+        glyph('noteHalfUp', 12, 74, 11, true),
+        { type: 'text', x: 44, y: 64, text: '=', size: 26 },
+        quarter(58, 74, 11),
+        quarter(78, 74, 11),
+      ],
+      // As pausas: the silences of the figures
+      5: [
+        glyph('restQuarter', 14, 52, 12),
+        glyph('rest8th', 42, 52, 12),
+        { type: 'stroke', d: 'M64 50h24', stroke: 2 },
+        glyph('restHalf', 68, 50, 12, true),
+      ],
+      // Complete os tempos: a beat still to fill
+      6: [
+        quarter(8, 70, 9),
+        quarter(28, 70, 9),
+        quarter(48, 70, 9),
+        {
+          type: 'stroke',
+          d: 'M70 36h18a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4h-18a4 4 0 0 1-4-4v-32a4 4 0 0 1 4-4z',
+          stroke: 3,
+          accent: true,
+          dash: '5 4',
+        },
+      ],
+      // Ouça o ritmo
+      7: [quarter(14, 62, 9), ...beamed(44, 66, 62, 9), wave(12, 86, 76, 4, 4, 3)],
+      8: review(T5_SYMBOL),
+    },
+  },
+  T6: {
+    shape: 'octagon',
+    symbol: T6_SYMBOL,
+    parts: {
+      // O compasso e as barras
+      1: (() => {
+        const st = staff(6, 30, 88, 8);
+        return [
+          lines(st),
+          ...head(st, 12, 2),
+          ...head(st, 26, 4),
+          bar(st, 40),
+          ...head(st, 48, 3),
+          ...head(st, 62, 5),
+          bar(st, 76),
+          ...head(st, 82, 2, true),
+          bar(st, 93, 3),
+        ];
+      })(),
+      // Tempo forte e tempos fracos: the first beat accented
+      2: [glyph('accent', 9, 34, 12, true), ...[10, 32, 54, 76].map((x, i) => quarter(x, 72, 9, i === 0))],
+      // Fórmula e unidades: 2/4, two quarter notes in the bar
+      3: (() => {
+        const st = staff(6, 30, 88, 9);
+        return [
+          lines(st),
+          ...meter(st, 10, 2, 4),
+          quarter(40, at(st, 2), 9, true),
+          quarter(64, at(st, 2), 9),
+          bar(st, 92),
+        ];
+      })(),
+      // Monte o compasso: 3/4 with a beat to place
+      4: (() => {
+        const st = staff(6, 30, 88, 9);
+        return [
+          lines(st),
+          ...meter(st, 10, 3, 4),
+          quarter(38, at(st, 2), 9),
+          quarter(56, at(st, 2), 9),
+          { type: 'stroke', d: 'M72 20h12v58h-12z', stroke: 2.6, accent: true, dash: '4 3' },
+          bar(st, 92),
+        ];
+      })(),
+      // O compasso está correto?: 4/4 with its four beats
+      5: (() => {
+        const st = staff(6, 40, 88, 8);
+        return [
+          lines(st),
+          ...meter(st, 9, 4, 4),
+          ...[32, 46, 60, 74].map((x) => quarter(x, at(st, 2), 8)),
+          bar(st, 92),
+          { type: 'stroke', d: 'M66 18L74 26L90 8', stroke: 5, accent: true },
+        ];
+      })(),
+      // Ligadura de prolongamento: two notes of the same pitch tied into one sound
+      6: [
+        glyph('noteHalfUp', 20, 64, 11),
+        glyph('noteHalfUp', 62, 64, 11),
+        { type: 'fill', d: 'M28 72Q48 88 68 72Q48 83 28 72Z', accent: true },
+      ],
+      // Ponto de aumento: a dotted half note
+      7: [glyph('noteHalfUp', 34, 72, 13), glyph('dot', 60, 68, 18, true)],
+      // Ouça e reconstrua
+      8: [
+        wave(14, 14, 72, 6, 3, 3.5),
+        glyph('timeSig3', 12, 50, 10),
+        glyph('timeSig4', 12, 70, 10),
+        ...[40, 58, 76].map((x) => quarter(x, 76, 9)),
+      ],
+      9: review(T6_SYMBOL),
+    },
+  },
+  T7: {
+    shape: 'shield',
+    symbol: T7_SYMBOL,
+    parts: {
+      // A distância entre os sons: how far one key is from another
+      1: (() => {
+        const k = keys(10, 44, 80, 46, 7, [0, 4]);
+        return [k, hop(keyCenter(k, 0), keyCenter(k, 4), 36, 12, true), head3(keyCenter(k, 4), 36, 'down', 4)];
+      })(),
+      // Tom e semitom: Mi–Fá, a semitone; Fá–Sol, a tone
+      2: (() => {
+        const k = keys(10, 44, 80, 46, 7, [2, 3, 4]);
+        return [
+          k,
+          hop(keyCenter(k, 2), keyCenter(k, 3), 38, 6, true),
+          hop(keyCenter(k, 3), keyCenter(k, 4) + 4, 38, 11),
+        ];
+      })(),
+      // Os sinais de alteração: sustenido, bemol e bequadro
+      3: [glyph('sharp', 10, 54, 14, true), glyph('flat', 42, 58, 14), glyph('natural', 72, 54, 14)],
+      // Notas alteradas e enarmonia: one black key, two names (Dó♯ and Ré♭)
+      4: (() => {
+        const k = keys(14, 46, 72, 44, 5, ['b0']);
+        return [
+          k,
+          glyph('sharp', 14, 26, 9),
+          { type: 'text', x: keyCenter(k, 'b0'), y: 32, text: '=', size: 20 },
+          glyph('flat', 60, 30, 9),
+        ];
+      })(),
+      // Leia e escreva notas alteradas: Fá♯ on the staff
+      5: [lines(S), clef(S, 'gClef'), sign(S, 'sharp', 44, 1), ...head(S, 58, 1, true)],
+      // Os acidentes no compasso: the sharp lasts to the barline; the natural cancels it
+      6: [
+        lines(S),
+        sign(S, 'sharp', 10, 1),
+        ...head(S, 22, 1),
+        ...head(S, 40, 1),
+        sign(S, 'natural', 56, 1),
+        ...head(S, 66, 1, true),
+        bar(S, 88),
+      ],
+      // Medindo distâncias entre notas alteradas: Fá♯ to Sol♯, a tone
+      7: (() => {
+        const k = keys(10, 44, 80, 46, 7, ['b3', 'b4']);
+        return [k, hop(keyCenter(k, 'b3'), keyCenter(k, 'b4'), 38, 9, true)];
+      })(),
+      // Semitom cromático e diatônico: Sol–Sol♯ (same letter) and Si–Dó (two letters)
+      8: [
+        lines(S),
+        ...head(S, 10, 2),
+        sign(S, 'sharp', 26, 2),
+        ...head(S, 36, 2, true),
+        bar(S, 52, 1.2),
+        ...head(S, 60, 4),
+        ...head(S, 78, 5, true),
+      ],
+      // Ouça o tom e o semitom
+      9: [wave(14, 14, 72, 6, 3, 3.5), keys(10, 36, 80, 50, 7, [2, 3])],
+      // Caminho das notas: step by step over the keys
+      10: (() => {
+        const k = keys(10, 46, 80, 44, 7, [0, 1, 2, 3]);
+        return [
+          k,
+          hop(keyCenter(k, 0), keyCenter(k, 1), 40, 6),
+          hop(keyCenter(k, 1), keyCenter(k, 2), 40, 6),
+          hop(keyCenter(k, 2), keyCenter(k, 3), 40, 6, true),
+          head3(keyCenter(k, 3), 40, 'down', 4),
+        ];
+      })(),
+      11: review(T7_SYMBOL),
+    },
+  },
+};
+
+/** The silhouette of a stage's part stickers: its own, or one by its number for a stage not drawn yet. */
+const SHAPES: readonly Shape[] = ['scallop', 'rounded', 'ticket', 'hexagon', 'flower', 'octagon', 'shield', 'circle'];
+export function shapeOf(stage: string): Shape {
+  const own = STAGE_STICKERS[stage as StageId]?.shape;
+  return own ?? SHAPES[(Number(stage.slice(1)) - 1) % SHAPES.length] ?? 'circle';
+}
+
+/**
+ * The trail and the whole program (gold and diamond): reference designs only (Fase 9.2). Nothing
+ * earns them yet: phase 1 is still being built, and phases 2 to 4 do not exist.
+ */
+export const TRAIL_SYMBOLS: Readonly<Record<'F1' | 'program', readonly Piece[]>> = {
+  // phase 1, teoria elementar: the treble clef and its first notes
+  F1: [
+    lines(staff(8, 30, 84, 9)),
+    clef(staff(8, 30, 84, 9), 'gClef'),
+    ...head(staff(8, 30, 84, 9), 50, 2),
+    ...head(staff(8, 30, 84, 9), 70, 4, true),
+  ],
+  // the whole program: the two clefs of the piano, joined
+  program: (() => {
+    const top = staff(18, 14, 70, 7);
+    const low = staff(18, 58, 70, 7);
+    const braceSpace = ((low.y + 4 * low.space - top.y) * 250) / (GLYPHS.brace.box[3] - GLYPHS.brace.box[1]);
+    return [
+      lines(top),
+      lines(low),
+      { type: 'stroke', d: `M18 ${top.y}V${low.y + 4 * low.space}`, stroke: 1.6 },
+      glyph('brace', 6, low.y + 4 * low.space, braceSpace),
+      clef(top, 'gClef'),
+      clef(low, 'fClef'),
+    ] satisfies Piece[];
+  })(),
+};

@@ -47,4 +47,11 @@ export class TrailOutcomeDto {
       'False when the part was already finished (another tab), not saved, or not finished',
   })
   stampEarned: boolean;
+
+  @ApiProperty({
+    description:
+      "This round finished the stage's last part and saved it now: the student earned the stage's special " +
+      'sticker too (stageDone and stampEarned)',
+  })
+  stageStampEarned: boolean;
 }

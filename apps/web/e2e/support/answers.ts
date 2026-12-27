@@ -53,9 +53,26 @@ export async function giveAnswer(page: Page, question: TrailQuestion, answer: Tr
     const group = answers.getByRole('group', { name: ptBR.listen.t1.chooseTwo });
     for (const item of answer.optionIndexes) await group.getByRole('button').nth(item).click();
     await answers.getByRole('button', { name: ptBR.sequence.ready }).click();
+  } else if ('order' in answer && question.kind === 'scaleSequence' && question.spelling) {
+    // T8 (EM25): the sign, then the name, for each place; then "Pronto"
+    for (const item of answer.order) {
+      const card = question.bank[item]!;
+      if (card.kind !== 'name') throw new Error('EM25 has names');
+      const { letter, accidental } = card.note.note;
+      const sign =
+        accidental > 0 ? ptBR.pitch.signs.sharp : accidental < 0 ? ptBR.pitch.signs.flat : ptBR.scale.sequence.noSign;
+      await answers.getByRole('group', { name: ptBR.scale.sequence.signs }).getByRole('button', { name: sign }).click();
+      await answers
+        .getByRole('group', { name: ptBR.scale.sequence.letters })
+        .getByRole('button')
+        .nth('CDEFGAB'.indexOf(letter))
+        .click();
+    }
+    await answers.getByRole('button', { name: ptBR.sequence.ready }).click();
   } else if (
     'order' in answer &&
     (question.kind === 'soundSequence' ||
+      question.kind === 'scaleSequence' ||
       question.kind === 'fill' ||
       question.kind === 'rhythmSequence' ||
       question.kind === 'pathSequence')
@@ -71,7 +88,11 @@ export async function giveAnswer(page: Page, question: TrailQuestion, answer: Tr
     // and so does a path of notes (T7.10), a key for each step
     if (
       question.kind === 'keySequence' ||
-      (question.kind === 'find' && (question.confirm || question.multiSelect || question.prompt.type === 'path'))
+      (question.kind === 'find' &&
+        (question.confirm ||
+          question.multiSelect ||
+          question.prompt.type === 'path' ||
+          question.prompt.type === 'scalePath'))
     ) {
       await answers.getByRole('button', { name: ptBR.sequence.ready }).click();
     }

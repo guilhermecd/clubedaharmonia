@@ -20,7 +20,7 @@ const names = (run: readonly PitchedNote[]) => run.map(toScientificPitch).join('
 const T8 = ['C4', 'G4', 'D4', 'F4', 'Bb3'] as const;
 
 describe('the five major scales of T8', () => {
-  it('spell the sheet\'s bank exactly, from the tonic to its octave', () => {
+  it("spell the sheet's bank exactly, from the tonic to its octave", () => {
     expect(names(majorScale(p('C4')))).toBe('C4 D4 E4 F4 G4 A4 B4 C5');
     expect(names(majorScale(p('G4')))).toBe('G4 A4 B4 C5 D5 E5 F#5 G5');
     expect(names(majorScale(p('D4')))).toBe('D4 E4 F#4 G4 A4 B4 C#5 D5');
@@ -61,7 +61,7 @@ describe('the five major scales of T8', () => {
 
   it('the descending steps are the ascending ones reversed and both add to an octave', () => {
     expect([...MAJOR_STEPS_DOWN]).toEqual([...MAJOR_STEPS_UP].reverse());
-    expect(MAJOR_STEPS_UP.reduce((a, b) => a + b)).toBe(12);
+    expect(MAJOR_STEPS_UP.reduce<number>((a, b) => a + b, 0)).toBe(12);
   });
 
   it('works on the bass clef tonics of the sheet (Dó3, Sol2, Ré3, Fá2, Si♭2)', () => {

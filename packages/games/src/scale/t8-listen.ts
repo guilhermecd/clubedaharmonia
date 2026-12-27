@@ -24,7 +24,10 @@ import { type ScaleId, T8_SCALES, runSound, scaleRun, scaleWindow } from './t8-c
 import { alteredOf } from './t8-order';
 
 /** The major scale going up, in semitones from the tonic. */
-export const MAJOR_SHAPE: readonly number[] = [0, ...MAJOR_STEPS_UP.map((_, i) => MAJOR_STEPS_UP.slice(0, i + 1).reduce((a, b) => a + b, 0))];
+export const MAJOR_SHAPE: readonly number[] = [
+  0,
+  ...MAJOR_STEPS_UP.map((_, i) => MAJOR_STEPS_UP.slice(0, i + 1).reduce((a, b) => a + b, 0)),
+];
 
 const same = (a: readonly number[], b: readonly number[]) => a.join() === b.join();
 
@@ -121,14 +124,9 @@ export const compareWhole = (id: 'EM47' | 'EM48'): Family => ({
     // EM47: the right one is the same; EM48: the right one is the other
     const [first, second] = (id === 'EM47') === (want === 0) ? [reference, other] : [other, reference];
     const sounds = [reference, first!, second!].map((s) => runSound(keysOf(tonic, s, direction)));
-    return listen(
-      state,
-      id === 'EM47' ? 't8SameStructure' : 't8DifferentStructure',
-      sounds,
-      soundOptions(2),
-      want,
-      { reference: true },
-    );
+    return listen(state, id === 'EM47' ? 't8SameStructure' : 't8DifferentStructure', sounds, soundOptions(2), want, {
+      reference: true,
+    });
   },
 });
 
@@ -222,7 +220,9 @@ export const EM52: Family = {
     const wrongs = [1, 2].flatMap((at) =>
       ([0, 1, -1] as const)
         .filter((a) => a !== group[at]!.note.accidental)
-        .map((accidental) => group.map((n, i): PitchedNote => (i === at ? { ...n, note: { ...n.note, accidental } } : n)))
+        .map((accidental) =>
+          group.map((n, i): PitchedNote => (i === at ? { ...n, note: { ...n.note, accidental } } : n)),
+        )
         .filter((run) => !isWhiteAlteredRun(run) && run.every((n, i) => i === 0 || midiOf(n) > midiOf(run[i - 1]!))),
     );
     const wrong = pick(state.random, wrongs);

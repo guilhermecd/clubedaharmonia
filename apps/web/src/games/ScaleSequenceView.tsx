@@ -84,11 +84,11 @@ export function ScaleSequenceView({ question, game, paused, frame }: QuestionVie
         </div>
       }
       answers={
-        question.spelling ? (
-          !grade && <SpellingBank bank={question.bank} board={board} disabled={game.pending !== undefined || paused} />
-        ) : (
-          board.cards
-        )
+        question.spelling
+          ? !grade && (
+              <SpellingBank bank={question.bank} board={board} disabled={game.pending !== undefined || paused} />
+            )
+          : board.cards
       }
       feedback={
         grade &&
@@ -115,8 +115,9 @@ function placesRight(
   byConditions: readonly boolean[] | undefined,
 ): number {
   if (byConditions) return byConditions.filter(Boolean).length;
-  return right.filter((card, i) => given[i] !== undefined && scaleItemKey(bank[given[i]!]!) === scaleItemKey(bank[card]!))
-    .length;
+  return right.filter(
+    (card, i) => given[i] !== undefined && scaleItemKey(bank[given[i]!]!) === scaleItemKey(bank[card]!),
+  ).length;
 }
 
 /**
@@ -136,7 +137,9 @@ function SpellingBank({
   const [sign, setSign] = useState<(typeof SPELLING_SIGNS)[number]>('none');
   const accidental = sign === 'sharp' ? 1 : sign === 'flat' ? -1 : 0;
   const cardOf = (letter: Letter) =>
-    bank.findIndex((item) => item.kind === 'name' && item.note.note.letter === letter && item.note.note.accidental === accidental);
+    bank.findIndex(
+      (item) => item.kind === 'name' && item.note.note.letter === letter && item.note.note.accidental === accidental,
+    );
   return (
     <div className="flex flex-col gap-3">
       <div role="group" aria-label={t('scale.sequence.signs')} className="grid grid-cols-3 gap-2">
@@ -166,7 +169,7 @@ function SpellingBank({
       <div role="group" aria-label={t('scale.sequence.letters')} className="grid grid-cols-4 gap-2">
         {LETTERS.map((letter) => {
           const card = cardOf(letter);
-          const name = noteName({ letter, accidental }) ;
+          const name = noteName({ letter, accidental });
           return (
             <button
               key={letter}

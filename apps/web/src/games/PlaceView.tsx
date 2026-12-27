@@ -135,15 +135,15 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
           resultOf(grade.result),
         )
       : question.signs && prompt.type === 'spelled' && rightSign
-      ? writeSpelledFeedback(
-          t,
-          { letter: prompt.letter, sign: prompt.sign },
-          { step: result.step, sign: sign ?? 'none' },
-          { step: result.right, sign: rightSign },
-          resultOf(grade.result),
-          midiOf(sounding(result.step, sign)) === midiOf(sounding(result.right, rightSign)),
-        )
-      : writeFeedback(t, question, result, resultOf(grade.result)));
+        ? writeSpelledFeedback(
+            t,
+            { letter: prompt.letter, sign: prompt.sign },
+            { step: result.step, sign: sign ?? 'none' },
+            { step: result.right, sign: rightSign },
+            resultOf(grade.result),
+            midiOf(sounding(result.step, sign)) === midiOf(sounding(result.right, rightSign)),
+          )
+        : writeFeedback(t, question, result, resultOf(grade.result)));
 
   return (
     <RoundTemplate
@@ -153,10 +153,10 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
         isT8Place(prompt) && !grade
           ? t8PlaceHint(t, prompt)
           : prompt.type === 'key' && !grade
-          ? prompt.keyboard.reference !== undefined
-            ? t('keyboard.dotIs', { reference: referenceName(t, prompt.keyboard.reference) })
-            : t(prompt.keyboard.minimap ? 'staff.write.keyHintMap' : 'staff.write.keyHint')
-          : undefined
+            ? prompt.keyboard.reference !== undefined
+              ? t('keyboard.dotIs', { reference: referenceName(t, prompt.keyboard.reference) })
+              : t(prompt.keyboard.minimap ? 'staff.write.keyHintMap' : 'staff.write.keyHint')
+            : undefined
       }
       stimulus={stimulus ?? staff}
       tight={Boolean(grade)}

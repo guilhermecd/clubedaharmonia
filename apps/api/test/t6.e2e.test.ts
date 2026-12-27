@@ -194,12 +194,18 @@ describe('stage T6 (built: open in homologação, closed in production)', () => 
       const practice = await get('/practice', lia.token).expect(200);
       const t6 = practice.body.stages[5];
       expect(t6).toMatchObject({ stage: 'T6', open: true });
-      for (const game of ['fill', 'lightning', 'listen', 'sequence']) {
+      for (const game of ['fill', 'lightning', 'listen']) {
         expect(
           t6.games.find((g: { game: string }) => g.game === game),
           game,
         ).toMatchObject({ available: true });
       }
+      // Monte a sequência is only in T6.8 level 3: not open yet at level 1, and never a 500
+      expect(t6.games.find((g: { game: string }) => g.game === 'sequence')).toMatchObject({
+        available: false,
+        blocked: 'notOpenYet',
+      });
+      await post('/practice/rounds', lia.token, { stage: 'T6', game: 'sequence' }).expect(409);
       const round = await post('/practice/rounds', lia.token, { stage: 'T6', game: 'fill' }).expect(200);
       expect(round.body.questions).toHaveLength(10);
       const before = await prisma.stageProgress.findMany({ where: { stage: 'T6' } });

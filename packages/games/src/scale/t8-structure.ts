@@ -31,7 +31,9 @@ import { SIMPLE_NAMES, keysOf, otherNames, scaleName, scaleRun, scaleWindow, wit
 import { type ScaleChoice, alteredOf, scaleSequence } from './t8-order';
 
 /** Neighbour pairs of Dó maior going up (Dó–Ré … Si–Dó), with their size. */
-const C_PAIRS = scaleRun('C').slice(0, 7).map((low, i) => ({ low, high: scaleRun('C')[i + 1]!, size: MAJOR_STEPS_UP[i]! }));
+const C_PAIRS = scaleRun('C')
+  .slice(0, 7)
+  .map((low, i) => ({ low, high: scaleRun('C')[i + 1]!, size: MAJOR_STEPS_UP[i]! }));
 
 /** EM07 (T8.2.N1): a neighbour pair of Dó maior, either way: "Tom ou semitom?" (the right one at `want`). */
 export const EM07: Family = {
@@ -112,9 +114,7 @@ export const EM09: Family = {
 
 /** Every formula of seven steps with two semitones and five tones (12 semitones), by the places of the ST. */
 const FORMULAS: readonly (readonly number[])[] = [0, 1, 2, 3, 4, 5, 6].flatMap((a) =>
-  [0, 1, 2, 3, 4, 5, 6]
-    .filter((b) => b > a)
-    .map((b) => [0, 1, 2, 3, 4, 5, 6].map((i) => (i === a || i === b ? 1 : 2))),
+  [0, 1, 2, 3, 4, 5, 6].filter((b) => b > a).map((b) => [0, 1, 2, 3, 4, 5, 6].map((i) => (i === a || i === b ? 1 : 2))),
 );
 const same = (a: readonly number[], b: readonly number[]) => a.join() === b.join();
 
@@ -193,7 +193,13 @@ export const EM12: Family = {
       places.filter(([a, b]) => !(a === 3 && b === 7)),
     ).slice(0, 2);
     const option = (at: readonly number[]): PitchOption => ({ kind: 'semitones', at });
-    return pitchQuestion(state, 'whereSemitones', undefined, placed(state, want, option([3, 7]), wrongs.map(option)), want);
+    return pitchQuestion(
+      state,
+      'whereSemitones',
+      undefined,
+      placed(state, want, option([3, 7]), wrongs.map(option)),
+      want,
+    );
   },
 };
 

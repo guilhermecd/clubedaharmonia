@@ -19,14 +19,7 @@ import { placed, pitchQuestion, spotQuestion } from '../pitch/t7-common';
 import { pick, shuffle } from '../random';
 import type { Family, FamilyDraw } from '../v2/rounds';
 import type { ScaleItem, ScaleSequenceQuestion } from './questions';
-import {
-  type ScaleId,
-  SIMPLE_NAMES,
-  scaleName,
-  scaleRun,
-  tonicOf,
-  withOctaveOf,
-} from './t8-common';
+import { type ScaleId, SIMPLE_NAMES, scaleName, scaleRun, tonicOf, withOctaveOf } from './t8-common';
 
 /** How a family of T8 gets its scale: fixed by its level, prepared for its place, or drawn. */
 export type ScaleChoice = (input: FamilyDraw) => ScaleId;
@@ -95,9 +88,7 @@ export function outsideOf(scale: ScaleId, n: PitchedNote, random: () => number):
     .map((accidental) => ({ ...n, note: { letter: n.note.letter, accidental } }))
     .filter(
       (p) =>
-        p.note.accidental !== n.note.accidental &&
-        !isWhiteAlteredNote(p) &&
-        !sounds.has(((midiOf(p) % 12) + 12) % 12),
+        p.note.accidental !== n.note.accidental && !isWhiteAlteredNote(p) && !sounds.has(((midiOf(p) % 12) + 12) % 12),
     );
   if (choices.length === 0) throw new Error(`no note outside ${scale} on ${n.note.letter}`);
   return choices[0]!;
@@ -246,7 +237,12 @@ export const completeSegment = (id: 'EM05' | 'EM35', scaleOf: ScaleChoice): Fami
     );
     const notes = segment(run, start, length).map(name);
     const gaps = evenly(state, `${id}:gaps:${length}`, length === 3 ? [1, 2] : [1, 2, 3]);
-    const empty = new Set(shuffle(state.random, notes.slice(1).map((_, i) => i + 1)).slice(0, gaps));
+    const empty = new Set(
+      shuffle(
+        state.random,
+        notes.slice(1).map((_, i) => i + 1),
+      ).slice(0, gaps),
+    );
     const missing = notes.filter((_, i) => empty.has(i));
     const used = new Set(notes.map((n) => (n.kind === 'name' ? n.note.note.letter : '')));
     const pitchClass = (p: PitchedNote) => ((midiOf(p) % 12) + 12) % 12;
@@ -260,9 +256,13 @@ export const completeSegment = (id: 'EM05' | 'EM35', scaleOf: ScaleChoice): Fami
           )
         : [];
     const others = SIMPLE_NAMES.filter(
-      (n) => !used.has(n.letter) && (id === 'EM35' || n.accidental === 0) && majorDegreeOf(tonicOf(scale), n) !== undefined,
+      (n) =>
+        !used.has(n.letter) && (id === 'EM35' || n.accidental === 0) && majorDegreeOf(tonicOf(scale), n) !== undefined,
     );
-    const extra = pick(state.random, enharmonic.length > 0 && evenly(state, 'EM35:enh', [true, false]) ? enharmonic : others);
+    const extra = pick(
+      state.random,
+      enharmonic.length > 0 && evenly(state, 'EM35:enh', [true, false]) ? enharmonic : others,
+    );
     const bank = shuffle(state.random, [...missing, name(withOctaveOf(extra, ref))]);
     return scaleSequence(
       state,

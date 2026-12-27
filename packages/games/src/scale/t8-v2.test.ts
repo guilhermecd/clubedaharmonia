@@ -81,11 +81,14 @@ const sequenceOf = (family: string) => ofFamily(family).map((q) => q.question as
 
 const right = (q: PitchQuestion) => q.options[q.correctIndex]!;
 const nameKey = (n: NoteName) => `${n.letter}${n.sign}`;
-const keyOfNote = (p: PitchedNote) => `${p.note.letter}${p.note.accidental === 1 ? 'sharp' : p.note.accidental === -1 ? 'flat' : 'none'}`;
+const keyOfNote = (p: PitchedNote) =>
+  `${p.note.letter}${p.note.accidental === 1 ? 'sharp' : p.note.accidental === -1 ? 'flat' : 'none'}`;
 const scaleOfQ = (q: { scale?: NoteName }) => scaleOfName(q.scale!)!;
 /** A right answer that fits the question (one key of a group when any one is right). */
 const answerOf = (q: TrailQuestion): TrailAnswer =>
-  q.kind === 'find' && q.targets.length > q.taps && !q.multiSelect ? { keys: q.targets.slice(0, q.taps) } : rightAnswerOf(q);
+  q.kind === 'find' && q.targets.length > q.taps && !q.multiSelect
+    ? { keys: q.targets.slice(0, q.taps) }
+    : rightAnswerOf(q);
 
 describe('T8 follows its sheet', () => {
   it('10 parts and 22 levels; 33 rounds in D11 (the 23 of the hybrid model stay inactive)', () => {
@@ -151,7 +154,10 @@ describe('T8 follows its sheet', () => {
   it('the review plays A, B, C with the families, origins and scales of the sheet', () => {
     for (const [i, v] of T8_FINAL_VARIANTS.entries()) {
       const ours = T8_REVIEW_SOURCES[v];
-      expect(ours.map((s) => s.family), v).toEqual(sheet.review[v].map((s: any) => s.family));
+      expect(
+        ours.map((s) => s.family),
+        v,
+      ).toEqual(sheet.review[v].map((s: any) => s.family));
       for (const [j, s] of sheet.review[v].entries()) {
         if (s.origin_level) expect(ours[j]!.origin, `${v} ${s.family}`).toBe(s.origin_level);
         if (s.origin_by_scale) expect(ours[j]!.byScale, `${v} ${s.family}`).toEqual(s.origin_by_scale);
@@ -161,13 +167,25 @@ describe('T8 follows its sheet', () => {
         const round = drawEvidencedRound('T8.10', 1, seed * 31 + 7, 0, i);
         expect(round.map((q) => q.family).sort(), v).toEqual(sheet.review[v].map((s: any) => s.family).sort());
         // two questions by ear in every variant
-        expect(round.filter((q) => q.modality === 'auditory'), v).toHaveLength(2);
+        expect(
+          round.filter((q) => q.modality === 'auditory'),
+          v,
+        ).toHaveLength(2);
         for (const q of round) {
-          const source = sheet.review[v].find((s: any) => s.family === q.family && (!s.origin_level || s.origin_level === q.origin));
+          const source = sheet.review[v].find(
+            (s: any) => s.family === q.family && (!s.origin_level || s.origin_level === q.origin),
+          );
           expect(source, `${v} ${q.family} ${q.origin}`).toBeDefined();
           const scale = 'scale' in q.question ? (q.question as { scale?: NoteName }).scale : undefined;
           if (source.origin_by_scale) {
-            const name = Object.keys(source.origin_by_scale).find((n) => scaleOfName(scale!) === scaleOfName({ letter: n === 'Sol' ? 'G' : n === 'Ré' ? 'D' : n === 'Fá' ? 'F' : 'B', sign: n === 'Si♭' ? 'flat' : 'none' }));
+            const name = Object.keys(source.origin_by_scale).find(
+              (n) =>
+                scaleOfName(scale!) ===
+                scaleOfName({
+                  letter: n === 'Sol' ? 'G' : n === 'Ré' ? 'D' : n === 'Fá' ? 'F' : 'B',
+                  sign: n === 'Si♭' ? 'flat' : 'none',
+                }),
+            );
             expect(q.origin, `${v} ${q.family}`).toBe(source.origin_by_scale[name!]);
           } else {
             expect(q.origin, `${v} ${q.family}`).toBe(source.origin_level);
@@ -254,8 +272,10 @@ describe('the music of the scales', () => {
   it('every run shown as a scale has the major steps of its direction and seven letters', () => {
     for (const family of ['EM18', 'EM19', 'EM21', 'EM22', 'EM23', 'EM32']) {
       for (const q of pitchOf(family)) {
-        const notes = (q.visual as { notes: PitchedNote[] }).notes;
-        expect(stepsOf(notes).map(Math.abs), family).toEqual(q.direction === 'down' ? MAJOR_STEPS_DOWN : MAJOR_STEPS_UP);
+        const notes = (q.visual as unknown as { notes: PitchedNote[] }).notes;
+        expect(stepsOf(notes).map(Math.abs), family).toEqual(
+          q.direction === 'down' ? MAJOR_STEPS_DOWN : MAJOR_STEPS_UP,
+        );
         expect(new Set(notes.slice(0, 7).map((n) => n.note.letter)).size, family).toBe(7);
       }
     }
@@ -280,7 +300,7 @@ describe('the music of the scales', () => {
     for (const q of pitchOf('EM24')) {
       const scale = scaleOfQ(q);
       const run = scaleRun(scale);
-      const notes = (q.visual as { notes: (PitchedNote | null)[] }).notes;
+      const notes = (q.visual as unknown as { notes: (PitchedNote | null)[] }).notes;
       const gap = notes.findIndex((n) => n === null);
       const name = (right(q) as Extract<PitchOption, { kind: 'name' }>).name;
       expect(nameKey(name)).toBe(keyOfNote(run[gap]!));
@@ -309,7 +329,10 @@ describe('the music of the scales', () => {
         for (const s of signs) expect(names, part).toContain(s);
         // the whole constructions always of the current scale
         for (const q of round.filter((x) => x.family === 'EM25' || x.family === 'EM27')) {
-          const scale = q.question.kind === 'find' && q.question.prompt.type === 'scalePath' ? q.question.prompt.scale : (q.question as ScaleSequenceQuestion).scale;
+          const scale =
+            q.question.kind === 'find' && q.question.prompt.type === 'scalePath'
+              ? q.question.prompt.scale
+              : (q.question as ScaleSequenceQuestion).scale;
           expect(scaleOfName(scale!), part).toBe(current);
         }
       }
@@ -383,7 +406,10 @@ describe('the music of the scales', () => {
       const run = scaleRun(scale).map((p) => midiOf(p) % 12);
       for (const k of keys.filter((x) => !q.targets.includes(x))) {
         expect(gradeAnswer(q, { keys: [k] }).result).toBe('wrong');
-        const inRange = q.prompt.direction === 'up' ? k > start && k <= midiOf(q.prompt.limit) : k < start && k >= midiOf(q.prompt.limit);
+        const inRange =
+          q.prompt.direction === 'up'
+            ? k > start && k <= midiOf(q.prompt.limit)
+            : k < start && k >= midiOf(q.prompt.limit);
         if (inRange) expect(run).not.toContain(((k % 12) + 12) % 12);
       }
     }
@@ -419,7 +445,7 @@ describe('the music of the scales', () => {
           round.map(({ question: q }) => {
             if (q.kind === 'notePairs') return keyOfNote(q.run![0]!);
             const p = q as PitchQuestion;
-            const notes = (p.visual as { notes: PitchedNote[] }).notes;
+            const notes = (p.visual as unknown as { notes: PitchedNote[] }).notes;
             return keyOfNote(p.direction === 'down' ? notes.at(-1)! : notes[0]!);
           }),
         );
@@ -439,7 +465,11 @@ describe('the music of the scales', () => {
           ? scaleOfName((q.prompt as { scale: NoteName }).scale)
           : scaleOfName((q as { scale?: NoteName }).scale!),
       );
-      for (const s of order) expect(scales.filter((x) => x === s), `${s}`).toHaveLength(2);
+      for (const s of order)
+        expect(
+          scales.filter((x) => x === s),
+          `${s}`,
+        ).toHaveLength(2);
       const em34 = round.find((q) => q.family === 'EM34')!.question as FindQuestion;
       expect(scaleOfName((em34.prompt as { scale: NoteName }).scale)).toBe(order[(i % 10) % 5]);
     });
@@ -456,10 +486,15 @@ describe('the music of the scales', () => {
           const v = p.visual ?? (p.options[0] as Extract<PitchOption, { kind: 'card' }>).visual;
           return (v as { clef: string }).clef;
         });
-        expect(clefs.filter((c) => c === 'treble'), `T8.7.N${level}`).toHaveLength(5);
+        expect(
+          clefs.filter((c) => c === 'treble'),
+          `T8.7.N${level}`,
+        ).toHaveLength(5);
       }
     }
-    for (const q of ofFamily('EM40').concat(ofFamily('EM46')).map((x) => x.question as PlaceQuestion)) {
+    for (const q of ofFamily('EM40')
+      .concat(ofFamily('EM46'))
+      .map((x) => x.question as PlaceQuestion)) {
       const target = noteAtStep(q.targets[0]!, q.clefSign!);
       const run = scaleRun(scaleOfName((q.prompt as { scale: NoteName }).scale)!, 'up', q.clefSign!);
       const right = run.find((n) => n.note.letter === target.note.letter && n.octave === target.octave)!;
@@ -499,14 +534,17 @@ describe('listening (T8.8)', () => {
   });
 
   it('runs compared have eight notes, the same ends, one way, no note twice; the distractor differs by one inner note', () => {
-    const heard = (s: ListenQuestion['sounds'][number]) => s.events.map((e) => midiOfPitchName(e.pitch));
+    const heard = (s: ListenQuestion['sounds'][number]) => s.events.map((e) => midiOfPitchName(e.pitch!));
     for (const family of ['EM47', 'EM48', 'EM53', 'EM54', 'EM55']) {
       for (const q of listenOf(family)) {
         const runs = q.sounds.map(heard);
         for (const r of runs) {
           expect(r, family).toHaveLength(8);
           const up = r[1]! > r[0]!;
-          expect(r.every((k, i) => i === 0 || (up ? k > r[i - 1]! : k < r[i - 1]!)), family).toBe(true);
+          expect(
+            r.every((k, i) => i === 0 || (up ? k > r[i - 1]! : k < r[i - 1]!)),
+            family,
+          ).toBe(true);
           expect([r[0], r[7]], family).toEqual([runs[0]![0], runs[0]![7]]);
         }
         const asText = runs.map((r) => r.join());
@@ -526,7 +564,12 @@ describe('listening (T8.8)', () => {
     for (const q of listenOf('EM55')) {
       const majors = q.sounds.map(heard).map((r) => {
         const low = Math.min(...r);
-        return [...r].sort((a, b) => a - b).map((k) => k - low).join() === MAJOR_SHAPE.join();
+        return (
+          [...r]
+            .sort((a, b) => a - b)
+            .map((k) => k - low)
+            .join() === MAJOR_SHAPE.join()
+        );
       });
       expect(majors.filter(Boolean)).toHaveLength(1);
       expect(majors[q.correctIndex]).toBe(true);

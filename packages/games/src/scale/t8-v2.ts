@@ -32,19 +32,7 @@ import {
   scaleOrder,
 } from './t8-order';
 import { EM37, EM38, EM39, EM40, EM41, EM42, EM45, EM46, spotWritten, staffTarget } from './t8-staff';
-import {
-  EM07,
-  EM08,
-  EM09,
-  EM11,
-  EM12,
-  EM13,
-  EM14,
-  EM17,
-  EM36,
-  formulaChoice,
-  scalePath,
-} from './t8-structure';
+import { EM07, EM08, EM09, EM11, EM12, EM13, EM14, EM17, EM36, formulaChoice, scalePath } from './t8-structure';
 import { ALTERED_DEGREES, type ScaleId, T8_SCALES, scaleOfName } from './t8-common';
 
 /** The objectives of T8, by part (`levels[].objective` of the YAML): id and text. */
@@ -208,7 +196,13 @@ export const T8_FAMILIES: Readonly<Record<string, Readonly<Record<string, Family
   'T8.4.N2': building('T8.4.N2', 'D'),
   'T8.5.N1': building('T8.5.N1', 'F'),
   'T8.5.N2': building('T8.5.N2', 'Bb'),
-  'T8.6.N1': of('T8.6.N1', scaleOrder('EM29', anyScale), formulaChoice('EM30'), buildScale('EM31', anyScale), EM32(anyScale)),
+  'T8.6.N1': of(
+    'T8.6.N1',
+    scaleOrder('EM29', anyScale),
+    formulaChoice('EM30'),
+    buildScale('EM31', anyScale),
+    EM32(anyScale),
+  ),
   'T8.6.N2': of(
     'T8.6.N2',
     scaleSegmentPath('EM33', anyScale),
@@ -218,7 +212,13 @@ export const T8_FAMILIES: Readonly<Record<string, Readonly<Record<string, Family
   ),
   'T8.7.N1': of('T8.7.N1', EM37(anyScale), EM38(anyScale), EM39(anyScale)),
   'T8.7.N2': of('T8.7.N2', EM40(anyScale), EM41(anyScale), EM42(anyScale)),
-  'T8.7.N3': of('T8.7.N3', spotWritten('EM43', anyScale), spotWritten('EM44', anyScale), EM45(anyScale), EM46(anyScale)),
+  'T8.7.N3': of(
+    'T8.7.N3',
+    spotWritten('EM43', anyScale),
+    spotWritten('EM44', anyScale),
+    EM45(anyScale),
+    EM46(anyScale),
+  ),
   'T8.8.N1': of('T8.8.N1', compareWhole('EM47'), compareWhole('EM48'), EM49),
   'T8.8.N2': of('T8.8.N2', EM50, EM51, EM52),
   'T8.8.N3': of('T8.8.N3', classify('EM53'), classify('EM54'), EM55),
@@ -333,8 +333,7 @@ function clefCheck(questions: readonly V2Question[]): boolean {
   return (
     five &&
     (['treble', 'bass'] as const).every(
-      (clef) =>
-        targets.some((t) => t?.clef === clef && t.signed) && targets.some((t) => t?.clef === clef && !t.signed),
+      (clef) => targets.some((t) => t?.clef === clef && t.signed) && targets.some((t) => t?.clef === clef && !t.signed),
     )
   );
 }

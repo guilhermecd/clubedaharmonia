@@ -55,7 +55,12 @@ export class ModesService {
     const classroomsId = await studentClassroom(this.enrollments, user);
     const rows = await this.trail.progress(user.id, classroomsId);
     const opened = new Set(rows.map((r) => r.substage));
-    const reached = new Map(rows.map((r) => [r.substage, this.practiceLevel(r)]));
+    // the level reached in each part this environment has (a part of a stage closed here has none)
+    const reached = new Map(
+      rows.flatMap((r) =>
+        this.catalog.findSubstage(r.substage) ? [[r.substage, this.practiceLevel(r)] as const] : [],
+      ),
+    );
     return {
       stages: this.catalog.trail().map((stage) => {
         const open = stage.substages.some((s) => opened.has(s.id));

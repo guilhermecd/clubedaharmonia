@@ -166,11 +166,11 @@ const T5_SYMBOL: Piece[] = [glyph('noteEighthUp', 36, 82, 15)];
 const T6_SYMBOL: Piece[] = [glyph('timeSig3', 37, 34, 16), glyph('timeSig4', 36, 68, 16)];
 const T7_SYMBOL: Piece[] = [glyph('sharp', 40, 52, 19)];
 /** T8: Dó maior on the treble staff, from Dó to Dó, its two tonics in the accent color. */
-const T8_STAFF = staff(6, 36, 88, 7);
+const T8_STAFF = staff(4, 38, 92, 6);
 const T8_SYMBOL: Piece[] = [
   lines(T8_STAFF),
   clef(T8_STAFF, 'gClef'),
-  ...[-2, -1, 0, 1, 2, 3, 4, 5].flatMap((position, i) => head(T8_STAFF, 28 + i * 8, position, i === 0 || i === 7)),
+  ...[-2, -1, 0, 1, 2, 3, 4, 5].flatMap((position, i) => head(T8_STAFF, 24 + i * 8.6, position, i === 0 || i === 7)),
 ];
 
 /** T8: eight noteheads in a row of steps, going up or down; the two tonics in the accent color. */
@@ -602,7 +602,10 @@ export const STAGE_STICKERS: Partial<Record<StageId, StageStickers>> = {
         ];
       })(),
       // Reconhecendo a escala maior pelo ouvido: the sound and the steps going up
-      8: [wave(14, 16, 72, 6, 3, 3.5), { type: 'group', transform: 'translate(8 18) scale(0.84)', pieces: majorStaircase() }],
+      8: [
+        wave(14, 16, 72, 6, 3, 3.5),
+        { type: 'group', transform: 'translate(8 18) scale(0.84)', pieces: majorStaircase() },
+      ],
       // A escala maior na música: a melody of Fá maior, Lá Sol Si♭ Fá
       9: [
         lines(S),

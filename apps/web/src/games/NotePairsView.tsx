@@ -58,7 +58,9 @@ export function NotePairsView({ question, game, paused, frame }: QuestionViewPro
               cards: degrees
                 ? degrees.map((d) => ({
                     label: t('scale.degree', { degree: d }),
-                    content: <span className="text-2xl leading-8 font-extrabold">{t('scale.degree', { degree: d })}</span>,
+                    content: (
+                      <span className="text-2xl leading-8 font-extrabold">{t('scale.degree', { degree: d })}</span>
+                    ),
                   }))
                 : drawn(question.left),
               partners: drawn(question.right),

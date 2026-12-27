@@ -132,16 +132,22 @@ export function answerTo(q: TrailQuestion, right: boolean): TrailAnswer {
   return { keys: Array.from({ length: q.taps }, () => Math.min(...q.targets) - 1) };
 }
 
-/** T8: a bank item for each place, never the right one there (each card once unless reusable). */
+/**
+ * T8: a bank item for each place, never the right one there (each card once unless reusable).
+ * When the cards left are all right there (the last places of a small bank), any free card: the
+ * places before are already wrong, so the answer is never ✓.
+ */
 function wrongScaleOrder(q: Extract<TrailQuestion, { kind: 'scaleSequence' }>): number[] {
   const used = new Set<number>();
+  const free = (i: number) => q.reusable || !used.has(i);
   return q.answer.map((card) => {
     const rightKey = scaleItemKey(q.bank[card]!);
-    const pick = q.bank.findIndex((item, i) => {
-      if (scaleItemKey(item) === rightKey || (!q.reusable && used.has(i))) return false;
+    let pick = q.bank.findIndex((item, i) => {
+      if (scaleItemKey(item) === rightKey || !free(i)) return false;
       // a melody: only names outside the scale fail every condition
       return q.ask !== 'melody' || !inScaleItem(q, i);
     });
+    if (pick < 0) pick = q.bank.findIndex((_, i) => free(i));
     used.add(pick);
     return pick;
   });

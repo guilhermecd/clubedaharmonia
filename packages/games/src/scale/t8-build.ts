@@ -170,7 +170,10 @@ export function spotScale(
   const [wrong, ...right] = cards;
   // the sign of the scale changed when the card has one, else any of its names
   const signed = wrong!.map((n, i) => (n.note.accidental !== 0 ? i : -1)).filter((i) => i >= 0);
-  const at = pick(state.random, signed.length > 0 && evenly(state, `${ask}:signed`, [true, false]) ? signed : [0, 1, 2]);
+  const at = pick(
+    state.random,
+    signed.length > 0 && evenly(state, `${ask}:signed`, [true, false]) ? signed : [0, 1, 2],
+  );
   const broken = wrong!.map((n, i) => (i === at ? wrongOf(n) : n));
   const card = (notes: readonly PitchedNote[]): PitchOption => ({
     kind: 'card',

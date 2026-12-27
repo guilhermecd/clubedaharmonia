@@ -290,7 +290,8 @@ export class StepsOptionDto {
 }
 export class KeysOptionDto {
   @ApiProperty({ enum: ['keys'] }) readonly kind: 'keys';
-  @ApiProperty({ type: KeyboardDto, description: 'A still keyboard with the keys heard lit' }) readonly value: KeyboardDto;
+  @ApiProperty({ type: KeyboardDto, description: 'A still keyboard with the keys heard lit' })
+  readonly value: KeyboardDto;
 }
 
 export const LISTEN_OPTIONS = {

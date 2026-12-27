@@ -87,10 +87,14 @@ export function useSequenceBoard({
   const set = (place: number, card: number | undefined) => setPut(put.map((c, i) => (i === place ? card : c)));
 
   // the row: the given words where they are fixed, `null` where a card goes
-  const layout: readonly (string | null)[] =
-    given ?? [...(fixed === undefined ? [] : [fixed]), ...Array.from({ length: places }, () => null)];
+  const layout: readonly (string | null)[] = given ?? [
+    ...(fixed === undefined ? [] : [fixed]),
+    ...Array.from({ length: places }, () => null),
+  ];
   // the empty place each position of the row is (undefined for a given word)
-  const placeAt = layout.map((word, i) => (word === null ? layout.slice(0, i).filter((w) => w === null).length : undefined));
+  const placeAt = layout.map((word, i) =>
+    word === null ? layout.slice(0, i).filter((w) => w === null).length : undefined,
+  );
   const isRight = (i: number) => (rightPlaces ? rightPlaces[i] === true : cards[put[i] ?? -1] === answer?.[i]);
   // a word shows under a place missed only when one answer is right (never with `rightPlaces`)
   const missed = !rightPlaces && answer?.some((_, i) => !isRight(i));

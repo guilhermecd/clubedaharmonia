@@ -16,7 +16,6 @@
 import {
   type Clef,
   type PitchedNote,
-  type WrittenNote,
   midiOf,
   pitchedNote,
   signOfAccidental,
@@ -24,7 +23,7 @@ import {
   staffPosition,
 } from '@clube/theory';
 import { type DrawState, evenly } from '../drawing';
-import type { FindQuestion, KeyboardView, PlaceQuestion } from '../keyboard/questions';
+import type { FindQuestion, KeyboardView, PlaceQuestion, TrailQuestion } from '../keyboard/questions';
 import type { PitchOption } from '../pitch/questions';
 import { nameOf, pitchQuestion, placed, spotQuestion, viewFrom } from '../pitch/t7-common';
 import { pick, shuffle } from '../random';
@@ -184,7 +183,9 @@ export const EM40 = (scaleOf: ScaleChoice): Family => ({
 /** Three notes in a row of a scale on a clef, written. */
 function writtenSegment(state: DrawState, scale: ScaleId, clef: Clef, mustHold?: number) {
   const run = scaleRun(scale, 'up', clef);
-  const starts = [0, 1, 2, 3, 4, 5].filter((s) => mustHold === undefined || (mustHold - 1 >= s && mustHold - 1 < s + 3));
+  const starts = [0, 1, 2, 3, 4, 5].filter(
+    (s) => mustHold === undefined || (mustHold - 1 >= s && mustHold - 1 < s + 3),
+  );
   const from = pick(state.random, starts);
   return { notes: run.slice(from, from + 3), from };
 }
@@ -267,7 +268,10 @@ export const EM42 = (scaleOf: ScaleChoice): Family => ({
 /** Another spelling of the same sound with another letter (Fá♯ as Sol♭), never Mi♯, Fá♭, Si♯, Dó♭. */
 function respelled(p: PitchedNote): PitchedNote | undefined {
   return simpleSpellings(midiOf(p)).find(
-    (s) => s.note.letter !== p.note.letter && !((s.note.letter === 'E' || s.note.letter === 'B') && s.note.accidental === 1) && !((s.note.letter === 'F' || s.note.letter === 'C') && s.note.accidental === -1),
+    (s) =>
+      s.note.letter !== p.note.letter &&
+      !((s.note.letter === 'E' || s.note.letter === 'B') && s.note.accidental === 1) &&
+      !((s.note.letter === 'F' || s.note.letter === 'C') && s.note.accidental === -1),
   );
 }
 
@@ -290,8 +294,7 @@ export const spotWritten = (id: 'EM43' | 'EM44', scaleOf: ScaleChoice): Family =
     const starts = shuffle(state.random, [0, 1, 2, 3, 4, 5]);
     const altered = ALTERED_DEGREES[scale].map((d) => d - 1);
     // EM44: the wrong card holds a note with a sign, to respell
-    const wrongStart =
-      id === 'EM44' ? starts.find((s) => altered.some((a) => a >= s && a < s + 3))! : starts[0]!;
+    const wrongStart = id === 'EM44' ? starts.find((s) => altered.some((a) => a >= s && a < s + 3))! : starts[0]!;
     const rightStarts = starts.filter((s) => s !== wrongStart).slice(0, 3);
     const wrongNotes = run.slice(wrongStart, wrongStart + 3);
     const at =
@@ -340,7 +343,9 @@ export const EM45 = (scaleOf: ScaleChoice): Family => ({
     const right = notes[at]!;
     const wrong = wrongWriting(state, scale, right);
     const key = (p: PitchedNote) => `${p.note.letter}${p.note.accidental}`;
-    const others = otherNames(state, right).filter((p) => key(p) !== key(wrong)).slice(0, 2);
+    const others = otherNames(state, right)
+      .filter((p) => key(p) !== key(wrong))
+      .slice(0, 2);
     const option = (p: PitchedNote): PitchOption => ({ kind: 'name', name: nameOf(p) });
     return pitchQuestion(
       state,
@@ -371,7 +376,7 @@ export const EM46 = (scaleOf: ScaleChoice): Family => ({
  * EM46): the level checks "ao menos um acidente e uma natural em ambas na rodada". Undefined for
  * the cards of Ache o erro, whose target is the wrong card.
  */
-export function staffTarget(q: TrailQuestionLike): { clef: Clef; signed: boolean } | undefined {
+export function staffTarget(q: TrailQuestion): { clef: Clef; signed: boolean } | undefined {
   if (q.kind === 'pitch' && !q.spot && q.visual && (q.visual.type === 'staff' || q.visual.type === 'staffRun')) {
     const right = q.options[q.correctIndex];
     if (right?.kind === 'name') return { clef: q.visual.clef, signed: right.name.sign !== 'none' };
@@ -392,5 +397,3 @@ export function staffTarget(q: TrailQuestionLike): { clef: Clef; signed: boolean
   }
   return undefined;
 }
-
-type TrailQuestionLike = import('../keyboard/questions').TrailQuestion;

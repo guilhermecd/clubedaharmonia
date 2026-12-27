@@ -133,14 +133,7 @@ export function FindView({ question, game, part, paused, frame }: QuestionViewPr
   const feedbackText =
     grade &&
     (isT7Find(question.prompt)
-      ? t7FindFeedback(
-          t,
-          question.prompt,
-          resultOf(grade.result),
-          answeredKeys,
-          start,
-          grade.result.correctKeys ?? [],
-        )
+      ? t7FindFeedback(t, question.prompt, resultOf(grade.result), answeredKeys, start, grade.result.correctKeys ?? [])
       : isT8Find(question.prompt)
         ? t8FindFeedback(
             t,
@@ -151,15 +144,15 @@ export function FindView({ question, game, part, paused, frame }: QuestionViewPr
             grade.result.correctKeys ?? [],
           )
         : findFeedback(
-          t,
-          question.prompt,
-          answeredKeys,
-          resultOf(grade.result),
-          grade.result.correctKeys ?? [],
-          readsWithClefs(part) ? clef : undefined,
-          Boolean(question.naturalOnly),
-          multi,
-        ));
+            t,
+            question.prompt,
+            answeredKeys,
+            resultOf(grade.result),
+            grade.result.correctKeys ?? [],
+            readsWithClefs(part) ? clef : undefined,
+            Boolean(question.naturalOnly),
+            multi,
+          ));
   return (
     <RoundTemplate
       {...frame}

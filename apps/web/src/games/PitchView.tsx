@@ -196,7 +196,11 @@ function Drawing({
           notes={visual.notes.map((n, i) =>
             n === null
               ? // an empty place: only its "?" shows, on the middle line
-                { note: pitchedNote(visual.clef === 'bass' ? 'D' : 'B', visual.clef === 'bass' ? 3 : 4), tone: 'gap', label: '?' }
+                {
+                  note: pitchedNote(visual.clef === 'bass' ? 'D' : 'B', visual.clef === 'bass' ? 3 : 4),
+                  tone: 'gap',
+                  label: '?',
+                }
               : {
                   note: pitchedNote(n.letter, n.octave),
                   sign: n.sign,

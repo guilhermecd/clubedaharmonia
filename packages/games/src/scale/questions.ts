@@ -13,8 +13,7 @@ import type { NoteName } from '../pitch/questions';
 
 /** What goes in a place: a name (its octave kept for the sound, never shown) or a step (1 ST, 2 T). */
 export type ScaleItem =
-  | { readonly kind: 'name'; readonly note: PitchedNote }
-  | { readonly kind: 'step'; readonly value: number };
+  { readonly kind: 'name'; readonly note: PitchedNote } | { readonly kind: 'step'; readonly value: number };
 
 /** What a Monte a sequência of T8 asks; each has its own text (the families in brackets). */
 export const SCALE_SEQUENCE_ASKS = [

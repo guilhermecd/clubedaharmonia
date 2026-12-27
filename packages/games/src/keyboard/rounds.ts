@@ -68,8 +68,8 @@ export function gameOf(question: Pick<TrailQuestion, 'kind'> & { readonly spot?:
       return question.spot ? 'spot' : 'lightning';
     case 'notePairs':
       return 'pairs';
+    // T7 and T8: Monte a sequência of a path, of names and of steps
     case 'pathSequence':
-    // T8: Monte a sequência of names and steps
     case 'scaleSequence':
       return 'sequence';
     default:

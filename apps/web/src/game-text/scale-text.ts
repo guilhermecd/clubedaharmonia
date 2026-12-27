@@ -29,8 +29,7 @@ type Way = 'up' | 'down';
 const accidentalOf = (sign: PrintedSign): -1 | 0 | 1 => (sign === 'sharp' ? 1 : sign === 'flat' ? -1 : 0);
 
 /** "Sol maior", "Si♭ maior". */
-export const scaleName = (t: TFunction, tonic: NoteName): string =>
-  tr(t)('scale.name', { tonic: spelledName(tonic) });
+export const scaleName = (t: TFunction, tonic: NoteName): string => tr(t)('scale.name', { tonic: spelledName(tonic) });
 
 /** The seven names of a major scale, from its tonic, and the tonic again ("Ré Mi Fá♯ … Ré"). */
 export function scaleNames(tonic: NoteName, direction: Way = 'up'): string {

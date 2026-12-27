@@ -403,7 +403,10 @@ test('Revisão: the 3rd good round of level 2 finishes the T4, and the T5 opens'
   expect(level).toBe(2);
   await playRound(page, info, sessionId);
   await expect(page.getByRole('heading', { name: 'Etapa concluída!' })).toBeVisible();
-  await expect(page.getByText('T4 · Clave de fá e linhas suplementares')).toBeVisible();
+  await expect(page.getByText('T4 · Clave de fá e linhas suplementares', { exact: true })).toBeVisible();
+  // the last part finished the stage: its silver sticker and the part's, in one card (Fase 9.2)
+  await expect(page.locator('[data-earned] svg[data-tier="stage"]')).toHaveCount(1);
+  await expect(page.locator('[data-earned] svg[data-tier="part"]')).toHaveCount(1);
   // the test API opens every built stage, as homologação: T5 opens, as any next stage (in
   // production, where T5 is not authorized, it would be "A T5 chega em breve.")
   await expect(page.getByText('T5 aberta!')).toBeVisible();

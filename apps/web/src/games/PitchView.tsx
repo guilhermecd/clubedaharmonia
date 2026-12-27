@@ -3,7 +3,7 @@ import { pairNotes } from '@clube/games';
 import { pitchedNote } from '@clube/theory';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AnswerGrid, MeterScoreView, PianoKeyboard, Staff } from '../components/molecules';
+import { AnswerGrid, MeterScoreView, PianoKeyboard, Staff, StepsDiagram } from '../components/molecules';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import { noteName } from '../game-text/note-name';
@@ -38,9 +38,12 @@ export function PitchView({ question, game, paused, frame }: QuestionViewProps<'
   const rightIndex = grade?.result.correctIndex;
   const drawn = question.options.some((o) => DRAWN.has(o.kind));
   const count = question.options.length;
-  // cards with a stretch of bars or a path need the whole width
+  // cards with a stretch of bars or a path, and long rows of names or steps (T8), need the whole width
   const wide = question.options.some(
-    (o) => o.kind === 'card' && (o.visual.type === 'measure' || o.visual.type === 'path'),
+    (o) =>
+      (o.kind === 'card' && (o.visual.type === 'measure' || o.visual.type === 'path')) ||
+      ((o.kind === 'run' || o.kind === 'steps') && rowLength(o) > 4) ||
+      o.kind === 'semitones',
   );
   return (
     <RoundTemplate
@@ -83,6 +86,9 @@ export function PitchView({ question, game, paused, frame }: QuestionViewProps<'
     />
   );
 }
+
+/** How many names or steps a T8 option has in a row. */
+const rowLength = (o: Extract<PitchOption, { kind: 'run' | 'steps' }>) => (o.kind === 'run' ? o.notes : o.steps).length;
 
 /** A drawn option: a keyboard or a card, with its number (and what the card says). */
 function DrawnOption({ option, index }: { option: PitchOption; index: number }): ReactNode {
@@ -175,7 +181,62 @@ function Drawing({
       );
     case 'path':
       return <PathLine visual={visual} small={small} />;
+    // T8: names in a row, steps in a row, notes on one staff
+    case 'run':
+      return <RunLine visual={visual} small={small} label={label} />;
+    case 'steps':
+      return <StepsDiagram steps={visual.steps} label={small ? undefined : label} />;
+    case 'staffRun':
+      return (
+        <Staff
+          option={small}
+          wide={small}
+          label={label}
+          clef={visual.clef}
+          notes={visual.notes.map((n, i) =>
+            n === null
+              ? // an empty place: only its "?" shows, on the middle line
+                { note: pitchedNote(visual.clef === 'bass' ? 'D' : 'B', visual.clef === 'bass' ? 3 : 4), tone: 'gap', label: '?' }
+              : {
+                  note: pitchedNote(n.letter, n.octave),
+                  sign: n.sign,
+                  ...(i === visual.marked ? { tone: 'lit' as const } : {}),
+                },
+          )}
+        />
+      );
   }
+}
+
+/** T8: names in a row, read from left to right; an empty place is a dashed box. */
+function RunLine({
+  visual,
+  small,
+  label,
+}: {
+  visual: Extract<PitchVisual, { type: 'run' }>;
+  small: boolean;
+  label: string;
+}): ReactNode {
+  return (
+    <div
+      role={small ? undefined : 'img'}
+      aria-label={small ? undefined : label}
+      className={`flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-extrabold ${small ? 'text-lg leading-7' : 'rounded-2xl bg-superficie px-3 py-3 text-2xl leading-9 md:rounded-3xl'}`}
+    >
+      {visual.notes.map((n, i) =>
+        n ? (
+          <span key={i}>{pitchName(n)}</span>
+        ) : (
+          <span
+            key={i}
+            className="inline-block h-9 w-11 rounded-lg border-2 border-dashed border-vazio-borda"
+            aria-hidden="true"
+          />
+        ),
+      )}
+    </div>
+  );
 }
 
 /** A path: the start, each step and the arrival ("?" for the one asked for). */

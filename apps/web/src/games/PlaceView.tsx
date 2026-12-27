@@ -21,6 +21,7 @@ import { noteName } from '../game-text/note-name';
 import { nearestStep, writeFeedback, writeQuestionText } from '../game-text/write-text';
 import { referenceName } from '../game-text/keyboard-text';
 import { writeSpelledFeedback } from '../game-text/pitch-text';
+import { isT8Place, t8PlaceFeedback, t8PlaceHint } from '../game-text/scale-text';
 import { type QuestionViewProps, highlightNote, resultOf } from './question-view';
 
 /** Ponha na pauta: the student moves a note on the staff. The right note sounds after "Pronto". */
@@ -76,6 +77,9 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
     result,
     signs: Boolean(question.signs),
     context: question.context,
+    // T8: the tonic is written; EM46 starts on the wrong note, with its sign
+    contextLabel: isT8Place(prompt) ? t('scale.write.tonic') : undefined,
+    startSign: prompt.type === 'fixWritten' ? prompt.written.sign : undefined,
     onReady: (at, chosen) => game.answer(chosen !== undefined ? { step: at, sign: chosen } : { step: at }),
   });
   // under the question; with a keyboard or another staff there, it goes with the buttons
@@ -121,7 +125,16 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
   const feedback =
     grade &&
     result &&
-    (question.signs && prompt.type === 'spelled' && rightSign
+    (isT8Place(prompt) && rightSign
+      ? t8PlaceFeedback(
+          t,
+          prompt,
+          { letter: noteAtStep(result.right, clef).note.letter, sign: rightSign },
+          { step: result.step, sign: sign ?? 'none' },
+          result.right,
+          resultOf(grade.result),
+        )
+      : question.signs && prompt.type === 'spelled' && rightSign
       ? writeSpelledFeedback(
           t,
           { letter: prompt.letter, sign: prompt.sign },
@@ -137,7 +150,9 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
       {...frame}
       question={prompt.type === 'note' ? highlightNote(title, prompt.letter) : title}
       questionHint={
-        prompt.type === 'key' && !grade
+        isT8Place(prompt) && !grade
+          ? t8PlaceHint(t, prompt)
+          : prompt.type === 'key' && !grade
           ? prompt.keyboard.reference !== undefined
             ? t('keyboard.dotIs', { reference: referenceName(t, prompt.keyboard.reference) })
             : t(prompt.keyboard.minimap ? 'staff.write.keyHintMap' : 'staff.write.keyHint')

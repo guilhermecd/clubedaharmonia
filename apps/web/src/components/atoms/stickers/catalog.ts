@@ -165,6 +165,38 @@ const T4_SYMBOL: Piece[] = [lines(T4_STAFF), clef(T4_STAFF, 'fClef', 22)];
 const T5_SYMBOL: Piece[] = [glyph('noteEighthUp', 36, 82, 15)];
 const T6_SYMBOL: Piece[] = [glyph('timeSig3', 37, 34, 16), glyph('timeSig4', 36, 68, 16)];
 const T7_SYMBOL: Piece[] = [glyph('sharp', 40, 52, 19)];
+/** T8: Dó maior on the treble staff, from Dó to Dó, its two tonics in the accent color. */
+const T8_STAFF = staff(6, 36, 88, 7);
+const T8_SYMBOL: Piece[] = [
+  lines(T8_STAFF),
+  clef(T8_STAFF, 'gClef'),
+  ...[-2, -1, 0, 1, 2, 3, 4, 5].flatMap((position, i) => head(T8_STAFF, 28 + i * 8, position, i === 0 || i === 7)),
+];
+
+/** T8: eight noteheads in a row of steps, going up or down; the two tonics in the accent color. */
+const scaleStairs = (direction: 'up' | 'down'): Piece[] =>
+  Array.from({ length: 8 }, (_, i) =>
+    glyph('noteheadBlack', 8 + i * 11, direction === 'up' ? 82 - i * 8 : 26 + i * 8, 8, i === 0 || i === 7),
+  );
+
+/** T8: the steps of the major scale as a staircase, a tone twice as high as a semitone (accent). */
+function majorStaircase(): Piece[] {
+  const run = 10;
+  const unit = 4.5;
+  let x = 10;
+  let y = 84;
+  let d = `M${x} ${y}`;
+  const semitones: Piece[] = [];
+  for (const step of [2, 2, 1, 2, 2, 2, 1]) {
+    x += run;
+    d += `H${x}`;
+    if (step === 1) semitones.push({ type: 'stroke', d: `M${x} ${y}V${y - unit}`, stroke: 5, accent: true });
+    y -= step * unit;
+    d += `V${y}`;
+  }
+  d += `H${x + run}`;
+  return [{ type: 'stroke', d, stroke: 4 }, ...semitones];
+}
 
 // staves used by several parts
 const S = staff(8, 30, 84, 9);
@@ -533,6 +565,55 @@ export const STAGE_STICKERS: Partial<Record<StageId, StageStickers>> = {
         ];
       })(),
       11: review(T7_SYMBOL),
+    },
+  },
+  T8: {
+    shape: 'circle',
+    symbol: T8_SYMBOL,
+    parts: {
+      // Descobrindo a escala maior: eight notes in order, from a tonic to the next
+      1: [...scaleStairs('up'), head3(92, 12, 'up', 4)],
+      // A estrutura da escala maior: T T ST T T T ST, the semitones short and in the accent color
+      2: majorStaircase(),
+      // Graus e tônica: the tonic is the degree 1
+      3: [
+        { type: 'stroke', d: 'M50 20a28 28 0 1 0 0.01 0', stroke: 4 },
+        { type: 'text', x: 50, y: 62, text: '1', size: 40, accent: true },
+      ],
+      // Construindo escalas com sustenidos: Sol maior, Fá♯ to Sol at the top
+      4: [lines(S), clef(S, 'gClef'), sign(S, 'sharp', 44, 8), ...head(S, 56, 8, true), ...head(S, 74, 9)],
+      // Construindo escalas com bemóis: Fá maior, Lá to Si♭
+      5: [lines(S), clef(S, 'gClef'), ...head(S, 40, 3), sign(S, 'flat', 58, 4), ...head(S, 70, 4, true)],
+      // Escalas descendentes: the same eight notes from the upper tonic down
+      6: [...scaleStairs('down'), head3(92, 88, 'down', 4)],
+      // A escala maior na pauta: Fá♯ on the treble staff, Si♭ on the bass staff
+      7: (() => {
+        const top = staff(10, 10, 80, 7);
+        const low = staff(10, 58, 80, 7);
+        return [
+          lines(top),
+          clef(top, 'gClef'),
+          sign(top, 'sharp', 46, 8),
+          ...head(top, 58, 8, true),
+          lines(low),
+          clef(low, 'fClef'),
+          sign(low, 'flat', 48, 2),
+          ...head(low, 58, 2, true),
+        ];
+      })(),
+      // Reconhecendo a escala maior pelo ouvido: the sound and the steps going up
+      8: [wave(14, 16, 72, 6, 3, 3.5), { type: 'group', transform: 'translate(8 18) scale(0.84)', pieces: majorStaircase() }],
+      // A escala maior na música: a melody of Fá maior, Lá Sol Si♭ Fá
+      9: [
+        lines(S),
+        clef(S, 'gClef'),
+        ...head(S, 34, 3),
+        ...head(S, 48, 2),
+        sign(S, 'flat', 60, 4),
+        ...head(S, 70, 4, true),
+        ...head(S, 84, 1),
+      ],
+      10: review(T8_SYMBOL),
     },
   },
 };

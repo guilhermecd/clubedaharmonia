@@ -6,6 +6,7 @@ import { keyName, letterName } from './keyboard-text';
 import { staffNoteWithPlace } from './staff-game-text';
 import { isT6Listen, t6ListenLine, t6ListenText, t6OptionLabel } from './meter-text';
 import { isT7Listen, leapLabel, t7ListenLine, t7ListenText } from './pitch-text';
+import { heardKeysLabel, heardStepsLabel, isT8Listen, t8ListenLine } from './scale-text';
 import { isT5Listen, t5ListenLine, t5ListenTitle, t5OptionLabel } from './rhythm-text';
 import { positionText } from './staff-text';
 import { barsLabel, movesOf, pathFeedback, t1Feedback, withReview } from './t1-text';
@@ -86,6 +87,11 @@ export function optionLabel(t: TFunction, option: ListenOption): string {
     // T7: a short or a long way up, drawn
     case 'leap':
       return leapLabel(t, option);
+    // T8: a diagram of steps, a keyboard with keys lit (what it shows, never a name)
+    case 'steps':
+      return heardStepsLabel(t, option.value);
+    case 'keys':
+      return heardKeysLabel(t, option.value.lit);
   }
 }
 
@@ -120,6 +126,8 @@ export function listenQuestionText(t: TFunction, q: PublicListen): { title: stri
   }
   if (isT6Listen(q)) return t6ListenText(t, q);
   if (isT7Listen(q)) return t7ListenText(t, q);
+  // T8: the question, and what to listen for (the steps, never the first or the last note)
+  if (isT8Listen(q)) return { title: tr(`listen.questions.${q.prompt}`), hint: tr('scale.hints.listen') };
   if (isT2Heard(q.prompt)) {
     const note = letterName(q.startLetter ?? 'C');
     const title = tr(`listen.questions.${q.prompt}`, { note });
@@ -310,6 +318,20 @@ export function listenFeedback(
     case 't7SameSize':
     case 't7ToneOrSemitone': {
       const line = t7ListenLine(t, q, q.options.indexOf(right));
+      return correct
+        ? { title: yes, line }
+        : { title: tr('rhythm.feedback.wrong'), line: `${line} ${tr('rhythm.feedback.listenAgain')}` };
+    }
+    case 't8SameStructure':
+    case 't8DifferentStructure':
+    case 't8SameSegment':
+    case 't8WhichSteps':
+    case 't8WhichKeys':
+    case 't8WhichStaff':
+    case 't8IsMajorUp':
+    case 't8IsMajorDown':
+    case 't8WhichMajor': {
+      const line = t8ListenLine(t, q, q.options.indexOf(right));
       return correct
         ? { title: yes, line }
         : { title: tr('rhythm.feedback.wrong'), line: `${line} ${tr('rhythm.feedback.listenAgain')}` };

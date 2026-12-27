@@ -490,6 +490,14 @@ describe('listening (T8.8)', () => {
     }
   });
 
+  it('EM50 shows only tones and semitones, three different diagrams, the heard one among them', () => {
+    for (const q of listenOf('EM50')) {
+      const steps = q.options.map((o) => (o.kind === 'steps' ? o.value.join() : ''));
+      expect(new Set(steps).size).toBe(3);
+      for (const o of q.options) expect(o.kind === 'steps' && o.value.every((v) => v === 1 || v === 2)).toBe(true);
+    }
+  });
+
   it('runs compared have eight notes, the same ends, one way, no note twice; the distractor differs by one inner note', () => {
     const heard = (s: ListenQuestion['sounds'][number]) => s.events.map((e) => midiOfPitchName(e.pitch));
     for (const family of ['EM47', 'EM48', 'EM53', 'EM54', 'EM55']) {

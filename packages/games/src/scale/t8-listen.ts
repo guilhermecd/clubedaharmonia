@@ -47,6 +47,15 @@ export function oneChanged(shape: readonly number[]): number[][] {
 /** Shapes of eight that are not major: the major one with an inner note moved a semitone. */
 export const NOT_MAJOR: readonly (readonly number[])[] = oneChanged(MAJOR_SHAPE);
 
+/**
+ * EM50: the shapes not major whose steps are all tones and semitones (the 3rd or the 7th a semitone
+ * lower, the 4th a semitone higher). A diagram shows only T and ST, the steps the student knows: a
+ * step of three semitones has no name before the intervals (T10), so it never shows.
+ */
+export const TONES_ONLY: readonly (readonly number[])[] = NOT_MAJOR.filter((s) =>
+  s.every((v, i) => i === 0 || v - s[i - 1]! === 1 || v - s[i - 1]! === 2),
+);
+
 /** Tonics of the runs heard (Fá3 to Sol4): every run between Dó2 and Dó6, the register varied. */
 const TONICS = [53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67];
 
@@ -154,10 +163,10 @@ export const EM50: Family = {
   draw: ({ state, want }) => {
     const tonic = tonicFor(state);
     const major = evenly(state, 'EM50:major', [true, false]);
-    const heard = major ? MAJOR_SHAPE : pick(state.random, NOT_MAJOR);
+    const heard = major ? MAJOR_SHAPE : pick(state.random, TONES_ONLY);
     const pool = shuffle(
       state.random,
-      NOT_MAJOR.filter((s) => !same(s, heard)),
+      TONES_ONLY.filter((s) => !same(s, heard)),
     );
     const others = major ? pool.slice(0, 2) : [MAJOR_SHAPE, pool[0]!];
     const option = (s: readonly number[]): ListenOption => ({ kind: 'steps', value: stepsOfShape(s) });
@@ -211,9 +220,9 @@ export const EM52: Family = {
     const group = groupOfScale(state, scale);
     // an inner note with another sign, still going up with no note twice
     const wrongs = [1, 2].flatMap((at) =>
-      [0, 1, -1]
+      ([0, 1, -1] as const)
         .filter((a) => a !== group[at]!.note.accidental)
-        .map((accidental) => group.map((n, i) => (i === at ? { ...n, note: { ...n.note, accidental } } : n)))
+        .map((accidental) => group.map((n, i): PitchedNote => (i === at ? { ...n, note: { ...n.note, accidental } } : n)))
         .filter((run) => !isWhiteAlteredRun(run) && run.every((n, i) => i === 0 || midiOf(n) > midiOf(run[i - 1]!))),
     );
     const wrong = pick(state.random, wrongs);

@@ -2378,6 +2378,9 @@
                 "$ref": "#/components/schemas/PathSequenceQuestionDto"
               },
               {
+                "$ref": "#/components/schemas/ScaleSequenceQuestionDto"
+              },
+              {
                 "$ref": "#/components/schemas/SequenceQuestionDto"
               }
             ],
@@ -2406,6 +2409,7 @@
                 "pitch": "#/components/schemas/PitchQuestionDto",
                 "notePairs": "#/components/schemas/NotePairsQuestionDto",
                 "pathSequence": "#/components/schemas/PathSequenceQuestionDto",
+                "scaleSequence": "#/components/schemas/ScaleSequenceQuestionDto",
                 "sequence": "#/components/schemas/SequenceQuestionDto"
               }
             },
@@ -2863,7 +2867,7 @@
               0,
               1
             ],
-            "description": "T1 v2.0, soundSequence: the card (pitchOrder, lengthOrder: each card once) or the arrow (path: by its position in `arrows`, any number of times) put in each place, in order. T5 v2.0, fill: the pieces chosen, by their position in `bank` (exactly `pieces`, any of them many times, any order; T6: one piece when the bar lacks one); rhythmSequence: the card of each place, by its position in `cards`",
+            "description": "T1 v2.0, soundSequence: the card (pitchOrder, lengthOrder: each card once) or the arrow (path: by its position in `arrows`, any number of times) put in each place, in order. T5 v2.0, fill: the pieces chosen, by their position in `bank` (exactly `pieces`, any of them many times, any order; T6: one piece when the bar lacks one); rhythmSequence: the card of each place, by its position in `cards`. T8, scaleSequence: the bank item put in each empty place, in order (up to 7 places; a bank of up to 21 items)",
             "type": "array",
             "items": {
               "type": "number"
@@ -3017,6 +3021,9 @@
                   "$ref": "#/components/schemas/PathSequenceQuestionDto"
                 },
                 {
+                  "$ref": "#/components/schemas/ScaleSequenceQuestionDto"
+                },
+                {
                   "$ref": "#/components/schemas/SequenceQuestionDto"
                 }
               ],
@@ -3045,6 +3052,7 @@
                   "pitch": "#/components/schemas/PitchQuestionDto",
                   "notePairs": "#/components/schemas/NotePairsQuestionDto",
                   "pathSequence": "#/components/schemas/PathSequenceQuestionDto",
+                  "scaleSequence": "#/components/schemas/ScaleSequenceQuestionDto",
                   "sequence": "#/components/schemas/SequenceQuestionDto"
                 }
               }
@@ -4130,6 +4138,9 @@
                 "$ref": "#/components/schemas/PathSequenceQuestionDto"
               },
               {
+                "$ref": "#/components/schemas/ScaleSequenceQuestionDto"
+              },
+              {
                 "$ref": "#/components/schemas/SequenceQuestionDto"
               }
             ],
@@ -4158,6 +4169,7 @@
                 "pitch": "#/components/schemas/PitchQuestionDto",
                 "notePairs": "#/components/schemas/NotePairsQuestionDto",
                 "pathSequence": "#/components/schemas/PathSequenceQuestionDto",
+                "scaleSequence": "#/components/schemas/ScaleSequenceQuestionDto",
                 "sequence": "#/components/schemas/SequenceQuestionDto"
               }
             },
@@ -5326,6 +5338,12 @@
                 "$ref": "#/components/schemas/MeasurePromptDto"
               },
               {
+                "$ref": "#/components/schemas/ScalePathPromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/InScalePromptDto"
+              },
+              {
                 "$ref": "#/components/schemas/InsidePromptDto"
               }
             ],
@@ -5346,6 +5364,8 @@
                 "cancel": "#/components/schemas/CancelPromptDto",
                 "path": "#/components/schemas/PathPromptDto",
                 "measure": "#/components/schemas/MeasurePromptDto",
+                "scalePath": "#/components/schemas/ScalePathPromptDto",
+                "inScale": "#/components/schemas/InScalePromptDto",
                 "inside": "#/components/schemas/InsidePromptDto"
               }
             },
@@ -6246,7 +6266,16 @@
               "t7WhichTone",
               "t7WhichSemitone",
               "t7SameSize",
-              "t7ToneOrSemitone"
+              "t7ToneOrSemitone",
+              "t8SameStructure",
+              "t8DifferentStructure",
+              "t8SameSegment",
+              "t8WhichSteps",
+              "t8WhichKeys",
+              "t8WhichStaff",
+              "t8IsMajorUp",
+              "t8IsMajorDown",
+              "t8WhichMajor"
             ],
             "description": "What the question asks"
           },
@@ -6308,6 +6337,12 @@
                 },
                 {
                   "$ref": "#/components/schemas/LeapOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/StepsOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeysOptionDto"
                 }
               ],
               "discriminator": {
@@ -6328,7 +6363,9 @@
                   "pulses": "#/components/schemas/PulsesOptionDto",
                   "meter": "#/components/schemas/MeterOptionDto",
                   "score": "#/components/schemas/ScoreOptionDto",
-                  "leap": "#/components/schemas/LeapOptionDto"
+                  "leap": "#/components/schemas/LeapOptionDto",
+                  "steps": "#/components/schemas/StepsOptionDto",
+                  "keys": "#/components/schemas/KeysOptionDto"
                 }
               }
             },
@@ -6646,6 +6683,12 @@
               },
               {
                 "$ref": "#/components/schemas/SpelledPlacePromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/ScaleDegreePlacePromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/FixWrittenPlacePromptDto"
               }
             ],
             "discriminator": {
@@ -6655,7 +6698,9 @@
                 "key": "#/components/schemas/KeyPlacePromptDto",
                 "step": "#/components/schemas/StepPlacePromptDto",
                 "otherClef": "#/components/schemas/OtherClefPlacePromptDto",
-                "spelled": "#/components/schemas/SpelledPlacePromptDto"
+                "spelled": "#/components/schemas/SpelledPlacePromptDto",
+                "scaleDegree": "#/components/schemas/ScaleDegreePlacePromptDto",
+                "fixWritten": "#/components/schemas/FixWrittenPlacePromptDto"
               }
             },
             "description": "What to write"
@@ -7433,6 +7478,37 @@
           "options"
         ]
       },
+      "SpelledNameDto": {
+        "type": "object",
+        "properties": {
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ]
+          },
+          "sign": {
+            "type": "string",
+            "enum": [
+              "none",
+              "sharp",
+              "flat",
+              "natural"
+            ],
+            "description": "The sign printed after the letter: none, ♯, ♭ or ♮"
+          }
+        },
+        "required": [
+          "letter",
+          "sign"
+        ]
+      },
       "PitchQuestionDto": {
         "type": "object",
         "properties": {
@@ -7478,7 +7554,34 @@
               "wrongName",
               "wrongSounding",
               "wrongClass",
-              "wrongPath"
+              "wrongPath",
+              "scaleOrder",
+              "whichDirection",
+              "breaksOrder",
+              "missingInScale",
+              "majorFormula",
+              "whereSemitones",
+              "wrongStep",
+              "completesPattern",
+              "degreeOfNote",
+              "noteOfDegree",
+              "whichTonic",
+              "whichScaleName",
+              "tonicDegrees",
+              "upperTonicDegree",
+              "spellDegree",
+              "breaksScale",
+              "stepsDown",
+              "nextInScale",
+              "degreeOfWritten",
+              "spellGap",
+              "wrongPitchWritten",
+              "wrongSpelling",
+              "fixMarked",
+              "inScale",
+              "outsideScale",
+              "melodyInScale",
+              "validNext"
             ],
             "description": "What the question asks"
           },
@@ -7498,6 +7601,15 @@
               },
               {
                 "$ref": "#/components/schemas/PathVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/RunVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/StepsVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/StaffRunVisualDto"
               }
             ],
             "discriminator": {
@@ -7507,7 +7619,10 @@
                 "names": "#/components/schemas/NamesVisualDto",
                 "staff": "#/components/schemas/StaffVisualDto",
                 "measure": "#/components/schemas/MeasureVisualDto",
-                "path": "#/components/schemas/PathVisualDto"
+                "path": "#/components/schemas/PathVisualDto",
+                "run": "#/components/schemas/RunVisualDto",
+                "steps": "#/components/schemas/StepsVisualDto",
+                "staffRun": "#/components/schemas/StaffRunVisualDto"
               }
             },
             "description": "What is shown above the options"
@@ -7530,6 +7645,21 @@
                 },
                 {
                   "$ref": "#/components/schemas/CardPitchOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/RunPitchOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/StepsPitchOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/DegreePitchOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/SemitonesPitchOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/ScalePitchOptionDto"
                 }
               ],
               "discriminator": {
@@ -7539,7 +7669,12 @@
                   "name": "#/components/schemas/NamePitchOptionDto",
                   "keys": "#/components/schemas/KeysPitchOptionDto",
                   "pair": "#/components/schemas/PairPitchOptionDto",
-                  "card": "#/components/schemas/CardPitchOptionDto"
+                  "card": "#/components/schemas/CardPitchOptionDto",
+                  "run": "#/components/schemas/RunPitchOptionDto",
+                  "steps": "#/components/schemas/StepsPitchOptionDto",
+                  "degree": "#/components/schemas/DegreePitchOptionDto",
+                  "semitones": "#/components/schemas/SemitonesPitchOptionDto",
+                  "scale": "#/components/schemas/ScalePitchOptionDto"
                 }
               }
             }
@@ -7565,6 +7700,27 @@
           "spot": {
             "type": "boolean",
             "description": "Ache o erro: four cards, one wrong"
+          },
+          "scale": {
+            "description": "T8: the scale the question is about (\"Em Sol maior\")",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpelledNameDto"
+              }
+            ]
+          },
+          "degree": {
+            "type": "number",
+            "example": 4,
+            "description": "T8: the degree the question names"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "T8: the way the scale is told"
           }
         },
         "required": [
@@ -7595,6 +7751,20 @@
             }
           },
           "right": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          },
+          "degrees": {
+            "description": "T8 (EM20): the degrees to link, instead of `left`",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "run": {
+            "description": "T8 (EM20): the scale given, its degrees not written",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PitchDto"
@@ -7650,6 +7820,180 @@
           "start",
           "steps",
           "cards"
+        ]
+      },
+      "WrittenNoteDto": {
+        "type": "object",
+        "properties": {
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ]
+          },
+          "octave": {
+            "type": "number",
+            "example": 4,
+            "description": "Octave of the written place (Dó central = 4)"
+          },
+          "sign": {
+            "type": "string",
+            "enum": [
+              "none",
+              "sharp",
+              "flat",
+              "natural"
+            ],
+            "description": "The sign printed after the letter: none, ♯, ♭ or ♮"
+          },
+          "tiedFromPrevious": {
+            "type": "boolean",
+            "description": "Tied from the note before it: the same sound goes on"
+          }
+        },
+        "required": [
+          "letter",
+          "octave",
+          "sign"
+        ]
+      },
+      "ScaleStaffDto": {
+        "type": "object",
+        "properties": {
+          "clef": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ]
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WrittenNoteDto"
+            }
+          }
+        },
+        "required": [
+          "clef",
+          "notes"
+        ]
+      },
+      "ScaleSequenceQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "scaleSequence"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "ask": {
+            "type": "string",
+            "enum": [
+              "buildScale",
+              "completeSegment",
+              "buildSteps",
+              "spellScale",
+              "readStaff",
+              "melody"
+            ],
+            "description": "What the question asks"
+          },
+          "scale": {
+            "description": "The tonic of the scale",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpelledNameDto"
+              }
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/NameScaleItemDto"
+                },
+                {
+                  "$ref": "#/components/schemas/StepScaleItemDto"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "name": "#/components/schemas/NameScaleItemDto",
+                  "step": "#/components/schemas/StepScaleItemDto"
+                }
+              },
+              "nullable": true
+            },
+            "description": "The places in order: a given item, or null to fill"
+          },
+          "bank": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/NameScaleItemDto"
+                },
+                {
+                  "$ref": "#/components/schemas/StepScaleItemDto"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "name": "#/components/schemas/NameScaleItemDto",
+                  "step": "#/components/schemas/StepScaleItemDto"
+                }
+              }
+            },
+            "description": "The items to fill them with"
+          },
+          "reusable": {
+            "type": "boolean",
+            "description": "Each bank item may go to many places"
+          },
+          "spelling": {
+            "type": "boolean",
+            "description": "EM25: the letter and the sign are chosen apart"
+          },
+          "staff": {
+            "description": "EM42: the written notes to read",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ScaleStaffDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "ask",
+          "direction",
+          "slots",
+          "bank",
+          "reusable"
         ]
       },
       "StaffSequenceQuestionDto": {
@@ -8240,6 +8584,14 @@
             "items": {
               "type": "number"
             }
+          },
+          "scale": {
+            "description": "T8 (EM26, EM33): the scale the steps come from",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpelledNameDto"
+              }
+            ]
           }
         },
         "required": [
@@ -8264,6 +8616,74 @@
         "required": [
           "type",
           "score"
+        ]
+      },
+      "ScalePathPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "scalePath"
+            ],
+            "description": "T8: \"Construa Ré maior subindo\": one key per place from the last lit key; the steps are not told"
+          },
+          "scale": {
+            "description": "The tonic of the scale",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpelledNameDto"
+              }
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "scale",
+          "direction"
+        ]
+      },
+      "InScalePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "inScale"
+            ],
+            "description": "T8 (EM60): \"toque qualquer nota de Dó maior mais aguda, até o Sol\": any right key counts"
+          },
+          "scale": {
+            "$ref": "#/components/schemas/SpelledNameDto"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          },
+          "limit": {
+            "description": "The last note allowed",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "scale",
+          "direction",
+          "limit"
         ]
       },
       "InsideTwoPromptDto": {
@@ -8610,6 +9030,64 @@
           "sign"
         ]
       },
+      "ScaleDegreePlacePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "scaleDegree"
+            ],
+            "description": "T8 (EM40): \"Escreva o grau 7 de Sol maior\" (place and sign)"
+          },
+          "scale": {
+            "$ref": "#/components/schemas/SpelledNameDto"
+          },
+          "degree": {
+            "type": "number",
+            "example": 7,
+            "description": "2 to 7"
+          }
+        },
+        "required": [
+          "type",
+          "scale",
+          "degree"
+        ]
+      },
+      "FixWrittenPlacePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "fixWritten"
+            ],
+            "description": "T8 (EM46): \"Corrija o grau 7 de Dó maior\" from the wrong note"
+          },
+          "scale": {
+            "$ref": "#/components/schemas/SpelledNameDto"
+          },
+          "degree": {
+            "type": "number",
+            "example": 7
+          },
+          "written": {
+            "description": "The note as it was written (wrong)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WrittenNoteDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "scale",
+          "degree",
+          "written"
+        ]
+      },
       "TextOptionDto": {
         "type": "object",
         "properties": {
@@ -8660,7 +9138,9 @@
               "dynamics",
               "timbre",
               "semitone",
-              "tone"
+              "tone",
+              "major",
+              "notMajor"
             ],
             "description": "Words on the button"
           }
@@ -9059,6 +9539,60 @@
           "kind",
           "value",
           "direction"
+        ]
+      },
+      "StepsOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "steps"
+            ]
+          },
+          "value": {
+            "example": [
+              2,
+              2,
+              1,
+              2,
+              2,
+              2,
+              1
+            ],
+            "description": "A still diagram of steps: 1 ST, 2 T",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "KeysOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "keys"
+            ]
+          },
+          "value": {
+            "description": "A still keyboard with the keys heard lit",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KeyboardDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "value"
         ]
       },
       "RhythmNameOptionDto": {
@@ -9935,78 +10469,6 @@
           "time"
         ]
       },
-      "WrittenNoteDto": {
-        "type": "object",
-        "properties": {
-          "letter": {
-            "type": "string",
-            "enum": [
-              "C",
-              "D",
-              "E",
-              "F",
-              "G",
-              "A",
-              "B"
-            ]
-          },
-          "octave": {
-            "type": "number",
-            "example": 4,
-            "description": "Octave of the written place (Dó central = 4)"
-          },
-          "sign": {
-            "type": "string",
-            "enum": [
-              "none",
-              "sharp",
-              "flat",
-              "natural"
-            ],
-            "description": "The sign printed after the letter: none, ♯, ♭ or ♮"
-          },
-          "tiedFromPrevious": {
-            "type": "boolean",
-            "description": "Tied from the note before it: the same sound goes on"
-          }
-        },
-        "required": [
-          "letter",
-          "octave",
-          "sign"
-        ]
-      },
-      "SpelledNameDto": {
-        "type": "object",
-        "properties": {
-          "letter": {
-            "type": "string",
-            "enum": [
-              "C",
-              "D",
-              "E",
-              "F",
-              "G",
-              "A",
-              "B"
-            ]
-          },
-          "sign": {
-            "type": "string",
-            "enum": [
-              "none",
-              "sharp",
-              "flat",
-              "natural"
-            ],
-            "description": "The sign printed after the letter: none, ♯, ♭ or ♮"
-          }
-        },
-        "required": [
-          "letter",
-          "sign"
-        ]
-      },
       "KeysVisualDto": {
         "type": "object",
         "properties": {
@@ -10153,6 +10615,96 @@
           "names"
         ]
       },
+      "RunVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "run"
+            ],
+            "description": "T8: names in a row (a scale or a part of it); null is a gap"
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/PitchDto"
+                }
+              ],
+              "nullable": true
+            },
+            "description": "The names in order, with their octave (for the sound after the answer; never shown)"
+          }
+        },
+        "required": [
+          "type",
+          "notes"
+        ]
+      },
+      "StepsVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "steps"
+            ],
+            "description": "T8: a row of steps (1 ST, 2 T); null is a gap"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "nullable": true
+            }
+          }
+        },
+        "required": [
+          "type",
+          "steps"
+        ]
+      },
+      "StaffRunVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "staffRun"
+            ],
+            "description": "T8: written notes in a row on one staff (no bar); null is a gap"
+          },
+          "clef": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ]
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WrittenNoteDto"
+                }
+              ],
+              "nullable": true
+            }
+          },
+          "marked": {
+            "type": "number",
+            "description": "The note outlined, by its place"
+          }
+        },
+        "required": [
+          "type",
+          "clef",
+          "notes"
+        ]
+      },
       "NameClaimDto": {
         "type": "object",
         "properties": {
@@ -10198,7 +10750,9 @@
               "up",
               "down",
               "chromatic",
-              "diatonic"
+              "diatonic",
+              "oneDegree",
+              "twoDegrees"
             ]
           }
         },
@@ -10248,7 +10802,9 @@
               "up",
               "down",
               "chromatic",
-              "diatonic"
+              "diatonic",
+              "oneDegree",
+              "twoDegrees"
             ]
           }
         },
@@ -10363,6 +10919,15 @@
               },
               {
                 "$ref": "#/components/schemas/PathVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/RunVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/StepsVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/StaffRunVisualDto"
               }
             ],
             "discriminator": {
@@ -10372,7 +10937,10 @@
                 "names": "#/components/schemas/NamesVisualDto",
                 "staff": "#/components/schemas/StaffVisualDto",
                 "measure": "#/components/schemas/MeasureVisualDto",
-                "path": "#/components/schemas/PathVisualDto"
+                "path": "#/components/schemas/PathVisualDto",
+                "run": "#/components/schemas/RunVisualDto",
+                "steps": "#/components/schemas/StepsVisualDto",
+                "staffRun": "#/components/schemas/StaffRunVisualDto"
               }
             },
             "description": "What the card shows"
@@ -10404,6 +10972,162 @@
           "kind",
           "visual",
           "claim"
+        ]
+      },
+      "RunPitchOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "run"
+            ]
+          },
+          "notes": {
+            "description": "T8: names in a row",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "notes"
+        ]
+      },
+      "StepsPitchOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "steps"
+            ]
+          },
+          "steps": {
+            "description": "T8: a formula of steps (1 ST, 2 T)",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "steps"
+        ]
+      },
+      "DegreePitchOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "degree"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "example": 3,
+            "description": "T8: a degree, 1 to 7"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "SemitonesPitchOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "semitones"
+            ]
+          },
+          "at": {
+            "example": [
+              3,
+              7
+            ],
+            "description": "T8: the semitones between degrees 3–4 and 7–8",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "at"
+        ]
+      },
+      "ScalePitchOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "scale"
+            ]
+          },
+          "tonic": {
+            "description": "T8: a major scale by its tonic",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpelledNameDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "tonic"
+        ]
+      },
+      "NameScaleItemDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "name"
+            ]
+          },
+          "note": {
+            "description": "A name; its octave is for the sound (and the register of EM61)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "note"
+        ]
+      },
+      "StepScaleItemDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "step"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "example": 2,
+            "description": "1 semitone, 2 a tone"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
         ]
       },
       "SequenceQuestionDto": {

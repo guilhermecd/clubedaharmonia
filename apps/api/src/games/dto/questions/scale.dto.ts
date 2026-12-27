@@ -15,7 +15,7 @@ export class NameScaleItemDto {
 }
 export class StepScaleItemDto {
   @ApiProperty({ enum: ['step'] }) readonly kind: 'step';
-  @ApiProperty({ enum: [1, 2], description: '1 semitone, 2 a tone' }) readonly value: number;
+  @ApiProperty({ example: 2, description: '1 semitone, 2 a tone' }) readonly value: number;
 }
 export const SCALE_ITEMS = { name: NameScaleItemDto, step: StepScaleItemDto } as const;
 export type ScaleItemDto = InstanceType<(typeof SCALE_ITEMS)[keyof typeof SCALE_ITEMS]>;

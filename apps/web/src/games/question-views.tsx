@@ -18,6 +18,7 @@ import { RhythmSequenceView } from './RhythmSequenceView';
 import { RhythmSpotView } from './RhythmSpotView';
 import { RhythmView } from './RhythmView';
 import { SameNoteView } from './SameNoteView';
+import { ScaleSequenceView } from './ScaleSequenceView';
 import { SequenceView } from './SequenceView';
 import { SoundSequenceView } from './SoundSequenceView';
 import { SpotView } from './SpotView';
@@ -75,6 +76,8 @@ const SCREENS: { [K in Kind]: QuestionScreen<K> } = {
   pitch: { view: PitchView },
   notePairs: { view: NotePairsView },
   pathSequence: { view: PathSequenceView, fresh: true },
+  // T8 · Escala maior (Monte a sequência of names, steps and melodies)
+  scaleSequence: { view: ScaleSequenceView, fresh: true },
 };
 
 /** The screen of the question being asked. */

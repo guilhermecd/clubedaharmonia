@@ -21,6 +21,7 @@ import { findFeedback, findPromptText, noteToTap, referenceName } from '../game-
 import { staffNoteName } from '../game-text/staff-game-text';
 import { noteName } from '../game-text/note-name';
 import { isT7Find, t7FindFeedback, t7FindText, visualLabel } from '../game-text/pitch-text';
+import { isT8Find, t8FindFeedback, t8FindText } from '../game-text/scale-text';
 import { type QuestionViewProps, highlightNote, resultOf } from './question-view';
 
 /** What is said over the 15 keys: what the dot is, or which way to drag to find it. */
@@ -52,11 +53,15 @@ export function FindView({ question, game, part, paused, frame }: QuestionViewPr
   const [middleCPlace, setMiddleCPlace] = useState<MiddleCPlace>('inView');
   // T2 v2.0 (R3): select and unselect in silence, "Pronto" sends; nothing says how many
   const multi = Boolean(question.multiSelect);
-  // T7.10, Caminho das notas: one key per step, a key may come again; "Apagar" and "Pronto"
-  const path = question.prompt.type === 'path';
+  // T7.10 and T8, Caminho das notas: one key per step, a key may come again; "Apagar" and "Pronto".
+  // T8 (EM15): the keys given before the start are lit too; the start is the last lit key
+  const path = question.prompt.type === 'path' || question.prompt.type === 'scalePath';
+  const start = question.keyboard.lit.at(-1);
   const prompt = isT7Find(question.prompt)
     ? t7FindText(t, question.prompt, question.keyboard.lit)
-    : findPromptText(t, question.prompt, multi ? 0 : question.taps);
+    : isT8Find(question.prompt)
+      ? t8FindText(t, question.prompt, question.keyboard.lit)
+      : findPromptText(t, question.prompt, multi ? 0 : question.taps);
   const confirm = Boolean(question.confirm);
   const reference = question.keyboard.reference;
   const tap = (midi: number) => {
@@ -89,9 +94,8 @@ export function FindView({ question, game, part, paused, frame }: QuestionViewPr
   useEffect(() => {
     if (rightKey !== undefined) void playKey(rightKey);
   }, [rightKey, current]);
-  // T7.10: after the answer, the right path sounds from the lit key (FICHA: "tocar caminho correto")
-  const rightPath =
-    path && grade ? [question.keyboard.lit[0]!, ...(grade.result.correctKeys ?? [])].join(',') : undefined;
+  // T7.10 and T8: after the answer, the right path sounds from its start (FICHA: "tocar caminho correto")
+  const rightPath = path && grade ? [start!, ...(grade.result.correctKeys ?? [])].join(',') : undefined;
   const playPath = (keys: string) =>
     void stopSounds()
       .catch(() => undefined)
@@ -134,10 +138,19 @@ export function FindView({ question, game, part, paused, frame }: QuestionViewPr
           question.prompt,
           resultOf(grade.result),
           answeredKeys,
-          question.keyboard.lit[0],
+          start,
           grade.result.correctKeys ?? [],
         )
-      : findFeedback(
+      : isT8Find(question.prompt)
+        ? t8FindFeedback(
+            t,
+            question.prompt,
+            resultOf(grade.result),
+            answeredKeys,
+            start,
+            grade.result.correctKeys ?? [],
+          )
+        : findFeedback(
           t,
           question.prompt,
           answeredKeys,

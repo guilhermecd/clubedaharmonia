@@ -24,7 +24,8 @@ import {
   signOfAccidental,
 } from '@clube/theory';
 import type { TFunction } from 'i18next';
-import { noteName } from './note-name';
+import { noteName, pitchName, spelledName } from './note-name';
+import { isT8Pitch, pathInScale, t8OptionText, t8PitchFeedbackLine, t8PitchText, t8VisualLabel } from './scale-text';
 
 /** "Lá": the name of a letter (not from `keyboard-text`, which imports this module). */
 const letterName = (letter: NoteName['letter']) => noteName({ letter, accidental: 0 });
@@ -33,14 +34,8 @@ type Translate = (key: string, values?: Record<string, unknown>) => string;
 const tr = (t: TFunction) => t as unknown as Translate;
 type Result = 'correct' | 'partial' | 'wrong';
 
-const SIGN_MARK: Readonly<Record<PrintedSign, string>> = { none: '', sharp: '♯', flat: '♭', natural: '♮' };
-
-/** "Lá♭", "Si♮", "Dó": a name with the sign printed after it. */
-export const spelledName = (name: NoteName): string => letterName(name.letter) + SIGN_MARK[name.sign];
-
-/** The name of a note with its accidental ("Fá♯"); a natural has no sign. */
-export const pitchName = (p: PitchedNote): string =>
-  spelledName({ letter: p.note.letter, sign: signOfAccidental(p.note.accidental) ?? 'none' });
+// the names with their sign live with `noteName`, so the texts of T8 use them without this module
+export { pitchName, spelledName };
 
 /** The natural of a note's letter, with its bequadro ("Si♮"). */
 export const naturalName = (p: PitchedNote): string => spelledName({ letter: p.note.letter, sign: 'natural' });
@@ -64,6 +59,8 @@ export const pairText = (pair: readonly PitchedNote[]): string => pairNotes(pair
 
 /** Title and help line of a `pitch` question. */
 export function pitchQuestionText(t: TFunction, q: PublicPitchQuestion): { title: string; hint?: string } {
+  // T8: its own texts (scales, degrees, steps)
+  if (isT8Pitch(q)) return t8PitchText(t, q);
   const f = tr(t);
   const note = q.note ? pitchName(q.note) : '';
   const natural = q.note ? letterName(q.note.note.letter) : '';
@@ -110,6 +107,13 @@ export function pitchOptionText(t: TFunction, option: PitchOption, index: number
       return `${f('pitch.labels.card', { number: index + 1 })}: ${keysLabel(t, option.keyboard.lit, option.names)}`;
     case 'card':
       return `${f('pitch.labels.card', { number: index + 1 })}: ${visualLabel(t, option.visual)}${claimText(t, option)}`;
+    // T8
+    case 'run':
+    case 'steps':
+    case 'degree':
+    case 'semitones':
+    case 'scale':
+      return t8OptionText(t, option);
   }
 }
 
@@ -157,6 +161,11 @@ export function visualLabel(t: TFunction, v: PitchVisual): string {
       });
     case 'path':
       return f('pitch.labels.path', { start: pitchName(v.start), steps: stepsText(t, v.steps, true) });
+    // T8
+    case 'run':
+    case 'steps':
+    case 'staffRun':
+      return t8VisualLabel(t, v);
   }
 }
 
@@ -245,6 +254,35 @@ export function pitchFeedbackLine(t: TFunction, q: PublicPitchQuestion, rightInd
     case 'wrongSounding':
     case 'wrongClass':
       return card;
+    // T8: its own lines (`scale-text`)
+    case 'scaleOrder':
+    case 'whichDirection':
+    case 'breaksOrder':
+    case 'missingInScale':
+    case 'majorFormula':
+    case 'whereSemitones':
+    case 'wrongStep':
+    case 'completesPattern':
+    case 'degreeOfNote':
+    case 'noteOfDegree':
+    case 'whichTonic':
+    case 'whichScaleName':
+    case 'tonicDegrees':
+    case 'upperTonicDegree':
+    case 'spellDegree':
+    case 'breaksScale':
+    case 'stepsDown':
+    case 'nextInScale':
+    case 'degreeOfWritten':
+    case 'spellGap':
+    case 'wrongPitchWritten':
+    case 'wrongSpelling':
+    case 'fixMarked':
+    case 'inScale':
+    case 'outsideScale':
+    case 'melodyInScale':
+    case 'validNext':
+      return t8PitchFeedbackLine(t, q, rightIndex);
   }
 }
 
@@ -275,7 +313,13 @@ export function t7FindText(t: TFunction, p: T7FindPrompt, lit: readonly number[]
     case 'cancel':
       return { title: f('pitch.find.cancel', { note: pitchName(p.note), natural: naturalName(p.note) }) };
     case 'path':
-      return { title: f('pitch.find.path', { steps: stepsText(t, p.steps) }), hint: f('pitch.find.pathHint') };
+      return {
+        // T8 (EM26, EM33): the same steps, in a scale told as context
+        title: p.scale
+          ? pathInScale(t, p.scale, stepsText(t, p.steps))
+          : f('pitch.find.path', { steps: stepsText(t, p.steps) }),
+        hint: f('pitch.find.pathHint'),
+      };
     case 'measure':
       return { title: f('pitch.find.measure'), hint: f('pitch.hints.bar') };
   }
@@ -329,12 +373,13 @@ export function t7FindFeedback(
 // ---- Pares and Monte a sequência of T7
 
 /** The feedback of the Pares of names. */
-export function notePairsFeedback(t: TFunction, result: Result): { title: string; line: string } {
+export function notePairsFeedback(t: TFunction, result: Result, degrees = false): { title: string; line: string } {
   const f = tr(t);
-  return {
-    title: f(`pitch.feedback.${result}`),
-    line: f(result === 'correct' ? 'pitch.feedback.pairsRight' : 'pitch.feedback.pairsSome'),
-  };
+  // T8 (EM20): degrees linked to their names
+  const [right, some] = degrees
+    ? ['scale.feedback.degreesRight', 'scale.feedback.degreesSome']
+    : ['pitch.feedback.pairsRight', 'pitch.feedback.pairsSome'];
+  return { title: f(`pitch.feedback.${result}`), line: f(result === 'correct' ? right : some) };
 }
 
 /** The feedback of Monte o caminho. */

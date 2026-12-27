@@ -1,5 +1,5 @@
 /**
- * T8 · Escala maior, candidate v1.1 (consolidation of 21/12/2026): the recipe of each of the 22
+ * T8 · Escala maior, v1.1 (consolidation of 21/12/2026, approved on 27/12/2026): the recipe of each of the 22
  * levels (sheet `docs/trilha/T8-escala-maior/FICHA.md`, `CONFIGURACAO.yaml` `levels` and `review`).
  * The families are in `t8-order.ts`, `t8-structure.ts`, `t8-degrees.ts`, `t8-build.ts`,
  * `t8-staff.ts`, `t8-listen.ts` and `t8-music.ts`; the correspondence with the sheet is in the

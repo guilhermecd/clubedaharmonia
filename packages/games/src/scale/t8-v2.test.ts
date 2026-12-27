@@ -1,5 +1,5 @@
 /**
- * T8 · Escala maior, candidate v1.1: the code against the sheet (`CONFIGURACAO.yaml`), and every
+ * T8 · Escala maior, v1.1: the code against the sheet (`CONFIGURACAO.yaml`), and every
  * question of many drawn rounds against the rules of music and of the sheet.
  */
 import { readFileSync } from 'node:fs';

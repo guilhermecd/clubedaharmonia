@@ -1,7 +1,7 @@
 import type { Stage } from './types';
 
 /**
- * T8 · Escala maior (sheet `docs/trilha/T8-escala-maior/FICHA.md`, candidate v1.1 of 21/12/2026):
+ * T8 · Escala maior (sheet `docs/trilha/T8-escala-maior/FICHA.md`, v1.1 of 21/12/2026, approved for implementation on 27/12/2026):
  * 10 parts, 22 levels, all built. Built is not authorized: open only where the environment opens
  * every built stage (homologação, development), never in production until it enters
  * `AUTHORIZED_STAGES` (`stages.ts`). Validations V1–V5 still pending.

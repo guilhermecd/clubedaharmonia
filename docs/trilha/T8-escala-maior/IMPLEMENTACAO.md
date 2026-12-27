@@ -1,11 +1,11 @@
 # T8 · Implementação (fase 10)
 
-Registro da implementação da T8 (branch `feat/t8-escala-maior`). A fonte é a [FICHA](FICHA.md) e o [CONFIGURACAO.yaml](CONFIGURACAO.yaml) desta pasta, na **consolidação candidata v1.1** (21/12/2026), que é a especificação vigente na `main` e preserva as 52 decisões aprovadas da v1.0 (18/12/2026). Nada pedagógico foi mudado para caber no código.
+Registro da implementação da T8 (branch `feat/t8-escala-maior`). A fonte é a [FICHA](FICHA.md) e o [CONFIGURACAO.yaml](CONFIGURACAO.yaml) desta pasta, na **v1.1** (consolidação de 21/12/2026, aprovada para implementação em 27/12/2026), que preserva as 52 decisões aprovadas da v1.0 (18/12/2026). Nada pedagógico foi mudado para caber no código.
 
 | | Situação |
 |---|---|
-| **Aprovação documental** | v1.0 aprovada (52 decisões); v1.1 candidata, com as propostas T8-R01 a T8-R10 ([registro](REGISTRO-DE-DECISOES.md)) |
-| **Implementação** | completa nesta fase: tudo o que a v1.1 pede, abaixo; os pontos em que a v1.1 muda a v1.0 estão marcados como **candidatos** |
+| **Aprovação documental** | v1.0 aprovada (52 decisões); v1.1 aprovada para implementação em 27/12/2026, com T8-R02, R03 e R05 aprovadas e as decisões técnicas abaixo aprovadas ([registro](REGISTRO-DE-DECISOES.md#aprovações-de-27122026-fase-10-pr-80)) |
+| **Implementação** | completa nesta fase: tudo o que a v1.1 pede, abaixo |
 | **Disponibilidade** | aberta na homologação e no desenvolvimento (`STAGE_AVAILABILITY=implemented`); fechada em produção (fora de `AUTHORIZED_STAGES`) |
 | **Validação pedagógica** | V1–V5 pendentes ([protocolo](VALIDACAO-PEDAGOGICA.md)); nenhum especialista nem aluno avaliou a T8 |
 
@@ -36,12 +36,12 @@ Todas em `packages/games/src/scale/`. A tabela `T8_FAMILIES`, as receitas `T8_RE
 | EM04, EM05, EM31, EM35 | `scaleSequence` (escala inteira ou trecho com nomes) | `t8-order.ts` |
 | EM07, EM08, EM10, EM12, EM13, EM17, EM30, EM36 | `pitch` (tom ou semitom, padrão, semitons, passo errado, próxima nota) | `t8-structure.ts` |
 | EM09, EM14 | `find` com prompt `move` e `path` (os da T7) | `t8-structure.ts` |
-| EM11 | `scaleSequence` com banco de T e ST (**candidato T8-R02**) | `t8-structure.ts` |
+| EM11 | `scaleSequence` com banco de T e ST (T8-R02, aprovada) | `t8-structure.ts` |
 | EM15, EM16, EM27, EM34 | `find` com prompt `scalePath` (escala inteira no teclado) | `t8-structure.ts` |
 | EM18, EM19, EM21–EM23 | `pitch` (grau de uma nota, nota de um grau, tônica, nome da escala, tônica na oitava) | `t8-degrees.ts` |
 | EM20 | `notePairs` com graus à esquerda | `t8-degrees.ts` |
 | EM24, EM28 | `pitch` (nome que completa o grau, trecho que quebra a escala) | `t8-build.ts` |
-| EM25 | `scaleSequence` com banco de nomes e sinais (**candidato T8-R03**) | `t8-build.ts` |
+| EM25 | `scaleSequence` com banco de nomes e sinais (T8-R03, aprovada) | `t8-build.ts` |
 | EM26, EM33 | `find` com prompt `path` e a escala como contexto | `t8-build.ts` |
 | EM37, EM38, EM41, EM43–EM45 | `pitch` (nota escrita, grau escrito, lacuna, trecho errado, grafia errada, nota marcada) | `t8-staff.ts` |
 | EM39 | `find` com prompt `staff` (o da T3/T7) | `t8-staff.ts` |
@@ -118,17 +118,17 @@ No catálogo declarativo (`apps/web/src/components/atoms/stickers/catalog.ts`), 
 8. **Limites da resposta:** `order` aceita até 7 casas e valores até 20 (o banco de 21 nomes e sinais do EM25).
 9. **Disponibilidade por ambiente** ([arquitetura](../../arquitetura.md)): a T8 está construída (`STAGES`). Na homologação e no desenvolvimento funciona em todos os fluxos (trilha, liberação pelo professor, tarefas, relatórios, Treino livre por etapa e por parte, Revisão dos erros, Desafio do dia, experimentação, rodada interrompida, álbum). Em produção não está em `AUTHORIZED_STAGES` e aparece como "em breve". Sem flag própria.
 
-### Propostas candidatas da v1.1 (para a revisão do proprietário)
+### Os três pontos em que a v1.1 muda a v1.0 (aprovados em 27/12/2026)
 
-A v1.1 está na `main` como especificação vigente, mas três pontos mudam a v1.0 aprovada. Foram implementados **como na v1.1** porque o YAML é a fonte canônica dos dados estruturados e `t8-v2.test.ts` o confere; **não estão aprovados** por isso. Os três mantêm objetivo, ID e cota.
+Implementados como na v1.1 e apresentados no PR como candidatos; o proprietário os aprovou em 27/12/2026 ([registro](REGISTRO-DE-DECISOES.md#aprovações-de-27122026-fase-10-pr-80)). Os três mantêm objetivo, ID e cota. A última coluna fica como registro de como era a v1.0.
 
-| Proposta | v1.0 aprovada | v1.1 candidata (implementada) | Para voltar à v1.0 |
+| Proposta | v1.0 | v1.1 (implementada e aprovada) | Como seria na v1.0 |
 |---|---|---|---|
 | **T8-R02 (EM11)** | Relâmpago: "completar distância ausente" | Monte a sequência: uma fórmula inteira (7 casas) e duas com 1–3 lacunas por receita, banco de T e ST | EM11 vira `pitch` com o estímulo `steps` (uma casa vazia) e as opções T e ST, que já existem; e o YAML volta a `lightning` |
 | **T8-R03 (EM25)** | "completar segmento nominal" | uma escala inteira (7 casas móveis) e um segmento por receita regular; segmento na revisão C | `EM25(scaleOf, true)` (só segmento) em todas as receitas |
 | **T8-R05 (revisão)** | origens só por parte | origens por nível; C mantém Sol/Ré e Fá/Si♭ com origem por escala | nenhuma mudança de comportamento: só o que é gravado |
 
-As demais (T8-R01, R04, R06, R08, R09) são esclarecimentos, seguidos como escritos; T8-R07 (Laboratório) continua inativa; T8-R10 são as pendências abaixo.
+As demais (T8-R01, R04, R06, R08, R09) são esclarecimentos, seguidos como escritos; T8-R07 (Laboratório) continua inativa; T8-R10 são as pendências abaixo. As decisões técnicas T8-I01 a I05 e as decisões 1 a 9 acima também foram aprovadas em 27/12/2026; o teclado com rolagem lateral, só provisoriamente, até a V3.
 
 ### Decisões técnicas desta fase (T8-I)
 
@@ -136,6 +136,7 @@ As demais (T8-R01, R04, R06, R08, R09) são esclarecimentos, seguidos como escri
 - **T8-I02:** `scalePath` é um prompt do `find`, como o `path` da T7 (T7-I03): o YAML declara `pitch_path` como variante do Ache no instrumento.
 - **T8-I03:** a tecla de uma nota preta nunca é dita por nome no retorno do EM60 (a escala decide entre Fá♯ e Sol♭); as teclas verdes mostram todas as respostas certas.
 - **T8-I04:** `outsideOf` (nota fora da escala) usa a mesma letra com outro sinal e recusa as que soam como uma nota da escala: uma nota "fora" nunca é a outra grafia de uma nota de dentro, para a pergunta não depender só da grafia quando pede pertencimento.
+- **T8-I06 (correção de 27/12/2026): o som da EM25 no registro.** O banco de nomes e sinais (21 cartões, reutilizável) guarda todos os nomes na oitava 4, o que serve para escolher e corrigir pela grafia; mas o retorno tocava a altura dos cartões, e Sol maior soava Sol4 Lá4 Si4 **Dó4 Ré4 Mi4 Fá♯4 Sol4** (salto para baixo depois do Si; em 1.018 de 1.600 EM25 sorteadas). Agora `rowPitches` (`packages/games/src/scale/questions.ts`) põe cada nome no registro a partir da nota dada, na direção da linha, por `nextInRegister` (`packages/theory/src/staff.ts`, pela letra: depois de Si4 subindo, Dó é Dó5), e a tela toca isso: Sol4 Lá4 Si4 Dó5 Ré5 Mi5 Fá♯5 Sol5. O banco, a grafia e a correção não mudam. As outras famílias de `scaleSequence` (EM04, EM05, EM31, EM35, EM42, EM61) já tocavam certo: os seus cartões trazem a oitava real, e um teste confere que continuam iguais.
 - **T8-I05:** EM50 sorteia só percursos não maiores cujos passos são T ou ST (3º ou 7º grau um semitom abaixo, 4º um semitom acima). A ficha pede distratores com "uma altura interna ±1 ST quando válido"; num diagrama de passos, um passo de três semitons não tem nome antes da T10. EM47–EM49 e EM53–EM55, que não mostram os passos, usam todos os percursos válidos.
 
 ## Banco de dados
@@ -147,14 +148,17 @@ Nenhuma migração. A T8 usa as tabelas e os valores de `evidence_modality` que 
 - `packages/theory` (`major-scale.test.ts`): as cinco escalas com a grafia certa (Ré maior com Fá♯ e Dó♯, nunca Sol♭ e Ré♭; Si♭ maior com Si♭ e Mi♭), as fórmulas subindo e descendo, graus e tônica, registro e oitava, pertencimento pela grafia (enarmonia não pertence), sequências maiores e não maiores.
 - `packages/games` (`t8-v2.test.ts`, lido contra o YAML): 10 partes, 22 níveis, objetivos, competências, 24 receitas e cotas, 61 famílias, jogos, variante `pitch_path`, origens da revisão (A, B e C por escala); centenas de rodadas por nível (10 perguntas, variedade, sem duplicata, sem questão impossível); correção integral e parcial de cada mecanismo; caminho deslocado nunca ✓; melodias certas por condição; cobertura das escalas e das claves; sons (400/500 ms, mesma intensidade, oito ataques, mesmos extremos, um passo mudado, sem duplicata); projeção pública sem resposta. `goals.test.ts` cobre os objetivos da T8; `variety.test.ts` e `versions.test.ts` continuam verdes.
 - API (`t8.e2e.test.ts`): produção fechada; na homologação, a progressão da T8.1 (7 acertos repete, 8 sobe, a rodada boa conta, a parte fecha e abre a T8.2), figurinha e Revisão dos erros; rodada interrompida da T8.4 que volta igual; liberação, abertura para um aluno, tarefa das 10 partes e relatório; Treino livre (jogos do nível alcançado; Monte a sequência fechado até o nível que o tem) e Desafio do dia; experimentação de todos os níveis sem resposta no contrato; evidência dos 22 níveis (objetivo, origem, competência, modalidade e componentes); EM40 com outro sinal fica em ~.
+- Som do Monte a sequência (27/12/2026): `staff.test.ts` (`nextInRegister`, inclusive Si♯ e Dó♭); `t8-v2.test.ts` confere as alturas de `rowPitches` nas cinco escalas inteiras (2 2 1 2 2 2 1), em todo trecho de quatro (os que passam da oitava inclusive), na descida (1 2 2 2 1 2 2), em toda EM25 sorteada (com a correção pela grafia preservada) e nas outras famílias, sem mudança; `TrailRound.test.tsx` confere as alturas enviadas ao `playSound` depois de montar a EM25 na tela, certa e sem sinais (que toca a escala certa). Os dois testes de tela falham com o código antigo.
 - Navegador (`apps/web/e2e/t8.spec.ts`, celular 412, celular 360×800 e computador): uma rodada toda certa em cada um dos 22 níveis cabendo na tela; outra melodia válida no EM61 é ✓; EM25 sem sinal não é ✓; escala no teclado a partir de outra tecla não é ✓; cartões da T8.4 sem rolagem lateral.
 
 ## Pendências
 
 - **Validação pedagógica V1–V5** ([protocolo](VALIDACAO-PEDAGOGICA.md)): nenhuma etapa feita. Nenhum especialista nem aluno avaliou a T8.
-- **Aprovação das propostas candidatas** T8-R02, R03 e R05 (acima).
-- **Calibração do som** (400/500/600 ms, provisórios) em celulares reais (V3), e a carga do EM11/EM25 inteiros (T8-R10).
-- **Teclado longo no celular em pé:** 11 a 15 teclas rolam de lado (o app pede para virar o celular). Funciona, mas a experiência com crianças precisa ser vista na V3.
+- **Calibração do som** (400/500/600 ms, provisórios) em celulares reais (V3).
+- **Carga cognitiva e duração** das construções integrais (EM11, EM25, EM04, EM16/27/34) com alunos (V3; T8-R10).
+- **Teclado longo no celular em pé:** de 9 a 15 teclas, conforme a largura, o teclado rola de lado (o app pede para virar o celular). Aprovado provisoriamente; a usabilidade em celulares reais e com crianças é da V3.
+- **Verificações já feitas são técnicas:** testes automáticos, telas em 360, 390/412 e 1280 px no navegador de teste e conferência musical do código. Nenhuma substitui V1–V5.
 - **Abrir a T8 em produção:** acrescentar `T8` a `AUTHORIZED_STAGES` (`packages/games/src/trail/stages.ts`), só com autorização e depois das validações. Reverter a T8 inteira antes disso é tirar a etapa de `STAGES` (volta ao "em breve") e reverter este PR; nenhuma migração a desfazer.
-- **Achado para depois (não é da T8):** o Treino livre por etapa sorteia só no nível alcançado de cada parte, nunca nos já passados: quem está no nível 2 da T6.7 não treina o "Ouça" do nível 1 por esse caminho (o Treino da parte concluída, `partPracticeLevels`, usa todos os níveis). Comportamento anterior à T8, mantido.
+- **Treino livre cumulativo (melhoria transversal aprovada, não implementada):** a etapa por jogo sorteia só no nível alcançado de cada parte; deve passar a incluir os níveis anteriores e, na parte concluída, todos. Comportamento anterior à T8, mantido neste PR. Registro e o que avaliar: [arquitetura](../../arquitetura.md#parte-concluída-encerrada-na-trilha-aberta-para-treino).
+- **Transversais que seguem abertas:** revisão espaçada, relatórios por competência, validação da gamificação com alunos, Laboratório de Escalas.
 - **Fora desta fase, como manda a ficha:** modelo híbrido, CP experimental, recuperação espaçada, tônica perceptiva e 7→1 guiados, tetracordes e o Laboratório de Escalas (T8-R07), que continua sem autorização de implementação.

@@ -60,7 +60,7 @@
 
 ## Classificação na consolidação candidata 21/12/2026
 
-As 52 decisões anteriores permanecem aprovadas em sua origem; nenhuma revogada. Esta revisão é uma proposta documental sujeita a revisão do proprietário no PR, não aprovação humana ou autorização de implantação.
+As 52 decisões anteriores permanecem aprovadas em sua origem; nenhuma revogada. Esta revisão nasceu como proposta documental; em 27/12/2026 o proprietário aprovou T8-R02, R03 e R05 e as decisões técnicas da implementação ([abaixo](#aprovações-de-27122026-fase-10-pr-80)). Isso não é validação pedagógica nem autorização para produção.
 
 | IDs anteriores | Classificação e encaminhamento |
 |---|---|
@@ -80,12 +80,27 @@ As 52 decisões anteriores permanecem aprovadas em sua origem; nenhuma revogada.
 | ID | Estado | Decisão e impacto |
 |---|---|---|
 | T8-R01 | esclarecimento candidato | Manter 10 partes, 22 objetivos, 61 famílias, 24 receitas, 33/23 e sete mecânicas; pitch_path é variante. D11/D17 preservadas. |
-| T8-R02 | atualização candidata | EM11 muda de lightning para sequence com uma fórmula integral e duas lacunas. Mesmo objetivo, ID e cota; fecha lacuna de produção integral, mede carga em V3. Não ativar sem revisão do PR. |
-| T8-R03 | atualização candidata | EM25 uma produção nominal integral e um segmento regular; na revisão C segmento. Mesmo ID/cota, banco reutilizável sem pistas de número de acidentes. |
+| T8-R02 | **aprovada em 27/12/2026** (era atualização candidata) | EM11 muda de lightning para sequence com uma fórmula integral e duas lacunas. Mesmo objetivo, ID e cota; fecha lacuna de produção integral, mede carga em V3. |
+| T8-R03 | **aprovada em 27/12/2026** (era atualização candidata) | EM25 uma produção nominal integral e um segmento regular; na revisão C segmento. Mesmo ID/cota, banco reutilizável sem pistas de número de acidentes. |
 | T8-R04 | esclarecimento candidato | EM24 alvo singular, ambos acidentes na escala de dois sinais; N2 retoma dois itens da anterior do tipo; cinco escalas em descida dois itens cada, integral em rodízio; CP não compensado por segmentos. |
-| T8-R05 | esclarecimento candidato | Resolver origens A/B/C no YAML; C conserva as alternativas Sol/Ré e Fá/Si♭, com mapeamento por escala. |
+| T8-R05 | **aprovada em 27/12/2026** (era esclarecimento candidato) | Resolver origens A/B/C no YAML; C conserva as alternativas Sol/Ré e Fá/Si♭, com mapeamento por escala. |
 | T8-R06 | esclarecimento candidato | Cartões por nível, áudio guiado nas primeiras partes; T8.3 apresenta cinco escalas prontas para evitar tônica sempre Dó, sem exigir construção antecipada; tônica perceptiva/resolução, tetracordes e nomes tradicionais opcionais, sem novos objetivos obrigatórios. |
 | T8-R07 | proposta inativa | Detalhar laboratório existente: cinco escalas, modos de apoio, comparação, criação até 12 alturas; Lá/Mi♭ somente após aprovação de catálogo; sem domínio automático. |
 | T8-R08 | esclarecimento candidato | Reutilizar mustHear/soundRequired, relógio e contratos; validar todas as opções necessárias, sem registro auditivo por mera reprodução. |
 | T8-R09 | esclarecimento candidato | Definir requisitos de geração, correção, acessibilidade, QA e fronteira T9–T12, sem código, ativação ou mudança de progressão. |
 | T8-R10 | pendência | V1–V5, calibração e renderização, viabilidade de CP, carga EM11/25 e caminho completo; avaliação técnica na Fase 10. |
+
+## Aprovações de 27/12/2026 (Fase 10, PR #80)
+
+O proprietário aprovou expressamente, depois da avaliação pedagógica, estratégica e técnica do relatório da Fase 10 e da inspeção do PR #80:
+
+| ID | Decisão aprovada | O que se mantém |
+|---|---|---|
+| **T8-R02** | EM11 passa do Relâmpago ao Monte a sequência: avalia reconstruir a estrutura da escala maior, não só reconhecer uma alternativa. | Uma construção integral da fórmula e duas questões com lacunas menores; banco reutilizável de T e ST; nada que revele a resposta; ✓ integral e ~ parcial. |
+| **T8-R03** | EM25 com construção nominal integral, além da segmentada: complementa a construção no teclado, que avalia altura e não necessariamente grafia. | Uma integral e um segmento por rodada regular; segmento na revisão C; nome e alteração escolhidos à parte; banco reutilizável de 21 combinações; correção pela grafia; nenhuma pista sobre a quantidade de alterações. Carga e duração observadas na validação com alunos (V3). |
+| **T8-R05** | A origem pedagógica das questões da revisão é gravada por nível e por escala, conforme o mapeamento do YAML. | Rastreabilidade para a futura revisão espaçada e os relatórios por competência. |
+
+Decisões técnicas da implementação aprovadas na mesma data (detalhes em [IMPLEMENTACAO.md](IMPLEMENTACAO.md)): o tipo `scaleSequence`; o `SequenceBoard` reutilizado; o Caminho das notas da T7 estendido à escala inteira; a API como autoridade; EM61 com todas as melodias válidas; evidência só da dimensão central da C20 nesta fase; EM50 só com diagramas de T e ST; distratores de pertencimento sem equivalência enarmônica (as famílias de grafia seguem avaliando a grafia); teclado com rolagem horizontal, **provisoriamente**, até a V3; figurinhas sem tabelas nem serviços novos; Laboratório de Escalas fora do escopo; T8 fechada em produção até autorização específica.
+
+Essas aprovações não aprovam nem validam as demais propostas: T8-R07 (laboratório) segue inativa; o modelo híbrido, o CP experimental e a recuperação espaçada seguem inativos; T8-R10 (V1–V5 e calibrações) segue pendente. Os esclarecimentos R01, R04, R06, R08 e R09 foram seguidos como escritos na implementação.
+

@@ -69,6 +69,9 @@ const PATHS = {
 
 export type IconName = keyof typeof PATHS;
 
+/** The strokes of each icon (24×24), for drawings that place an icon themselves (the stickers). */
+export const ICON_PATHS: Readonly<Record<IconName, readonly string[]>> = PATHS;
+
 export function Icon({ name, size = 24, className = '' }: { name: IconName; size?: number; className?: string }) {
   return (
     <svg

@@ -1186,6 +1186,7 @@ export const ptBR = {
     middleCOnTheLeft: 'O Dó central está mais para a esquerda. Arraste o teclado.',
     middleCOnTheRight: 'O Dó central está mais para a direita. Arraste o teclado.',
     drag: 'Arraste o teclado para os lados.',
+    turn: 'Vire o celular ou arraste o teclado.',
     // T3 v2.0: a key with a dot, the reference of register
     reference: {
       middleC: 'o Dó central',

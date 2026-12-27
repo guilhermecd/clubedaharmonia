@@ -39,6 +39,8 @@ const PATHS = {
   challenge: ['M8 4h8v5a4 4 0 01-8 0z', 'M8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4', 'M12 13v4M8 20h8'],
   calendar: ['M4 6h16v14H4z', 'M4 10h16', 'M8 3v5M16 3v5'],
   info: ['M12 3a9 9 0 110 18 9 9 0 010-18z', 'M12 11v6', 'M12 7.5v.01'],
+  // a phone turning to lie down
+  rotate: ['M4 7.5h9.5v13H4z', 'M13 3.5a6.5 6.5 0 016.5 6.5', 'M17.5 8.5l2 1.5 1.5-2'],
   clock: ['M12 3a9 9 0 110 18 9 9 0 010-18z', 'M12 7.5V12l3 2'],
   // instruments of Ouça e responda (figure next to the name)
   piano: ['M3 5h18v14H3z', 'M8 5v8h2.5V5', 'M13.5 5v8H16V5', 'M9.25 13v6', 'M14.75 13v6'],

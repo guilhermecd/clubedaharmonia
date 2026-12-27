@@ -79,15 +79,17 @@ export function RoundTemplate({
       >
         <section
           aria-label={t('round.questionRegion')}
-          className={`flex min-w-0 flex-col gap-2 md:flex-[1_1_380px] md:gap-4 md:pt-0 ${note ? 'pt-1' : 'pt-5'}`}
+          className={`flex min-w-0 flex-col gap-2 md:flex-[1_1_380px] md:gap-4 md:pt-0 ${note ? 'pt-1' : 'pt-5'} deitado:pt-1`}
         >
           {note && (
-            <p className={`text-sm leading-5 font-semibold text-texto-secundario ${tight ? 'max-md:hidden' : ''}`}>
+            <p
+              className={`text-sm leading-5 font-semibold text-texto-secundario deitado:hidden ${tight ? 'max-md:hidden' : ''}`}
+            >
               {note}
             </p>
           )}
           <span
-            className={`self-start rounded-lg bg-superficie px-2.5 py-1 text-base leading-6 font-semibold text-texto-secundario ${tight ? 'max-md:hidden' : ''}`}
+            className={`self-start rounded-lg bg-superficie px-2.5 py-1 text-base leading-6 font-semibold text-texto-secundario deitado:hidden ${tight ? 'max-md:hidden' : ''}`}
           >
             {stageLabel}
           </span>
@@ -97,7 +99,7 @@ export function RoundTemplate({
           {questionHint && <p className="text-base leading-6 text-texto-secundario md:text-lg">{questionHint}</p>}
           {stimulus && <div className="mt-3 md:mt-0">{stimulus}</div>}
         </section>
-        <div className={`flex-1 md:hidden ${tight ? 'min-h-2' : 'min-h-4'}`} />
+        <div className={`flex-1 md:hidden ${tight ? 'min-h-2' : 'min-h-4'} deitado:min-h-1`} />
         <section
           aria-label={t('round.answersRegion')}
           aria-busy={busy || undefined}

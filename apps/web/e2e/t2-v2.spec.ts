@@ -271,8 +271,8 @@ test('360 px with keys of 44 px: lit keys whole, the drag said, and dragging nev
         expect(key.x + key.width, `${part} ${question.kind}`).toBeLessThanOrEqual(box.x + box.width + 1);
       }
       if (question.kind === 'find') {
-        // the drag is said, and moving the keys answers nothing
-        await expect(page.getByText(ptBR.keyboard.drag)).toBeVisible();
+        // upright, the phone is told to turn (or drag), and moving the keys answers nothing
+        await expect(page.getByText(ptBR.keyboard.turn)).toBeVisible();
         await scroller.evaluate((el) => {
           el.scrollLeft = el.scrollWidth;
         });
@@ -354,6 +354,56 @@ test('T2.6 R3: select, unselect and drag keep the marks; never empty; nothing sa
   await expect(page.getByRole('status')).toHaveAttribute('data-result', 'wrong');
   await expect(page.getByRole('status')).toContainText('alguma tecla marcada tinha outro nome');
   await fits(page, info);
+});
+
+test('T2.6, 15 keys: upright, turn and an arrow where keys are hidden; lying down, every key and the feedback in sight', async ({
+  page,
+  request,
+}, info) => {
+  test.skip(info.project.name === 'desktop', 'phones only');
+  const { sessionId } = await tryRound(page, request, info, 'T2.6', 1, 3);
+  const found = await upTo(page, sessionId, (q) => q.kind === 'find' && q.keyboard.whiteKeys === 15);
+  if (!found) throw new Error('a question with 15 keys');
+  const scroller = page
+    .locator('[role=group]')
+    .filter({ has: page.locator('[data-midi]') })
+    .first();
+  // upright: the keys scroll, the line says to turn, an arrow over each end with hidden keys
+  await expect(page.getByText(ptBR.keyboard.turn)).toBeVisible();
+  await scroller.evaluate((el) => {
+    el.scrollLeft = 0;
+  });
+  await expect(page.locator('[data-edge="left"]')).toHaveCount(0);
+  await expect(page.locator('[data-edge="right"]')).toHaveCount(1);
+  await scroller.evaluate((el) => {
+    el.scrollLeft = el.scrollWidth;
+  });
+  await expect(page.locator('[data-edge="left"]')).toHaveCount(1);
+  await expect(page.locator('[data-edge="right"]')).toHaveCount(0);
+  // the arrows let taps through to the key under them
+  await expect(page.locator('[data-edge="left"]')).toHaveCSS('pointer-events', 'none');
+
+  // lying down, with the bars of Safari: the phone layout, every key whole and nothing to drag
+  const upright = page.viewportSize()!;
+  await page.setViewportSize({ width: upright.height, height: upright.width === 360 ? 300 : 340 });
+  await expect(page.getByText(ptBR.keyboard.turn)).toHaveCount(0);
+  await expect(page.getByText(ptBR.keyboard.drag)).toHaveCount(0);
+  await expect(page.locator('[data-edge]')).toHaveCount(0);
+  const view = page.viewportSize()!;
+  const keys = page.locator('[role=group] [data-midi]');
+  for (const key of await keys.all()) {
+    const box = (await key.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(view.width);
+    expect(box.y + box.height).toBeLessThanOrEqual(view.height);
+  }
+  await giveAnswer(page, found.question, found.answer);
+  // the feedback in one row: the right key still in sight above it, and "Continuar" on the screen
+  const feedback = (await page.getByRole('status').boundingBox())!;
+  const right = found.question.kind === 'find' ? found.question.targets[0]! : 0;
+  const key = (await page.locator(`[data-midi="${right}"]`).first().boundingBox())!;
+  expect(key.y + key.height / 2).toBeLessThan(feedback.y);
+  await expect(page.getByRole('button', { name: ptBR.round.continue })).toBeInViewport();
 });
 
 test('T2.6 R1: a farther key with the name is not the next one', async ({ page, request }, info) => {

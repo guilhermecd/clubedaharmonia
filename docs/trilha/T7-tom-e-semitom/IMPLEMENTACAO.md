@@ -77,7 +77,7 @@ Dois sons de piano, um depois do outro, com a mesma duração e a mesma intensid
 - **`NotePairsView`** (`PairsBoard` em modo de desenhos) e **`PathSequenceView`** (`useSequenceBoard`), sem mecânica nova.
 - Telas que já existiam ganharam o que a T7 precisa: `FindView` (caminho com "Apagar" e "Pronto", trecho com compasso acima do teclado), `PlaceView`/`StaffWriter` (seletor de sinal obrigatório "Sem sinal · ♯ · ♭ · ♮" e nota de contexto no mesmo compasso), `ListenOption` (salto curto ou longo, desenhado do mesmo tamanho), `Staff` e `meter-drawing.ts` (sinal impresso e contorno da nota marcada).
 - **Cartões** (`PitchCardExample`): um por nível (23), com texto curto e exemplo resolvido de `CARTOES-PEDAGOGICOS.md`, o desenho (teclas, pauta ou compasso) e, nos de som, o exemplo para ouvir.
-- **Carimbo:** o símbolo da T7 é um sustenido (`stamp-symbols.ts`).
+- **Carimbo:** o símbolo da T7 é um sustenido (desde a Fase 9.2, no catálogo de figurinhas, `apps/web/src/components/atoms/stickers/catalog.ts`).
 - **Objetivos para o aluno:** "Nesta etapa você vai treinar" e "Nesta parte você vai treinar" (`trail.goals`, `goals.ts`), conferidos por `goals.test.ts`.
 
 ## Decisões de implementação

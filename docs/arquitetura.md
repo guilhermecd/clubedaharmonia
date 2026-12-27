@@ -165,7 +165,7 @@ recarrega por `onContextReplaced`. Depois que a página sai da tela (tela bloque
    `round-mistakes.ts`, os textos em `packages/i18n`. O cliente gerado já é o `PublicQuestion`.
 
 Uma etapa nova traz também os seus objetivos para o aluno (`trail.goals` e `GOAL_SOURCES`, veja
-[docs/trilha/README.md](trilha/README.md)) e o símbolo do carimbo (`stamp-symbols.ts`); sem os objetivos,
+[docs/trilha/README.md](trilha/README.md)) e a entrada da etapa no catálogo de figurinhas (`apps/web/src/components/atoms/stickers/catalog.ts`: silhueta, símbolo e um desenho por parte); sem os objetivos,
 `goals.test.ts` falha.
 
 Se faltar uma peça, a compilação ou um teste aponta: `switch` exaustivo em `publicQuestion`,
@@ -227,7 +227,7 @@ Vale para toda rodada (trilha, tarefa, Treino livre da etapa ou da parte, Revis�
 - **Decisão (26/12/2026):** a parte concluída fica encerrada para a progressão (a API recusa rodada da trilha nela, 409) e continua aberta para a prática voluntária pelo **Treino livre**. Na tela da etapa, cada parte concluída com jogo pronto mostra o ✓ e o botão contornado **"Treinar"**, que abre direto a rodada; "Continuar" segue como a ação principal. No Treino livre, o filtro opcional **"Parte"** treina uma parte aberta, concluída ou não; sem ele, a etapa por jogo, como antes.
 - **Um fluxo só:** `POST /practice/rounds` com `substage` no lugar de `game` (os dois juntos, ou nenhum: 400). Só parte aberta ao aluno (`openParts`, com as liberadas), da etapa pedida, pronta e de etapa aberta no ambiente; senão, 409. Grava `mode = free_practice`, com `stage` e `substage`.
 - **Perguntas:** todos os níveis já alcançados na parte, todos na concluída (`partPracticeLevels`), cada nível com a mesma parte das 10 perguntas (quando 10 não divide, a pergunta a mais muda de nível a cada rodada), pelas receitas da 2.0 (`drawMixedRound`, sem gerador próprio). O último nível sozinho não serve: na maioria das partes, cada nível tem objetivo próprio (a T1.2 vai do grave e agudo à ordem de vários sons), e só as revisões de etapa misturam os anteriores. Os jogos são os da parte (não se escolhe jogo).
-- **Não mexe na trilha:** progresso, nível, rodadas boas, conclusão e carimbo ficam como estavam (o carimbo vem só de `stage_progress.completedAt`). Conta como qualquer Treino livre: dia da semana, erros na Revisão, evidência e relatório do professor ("Treino livre · T1.6").
+- **Não mexe na trilha:** progresso, nível, rodadas boas, conclusão e figurinha ficam como estavam (a figurinha, `stamp` no código, vem só de `stage_progress.completedAt`). Conta como qualquer Treino livre: dia da semana, erros na Revisão, evidência e relatório do professor ("Treino livre · T1.6").
 - **Rodada interrompida:** acha-se pela parte (`flow=free_practice&substage=…`); a rodada da etapa por jogo nunca pega uma de parte, nem o contrário.
 
 ## 5. Contratos, segurança e histórico

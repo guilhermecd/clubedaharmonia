@@ -53,6 +53,12 @@ export interface Family {
    * (C02) is a different evidence in each, so the answer keeps it. Visual unless said.
    */
   readonly modality?: Modality;
+  /**
+   * The objective of origin of a review question decided by what was drawn, when the review allows
+   * a choice (T8 C: "EM25 Sol ou Ré", recorded as T8.4.N1 or T8.4.N2 by the scale drawn). Without
+   * it, the origin of the recipe line.
+   */
+  readonly originOf?: (question: TrailQuestion) => string;
 }
 
 /**
@@ -99,7 +105,7 @@ export interface LevelSpec {
   /** Most of one game of long questions in the round, when the sheet limits it. */
   readonly fewestGames?: number;
   /** Data for each planned question, before drawing (O04/O05: 5 targets above the staff, 5 below). */
-  readonly prepare?: (random: Random, slots: readonly PlannedSlot<Family>[]) => unknown[];
+  readonly prepare?: (random: Random, slots: readonly PlannedSlot<Family>[], round: number) => unknown[];
   /** A rule of the whole round the families alone cannot keep. */
   readonly check?: (questions: readonly V2Question[]) => boolean;
   /**
@@ -180,13 +186,14 @@ export function drawLevel(spec: LevelSpec, seed: number, round = 0, goodRounds =
   for (let tries = 0; tries < 300; tries++) {
     const slots = planRecipe(random, recipe, spec.allowLongRuns ? { allowLongRuns: true } : {});
     const wants = placesOfAnswers(random, slots, round);
-    const extras = spec.prepare?.(random, slots) ?? [];
+    const extras = spec.prepare?.(random, slots, round) ?? [];
     const state = newDrawState(random);
     const questions = slots.map((slot, index): V2Question => {
       state.index = index;
       const drawn = slot.family.draw({ state, want: wants[index] ?? 0, round, extra: extras[index] });
       const question = slot.family.modality === 'auditory' ? needsSound(drawn) : drawn;
       const competencies = [...new Set([...spec.evidencedByAll, ...(slot.family.evidence?.(question) ?? [])])];
+      const origin = slot.family.originOf?.(question) ?? slot.origin;
       const possible = slot.family.possibleCompetencies;
       if (possible && competencies.some((c) => !possible.includes(c))) {
         throw new Error(`${slot.id} of ${spec.objective} records a competency its sheet does not allow`);
@@ -196,11 +203,11 @@ export function drawLevel(spec: LevelSpec, seed: number, round = 0, goodRounds =
         objective: spec.objective,
         family: slot.id,
         game: slot.family.game,
-        ...(slot.origin ? { origin: slot.origin } : {}),
-        objectiveCompetencies: (slot.origin && spec.originCompetencies?.[slot.origin]) || spec.objectiveCompetencies,
+        ...(origin ? { origin } : {}),
+        objectiveCompetencies: (origin && spec.originCompetencies?.[origin]) || spec.objectiveCompetencies,
         competencies,
         modality: slot.family.modality ?? 'visual',
-        preparatory: slot.origin ? (spec.preparatoryOrigins ?? []).includes(slot.origin) : (spec.preparatory ?? false),
+        preparatory: origin ? (spec.preparatoryOrigins ?? []).includes(origin) : (spec.preparatory ?? false),
       };
     });
     const asked = questions.map((q) => q.question);

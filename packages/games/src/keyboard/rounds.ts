@@ -69,6 +69,8 @@ export function gameOf(question: Pick<TrailQuestion, 'kind'> & { readonly spot?:
     case 'notePairs':
       return 'pairs';
     case 'pathSequence':
+    // T8: Monte a sequência of names and steps
+    case 'scaleSequence':
       return 'sequence';
     default:
       return kind;
@@ -139,6 +141,9 @@ export function questionType(q: TrailQuestion): string {
     case 'notePairs':
     case 'pathSequence':
       return q.kind;
+    // T8: what is built (names in order, steps, a spelling, a melody)
+    case 'scaleSequence':
+      return `scaleSequence:${q.ask}`;
     case 'place':
       return `place:${q.prompt.type}`;
     case 'listen': {
@@ -166,6 +171,8 @@ export function rightAnswerKey(q: TrailQuestion): string | undefined {
   if (q.kind === 'soundSequence' || q.kind === 'rhythmSequence') return q.answer.join('-');
   if (q.kind === 'rhythmPairs' || q.kind === 'notePairs') return q.matches.join('-');
   if (q.kind === 'pathSequence') return q.answer.join('-');
+  // T8: names or steps in order; a melody has many right ones
+  if (q.kind === 'scaleSequence') return q.ask === 'melody' ? undefined : q.answer.join('-');
   // any right way of filling: no answer to repeat
   if (q.kind === 'fill') return undefined;
   if (!hasOptions(q)) return undefined;
@@ -198,8 +205,8 @@ export function noteAsked(q: TrailQuestion): string | undefined {
       if (p.type === 'move' || p.type === 'spelled' || p.type === 'cancel' || p.type === 'measure') {
         return `key:${q.targets[0]}`;
       }
-      // T7.10: several keys
-      if (p.type === 'path') return undefined;
+      // T7.10 and T8: several keys; T8 (EM60): any key of a stretch
+      if (p.type === 'path' || p.type === 'scalePath' || p.type === 'inScale') return undefined;
       return p.type === 'between' ? whiteKeyNote(q.targets[0]!)!.note.letter : p.letter;
     }
     case 'name':
@@ -233,6 +240,7 @@ export function noteAsked(q: TrailQuestion): string | undefined {
     case 'pitch':
     case 'notePairs':
     case 'pathSequence':
+    case 'scaleSequence':
     case 'pairs':
     case 'sequence':
     case 'keySequence':

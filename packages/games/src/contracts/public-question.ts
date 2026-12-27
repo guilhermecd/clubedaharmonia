@@ -26,6 +26,7 @@ import type {
 import type { ListenQuestion, Sound } from '../listen/questions';
 import type { MeterQuestion } from '../rhythm/meter-questions';
 import type { NotePairsQuestion, PathSequenceQuestion, PitchQuestion } from '../pitch/questions';
+import type { ScaleSequenceQuestion } from '../scale/questions';
 import type {
   FillQuestion,
   RhythmPairsQuestion,
@@ -43,7 +44,8 @@ export type PublicStaffTextQuestion = Omit<StaffTextQuestion, 'correctIndex'>;
 export type PublicListenQuestion = Omit<ListenQuestion, 'correctIndex' | 'correctSet'>;
 export type PublicSpotQuestion = Omit<SpotQuestion, 'correctIndex'>;
 export type PublicSameNoteQuestion = Omit<SameNoteQuestion, 'correctIndex'>;
-export type PublicPlaceQuestion = Omit<PlaceQuestion, 'targets'>;
+/** Ponha na pauta. T8: the sign of the right note (`targetSign`) is part of the answer. */
+export type PublicPlaceQuestion = Omit<PlaceQuestion, 'targets' | 'targetSign'>;
 export type PublicPairsQuestion = Omit<PairsQuestion, 'matches'>;
 export type PublicKeySequenceQuestion = Omit<KeySequenceQuestion, 'targets'>;
 export type PublicStatementQuestion = Omit<StatementQuestion, 'correctIndex'>;
@@ -64,6 +66,8 @@ export type PublicPitchQuestion = Omit<PitchQuestion, 'correctIndex'>;
 export type PublicNotePairsQuestion = Omit<NotePairsQuestion, 'matches'>;
 /** T7.10 · Monte a sequência of a path: the start, the steps and the bank; the order is the answer. */
 export type PublicPathSequenceQuestion = Omit<PathSequenceQuestion, 'answer'>;
+/** T8 · Monte a sequência of names and steps: the places, the given items and the bank; the order is the answer. */
+export type PublicScaleSequenceQuestion = Omit<ScaleSequenceQuestion, 'answer'>;
 
 /** Monte a sequência on the staff: the notes are read to answer. */
 export interface PublicStaffSequenceQuestion {
@@ -127,7 +131,8 @@ export type PublicQuestion =
   | PublicMeterQuestion
   | PublicPitchQuestion
   | PublicNotePairsQuestion
-  | PublicPathSequenceQuestion;
+  | PublicPathSequenceQuestion
+  | PublicScaleSequenceQuestion;
 
 /** The kinds of question, as the device gets them. */
 export type PublicKind = PublicQuestion['kind'];
@@ -142,7 +147,7 @@ export const SECRET_FIELDS = {
   listen: ['correctIndex', 'correctSet'],
   spot: ['correctIndex'],
   sameNote: ['correctIndex'],
-  place: ['targets'],
+  place: ['targets', 'targetSign'],
   pairs: ['matches'],
   sequence: ['answer', 'partialFromOne'],
   keySequence: ['targets'],
@@ -157,6 +162,7 @@ export const SECRET_FIELDS = {
   pitch: ['correctIndex'],
   notePairs: ['matches'],
   pathSequence: ['answer'],
+  scaleSequence: ['answer'],
 } as const satisfies { readonly [K in TrailQuestion['kind']]: readonly string[] };
 
 /** Drops the named fields (the secrets of the kind). */
@@ -232,5 +238,7 @@ export function publicQuestion(q: TrailQuestion): PublicQuestion {
       return without(q, SECRET_FIELDS.notePairs);
     case 'pathSequence':
       return without(q, SECRET_FIELDS.pathSequence);
+    case 'scaleSequence':
+      return without(q, SECRET_FIELDS.scaleSequence);
   }
 }

@@ -8,9 +8,14 @@
  *   variante (0 sem variantes) e semente = hash(unidade, sequência, r), no lugar do `newSeed()`.
  *   Sequências de uma variante equivalem a repeti-la depois de rodadas abaixo de 8 (D17).
  *
- * Uso: node run.ts simulate.ts [SEQS] [ROUNDS] [filtro de parte, ex.: T8.]
+ * Memória (Fase 11.2): com MEMORY=3, cada rodada recebe as 3 anteriores da sequência, como a API
+ * passa as últimas rodadas do aluno no nível (todas terminadas: histórico de quem repete o nível).
+ *
+ * Uso: [MEMORY=3] [OUT=../dados/pasta] node run.ts simulate.ts [SEQS] [ROUNDS] [filtro de parte, ex.: T8.]
+ * Cada execução grava na sua pasta (OUT); com filtro, os arquivos levam o filtro no nome.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
+import type { TrailQuestion } from '../../../../packages/games/src/keyboard/questions';
 import { drawEvidencedRound, levelSpec, levelsOf, recipeOf } from '../../../../packages/games/src/v2/index';
 import { STAGES } from '../../../../packages/games/src/trail/stages';
 import { compact, content, hash, k1, k2, k3, k3obj, k3w, op } from './lib/signatures';
@@ -19,8 +24,11 @@ import { seedFor } from './lib/seed';
 const SEQS = Number(process.argv[3] ?? 100);
 const ROUNDS = Number(process.argv[4] ?? 10);
 const FILTER = process.argv[5] ?? '';
-const OUT = '../dados';
+const OUT = process.env.OUT ?? '../dados';
+const MEMORY = Number(process.env.MEMORY ?? 0);
 mkdirSync(OUT, { recursive: true });
+/** The rounds before round `r` of a sequence the draw remembers, the most recent first. */
+const recentOf = (past: readonly TrailQuestion[][], r: number) => (MEMORY ? past.slice(Math.max(0, r - MEMORY), r).reverse() : []);
 
 
 interface Q {
@@ -107,11 +115,15 @@ for (const u of units) {
   const recipe = recipeOf(spec, u.gr);
   const famsAvail = new Set(recipe.map((l) => l.id)).size;
   const rounds: Q[][][] = []; // [seq][r][pos]
+  const asked: TrailQuestion[][][] = []; // [seq][r] as drawn, for the memory
   for (let s = 0; s < SEQS; s++) {
     const seq: Q[][] = [];
+    const past: TrailQuestion[][] = [];
+    asked.push(past);
     for (let r = 0; r < ROUNDS; r++) {
       const seed = seedFor(key, s, r);
-      const drawn = drawEvidencedRound(u.part, u.level, seed, r, u.gr);
+      const drawn = drawEvidencedRound(u.part, u.level, seed, r, u.gr, recentOf(past, r));
+      past.push(drawn.map((d) => d.question));
       seq.push(
         drawn.map((d) => ({
           fam: d.family,
@@ -306,7 +318,7 @@ for (const u of units) {
   rounds.forEach((seq, s) => seq.forEach((rd, r) => rd.forEach((q, p) => { if (!where.has(q.h3)) where.set(q.h3, [s, r, p]); })));
   top.slice(0, 10).forEach(([h, c], rank) => {
     const [s, r, p] = where.get(h)!;
-    const q = drawEvidencedRound(u.part, u.level, seedFor(key, s, r), r, u.gr)[p]!;
+    const q = drawEvidencedRound(u.part, u.level, seedFor(key, s, r), r, u.gr, recentOf(asked[s]!, r))[p]!;
     topRows.push({ unit: key, stage: u.stage, part: u.part, level: u.level, variant: u.variant, rank: rank + 1, k3: h, count: c, share_pct: pct(c / all.length), per_round_mean: Math.round((c / flatRounds.length) * 100) / 100, family: q.family, op: op(q.question), text: compact(k3obj(q.question)).slice(0, 300) });
   });
   console.log(`${key}\tuniq ${row.unique_effective_pct}%\tR1 ${row.r1_pct} R2 ${row.r2_pct} R3 ${row.r3_pct}\tprev ${row.overlap_prev_pct}%\tdistinct ${row.distinct_effective}\t${((Date.now() - t0) / 1000).toFixed(0)}s`);

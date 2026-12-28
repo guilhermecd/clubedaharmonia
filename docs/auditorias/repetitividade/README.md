@@ -8,10 +8,11 @@ Diagnóstico de 28/12/2026 sobre quanto as rodadas da T1 à T9 repetem questões
 | [PLANO-TECNICO.md](PLANO-TECNICO.md) | as frentes A (dentro da rodada), B (entre rodadas) e C (receitas), com o protótipo, riscos e benefícios |
 | [DECISOES-PEDAGOGICAS.md](DECISOES-PEDAGOGICAS.md) | as receitas que precisam de decisão pedagógica (Frente C), uma a uma, com as propostas simuladas |
 | [COMPARATIVO-FASE-11-1.md](COMPARATIVO-FASE-11-1.md) | antes e depois da Frente A, por parte e por nível |
-| [MATRIZ.md](MATRIZ.md) | a matriz completa das 186 unidades, depois da Fase 11.1 |
+| [COMPARATIVO-FASE-11-2.md](COMPARATIVO-FASE-11-2.md) | antes e depois da Frente B (memória das 3 últimas rodadas), por parte e por nível |
+| [MATRIZ.md](MATRIZ.md) | a matriz completa das 186 unidades, com a memória da Fase 11.2 |
 | [EXEMPLOS.md](EXEMPLOS.md) | rodadas reais sucessivas do diagnóstico, com as repetições marcadas |
 
-**Situação:** Frente A implementada na Fase 11.1. Frentes B e C esperam aprovação.
+**Situação:** Frente A implementada na Fase 11.1 e Frente B na Fase 11.2. A Frente C espera aprovação.
 
 ## Reproduzir
 
@@ -20,20 +21,25 @@ Os scripts usam os geradores reais do repositório (código-fonte, não `dist`) 
 ```bash
 cd docs/auditorias/repetitividade/scripts
 node run.ts recipes.ts            # receitas de cada nível -> dados/receitas.csv
-node run.ts simulate.ts 100 10    # 1.000 rodadas por unidade: matriz, famílias, conteúdos, exemplos
+OUT=../dados/sem-memoria MEMORY=0 node run.ts simulate.ts 100 10   # 1.000 rodadas por unidade, cada execução na sua pasta
+OUT=../dados/com-memoria MEMORY=3 node run.ts simulate.ts 100 10   # cada rodada com as 3 anteriores, como a API
 node run.ts probe-want.ts         # famílias em que o lugar da resposta decide o estímulo
 node run.ts control.ts            # controle de diversidade de hoje e chaves por índice
 node run.ts t8.ts 100 200         # T8 em detalhe e jornada da etapa
 node run.ts journey.ts            # jornadas de 4 perfis de aluno pela progressão oficial
-node run.ts bench.ts ../dados/bench.csv 100 10   # tempo, tentativas e sorteios por rodada
+MEMORY=3 node run.ts bench.ts ../dados/com-memoria/bench.csv 100 10   # tempo, tentativas e sorteios por rodada
+node run.ts hash-rounds.ts 30     # impressão digital das rodadas sem histórico (compara duas versões)
 node run.ts probe-t6.ts           # T6.2 N2 e T6.8 N1: posições e repetições por família
 node run.ts proto.ts 30 8 T       # protótipo das políticas do plano técnico (só no código de 4de5236)
 python potential.py               # pisos teóricos por tamanho das famílias
-python build_report.py            # MATRIZ.md, planilha-auditoria.xlsx e relatorio-visual.html
+python build_report.py com-memoria   # MATRIZ.md, planilha-auditoria.xlsx e relatorio-visual.html (os dois últimos fora do git)
+python compare.py sem-memoria com-memoria   # antes e depois entre duas pastas
 python examples.py                # EXEMPLOS.md
 ```
 
-Para comparar duas versões do código (como no comparativo), rode os scripts com a versão antiga (por exemplo, num `git worktree` de `4de5236`), copie `dados/` para `dados/antes/`, rode de novo na versão nova e `python compare.py`.
+O `build_report.py` também lê, na pasta indicada, as saídas de `recipes.ts`, `probe-want.ts`, `control.ts`, `journey.ts`, `t8.ts` e `potential.py`, que gravam em `dados/` (não dependem da memória): copie-as para a pasta antes.
+
+Para comparar duas versões do código, rode os scripts em cada uma (por exemplo, num `git worktree` da versão antiga) com `OUT` em pastas diferentes e `python compare.py PASTA_ANTES PASTA_DEPOIS`. Cada simulação grava na sua pasta, e a comparação confere que as duas têm as mesmas unidades; com filtro de parte, o `simulate.ts` grava arquivos com o filtro no nome, que não entram na comparação.
 
 O protótipo (`proto.ts`) não é código do produto: copia funções privadas do motor de antes da Fase 11.1 e confere a cópia contra o motor real antes de medir, por isso só roda na versão `4de5236`.
 

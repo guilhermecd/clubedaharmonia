@@ -1,11 +1,12 @@
 """Monta a planilha consolidada, o relatório visual (HTML) e as tabelas completas (Markdown)
-a partir dos CSV de ../dados. Uso: python build_report.py"""
+a partir dos CSV de ../dados (ou de ../dados/PASTA). Uso: python build_report.py [PASTA]
+A planilha e o HTML ficam fora do git; MATRIZ.md é a versionada."""
 import csv, html, json, sys, os
 from collections import defaultdict, OrderedDict
 sys.path.insert(0, os.path.dirname(__file__))
 from lib_crit import crit
 
-D = os.path.join(os.path.dirname(__file__), '..', 'dados')
+D = os.path.join(os.path.dirname(__file__), '..', 'dados', *sys.argv[1:2])
 R = os.path.join(os.path.dirname(__file__), '..')
 
 def load(name):
@@ -143,7 +144,7 @@ def mdtable(rows, cols, heads):
 mcols_md = ['stage','part','unit','families','games','unique_effective_pct','r1_pct','r2_pct','r3_pct','overlap_prev_pct','distinct_effective','max_same_q_max','criticality']
 mheads = ['Etapa','Parte','Nível','Famílias','Mecânicas','Questões únicas %','R1 %','R2 %','R3 %','Sobrep. rodada anterior %','Diferentes no nível','Maior concentração','Criticidade']
 with open(os.path.join(R, 'MATRIZ.md'), 'w', encoding='utf8') as f:
-    f.write('# Matriz consolidada — todos os níveis\n\nFonte: `dados/matriz-niveis.csv` (186 unidades; revisões em variantes, uma linha por variante). '
+    f.write('# Matriz consolidada — todos os níveis\n\nFonte: `dados/' + (sys.argv[1] + '/' if len(sys.argv) > 1 else '') + 'matriz-niveis.csv` (186 unidades; revisões em variantes, uma linha por variante). '
             '"Questões únicas %" = questões efetivamente diferentes (K3) na rodada, média de 1.000 rodadas. R1/R2/R3 = % das 10 questões que repetem outra da mesma rodada. '
             '"Sobreposição" = % das questões cuja forma K3 já esteve na rodada anterior. "Diferentes no nível" = formas K3 distintas em 10.000 sorteios. '
             '"Maior concentração" = máximo de vezes que uma mesma questão (K3) apareceu numa rodada. Criticidade: limiares diagnósticos (scripts/lib_crit.py).\n\n')

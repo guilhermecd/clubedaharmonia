@@ -50,3 +50,5 @@ docs/telas/
 
 # Saídas dos scripts da auditoria de repetitividade (regeneráveis, volumosas)
 docs/auditorias/repetitividade/dados/
+docs/auditorias/repetitividade/planilha-auditoria.xlsx
+docs/auditorias/repetitividade/relatorio-visual.html

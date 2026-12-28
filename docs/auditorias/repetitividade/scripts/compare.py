@@ -1,10 +1,13 @@
-"""Antes × depois da Fase 11.1, a partir de dados/antes/ e dados/. Uso: python compare.py"""
+"""Antes × depois entre duas pastas de dados/ (cada simulação na sua). Uso: python compare.py [ANTES] [DEPOIS]
+Padrão: dados/antes e dados (Fase 11.1). Os resultados vão para a pasta DEPOIS."""
 import csv, os, statistics as S, sys
 D = os.path.join(os.path.dirname(__file__), '..', 'dados')
 def load(sub, name):
     with open(os.path.join(D, sub, name), encoding='utf8') as f:
         return {r['unit']: r for r in csv.DictReader(f)}
-A, B = load('antes', 'matriz-niveis.csv'), load('', 'matriz-niveis.csv')
+BEFORE, AFTER = (sys.argv[1], sys.argv[2]) if len(sys.argv) > 2 else ('antes', '')
+A, B = load(BEFORE, 'matriz-niveis.csv'), load(AFTER, 'matriz-niveis.csv')
+assert list(A) == list(B), 'as duas pastas precisam ter as mesmas unidades'
 units = list(A)
 f = lambda rows, k: [float(rows[u][k]) for u in units]
 rep = lambda r: 100 - float(r['unique_effective_pct'])
@@ -32,25 +35,26 @@ for u in units:
     a, b = A[u], B[u]
     rows.append([u, round(rep(a), 2), round(rep(b), 2), a['r1_pct'], b['r1_pct'], a['r2_pct'], b['r2_pct'], a['r3_pct'], b['r3_pct'],
                  a['overlap_prev_pct'], b['overlap_prev_pct'], a['distinct_effective'], b['distinct_effective'], a['families_drawn'], b['families_drawn']])
-with open(os.path.join(D, 'comparativo-unidades.csv'), 'w', newline='', encoding='utf8') as fo: csv.writer(fo).writerows(rows)
+with open(os.path.join(D, AFTER, 'comparativo-unidades.csv'), 'w', newline='', encoding='utf8') as fo: csv.writer(fo).writerows(rows)
 # Markdown: per level and per part (dados/comparativo-tabelas.md)
 from lib_crit import crit
 rep12 = lambda r: float(r['r1_pct']) + float(r['r2_pct'])
 fmt = lambda x: f'{x:.1f}'.replace('.0', '') if isinstance(x, float) else str(x)
-md = ['| Etapa | Parte | Nível | Repetição % antes → depois | R1 % | R2 % | R3 % | Sobrep. anterior % | Maior concentração | Criticidade antes → depois |',
-      '|---|---|---|---|---|---|---|---|---|---|']
+md = ['| Etapa | Parte | Nível | Repetição % antes → depois | R1 % | R2 % | R3 % | Sobrep. anterior % | Sobrep. 3 anteriores % | Maior concentração | Criticidade antes → depois |',
+      '|---|---|---|---|---|---|---|---|---|---|---|']
 for u in units:
     a, b = A[u], B[u]
     arrow = lambda k: f"{fmt(float(a[k]))} → {fmt(float(b[k]))}"
-    md.append(f"| {b['stage']} | {b['part']} | {u} | {fmt(rep(a))} → {fmt(rep(b))} | {arrow('r1_pct')} | {arrow('r2_pct')} | {arrow('r3_pct')} | {arrow('overlap_prev_pct')} | {a['max_same_q_max']} → {b['max_same_q_max']} | {crit(a)} → {crit(b)} |")
+    md.append(f"| {b['stage']} | {b['part']} | {u} | {fmt(rep(a))} → {fmt(rep(b))} | {arrow('r1_pct')} | {arrow('r2_pct')} | {arrow('r3_pct')} | {arrow('overlap_prev_pct')} | {arrow('overlap_prev3_pct')} | {a['max_same_q_max']} → {b['max_same_q_max']} | {crit(a)} → {crit(b)} |")
 parts = {}
 for u in units: parts.setdefault(B[u]['part'], []).append(u)
-pmd = ['| Parte | Unidades | Repetição % antes → depois (média) | Pior unidade depois | Sobrep. anterior % antes → depois (média) |', '|---|---|---|---|---|']
+pmd = ['| Parte | Unidades | Repetição % antes → depois (média) | Pior unidade depois | Sobrep. anterior % antes → depois (média) | Sobrep. 3 anteriores % antes → depois (média) |', '|---|---|---|---|---|---|']
 for p, us in parts.items():
     ra = S.mean(rep(A[u]) for u in us); rb = S.mean(rep(B[u]) for u in us)
     worst = max(us, key=lambda u: rep(B[u]))
     oa = S.mean(float(A[u]['overlap_prev_pct']) for u in us); ob = S.mean(float(B[u]['overlap_prev_pct']) for u in us)
-    pmd.append(f"| {p} | {len(us)} | {fmt(round(ra, 1))} → {fmt(round(rb, 1))} | {worst} ({fmt(round(rep(B[worst]), 1))}) | {fmt(round(oa, 1))} → {fmt(round(ob, 1))} |")
+    o3a = S.mean(float(A[u]['overlap_prev3_pct']) for u in us); o3b = S.mean(float(B[u]['overlap_prev3_pct']) for u in us)
+    pmd.append(f"| {p} | {len(us)} | {fmt(round(ra, 1))} → {fmt(round(rb, 1))} | {worst} ({fmt(round(rep(B[worst]), 1))}) | {fmt(round(oa, 1))} → {fmt(round(ob, 1))} | {fmt(round(o3a, 1))} → {fmt(round(o3b, 1))} |")
 cnt = lambda rows: {c: sum(crit(rows[u]) == c for u in units) for c in ('crítica', 'alta', 'média', 'baixa')}
-with open(os.path.join(D, 'comparativo-tabelas.md'), 'w', encoding='utf8') as fo:
+with open(os.path.join(D, AFTER, 'comparativo-tabelas.md'), 'w', encoding='utf8') as fo:
     fo.write(f"criticidade antes {cnt(A)} depois {cnt(B)}\n\n" + '\n'.join(pmd) + '\n\n' + '\n'.join(md) + '\n')

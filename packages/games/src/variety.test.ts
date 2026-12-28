@@ -313,3 +313,60 @@ describe('the same question twice in a round (Fase 11.1)', () => {
     expect(outside).toEqual([]);
   });
 });
+
+/** Fase 11.2: the questions of the student's last rounds at the level, avoided when the level has others. */
+describe('memory of the last rounds (Fase 11.2)', () => {
+  const musical = (round: readonly TrailQuestion[]) => round.map((q) => questionSignatures(q).musical);
+  /**
+   * Share of the questions of a round already in the round before it (%), over `seqs` sequences
+   * of 5 rounds, each drawn with the 3 before it in memory or with none.
+   */
+  function overlapWithLast(substage: string, level: number, memory: boolean, seqs = 8): number {
+    let repeated = 0;
+    let asked = 0;
+    for (let s = 0; s < seqs; s++) {
+      const played: TrailQuestion[][] = [];
+      for (let r = 0; r < 5; r++) {
+        const recent = played.slice(-3).reverse();
+        const round = drawEvidencedRound(substage, level, s * 7919 + r * 104729 + 3, r, 0, memory ? recent : []).map(
+          (q) => q.question,
+        );
+        if (r >= 1) {
+          const last = new Set(musical(recent[0]!));
+          repeated += musical(round).filter((m) => last.has(m)).length;
+          asked += round.length;
+        }
+        played.push(round);
+      }
+    }
+    return (100 * repeated) / asked;
+  }
+
+  it('the same level, seed, round and history always give the same round', () => {
+    const history = [drawTrailRound('T8.4', 1, 11), drawTrailRound('T8.4', 1, 12)];
+    expect(drawEvidencedRound('T8.4', 1, 99, 2, 0, history)).toEqual(drawEvidencedRound('T8.4', 1, 99, 2, 0, history));
+  });
+
+  it('a history with nothing of the level changes nothing', () => {
+    const history = [drawTrailRound('T1.2', 1, 5)];
+    expect(drawEvidencedRound('T8.4', 1, 99, 2, 0, history)).toEqual(drawEvidencedRound('T8.4', 1, 99, 2));
+  });
+
+  it('every level: with all its questions in memory, the round is still drawn and keeps the rules', () => {
+    for (const [substage, level] of LEVELS) {
+      const everything = Array.from({ length: 30 }, (_, i) => drawTrailRound(substage, level, i * 31 + 1, i % 4));
+      const round = drawEvidencedRound(substage, level, 7, 1, 0, [everything.flat()]).map((q) => q.question);
+      expect(round, `${substage}:${level}`).toHaveLength(10);
+      expect(longestRun(round.map(rightAnswerKey))).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it('every level: on average, the memory never brings back more of the last round than the draw without it', () => {
+    // the 3 rounds before are another matter: in a small bank, rounds that avoid each other cover
+    // more of it together, and the next one meets that union more (the audit measures it by level)
+    const worse = LEVELS.map(
+      ([s, l]) => [`${s} N${l}`, overlapWithLast(s, l, true), overlapWithLast(s, l, false)] as const,
+    ).filter(([, withMemory, without]) => withMemory > without + 1);
+    expect(worse).toEqual([]);
+  });
+});

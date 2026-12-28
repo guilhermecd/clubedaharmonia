@@ -37,7 +37,7 @@ export {
   T9_REVIEW_SOURCES,
 } from '../keysig/t9-v2';
 import { T9_V2 } from '../keysig/t9-v2';
-import { type LevelSpec, type V2Question, drawLevel, evidenceOf } from './rounds';
+import { type LevelSpec, type RecentRounds, type V2Question, drawLevel, evidenceOf } from './rounds';
 
 export * from './rounds';
 export { type QuestionSignatures, answerValues, questionSignatures } from './signature';
@@ -104,9 +104,10 @@ export const partOfObjective = (objective: string): string | undefined =>
 /**
  * Draws the 10 questions of a trail round with what each one is evidence of: a part, a level
  * (from 1), a seed, the rounds the student already played at that level (the right answers
- * alternate their extra places from round to round) and the good ones among them (a level in
- * variants, T5-O19, plays the variant of the next good round). The same five always give the
- * same round.
+ * alternate their extra places from round to round), the good ones among them (a level in
+ * variants, T5-O19, plays the variant of the next good round) and, on the trail, the questions of
+ * the student's last rounds at the level, which the draw avoids when it can (Fase 11.2). The same
+ * inputs always give the same round.
  */
 export function drawEvidencedRound(
   substage: string,
@@ -114,10 +115,11 @@ export function drawEvidencedRound(
   seed: number,
   round = 0,
   goodRounds = 0,
+  recent: RecentRounds = [],
 ): V2Question[] {
   const spec = levelSpec(substage, level);
   if (!spec) throw new Error(`No questions for ${substage} level ${level}`);
-  return drawLevel(spec, seed, round, goodRounds);
+  return drawLevel(spec, seed, round, goodRounds, recent);
 }
 
 /** The 10 questions of a trail round, without their evidence. */
@@ -131,8 +133,9 @@ export const plannedTrailRound = (
   seed: number,
   round = 0,
   goodRounds = 0,
+  recent: RecentRounds = [],
 ): PlannedQuestion[] =>
-  drawEvidencedRound(substage, level, seed, round, goodRounds).map((q) => ({
+  drawEvidencedRound(substage, level, seed, round, goodRounds, recent).map((q) => ({
     substage,
     level,
     question: q.question,

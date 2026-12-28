@@ -186,15 +186,23 @@ const MAX_SAME_NOTE_RUN = 2;
  * the same questions. Throws when no draw keeps the rules: a level that cannot is a mistake of
  * its recipe, never relaxed in silence.
  */
-export function drawLevel(spec: LevelSpec, seed: number, round = 0, goodRounds = 0): V2Question[] {
+export function drawLevel(
+  spec: LevelSpec,
+  seed: number,
+  round = 0,
+  goodRounds = 0,
+  recent: RecentRounds = [],
+): V2Question[] {
   const random = seededRandom(seed);
   const recipe = recipeOf(spec, goodRounds);
+  const memory = recentMemory(recent);
   for (let tries = 0; tries < 300; tries++) {
     const slots = planRecipe(random, recipe, spec.allowLongRuns ? { allowLongRuns: true } : {});
     const wants = placesOfAnswers(random, slots, round);
     const extras = spec.prepare?.(random, slots, round) ?? [];
     const state = newDrawState(random);
-    const seen = new SeenInRound();
+    // the memory is a preference: if the rules of the sheet refuse rounds with it, it goes
+    const seen = new SeenInRound(tries < MEMORY_TRIES ? memory : EMPTY_MEMORY);
     const questions = slots.map((slot, index): V2Question => {
       state.index = index;
       const draw = () => {
@@ -238,18 +246,56 @@ export function drawLevel(spec: LevelSpec, seed: number, round = 0, goodRounds =
  */
 export const CANDIDATES_PER_PLACE = 8;
 
-/** How much a question repeats the round: the same question (even rearranged) far above a similar one. */
-const SAME_QUESTION = 1000;
-const SIMILAR_QUESTION = 1;
+/**
+ * How much a question costs, in tiers that never mix: the same question in the round (even
+ * rearranged) above a similar one in the round, and both above one seen in a recent round
+ * (Fase 11.2), which costs more the more recent it is (`MEMORY_ROUNDS + 1 - ago`: 3, 2, 1).
+ */
+const SAME_QUESTION = 1_000_000;
+const SIMILAR_QUESTION = 1_000;
+
+/**
+ * The rounds of the level the student met before this one, the most recent first: the questions
+ * presented in each (a round left halfway: the ones answered and the one on screen).
+ */
+export type RecentRounds = readonly (readonly TrailQuestion[])[];
+
+/** How many recent rounds the draw avoids (Fase 11.2; the audit compared 1 and 3). */
+export const MEMORY_ROUNDS = 3;
+
+/** Attempts at a whole round with the memory; after them, the round is drawn without it. */
+const MEMORY_TRIES = 100;
+
+/** Each musical signature of the recent rounds with how many rounds ago it came (the nearest). */
+type Memory = ReadonlyMap<string, number>;
+const EMPTY_MEMORY: Memory = new Map();
+
+function recentMemory(recent: RecentRounds): Memory {
+  const memory = new Map<string, number>();
+  recent.slice(0, MEMORY_ROUNDS).forEach((questions, i) => {
+    for (const question of questions) {
+      const { musical } = questionSignatures(question);
+      if (!memory.has(musical)) memory.set(musical, i + 1);
+    }
+  });
+  return memory;
+}
 
 /** The signatures of the questions already drawn in a round, with how many times each came. */
 class SeenInRound {
   private readonly arranged = new Map<string, number>();
   private readonly musical = new Map<string, number>();
 
-  /** What a question would add to the repetition of the round: 0 when it is new. */
+  constructor(private readonly memory: Memory = EMPTY_MEMORY) {}
+
+  /** What a question would add to the repetition of the round and of the recent ones: 0 when new. */
   cost({ arranged, musical }: QuestionSignatures): number {
-    return SAME_QUESTION * (this.arranged.get(arranged) ?? 0) + SIMILAR_QUESTION * (this.musical.get(musical) ?? 0);
+    const ago = this.memory.get(musical);
+    return (
+      SAME_QUESTION * (this.arranged.get(arranged) ?? 0) +
+      SIMILAR_QUESTION * (this.musical.get(musical) ?? 0) +
+      (ago === undefined ? 0 : MEMORY_ROUNDS + 1 - ago)
+    );
   }
 
   keep({ arranged, musical }: QuestionSignatures): void {

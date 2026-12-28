@@ -19,10 +19,11 @@ import {
   type MeterNote,
   type Note,
   type PrintedSign,
+  effectivePitches,
+  keyOfSymbols,
   keySignatureOf,
   keySymbols,
   pitchedNote,
-  simpleSpellings,
   timeSignature,
 } from '@clube/theory';
 import { useTranslation } from 'react-i18next';
@@ -51,8 +52,13 @@ const at = (place: string, figure: MeterNote['figure'], sign: PrintedSign = 'non
   ...(tie ? { tie: true } : {}),
 });
 
-/** T9: isolated notes, one every 500 ms (400 ms each), as the questions play them. */
-const attacks = (midis: readonly number[]): Sound => attacksSound(midis.map((m) => simpleSpellings(m)[0]!));
+/**
+ * T9: the notes of the staves drawn, one every 500 ms (400 ms each), as the questions play them: each
+ * pitch read from its staff by the rule of `packages/theory` (key signature, local sign, octave), so
+ * what sounds is always what is drawn.
+ */
+const staffAttacks = (...staves: KeyStaff[]): Sound =>
+  attacksSound(staves.flatMap((s) => effectivePitches([s.notes], keyOfSymbols(s.signs, s.clef))));
 
 /** Two pairs one after the other, with the silence the sheet proposes between them (450 ms). */
 const twoPairs = (a: Sound, b: Sound): Sound => {
@@ -99,6 +105,11 @@ const keyScore = (tonic: string, clef: Clef, beats: 2 | 3 | 4, notes: MeterNote[
   end: 'final',
   key: keySymbols(keyOf(tonic), clef),
 });
+/** T9: a card with staves that also plays them. */
+const withSound = (drawing: { keyStaves: KeyStaff[] }): CardDrawing => ({
+  ...drawing,
+  sound: () => staffAttacks(...drawing.keyStaves),
+});
 const scoreDrawing = (tonic: string, score: MeterScore): CardDrawing => ({
   score,
   sound: () => passageSound(score, keyOf(tonic)),
@@ -118,7 +129,7 @@ interface CardDrawing {
  * What each card of T7 and T8 (CARTOES-PEDAGOGICOS.md of each) shows: the solved example, drawn like the
  * questions; the cards about sounds also play it. The examples never repeat a question of the round.
  */
-const DRAWN: Readonly<Record<string, CardDrawing>> = {
+export const DRAWN: Readonly<Record<string, CardDrawing>> = {
   'T7.1.N1': { sound: () => twoPairs(pairSound(60, 62), pairSound(60, 69)) },
   'T7.2.N1': { keyboard: keys('E4', [64, 65]), sound: () => twoPairs(pairSound(64, 65), pairSound(65, 67)) },
   'T7.2.N2': { keyboard: keys('B3', [62, 60]) },
@@ -215,7 +226,7 @@ const DRAWN: Readonly<Record<string, CardDrawing>> = {
   'T8.9.N2': { sound: () => runSound([60, 62, 64, 67]) },
   'T8.10.N1': { keyboard: keys('D4', D_MAJOR), sound: () => runSound(D_MAJOR) },
   // T9 · Armaduras de clave: the notes sound as the key signature and the bar make them (piano, 400 ms each)
-  'T9.1.N1': { keyStaves: [keyStaff('G', 'treble', ['F4', 'F5', 'F4n'])], sound: () => attacks([66, 78, 65]) },
+  'T9.1.N1': withSound({ keyStaves: [keyStaff('G', 'treble', ['F4', 'F5', 'F4n'])] }),
   'T9.1.N2': scoreDrawing(
     'G',
     keyScore(
@@ -226,22 +237,19 @@ const DRAWN: Readonly<Record<string, CardDrawing>> = {
       [2],
     ),
   ),
-  'T9.2.N1': { keyStaves: [keyStaff('G', 'bass', ['F3'])], sound: () => attacks([54]) },
+  'T9.2.N1': withSound({ keyStaves: [keyStaff('G', 'bass', ['F3'])] }),
   'T9.2.N2': { keyStaves: [keyStaff('D', 'treble')] },
-  'T9.3.N1': { keyStaves: [keyStaff('F', 'bass', ['B2'])], sound: () => attacks([46]) },
+  'T9.3.N1': withSound({ keyStaves: [keyStaff('F', 'bass', ['B2'])] }),
   'T9.3.N2': { keyStaves: [keyStaff('Bb', 'bass')] },
   'T9.4.N1': { keyboard: keys('D4', D_MAJOR), keyStaves: [keyStaff('D', 'treble')], sound: () => runSound(D_MAJOR) },
   'T9.4.N2': { keyStaves: [keyStaff('Bb', 'treble'), keyStaff('F', 'treble')] },
   'T9.4.N3': { keyboard: keys('F4', F_MAJOR), sound: () => runSound(F_MAJOR) },
   'T9.5.N1': { keyStaves: [keyStaff('D', 'treble'), keyStaff('C', 'treble')] },
   'T9.5.N2': { keyStaves: [keyStaff('G', 'treble'), keyStaff('G', 'bass')] },
-  'T9.6.N1': {
-    keyStaves: [keyStaff('D', 'treble', ['C5']), keyStaff('G', 'treble', ['E4'])],
-    sound: () => attacks([73, 64]),
-  },
-  'T9.6.N2': { keyStaves: [keyStaff('G', 'treble', ['D4', 'E4', 'F4'])], sound: () => attacks([62, 64, 66]) },
-  'T9.6.N3': { keyStaves: [keyStaff('F', 'treble', ['B4'])], sound: () => attacks([70]) },
-  'T9.7.N1': { keyStaves: [keyStaff('G', 'treble', ['F4b'])], sound: () => attacks([64]) },
+  'T9.6.N1': withSound({ keyStaves: [keyStaff('D', 'treble', ['C5']), keyStaff('G', 'treble', ['E4'])] }),
+  'T9.6.N2': withSound({ keyStaves: [keyStaff('G', 'treble', ['D4', 'E4', 'F4'])] }),
+  'T9.6.N3': withSound({ keyStaves: [keyStaff('F', 'treble', ['B4'])] }),
+  'T9.7.N1': withSound({ keyStaves: [keyStaff('G', 'treble', ['F4b'])] }),
   'T9.7.N2': scoreDrawing(
     'G',
     keyScore(
@@ -273,8 +281,12 @@ const DRAWN: Readonly<Record<string, CardDrawing>> = {
     ),
   ),
   'T9.8.N1': { sound: () => twoRuns([62, 64, 65, 67], [62, 64, 66, 67]) },
-  'T9.8.N2': { keyStaves: [keyStaff('C', 'treble', ['D4', 'E4', 'F4', 'G4'])], sound: () => attacks([62, 64, 66, 67]) },
-  'T9.8.N3': { keyStaves: [keyStaff('F', 'treble', ['A4', 'B4', 'C5', 'D5'])], sound: () => attacks([69, 70, 72, 74]) },
+  // the notes drawn without a key signature; the sound is the one of the answer, Sol maior (AC60)
+  'T9.8.N2': {
+    keyStaves: [keyStaff('C', 'treble', ['D4', 'E4', 'F4', 'G4'])],
+    sound: () => staffAttacks(keyStaff('G', 'treble', ['D4', 'E4', 'F4', 'G4'])),
+  },
+  'T9.8.N3': withSound({ keyStaves: [keyStaff('F', 'treble', ['A4', 'B4', 'C5', 'D5'])] }),
   'T9.9.N1': scoreDrawing('Bb', keyScore('Bb', 'bass', 2, [at('B3', 'quarter', 'natural'), at('B2', 'quarter')], [])),
 };
 

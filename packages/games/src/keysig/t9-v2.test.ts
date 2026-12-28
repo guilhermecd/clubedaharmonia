@@ -437,6 +437,29 @@ describe('T9 · building a key signature (Regra P)', () => {
 });
 
 describe('T9 · the sound the player receives', () => {
+  it('Ache no instrumento (AC06, AC38, AC41, AC47): the keys asked, and played after the answer, are the staff read with its key signature', () => {
+    const seen = new Set<string>();
+    for (const [part, level] of [
+      ['T9.1', 2],
+      ['T9.2', 1],
+      ['T9.3', 1],
+      ['T9.6', 1],
+      ['T9.6', 2],
+      ['T9.7', 1],
+      ['T9.9', 1],
+    ] as const)
+      for (let seed = 1; seed <= 200; seed++)
+        for (const { question: q, family } of drawEvidencedRound(part, level, seed)) {
+          if (q.kind !== 'find') continue;
+          if (q.prompt.type !== 'keyStaff') throw new Error(`${family}: a find of T9 reads a staff`);
+          const staff = q.prompt.staff;
+          seen.add(family!);
+          const want = effectivePitches([staff.notes], keyOfSymbols(staff.signs, staff.clef)).map(midiOf);
+          expect(q.targets, `${part}.N${level} ${family} seed ${seed}`).toEqual(want);
+        }
+    expect([...seen].sort()).toEqual(['AC06', 'AC38', 'AC41', 'AC47']);
+  });
+
   it('a row read from the staff (AC40, AC50) sounds the staff: each name in its written octave and alteration', () => {
     let sameNameTwoOctaves = 0;
     let rows = 0;

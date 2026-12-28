@@ -47,3 +47,6 @@ docs/prompt_*.md
 
 # Fotos de revisão de telas (vão anexadas ao PR, não ao git)
 docs/telas/
+
+# Saídas dos scripts da auditoria de repetitividade (regeneráveis, volumosas)
+docs/auditorias/repetitividade/dados/

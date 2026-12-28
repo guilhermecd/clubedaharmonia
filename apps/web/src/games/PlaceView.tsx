@@ -1,12 +1,12 @@
 import {
   type PrintedSign,
-  accidentalOfSign,
   diatonicDistance,
   midiOf,
   noteAtStep,
   otherClef,
-  pitchedNote,
   whiteKeyNote,
+  effectivePitches,
+  keyOfSymbols,
 } from '@clube/theory';
 import type { KeyboardView } from '@clube/games';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -58,13 +58,21 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
     step !== undefined && right !== undefined
       ? { step, right, ...(question.signs ? { sign, rightSign } : {}) }
       : undefined;
-  /** The pitch of a written note with its sign; no sign keeps the one written before at that place (P4 with ♮). */
+  const writtenAt = (at: number, sign: PrintedSign) => {
+    const note = noteAtStep(at, clef);
+    return { letter: note.note.letter, octave: note.octave, sign };
+  };
+  /**
+   * The pitch of a written note, by the rule of `packages/theory` (`effectivePitches`): under the
+   * question's key signature (T9, AC43 and AC44: the place is written with no sign of its own), and
+   * in the same bar as the note written before (T7 P4: no sign keeps the one written at that place).
+   */
   const sounding = (at: number, printed: PrintedSign | undefined) => {
     const note = noteAtStep(at, clef);
-    const held =
-      printed === 'none' && question.context?.step === at ? (accidentalOfSign(question.context.sign) ?? 0) : 0;
-    const accidental = printed === undefined ? 0 : (accidentalOfSign(printed) ?? held);
-    return pitchedNote(note.note.letter, note.octave, accidental);
+    const written = { letter: note.note.letter, octave: note.octave, sign: printed ?? ('none' as const) };
+    const context =
+      question.context && printed !== undefined ? [writtenAt(question.context.step, question.context.sign)] : [];
+    return effectivePitches([[...context, written]], question.key ? keyOfSymbols(question.key, clef) : []).at(-1)!;
   };
   const rightNote = right !== undefined ? sounding(right, question.signs ? rightSign : undefined) : undefined;
 

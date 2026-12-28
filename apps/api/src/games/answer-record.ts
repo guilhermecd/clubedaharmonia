@@ -31,7 +31,11 @@ export function trailAnswer({
   names,
   order,
   optionIndexes,
+  steps,
+  keySigns,
 }: SubmitAnswerDto): TrailAnswer | undefined {
+  if (keySigns !== undefined) return { keySigns: keySigns.map(({ sign, step }) => ({ sign, step })) };
+  if (steps !== undefined) return { steps };
   if (order !== undefined) return { order };
   if (optionIndexes !== undefined) return { optionIndexes };
   if (keys !== undefined) return { keys };
@@ -57,6 +61,7 @@ export function answerResult(grade: TrailGrade, finished: boolean, correctCount:
     ...(grade.correctOrder ? { correctOrder: [...grade.correctOrder] } : {}),
     ...(grade.correctIndexes ? { correctIndexes: [...grade.correctIndexes] } : {}),
     ...(grade.correctSign ? { correctSign: grade.correctSign } : {}),
+    ...(grade.correctSigns ? { correctSigns: grade.correctSigns.map((s) => ({ ...s })) } : {}),
     finished,
     correctCount,
   };
@@ -79,6 +84,12 @@ export function answerHelp(question: TrailQuestion): string {
       : `send order: ${places} item(s) of the bank, by position, each one once`;
   }
   if (question.kind === 'find') return `send keys: ${question.taps} key(s)`;
+  if (question.kind === 'keySignature')
+    return 'send keySigns: the signs written after the given one, in order (sign and step); [] for an empty key signature';
+  if (question.kind === 'keyPairs') return 'send pairs: the position of a different card for each card';
+  if (question.kind === 'place' && question.prompt.type === 'row')
+    return `send steps: ${question.targets.length} place(s), from ${question.minStep} to ${question.maxStep}, in order`;
+  if (question.kind === 'pitch' && question.correctSet) return 'send optionIndexes: one or more different options';
   if (question.kind === 'place' && question.signs)
     return `send step (from ${question.minStep} to ${question.maxStep}) and sign: none, sharp, flat or natural`;
   if (question.kind === 'place') return `send step: from ${question.minStep} to ${question.maxStep}`;

@@ -90,10 +90,11 @@ export const sameKey = (a: KeySignature, b: KeySignature): boolean =>
  * bottom line (the 5th line is 8, the space above it 9). Its name comes from its place and the clef
  * (`symbolName`); the order of a list of them is the order they are written, left to right.
  */
-export interface KeySignSymbol {
+// a type, not an interface: answers carry it, and Prisma stores them as JSON objects
+export type KeySignSymbol = {
   readonly sign: KeySign;
   readonly step: number;
-}
+};
 
 /**
  * Where each sign is written on the treble clef, by the convention the sheet teaches (YAML

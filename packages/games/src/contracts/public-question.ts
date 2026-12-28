@@ -62,7 +62,7 @@ export type PublicRhythmSequenceQuestion = Omit<RhythmSequenceQuestion, 'answer'
 /** T6 · Relâmpago and Ache o erro about the bar: the options are shown, the right one is not. */
 export type PublicMeterQuestion = Omit<MeterQuestion, 'correctIndex'>;
 /** T7 · Relâmpago and Ache o erro about distances, signs and spellings. */
-export type PublicPitchQuestion = Omit<PitchQuestion, 'correctIndex'>;
+export type PublicPitchQuestion = Omit<PitchQuestion, 'correctIndex' | 'correctSet'>;
 /** T7 · Pares of names of the same pitch. */
 export type PublicNotePairsQuestion = Omit<NotePairsQuestion, 'matches'>;
 /** T7.10 · Monte a sequência of a path: the start, the steps and the bank; the order is the answer. */

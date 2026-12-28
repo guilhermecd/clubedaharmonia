@@ -5,6 +5,7 @@ import { IsBoolean, IsIn, IsOptional, Matches, ValidateIf } from 'class-validato
 import { SUBSTAGE_PATTERN } from '../../trail/dto/trail.dto.js';
 import { questionSchema } from '../../games/dto/questions/question-unions.js';
 import type { QuestionDto } from '../../games/dto/questions/questions.dto.js';
+import { KeySignSymbolDto } from '../../games/dto/questions/parts.dto.js';
 
 const STAGES = [...STAGE_IDS];
 const GAMES = [...PRACTICE_GAMES];
@@ -141,8 +142,14 @@ export class StoredAnswerDto {
   @ApiPropertyOptional({ type: [Number], description: 'T1 v2.0: the card or arrow in each place' })
   readonly order?: readonly number[];
 
-  @ApiPropertyOptional({ type: [Number], description: 'T1 v2.0 (X2): the options chosen together' })
+  @ApiPropertyOptional({ type: [Number], description: 'T1 v2.0 (X2), T9 (AC05): the options chosen together' })
   readonly optionIndexes?: readonly number[];
+
+  @ApiPropertyOptional({ type: [Number], description: 'T9 (AC45): the place of each note written, in order' })
+  readonly steps?: readonly number[];
+
+  @ApiPropertyOptional({ type: [KeySignSymbolDto], description: 'T9: the signs of a key signature written' })
+  readonly keySigns?: readonly KeySignSymbolDto[];
 }
 
 export class ReviewItemDto {

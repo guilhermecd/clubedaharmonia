@@ -2381,6 +2381,12 @@
                 "$ref": "#/components/schemas/ScaleSequenceQuestionDto"
               },
               {
+                "$ref": "#/components/schemas/KeySignatureQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/KeyPairsQuestionDto"
+              },
+              {
                 "$ref": "#/components/schemas/SequenceQuestionDto"
               }
             ],
@@ -2410,6 +2416,8 @@
                 "notePairs": "#/components/schemas/NotePairsQuestionDto",
                 "pathSequence": "#/components/schemas/PathSequenceQuestionDto",
                 "scaleSequence": "#/components/schemas/ScaleSequenceQuestionDto",
+                "keySignature": "#/components/schemas/KeySignatureQuestionDto",
+                "keyPairs": "#/components/schemas/KeyPairsQuestionDto",
                 "sequence": "#/components/schemas/SequenceQuestionDto"
               }
             },
@@ -2419,6 +2427,27 @@
         "required": [
           "substage",
           "question"
+        ]
+      },
+      "KeySignSymbolDto": {
+        "type": "object",
+        "properties": {
+          "sign": {
+            "type": "string",
+            "enum": [
+              "sharp",
+              "flat"
+            ]
+          },
+          "step": {
+            "type": "number",
+            "example": 8,
+            "description": "Steps above the bottom line (line 5 = 8, the space above = 9)"
+          }
+        },
+        "required": [
+          "sign",
+          "step"
         ]
       },
       "StoredAnswerDto": {
@@ -2475,13 +2504,50 @@
             }
           },
           "optionIndexes": {
-            "description": "T1 v2.0 (X2): the options chosen together",
+            "description": "T1 v2.0 (X2), T9 (AC05): the options chosen together",
             "type": "array",
             "items": {
               "type": "number"
             }
+          },
+          "steps": {
+            "description": "T9 (AC45): the place of each note written, in order",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "keySigns": {
+            "description": "T9: the signs of a key signature written",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KeySignSymbolDto"
+            }
           }
         }
+      },
+      "KeySignAnswerDto": {
+        "type": "object",
+        "properties": {
+          "sign": {
+            "type": "string",
+            "enum": [
+              "sharp",
+              "flat"
+            ]
+          },
+          "step": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 9,
+            "example": 8,
+            "description": "Steps above the bottom line (line 5 = 8)"
+          }
+        },
+        "required": [
+          "sign",
+          "step"
+        ]
       },
       "TrailOutcomeDto": {
         "type": "object",
@@ -2589,7 +2655,7 @@
           "correctIndex": {
             "type": "number",
             "minimum": 0,
-            "maximum": 3,
+            "maximum": 5,
             "description": "Questions with options: the right option"
           },
           "correctKeys": {
@@ -2647,10 +2713,17 @@
             }
           },
           "correctIndexes": {
-            "description": "T1 v2.0, X2: the right options, together",
+            "description": "T1 v2.0, X2; T9 (AC05): the right options, together",
             "type": "array",
             "items": {
               "type": "number"
+            }
+          },
+          "correctSigns": {
+            "description": "T9: the whole key signature, by the convention taught (the given sign included)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KeySignAnswerDto"
             }
           },
           "finished": {
@@ -2878,10 +2951,29 @@
               0,
               2
             ],
-            "description": "T1 v2.0, X2: the options chosen together (as many as `choose`, each once), in any order",
+            "description": "T1 v2.0, X2: the options chosen together (as many as `choose`, each once), in any order. T9 (AC05): every numbered note the key signature alters, chosen together (one or more, each once)",
             "type": "array",
             "items": {
               "type": "number"
+            }
+          },
+          "steps": {
+            "example": [
+              3,
+              5,
+              1
+            ],
+            "description": "T9 (AC45), Ponha na pauta in a row: the place of each note written, in order",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "keySigns": {
+            "description": "T9 (AC31–AC36), writing a key signature: the signs written, in order, after the given one; [] confirms an empty key signature",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KeySignAnswerDto"
             }
           },
           "timeMs": {
@@ -3024,6 +3116,12 @@
                   "$ref": "#/components/schemas/ScaleSequenceQuestionDto"
                 },
                 {
+                  "$ref": "#/components/schemas/KeySignatureQuestionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeyPairsQuestionDto"
+                },
+                {
                   "$ref": "#/components/schemas/SequenceQuestionDto"
                 }
               ],
@@ -3053,6 +3151,8 @@
                   "notePairs": "#/components/schemas/NotePairsQuestionDto",
                   "pathSequence": "#/components/schemas/PathSequenceQuestionDto",
                   "scaleSequence": "#/components/schemas/ScaleSequenceQuestionDto",
+                  "keySignature": "#/components/schemas/KeySignatureQuestionDto",
+                  "keyPairs": "#/components/schemas/KeyPairsQuestionDto",
                   "sequence": "#/components/schemas/SequenceQuestionDto"
                 }
               }
@@ -4141,6 +4241,12 @@
                 "$ref": "#/components/schemas/ScaleSequenceQuestionDto"
               },
               {
+                "$ref": "#/components/schemas/KeySignatureQuestionDto"
+              },
+              {
+                "$ref": "#/components/schemas/KeyPairsQuestionDto"
+              },
+              {
                 "$ref": "#/components/schemas/SequenceQuestionDto"
               }
             ],
@@ -4170,6 +4276,8 @@
                 "notePairs": "#/components/schemas/NotePairsQuestionDto",
                 "pathSequence": "#/components/schemas/PathSequenceQuestionDto",
                 "scaleSequence": "#/components/schemas/ScaleSequenceQuestionDto",
+                "keySignature": "#/components/schemas/KeySignatureQuestionDto",
+                "keyPairs": "#/components/schemas/KeyPairsQuestionDto",
                 "sequence": "#/components/schemas/SequenceQuestionDto"
               }
             },
@@ -5344,6 +5452,9 @@
                 "$ref": "#/components/schemas/InScalePromptDto"
               },
               {
+                "$ref": "#/components/schemas/KeyStaffPromptDto"
+              },
+              {
                 "$ref": "#/components/schemas/InsidePromptDto"
               }
             ],
@@ -5366,6 +5477,7 @@
                 "measure": "#/components/schemas/MeasurePromptDto",
                 "scalePath": "#/components/schemas/ScalePathPromptDto",
                 "inScale": "#/components/schemas/InScalePromptDto",
+                "keyStaff": "#/components/schemas/KeyStaffPromptDto",
                 "inside": "#/components/schemas/InsidePromptDto"
               }
             },
@@ -6134,12 +6246,143 @@
           "marked": {
             "type": "number",
             "description": "T7.6: the note asked about, outlined, by its place"
+          },
+          "key": {
+            "description": "T9: the key signature after the clef",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KeySignSymbolDto"
+            }
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/SpelledNameDto"
+                }
+              ],
+              "nullable": true
+            },
+            "description": "T9 (AC53, AC55): a name written under each note (null: none)"
           }
         },
         "required": [
           "notes",
           "bars",
           "end"
+        ]
+      },
+      "WrittenNoteDto": {
+        "type": "object",
+        "properties": {
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ]
+          },
+          "octave": {
+            "type": "number",
+            "example": 4,
+            "description": "Octave of the written place (Dó central = 4)"
+          },
+          "sign": {
+            "type": "string",
+            "enum": [
+              "none",
+              "sharp",
+              "flat",
+              "natural"
+            ],
+            "description": "The sign printed before the note: none, ♯, ♭ or ♮"
+          },
+          "tiedFromPrevious": {
+            "type": "boolean",
+            "description": "Tied from the note before it: the same sound goes on"
+          }
+        },
+        "required": [
+          "letter",
+          "octave",
+          "sign"
+        ]
+      },
+      "KeyRegionsDto": {
+        "type": "object",
+        "properties": {
+          "clef": {
+            "type": "number"
+          },
+          "key": {
+            "type": "number"
+          },
+          "time": {
+            "type": "number"
+          },
+          "local": {
+            "type": "number"
+          }
+        }
+      },
+      "KeyStaffDto": {
+        "type": "object",
+        "properties": {
+          "clef": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ]
+          },
+          "signs": {
+            "description": "Empty: the key signature with no sign",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KeySignSymbolDto"
+            }
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WrittenNoteDto"
+            }
+          },
+          "time": {
+            "description": "AC01: a time signature after the key signature",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TimeSignatureDto"
+              }
+            ]
+          },
+          "marked": {
+            "type": "number",
+            "description": "The note outlined, by its place"
+          },
+          "numbered": {
+            "type": "boolean",
+            "description": "AC05: each note numbered from 1"
+          },
+          "regions": {
+            "description": "AC01, AC03: numbers under the parts of the staff",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KeyRegionsDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "clef",
+          "signs",
+          "notes"
         ]
       },
       "ListenQuestionDto": {
@@ -6275,7 +6518,14 @@
               "t8WhichStaff",
               "t8IsMajorUp",
               "t8IsMajorDown",
-              "t8WhichMajor"
+              "t8WhichMajor",
+              "t9SameOrDifferent",
+              "t9MatchReference",
+              "t9WhichStaff",
+              "t9WhichKey",
+              "t9WhichSign",
+              "t9CheckPlay",
+              "t9WhichPlay"
             ],
             "description": "What the question asks"
           },
@@ -6343,6 +6593,12 @@
                 },
                 {
                   "$ref": "#/components/schemas/KeysOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeyStaffOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeySignatureOptionDto"
                 }
               ],
               "discriminator": {
@@ -6365,7 +6621,9 @@
                   "score": "#/components/schemas/ScoreOptionDto",
                   "leap": "#/components/schemas/LeapOptionDto",
                   "steps": "#/components/schemas/StepsOptionDto",
-                  "keys": "#/components/schemas/KeysOptionDto"
+                  "keys": "#/components/schemas/KeysOptionDto",
+                  "keyStaff": "#/components/schemas/KeyStaffOptionDto",
+                  "keySignature": "#/components/schemas/KeySignatureOptionDto"
                 }
               }
             },
@@ -6511,6 +6769,14 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/TimeSignatureDto"
+              }
+            ]
+          },
+          "keyStaff": {
+            "description": "T9: the staff shown (AC60: the notes; AC61–AC63: the score)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KeyStaffDto"
               }
             ]
           }
@@ -6689,6 +6955,9 @@
               },
               {
                 "$ref": "#/components/schemas/FixWrittenPlacePromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/RowPlacePromptDto"
               }
             ],
             "discriminator": {
@@ -6700,7 +6969,8 @@
                 "otherClef": "#/components/schemas/OtherClefPlacePromptDto",
                 "spelled": "#/components/schemas/SpelledPlacePromptDto",
                 "scaleDegree": "#/components/schemas/ScaleDegreePlacePromptDto",
-                "fixWritten": "#/components/schemas/FixWrittenPlacePromptDto"
+                "fixWritten": "#/components/schemas/FixWrittenPlacePromptDto",
+                "row": "#/components/schemas/RowPlacePromptDto"
               }
             },
             "description": "What to write"
@@ -6729,6 +6999,17 @@
                 "$ref": "#/components/schemas/PlaceContextDto"
               }
             ]
+          },
+          "key": {
+            "description": "T9: the key signature after the clef (its signs are not written again)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KeySignSymbolDto"
+            }
+          },
+          "exact": {
+            "type": "boolean",
+            "description": "T9 (AC44): only the exact place is right"
           }
         },
         "required": [
@@ -7581,7 +7862,25 @@
               "inScale",
               "outsideScale",
               "melodyInScale",
-              "validNext"
+              "validNext",
+              "whereKey",
+              "whereChange",
+              "keyAffects",
+              "affectedNotes",
+              "whichSharps",
+              "whichFlats",
+              "signPlace",
+              "sameKeyOtherClef",
+              "orderGap",
+              "wrongKey",
+              "scaleAlterations",
+              "keyOfScale",
+              "scaleOfKey",
+              "stepsOfRun",
+              "breaksMajor",
+              "sameOrDifferent",
+              "signToWrite",
+              "wrongContext"
             ],
             "description": "What the question asks"
           },
@@ -7610,6 +7909,12 @@
               },
               {
                 "$ref": "#/components/schemas/StaffRunVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/KeyStaffVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/KeyPairVisualDto"
               }
             ],
             "discriminator": {
@@ -7622,7 +7927,9 @@
                 "path": "#/components/schemas/PathVisualDto",
                 "run": "#/components/schemas/RunVisualDto",
                 "steps": "#/components/schemas/StepsVisualDto",
-                "staffRun": "#/components/schemas/StaffRunVisualDto"
+                "staffRun": "#/components/schemas/StaffRunVisualDto",
+                "keyStaff": "#/components/schemas/KeyStaffVisualDto",
+                "keyPair": "#/components/schemas/KeyPairVisualDto"
               }
             },
             "description": "What is shown above the options"
@@ -7660,6 +7967,12 @@
                 },
                 {
                   "$ref": "#/components/schemas/ScalePitchOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeyPitchOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/MarksPitchOptionDto"
                 }
               ],
               "discriminator": {
@@ -7674,7 +7987,9 @@
                   "steps": "#/components/schemas/StepsPitchOptionDto",
                   "degree": "#/components/schemas/DegreePitchOptionDto",
                   "semitones": "#/components/schemas/SemitonesPitchOptionDto",
-                  "scale": "#/components/schemas/ScalePitchOptionDto"
+                  "scale": "#/components/schemas/ScalePitchOptionDto",
+                  "key": "#/components/schemas/KeyPitchOptionDto",
+                  "marks": "#/components/schemas/MarksPitchOptionDto"
                 }
               }
             }
@@ -7822,47 +8137,6 @@
           "cards"
         ]
       },
-      "WrittenNoteDto": {
-        "type": "object",
-        "properties": {
-          "letter": {
-            "type": "string",
-            "enum": [
-              "C",
-              "D",
-              "E",
-              "F",
-              "G",
-              "A",
-              "B"
-            ]
-          },
-          "octave": {
-            "type": "number",
-            "example": 4,
-            "description": "Octave of the written place (Dó central = 4)"
-          },
-          "sign": {
-            "type": "string",
-            "enum": [
-              "none",
-              "sharp",
-              "flat",
-              "natural"
-            ],
-            "description": "The sign printed after the letter: none, ♯, ♭ or ♮"
-          },
-          "tiedFromPrevious": {
-            "type": "boolean",
-            "description": "Tied from the note before it: the same sound goes on"
-          }
-        },
-        "required": [
-          "letter",
-          "octave",
-          "sign"
-        ]
-      },
       "ScaleStaffDto": {
         "type": "object",
         "properties": {
@@ -7907,7 +8181,11 @@
               "buildSteps",
               "spellScale",
               "readStaff",
-              "melody"
+              "melody",
+              "signOrder",
+              "scaleFromKey",
+              "readKeyStaff",
+              "readContext"
             ],
             "description": "What the question asks"
           },
@@ -7984,6 +8262,22 @@
                 "$ref": "#/components/schemas/ScaleStaffDto"
               }
             ]
+          },
+          "keyStaff": {
+            "description": "T9 (AC28, AC40): a key signature and the notes to read",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KeyStaffDto"
+              }
+            ]
+          },
+          "score": {
+            "description": "T9 (AC50): a bar to read",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MeterScoreDto"
+              }
+            ]
           }
         },
         "required": [
@@ -7994,6 +8288,193 @@
           "slots",
           "bank",
           "reusable"
+        ]
+      },
+      "DrawnKeyDto": {
+        "type": "object",
+        "properties": {
+          "clef": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ]
+          },
+          "signs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KeySignSymbolDto"
+            }
+          }
+        },
+        "required": [
+          "clef",
+          "signs"
+        ]
+      },
+      "KeySignatureQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "keySignature"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "ask": {
+            "type": "string",
+            "enum": [
+              "build",
+              "complete",
+              "convert"
+            ],
+            "description": "build, complete or convert"
+          },
+          "clef": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "The clef to write on"
+          },
+          "scale": {
+            "description": "The major scale whose key signature is asked",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpelledNameDto"
+              }
+            ]
+          },
+          "source": {
+            "description": "convert: the key signature on the other clef",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DrawnKeyDto"
+              }
+            ]
+          },
+          "given": {
+            "description": "complete: the first sign, written and fixed",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KeySignSymbolDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "ask",
+          "clef"
+        ]
+      },
+      "KeyPairsQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "keyPairs"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "ask": {
+            "type": "string",
+            "enum": [
+              "regionFunction",
+              "keyCount",
+              "keyScale"
+            ]
+          },
+          "left": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/KeyCardKeyDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeyCardCountDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeyCardScaleDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeyCardMarkDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeyCardFunctionDto"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "key": "#/components/schemas/KeyCardKeyDto",
+                  "count": "#/components/schemas/KeyCardCountDto",
+                  "scale": "#/components/schemas/KeyCardScaleDto",
+                  "mark": "#/components/schemas/KeyCardMarkDto",
+                  "function": "#/components/schemas/KeyCardFunctionDto"
+                }
+              }
+            }
+          },
+          "right": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/KeyCardKeyDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeyCardCountDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeyCardScaleDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeyCardMarkDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeyCardFunctionDto"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "key": "#/components/schemas/KeyCardKeyDto",
+                  "count": "#/components/schemas/KeyCardCountDto",
+                  "scale": "#/components/schemas/KeyCardScaleDto",
+                  "mark": "#/components/schemas/KeyCardMarkDto",
+                  "function": "#/components/schemas/KeyCardFunctionDto"
+                }
+              }
+            }
+          },
+          "staff": {
+            "description": "AC03: the staff the numbers are on",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KeyStaffDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "ask",
+          "left",
+          "right"
         ]
       },
       "StaffSequenceQuestionDto": {
@@ -8686,6 +9167,25 @@
           "limit"
         ]
       },
+      "KeyStaffPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "keyStaff"
+            ],
+            "description": "T9: \"Toque a nota escrita\" under a key signature (one or more notes, in order)"
+          },
+          "staff": {
+            "$ref": "#/components/schemas/KeyStaffDto"
+          }
+        },
+        "required": [
+          "type",
+          "staff"
+        ]
+      },
       "InsideTwoPromptDto": {
         "type": "object",
         "properties": {
@@ -9088,6 +9588,29 @@
           "written"
         ]
       },
+      "RowPlacePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "row"
+            ],
+            "description": "T9 (AC45): \"Escreva em ordem\": the first given, then each name"
+          },
+          "names": {
+            "description": "The names in order, the given first one included",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpelledNameDto"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "names"
+        ]
+      },
       "TextOptionDto": {
         "type": "object",
         "properties": {
@@ -9140,7 +9663,14 @@
               "semitone",
               "tone",
               "major",
-              "notMajor"
+              "notMajor",
+              "different",
+              "rightPlay",
+              "wrongPlay",
+              "signNone",
+              "signNatural",
+              "signSharp",
+              "signFlat"
             ],
             "description": "Words on the button"
           }
@@ -9586,6 +10116,52 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/KeyboardDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "KeyStaffOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "keyStaff"
+            ]
+          },
+          "value": {
+            "description": "T9 (AC59): a staff with a key signature and notes",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KeyStaffDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "KeySignatureOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "keySignature"
+            ]
+          },
+          "value": {
+            "description": "T9 (AC60): a key signature alone (its notes are the question’s)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KeyStaffDto"
               }
             ]
           }
@@ -10705,6 +11281,106 @@
           "notes"
         ]
       },
+      "KeyStaffVisualDto": {
+        "type": "object",
+        "properties": {
+          "clef": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ]
+          },
+          "signs": {
+            "description": "Empty: the key signature with no sign",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KeySignSymbolDto"
+            }
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WrittenNoteDto"
+            }
+          },
+          "time": {
+            "description": "AC01: a time signature after the key signature",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TimeSignatureDto"
+              }
+            ]
+          },
+          "marked": {
+            "type": "number",
+            "description": "The note outlined, by its place"
+          },
+          "numbered": {
+            "type": "boolean",
+            "description": "AC05: each note numbered from 1"
+          },
+          "regions": {
+            "description": "AC01, AC03: numbers under the parts of the staff",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KeyRegionsDto"
+              }
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "keyStaff"
+            ],
+            "description": "T9: a staff with clef, key signature and notes"
+          }
+        },
+        "required": [
+          "clef",
+          "signs",
+          "notes",
+          "type"
+        ]
+      },
+      "KeyPairVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "keyPair"
+            ],
+            "description": "T9 (AC39): one written note under two key signatures"
+          },
+          "clef": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ]
+          },
+          "note": {
+            "$ref": "#/components/schemas/WrittenNoteDto"
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/KeySignSymbolDto"
+              }
+            },
+            "description": "The two key signatures"
+          }
+        },
+        "required": [
+          "type",
+          "clef",
+          "note",
+          "keys"
+        ]
+      },
       "NameClaimDto": {
         "type": "object",
         "properties": {
@@ -10752,7 +11428,22 @@
               "chromatic",
               "diatonic",
               "oneDegree",
-              "twoDegrees"
+              "twoDegrees",
+              "fromKey",
+              "fromLocal",
+              "noChange",
+              "sameSound",
+              "differentSound",
+              "line1",
+              "line2",
+              "line3",
+              "line4",
+              "line5",
+              "space1",
+              "space2",
+              "space3",
+              "space4",
+              "spaceAbove"
             ]
           }
         },
@@ -10804,7 +11495,22 @@
               "chromatic",
               "diatonic",
               "oneDegree",
-              "twoDegrees"
+              "twoDegrees",
+              "fromKey",
+              "fromLocal",
+              "noChange",
+              "sameSound",
+              "differentSound",
+              "line1",
+              "line2",
+              "line3",
+              "line4",
+              "line5",
+              "space1",
+              "space2",
+              "space3",
+              "space4",
+              "spaceAbove"
             ]
           }
         },
@@ -10928,6 +11634,12 @@
               },
               {
                 "$ref": "#/components/schemas/StaffRunVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/KeyStaffVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/KeyPairVisualDto"
               }
             ],
             "discriminator": {
@@ -10940,7 +11652,9 @@
                 "path": "#/components/schemas/PathVisualDto",
                 "run": "#/components/schemas/RunVisualDto",
                 "steps": "#/components/schemas/StepsVisualDto",
-                "staffRun": "#/components/schemas/StaffRunVisualDto"
+                "staffRun": "#/components/schemas/StaffRunVisualDto",
+                "keyStaff": "#/components/schemas/KeyStaffVisualDto",
+                "keyPair": "#/components/schemas/KeyPairVisualDto"
               }
             },
             "description": "What the card shows"
@@ -11087,6 +11801,58 @@
           "tonic"
         ]
       },
+      "KeyPitchOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "key"
+            ]
+          },
+          "clef": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ]
+          },
+          "signs": {
+            "description": "T9: a key signature on a small staff (empty: no sign)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KeySignSymbolDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "clef",
+          "signs"
+        ]
+      },
+      "MarksPitchOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "marks"
+            ]
+          },
+          "values": {
+            "description": "T9: numbers written on the staff shown above (\"2\")",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "values"
+        ]
+      },
       "NameScaleItemDto": {
         "type": "object",
         "properties": {
@@ -11123,6 +11889,121 @@
             "type": "number",
             "example": 2,
             "description": "1 semitone, 2 a tone"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "KeyCardKeyDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "key"
+            ]
+          },
+          "clef": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ]
+          },
+          "signs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KeySignSymbolDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "clef",
+          "signs"
+        ]
+      },
+      "KeyCardCountDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "count"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "example": 2,
+            "description": "A number of signs"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "KeyCardScaleDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "scale"
+            ]
+          },
+          "tonic": {
+            "description": "A major scale by its tonic",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpelledNameDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "tonic"
+        ]
+      },
+      "KeyCardMarkDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mark"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "example": 2,
+            "description": "A number written on the staff above"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "KeyCardFunctionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "function"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "enum": [
+              "reference",
+              "fixed",
+              "local"
+            ]
           }
         },
         "required": [

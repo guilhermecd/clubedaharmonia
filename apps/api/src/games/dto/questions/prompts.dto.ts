@@ -4,7 +4,7 @@
  */
 import { type Clef, LETTERS, type Letter, PRINTED_SIGNS, type PrintedSign } from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { CLEFS, KeyboardDto, MeterScoreDto, PitchDto, UP_DOWN, oneOfBy, ref } from './parts.dto.js';
+import { CLEFS, KeyStaffDto, KeyboardDto, MeterScoreDto, PitchDto, UP_DOWN, oneOfBy, ref } from './parts.dto.js';
 import { SpelledNameDto, WrittenNoteDto } from './pitch.dto.js';
 
 // ---- Ache no instrumento
@@ -124,6 +124,14 @@ export class MeasurePromptDto {
 /** The two shapes of `inside`, registered as one schema (`question-unions.ts`). */
 export const INSIDE_PROMPT = { name: 'InsidePromptDto', models: [InsideTwoPromptDto, InsideThreePromptDto] } as const;
 
+export class KeyStaffPromptDto {
+  @ApiProperty({
+    enum: ['keyStaff'],
+    description: 'T9: "Toque a nota escrita" under a key signature (one or more notes, in order)',
+  })
+  readonly type: 'keyStaff';
+  @ApiProperty({ type: KeyStaffDto }) readonly staff: KeyStaffDto;
+}
 export const FIND_PROMPTS = {
   group: GroupPromptDto,
   neighbor: NeighborPromptDto,
@@ -141,6 +149,7 @@ export const FIND_PROMPTS = {
   measure: MeasurePromptDto,
   scalePath: ScalePathPromptDto,
   inScale: InScalePromptDto,
+  keyStaff: KeyStaffPromptDto,
 } as const;
 export type FindPromptDto =
   InstanceType<(typeof FIND_PROMPTS)[keyof typeof FIND_PROMPTS]> | InsideTwoPromptDto | InsideThreePromptDto;
@@ -236,6 +245,12 @@ export class FixWrittenPlacePromptDto {
   @ApiProperty({ type: WrittenNoteDto, description: 'The note as it was written (wrong)' })
   readonly written: WrittenNoteDto;
 }
+export class RowPlacePromptDto {
+  @ApiProperty({ enum: ['row'], description: 'T9 (AC45): "Escreva em ordem": the first given, then each name' })
+  readonly type: 'row';
+  @ApiProperty({ type: [SpelledNameDto], description: 'The names in order, the given first one included' })
+  readonly names: readonly SpelledNameDto[];
+}
 export const PLACE_PROMPTS = {
   note: NotePlacePromptDto,
   key: KeyPlacePromptDto,
@@ -244,5 +259,6 @@ export const PLACE_PROMPTS = {
   spelled: SpelledPlacePromptDto,
   scaleDegree: ScaleDegreePlacePromptDto,
   fixWritten: FixWrittenPlacePromptDto,
+  row: RowPlacePromptDto,
 } as const;
 export type PlacePromptDto = InstanceType<(typeof PLACE_PROMPTS)[keyof typeof PLACE_PROMPTS]>;

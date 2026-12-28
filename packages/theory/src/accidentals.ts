@@ -111,38 +111,6 @@ export interface WrittenNote {
   readonly tiedFromPrevious?: boolean;
 }
 
-/**
- * The pitch each written note sounds, by the convention of T7 (no key signature, one voice, one
- * staff): a printed sign holds for the later notes of the same place (letter and octave) in the
- * same bar, until another sign or the bar line; a new sign replaces the old one (never adds); ♮
- * gives the natural; another octave is not touched. A note tied from the previous one keeps its
- * pitch and does not change the state of the bar: a new attack after it reads the bar's own state.
- * `bars` holds each bar's notes in order.
- */
-export function effectivePitches(bars: readonly (readonly WrittenNote[])[]): PitchedNote[] {
-  const out: PitchedNote[] = [];
-  for (const bar of bars) {
-    const state = new Map<string, Accidental>();
-    for (const written of bar) {
-      const previous = out.at(-1);
-      if (written.tiedFromPrevious) {
-        if (!previous || previous.note.letter !== written.letter || previous.octave !== written.octave) {
-          throw new Error('a tie joins notes of the same place');
-        }
-        // the bank of T7 never prints a sign on a tied continuation (sheet, "Estado por compasso")
-        if (written.sign !== 'none') throw new Error('a tied continuation has no new sign in T7');
-        out.push(previous);
-        continue;
-      }
-      const place = `${written.letter}${written.octave}`;
-      const printed = accidentalOfSign(written.sign);
-      if (printed !== undefined) state.set(place, printed);
-      out.push(pitchedNote(written.letter, written.octave, state.get(place) ?? 0));
-    }
-  }
-  return out;
-}
-
 /** The keys of a path (T7.10): from the start, each step added to the last arrival (not to the start). */
 export function pathKeys(start: number, steps: readonly number[]): number[] {
   const keys: number[] = [];

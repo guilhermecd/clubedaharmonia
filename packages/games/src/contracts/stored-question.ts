@@ -55,9 +55,7 @@ const keyStaff = z.object({
   time: optional(z.lazy(() => timeSignature)),
   marked: optional(int),
   numbered: optional(z.boolean()),
-  regions: optional(
-    z.object({ clef: optional(int), key: optional(int), time: optional(int), local: optional(int) }),
-  ),
+  regions: optional(z.object({ clef: optional(int), key: optional(int), time: optional(int), local: optional(int) })),
 });
 
 const keyboardView = z.object({

@@ -336,14 +336,12 @@ function regular(level: string): LevelSpec {
     objectiveCompetencies: competenciesOf(level),
     evidencedByAll: [],
     originCompetencies: ORIGIN_DIMENSIONS,
-    recipe: Object.entries(T9_RECIPES[level]!).map(
-      ([id, count]): RecipeLine<Family> => ({
-        family: list[id]!,
-        id,
-        count,
-        ...(recovery[id] ? { origin: recovery[id] } : {}),
-      }),
-    ),
+    recipe: Object.entries(T9_RECIPES[level]!).map(([id, count]): RecipeLine<Family> => ({
+      family: list[id]!,
+      id,
+      count,
+      ...(recovery[id] ? { origin: recovery[id] } : {}),
+    })),
     ...(prepare ? { prepare } : {}),
     check: answerRunOk,
   };

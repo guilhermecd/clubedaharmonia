@@ -131,7 +131,9 @@ export function gradeKeySignature(q: KeySignatureQuestion, written: readonly Key
 /** True when an answer fits the question: signs on places of the staff (a space below to one above). */
 export const keySignatureFits = (written: readonly KeySignSymbol[]): boolean =>
   written.length <= 7 &&
-  written.every((s) => (s.sign === 'sharp' || s.sign === 'flat') && Number.isInteger(s.step) && s.step >= -1 && s.step <= 9);
+  written.every(
+    (s) => (s.sign === 'sharp' || s.sign === 'flat') && Number.isInteger(s.step) && s.step >= -1 && s.step <= 9,
+  );
 
 /** The signs of the conventional key signature of some names on a clef (helper of the generators). */
 export const drawnKey = (names: readonly Note[], clef: Clef): DrawnKey => ({ clef, signs: keySymbols(names, clef) });

@@ -9,15 +9,7 @@
  * - Monte o compasso is the `fill` of T5 with a time signature and a fixed start (`time`, `prefix`);
  * - Monte a sequência by ear is the `rhythmSequence` of T5 with a time signature (O6).
  */
-import type {
-  Accent,
-  Clef,
-  KeySignSymbol,
-  MeterNote,
-  MeterSign,
-  RhythmSymbol,
-  TimeSignature,
-} from '@clube/theory';
+import type { Accent, Clef, KeySignSymbol, MeterNote, MeterSign, RhythmSymbol, TimeSignature } from '@clube/theory';
 import type { NoteName } from '../pitch/questions';
 
 /**

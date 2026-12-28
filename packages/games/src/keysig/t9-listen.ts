@@ -113,9 +113,16 @@ export const AC56: Family = {
     const { want } = input;
     const { pitches } = heardStretch(input);
     const other = want === 0 ? pitches : oneChanged(input, pitches);
-    return listen(input, 't9SameOrDifferent', [attacksSound(pitches), attacksSound(other)], [text('same'), text('different')], want, {
-      evenTiming: true,
-    });
+    return listen(
+      input,
+      't9SameOrDifferent',
+      [attacksSound(pitches), attacksSound(other)],
+      [text('same'), text('different')],
+      want,
+      {
+        evenTiming: true,
+      },
+    );
   },
 };
 
@@ -144,7 +151,10 @@ export const AC57: Family = {
 function distinctKeys(input: FamilyDraw, notes: readonly WrittenNote[], right: ScaleId, count: number): ScaleId[] {
   const seen = new Set([vector(soundsOfIsolated(notes, keyNames(right)))]);
   const out: ScaleId[] = [];
-  for (const key of shuffle(input.state.random, T9_KEYS.filter((k) => k !== right))) {
+  for (const key of shuffle(
+    input.state.random,
+    T9_KEYS.filter((k) => k !== right),
+  )) {
     const v = vector(soundsOfIsolated(notes, keyNames(key)));
     // the first note is the anchor: the same in every option
     if (seen.has(v) || alters(key, notes[0]!.letter)) continue;
@@ -243,7 +253,9 @@ export const AC61: Family = {
       if (places.length === 0) continue;
       const at = one(state, places);
       const own = keyAlteration(keyNames(key), notes[at]!.letter);
-      const signs: PrintedSign[] = onAltered ? ['none', 'natural', own === 1 ? 'flat' : 'sharp'] : ['none', 'sharp', 'flat'];
+      const signs: PrintedSign[] = onAltered
+        ? ['none', 'natural', own === 1 ? 'flat' : 'sharp']
+        : ['none', 'sharp', 'flat'];
       const right = signs[want]!;
       const heard = soundsOfIsolated(
         notes.map((n, i) => (i === at ? { ...n, sign: right } : n)),
@@ -293,10 +305,7 @@ function played(input: FamilyDraw, id: string): Played {
     state,
     placesOn(clef).filter((s) => s >= 0 && s <= 8 && noteAtStep(s, clef).note.letter === letter),
   );
-  const score = scoreOf(clef, key, 2, [
-    [{ step, sign: 'natural', figure: 'half', tie: true }],
-    [{ step }, { step }],
-  ]);
+  const score = scoreOf(clef, key, 2, [[{ step, sign: 'natural', figure: 'half', tie: true }], [{ step }, { step }]]);
   const kept = { ...score, notes: score.notes.map((n, i) => (i === 2 ? { ...n, sign: 'natural' as const } : n)) };
   return {
     more: { score },

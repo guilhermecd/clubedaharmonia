@@ -130,8 +130,7 @@ export const AC26 = (keyOf: KeyChoice): Family => ({
 
 /** The three scales of a Pares, prepared by the level (P312) or any three. */
 const tripleOf = (input: FamilyDraw): readonly ScaleId[] =>
-  (input.extra as { keys?: readonly ScaleId[] } | undefined)?.keys ??
-  shuffle(input.state.random, T9_KEYS).slice(0, 3);
+  (input.extra as { keys?: readonly ScaleId[] } | undefined)?.keys ?? shuffle(input.state.random, T9_KEYS).slice(0, 3);
 
 /** AC27 (Pares): three key signatures, each on a clef, to their major scales. */
 export const AC27: Family = {
@@ -265,4 +264,3 @@ export const AC30 = (keyOf: KeyChoice): Family => ({
     return spotQuestion(state, 'breaksMajor', want, card(wrong), right);
   },
 });
-

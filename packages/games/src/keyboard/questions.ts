@@ -1012,8 +1012,13 @@ export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): Trail
   // T9 (AC05): ✓ the exact set; anything else ✗ (no partial)
   if (question.kind === 'pitch' && question.correctSet) {
     const chosen = 'optionIndexes' in answer ? answer.optionIndexes : [];
-    const exact = chosen.length === question.correctSet.length && optionSetRight(question.correctSet, chosen) === chosen.length;
-    return { result: exact ? 'correct' : 'wrong', correctIndex: question.correctIndex, correctIndexes: question.correctSet };
+    const exact =
+      chosen.length === question.correctSet.length && optionSetRight(question.correctSet, chosen) === chosen.length;
+    return {
+      result: exact ? 'correct' : 'wrong',
+      correctIndex: question.correctIndex,
+      correctIndexes: question.correctSet,
+    };
   }
   // T1 v2.0 (X2): ✓ the two, ~ one of them, ✗ none
   if (question.kind === 'listen' && question.correctSet) {

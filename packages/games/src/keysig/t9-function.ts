@@ -79,7 +79,15 @@ function numbersFor(input: FamilyDraw, count: number, wantKey: number): number[]
 function localNote(input: FamilyDraw, key: ScaleId, clef: Clef): WrittenNote {
   const letter = alteredLetter(key);
   const natural = evenly(input.state, 'T9.1:local', [true, false]);
-  if (natural) return writtenAt(one(input.state, placesOfLetter(letter, clef).filter((s) => s >= 0 && s <= 8)), clef, 'natural');
+  if (natural)
+    return writtenAt(
+      one(
+        input.state,
+        placesOfLetter(letter, clef).filter((s) => s >= 0 && s <= 8),
+      ),
+      clef,
+      'natural',
+    );
   const sign = keyNames(key)[0]!.accidental === 1 ? 'sharp' : 'flat';
   const other = one(
     input.state,
@@ -129,14 +137,26 @@ export const AC02 = (keyOf: KeyChoice): Family => ({
     const inside = placesOn(clef).filter((s) => s >= 0 && s <= 8);
     let note: WrittenNote;
     if (case_ === 'fromKey') {
-      note = writtenAt(one(state, inside.filter((s) => noteAtStep(s, clef).note.letter === alteredLetter(key))), clef);
+      note = writtenAt(
+        one(
+          state,
+          inside.filter((s) => noteAtStep(s, clef).note.letter === alteredLetter(key)),
+        ),
+        clef,
+      );
     } else if (case_ === 'fromLocal') {
       note = empty
         ? writtenAt(one(state, inside), clef, one(state, ['sharp', 'flat'] as const))
         : localNote(input, key, clef);
     } else {
       const altered = key === 'C' ? undefined : alteredLetter(key);
-      note = writtenAt(one(state, inside.filter((s) => noteAtStep(s, clef).note.letter !== altered)), clef);
+      note = writtenAt(
+        one(
+          state,
+          inside.filter((s) => noteAtStep(s, clef).note.letter !== altered),
+        ),
+        clef,
+      );
     }
     const staff = keyStaff(clef, key, [note], { marked: 0 });
     const options = CHANGE_WORDS.map((value): PitchOption => ({ kind: 'word', value }));
@@ -193,7 +213,9 @@ export const AC04 = (keyOf: KeyChoice): Family => ({
     const options = placedOptions(
       input,
       { kind: 'name', name: naturalName(letter) },
-      shuffle(state.random, others).slice(0, 3).map((l): PitchOption => ({ kind: 'name', name: naturalName(l) })),
+      shuffle(state.random, others)
+        .slice(0, 3)
+        .map((l): PitchOption => ({ kind: 'name', name: naturalName(l) })),
     );
     return pitchQuestion(state, 'keyAffects', { type: 'keyStaff', ...keyStaff(clef, key) }, options, want);
   },
@@ -204,7 +226,6 @@ function placedOptions(input: FamilyDraw, right: PitchOption, others: readonly P
   const rest = shuffle(input.state.random, others);
   return [...rest.slice(0, input.want), right, ...rest.slice(input.want)];
 }
-
 
 /**
  * AC05: "Quais notas a armadura altera?": four to six numbered notes under a key signature of one
@@ -250,12 +271,7 @@ export const AC05 = (keyOf: KeyChoice): Family => ({
  * Ache no instrumento under a key signature: the written note's pitch, exact; the same pitch class in
  * another octave is ~. Shared by AC06, AC38 and AC47.
  */
-export function findWritten(
-  input: FamilyDraw,
-  clef: Clef,
-  key: ScaleId,
-  note: WrittenNote,
-): FindQuestion {
+export function findWritten(input: FamilyDraw, clef: Clef, key: ScaleId, note: WrittenNote): FindQuestion {
   const target = midiOf(soundOfNote(note, keyNames(key)));
   return {
     kind: 'find',
@@ -297,7 +313,11 @@ function afterBarScore(input: FamilyDraw, key: ScaleId, clef: Clef, affected: bo
     inside.filter((s) => (noteAtStep(s, clef).note.letter === letter) === affected),
   );
   // the same place in the first bar, so the bar line is what is between them
-  const filler = () => one(state, inside.filter((s) => Math.abs(s - target) <= 3 && s !== target));
+  const filler = () =>
+    one(
+      state,
+      inside.filter((s) => Math.abs(s - target) <= 3 && s !== target),
+    );
   const firstBar = shuffle(state.random, [target, filler()]);
   const marked = one(state, [2, 3]);
   const second = marked === 2 ? [target, filler()] : [filler(), target];
@@ -377,4 +397,3 @@ export const AC08 = (keyOf: KeyChoice): Family => ({
 
 /** The key signatures of T9.1: one sign, Fá♯ or Si♭, never named after a scale. */
 export const T91_KEYS = keysIn(ONE_SIGN_KEYS, 'T9.1');
-

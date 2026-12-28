@@ -116,12 +116,17 @@ export const signPlace = (sign: KeySign, keyOf: KeyChoice): Family => ({
     const key = keyOf(input);
     const clef = clefFor(state, code(sign, 10));
     const signs = signsOf(key, clef);
-    const which = evenly(state, `${code(sign, 10)}:which:${key}`, signs.map((_, i) => i));
+    const which = evenly(
+      state,
+      `${code(sign, 10)}:which:${key}`,
+      signs.map((_, i) => i),
+    );
     const letter = ORDER[sign][which]!;
     const step = signs[which]!.step;
     const otherStep = symbolOf(letter, sign, otherClef(clef)).step;
-    const candidates = [otherStep, step - 1, step + 1, step - 2, step + 2]
-      .filter((s) => s !== step && s >= 0 && s <= 9);
+    const candidates = [otherStep, step - 1, step + 1, step - 2, step + 2].filter(
+      (s) => s !== step && s >= 0 && s <= 9,
+    );
     const others = [...new Set(candidates.map(placeWord))].slice(0, 3);
     const options = around<PitchOption>(
       input,
@@ -241,7 +246,11 @@ export const orderGap = (sign: KeySign): Family => ({
     const order = ORDER[sign];
     const gap = evenly(state, `${code(sign, 14)}:gap`, [0, 1]);
     const right = signed(order[gap]!, sign);
-    const others = [signed(order[1 - gap]!, sign), signed(order[2]!, sign), pitchedNote(order[gap]!, 4, sign === 'sharp' ? -1 : 1)];
+    const others = [
+      signed(order[1 - gap]!, sign),
+      signed(order[2]!, sign),
+      pitchedNote(order[gap]!, 4, sign === 'sharp' ? -1 : 1),
+    ];
     const options = around<PitchOption>(
       input,
       { kind: 'name', name: { letter: right.note.letter, sign } },
@@ -299,7 +308,14 @@ export const wrongKey = (sign: KeySign): Family => ({
     });
     const clef = clefFor(state, code(sign, 15));
     const kinds = wrongDrawings(sign, clef);
-    const wrong = kinds[evenly(state, `${code(sign, 15)}:mistake:${clef}`, kinds.map((_, i) => i))]!;
+    const wrong =
+      kinds[
+        evenly(
+          state,
+          `${code(sign, 15)}:mistake:${clef}`,
+          kinds.map((_, i) => i),
+        )
+      ]!;
     return spotQuestion(
       state,
       'wrongKey',

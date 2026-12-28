@@ -133,7 +133,9 @@ export const AC46 = (keyOf: KeyChoice): Family => ({
       const key = signedKey(input, keyOf);
       const clef = clefFor(state, 'AC46');
       const onAltered = evenly(state, 'AC46:altered', [true, true, false]);
-      const letters = onAltered ? alteredLetters(key) : (['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const).filter((l) => !alteredLetters(key).includes(l));
+      const letters = onAltered
+        ? alteredLetters(key)
+        : (['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const).filter((l) => !alteredLetters(key).includes(l));
       const step = placeOf(input, clef, letters);
       const letter = noteAtStep(step, clef).note.letter;
       const note = writtenAt(step, clef, changingSign(input, key, letter, 'AC46'));
@@ -156,7 +158,9 @@ export const AC47 = (keyOf: KeyChoice): Family => ({
       const key = signedKey(input, keyOf);
       const clef = clefFor(state, 'AC47');
       const onAltered = evenly(state, 'AC47:altered', [true, false]);
-      const letters = onAltered ? alteredLetters(key) : (['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const).filter((l) => !alteredLetters(key).includes(l));
+      const letters = onAltered
+        ? alteredLetters(key)
+        : (['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const).filter((l) => !alteredLetters(key).includes(l));
       const step = placeOf(input, clef, letters);
       const note = writtenAt(step, clef, changingSign(input, key, noteAtStep(step, clef).note.letter, 'AC47'));
       if (!allPlayable([soundOfNote(note, keyNames(key))], clef)) continue;
@@ -226,12 +230,30 @@ function sameBar(input: FamilyDraw, key: ScaleId, clef: Clef, rule: BarRule, bea
   // replaced by the key signature's own sign, written (or by ♮ after another sign)
   const own = alterationOf(key, letter);
   const second: PrintedSign = rule === 'persist' ? 'none' : first === 'natural' ? signOfAcc(own) : 'natural';
-  if (beats === 2) return { events: [{ step, sign: first }, { step, sign: second }], at: 1 };
+  if (beats === 2)
+    return {
+      events: [
+        { step, sign: first },
+        { step, sign: second },
+      ],
+      at: 1,
+    };
   const filler = nearPlace(input, clef, step, [step]);
   const at = one(input.state, [2, 3]);
-  const events: Ev[] = at === 2
-    ? [{ step, sign: first }, { step: filler }, { step, sign: second }, { step: nearPlace(input, clef, step, [step]) }]
-    : [{ step, sign: first }, { step: filler }, { step: nearPlace(input, clef, step, [step]) }, { step, sign: second }];
+  const events: Ev[] =
+    at === 2
+      ? [
+          { step, sign: first },
+          { step: filler },
+          { step, sign: second },
+          { step: nearPlace(input, clef, step, [step]) },
+        ]
+      : [
+          { step, sign: first },
+          { step: filler },
+          { step: nearPlace(input, clef, step, [step]) },
+          { step, sign: second },
+        ];
   return { events, at };
 }
 
@@ -269,7 +291,15 @@ function namesBank(input: FamilyDraw, sounds: readonly PitchedNote[]) {
     }
   }
   const bank = shuffle(input.state.random, [...cards.values()]);
-  return { bank, rights: sounds.map((p) => bank.find((b) => b.kind === 'name' && b.note.note.letter === p.note.letter && b.note.note.accidental === p.note.accidental)!) };
+  return {
+    bank,
+    rights: sounds.map((p) =>
+      bank.find(
+        (b) =>
+          b.kind === 'name' && b.note.note.letter === p.note.letter && b.note.note.accidental === p.note.accidental,
+      )!,
+    ),
+  };
 }
 
 /**
@@ -321,9 +351,15 @@ export const AC51 = (keyOf: KeyChoice): Family => ({
       );
       if (places.length < 2) continue;
       const [a, b] = places;
-      const score = scoreOf(clef, key, 2, [[{ step: a!, sign: changingSign(input, key, letter, 'AC51') }, { step: b! }]], {
-        marked: 1,
-      });
+      const score = scoreOf(
+        clef,
+        key,
+        2,
+        [[{ step: a!, sign: changingSign(input, key, letter, 'AC51') }, { step: b! }]],
+        {
+          marked: 1,
+        },
+      );
       const right = soundsOf(score, key)[1]!;
       return pitchQuestion(state, 'soundsHere', { type: 'measure', score }, nameOptions(input, right), want);
     }
@@ -344,12 +380,17 @@ export const AC52 = (keyOf: KeyChoice): Family => ({
     const key = signedKey(input, keyOf);
     const clef = clefFor(state, 'AC52');
     const onAltered = evenly(state, 'AC52:altered', [true, true, false]);
-    const letters = onAltered ? alteredLetters(key) : (['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const).filter((l) => !alteredLetters(key).includes(l));
+    const letters = onAltered
+      ? alteredLetters(key)
+      : (['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const).filter((l) => !alteredLetters(key).includes(l));
     const step = placeOf(input, clef, letters);
     const letter = noteAtStep(step, clef).note.letter;
     const sign = changingSign(input, key, letter, 'AC52');
     const fill = () => ({ step: nearPlace(input, clef, step, [step]) });
-    const first: Ev[] = [{ step, sign }, { step, sign: 'none' }];
+    const first: Ev[] = [
+      { step, sign },
+      { step, sign: 'none' },
+    ];
     const second: Ev[] = one(state, [true, false]) ? [{ step }, fill()] : [fill(), { step }];
     const at = 2 + second.findIndex((e) => e.step === step);
     const score = scoreOf(clef, key, 2, [first, second], { marked: at });
@@ -485,9 +526,7 @@ export const AC53 = (keyOf: KeyChoice, variant?: ContextVariant): Family => ({
     // another octave of the letter may not fit on one clef (Si under Fá maior on the treble clef)
     const fits = (c: Clef) =>
       operation !== 'octave' ||
-      alteredLetters(key).some(
-        (l) => placesOn(c).filter((s) => noteAtStep(s, c).note.letter === l).length >= 2,
-      );
+      alteredLetters(key).some((l) => placesOn(c).filter((s) => noteAtStep(s, c).note.letter === l).length >= 2);
     const { score } = contextStretch(input, key, fits(clef) ? clef : otherClef(clef), operation, want);
     const options = [1, 2, 3, 4].map((n): PitchOption => ({ kind: 'marks', values: [n] }));
     return pitchQuestion(state, 'wrongContext', { type: 'measure', score }, options, want, { spot: true });
@@ -569,4 +608,3 @@ export const AC55 = (keyOf: KeyChoice): Family => ({
     throw new Error('AC55: no stretch fits');
   },
 });
-

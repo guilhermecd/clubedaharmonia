@@ -142,7 +142,10 @@ export const AC39: Family = {
     const clef = clefFor(state, 'AC39');
     for (let tries = 0; tries < 100; tries++) {
       const [a, b] = shuffle(state.random, T9_KEYS).slice(0, 2) as [ScaleId, ScaleId];
-      const step = one(state, placesOn(clef).filter((s) => s >= 0 && s <= 8));
+      const step = one(
+        state,
+        placesOn(clef).filter((s) => s >= 0 && s <= 8),
+      );
       const letter = noteAtStep(step, clef).note.letter;
       const same = keyAlteration(keyNames(a), letter) === keyAlteration(keyNames(b), letter);
       if (same !== (want === 0)) continue;
@@ -165,7 +168,12 @@ function rowUnder(input: FamilyDraw, key: ScaleId, clef: Clef): WrittenNote[] {
   const places = placesOn(clef);
   for (let tries = 0; tries < 100; tries++) {
     const count = one(state, [3, 4, 5]);
-    const steps: number[] = [one(state, places.filter((s) => s >= 0 && s <= 8))];
+    const steps: number[] = [
+      one(
+        state,
+        places.filter((s) => s >= 0 && s <= 8),
+      ),
+    ];
     while (steps.length < count) {
       const last = steps.at(-1)!;
       const next = last + one(state, [-2, -1, 1, 2]);
@@ -371,7 +379,10 @@ export const AC45 = (keyOf: KeyChoice): Family => ({
     const clef = clefFor(state, 'AC45');
     const places = placesOn(clef);
     for (let tries = 0; tries < 100; tries++) {
-      const low = one(state, places.filter((s) => places.includes(s + 6)));
+      const low = one(
+        state,
+        places.filter((s) => places.includes(s + 6)),
+      );
       const count = one(state, [2, 3, 4]);
       const steps = shuffle(
         state.random,
@@ -399,4 +410,3 @@ export const AC45 = (keyOf: KeyChoice): Family => ({
     throw new Error('AC45: no row fits');
   },
 });
-

@@ -17,7 +17,14 @@ export const T9: Stage = {
   block: 'C',
   games: ['lightning', 'place', 'spot', 'find', 'sequence', 'pairs', 'listen'],
   substages: [
-    { id: 'T9.1', game: 'lightning', extraGames: ['find', 'spot', 'pairs'], levels: 2, assetsReady: READY, hasCard: true },
+    {
+      id: 'T9.1',
+      game: 'lightning',
+      extraGames: ['find', 'spot', 'pairs'],
+      levels: 2,
+      assetsReady: READY,
+      hasCard: true,
+    },
     {
       id: 'T9.2',
       game: 'lightning',

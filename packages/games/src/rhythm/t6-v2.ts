@@ -10,6 +10,7 @@ import type { TrailQuestion } from '../keyboard/questions';
 import { longestRun, rightAnswerKey } from '../keyboard/rounds';
 import type { RecipeLine } from '../recipe';
 import type { Family, LevelSpec, V2Question } from '../v2/rounds';
+import { eachPlaceOnce } from '../recipe';
 import { A1, A2, A3, A6, B1, B2, B3, a4, whichDiagram } from './t6-bars';
 import { F1, F2, F3, F4, F5, F7, F8, f6, f9 } from './t6-formula';
 import { E1, E4, E5, e6, fillFamily, fillGroup, m2, m3, offBy } from './t6-measure';
@@ -62,7 +63,13 @@ const HEARD = ['C14.f'];
 export const T6_FAMILIES: Readonly<Record<string, Readonly<Record<string, Family>>>> = {
   identificar_barras_e_contar_compassos: { B1, B2, B3 },
   localizar_acento: { A1, A2, A3 },
-  interpretar_agrupamento: { A4: a4(METRIC), A5: whichDiagram('A5', [2, 3, 4], METRIC, METRIC), A6 },
+  // each grouping once before any comes twice: the shared balance of the round's 3-option answers
+  // could give one family the same grouping again, the same 12 pulses heard (Fase 11.1)
+  interpretar_agrupamento: {
+    A4: { ...a4(METRIC), positions: eachPlaceOnce(3) },
+    A5: whichDiagram('A5', [2, 3, 4], METRIC, METRIC, eachPlaceOnce(3)),
+    A6: { ...A6, positions: eachPlaceOnce(3) },
+  },
   interpretar_formula: { F1, F2, F3 },
   relacionar_compasso_e_subdivisao: { F4, F5, F6: f6('all') },
   generalizar_unidades_compasso_simples: { F7, F8, F9: f9('all') },

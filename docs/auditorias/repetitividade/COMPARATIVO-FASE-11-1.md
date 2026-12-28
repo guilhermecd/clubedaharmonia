@@ -8,25 +8,25 @@ Receitas, cotas, correção, progressão, banco e telas não mudaram. A repetiç
 
 | Indicador (por unidade) | Antes: média · p95 · máx. | Depois: média · p95 · máx. |
 |---|---|---|
-| Repetição dentro da rodada (R1 + R2 + R3), % das questões | 2,78 · 14,0 · 24,1 | **0,81** · 5,6 · 20,0 |
-| R1, repetição exata | 1,15 · 6,4 · 21,2 | 0,29 · 0,5 · 10,2 |
+| Repetição dentro da rodada (R1 + R2 + R3), % das questões | 2,78 · 14,0 · 24,1 | **0,77** · 5,0 · 20,0 |
+| R1, repetição exata | 1,15 · 6,4 · 21,2 | 0,26 · 0,5 · 10,2 |
 | R2, a mesma questão reembaralhada | 0,54 · 2,4 · 20,0 | 0,28 · 0,0 · 20,0 |
 | R3, semântica (mesmo estímulo e resposta, outros distratores) | 1,09 · 6,8 · 17,3 | 0,24 · 1,9 · 5,8 |
-| Rodadas com alguma repetição, % das rodadas | 19,7 · 90,8 · 100 | 6,9 · 49,7 · 100 |
-| Rodadas com 2 ou mais repetições, % das rodadas | 6,4 · 43,8 · 100 | 1,2 · 0,3 · 100 |
+| Rodadas com alguma repetição, % das rodadas | 19,7 · 90,8 · 100 | 6,6 · 46,3 · 100 |
+| Rodadas com 2 ou mais repetições, % das rodadas | 6,4 · 43,8 · 100 | 1,1 · 0,2 · 100 |
 | Maior concentração da mesma questão numa rodada | máx. 5 | máx. 3 |
-| Unidades com repetição ≥ 5% · ≥ 10% · ≥ 20% | 34 · 22 · 2 | **12 · 7 · 1** |
-| Sobreposição com a rodada anterior, % das questões | 20,9 · 64,3 · 84,1 | 21,9 · 68,9 · 91,5 |
-| Sobreposição com as 3 anteriores | 34,0 · 84,9 · 95,6 | 34,6 · 87,7 · 97,9 |
+| Unidades com repetição ≥ 5% · ≥ 10% · ≥ 20% | 34 · 22 · 2 | **11 · 7 · 1** |
+| Sobreposição com a rodada anterior, % das questões | 20,9 · 64,3 · 84,1 | 22,0 · 68,9 · 91,5 |
+| Sobreposição com as 3 anteriores | 34,0 · 84,9 · 95,6 | 34,6 · 89,0 · 97,9 |
 | Rodadas impossíveis (o motor desiste depois de 300 tentativas) | 0 em 186.000 | 0 em 186.000 |
 
-As referências do protótipo eram 2,75% → 0,71% e 22 → 7 unidades com repetição ≥ 10%. O resultado (0,81% e 7) fica perto, sem relaxar nenhuma regra: a diferença está no peso dado à semelhança (o produto mantém os distratores de uma escolha entre duas; seção 7).
+As referências do protótipo eram 2,75% → 0,71% e 22 → 7 unidades com repetição ≥ 10%. O resultado (0,77% e 7) fica perto, sem relaxar nenhuma regra: a diferença está no peso dado à semelhança (o produto mantém os distratores de uma escolha entre duas; seção 7).
 
-Criticidade (limiares **diagnósticos** de `scripts/lib_crit.py`, não regra oficial): antes 19 críticas, 16 altas, 23 médias e 128 baixas; depois **19, 11, 24 e 132**. O número de críticas não cai porque a maioria delas vem da sobreposição entre rodadas em bancos pequenos, que a Frente A não trata (seção 4).
+Criticidade (limiares **diagnósticos** de `scripts/lib_crit.py`, não regra oficial): antes 19 críticas, 16 altas, 23 médias e 128 baixas; depois **20, 10, 24 e 132**. O número de críticas não cai porque a maioria delas vem da sobreposição entre rodadas em bancos pequenos, que a Frente A não trata (seção 4).
 
 ## 2. As famílias em que o lugar da resposta decide o estímulo (A3)
 
-Das 20 combinações de nível e família da auditoria (`estimulo-por-posicao.csv`), 15 passaram a usar `eachPlaceOnce` (FN, NF, FV, VF, RN, NR, AI e EM02). Em NM, ES e P2 cada lugar já vinha uma vez por rodada, e A3 e F6 só têm uma questão possível. Com uma questão só da família na rodada (revisões), a posição volta ao balanceamento comum da rodada. Repetição exata dentro da família:
+Das 20 combinações de nível e família da auditoria (`estimulo-por-posicao.csv`), 15 passaram a usar `eachPlaceOnce` (FN, NF, FV, VF, RN, NR, AI e EM02). Em NM, ES e P2 cada lugar já vinha uma vez por rodada, e A3 e F6 só têm uma questão possível. Depois da revisão do PR, A4, A5 e A6 da T6.2 N2 também passaram a usá-lo (seção 3.1). Com uma questão só da família na rodada (revisões), a posição volta ao balanceamento comum da rodada. Repetição exata dentro da família:
 
 | Nível | Família | Por rodada · questões possíveis | Antes → depois |
 |---|---|---|---|
@@ -49,7 +49,6 @@ Das 20 combinações de nível e família da auditoria (`estimulo-por-posicao.cs
 | T8.1 N1 | 12 → 10 | **EM02 ×3 com 2 possíveis** (forçada). |
 | T9.2 N2 | 10 → 10 | **AC13 ×2, um par possível** (Fá♯ e Dó♯): R2 por construção. |
 | T9.3 N2 | 10 → 10 | **AC20 ×2, um par possível**: R2 por construção. |
-| T6.2 N2 | 13 → 7,3 | A4 ×4 com 3 respostas (2, 3 ou 4 tempos): uma resposta vem duas vezes em toda rodada, e o estímulo (12 pulsações agrupadas) só muda pelo timbre. Seção 3.1. |
 | T6.8 N1 | 18,6 → 7,2 | O1 e O2 ×4 com 2 fórmulas (2/4 e 3/4), cada uma duas vezes por regra da ficha: o mesmo compasso volta, só o timbre muda. Seção 3.1. |
 | T9.4 N1 | 8,9 → 5,8 | AC23 e AC24: só R3 (mesmo estímulo e resposta, outras opções): semelhança, permitida. |
 | T2.5 N1 | 15,9 → 5,6 | V1 e V2: só R3 da régua da auditoria, que ignora o trecho do teclado; para o produto, outro trecho é outra questão. |
@@ -57,11 +56,20 @@ Das 20 combinações de nível e família da auditoria (`estimulo-por-posicao.cs
 
 **Os 7 níveis com repetição forçada pela receita continuam identificados** (T5.3 N1, T5.7 N1, T6.2 N1, T8.1 N1, T8.1 N2, T9.2 N2, T9.3 N2): são exatamente os 7 com repetição ≥ 10% depois, e nenhuma receita foi alterada. As propostas para eles estão em [DECISOES-PEDAGOGICAS.md](DECISOES-PEDAGOGICAS.md) e esperam decisão (Frente C).
 
-### 3.1 T6.2 N2 e T6.8 N1: `eachPlaceOnce` avaliado e não aplicado
+### 3.1 T6.2 N2 e T6.8 N1: `eachPlaceOnce` avaliado na revisão do PR #82
 
-Avaliado a pedido da revisão do PR #82, com 300 rodadas de cada nível e a auditoria inteira de novo. **Não muda nada:** as respostas já vêm uma vez por lugar antes de repetir. Na T6.2 N2, A5 e A6 têm cada resposta uma vez por rodada e A4 tem 2, 1 e 1 (o extra girando pela rodada). Na T6.8 N1, O1 e O2 já usam `eachTarget`, que dá cada fórmula o mesmo número de vezes, como pede a ficha. Com `eachPlaceOnce` em A4, A5 e A6, todos os números da auditoria ficaram iguais até a última casa decimal, e a mudança foi desfeita para não deixar código sem efeito. (O diagnóstico do PR, que atribuía a repetição ao balanceamento de posições, estava errado.)
+**T6.2 N2: aplicado em A4, A5 e A6.** As três famílias têm 3 respostas (agrupamento de 2, 3 ou 4 tempos), e a resposta decide o que se ouve ou vê; só o timbre ou a forma da pergunta mudam. O balanceamento comum das respostas de 3 opções às vezes dava à mesma família o mesmo agrupamento duas vezes (A5 em 300 rodadas: 331, 297 e 272 por lugar). Com `eachPlaceOnce(3)`, cada agrupamento vem uma vez antes de repetir (A5 e A6: um de cada; A4, com 4 questões: 2, 1 e 1, o extra girando pela rodada). Resultado com 1.000 rodadas:
 
-**A causa real** é a receita junto com o estímulo. A4 pede 4 questões para 3 respostas, e O1 e O2 pedem 4 para 2 fórmulas, então a mesma resposta volta na rodada. Nessas famílias, a resposta decide o estímulo (as mesmas 12 pulsações agrupadas), e só o timbre (tique ou madeira) pode mudar. O timbre vem de uma alternância da rodada inteira (`timbreOf`, `evenly` em todas as questões ouvidas da T6), que as candidatas não podem reordenar sem mexer nessa regra auditiva. Pela assinatura do produto, a mesma pulsação com outro timbre é outra questão; pela régua da auditoria, é a mesma. O que fica: T6.2 N2 em 7,3% e T6.8 N1 em 7,2%. Reduzir mais exige mudar a cota (Frente C) ou a regra do timbre, e as duas coisas estão fora do escopo desta fase.
+| T6.2 N2 | Fase 11.1 | Com `eachPlaceOnce` |
+|---|---|---|
+| Repetição dentro da rodada | 7,3% | **1,1%** |
+| Rodadas com alguma repetição | 55,9% | 11,4% |
+| A4 · A5 · A6 (questões repetidas dentro da família) | 7,7 · 4,6 · 9,4% | 2,9 · 0 · 0% |
+| Sobreposição com a rodada anterior | 59,8% | 62,5% |
+
+A participação de cada família, as tentativas de rodada (1,0) e o desvio de posição da resposta (0,67 ponto) não mudaram; nenhuma rodada impossível; o balanceamento das respostas da rodada (diferença de no máximo 1 por lugar) continua conferido pelos testes. Nas revisões da T6.9, essas famílias têm uma questão só e voltam ao balanceamento comum: nada mudou nelas. Nenhum outro nível mudou. O que resta (1,1%) é o A4: 4 questões para 3 agrupamentos, então um agrupamento volta em toda rodada, diferente só se o timbre for outro. A sobreposição com a rodada anterior subiu 2,7 pontos, pelo mesmo efeito da seção 4, e o nível passa a "crítica" pelo limiar diagnóstico (sobreposição ≥ 60% com até 20 questões diferentes).
+
+**T6.8 N1: não aplicado, sem efeito.** O1 e O2 já sorteiam o lugar sem reposição com `eachTarget`, que dá cada fórmula o mesmo número de vezes, como pede a ficha (em 300 rodadas: 600 e 600). A repetição de 7,2% vem da receita e do timbre: 4 questões para 2 fórmulas (2/4 e 3/4), cada uma duas vezes, com o mesmo pulsar e só o timbre (tique ou madeira) mudando. O timbre vem de uma alternância da rodada inteira (`timbreOf`, `evenly` em todas as questões ouvidas da T6), que as candidatas não podem reordenar sem mexer nessa regra auditiva. Reduzir mais exige mudar a cota (Frente C) ou a regra do timbre, e as duas coisas estão fora do escopo desta fase. (O PR atribuía as duas repetições ao balanceamento de posições, o que só vale para a T6.2 N2.)
 
 ### 3.2 Aprovações técnicas (revisão do PR #82, 28/12/2026)
 
@@ -80,9 +88,9 @@ A sobreposição média com a rodada anterior subiu um ponto (20,9% → 21,9%) e
 - **Famílias:** a participação de cada família em cada unidade é idêntica antes e depois (as cotas vêm da receita, e o lugar de cada família na rodada não muda). Nenhuma família sumiu nem apareceu.
 - **Conteúdos:** a maior mudança na participação de um conteúdo é de 3,6 pontos (T6.4 N1: a resposta mais frequente caiu de 13,6% para 10%, ficando mais uniforme). 51 rótulos de "resposta" da auditoria mudaram de nome porque a chave da resposta agora é o valor (A2), sem mudar a distribuição.
 - **Posição da resposta certa:** o desvio máximo por unidade é o mesmo (média 1,95 pontos; o motor decide as posições antes de sortear as candidatas).
-- **Tentativas de rodada** (`check` da ficha e regras de sequência): média 1,085 → 1,083; máximo 20 → 20.
-- **Sorteios por rodada:** média 10,85 → 11,68 (as candidatas extras só aparecem quando a primeira repete).
-- **Tempo para montar uma rodada** (100 × 10 rodadas por unidade, máquina de desenvolvimento): média por unidade 0,69 → 0,78 ms; p95 entre unidades 4,8 → 4,5 ms; pior rodada 88 ms (T9.8 N2, um pico isolado) → 75 ms (T2.7 N3, que já levava 78 ms antes, pelo próprio sorteio do teclado). Desprezível perto dos ~324 ms de rede medidos na Fase 9.1.
+- **Tentativas de rodada** (`check` da ficha e regras de sequência): média 1,085 → 1,082; máximo 20 → 20.
+- **Sorteios por rodada:** média 10,85 → 11,65 (as candidatas extras só aparecem quando a primeira repete).
+- **Tempo para montar uma rodada** (100 × 10 rodadas por unidade, máquina de desenvolvimento; varia alguns por cento de uma medição para outra): média por unidade 0,69 → 0,78 a 0,82 ms; p95 entre unidades 4,8 → 4,5 a 6,2 ms; pior rodada 88 ms (T9.8 N2, um pico isolado) → 75 a 89 ms (T2.7 N2 e N3, que já levavam até 78 ms antes, pelo próprio sorteio do teclado). Desprezível perto dos ~324 ms de rede medidos na Fase 9.1.
 - **Mesma semente, mesma rodada:** conferido em todos os níveis (`variety.test.ts`). O Desafio do dia usa a data e a turma como semente e passa pelo mesmo motor, então continua igual para a turma inteira.
 
 ## 6. T8
@@ -141,7 +149,7 @@ A Frente A quase não muda a T8: as construções da escala inteira já eram de 
 | T5.7 | 3 | 8.6 → 4.8 | T5.7 N1 (14.3) | 36.5 → 37.6 |
 | T5.8 | 4 | 0.6 → 0.6 | T5.8 N1 (2.4) | 13.6 → 13.6 |
 | T6.1 | 1 | 1.9 → 0 | T6.1 N1 (0) | 10.9 → 11.3 |
-| T6.2 | 2 | 12 → 8.6 | T6.2 N1 (10) | 51 → 52.2 |
+| T6.2 | 2 | 12 → 5.5 | T6.2 N1 (10) | 51 → 53.5 |
 | T6.3 | 3 | 2.5 → 0.7 | T6.3 N1 (2.1) | 35.7 → 36.4 |
 | T6.4 | 3 | 1.2 → 0 | T6.4 N1 (0) | 34.8 → 34.8 |
 | T6.5 | 2 | 0.5 → 0 | T6.5 N1 (0) | 17 → 16.9 |
@@ -279,7 +287,7 @@ Repetição = R1 + R2 + R3 (% das 10 questões que repetem outra da mesma rodada
 | T5 | T5.8 | T5.8 N2 C | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 | 9.6 → 9.6 | 1 → 1 | baixa → baixa |
 | T6 | T6.1 | T6.1 N1 | 1.9 → 0 | 1.9 → 0 | 0 → 0 | 0 → 0 | 10.9 → 11.3 | 2 → 1 | baixa → baixa |
 | T6 | T6.2 | T6.2 N1 | 11 → 10 | 0.3 → 0 | 10.8 → 10 | 0 → 0 | 44.9 → 44.6 | 2 → 2 | crítica → crítica |
-| T6 | T6.2 | T6.2 N2 | 13 → 7.3 | 13 → 7.3 | 0 → 0 | 0 → 0 | 57 → 59.8 | 3 → 3 | crítica → alta |
+| T6 | T6.2 | T6.2 N2 | 13 → 1.1 | 13 → 1.1 | 0 → 0 | 0 → 0 | 57 → 62.5 | 3 → 2 | crítica → crítica |
 | T6 | T6.3 | T6.3 N1 | 6.4 → 2.1 | 6.4 → 2.2 | 0 → 0 | 0 → 0 | 31 → 33 | 2 → 2 | média → média |
 | T6 | T6.3 | T6.3 N2 | 1 → 0 | 0 → 0 | 0 → 0 | 1 → 0 | 29.8 → 29.7 | 2 → 1 | baixa → baixa |
 | T6 | T6.3 | T6.3 N3 | 0 → 0 | 0.1 → 0.1 | 0 → 0 | 0 → 0 | 46.4 → 46.4 | 2 → 2 | média → média |

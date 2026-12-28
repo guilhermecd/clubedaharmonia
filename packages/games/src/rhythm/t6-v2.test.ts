@@ -532,3 +532,55 @@ describe('the sounds of T6', () => {
     expect(timeKey({ beats: 3, unit: 4 })).toBe('3/4');
   });
 });
+
+/**
+ * T6.8 N1/N2 (sheet: "10 itens distintos"): what the student meets in each question, not only its
+ * signature: the question asked, the meter asked, the timbre heard and the sounds (in any order,
+ * so two sounds only swapped are the same question). And the accents are as clear in each timbre.
+ */
+describe('T6.8 N1 and N2: ten questions really different in every round', () => {
+  const pulsesOf = (sound: Sound) => sound.events.filter(isPulse);
+  /** The beats between strong pulses, read from the gains of the sound itself. */
+  const heardMeter = (sound: Sound): number => {
+    const gains = pulsesOf(sound).map((e) => e.gain!);
+    const strong = gains.flatMap((g, i) => (g === Math.max(...gains) ? [i] : []));
+    return strong[1]! - strong[0]!;
+  };
+  const askedMeter = (q: ListenQuestion): number => {
+    const meter = (q as { meter?: { beats: number } }).meter;
+    if (meter) return meter.beats;
+    const right = q.options[q.correctIndex]!;
+    return right.kind === 'meter' ? right.value.beats : (right.value as { marks: string[] }).marks.indexOf('strong', 1);
+  };
+
+  it.each([1, 2])('N%i: 1,000 rounds, ten different questions, the right sound in the meter asked', (level) => {
+    for (let i = 0; i < 1000; i++) {
+      const round = drawEvidencedRound('T6.8', level, i * 7919 + 11, i % 4);
+      const met = round.map(({ question }) => {
+        const q = question as ListenQuestion;
+        const timbres = new Set(q.sounds.flatMap((s) => pulsesOf(s).map((e) => e.pitch)));
+        expect(timbres.size, 'one timbre in a question').toBe(1);
+        for (const s of q.sounds) {
+          const gains = pulsesOf(s).map((e) => e.gain!);
+          // the accent: the strong pulse clearly above every other, in either timbre
+          expect(Math.max(...gains)).toBe(ACCENT_GAIN.strong);
+          expect(gains.filter((g) => g !== ACCENT_GAIN.strong).every((g) => g < ACCENT_GAIN.strong)).toBe(true);
+        }
+        const target = q.sounds.length > 1 ? q.sounds[q.correctIndex]! : q.sounds[0]!;
+        expect(heardMeter(target), `${q.prompt}`).toBe(askedMeter(q));
+        expect(gradeAnswer(q, { optionIndex: q.correctIndex }).result).toBe('correct');
+        const sounds = q.sounds.map((s) => JSON.stringify(s.events)).sort();
+        return JSON.stringify([q.prompt, askedMeter(q), [...timbres], sounds]);
+      });
+      expect(new Set(met).size, `T6.8 N${level} seed ${i}`).toBe(10);
+      // the sheet: at least two timbres in each round, and no timbre that goes with a meter
+      const heard = round.flatMap(({ question }) =>
+        (question as ListenQuestion).sounds.map((s) => [heardMeter(s), pulsesOf(s)[0]!.pitch] as const),
+      );
+      expect(new Set(heard.map(([, t]) => t)).size).toBe(2);
+      for (const meter of new Set(heard.map(([m]) => m))) {
+        expect(new Set(heard.filter(([m]) => m === meter).map(([, t]) => t)).size, `meter ${meter}`).toBe(2);
+      }
+    }
+  });
+});

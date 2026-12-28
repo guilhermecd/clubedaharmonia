@@ -13,9 +13,10 @@ import { type StaffNumbers, type TallStaff, drawStaff, staffHeight } from './sta
 
 /**
  * How a note shows: `plain` as the lines; `correct` green (the right answer); `lit` orange,
- * sounding now; `moving` blue, the note the student moves; `tapped` red, given by mistake; `faded` while another note sounds.
+ * sounding now; `moving` blue, the note the student moves; `tapped` red, given by mistake; `faded` while another note sounds;
+ * `gap` an empty place in a row of notes (T8): only its label shows, the note itself is not drawn.
  */
-export type NoteTone = 'plain' | 'correct' | 'lit' | 'moving' | 'tapped' | 'faded';
+export type NoteTone = 'plain' | 'correct' | 'lit' | 'moving' | 'tapped' | 'faded' | 'gap';
 
 export interface StaffNote {
   note: PitchedNote;
@@ -39,6 +40,7 @@ const TONE_COLOR: Record<NoteTone, string> = {
   moving: '--cor-nota-movel',
   tapped: '--cor-erro',
   faded: '--cor-pauta',
+  gap: '--cor-pauta',
 };
 const FADED = 0.35;
 const CARD_WIDTH = 180;
@@ -144,7 +146,7 @@ export function Staff({
         oldStem,
         figure,
         sign,
-        ...(tone === 'faded' ? { opacity: FADED } : {}),
+        ...(tone === 'faded' ? { opacity: FADED } : tone === 'gap' ? { opacity: 0 } : {}),
       })),
       clef,
       lineColor: option ? 'currentColor' : cssColor('--cor-pauta'),

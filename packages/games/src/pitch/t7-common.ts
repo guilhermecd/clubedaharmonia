@@ -166,7 +166,7 @@ export function pitchQuestion(
   visual: PitchVisual | undefined,
   options: readonly PitchOption[],
   correctIndex: number,
-  more: Partial<Pick<PitchQuestion, 'note' | 'sign' | 'spot'>> = {},
+  more: Partial<Pick<PitchQuestion, 'note' | 'sign' | 'spot' | 'scale' | 'degree' | 'direction'>> = {},
 ): PitchQuestion {
   if (correctIndex < 0 || correctIndex >= options.length) throw new Error(`${ask}: no right option`);
   return { kind: 'pitch', index: state.index, ask, ...(visual ? { visual } : {}), options, correctIndex, ...more };

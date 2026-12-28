@@ -1,4 +1,6 @@
-# T8 · Escala maior — ficha candidata v1.1
+# T8 · Escala maior — ficha v1.1
+
+Estado (27/12/2026): especificação v1.1 **aprovada para implementação** (52 decisões da v1.0 preservadas; T8-R02, R03 e R05 aprovadas, ver [Decisões](REGISTRO-DE-DECISOES.md#aprovações-de-27122026-fase-10-pr-80)); **implementada** na Fase 10 ([Implementação](IMPLEMENTACAO.md)); aberta no desenvolvimento e na homologação, **sem autorização para produção**; validações V1–V5 **pendentes**; híbrido, CP experimental, recuperação espaçada e Laboratório (T8-R07) **inativos**.
 
 T8.1 — Descobrindo a escala maior
 
@@ -80,9 +82,9 @@ Laboratório opcional não pontuado: explorar cinco escalas, criar até 12 altur
 C20 Organização e aplicação de escalas: a estrutura; b construção; c graus/tônica; d representação; e percepção; f aplicação. Objetivo, possibilidade da família e evidência efetiva do item são distintos. Primária conforme nível de origem; complementares C17/C18/C19, C08/C09, C01/C02/C06/C07 somente se exigidas. Não atribuir leitura se posição ordinal resolve, grafia por teclado, audição por feedback, construção integral por prefixo dado. EM31 ordem nominal não prova grau sem resposta explícita; EM49 parcial; EM55 seleção independente. Revisão registra objetivo T8.10.N1 e nível de origem, escala, família, versão, modalidade, componentes, ajuda, validade, momento, intervalo e resultado; contar uma vez. 
 CP experimental: ≥10 independentes válidos, ≥2 momentos predefinidos, ≥5 e ≥80% em cada, cobertura essencial correta. Amostra auditiva própria com mesmos critérios, sem compensação visual. Hipótese 34 itens em dois momentos de 17, por momento a2 b3 c2 d3 e5 f2; ≥14/17 e ≥4/5 auditivos por momento, cobertura essencial. Não é prova obrigatória. Cobertura: fórmula ambas direções e semitons; construção integral cinco escalas, grafia nominal distinta de altura; graus/tônica e repetição; leitura e produção nas duas claves com acidentes; contraste, correspondência e classificação isolada auditivos; pertencimento e produção sob condições. Seleção prospectiva, incluir erros e parciais válidos, sem escolher melhores rodadas. Sem bloqueio.
 
-## Consolidação operacional candidata v1.1 — 21/12/2026
+## Consolidação operacional v1.1 — 21/12/2026 (aprovada para implementação em 27/12/2026)
 
-Base: main 70f30a5916ba25d0810f2a0e5ce2a347f00d2990. Preservados os 22 IDs, 61 famílias, 24 receitas e a progressão. As alterações de formato EM11/EM25 e os campos de origem da revisão são propostas documentais explicitadas em [Decisões](REGISTRO-DE-DECISOES.md), sujeitas à revisão do PR; prevalecem nesta candidata sobre descrições abreviadas anteriores. O YAML é fonte de cotas, estrutura e banco; não é configuração ativa. [Cartões](CARTOES-PEDAGOGICOS.md) e [Itens de referência](ITENS-DE-REFERENCIA.md) detalham cada nível e família. Nenhuma mudança substancial de escopo foi pressuposta.
+Base: main 70f30a5916ba25d0810f2a0e5ce2a347f00d2990. Preservados os 22 IDs, 61 famílias, 24 receitas e a progressão. As alterações de formato EM11/EM25 e os campos de origem da revisão nasceram como propostas (T8-R02, R03, R05) e foram aprovadas em 27/12/2026 ([Decisões](REGISTRO-DE-DECISOES.md)); prevalecem sobre descrições abreviadas anteriores. O YAML é fonte de cotas, estrutura e banco, conferida pelo código (`t8-v2.test.ts`). [Cartões](CARTOES-PEDAGOGICOS.md) e [Itens de referência](ITENS-DE-REFERENCIA.md) detalham cada nível e família. Nenhuma mudança substancial de escopo foi pressuposta.
 
 ### Núcleo, fronteiras e escopo
 

@@ -13,10 +13,13 @@ import {
   keyboard,
   midiOf,
   noteAtStep,
+  pathStepsRight,
   whiteKeyNote,
+  type WrittenNote,
 } from '@clube/theory';
 import type { ListenQuestion, Sound } from '../listen/questions';
 import {
+  type NoteName,
   type NotePairsQuestion,
   type PathSequenceQuestion,
   type PitchQuestion,
@@ -34,6 +37,7 @@ import {
   gradeRhythmSequence,
 } from '../rhythm/questions';
 import type { MeterQuestion, MeterScore } from '../rhythm/meter-questions';
+import { type ScaleSequenceQuestion, gradeScaleSequence, scaleSequenceFits } from '../scale/questions';
 
 /** A keyboard on screen: where it starts, how many white keys, and what shows on it. */
 export interface KeyboardView {
@@ -116,9 +120,31 @@ export type FindPrompt =
    * T7.10, Caminho das notas (`pitch_path`): from the lit key, one key per step, each step measured
    * from the key chosen before; a key may come again. Semitones, + going up.
    */
-  | { readonly type: 'path'; readonly steps: readonly number[] }
+  | {
+      readonly type: 'path';
+      readonly steps: readonly number[];
+      /** T8 (EM26, EM33): the scale the steps come from ("Em Sol maior"), told as context. */
+      readonly scale?: NoteName;
+    }
   /** T7.6: written bars with one note outlined (`score.marked`): "Toque a nota marcada". */
-  | { readonly type: 'measure'; readonly score: MeterScore };
+  | { readonly type: 'measure'; readonly score: MeterScore }
+  /**
+   * T8 (`pitch_path` without the steps told): "Construa Ré maior subindo a partir do Ré". The lit
+   * keys are the given ones, the start last (EM15: a beginning already built); one key per place,
+   * each step measured from the key chosen before, as the `path` of T7.10. The steps are the answer:
+   * they come from the secret targets, never shown.
+   */
+  | { readonly type: 'scalePath'; readonly scale: NoteName; readonly direction: 'up' | 'down' }
+  /**
+   * T8 (EM60): "Depois da tecla acesa, toque qualquer nota de Dó maior mais aguda, até o Sol":
+   * every key of the scale between the lit one and the limit is right (the targets, all of them).
+   */
+  | {
+      readonly type: 'inScale';
+      readonly scale: NoteName;
+      readonly direction: 'up' | 'down';
+      readonly limit: PitchedNote;
+    };
 
 /** Ache no instrumento: tap a key, a group, or every key with a name. */
 export interface FindQuestion {
@@ -439,7 +465,18 @@ export type PlacePrompt =
    * T7 (P4): "Escreva o Lá♭": the letter and the sign to write, in the stretch of the staff the note
    * moves on (`minStep` to `maxStep`), where only one place has that letter. No octave is told.
    */
-  | { readonly type: 'spelled'; readonly letter: Letter; readonly sign: PrintedSign };
+  | { readonly type: 'spelled'; readonly letter: Letter; readonly sign: PrintedSign }
+  /**
+   * T8 (EM40): "Escreva o grau 7 de Sol maior": the tonic is written as a fixed note (`context`), and
+   * the note moves between it and its octave, where each letter has one place; the name is the
+   * answer (letter and sign), never told.
+   */
+  | { readonly type: 'scaleDegree'; readonly scale: NoteName; readonly degree: number }
+  /**
+   * T8 (EM46): "Corrija o grau 7 de Dó maior": the note starts where it is written wrong, with the
+   * sign it has (`written`); the student moves it and/or changes its sign.
+   */
+  | { readonly type: 'fixWritten'; readonly scale: NoteName; readonly degree: number; readonly written: WrittenNote };
 
 /** Ponha na pauta: the student moves a note up and down the staff. Places are steps above the bottom line. */
 export interface PlaceQuestion {
@@ -465,6 +502,11 @@ export interface PlaceQuestion {
    * asked only with an alteration still in force.
    */
   readonly context?: { readonly step: number; readonly sign: PrintedSign };
+  /**
+   * T8 (EM40, EM46): the sign of the right note, when the prompt does not tell it. Secret until the
+   * answer. A natural is written without a sign; a ♮ there is a sign of courtesy, never a mistake.
+   */
+  readonly targetSign?: PrintedSign;
 }
 
 /** A note of Pares, on its own small staff. */
@@ -619,7 +661,9 @@ export type TrailQuestion =
   // T7
   | PitchQuestion
   | NotePairsQuestion
-  | PathSequenceQuestion;
+  | PathSequenceQuestion
+  // T8
+  | ScaleSequenceQuestion;
 
 /** The kinds of question the app draws and shows (content 2.0). */
 export const QUESTION_KINDS = [
@@ -646,6 +690,7 @@ export const QUESTION_KINDS = [
   'pitch',
   'notePairs',
   'pathSequence',
+  'scaleSequence',
 ] as const satisfies readonly TrailQuestion['kind'][];
 
 // every kind of TrailQuestion is in the list
@@ -689,6 +734,7 @@ const NOT_OPTIONS = [
   'rhythmSequence',
   'notePairs',
   'pathSequence',
+  'scaleSequence',
 ] as const;
 
 /** The questions answered by choosing one of the options. */
@@ -749,8 +795,8 @@ export interface TrailGrade {
 export function answerFits(question: TrailQuestion, answer: TrailAnswer): boolean {
   if (question.kind === 'find') {
     if (!('keys' in answer)) return false;
-    // T7.10 (pitch_path): one key per step, all on the keyboard, a key may come again
-    if (question.prompt.type === 'path') {
+    // T7.10 and T8 (pitch_path): one key per step, all on the keyboard, a key may come again
+    if (question.prompt.type === 'path' || question.prompt.type === 'scalePath') {
       const onKeyboard = new Set(keyboard(question.keyboard.first, question.keyboard.whiteKeys).map((k) => k.midi));
       return answer.keys.length === question.taps && answer.keys.every((k) => onKeyboard.has(k));
     }
@@ -778,6 +824,8 @@ export function answerFits(question: TrailQuestion, answer: TrailAnswer): boolea
     if (question.signs && !('sign' in answer)) return false;
     return 'step' in answer && answer.step >= question.minStep && answer.step <= question.maxStep;
   }
+  // T8: a bank item for every empty place (each card once, unless the bank is reusable)
+  if (question.kind === 'scaleSequence') return 'order' in answer && scaleSequenceFits(question, answer.order);
   // T7.10 (Q2, Q5): a card for every place, each card once
   if (question.kind === 'pathSequence') {
     return (
@@ -802,7 +850,8 @@ export function answerFits(question: TrailQuestion, answer: TrailAnswer): boolea
     return 'pairs' in answer && [...answer.pairs].sort().join() === question.cards.map((_, i) => i).join();
   }
   if (question.kind === 'notePairs') {
-    return 'pairs' in answer && [...answer.pairs].sort().join() === question.left.map((_, i) => i).join();
+    // T8 (EM20): the degrees instead of names on the left
+    return 'pairs' in answer && [...answer.pairs].sort().join() === question.matches.map((_, i) => i).join();
   }
   if (question.kind === 'sequence') {
     if (!('names' in answer) || answer.names.length !== question.notes.length) return false;
@@ -841,6 +890,10 @@ export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): Trail
   }
   if (question.kind === 'pathSequence') {
     const result = gradePathSequence(question, 'order' in answer ? answer.order : []);
+    return { result, correctOrder: question.answer };
+  }
+  if (question.kind === 'scaleSequence') {
+    const result = gradeScaleSequence(question, 'order' in answer ? answer.order : []);
     return { result, correctOrder: question.answer };
   }
   if (question.kind === 'fill') {
@@ -891,9 +944,10 @@ export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): Trail
     return { result: chosen === question.correctIndex ? 'correct' : 'wrong', correctIndex: question.correctIndex };
   }
   const keys = 'keys' in answer ? answer.keys : [];
-  // T7.10 (pitch_path): each step from the key chosen before
-  if (question.prompt.type === 'path') {
-    const result = gradePitchPath(question.keyboard.lit[0]!, question.prompt.steps, keys);
+  // T7.10 and T8 (pitch_path): each step from the key chosen before
+  const path = pathOf(question);
+  if (path) {
+    const result = gradePitchPath(path.start, path.steps, keys);
     return { result, correctKeys: question.targets };
   }
   if (question.octaveIsPartial) {
@@ -958,12 +1012,13 @@ export function rightAnswerOf(question: TrailQuestion): TrailAnswer {
   if (question.kind === 'place') {
     if (question.signs && question.prompt.type === 'spelled')
       return { step: question.targets[0]!, sign: question.prompt.sign };
+    if (question.signs && question.targetSign) return { step: question.targets[0]!, sign: question.targetSign };
     return { step: question.targets[0]! };
   }
   if (question.kind === 'pairs' || question.kind === 'rhythmPairs' || question.kind === 'notePairs') {
     return { pairs: question.matches };
   }
-  if (question.kind === 'pathSequence') return { order: question.answer };
+  if (question.kind === 'pathSequence' || question.kind === 'scaleSequence') return { order: question.answer };
   if (question.kind === 'sequence') return { names: question.answer };
   if (question.kind === 'fill') return { order: fillExample(question) };
   if (question.kind === 'rhythmSequence') return { order: question.answer };
@@ -997,8 +1052,8 @@ function gradePlace({ targets, clefSign = 'treble' }: PlaceQuestion, step: numbe
  */
 function gradeSpelledPlace(question: PlaceQuestion, answer: TrailAnswer): TrailGrade {
   const { targets, clefSign = 'treble', prompt, context } = question;
-  if (prompt.type !== 'spelled') throw new Error('a place with signs asks for a spelled note');
   const target = targets[0]!;
+  const asked = spelledTarget(question);
   const step = 'step' in answer ? answer.step : undefined;
   const sign = 'sign' in answer ? answer.sign : undefined;
   const pitchAt = (at: number, written: PrintedSign) => {
@@ -1010,14 +1065,52 @@ function gradeSpelledPlace(question: PlaceQuestion, answer: TrailAnswer): TrailG
   const result =
     step === undefined || sign === undefined
       ? 'wrong'
-      : step === target && sign === prompt.sign
+      : step === target && sameSign(sign)
         ? 'correct'
         : step === target ||
-            (letterOf(step) === prompt.letter && sign === prompt.sign) ||
-            pitchAt(step, sign) === pitchAt(target, prompt.sign)
+            (letterOf(step) === asked.letter && sameSign(sign)) ||
+            pitchAt(step, sign) === pitchAt(target, asked.sign)
           ? 'partial'
           : 'wrong';
-  return { result, correctSteps: targets, correctSign: prompt.sign };
+  return { result, correctSteps: targets, correctSign: asked.sign };
+
+  /**
+   * The sign asked for. T8: a natural needs no sign, and a ♮ written there is a sign of courtesy
+   * (no alteration is in force at that place), never a mistake (sheet: "não inventar penalidade
+   * por sinal de precaução"). T7 (P4) asks for the sign it names, exactly.
+   */
+  function sameSign(written: PrintedSign): boolean {
+    if (written === asked.sign) return true;
+    const courtesy = prompt.type !== 'spelled' && asked.sign === 'none' && written === 'natural';
+    return courtesy && !(context && context.step === target);
+  }
+}
+
+/** The letter and the sign a place with signs asks for: told by the prompt (T7) or secret (T8). */
+function spelledTarget(question: PlaceQuestion): { letter: Letter; sign: PrintedSign } {
+  const { prompt, targets, clefSign = 'treble', targetSign } = question;
+  if (prompt.type === 'spelled') return { letter: prompt.letter, sign: prompt.sign };
+  if (!targetSign) throw new Error('a place with signs has the sign of its answer');
+  return { letter: noteAtStep(targets[0]!, clefSign).note.letter, sign: targetSign };
+}
+
+/** Steps of a Caminho das notas right, each measured from the key chosen before (the start first). */
+export function pathStepsRightOf(question: FindQuestion, keys: readonly number[]): number {
+  const path = pathOf(question);
+  return path ? pathStepsRight(path.start, path.steps, keys).filter(Boolean).length : 0;
+}
+
+/**
+ * The start and the steps of a Caminho das notas (`pitch_path`): T7.10 tells the steps; T8 asks
+ * for the scale, so the steps are the ones of the secret targets. The start is the last lit key
+ * (EM15: the keys given before it are lit too). Undefined for any other question.
+ */
+export function pathOf(question: FindQuestion): { start: number; steps: readonly number[] } | undefined {
+  const start = question.keyboard.lit.at(-1);
+  if (start === undefined) return undefined;
+  if (question.prompt.type === 'path') return { start, steps: question.prompt.steps };
+  if (question.prompt.type !== 'scalePath') return undefined;
+  return { start, steps: question.targets.map((key, i) => key - (i === 0 ? start : question.targets[i - 1]!)) };
 }
 
 /** The first card of a Pares linked to a wrong name; with none, or no answer, the first card. */

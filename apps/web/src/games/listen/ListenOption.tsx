@@ -2,8 +2,11 @@ import type { ListenOption as Option } from '@clube/games';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '../../components/atoms';
+import { noteName } from '../../game-text/note-name';
 import {
   BarsDrawing,
+  PianoKeyboard,
+  StepsDiagram,
   ContourDrawing,
   MeterScoreView,
   PulseDiagramView,
@@ -24,6 +27,8 @@ const DRAWN = new Set<Option['kind']>([
   'pulses',
   'score',
   'leap',
+  'steps',
+  'keys',
 ]);
 
 /** True for an answer drawn inside its button (`ListenOption`); the others show their label. */
@@ -125,6 +130,23 @@ export function ListenOption({
           <circle cx={x1} cy={from} r={6} />
           <circle cx={x2} cy={to} r={6} />
         </svg>
+        <span className="flex items-center gap-1 text-lg leading-6">
+          {right && <Icon name="check" size={20} />}
+          {chosenWrong && <Icon name="cross" size={20} />}
+          {index + 1}
+        </span>
+      </span>
+    );
+  }
+  // T8 (EM50): a still diagram of steps, T and ST, each as wide as its size; (EM51) a keyboard lit
+  if (o.kind === 'steps' || o.kind === 'keys') {
+    return (
+      <span className="flex w-full flex-col items-center gap-1" aria-hidden="true">
+        {o.kind === 'steps' ? (
+          <StepsDiagram steps={o.value} />
+        ) : (
+          <PianoKeyboard view={o.value} fit mini label="" noteName={(n) => noteName(n.note)} />
+        )}
         <span className="flex items-center gap-1 text-lg leading-6">
           {right && <Icon name="check" size={20} />}
           {chosenWrong && <Icon name="cross" size={20} />}

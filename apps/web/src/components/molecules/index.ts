@@ -22,6 +22,7 @@ export * from './RhythmLine';
 export * from './StaffWriter';
 export * from './StageRow';
 export * from './StatCard';
+export * from './StepsDiagram';
 export * from './TrailCell';
 export * from './TwoStaves';
 export * from './KeyboardMinimap';

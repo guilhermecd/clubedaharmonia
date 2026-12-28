@@ -57,6 +57,24 @@ export type PitchVisual =
       readonly start: PitchedNote;
       readonly steps: readonly number[];
       readonly names: readonly (PitchedNote | null)[];
+    }
+  /**
+   * T8: names in a row, read from left to right (a scale, a segment, a melody); a `null` is an empty
+   * place. The octaves are kept for the sound after the answer, never shown as numbers.
+   */
+  | { readonly type: 'run'; readonly notes: readonly (PitchedNote | null)[] }
+  /** T8: the steps of a run, 1 a semitone (ST) and 2 a tone (T); a `null` is an empty place. */
+  | { readonly type: 'steps'; readonly steps: readonly (number | null)[] }
+  /**
+   * T8: notes side by side on one staff, each a whole note with its own sign, no time signature
+   * and no bar (isolated cards, not a melody in time); a `null` is an empty place, `marked` the
+   * note outlined.
+   */
+  | {
+      readonly type: 'staffRun';
+      readonly clef: 'treble' | 'bass';
+      readonly notes: readonly (WrittenNote | null)[];
+      readonly marked?: number;
     };
 export type PitchVisualType = PitchVisual['type'];
 
@@ -78,6 +96,8 @@ export const PITCH_WORDS = [
   'down', // "Desce"
   'chromatic',
   'diatonic',
+  'oneDegree', // T8 (EM23): "Um grau só"
+  'twoDegrees', // T8 (EM23): "Dois graus diferentes"
 ] as const;
 export type PitchWord = (typeof PITCH_WORDS)[number];
 
@@ -100,7 +120,17 @@ export type PitchOption =
   /** A card with two names. */
   | { readonly kind: 'pair'; readonly pair: PitchPair }
   /** An Ache o erro card: what it shows and what it says about it. */
-  | { readonly kind: 'card'; readonly visual: PitchVisual; readonly claim: PitchClaim };
+  | { readonly kind: 'card'; readonly visual: PitchVisual; readonly claim: PitchClaim }
+  /** T8: names in a row (a scale, a melody), from left to right. */
+  | { readonly kind: 'run'; readonly notes: readonly PitchedNote[] }
+  /** T8: the steps of a run, 1 a semitone and 2 a tone ("T T ST T T T ST"). */
+  | { readonly kind: 'steps'; readonly steps: readonly number[] }
+  /** T8: a degree of a scale (1 to 7). */
+  | { readonly kind: 'degree'; readonly value: number }
+  /** T8 (EM12): where the semitones are, by the degree each starts on: [3, 7] is "3–4 e 7–8". */
+  | { readonly kind: 'semitones'; readonly at: readonly number[] }
+  /** T8 (EM22): the name of a major scale, by its tonic ("Sol maior"). */
+  | { readonly kind: 'scale'; readonly tonic: NoteName };
 export type PitchOptionKind = PitchOption['kind'];
 
 /** What a `pitch` question asks; each has its own text (the families in brackets). */
@@ -134,6 +164,34 @@ export const PITCH_ASKS = [
   'wrongSounding', // [K2, K5, K8] "Em qual cartão o nome não é a nota que soa?"
   'wrongClass', // [M5, C3] "Qual cartão está classificado errado?"
   'wrongPath', // [Q6] "Qual caminho tem um passo errado?"
+  // T8 (sheet v1.1 candidate, families in brackets); `scale` is the tonic of the scale asked about
+  'scaleOrder', // [EM01, EM29] "Qual sequência mostra Dó maior subindo?" (`direction`)
+  'whichDirection', // [EM02] "Esta escala sobe ou desce?"
+  'breaksOrder', // [EM03] "Qual cartão quebra a ordem de Dó maior subindo?" (`direction`)
+  'missingInScale', // [EM06] "Qual nota falta?"
+  'majorFormula', // [EM10] "Qual padrão forma uma escala maior subindo?"
+  'whereSemitones', // [EM12] "Entre quais graus ficam os semitons da escala maior?"
+  'wrongStep', // [EM13] "Qual cartão tem o passo errado?"
+  'completesPattern', // [EM17] "Qual nota continua o padrão da escala maior?"
+  'degreeOfNote', // [EM18, EM32] "Em Dó maior, que grau é o Lá?" (`note`)
+  'noteOfDegree', // [EM19] "Em Dó maior, qual nota é o grau 4?" (`degree`)
+  'whichTonic', // [EM21] "Qual é a tônica desta escala maior?"
+  'whichScaleName', // [EM22] "Como se chama esta escala maior?"
+  'tonicDegrees', // [EM23] "O Dó do começo e o do fim são quantos graus diferentes?" (`note`)
+  'upperTonicDegree', // [EM23] "Que grau é o Dó do fim da escala?" (`note`)
+  'spellDegree', // [EM24] "Em Ré maior, qual nome completa o grau 3?" (`degree`)
+  'breaksScale', // [EM28] "Qual trecho tem uma nota que quebra Si♭ maior?"
+  'stepsDown', // [EM30] "Qual padrão vai da tônica aguda até a grave?"
+  'nextInScale', // [EM36] "Em Ré maior, partindo do Ré, qual é a próxima nota descendo?" (`note`, `direction`)
+  'degreeOfWritten', // [EM38] "Em Sol maior, que grau é esta nota?"
+  'spellGap', // [EM41] "Em Ré maior, qual nota completa o trecho?"
+  'wrongPitchWritten', // [EM43] "Qual trecho tem uma nota errada para Fá maior?"
+  'wrongSpelling', // [EM44] "Qual trecho soa certo mas está com um nome errado para Ré maior?"
+  'fixMarked', // [EM45] "A nota marcada está errada em Si♭ maior. Qual é a certa?"
+  'inScale', // [EM56] "Qual nota é da escala de Sol maior?"
+  'outsideScale', // [EM57] "Qual cartão tem uma nota fora de Fá maior?"
+  'melodyInScale', // [EM58] "Qual melodia usa só notas de Ré maior?"
+  'validNext', // [EM59] "Em Dó maior, depois do Mi, qual nota sobe e é da escala?" (`note`, `direction`)
 ] as const;
 export type PitchAsk = (typeof PITCH_ASKS)[number];
 
@@ -152,6 +210,12 @@ export interface PitchQuestion {
   readonly sign?: PrintedSign;
   /** Ache o erro: four cards, one wrong; the game shown is Ache o erro. */
   readonly spot?: boolean;
+  /** T8: the tonic of the scale the question is about ("Em Sol maior"). */
+  readonly scale?: NoteName;
+  /** T8: the degree the question names ("o grau 4"). */
+  readonly degree?: number;
+  /** T8: the way the scale or the melody goes ("subindo", "descendo"). */
+  readonly direction?: 'up' | 'down';
 }
 
 /**
@@ -162,9 +226,17 @@ export interface PitchQuestion {
 export interface NotePairsQuestion {
   readonly kind: 'notePairs';
   readonly index: number;
+  /** The names on the left; empty when the left column has degrees (`degrees`). */
   readonly left: readonly PitchedNote[];
   readonly right: readonly PitchedNote[];
-  /** For each name on the left, the position of its partner on the right. Secret until the answer. */
+  /**
+   * T8 (EM20): degrees of a scale on the left ("grau 2", "grau 4", "grau 6"), each linked to its
+   * name on the right; the scale is shown above them, its names without degrees (`run`).
+   */
+  readonly degrees?: readonly number[];
+  /** T8 (EM20): the scale shown, from the tonic to its octave, its names without degrees. */
+  readonly run?: readonly PitchedNote[];
+  /** For each item on the left, the position of its partner on the right. Secret until the answer. */
   readonly matches: readonly number[];
 }
 
@@ -195,15 +267,6 @@ export function gradePathSequence(question: PathSequenceQuestion, order: readonl
   const places = question.answer.length;
   return right === places ? 'correct' : right >= Math.ceil(places / 2) ? 'partial' : 'wrong';
 }
-
-/** Steps of a Caminho das notas right, each measured from the key chosen before (lit key first). */
-export const pathStepsRightOf = (
-  question: { readonly keyboard: KeyboardView; readonly prompt: { readonly type: string } },
-  keys: readonly number[],
-): number =>
-  question.prompt.type === 'path' && 'steps' in question.prompt
-    ? pathStepsRight(question.keyboard.lit[0]!, question.prompt.steps as readonly number[], keys).filter(Boolean).length
-    : 0;
 
 /**
  * Caminho das notas (`pitch_path`): ✓ the whole path; ~ at least half of the steps right (rounded up),

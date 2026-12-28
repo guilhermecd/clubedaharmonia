@@ -56,6 +56,7 @@ import {
   RhythmSpotQuestionDto,
 } from './rhythm.dto.js';
 import { NotePairsQuestionDto, PathSequenceQuestionDto, PitchQuestionDto } from './pitch.dto.js';
+import { ScaleSequenceQuestionDto } from './scale.dto.js';
 
 const INDEX = { example: 0, description: 'Position in the round, from 0' };
 const CLEF = { enum: CLEFS, description: 'Clef of the staff; treble when missing' };
@@ -351,6 +352,7 @@ export const QUESTION_DTOS = {
   pitch: PitchQuestionDto,
   notePairs: NotePairsQuestionDto,
   pathSequence: PathSequenceQuestionDto,
+  scaleSequence: ScaleSequenceQuestionDto,
 } as const;
 
 /** A question as the device gets it. */

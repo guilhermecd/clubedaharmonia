@@ -144,6 +144,21 @@ export const GOAL_SOURCES = {
   'trail.goals.parts.T7.9': ['T7.9.N1', 'T7.9.N2', 'T7.9.N3'],
   'trail.goals.parts.T7.10': ['T7.10.N1', 'T7.10.N2'],
   'trail.goals.parts.T7.11': ['T7.11.N1', 'T7.11.N2'],
+  // T8 (candidate v1.1 of the sheet, the 52 approved decisions kept): objectives by part and level
+  'trail.goals.stages.T8.1': ['T8.1.N1', 'T8.1.N2', 'T8.2.N1', 'T8.2.N2', 'T8.2.N3'],
+  'trail.goals.stages.T8.2': ['T8.3.N1', 'T8.3.N2'],
+  'trail.goals.stages.T8.3': ['T8.4.N1', 'T8.4.N2', 'T8.5.N1', 'T8.5.N2', 'T8.6.N1', 'T8.6.N2'],
+  'trail.goals.stages.T8.4': ['T8.7.N1', 'T8.7.N2', 'T8.7.N3', 'T8.8.N1', 'T8.8.N2', 'T8.8.N3', 'T8.9.N1', 'T8.9.N2'],
+  'trail.goals.parts.T8.1': ['T8.1.N1', 'T8.1.N2'],
+  'trail.goals.parts.T8.2': ['T8.2.N1', 'T8.2.N2', 'T8.2.N3'],
+  'trail.goals.parts.T8.3': ['T8.3.N1', 'T8.3.N2'],
+  'trail.goals.parts.T8.4': ['T8.4.N1', 'T8.4.N2'],
+  'trail.goals.parts.T8.5': ['T8.5.N1', 'T8.5.N2'],
+  'trail.goals.parts.T8.6': ['T8.6.N1', 'T8.6.N2'],
+  'trail.goals.parts.T8.7': ['T8.7.N1', 'T8.7.N2', 'T8.7.N3'],
+  'trail.goals.parts.T8.8': ['T8.8.N1', 'T8.8.N2', 'T8.8.N3'],
+  'trail.goals.parts.T8.9': ['T8.9.N1', 'T8.9.N2'],
+  'trail.goals.parts.T8.10': ['T8.10.N1'],
 } as const satisfies Readonly<Record<string, readonly ObjectiveId[]>>;
 
 /** A translation key of a goal: `trail.goals.stages.T3.2` or `trail.goals.parts.T3.5`. */

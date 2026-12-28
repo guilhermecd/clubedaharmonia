@@ -187,6 +187,16 @@ export const LISTEN_PROMPTS = [
   't7WhichSemitone', // [L2, L5, L8] "Qual é o semitom?"
   't7SameSize', // [L3, L6, L9] "Qual tem a mesma distância que a referência?"
   't7ToneOrSemitone', // [L4, L7] "Tom ou semitom?"
+  // T8 (sheet v1.1 candidate, families in brackets); piano, 400 ms a note, a note every 500 ms
+  't8SameStructure', // [EM47] reference first: "Qual sequência tem o mesmo padrão da referência?"
+  't8DifferentStructure', // [EM48] reference first: "Qual sequência tem um padrão diferente da referência?"
+  't8SameSegment', // [EM49] reference first: "Qual trecho tem o mesmo padrão da referência?"
+  't8WhichSteps', // [EM50] "Qual desenho de passos combina com o que você ouviu?"
+  't8WhichKeys', // [EM51] the start, then the path: "Qual teclado mostra as notas que você ouviu?"
+  't8WhichStaff', // [EM52] the start, then the path: "Qual pauta mostra as notas que você ouviu?"
+  't8IsMajorUp', // [EM53] "Este caminho subindo é uma escala maior?"
+  't8IsMajorDown', // [EM54] "Este caminho descendo é uma escala maior?"
+  't8WhichMajor', // [EM55] three sounds, no model: "Qual dos três é a escala maior?"
 ] as const;
 export type ListenPrompt = (typeof LISTEN_PROMPTS)[number];
 
@@ -239,6 +249,9 @@ export const TEXT_ANSWERS = [
   // T7 (L4, L7): "Semitom" and "Tom", in this order (the smaller first)
   'semitone',
   'tone',
+  // T8 (EM53, EM54): "É escala maior" and "Não é escala maior"
+  'major',
+  'notMajor',
 ] as const;
 export type TextAnswer = (typeof TEXT_ANSWERS)[number];
 
@@ -278,7 +291,11 @@ export type ListenOption =
    * T7 (D2): a still drawing of two dots, the second higher (`up`) or lower, a short or a long way
    * from the first. No note names.
    */
-  | { readonly kind: 'leap'; readonly value: 'short' | 'long'; readonly direction: 'up' | 'down' };
+  | { readonly kind: 'leap'; readonly value: 'short' | 'long'; readonly direction: 'up' | 'down' }
+  /** T8 (EM50): a still diagram of steps, 1 a semitone and 2 a tone, in the order heard. */
+  | { readonly kind: 'steps'; readonly value: readonly number[] }
+  /** T8 (EM51): a still keyboard with the keys of a path lit (no order, no names). */
+  | { readonly kind: 'keys'; readonly value: KeyboardView };
 
 /** Ouça e responda. */
 export interface ListenQuestion {
@@ -381,5 +398,7 @@ export function optionKey(option: ListenOption): string {
   if (option.kind === 'score') return `score:${meterSignature(option.value.notes)}`;
   if (option.kind === 'pulses') return `pulses:${option.value.marks.join(',')}`;
   if (option.kind === 'meter') return `meter:${option.value.beats}/${option.value.unit}`;
+  // T8: a keyboard is the keys it lights
+  if (option.kind === 'keys') return `keys:${option.value.lit.join(',')}`;
   return `${option.kind}:${Array.isArray(option.value) ? option.value.join(',') : String(option.value)}`;
 }

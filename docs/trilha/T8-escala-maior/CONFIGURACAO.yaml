@@ -1,8 +1,8 @@
-# Candidata documental v1.1 — JSON é subconjunto de YAML 1.2; não configuração ativa.
+# v1.1 — JSON é subconjunto de YAML 1.2. Aprovada para implementação em 27/12/2026 (T8-R02, R03, R05 aprovadas; REGISTRO-DE-DECISOES.md) e implementada na Fase 10: aberta no desenvolvimento e na homologação, sem autorização para produção; V1–V5 pendentes (IMPLEMENTACAO.md).
 {
   "version": "1.1",
   "stage": "T8",
-  "status": "pedagogical_consolidation_candidate_not_active",
+  "status": "approved_for_implementation_implemented_open_in_homologation_not_authorized_in_production_v1_v5_pending",
   "scales": {
     "Dó": [
       "Dó",

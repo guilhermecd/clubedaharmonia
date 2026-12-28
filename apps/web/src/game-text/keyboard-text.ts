@@ -11,6 +11,7 @@ import {
 } from '@clube/theory';
 import type { TFunction } from 'i18next';
 import { t7FindFeedback, t7FindText } from './pitch-text';
+import { t8FindFeedback, t8FindText } from './scale-text';
 import { staffTouchFeedback, touchNames } from './staff-game-text';
 
 /** Dó-Ré-Mi name of a letter (stage 1 has no letters on screen). */
@@ -94,6 +95,10 @@ export function findPromptText(t: TFunction, prompt: FindPrompt, taps: number): 
     case 'path':
     case 'measure':
       return t7FindText(t, prompt, []);
+    // T8: a scale built on the keys, any note of a scale in a stretch
+    case 'scalePath':
+    case 'inScale':
+      return t8FindText(t, prompt, []);
   }
 }
 
@@ -272,6 +277,9 @@ function promptFeedback(
     case 'path':
     case 'measure':
       return t7FindFeedback(t, prompt, result, tapped, undefined);
+    case 'scalePath':
+    case 'inScale':
+      return t8FindFeedback(t, prompt, result, tapped, undefined, correctKeys);
   }
 }
 

@@ -5,6 +5,7 @@ import {
   keySequenceCounts,
   pathStepsRightOf,
   missedCard,
+  scaleSequenceRight,
   missedNote,
   optionSetRight,
   soundSequenceRight,
@@ -69,8 +70,14 @@ const canonical = (answer: TrailAnswer) =>
 
 /** What the API expects as the answer to a question, for whoever sent something else. */
 export function answerHelp(question: TrailQuestion): string {
-  if (question.kind === 'find' && question.prompt.type === 'path')
+  if (question.kind === 'find' && (question.prompt.type === 'path' || question.prompt.type === 'scalePath'))
     return `send keys: ${question.taps} key(s) of the keyboard, one per step, a key may come again`;
+  if (question.kind === 'scaleSequence') {
+    const places = question.slots.filter((s) => s === null).length;
+    return question.reusable
+      ? `send order: ${places} item(s) of the bank, by position, any of them many times`
+      : `send order: ${places} item(s) of the bank, by position, each one once`;
+  }
   if (question.kind === 'find') return `send keys: ${question.taps} key(s)`;
   if (question.kind === 'place' && question.signs)
     return `send step (from ${question.minStep} to ${question.maxStep}) and sign: none, sharp, flat or natural`;
@@ -103,6 +110,11 @@ function noteRead(q: TrailQuestion, answer: TrailAnswer): PitchedNote | undefine
     // T7 (P4): the note asked for, with its sign
     const at = noteAtStep(q.targets[0]!, q.clefSign ?? 'treble');
     return pitchedNote(at.note.letter, at.octave, accidentalOfSign(q.prompt.sign) ?? 0);
+  }
+  if (q.kind === 'place' && q.targetSign) {
+    // T8 (EM40, EM46): the degree asked for, with the sign of its spelling
+    const at = noteAtStep(q.targets[0]!, q.clefSign ?? 'treble');
+    return pitchedNote(at.note.letter, at.octave, accidentalOfSign(q.targetSign) ?? 0);
   }
   if (q.kind === 'place') return noteAtStep(q.targets[0]!, q.clefSign ?? 'treble');
   if (q.kind === 'pairs') return q.cards[missedCard(q.matches, answer)]!.note;
@@ -196,15 +208,30 @@ export function componentsOf(question: TrailQuestion, answer: TrailAnswer) {
     };
   }
   // T7.10 (Q1, Q4, pitch_path): the steps right, each from the key chosen before, out of all
-  if (question.kind === 'find' && question.prompt.type === 'path' && 'keys' in answer) {
-    return { components: { right: pathStepsRightOf(question, answer.keys), total: question.prompt.steps.length } };
+  // T8 (EM14–EM16, EM26, EM27, EM33, EM34): the same, the steps of the scale never told
+  if (
+    question.kind === 'find' &&
+    (question.prompt.type === 'path' || question.prompt.type === 'scalePath') &&
+    'keys' in answer
+  ) {
+    return { components: { right: pathStepsRightOf(question, answer.keys), total: question.taps } };
   }
-  // T7 (P4): the place and the sign, apart
-  if (question.kind === 'place' && question.signs && question.prompt.type === 'spelled' && 'step' in answer) {
+  // T8 (Monte a sequência): the empty places right, out of all (EM61: by their conditions)
+  if (question.kind === 'scaleSequence' && 'order' in answer) {
+    return {
+      components: {
+        right: scaleSequenceRight(question, answer.order),
+        total: question.slots.filter((s) => s === null).length,
+      },
+    };
+  }
+  // T7 (P4) and T8 (EM40, EM46): the place and the sign, apart
+  if (question.kind === 'place' && question.signs && 'step' in answer) {
+    const sign = question.prompt.type === 'spelled' ? question.prompt.sign : question.targetSign;
     return {
       components: {
         place: answer.step === question.targets[0],
-        sign: 'sign' in answer && answer.sign === question.prompt.sign,
+        sign: 'sign' in answer && answer.sign === sign,
       },
     };
   }

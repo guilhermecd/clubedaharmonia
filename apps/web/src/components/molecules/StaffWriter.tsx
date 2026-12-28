@@ -35,6 +35,8 @@ export function useStaffWriter({
   onReady,
   signs = false,
   context,
+  contextLabel,
+  startSign,
 }: {
   clef: Clef;
   /** Places are steps above the bottom line. */
@@ -53,15 +55,23 @@ export function useStaffWriter({
   signs?: boolean;
   /** T7 (P4 with ♮): a note written before it in the same bar, fixed, with its sign. */
   context?: { step: number; sign: PrintedSign } | undefined;
+  /** T8 (EM40, EM46): what the fixed note is ("tônica"); the T7 words without it. */
+  contextLabel?: string | undefined;
+  /**
+   * T8 (EM46): the note starts written with this sign, to be corrected: changing only the sign is an
+   * answer too, so "Pronto" waits for a move or another sign.
+   */
+  startSign?: PrintedSign | undefined;
 }): { staff: ReactNode; controls: ReactNode } {
   const { t } = useTranslation();
   const [step, setStep] = useState(start);
   // the start is never right: "Pronto" waits for the first move
   const [moved, setMoved] = useState(false);
   // T7: no sign chosen yet (Sem sinal is a choice too)
-  const [sign, setSign] = useState<PrintedSign | undefined>();
+  const [sign, setSign] = useState<PrintedSign | undefined>(startSign);
   const open = !disabled && !result;
-  const canReady = open && moved && (!signs || sign !== undefined);
+  const changed = moved || (startSign !== undefined && sign !== startSign);
+  const canReady = open && changed && (!signs || sign !== undefined);
   const ready = () => onReady(step, signs ? sign : undefined);
   const move = (by: 1 | -1) => {
     const next = Math.min(maxStep, Math.max(minStep, step + by));
@@ -95,7 +105,7 @@ export function useStaffWriter({
     ...(printed !== undefined ? { sign: printed } : {}),
   });
   const notes: StaffNote[] = reference ? [{ note: reference }] : [];
-  if (context) notes.push(written(context.step, 'plain', t('pitch.write.context'), context.sign));
+  if (context) notes.push(written(context.step, 'plain', contextLabel ?? t('pitch.write.context'), context.sign));
   if (!result) notes.push(written(step, 'moving', undefined, signs ? (sign ?? 'none') : undefined));
   else if (result.step === result.right && result.sign === result.rightSign)
     notes.push(written(result.right, 'correct', undefined, result.rightSign));

@@ -66,12 +66,41 @@ export class PathVisualDto {
   })
   readonly names: readonly (PitchDto | null)[];
 }
+export class RunVisualDto {
+  @ApiProperty({ enum: ['run'], description: 'T8: names in a row (a scale or a part of it); null is a gap' })
+  readonly type: 'run';
+  @ApiProperty({
+    type: 'array',
+    items: { allOf: [{ $ref: '#/components/schemas/PitchDto' }], nullable: true },
+    description: 'The names in order, with their octave (for the sound after the answer; never shown)',
+  })
+  readonly notes: readonly (PitchDto | null)[];
+}
+export class StepsVisualDto {
+  @ApiProperty({ enum: ['steps'], description: 'T8: a row of steps (1 ST, 2 T); null is a gap' })
+  readonly type: 'steps';
+  @ApiProperty({ type: 'array', items: { type: 'number', nullable: true } }) readonly steps: readonly (number | null)[];
+}
+export class StaffRunVisualDto {
+  @ApiProperty({ enum: ['staffRun'], description: 'T8: written notes in a row on one staff (no bar); null is a gap' })
+  readonly type: 'staffRun';
+  @ApiProperty({ enum: ['treble', 'bass'] }) readonly clef: 'treble' | 'bass';
+  @ApiProperty({
+    type: 'array',
+    items: { allOf: [{ $ref: '#/components/schemas/WrittenNoteDto' }], nullable: true },
+  })
+  readonly notes: readonly (WrittenNoteDto | null)[];
+  @ApiPropertyOptional({ description: 'The note outlined, by its place' }) readonly marked?: number;
+}
 export const PITCH_VISUALS = {
   keys: KeysVisualDto,
   names: NamesVisualDto,
   staff: StaffVisualDto,
   measure: MeasureVisualDto,
   path: PathVisualDto,
+  run: RunVisualDto,
+  steps: StepsVisualDto,
+  staffRun: StaffRunVisualDto,
 } as const;
 export type PitchVisualDto = InstanceType<(typeof PITCH_VISUALS)[keyof typeof PITCH_VISUALS]>;
 
@@ -124,12 +153,38 @@ export class CardPitchOptionDto {
   @ApiProperty({ ...oneOfBy('type', PITCH_CLAIMS), description: 'What the card says about it' })
   readonly claim: PitchClaimDto;
 }
+export class RunPitchOptionDto {
+  @ApiProperty({ enum: ['run'] }) readonly kind: 'run';
+  @ApiProperty({ type: [PitchDto], description: 'T8: names in a row' }) readonly notes: readonly PitchDto[];
+}
+export class StepsPitchOptionDto {
+  @ApiProperty({ enum: ['steps'] }) readonly kind: 'steps';
+  @ApiProperty({ type: [Number], description: 'T8: a formula of steps (1 ST, 2 T)' }) readonly steps: readonly number[];
+}
+export class DegreePitchOptionDto {
+  @ApiProperty({ enum: ['degree'] }) readonly kind: 'degree';
+  @ApiProperty({ example: 3, description: 'T8: a degree, 1 to 7' }) readonly value: number;
+}
+export class SemitonesPitchOptionDto {
+  @ApiProperty({ enum: ['semitones'] }) readonly kind: 'semitones';
+  @ApiProperty({ type: [Number], example: [3, 7], description: 'T8: the semitones between degrees 3–4 and 7–8' })
+  readonly at: readonly number[];
+}
+export class ScalePitchOptionDto {
+  @ApiProperty({ enum: ['scale'] }) readonly kind: 'scale';
+  @ApiProperty({ type: SpelledNameDto, description: 'T8: a major scale by its tonic' }) readonly tonic: SpelledNameDto;
+}
 export const PITCH_OPTIONS = {
   word: WordPitchOptionDto,
   name: NamePitchOptionDto,
   keys: KeysPitchOptionDto,
   pair: PairPitchOptionDto,
   card: CardPitchOptionDto,
+  run: RunPitchOptionDto,
+  steps: StepsPitchOptionDto,
+  degree: DegreePitchOptionDto,
+  semitones: SemitonesPitchOptionDto,
+  scale: ScalePitchOptionDto,
 } as const;
 export type PitchOptionDto = InstanceType<(typeof PITCH_OPTIONS)[keyof typeof PITCH_OPTIONS]>;
 
@@ -147,6 +202,11 @@ export class PitchQuestionDto {
   readonly note?: PitchDto;
   @ApiPropertyOptional(SIGN) readonly sign?: PrintedSign;
   @ApiPropertyOptional({ description: 'Ache o erro: four cards, one wrong' }) readonly spot?: boolean;
+  @ApiPropertyOptional({ type: SpelledNameDto, description: 'T8: the scale the question is about ("Em Sol maior")' })
+  readonly scale?: SpelledNameDto;
+  @ApiPropertyOptional({ example: 4, description: 'T8: the degree the question names' }) readonly degree?: number;
+  @ApiPropertyOptional({ enum: ['up', 'down'], description: 'T8: the way the scale is told' })
+  readonly direction?: 'up' | 'down';
 }
 
 /** Pares of T7: three names linked to the three of the same pitch. */
@@ -155,6 +215,10 @@ export class NotePairsQuestionDto {
   @ApiProperty(INDEX) readonly index: number;
   @ApiProperty({ type: [PitchDto] }) readonly left: readonly PitchDto[];
   @ApiProperty({ type: [PitchDto] }) readonly right: readonly PitchDto[];
+  @ApiPropertyOptional({ type: [Number], description: 'T8 (EM20): the degrees to link, instead of `left`' })
+  readonly degrees?: readonly number[];
+  @ApiPropertyOptional({ type: [PitchDto], description: 'T8 (EM20): the scale given, its degrees not written' })
+  readonly run?: readonly PitchDto[];
 }
 
 /** Monte a sequência of T7.10: the arrival of each step from a bank of names. */

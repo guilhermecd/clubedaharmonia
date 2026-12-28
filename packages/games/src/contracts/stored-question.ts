@@ -27,6 +27,7 @@ import { FIGURE_TRAITS, RHYTHM_CARDS, RHYTHM_WORDS } from '../rhythm/questions';
 import { METER_ASKS, METER_WORDS } from '../rhythm/meter-questions';
 import { MODALITIES } from '../v2/rounds';
 import { PITCH_ASKS, PITCH_WORDS } from '../pitch/questions';
+import { SCALE_SEQUENCE_ASKS } from '../scale/questions';
 
 const optional = <T extends z.ZodType>(schema: T) => schema.exactOptional();
 const int = z.number().int();
@@ -91,8 +92,11 @@ const findPrompt = z.union([
   }),
   z.object({ type: z.literal('spelled'), note: pitched }),
   z.object({ type: z.literal('cancel'), note: pitched }),
-  z.object({ type: z.literal('path'), steps: z.array(int) }),
+  z.object({ type: z.literal('path'), steps: z.array(int), scale: optional(z.lazy(() => noteName)) }),
   z.object({ type: z.literal('measure'), score: z.lazy(() => meterScore) }),
+  // T8
+  z.object({ type: z.literal('scalePath'), scale: z.lazy(() => noteName), direction: upDown }),
+  z.object({ type: z.literal('inScale'), scale: z.lazy(() => noteName), direction: upDown, limit: pitched }),
 ]);
 
 const nameStimulus = z.union([
@@ -114,6 +118,14 @@ const placePrompt = z.union([
   z.object({ type: z.literal('otherClef'), reference: pitched }),
   // T7
   z.object({ type: z.literal('spelled'), letter, sign: printedSign }),
+  // T8
+  z.object({ type: z.literal('scaleDegree'), scale: z.lazy(() => noteName), degree: int }),
+  z.object({
+    type: z.literal('fixWritten'),
+    scale: z.lazy(() => noteName),
+    degree: int,
+    written: z.lazy(() => writtenNote),
+  }),
 ]);
 
 // T5: durations
@@ -192,11 +204,15 @@ const listenOption = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('score'), value: meterScore }),
   // T7
   z.object({ kind: z.literal('leap'), value: z.enum(['short', 'long']), direction: upDown }),
+  // T8
+  z.object({ kind: z.literal('steps'), value: z.array(int) }),
+  z.object({ kind: z.literal('keys'), value: keyboardView }),
 ]);
 
 // T7
 // a pair is an array of exactly two (Swagger has no tuples)
 const pitchPair = z.array(pitched).length(2);
+const noteName = z.object({ letter, sign: printedSign });
 const writtenNote = z.object({
   letter,
   octave: int,
@@ -209,8 +225,11 @@ const pitchVisual = z.discriminatedUnion('type', [
   z.object({ type: z.literal('staff'), clef, notes: z.array(writtenNote) }),
   z.object({ type: z.literal('measure'), score: meterScore }),
   z.object({ type: z.literal('path'), start: pitched, steps: z.array(int), names: z.array(pitched.nullable()) }),
+  // T8
+  z.object({ type: z.literal('run'), notes: z.array(pitched.nullable()) }),
+  z.object({ type: z.literal('steps'), steps: z.array(int.nullable()) }),
+  z.object({ type: z.literal('staffRun'), clef, notes: z.array(writtenNote.nullable()), marked: optional(int) }),
 ]);
-const noteName = z.object({ letter, sign: printedSign });
 const pitchClaim = z.discriminatedUnion('type', [
   z.object({ type: z.literal('name'), name: noteName }),
   z.object({ type: z.literal('word'), value: z.enum(PITCH_WORDS) }),
@@ -222,6 +241,18 @@ const pitchOption = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('keys'), keyboard: keyboardView, names: optional(pitchPair), from: optional(int) }),
   z.object({ kind: z.literal('pair'), pair: pitchPair }),
   z.object({ kind: z.literal('card'), visual: pitchVisual, claim: pitchClaim }),
+  // T8
+  z.object({ kind: z.literal('run'), notes: z.array(pitched) }),
+  z.object({ kind: z.literal('steps'), steps: z.array(int) }),
+  z.object({ kind: z.literal('degree'), value: int }),
+  z.object({ kind: z.literal('semitones'), at: z.array(int) }),
+  z.object({ kind: z.literal('scale'), tonic: noteName }),
+]);
+
+// T8
+const scaleItem = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('name'), note: pitched }),
+  z.object({ kind: z.literal('step'), value: int }),
 ]);
 
 const rhythmOption = z.discriminatedUnion('kind', [
@@ -399,6 +430,7 @@ const byKind = z.discriminatedUnion('kind', [
     targets: z.array(int),
     signs: flag,
     context: optional(z.object({ step: int, sign: printedSign })),
+    targetSign: optional(printedSign),
   }),
   z.object({
     kind: z.literal('pairs'),
@@ -497,12 +529,17 @@ const byKind = z.discriminatedUnion('kind', [
     note: optional(pitched),
     sign: optional(printedSign),
     spot: flag,
+    scale: optional(noteName),
+    degree: optional(int),
+    direction: optional(upDown),
   }),
   z.object({
     kind: z.literal('notePairs'),
     index: int,
     left: z.array(pitched),
     right: z.array(pitched),
+    degrees: optional(z.array(int)),
+    run: optional(z.array(pitched)),
     matches: z.array(int),
   }),
   z.object({
@@ -511,6 +548,20 @@ const byKind = z.discriminatedUnion('kind', [
     start: pitched,
     steps: z.array(int),
     cards: z.array(pitched),
+    answer: z.array(int),
+  }),
+  // T8
+  z.object({
+    kind: z.literal('scaleSequence'),
+    index: int,
+    ask: z.enum(SCALE_SEQUENCE_ASKS),
+    scale: optional(noteName),
+    direction: upDown,
+    slots: z.array(scaleItem.nullable()),
+    bank: z.array(scaleItem),
+    reusable: z.boolean(),
+    spelling: flag,
+    staff: optional(z.object({ clef, notes: z.array(writtenNote) })),
     answer: z.array(int),
   }),
 ]);

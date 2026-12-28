@@ -1,5 +1,13 @@
 import 'reflect-metadata';
-import { type StageAvailability, type TrailAnswer, type TrailQuestion, fillExample, hasOptions } from '@clube/games';
+import {
+  type StageAvailability,
+  type TrailAnswer,
+  type TrailQuestion,
+  fillExample,
+  hasOptions,
+  scaleItemKey,
+} from '@clube/games';
+import { belongsToMajor } from '@clube/theory';
 import type { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
@@ -83,10 +91,11 @@ export function answerTo(q: TrailQuestion, right: boolean): TrailAnswer {
     return { optionIndexes: right ? [...q.correctSet] : [out, q.correctSet[0]!] };
   }
   if (hasOptions(q)) return { optionIndex: right ? q.correctIndex : (q.correctIndex + 1) % q.options.length };
-  // T7 (P4): the place and the sign asked for, or the sign asked for far from its place
-  if (q.kind === 'place' && q.signs && q.prompt.type === 'spelled') {
+  // T7 (P4) and T8 (EM40, EM46): the place and the sign asked for, or the sign asked for far from its place
+  if (q.kind === 'place' && q.signs) {
     const [step] = q.targets as [number];
-    return { step: right ? step : step - q.minStep > 3 ? q.minStep : q.maxStep, sign: q.prompt.sign };
+    const sign = q.prompt.type === 'spelled' ? q.prompt.sign : q.targetSign!;
+    return { step: right ? step : step - q.minStep > 3 ? q.minStep : q.maxStep, sign };
   }
   if (q.kind === 'place') {
     const [step] = q.targets as [number];
@@ -111,13 +120,51 @@ export function answerTo(q: TrailQuestion, right: boolean): TrailAnswer {
     if (right) return { order: [...q.answer] };
     return { order: q.answer.map((a, i) => (q.ask === 'path' ? (a + 1) % 3 : q.answer[(i + 1) % q.places]!)) };
   }
-  // T7.10 (pitch_path): the lit key again and again: every step of size 0, none right
-  if (q.prompt.type === 'path' && !right) return { keys: q.targets.map(() => q.keyboard.lit[0]!) };
+  // T8: every place with an item that is not its own (EM61: a name outside the scale)
+  if (q.kind === 'scaleSequence') return { order: right ? [...q.answer] : wrongScaleOrder(q) };
+  // T7.10 and T8 (pitch_path): the lit key again and again: every step of size 0, none right
+  if ((q.prompt.type === 'path' || q.prompt.type === 'scalePath') && !right) {
+    return { keys: q.targets.map(() => q.keyboard.lit.at(-1)!) };
+  }
   // T2 v2.0 (R3): every key asked for
   if (right) return { keys: q.multiSelect ? [...q.targets] : q.targets.slice(0, q.taps) };
   // a key that is not an answer: one semitone below the lowest target is never one
   return { keys: Array.from({ length: q.taps }, () => Math.min(...q.targets) - 1) };
 }
+
+/**
+ * T8: a bank item for each place, never the right one there (each card once unless reusable).
+ * When the cards left are all right there (the last places of a small bank), any free card: the
+ * places before are already wrong, so the answer is never ✓.
+ */
+function wrongScaleOrder(q: Extract<TrailQuestion, { kind: 'scaleSequence' }>): number[] {
+  const used = new Set<number>();
+  const free = (i: number) => q.reusable || !used.has(i);
+  return q.answer.map((card) => {
+    const rightKey = scaleItemKey(q.bank[card]!);
+    let pick = q.bank.findIndex((item, i) => {
+      if (scaleItemKey(item) === rightKey || !free(i)) return false;
+      // a melody: only names outside the scale fail every condition
+      return q.ask !== 'melody' || !inScaleItem(q, i);
+    });
+    if (pick < 0) pick = q.bank.findIndex((_, i) => free(i));
+    used.add(pick);
+    return pick;
+  });
+}
+
+/** True when a bank name belongs to the scale of the question (EM61). */
+const inScaleItem = (q: Extract<TrailQuestion, { kind: 'scaleSequence' }>, i: number) => {
+  const item = q.bank[i]!;
+  const tonic = q.scale!;
+  return (
+    item.kind === 'name' &&
+    belongsToMajor(
+      { letter: tonic.letter, accidental: tonic.sign === 'flat' ? -1 : tonic.sign === 'sharp' ? 1 : 0 },
+      item.note.note,
+    )
+  );
+};
 
 /** Answers an open round: the first `right` ones right, the rest wrong; stops after `count`. Returns the last grade. */
 export async function answerRound(app: INestApplication, token: string, sessionId: string, right: number, count = 10) {

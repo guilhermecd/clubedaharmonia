@@ -5,6 +5,7 @@ import type { ReviewItemDto } from '../api/generated';
 import { listenQuestionText, optionLabel } from './listen-text';
 import { meterFillTitle, meterOptionWords, meterQuestionText } from './meter-text';
 import { pitchOptionText, pitchQuestionText } from './pitch-text';
+import { scaleSequenceText } from './scale-text';
 import { fillTitle, rhythmOptionWords, rhythmQuestionText, rhythmSpotTitle } from './rhythm-text';
 import { findPromptText, keyName, letterName, nameQuestionText, noteToTap } from './keyboard-text';
 import { reportNoteLabel } from './report-text';
@@ -216,6 +217,8 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
   }
   if (q.kind === 'notePairs') return { label, origin, subject: t('pitch.pairs.question'), lastAnswer: missed };
   if (q.kind === 'pathSequence') return { label, origin, subject: t('pitch.sequence.question'), lastAnswer: missed };
+  // T8: what was built (a scale, its steps, a melody)
+  if (q.kind === 'scaleSequence') return { label, origin, subject: scaleSequenceText(t, q).title, lastAnswer: missed };
   // T1 v2.0: what was built, never the sounds in words
   if (q.kind === 'soundSequence')
     return { label, origin, subject: t(`soundSequence.subject.${q.ask}`), lastAnswer: missed };

@@ -21,6 +21,7 @@ import { noteName } from '../game-text/note-name';
 import { nearestStep, writeFeedback, writeQuestionText } from '../game-text/write-text';
 import { referenceName } from '../game-text/keyboard-text';
 import { writeSpelledFeedback } from '../game-text/pitch-text';
+import { isT8Place, t8PlaceFeedback, t8PlaceHint } from '../game-text/scale-text';
 import { type QuestionViewProps, highlightNote, resultOf } from './question-view';
 
 /** Ponha na pauta: the student moves a note on the staff. The right note sounds after "Pronto". */
@@ -76,6 +77,9 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
     result,
     signs: Boolean(question.signs),
     context: question.context,
+    // T8: the tonic is written; EM46 starts on the wrong note, with its sign
+    contextLabel: isT8Place(prompt) ? t('scale.write.tonic') : undefined,
+    startSign: prompt.type === 'fixWritten' ? prompt.written.sign : undefined,
     onReady: (at, chosen) => game.answer(chosen !== undefined ? { step: at, sign: chosen } : { step: at }),
   });
   // under the question; with a keyboard or another staff there, it goes with the buttons
@@ -121,27 +125,38 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
   const feedback =
     grade &&
     result &&
-    (question.signs && prompt.type === 'spelled' && rightSign
-      ? writeSpelledFeedback(
+    (isT8Place(prompt) && rightSign
+      ? t8PlaceFeedback(
           t,
-          { letter: prompt.letter, sign: prompt.sign },
+          prompt,
+          { letter: noteAtStep(result.right, clef).note.letter, sign: rightSign },
           { step: result.step, sign: sign ?? 'none' },
-          { step: result.right, sign: rightSign },
+          result.right,
           resultOf(grade.result),
-          midiOf(sounding(result.step, sign)) === midiOf(sounding(result.right, rightSign)),
         )
-      : writeFeedback(t, question, result, resultOf(grade.result)));
+      : question.signs && prompt.type === 'spelled' && rightSign
+        ? writeSpelledFeedback(
+            t,
+            { letter: prompt.letter, sign: prompt.sign },
+            { step: result.step, sign: sign ?? 'none' },
+            { step: result.right, sign: rightSign },
+            resultOf(grade.result),
+            midiOf(sounding(result.step, sign)) === midiOf(sounding(result.right, rightSign)),
+          )
+        : writeFeedback(t, question, result, resultOf(grade.result)));
 
   return (
     <RoundTemplate
       {...frame}
       question={prompt.type === 'note' ? highlightNote(title, prompt.letter) : title}
       questionHint={
-        prompt.type === 'key' && !grade
-          ? prompt.keyboard.reference !== undefined
-            ? t('keyboard.dotIs', { reference: referenceName(t, prompt.keyboard.reference) })
-            : t(prompt.keyboard.minimap ? 'staff.write.keyHintMap' : 'staff.write.keyHint')
-          : undefined
+        isT8Place(prompt) && !grade
+          ? t8PlaceHint(t, prompt)
+          : prompt.type === 'key' && !grade
+            ? prompt.keyboard.reference !== undefined
+              ? t('keyboard.dotIs', { reference: referenceName(t, prompt.keyboard.reference) })
+              : t(prompt.keyboard.minimap ? 'staff.write.keyHintMap' : 'staff.write.keyHint')
+            : undefined
       }
       stimulus={stimulus ?? staff}
       tight={Boolean(grade)}

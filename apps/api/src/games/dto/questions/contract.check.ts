@@ -36,6 +36,8 @@ import type {
   PublicPitchQuestion,
   PublicNotePairsQuestion,
   PublicPathSequenceQuestion,
+  PublicScaleSequenceQuestion,
+  ScaleItem,
   PitchOption,
   PitchVisual,
   PitchClaim,
@@ -48,6 +50,7 @@ import type { FindPromptDto, NameStimulusDto, PlacePromptDto } from './prompts.d
 import type * as Q from './questions.dto.js';
 import type * as P from './pitch.dto.js';
 import type * as R from './rhythm.dto.js';
+import type * as S from './scale.dto.js';
 
 type DeepMutable<T> = T extends readonly (infer U)[]
   ? DeepMutable<U>[]
@@ -96,6 +99,8 @@ export const CONTRACT: Record<string, true> = {
   pitchOption: true satisfies Same<P.PitchOptionDto, PitchOption>,
   pitchVisual: true satisfies Same<P.PitchVisualDto, PitchVisual>,
   pitchClaim: true satisfies Same<P.PitchClaimDto, PitchClaim>,
+  scaleSequence: true satisfies Same<S.ScaleSequenceQuestionDto, PublicScaleSequenceQuestion>,
+  scaleItem: true satisfies Same<S.ScaleItemDto, ScaleItem>,
   // every kind has its class
   all: true satisfies Same<Q.QuestionDto, PublicQuestion>,
 };

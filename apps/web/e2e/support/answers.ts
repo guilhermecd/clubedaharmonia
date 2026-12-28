@@ -48,6 +48,31 @@ export async function giveAnswer(page: Page, question: TrailQuestion, answer: Tr
     if ((question.kind === 'listen' || question.kind === 'meter') && question.confirm) {
       await answers.getByRole('button', { name: ptBR.sequence.ready }).click();
     }
+  } else if ('optionIndexes' in answer && question.kind === 'pitch') {
+    // T9 (AC05): every affected note, then "Pronto"
+    const group = answers.getByRole('group', { name: ptBR.keysig.asks.affectedNotes });
+    for (const item of answer.optionIndexes) await group.getByRole('button').nth(item).click();
+    await answers.getByRole('button', { name: ptBR.sequence.ready }).click();
+  } else if ('keySigns' in answer) {
+    // T9 (AC31–AC36): each sign put with its button and moved from the middle line; or "Sem sinais"
+    if (answer.keySigns.length === 0) await answers.getByRole('button', { name: ptBR.keysig.write.empty }).click();
+    for (const sign of answer.keySigns) {
+      await answers.getByRole('button', { name: ptBR.keysig.write[sign.sign] }).click();
+      const moves = sign.step - 4;
+      const arrow = answers.getByRole('button', { name: moves > 0 ? ptBR.keysig.write.up : ptBR.keysig.write.down });
+      for (let i = 0; i < Math.abs(moves); i++) await arrow.click();
+    }
+    if (answer.keySigns.length > 0) await answers.getByRole('button', { name: ptBR.keysig.write.ready }).click();
+  } else if ('steps' in answer && question.kind === 'place') {
+    // T9 (AC45): each note of the row moved from where the last one was put, then "Pronto"
+    let at = question.start;
+    for (const step of answer.steps) {
+      const arrow = answers.getByRole('button', { name: step > at ? ptBR.staff.write.up : ptBR.staff.write.down });
+      for (let i = 0; i < Math.abs(step - at); i++) await arrow.click();
+      await answers.getByRole('button', { name: ptBR.keysig.place.put }).click();
+      at = step;
+    }
+    await answers.getByRole('button', { name: ptBR.staff.write.ready }).click();
   } else if ('optionIndexes' in answer) {
     // T1 v2.0 (X2): the two together, then "Pronto"
     const group = answers.getByRole('group', { name: ptBR.listen.t1.chooseTwo });
@@ -92,7 +117,8 @@ export async function giveAnswer(page: Page, question: TrailQuestion, answer: Tr
         (question.confirm ||
           question.multiSelect ||
           question.prompt.type === 'path' ||
-          question.prompt.type === 'scalePath'))
+          question.prompt.type === 'scalePath' ||
+          question.prompt.type === 'keyStaff'))
     ) {
       await answers.getByRole('button', { name: ptBR.sequence.ready }).click();
     }

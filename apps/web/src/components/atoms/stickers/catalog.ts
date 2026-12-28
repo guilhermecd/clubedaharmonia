@@ -198,6 +198,34 @@ function majorStaircase(): Piece[] {
   return [{ type: 'stroke', d, stroke: 4 }, ...semitones];
 }
 
+/**
+ * T9: a key signature on a staff, by the places of the convention (treble: Fá♯ on the 5th line, Dó♯
+ * in the 3rd space, Si♭ on the 3rd line, Mi♭ in the 4th space; bass: Fá♯ on the 4th line, Dó♯ in
+ * the 2nd space, Si♭ on the 2nd line, Mi♭ in the 3rd space). Positions count from the bottom line.
+ */
+export const KEY_PLACES = {
+  gClef: { sharp: [8, 5], flat: [4, 7] },
+  fClef: { sharp: [6, 3], flat: [2, 5] },
+} as const;
+function keySignature(
+  st: Staff,
+  kind: 'gClef' | 'fClef',
+  accidental: 'sharp' | 'flat',
+  count: 1 | 2,
+  x: number,
+  accent = true,
+): Piece[] {
+  return KEY_PLACES[kind][accidental]
+    .slice(0, count)
+    .map((position, i) => ({ ...sign(st, accidental, x + i * st.space * 1.15, position), accent }));
+}
+const T9_STAFF = staff(8, 30, 84, 10);
+const T9_SYMBOL: Piece[] = [
+  lines(T9_STAFF),
+  clef(T9_STAFF, 'gClef'),
+  ...keySignature(T9_STAFF, 'gClef', 'sharp', 2, 40),
+];
+
 // staves used by several parts
 const S = staff(8, 30, 84, 9);
 const SMALL_TOP = staff(10, 8, 80, 7);
@@ -617,6 +645,80 @@ export const STAGE_STICKERS: Partial<Record<StageId, StageStickers>> = {
         ...head(S, 84, 1),
       ],
       10: review(T8_SYMBOL),
+    },
+  },
+  T9: {
+    shape: 'scallop',
+    symbol: T9_SYMBOL,
+    parts: {
+      // Função e alcance: Fá♯ in the key signature, and the Fá of every octave plain (no sign of its own)
+      1: [
+        lines(S),
+        clef(S, 'gClef'),
+        ...keySignature(S, 'gClef', 'sharp', 1, 34),
+        ...head(S, 52, 1),
+        ...head(S, 74, 8),
+      ],
+      // Sustenidos: Fá♯ and Dó♯ on the treble staff
+      2: [lines(S), clef(S, 'gClef'), ...keySignature(S, 'gClef', 'sharp', 2, 38)],
+      // Bemóis: Si♭ and Mi♭ on the bass staff
+      3: [lines(S), clef(S, 'fClef'), ...keySignature(S, 'fClef', 'flat', 2, 38)],
+      // Armaduras e escalas maiores: Sol maior's Fá♯ in the key signature and on the keys
+      4: (() => {
+        const top = staff(10, 8, 80, 7);
+        return [
+          lines(top),
+          clef(top, 'gClef'),
+          ...keySignature(top, 'gClef', 'sharp', 1, 38),
+          keys(10, 52, 80, 40, 7, ['b3']),
+        ];
+      })(),
+      // Construção nas duas claves: the same Fá♯, on the 5th line of the treble and the 4th of the bass
+      5: (() => {
+        const top = staff(10, 10, 80, 7);
+        const low = staff(10, 58, 80, 7);
+        return [
+          lines(top),
+          clef(top, 'gClef'),
+          ...keySignature(top, 'gClef', 'sharp', 1, 44),
+          lines(low),
+          clef(low, 'fClef'),
+          ...keySignature(low, 'fClef', 'sharp', 1, 44),
+        ];
+      })(),
+      // Leitura e realização: under Si♭, the Si written plain is played on the black key
+      6: (() => {
+        const top = staff(10, 8, 80, 7);
+        return [
+          lines(top),
+          clef(top, 'gClef'),
+          ...keySignature(top, 'gClef', 'flat', 1, 36, false),
+          ...head(top, 62, 4, true),
+          keys(10, 52, 80, 40, 7, ['b5']),
+        ];
+      })(),
+      // Acidentes locais: a Fá with ♮ under Fá♯, and after the bar line the Fá is Fá♯ again
+      7: [
+        lines(S),
+        clef(S, 'gClef'),
+        ...keySignature(S, 'gClef', 'sharp', 1, 32, false),
+        sign(S, 'natural', 44, 1),
+        ...head(S, 54, 1, true),
+        bar(S, 70),
+        ...head(S, 78, 1),
+      ],
+      // Percepção auditiva: a sound over a staff with its key signature
+      8: (() => {
+        const low = staff(10, 50, 80, 8);
+        return [
+          wave(14, 22, 72, 7, 3, 3.5),
+          lines(low),
+          clef(low, 'gClef'),
+          ...keySignature(low, 'gClef', 'sharp', 1, 40),
+          ...head(low, 62, 1),
+        ];
+      })(),
+      9: review(T9_SYMBOL),
     },
   },
 };

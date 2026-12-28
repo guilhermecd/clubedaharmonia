@@ -33,6 +33,7 @@ import {
   levelSpec,
   minimumRounds,
   publicQuestion,
+  questionSignatures,
   rightAnswerOf,
   trailFor,
 } from '../index';
@@ -715,5 +716,35 @@ describe('the sound of a row (rowPitches): the pitches sent to the audio, not on
         }
       }
     }
+  });
+});
+
+/**
+ * T8.10 B (T8-FC4): the T8.1 question of the variant is an EM05 (a segment of Dó maior to complete,
+ * C20.b, constructive), so that a B played again (a round under 8) brings a new one, as the sheet
+ * asks; EM04 had one question only. The draw is given the rounds before it, as the API gives them.
+ */
+describe('T8.10 B played again brings a new T8.1 question', () => {
+  it('500 students, three B rounds each: the EM05 of each round is new, the variant otherwise whole', () => {
+    let fresh = 0;
+    for (let i = 0; i < 500; i++) {
+      const rounds: V2Question[][] = [];
+      for (let k = 0; k < 3; k++) {
+        const recent = rounds.map((r) => r.map((q) => q.question));
+        rounds.unshift(drawEvidencedRound('T8.10', 1, i * 104729 + k * 7 + 3, k, 1, recent));
+      }
+      const t81 = rounds.map((r) => r.filter((q) => q.origin === 'T8.1.N2'));
+      expect(t81.every((r) => r.length === 1)).toBe(true);
+      for (const [q] of t81) {
+        expect(q!.family).toBe('EM05');
+        expect(q!.modality).toBe('constructive');
+        expect(q!.competencies).toEqual(['C20.b']);
+        expect(gradeAnswer(q!.question, rightAnswerOf(q!.question)).result).toBe('correct');
+      }
+      const signatures = new Set(t81.map(([q]) => questionSignatures(q!.question).musical));
+      if (signatures.size === 3) fresh++;
+    }
+    // a preference, never a ban: almost every student meets three different segments
+    expect(fresh / 500).toBeGreaterThan(0.97);
   });
 });

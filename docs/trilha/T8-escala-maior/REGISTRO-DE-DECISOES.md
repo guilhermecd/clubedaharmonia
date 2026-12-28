@@ -113,3 +113,11 @@ Decisões do Guilherme sobre a [auditoria de repetitividade](../../auditorias/re
 | T8-FC1 | T8.1 N2: EM04×1 · EM05×4 · EM06×5 (era EM04×3 · EM05×3 · EM06×4). | A EM04 só tem uma questão possível (Dó maior subindo, com a tônica dada): as 3 da rodada eram a mesma construção com o banco embaralhado. A construção integral continua em toda rodada, uma vez; EM05 e EM06 são do mesmo objetivo (C20.b) e continuam em Dó maior. Construir de Ré a Ré com as notas de Dó foi descartado: é outro modo, não Dó maior. Repetição na rodada 20% → 0; sobreposição com a anterior 36% → 18%. A rodada fica mais curta e talvez mais fácil: **duração e dificuldade precisam ser validadas com alunos (V3)**, como já pedia a ficha ("medir duração"). |
 | T8-FC2 | T8.1 N1: EM01×4 · EM02×2 · EM03×4 (era EM01×4 · EM02×3 · EM03×3). | A EM02 ("sobe ou desce?") tem 2 questões possíveis, uma por direção: com 3, uma sempre repetia; com 2, cada direção sai uma vez. A EM03 (erro de ordem, 360 formas) é do mesmo objetivo (C20.a). Repetição na rodada 10% → 0; sobreposição com a anterior 30% → 20%. |
 | T8-FC3 | T8.2 N3: Repetição aceita como fluência (sem mudar a receita). A EM15 (trecho de Dó maior no teclado) tem 2 formas e mostra as 2 em toda rodada. | Outros trechos só seriam legítimos como trechos de Dó maior, nunca como escala de outra nota; fica para a validação. |
+
+## Correções de consistência (28/12/2026)
+
+Autorizadas pelo Guilherme depois do encerramento da Frente C ([análise e números](../../auditorias/repetitividade/DECISOES-PEDAGOGICAS.md#6-correções-de-consistência-28122026)).
+
+| ID | Decisão | Justificativa |
+|---|---|---|
+| T8-CS1 | T8.10 B: EM05 no lugar da EM04 (origem T8.1.N2). | A EM04 só tem uma questão possível (Dó maior subindo), e a ficha pede que a variante refeita traga estímulos inéditos. A EM05 tem a mesma origem, a mesma competência (C20.b) e também é construtiva, com 106 formas. O item é menor (1 a 3 cartões a mover, contra 7, e sem os dois Dós); a variante continua com quatro questões construtivas e duas escalas inteiras com a tônica nas duas pontas (EM27 Si♭ maior e EM34 descendente), e nas variantes A e C esse lugar já é visual (EM01, EM03). Regra de passagem igual. |

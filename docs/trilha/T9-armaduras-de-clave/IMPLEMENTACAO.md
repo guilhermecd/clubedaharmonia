@@ -138,6 +138,7 @@ Registradas, sem implementação nesta fase:
 - **Validação pedagógica V1–V5** ([protocolo](VALIDACAO-PEDAGOGICA.md)): nenhuma feita. As verificações desta fase são técnicas (testes automáticos, telas em 360, 390/412 e 1280 px no navegador de teste, conferência musical do código).
 - **C21.b:** a cobertura experimental das convenções continua insuficiente para declarar domínio pelos mínimos agregados (como a ficha registra).
 - **Calibração do som** (400/500/600 ms, provisórios) em aparelhos reais, e **legibilidade e usabilidade** das pautas com armadura, acidentes locais e ligaduras em celulares reais (V3).
+- **T9.9 B (T9-CS1):** AC13 e AC20 têm uma questão cada e voltam iguais quando a B é refeita, contra o "resolva um novo item" da ficha. Nenhuma alternativa do currículo preserva construção, equilíbrio, objetivos e dificuldade; a V2 decide entre aceitar e rever o texto da ficha para essas duas origens.
 - **Construção de armadura com crianças:** tempo e carga cognitiva da Regra P em telas pequenas (V3).
 - **Modo compacto no celular** (decisão 12) e **crescimento da pauta** (decisão 13): aprovados provisoriamente; validar com alunos e em aparelhos reais.
 - **Gamificação:** as figurinhas da T9 seguem a v1, cuja validação com alunos está pendente ([V1.md](../../metodologia/gamificacao/V1.md)).

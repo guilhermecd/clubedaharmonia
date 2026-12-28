@@ -84,7 +84,7 @@ São 80 BPM, com 2 cliques neutros de preparação, os pulsos com os acentos da 
 
 Conferido no código e nos testes:
 - **Duração e marcas:** os sons comparados de uma pergunta terminam no mesmo instante; os estímulos métricos têm 2 cliques de preparação, 12 pulsos e a marca final no mesmo lugar em 2/4, 3/4 e 4/4, e só a força dos pulsos muda (`t6-v2.test.ts`).
-- **Timbre:** o timbre do pulso (`tick` ou `wood`) se alterna por pergunta (`timbreOf`), sem relação com o compasso; numa comparação, os dois sons têm o mesmo timbre.
+- **Timbre:** o timbre do pulso (`tick` ou `wood`) se alterna por pergunta (`timbreOf`), sem relação com o compasso; numa comparação, os dois sons têm o mesmo timbre. Na T6.8 (O1 e O2), cada compasso tem o seu rodízio de timbre e a repetição do mesmo compasso na mesma família leva o outro timbre (`timbreOfMeter`, T6-CS1): as 10 questões saem distintas e cada compasso é ouvido nos dois timbres em toda rodada.
 - **Ouvir até o fim:** as respostas só abrem depois de cada som tocar inteiro com o som do app ligado (`useHeardSounds`, o mesmo da T1 à T5). Som interrompido não conta como ouvido; com o som desligado as respostas ficam fechadas e nada é gravado; falha ao tocar pede para ouvir de novo e não vira erro. Ouvir de novo é livre.
 
 Limitações:
@@ -108,5 +108,6 @@ Nenhuma migração. A T6 usa as tabelas e os valores de `evidence_modality` que 
 - **Versão candidata:** a especificação ainda é a 2.1 candidata (`consolidacao_candidata_validacao_pendente`). Se a ficha mudar na validação, o código e `t6-v2.test.ts` mudam junto.
 - **Calibração do som (parâmetros provisórios):** 80 BPM, acentos de 0,4, 0,7 e 1, timbres e marca final foram testados só em computador. Conferir em celulares reais, antes de abrir a T6 em produção (V3), se o meio-forte se distingue do forte num alto-falante pequeno ("acento secundário claramente mais fraco que o principal", ficha); se não se distinguir, o item é inválido, e não um erro do aluno (veja as limitações do som).
 - **C14.e na F5** (T6-I01): decisão pedagógica.
+- **T6.8 N1 entre rodadas** (T6-CS1): as 10 questões da rodada agora são distintas, mas o nível tem 12 possíveis, então duas rodadas seguidas compartilham ao menos 8 (80% medidos). Baixar isso exige variar timbre ou andamento ([análise](../../auditorias/repetitividade/DECISOES-PEDAGOGICAS.md#51-t68-n1-manter-variar-o-andamento-ou-variar-o-timbre)): decisão pedagógica, com medição na V3.
 - **Abrir a T6 em produção:** acrescentar `T6` a `AUTHORIZED_STAGES` (`packages/games/src/trail/stages.ts`), só com autorização e depois das validações.
 - **Piloto híbrido, CP experimental e Laboratório de Ritmo:** fora desta fase, como manda a ficha.

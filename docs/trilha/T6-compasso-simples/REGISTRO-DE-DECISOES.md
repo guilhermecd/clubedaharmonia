@@ -44,3 +44,11 @@ Decisões do Guilherme sobre a [auditoria de repetitividade](../../auditorias/re
 |---|---|---|
 | T6-FC1 | T6.2 N1: A1×4 · A2×5 · A3×1 (era A1×4 · A2×4 · A3×2). | A A3 ("qual desenho começa forte?") só tem uma questão possível: as duas da rodada eram a mesma, com os desenhos em outra ordem. A A2 (comparar intensidade, 36 formas) é do mesmo objetivo (`localizar_acento`). Variar a A3 pediria compassos da T6.3. Repetição na rodada 10% → 0; sobreposição com a anterior 29% → 18%. |
 | T6-FC2 | T6.7 N1: Repetição aceita como fluência (sem mudar a receita). P1 e P2 têm 2 formas cada (mínima e semínima pontuadas). | São as duas figuras pontuadas estudadas. |
+
+## Correções de consistência (28/12/2026)
+
+Autorizadas pelo Guilherme depois do encerramento da Frente C ([análise e números](../../auditorias/repetitividade/DECISOES-PEDAGOGICAS.md#6-correções-de-consistência-28122026)). Não mudam cotas, objetivos, andamento, timbres disponíveis nem correção.
+
+| ID | Decisão | Justificativa |
+|---|---|---|
+| T6-CS1 | T6.8 N1 e N2: o timbre de O1 e O2 segue o compasso da pergunta (cada compasso com o seu rodízio; a segunda pergunta do mesmo compasso na mesma família leva o outro timbre), em vez de alternar pela rodada inteira. | A ficha diz que o banco tem "10 itens distintos", mas o rodízio da rodada às vezes dava o mesmo timbre a duas perguntas do mesmo compasso na mesma família: a mesma questão, repetida (7% das questões do N1). Agora as 10 são distintas em toda rodada, e cada compasso é ouvido nos dois timbres em toda rodada (antes falhava em 0,8% das rodadas do N2), como pede "nunca fazer um timbre corresponder sempre a um compasso". Acento, andamento (80), timbres (`tick`, `wood`) e cotas iguais. |

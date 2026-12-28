@@ -1,4 +1,11 @@
-import { type Clef, PRINTED_SIGNS, type PitchedNote, type PrintedSign, noteAtStep } from '@clube/theory';
+import {
+  type Clef,
+  type KeySignSymbol,
+  PRINTED_SIGNS,
+  type PitchedNote,
+  type PrintedSign,
+  noteAtStep,
+} from '@clube/theory';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { barePlace, clefName } from '../../game-text/clef-text';
@@ -37,6 +44,7 @@ export function useStaffWriter({
   context,
   contextLabel,
   startSign,
+  keySigns,
 }: {
   clef: Clef;
   /** Places are steps above the bottom line. */
@@ -62,6 +70,8 @@ export function useStaffWriter({
    * answer too, so "Pronto" waits for a move or another sign.
    */
   startSign?: PrintedSign | undefined;
+  /** T9 (AC43–AC45): the key signature of the staff written on; only the place is written. */
+  keySigns?: readonly KeySignSymbol[] | undefined;
 }): { staff: ReactNode; controls: ReactNode } {
   const { t } = useTranslation();
   const [step, setStep] = useState(start);
@@ -136,6 +146,7 @@ export function useStaffWriter({
         notes={notes}
         clef={clef}
         tall={minStep < -2 || maxStep > 10}
+        keySigns={keySigns}
         label={t('staff.write.staffLabel', { clef: clefName(t, clef) })}
       />
       <p aria-live="polite" className="sr-only">

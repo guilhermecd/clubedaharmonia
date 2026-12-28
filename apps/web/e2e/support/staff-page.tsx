@@ -1,4 +1,4 @@
-import { type Clef, type Stem, noteAtStep } from '@clube/theory';
+import { type Clef, type KeySignSymbol, type Stem, noteAtStep } from '@clube/theory';
 import { createRoot } from 'react-dom/client';
 import { Staff } from '../../src/components/molecules/Staff';
 import type { TallStaff } from '../../src/components/molecules/staff-drawing';
@@ -16,12 +16,15 @@ export interface StaffCase {
   labels?: boolean;
   /** T4.8: each note with a stem this way. */
   stem?: StemDirection;
+  /** T9: the key signature after the clef, by place; `compact`, a staff with only its header. */
+  keySigns?: KeySignSymbol[];
+  compact?: boolean;
   /** Notes by place: steps above the bottom line. One staff for each list. */
   staves: number[][];
 }
 
 /** Draws every staff of a case, one under the other, far enough apart to see what goes out of each one. */
-function show(clef: Clef, { width, option, oneNote, tall, labels, stem, staves }: StaffCase) {
+function show(clef: Clef, { width, option, oneNote, tall, labels, stem, keySigns, compact, staves }: StaffCase) {
   const root = document.createElement('div');
   root.style.cssText = 'display:flex;flex-wrap:wrap;gap:60px;padding:60px;background:#fff;color:#14213d';
   document.body.replaceChildren(root);
@@ -39,6 +42,8 @@ function show(clef: Clef, { width, option, oneNote, tall, labels, stem, staves }
           {...(option ? { option } : {})}
           {...(oneNote ? { oneNote } : {})}
           {...(tall ? { tall } : {})}
+          {...(keySigns ? { keySigns } : {})}
+          {...(compact ? { compact } : {})}
         />
       </div>
     )),

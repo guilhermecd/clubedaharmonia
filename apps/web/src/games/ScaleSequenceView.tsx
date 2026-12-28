@@ -3,9 +3,11 @@ import { type Letter, type PrintedSign, pitchedNote } from '@clube/theory';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/atoms';
-import { Staff, useSequenceBoard } from '../components/molecules';
+import { KeyStaffView, MeterScoreView, Staff, useSequenceBoard } from '../components/molecules';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
+import { keyStaffLabel } from '../game-text/keysig-text';
+import { scoreLabel } from '../game-text/meter-text';
 import { noteName } from '../game-text/note-name';
 import { scaleItemWord, scaleSequenceFeedback, scaleSequenceText } from '../game-text/scale-text';
 import { type QuestionViewProps, resultOf } from './question-view';
@@ -65,7 +67,8 @@ export function ScaleSequenceView({ question, game, paused, frame }: QuestionVie
       {...frame}
       question={text.title}
       questionHint={grade ? undefined : text.hint}
-      tight={Boolean(grade)}
+      // T9: a staff with its key signature over the board is tall before the answer too
+      tight={Boolean(grade || question.keyStaff || question.score)}
       stimulus={
         <div className="flex flex-col gap-3">
           {question.staff && (
@@ -78,6 +81,10 @@ export function ScaleSequenceView({ question, game, paused, frame }: QuestionVie
               notes={question.staff.notes.map((n) => ({ note: pitchedNote(n.letter, n.octave), sign: n.sign }))}
             />
           )}
+          {/* T9: the key signature of the scale to build (AC28) or the notes to read under it (AC40) */}
+          {question.keyStaff && <KeyStaffView staff={question.keyStaff} label={keyStaffLabel(t, question.keyStaff)} />}
+          {/* T9 (AC50): the bar to read, with its key signature, signs and ties */}
+          {question.score && <MeterScoreView score={question.score} label={scoreLabel(t, question.score)} />}
           {board.places}
         </div>
       }

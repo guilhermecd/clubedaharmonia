@@ -7,6 +7,7 @@ import { staffNoteWithPlace } from './staff-game-text';
 import { isT6Listen, t6ListenLine, t6ListenText, t6OptionLabel } from './meter-text';
 import { isT7Listen, leapLabel, t7ListenLine, t7ListenText } from './pitch-text';
 import { heardKeysLabel, heardStepsLabel, isT8Listen, t8ListenLine } from './scale-text';
+import { isT9Listen, keyStaffLabel, keyWords, t9ListenText } from './keysig-text';
 import { isT5Listen, t5ListenLine, t5ListenTitle, t5OptionLabel } from './rhythm-text';
 import { positionText } from './staff-text';
 import { barsLabel, movesOf, pathFeedback, t1Feedback, withReview } from './t1-text';
@@ -92,6 +93,11 @@ export function optionLabel(t: TFunction, option: ListenOption): string {
       return heardStepsLabel(t, option.value);
     case 'keys':
       return heardKeysLabel(t, option.value.lit);
+    // T9: a staff or a key signature, said by what is drawn
+    case 'keyStaff':
+      return keyStaffLabel(t, option.value);
+    case 'keySignature':
+      return keyWords(t, option.value.signs);
   }
 }
 
@@ -128,6 +134,7 @@ export function listenQuestionText(t: TFunction, q: PublicListen): { title: stri
   if (isT7Listen(q)) return t7ListenText(t, q);
   // T8: the question, and what to listen for (the steps, never the first or the last note)
   if (isT8Listen(q)) return { title: tr(`listen.questions.${q.prompt}`), hint: tr('scale.hints.listen') };
+  if (isT9Listen(q)) return t9ListenText(t, q);
   if (isT2Heard(q.prompt)) {
     const note = letterName(q.startLetter ?? 'C');
     const title = tr(`listen.questions.${q.prompt}`, { note });
@@ -332,6 +339,22 @@ export function listenFeedback(
     case 't8IsMajorDown':
     case 't8WhichMajor': {
       const line = t8ListenLine(t, q, q.options.indexOf(right));
+      return correct
+        ? { title: yes, line }
+        : { title: tr('rhythm.feedback.wrong'), line: `${line} ${tr('rhythm.feedback.listenAgain')}` };
+    }
+    // T9: the right answer, then what to listen for
+    case 't9SameOrDifferent':
+    case 't9MatchReference':
+    case 't9WhichStaff':
+    case 't9WhichKey':
+    case 't9WhichSign':
+    case 't9CheckPlay':
+    case 't9WhichPlay': {
+      const index = q.options.indexOf(right);
+      const drawn = right.kind === 'keyStaff' || right.kind === 'keySignature';
+      const answer = drawn ? tr('pitch.labels.card', { number: index + 1 }) : optionLabel(t, right);
+      const line = tr('keysig.listen.line', { answer });
       return correct
         ? { title: yes, line }
         : { title: tr('rhythm.feedback.wrong'), line: `${line} ${tr('rhythm.feedback.listenAgain')}` };

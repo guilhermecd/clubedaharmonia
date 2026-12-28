@@ -3,7 +3,9 @@ import type { ComponentType } from 'react';
 import { ChangesView } from './ChangesView';
 import { FillView } from './FillView';
 import { FindView } from './FindView';
+import { KeyPairsView } from './KeyPairsView';
 import { KeySequenceView } from './KeySequenceView';
+import { KeySignatureView } from './KeySignatureView';
 import { LightningView } from './LightningView';
 import { ListenView } from './ListenView';
 import { MeterView } from './MeterView';
@@ -78,6 +80,9 @@ const SCREENS: { [K in Kind]: QuestionScreen<K> } = {
   pathSequence: { view: PathSequenceView, fresh: true },
   // T8 · Escala maior (Monte a sequência of names, steps and melodies)
   scaleSequence: { view: ScaleSequenceView, fresh: true },
+  // T9 · Armaduras de clave (a key signature written; Pares of key signatures)
+  keySignature: { view: KeySignatureView },
+  keyPairs: { view: KeyPairsView },
 };
 
 /** The screen of the question being asked. */

@@ -1,6 +1,17 @@
-import { LETTERS, type Letter, PRINTED_SIGNS, type PrintedSign } from '@clube/theory';
+import { KEY_SIGNS, type KeySign, LETTERS, type Letter, PRINTED_SIGNS, type PrintedSign } from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  IsArray,
+  IsIn,
+  IsInt,
+  IsOptional,
+  Max,
+  Min,
+  ValidateNested,
+} from 'class-validator';
 import { TrailOutcomeDto } from '../../trail/dto/trail-outcome.dto.js';
 
 export class NoteDto {
@@ -14,6 +25,17 @@ export class NoteDto {
 export class PitchedNoteDto extends NoteDto {
   @ApiProperty({ example: 4, description: 'Scientific pitch octave: middle C is C4' })
   octave: number;
+}
+
+/** T9: one sign of a key signature as written: ♯ or ♭ and its place. */
+export class KeySignAnswerDto {
+  @ApiProperty({ enum: KEY_SIGNS }) @IsIn(KEY_SIGNS) sign: KeySign;
+
+  @ApiProperty({ minimum: -1, maximum: 9, example: 8, description: 'Steps above the bottom line (line 5 = 8)' })
+  @IsInt()
+  @Min(-1)
+  @Max(9)
+  step: number;
 }
 
 export class SubmitAnswerDto {
@@ -120,16 +142,44 @@ export class SubmitAnswerDto {
   @ApiPropertyOptional({
     type: [Number],
     example: [0, 2],
-    description: 'T1 v2.0, X2: the options chosen together (as many as `choose`, each once), in any order',
+    description:
+      'T1 v2.0, X2: the options chosen together (as many as `choose`, each once), in any order. ' +
+      'T9 (AC05): every numbered note the key signature alters, chosen together (one or more, each once)',
   })
   @IsOptional()
   @IsArray()
-  @ArrayMinSize(2)
-  @ArrayMaxSize(2)
+  @ArrayMinSize(1)
+  @ArrayMaxSize(6)
   @IsInt({ each: true })
   @Min(0, { each: true })
-  @Max(3, { each: true })
+  @Max(5, { each: true })
   optionIndexes?: number[];
+
+  @ApiPropertyOptional({
+    type: [Number],
+    example: [3, 5, 1],
+    description: 'T9 (AC45), Ponha na pauta in a row: the place of each note written, in order',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(4)
+  @IsInt({ each: true })
+  @Min(-4, { each: true })
+  @Max(12, { each: true })
+  steps?: number[];
+
+  @ApiPropertyOptional({
+    type: [KeySignAnswerDto],
+    description:
+      'T9 (AC31–AC36), writing a key signature: the signs written, in order, after the given one; [] confirms an empty key signature',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(7)
+  @ValidateNested({ each: true })
+  @Type(() => KeySignAnswerDto)
+  keySigns?: KeySignAnswerDto[];
 
   @ApiProperty({ required: false, minimum: 0, example: 2400, description: 'Time to answer, in milliseconds' })
   @IsOptional()
@@ -153,7 +203,7 @@ export class AnswerResultDto {
   })
   result: string;
 
-  @ApiPropertyOptional({ minimum: 0, maximum: 3, description: 'Questions with options: the right option' })
+  @ApiPropertyOptional({ minimum: 0, maximum: 5, description: 'Questions with options: the right option' })
   correctIndex?: number;
 
   @ApiPropertyOptional({
@@ -181,8 +231,14 @@ export class AnswerResultDto {
   })
   correctOrder?: number[];
 
-  @ApiPropertyOptional({ type: [Number], description: 'T1 v2.0, X2: the right options, together' })
+  @ApiPropertyOptional({ type: [Number], description: 'T1 v2.0, X2; T9 (AC05): the right options, together' })
   correctIndexes?: number[];
+
+  @ApiPropertyOptional({
+    type: [KeySignAnswerDto],
+    description: 'T9: the whole key signature, by the convention taught (the given sign included)',
+  })
+  correctSigns?: KeySignAnswerDto[];
 
   @ApiProperty({ description: 'True after the last answer: the round is closed' })
   finished: boolean;

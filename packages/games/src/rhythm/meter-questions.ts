@@ -9,7 +9,8 @@
  * - Monte o compasso is the `fill` of T5 with a time signature and a fixed start (`time`, `prefix`);
  * - Monte a sequência by ear is the `rhythmSequence` of T5 with a time signature (O6).
  */
-import type { Accent, Clef, MeterNote, MeterSign, RhythmSymbol, TimeSignature } from '@clube/theory';
+import type { Accent, Clef, KeySignSymbol, MeterNote, MeterSign, RhythmSymbol, TimeSignature } from '@clube/theory';
+import type { NoteName } from '../pitch/questions';
 
 /**
  * A written stretch: notes on a rhythm line (no clef) or on a staff, a time signature at the start
@@ -48,6 +49,13 @@ export interface MeterScore {
   readonly fullRest?: boolean;
   /** T7.6: the note asked about, by its place, outlined (never by its size or its color). */
   readonly marked?: number;
+  /**
+   * T9: the key signature after the clef (an empty list draws no sign; absent: none, as before T9).
+   * It holds for every octave of its names in the whole stretch; the bars never change it.
+   */
+  readonly key?: readonly KeySignSymbol[];
+  /** T9 (AC53, AC55): a name under each note (null: none), and each note numbered from 1 over it. */
+  readonly labels?: readonly (NoteName | null)[];
 }
 
 /** One mark of a pulse diagram: its weight (forte, meio-forte, fraco) or no weight at all. */

@@ -147,6 +147,17 @@ em silêncio, até recarregar a página. Por isso todo toque retoma o contexto d
 interrompido é trocado por um novo no toque seguinte; o que era do contexto antigo (samplers) se
 recarrega por `onContextReplaced`. Depois que a página sai da tela (tela bloqueada, outro app), o primeiro toque na volta também troca o contexto: o iOS pode dizer `running` sem que nada saia.
 
+### Som conferido contra a música (diretriz permanente, 28/12/2026)
+
+**Toda atividade que reproduz som tem teste que confere a correspondência entre o estímulo musical, o gabarito e as alturas efetivamente encaminhadas ao sistema de áudio.** O teste compara os eventos que chegam ao player (`playSound`, `playNote`, `playKey`, `playStaffNotes`) com o resultado musical esperado, calculado pela regra de `packages/theory` a partir do que o aluno vê (pauta, armadura, acidentes, oitava) ou escrito à mão, nunca a partir do próprio código que monta o som. Conforme a atividade, confere:
+
+- alturas, registros (oitava) e alterações efetivas;
+- sequência temporal, duração e pausas;
+- ligaduras e quantidade de ataques (nota ligada não soa de novo);
+- o som depois da resposta certa, parcial e errada, quando a tela toca algum.
+
+Não basta testar os nomes das notas, os símbolos, o resultado da correção, a existência de uma chamada ao player ou a estrutura do objeto de áudio: os defeitos da EM25 (T8) e da AC40, AC43 e AC44 (T9) passavam em todos esses testes e tocavam a nota errada. Testes parametrizados e funções compartilhadas evitam duplicação (exemplos: `packages/games/src/keysig/t9-v2.test.ts`, bloco "the sound the player receives"; `apps/web/src/games/TrailRound.test.tsx`, "Ponha na pauta: the pitch sent to the audio"; `PitchCardExample.test.tsx`). Vale para toda etapa nova a partir da T9 (T10 Intervalos, T11 Escalas menores, T12 Tríades e cifras) e para todo som novo ou alterado; não obriga a reescrever a suíte histórica, cuja auditoria retroativa, se necessária, é decisão à parte.
+
 ## 4. Mecânica nova (T5 à T12): o caminho
 
 1. `packages/theory`: a música (regras, grafia), com teste.
@@ -263,7 +274,7 @@ Vale para toda rodada (trilha, tarefa, Treino livre da etapa ou da parte, Revis�
 ## 8. Qualidade, testes e integração
 
 - Toda regra musical nova tem teste; cada família pedagógica implementada deve ser rastreável à ficha e configuração oficiais. Manter testes de variedade, estímulos, correção, evidências, progressão e revisão pertinentes.
-- Testar serviços isoladamente quando útil, repositórios e rotas com banco de teste, transações e concorrência, contratos e telas nos três tamanhos. Preservar testes de áudio em tempo real.
+- Testar serviços isoladamente quando útil, repositórios e rotas com banco de teste, transações e concorrência, contratos e telas nos três tamanhos. Preservar testes de áudio em tempo real. Todo som tem teste das alturas enviadas ao player (seção 3, "Som conferido contra a música").
 - Executar lint, formatação, tipos, build e testes aplicáveis. Manter OpenAPI atualizado e verificações de equivalência entre domínio, DTOs, esquemas persistidos e cliente gerado.
 - Respeitar a seleção de CI descrita em [ci.md](ci.md). O check agregado deve passar; não afrouxar cobertura, aumentar timeouts sem diagnóstico ou desativar verificações para obter aprovação. Documentar pulos justificados.
 - Desenvolver em branch específica, commits coesos e PR revisável. Não alterar diretamente a main, integrar sem aprovação ou executar migrações reais sem autorização. Registrar riscos e pendências; aprovação técnica não substitui validação pedagógica.
@@ -282,6 +293,7 @@ Este documento concentra as regras permanentes; o CLAUDE.md é o resumo operacio
 | Validação de registros históricos sem alteração na leitura | Consolidada | Fase 6.2 |
 | Override temporário de effect | Consolidada, com condição de retirada | Fase 6.2 |
 | Resposta a caminho: espera dita na faixa do retorno, limite de 15 s, resposta não confirmada travada | Em revisão | Fase 9.1, seção 4 deste documento |
+| Som conferido contra a música: teste das alturas enviadas ao player em toda atividade com som | Consolidada (28/12/2026) | Seção 3 deste documento; origem nos defeitos da EM25 e da T9 ([T9](trilha/T9-armaduras-de-clave/IMPLEMENTACAO.md#revisão-de-28122026-o-som)) |
 
 Pendências não são autorizações de implementação: observabilidade dos registros inválidos, formato histórico de answers.question, avisos de dependências de desenvolvimento e conferência de homologação permanecem no registro da Fase 6.2. As necessidades específicas da T5 à T12 devem ser confirmadas nas fichas vigentes, não inferidas exclusivamente da auditoria histórica.
 

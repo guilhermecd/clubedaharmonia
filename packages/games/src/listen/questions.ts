@@ -16,6 +16,7 @@ import {
 } from '@clube/theory';
 import type { KeyboardView } from '../keyboard/questions';
 import type { MeterScore, PulseDiagram } from '../rhythm/meter-questions';
+import type { KeyStaff } from '../keysig/questions';
 
 /** Pitched instruments the app has samples of. */
 export const INSTRUMENTS = ['piano', 'flute', 'guitar', 'violin', 'voice', 'xylophone'] as const;
@@ -197,6 +198,14 @@ export const LISTEN_PROMPTS = [
   't8IsMajorUp', // [EM53] "Este caminho subindo é uma escala maior?"
   't8IsMajorDown', // [EM54] "Este caminho descendo é uma escala maior?"
   't8WhichMajor', // [EM55] three sounds, no model: "Qual dos três é a escala maior?"
+  // T9 (sheet v1.1, "Escuta"): every sound heard to its end with the sound on before answering
+  't9SameOrDifferent', // [AC56] "Os dois trechos soam iguais ou diferentes?"
+  't9MatchReference', // [AC57] the first sound is the model: "Qual soa igual ao modelo?"
+  't9WhichStaff', // [AC59] "Qual pauta mostra o que você ouviu?"
+  't9WhichKey', // [AC60] "Com qual armadura a pauta soa assim?"
+  't9WhichSign', // [AC61] "Que sinal a nota marcada precisa para soar assim?"
+  't9CheckPlay', // [AC62] "A execução seguiu a partitura?"
+  't9WhichPlay', // [AC63] "Qual execução segue a partitura?"
 ] as const;
 export type ListenPrompt = (typeof LISTEN_PROMPTS)[number];
 
@@ -252,6 +261,16 @@ export const TEXT_ANSWERS = [
   // T8 (EM53, EM54): "É escala maior" and "Não é escala maior"
   'major',
   'notMajor',
+  // T9 (AC56): "Soam iguais" is `same`; "Soam diferentes"
+  'different',
+  // T9 (AC62): "Seguiu a partitura" and "Não seguiu a partitura"
+  'rightPlay',
+  'wrongPlay',
+  // T9 (AC61): the sign before the marked note ("Sem sinal", "♮", "♯", "♭")
+  'signNone',
+  'signNatural',
+  'signSharp',
+  'signFlat',
 ] as const;
 export type TextAnswer = (typeof TEXT_ANSWERS)[number];
 
@@ -295,7 +314,11 @@ export type ListenOption =
   /** T8 (EM50): a still diagram of steps, 1 a semitone and 2 a tone, in the order heard. */
   | { readonly kind: 'steps'; readonly value: readonly number[] }
   /** T8 (EM51): a still keyboard with the keys of a path lit (no order, no names). */
-  | { readonly kind: 'keys'; readonly value: KeyboardView };
+  | { readonly kind: 'keys'; readonly value: KeyboardView }
+  /** T9 (AC59): a staff with its key signature and the notes written. */
+  | { readonly kind: 'keyStaff'; readonly value: KeyStaff }
+  /** T9 (AC60): a key signature alone, on the clef of the question's staff. */
+  | { readonly kind: 'keySignature'; readonly value: KeyStaff };
 
 /** Ouça e responda. */
 export interface ListenQuestion {
@@ -385,6 +408,11 @@ export interface ListenQuestion {
   readonly score?: MeterScore;
   /** T6 (O2, O4, O5): the time signature given (the sound never has to tell it). */
   readonly meter?: TimeSignature;
+  /**
+   * T9 (AC60–AC63): what is written, read with the sound: isolated notes under a key signature
+   * (AC60: the notes with no key signature yet; AC61: one note marked, with no sign).
+   */
+  readonly keyStaff?: KeyStaff;
 }
 
 /** Key of an option, to compare options and keep answers from repeating. */
@@ -400,5 +428,10 @@ export function optionKey(option: ListenOption): string {
   if (option.kind === 'meter') return `meter:${option.value.beats}/${option.value.unit}`;
   // T8: a keyboard is the keys it lights
   if (option.kind === 'keys') return `keys:${option.value.lit.join(',')}`;
+  // T9: a staff is its key signature and notes; a key signature, its signs
+  if (option.kind === 'keyStaff' || option.kind === 'keySignature') {
+    const { signs, notes } = option.value;
+    return `${option.kind}:${signs.map((s) => `${s.sign}${s.step}`).join(',')}:${notes.map((n) => `${n.letter}${n.octave}${n.sign}`).join(',')}`;
+  }
   return `${option.kind}:${Array.isArray(option.value) ? option.value.join(',') : String(option.value)}`;
 }

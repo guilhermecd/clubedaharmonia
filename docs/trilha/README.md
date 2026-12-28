@@ -10,7 +10,7 @@
 - [T7 — Tom e semitom](T7-tom-e-semitom/README.md) — v2.0 implementada: aberta na homologação, fechada em produção (não autorizada); V1–V5 pendentes.
 
 - [T8 — Escala maior](T8-escala-maior/README.md) — v1.1 aprovada para implementação e implementada (Fase 10; T8-R02, R03 e R05 aprovadas em 27/12/2026): aberta na homologação, sem autorização para produção; V1–V5 pendentes. [Implementação](T8-escala-maior/IMPLEMENTACAO.md).
-- [T9 — Armaduras de clave](T9-armaduras-de-clave/README.md) — Especificação pedagógica aprovada, inativa; V1–V5 pendentes.
+- [T9 — Armaduras de clave](T9-armaduras-de-clave/README.md) — base v1.0 aprovada, consolidação v1.1 candidata, implementada (Fase 11): aberta na homologação, sem autorização para produção; V1–V5 pendentes. [Implementação](T9-armaduras-de-clave/IMPLEMENTACAO.md).
 - [T10 — Intervalos](T10-intervalos/README.md) — Especificação pedagógica aprovada pelo proprietário (20/12/2026); não implementada, não ativa; V1–V5 pendentes. [Registro de aprovação](T10-intervalos/APROVACAO-E-INTEGRACAO.md).
 - [T11 — Escalas menores](T11-escalas-menores/README.md) — Especificação pedagógica aprovada pelo proprietário (20/12/2026); não implementada, não ativa; V1–V5 pendentes. [Registro de aprovação](T11-escalas-menores/APROVACAO-E-INTEGRACAO.md).
 
@@ -20,7 +20,7 @@ T1–T4 têm v2.0 oficial na pasta principal; T5–T7 também usam a pasta princ
 
 ## Configuração
 
-Cada etapa tem `FICHA.md` para a especificação pedagógica e `CONFIGURACAO.yaml` como fonte canônica dos dados estruturados. O teste `packages/games/src/trail/versions.test.ts` lê o `CONFIGURACAO.yaml` de T1 a T4 (a v2.0, na pasta principal) e confere que o código bate com ele: partes, títulos, níveis, objetivos e rodadas finais. A T5, a T6, a T7 e a T8 são conferidas contra os seus YAML em `packages/games/src/rhythm/t5-v2.test.ts`, `t6-v2.test.ts`, `packages/games/src/pitch/t7-v2.test.ts` e `packages/games/src/scale/t8-v2.test.ts`. A [migração](MIGRACAO-TESTES-YAML.md) das fichas antigas foi concluída em 17/12/2026.
+Cada etapa tem `FICHA.md` para a especificação pedagógica e `CONFIGURACAO.yaml` como fonte canônica dos dados estruturados. O teste `packages/games/src/trail/versions.test.ts` lê o `CONFIGURACAO.yaml` de T1 a T4 (a v2.0, na pasta principal) e confere que o código bate com ele: partes, títulos, níveis, objetivos e rodadas finais. A T5, a T6, a T7 e a T8 são conferidas contra os seus YAML em `packages/games/src/rhythm/t5-v2.test.ts`, `t6-v2.test.ts`, `packages/games/src/pitch/t7-v2.test.ts`, `packages/games/src/scale/t8-v2.test.ts` e `packages/games/src/keysig/t9-v2.test.ts`. A [migração](MIGRACAO-TESTES-YAML.md) das fichas antigas foi concluída em 17/12/2026.
 
 **Objetivos para o aluno** ("Nesta etapa você vai treinar", "Nesta parte você vai treinar"): os textos ficam em `packages/i18n` (`trail.goals`) e os objetivos oficiais que cada texto resume, em `packages/games/src/trail/goals.ts` (`GOAL_SOURCES`). O teste `goals.test.ts` confere que toda etapa construída tem de 2 a 4 itens, toda parte jogável tem a sua frase e todo ID citado existe no `CONFIGURACAO.yaml` da etapa (nunca no Markdown: mudança só em documentação não roda os testes do app). Etapa nova traz os seus textos no PR que a constrói.
 

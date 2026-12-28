@@ -1,5 +1,6 @@
 import type { MeterScore } from '@clube/games';
 import { useEffect, useRef } from 'react';
+import { spelledName } from '../../game-text/note-name';
 import { useIsDark } from '../../settings/useSettings';
 import { drawMeter, meterHeight, meterWidth } from './meter-drawing';
 
@@ -48,6 +49,7 @@ export function MeterScoreView({
       markColor: option ? 'currentColor' : cssColor('--cor-destaque'),
       width,
       barAt,
+      nameOf: spelledName,
     })
       .then(() => {
         if (!cancelled) container.replaceChildren(...target.childNodes);

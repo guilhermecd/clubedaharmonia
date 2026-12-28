@@ -26,6 +26,8 @@ import { type Clef, LETTERS, type Letter, PRINTED_SIGNS, type PrintedSign } from
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   CLEFS,
+  KeySignSymbolDto,
+  KeyStaffDto,
   KeyboardDto,
   LISTEN_OPTIONS,
   type ListenOptionDto,
@@ -57,6 +59,7 @@ import {
 } from './rhythm.dto.js';
 import { NotePairsQuestionDto, PathSequenceQuestionDto, PitchQuestionDto } from './pitch.dto.js';
 import { ScaleSequenceQuestionDto } from './scale.dto.js';
+import { KeyPairsQuestionDto, KeySignatureQuestionDto } from './keysig.dto.js';
 
 const INDEX = { example: 0, description: 'Position in the round, from 0' };
 const CLEF = { enum: CLEFS, description: 'Clef of the staff; treble when missing' };
@@ -193,6 +196,11 @@ export class ListenQuestionDto {
     description: 'T6: the time signature given (never asked of the sound)',
   })
   readonly meter?: TimeSignatureDto;
+  @ApiPropertyOptional({
+    type: KeyStaffDto,
+    description: 'T9: the staff shown (AC60: the notes; AC61–AC63: the score)',
+  })
+  readonly keyStaff?: KeyStaffDto;
 }
 
 /** Ache o erro: 4 cards, one with the wrong name. */
@@ -237,6 +245,12 @@ export class PlaceQuestionDto {
   readonly signs?: boolean;
   @ApiPropertyOptional({ type: PlaceContextDto, description: 'T7: a note written before it in the same bar' })
   readonly context?: PlaceContextDto;
+  @ApiPropertyOptional({
+    type: [KeySignSymbolDto],
+    description: 'T9: the key signature after the clef (its signs are not written again)',
+  })
+  readonly key?: readonly KeySignSymbolDto[];
+  @ApiPropertyOptional({ description: 'T9 (AC44): only the exact place is right' }) readonly exact?: boolean;
 }
 
 /** Pares: link each of 3 notes to its name, or to the same note on the other clef. */
@@ -353,6 +367,8 @@ export const QUESTION_DTOS = {
   notePairs: NotePairsQuestionDto,
   pathSequence: PathSequenceQuestionDto,
   scaleSequence: ScaleSequenceQuestionDto,
+  keySignature: KeySignatureQuestionDto,
+  keyPairs: KeyPairsQuestionDto,
 } as const;
 
 /** A question as the device gets it. */

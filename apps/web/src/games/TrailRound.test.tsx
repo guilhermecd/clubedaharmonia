@@ -7,10 +7,20 @@ import {
   gradeAnswer,
   hasOptions,
   publicQuestion,
+  rightAnswerOf,
   TRAIL,
 } from '@clube/games';
 import { ptBR } from '@clube/i18n';
-import { midiOf, parsePitchedNote } from '@clube/theory';
+import {
+  type PitchedNote,
+  effectivePitches,
+  keyOfSymbols,
+  midiOf,
+  noteAtStep,
+  parsePitchedNote,
+  pitchedNote,
+} from '@clube/theory';
+import { playNote } from '../audio/piano';
 import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -864,5 +874,220 @@ describe('T8 · Monte a escala com nome e sinal (EM25): the pitches sent to the 
     expect(feedback).not.toHaveAttribute('data-result', 'correct');
     expect(semitones(heard())).toEqual([2, 2, 1, 2, 2, 2, 1]);
     expect(heard().some((p) => p.includes('#'))).toBe(true);
+  });
+});
+
+/*
+ * T9 · Percepção auditiva: what reaches the audio, checked against the theory itself (the lesson of
+ * EM25: the names and the answer can be right while another register sounds). The pitches heard are
+ * worked out here from the staff of the right answer: its key signature, its local signs, its octave.
+ */
+describe('T9 · the pitches sent to the audio', () => {
+  beforeEach(() => {
+    session.set({ accessToken: 'token', user: student as never });
+    localStorage.setItem('clube.volumeChecked', '1');
+    settings.change({ soundOn: true });
+    sounds.playSound.mockClear();
+    sounds.isSoundOn.mockImplementation(() => true);
+  });
+
+  const heardMidi = (call: number) =>
+    (sounds.playSound.mock.calls[call]![0] as { events: { pitch: string }[] }).events.map((e) =>
+      midiOf(parsePitchedNote(e.pitch)),
+    );
+
+  it('AC59: the stretch heard is the right staff read with its key signature, in its written octave', async () => {
+    const { questions } = serve(
+      'T9.8',
+      2,
+      (q) => q.kind === 'listen' && q.prompt === 't9WhichStaff',
+      (part, level, seed) => drawEvidencedRound(part, level, seed).map((q) => q.question),
+    );
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'listen' }>;
+    const right = q.options[q.correctIndex]!;
+    if (right.kind !== 'keyStaff') throw new Error('AC59 answers with staves');
+    const { clef, signs, notes } = right.value;
+    const expected = effectivePitches([notes], keyOfSymbols(signs, clef)).map(midiOf);
+    renderAt('/student/trail/part/T9.8/play');
+    await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    expect(heardMidi(0)).toEqual(expected);
+    // at least one note is altered by the key signature, so a plain reading would sound otherwise
+    expect(expected).not.toEqual(effectivePitches([notes]).map(midiOf));
+  });
+
+  it('AC62 and AC63: the screen plays the stored sounds as they are, a tied note never attacked again', async () => {
+    const { questions } = serve(
+      'T9.8',
+      3,
+      (q) => q.kind === 'listen' && (q.prompt === 't9CheckPlay' || q.prompt === 't9WhichPlay'),
+      (part, level, seed) => drawEvidencedRound(part, level, seed).map((q) => q.question),
+    );
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'listen' }>;
+    renderAt('/student/trail/part/T9.8/play');
+    await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(q.sounds.length), { timeout: 5000 });
+    expect(sounds.playSound.mock.calls.map((c) => c[0])).toEqual(q.sounds);
+    // each written note is one attack, but a tied continuation adds none
+    if (q.score) {
+      const attacks = q.score.notes.filter((n, i) => !n.rest && !(i > 0 && q.score!.notes[i - 1]!.tie)).length;
+      for (const [i] of q.sounds.entries()) expect(heardMidi(i)).toHaveLength(attacks);
+    }
+  });
+});
+
+/*
+ * Ponha na pauta: the note heard after the answer (the right one, whatever was sent). Under a key
+ * signature (T9, AC43 and AC44) the place is written with no sign and sounds as the key signature
+ * makes it; the earlier stages keep theirs. Each expectation comes from the question itself, never
+ * from the screen's code: the lit key (AC44, T3.6), the name asked (AC43, T7), the place (T4.6).
+ */
+describe('Ponha na pauta: the pitch sent to the audio after the answer', () => {
+  beforeEach(() => {
+    session.set({ accessToken: 'token', user: student as never });
+    localStorage.setItem('clube.volumeChecked', '1');
+    settings.change({ soundOn: true });
+    vi.mocked(playNote).mockClear();
+  });
+  const evidenced = (part: string, level: number, seed: number) =>
+    drawEvidencedRound(part, level, seed).map((q) => q.question);
+
+  /** Writes the note on a place with the arrows (and its sign first, when asked), then "Pronto". */
+  async function write(q: PlaceQuestion, at: number, sign?: string) {
+    const user = userEvent.setup();
+    await screen.findByRole('region', { name: 'Respostas' });
+    if (sign) await user.click(screen.getByRole('button', { name: new RegExp(`^${sign}$`) }));
+    const arrow = screen.getByRole('button', { name: at > q.start ? 'Subir a nota' : 'Descer a nota' });
+    for (let i = 0; i < Math.abs(at - q.start); i++) await user.click(arrow);
+    // a first move is needed before "Pronto": up and back down when the place is the start
+    if (at === q.start) {
+      await user.click(screen.getByRole('button', { name: at < q.maxStep ? 'Subir a nota' : 'Descer a nota' }));
+      await user.click(screen.getByRole('button', { name: at < q.maxStep ? 'Descer a nota' : 'Subir a nota' }));
+    }
+    await user.click(screen.getByRole('button', { name: 'Pronto' }));
+    return screen.findByRole('status');
+  }
+  const heard = () => midiOf(vi.mocked(playNote).mock.lastCall![0] as PitchedNote);
+  /** A place next to the right one, inside the stretch: a wrong answer. */
+  const wrongPlace = (q: PlaceQuestion) => (q.targets[0]! + 1 <= q.maxStep ? q.targets[0]! + 1 : q.targets[0]! - 1);
+
+  // the five keys but Dó (AC43 and AC44 always have a key signature), both clefs, a letter the key
+  // signature alters and one it does not; every other case answered wrong
+  const T9_CASES = (['AC43', 'AC44'] as const).flatMap((family) =>
+    (
+      [
+        ['G', 'treble', true],
+        ['G', 'bass', false],
+        ['D', 'bass', true],
+        ['D', 'treble', false],
+        ['F', 'treble', true],
+        ['F', 'bass', false],
+        ['Bb', 'bass', true],
+        ['Bb', 'treble', false],
+      ] as const
+    ).map(([key, clef, altered], i) => ({ family, key, clef, altered, wrong: i % 2 === 1 })),
+  );
+  const KEY_SIGNS: Record<string, readonly string[]> = { G: ['F'], D: ['F', 'C'], F: ['B'], Bb: ['B', 'E'] };
+
+  it.each(T9_CASES)(
+    'T9 $family, $key maior on the $clef clef, altered letter: $altered, wrong: $wrong',
+    async ({ family, key, clef, altered, wrong }) => {
+      const fits = (q: TrailQuestion): boolean => {
+        if (q.kind !== 'place' || !q.key || q.clefSign !== clef) return false;
+        if ((family === 'AC43') !== (q.prompt.type === 'spelled')) return false;
+        if (family === 'AC44' && q.prompt.type !== 'key') return false;
+        const names = keyOfSymbols(q.key, clef);
+        if (names.map((n) => n.letter).join() !== KEY_SIGNS[key]!.join()) return false;
+        const want = key === 'G' || key === 'D' ? 1 : -1;
+        if (names.some((n) => n.accidental !== want)) return false;
+        const letter = noteAtStep(q.targets[0]!, clef).note.letter;
+        return names.some((n) => n.letter === letter) === altered;
+      };
+      const { questions } = serve('T9.6', 3, fits, evidenced);
+      const q = questions[0] as PlaceQuestion;
+      renderAt('/student/trail/part/T9.6/play');
+      const feedback = await write(q, wrong ? wrongPlace(q) : q.targets[0]!);
+      expect(feedback).toHaveAttribute('data-result', wrong ? expect.stringMatching(/partial|wrong/) : 'correct');
+      const octave = noteAtStep(q.targets[0]!, clef).octave;
+      const expected =
+        q.prompt.type === 'key'
+          ? q.prompt.keyboard.lit[0]!
+          : q.prompt.type === 'spelled'
+            ? midiOf(
+                pitchedNote(q.prompt.letter, octave, q.prompt.sign === 'sharp' ? 1 : q.prompt.sign === 'flat' ? -1 : 0),
+              )
+            : NaN;
+      expect(heard()).toBe(expected);
+      // the key signature changes what sounds exactly when it alters the letter
+      expect(heard() !== midiOf(noteAtStep(q.targets[0]!, clef))).toBe(altered);
+    },
+  );
+
+  it('T3.6 and T4.6, no key signature: the lit key, the natural note on its place', async () => {
+    const { questions } = serve('T3.6', 2, (q) => q.kind === 'place' && q.prompt.type === 'key');
+    const q = questions[0] as PlaceQuestion;
+    renderAt('/student/trail/part/T3.6/play');
+    await write(q, q.targets[0]!);
+    if (q.prompt.type !== 'key') throw new Error('key');
+    expect(heard()).toBe(q.prompt.keyboard.lit[0]);
+    cleanup();
+    vi.mocked(playNote).mockClear();
+    const four = serve('T4.6', 2, (x) => x.kind === 'place' && x.prompt.type === 'note').questions[0] as PlaceQuestion;
+    renderAt('/student/trail/part/T4.6/play');
+    await write(four, wrongPlace(four));
+    expect(heard()).toBe(midiOf(noteAtStep(four.targets[0]!, four.clefSign ?? 'treble')));
+  });
+
+  it('T7.5, the sign chosen apart: the name asked sounds, the sign written before at that place held', async () => {
+    const { questions } = serve(
+      'T7.5',
+      3,
+      (q) => q.kind === 'place' && q.prompt.type === 'spelled' && q.context !== undefined,
+      evidenced,
+    );
+    const q = questions[0] as PlaceQuestion;
+    if (q.prompt.type !== 'spelled') throw new Error('spelled');
+    const answer = rightAnswerOf(q);
+    if (!('step' in answer)) throw new Error('step');
+    renderAt('/student/trail/part/T7.5/play');
+    const sign = 'sign' in answer ? answer.sign : 'none';
+    await write(q, answer.step, ptBR.pitch.words[sign === 'none' ? 'noSign' : sign]);
+    const clef = q.clefSign ?? 'treble';
+    const accidental = q.prompt.sign === 'sharp' ? 1 : q.prompt.sign === 'flat' ? -1 : 0;
+    expect(heard()).toBe(midiOf(pitchedNote(q.prompt.letter, noteAtStep(answer.step, clef).octave, accidental)));
+  });
+});
+
+describe('T9 · Monte a sequência lida na pauta (AC40): the pitches sent to the audio', () => {
+  beforeEach(() => {
+    session.set({ accessToken: 'token', user: student as never });
+    localStorage.setItem('clube.volumeChecked', '1');
+    settings.change({ soundOn: true });
+    sounds.playSound.mockClear();
+  });
+
+  it('the same name in two octaves sounds in each written octave, not in the octave of its card', async () => {
+    // a row with one name twice, an octave apart (Sol2 … Sol3): one card of the bank for both
+    const twoOctaves = (q: TrailQuestion) => {
+      if (q.kind !== 'scaleSequence' || q.ask !== 'readKeyStaff' || !q.keyStaff) return false;
+      const notes = q.keyStaff.notes;
+      return notes.some((n, i) => notes.some((m, j) => j < i && m.letter === n.letter && m.octave !== n.octave));
+    };
+    const { questions } = serve('T9.6', 2, twoOctaves, (part, level, seed) =>
+      drawEvidencedRound(part, level, seed).map((q) => q.question),
+    );
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'scaleSequence' }>;
+    const staff = q.keyStaff!;
+    const expected = effectivePitches([staff.notes], keyOfSymbols(staff.signs, staff.clef)).map(midiOf);
+    const user = userEvent.setup();
+    renderAt('/student/trail/part/T9.6/play');
+    const bank = await screen.findByRole('group', { name: ptBR.scale.sequence.cards });
+    for (const card of q.answer) await user.click(within(bank).getAllByRole('button')[card]!);
+    await user.click(screen.getByRole('button', { name: ptBR.sequence.ready }));
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveAttribute('data-result', 'correct');
+    await user.click(within(feedback).getByRole('button', { name: ptBR.round.listenNote }));
+    const heard = (sounds.playSound.mock.lastCall![0] as { events: { pitch: string }[] }).events.map((e) =>
+      midiOf(parsePitchedNote(e.pitch)),
+    );
+    expect(heard).toEqual(expected);
   });
 });

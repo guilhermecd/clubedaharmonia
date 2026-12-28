@@ -4,9 +4,18 @@
  * of its type in `@clube/games` (contract.check.ts).
  */
 import { PITCH_ASKS, PITCH_WORDS, type PitchAsk, type PitchWord } from '@clube/games';
-import { LETTERS, type Letter, PRINTED_SIGNS, type PrintedSign } from '@clube/theory';
+import { PRINTED_SIGNS, type PrintedSign } from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { KeyboardDto, MeterScoreDto, PitchDto, oneOfBy } from './parts.dto.js';
+import {
+  KeySignSymbolDto,
+  KeyStaffDto,
+  KeyboardDto,
+  MeterScoreDto,
+  PitchDto,
+  SpelledNameDto,
+  WrittenNoteDto,
+  oneOfBy,
+} from './parts.dto.js';
 
 const INDEX = { example: 0, description: 'Position in the round, from 0' };
 const SIGN = { enum: PRINTED_SIGNS, description: 'The sign printed after the letter: none, ♯, ♭ or ♮' };
@@ -17,20 +26,7 @@ const PAIR = {
   description: 'Two notes, in the order they are read',
 } as const satisfies { type: [typeof PitchDto]; minItems: number; maxItems: number; description: string };
 
-/** A note as it is written on a staff: its place (letter and octave) and the sign printed before it. */
-export class WrittenNoteDto {
-  @ApiProperty({ enum: LETTERS }) readonly letter: Letter;
-  @ApiProperty({ example: 4, description: 'Octave of the written place (Dó central = 4)' }) readonly octave: number;
-  @ApiProperty(SIGN) readonly sign: PrintedSign;
-  @ApiPropertyOptional({ description: 'Tied from the note before it: the same sound goes on' })
-  readonly tiedFromPrevious?: boolean;
-}
-
-/** A name of T7: the letter and the sign shown after it ("Lá♭"). */
-export class SpelledNameDto {
-  @ApiProperty({ enum: LETTERS }) readonly letter: Letter;
-  @ApiProperty(SIGN) readonly sign: PrintedSign;
-}
+export { SpelledNameDto, WrittenNoteDto };
 
 // ---- what a question shows
 
@@ -92,6 +88,22 @@ export class StaffRunVisualDto {
   readonly notes: readonly (WrittenNoteDto | null)[];
   @ApiPropertyOptional({ description: 'The note outlined, by its place' }) readonly marked?: number;
 }
+export class KeyStaffVisualDto extends KeyStaffDto {
+  @ApiProperty({ enum: ['keyStaff'], description: 'T9: a staff with clef, key signature and notes' })
+  readonly type: 'keyStaff';
+}
+export class KeyPairVisualDto {
+  @ApiProperty({ enum: ['keyPair'], description: 'T9 (AC39): one written note under two key signatures' })
+  readonly type: 'keyPair';
+  @ApiProperty({ enum: ['treble', 'bass'] }) readonly clef: 'treble' | 'bass';
+  @ApiProperty({ type: WrittenNoteDto }) readonly note: WrittenNoteDto;
+  @ApiProperty({
+    type: 'array',
+    items: { type: 'array', items: { $ref: '#/components/schemas/KeySignSymbolDto' } },
+    description: 'The two key signatures',
+  })
+  readonly keys: readonly (readonly KeySignSymbolDto[])[];
+}
 export const PITCH_VISUALS = {
   keys: KeysVisualDto,
   names: NamesVisualDto,
@@ -101,6 +113,8 @@ export const PITCH_VISUALS = {
   run: RunVisualDto,
   steps: StepsVisualDto,
   staffRun: StaffRunVisualDto,
+  keyStaff: KeyStaffVisualDto,
+  keyPair: KeyPairVisualDto,
 } as const;
 export type PitchVisualDto = InstanceType<(typeof PITCH_VISUALS)[keyof typeof PITCH_VISUALS]>;
 
@@ -174,6 +188,17 @@ export class ScalePitchOptionDto {
   @ApiProperty({ enum: ['scale'] }) readonly kind: 'scale';
   @ApiProperty({ type: SpelledNameDto, description: 'T8: a major scale by its tonic' }) readonly tonic: SpelledNameDto;
 }
+export class KeyPitchOptionDto {
+  @ApiProperty({ enum: ['key'] }) readonly kind: 'key';
+  @ApiProperty({ enum: ['treble', 'bass'] }) readonly clef: 'treble' | 'bass';
+  @ApiProperty({ type: [KeySignSymbolDto], description: 'T9: a key signature on a small staff (empty: no sign)' })
+  readonly signs: readonly KeySignSymbolDto[];
+}
+export class MarksPitchOptionDto {
+  @ApiProperty({ enum: ['marks'] }) readonly kind: 'marks';
+  @ApiProperty({ type: [Number], description: 'T9: numbers written on the staff shown above ("2")' })
+  readonly values: readonly number[];
+}
 export const PITCH_OPTIONS = {
   word: WordPitchOptionDto,
   name: NamePitchOptionDto,
@@ -185,6 +210,8 @@ export const PITCH_OPTIONS = {
   degree: DegreePitchOptionDto,
   semitones: SemitonesPitchOptionDto,
   scale: ScalePitchOptionDto,
+  key: KeyPitchOptionDto,
+  marks: MarksPitchOptionDto,
 } as const;
 export type PitchOptionDto = InstanceType<(typeof PITCH_OPTIONS)[keyof typeof PITCH_OPTIONS]>;
 
@@ -236,6 +263,8 @@ export class PathSequenceQuestionDto {
 export const PITCH_MODELS = [
   WrittenNoteDto,
   SpelledNameDto,
+  KeySignSymbolDto,
+  KeyStaffDto,
   ...Object.values(PITCH_VISUALS),
   ...Object.values(PITCH_CLAIMS),
   ...Object.values(PITCH_OPTIONS),

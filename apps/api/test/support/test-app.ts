@@ -5,6 +5,7 @@ import {
   type TrailQuestion,
   fillExample,
   hasOptions,
+  rightAnswerOf,
   scaleItemKey,
 } from '@clube/games';
 import { belongsToMajor } from '@clube/theory';
@@ -90,7 +91,22 @@ export function answerTo(q: TrailQuestion, right: boolean): TrailAnswer {
     const out = [0, 1, 2].find((i) => !q.correctSet!.includes(i))!;
     return { optionIndexes: right ? [...q.correctSet] : [out, q.correctSet[0]!] };
   }
+  // T9 (AC05): every affected note, or one note it does not alter
+  if (q.kind === 'pitch' && q.correctSet) {
+    const out = q.options.findIndex((_, i) => !q.correctSet!.includes(i));
+    return { optionIndexes: right ? [...q.correctSet] : [out] };
+  }
   if (hasOptions(q)) return { optionIndex: right ? q.correctIndex : (q.correctIndex + 1) % q.options.length };
+  // T9 (AC31–AC36): the key signature, or an empty one where signs are asked (a sign where none is)
+  if (q.kind === 'keySignature') {
+    if (right) return rightAnswerOf(q);
+    return { keySigns: q.answer.length === 0 ? [{ sign: 'sharp', step: 4 }] : [] };
+  }
+  if (q.kind === 'keyPairs') return { pairs: right ? q.matches : [...q.matches.slice(1), q.matches[0]!] };
+  // T9 (AC45): every place, or every place one step off
+  if (q.kind === 'place' && q.prompt.type === 'row') {
+    return { steps: right ? [...q.targets] : q.targets.map((s) => (s < q.maxStep ? s + 1 : s - 1)) };
+  }
   // T7 (P4) and T8 (EM40, EM46): the place and the sign asked for, or the sign asked for far from its place
   if (q.kind === 'place' && q.signs) {
     const [step] = q.targets as [number];

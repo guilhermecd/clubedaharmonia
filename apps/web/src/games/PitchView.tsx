@@ -1,11 +1,13 @@
 import type { PitchOption, PitchVisual } from '@clube/games';
 import { pairNotes } from '@clube/games';
 import { pitchedNote } from '@clube/theory';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AnswerGrid, MeterScoreView, PianoKeyboard, Staff, StepsDiagram } from '../components/molecules';
+import { type AnswerKeyState, AnswerKey, Button } from '../components/atoms';
+import { AnswerGrid, KeyStaffView, MeterScoreView, PianoKeyboard, Staff, StepsDiagram } from '../components/molecules';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
+import { choosesMany, keyStaffLabel, t9PitchFeedbackLine } from '../game-text/keysig-text';
 import { noteName } from '../game-text/note-name';
 import {
   claimWords,
@@ -20,7 +22,7 @@ import {
 import { type QuestionViewProps, shortcutsHint } from './question-view';
 
 /** Options drawn inside their buttons (keyboards, cards); words, names and pairs are written. */
-const DRAWN = new Set<PitchOption['kind']>(['keys', 'card']);
+const DRAWN = new Set<PitchOption['kind']>(['keys', 'card', 'key']);
 
 /**
  * T7 · Relâmpago and Ache o erro about tones, semitones, signs and spellings: a keyboard with keys
@@ -28,11 +30,17 @@ const DRAWN = new Set<PitchOption['kind']>(['keys', 'card']);
  * the same way, so none stands out (the color of a key is never the answer: the lit keys are all
  * orange). Nothing sounds before the answer: the question is about the writing or the keys.
  */
-export function PitchView({ question, game, paused, frame }: QuestionViewProps<'pitch'>) {
+export function PitchView(props: QuestionViewProps<'pitch'>) {
+  // T9 (AC05): every right option chosen together; a fresh choice at every question
+  if (choosesMany(props.question)) return <PitchChooseView key={props.game.current} {...props} />;
+  return <PitchOneView {...props} />;
+}
+
+function PitchOneView({ question, game, paused, frame }: QuestionViewProps<'pitch'>) {
   const { t } = useTranslation();
   const { grade, current } = game;
   const text = pitchQuestionText(t, question);
-  const words = question.options.map((o, i) => pitchOptionText(t, o, i));
+  const words = question.options.map((o, i) => pitchOptionText(t, o, i, question.ask));
   const chosenIndex = grade && 'optionIndex' in grade.answer ? grade.answer.optionIndex : undefined;
   const pendingIndex = game.pending && 'optionIndex' in game.pending ? game.pending.optionIndex : undefined;
   const rightIndex = grade?.result.correctIndex;
@@ -107,6 +115,9 @@ function DrawnOption({ option, index }: { option: PitchOption; index: number }):
         />
       )}
       {option.kind === 'card' && <Drawing visual={option.visual} small />}
+      {option.kind === 'key' && (
+        <KeyStaffView option staff={{ clef: option.clef, signs: option.signs, notes: [] }} label="" />
+      )}
       {option.kind === 'card' && option.claim.type !== 'none' && (
         <span className="text-lg leading-6 font-extrabold">{claimWords(t, option)}</span>
       )}
@@ -186,6 +197,21 @@ function Drawing({
       return <RunLine visual={visual} small={small} label={label} />;
     case 'steps':
       return <StepsDiagram steps={visual.steps} label={small ? undefined : label} />;
+    // T9: the key signature with its notes; the same note under two key signatures
+    case 'keyStaff':
+      return <KeyStaffView staff={visual} option={small} label={label} />;
+    case 'keyPair':
+      return (
+        <div
+          role={small ? undefined : 'img'}
+          aria-label={label}
+          className="flex w-full items-center justify-center gap-2"
+        >
+          {visual.keys.map((signs, i) => (
+            <KeyStaffView key={i} option={small} staff={{ clef: visual.clef, signs, notes: [visual.note] }} label="" />
+          ))}
+        </div>
+      );
     case 'staffRun':
       return (
         <Staff
@@ -269,5 +295,90 @@ function PathLine({ visual, small }: { visual: Extract<PitchVisual, { type: 'pat
     >
       {parts}
     </div>
+  );
+}
+
+/**
+ * T9 (AC05) · "Quais notas esta armadura altera?": the numbered notes, any of them chosen and
+ * unchosen at will, sent with "Pronto". Nothing tells how many are right; only the exact set is ✓.
+ */
+function PitchChooseView({ question, game, paused, frame }: QuestionViewProps<'pitch'>) {
+  const { t } = useTranslation();
+  const { grade, current } = game;
+  const [chosen, setChosen] = useState<number[]>([]);
+  const text = pitchQuestionText(t, question);
+  const right = grade?.result.correctIndexes;
+  const sent = grade && 'optionIndexes' in grade.answer ? grade.answer.optionIndexes : undefined;
+  const open = !grade && game.pending === undefined && !paused;
+  const toggle = (i: number) => setChosen((now) => (now.includes(i) ? now.filter((c) => c !== i) : [...now, i]));
+  const stateOf = (i: number): AnswerKeyState => {
+    if (right && sent) return right.includes(i) ? 'correct' : sent.includes(i) ? 'wrong' : 'dimmed';
+    if (game.pending) return chosen.includes(i) ? 'pending' : 'waiting';
+    return chosen.includes(i) ? 'selected' : 'idle';
+  };
+  return (
+    <RoundTemplate
+      {...frame}
+      question={text.title}
+      questionHint={grade ? undefined : text.hint}
+      stimulus={
+        question.visual?.type === 'keyStaff' && (
+          <KeyStaffView staff={question.visual} label={keyStaffLabel(t, question.visual)} />
+        )
+      }
+      tight={Boolean(grade)}
+      answers={
+        <>
+          <div role="group" aria-label={text.title} className="grid grid-cols-3 gap-3">
+            {question.options.map((option, i) => (
+              <AnswerKey
+                key={i}
+                label={pitchOptionText(t, option, i, question.ask)}
+                state={stateOf(i)}
+                compact
+                onChoose={() => open && toggle(i)}
+              />
+            ))}
+          </div>
+          {!grade && (
+            <Button
+              fullWidth
+              disabled={chosen.length === 0 || !open}
+              onClick={() => game.answer({ optionIndexes: [...chosen] })}
+            >
+              {t('sequence.ready')}
+            </Button>
+          )}
+        </>
+      }
+      feedback={
+        grade &&
+        right && (
+          <Feedback
+            key={current}
+            result={grade.result.isCorrect ? 'correct' : 'wrong'}
+            title={t(grade.result.isCorrect ? 'pitch.feedback.correct' : 'pitch.feedback.wrong')}
+            line={t9PitchFeedbackLine(
+              t,
+              question,
+              pitchOptionText(
+                t,
+                {
+                  kind: 'marks',
+                  values: right.flatMap((i) => {
+                    const o = question.options[i];
+                    return o?.kind === 'marks' ? o.values : [];
+                  }),
+                },
+                0,
+                question.ask,
+              ),
+              right[0] ?? 0,
+            )}
+            onContinue={game.next}
+          />
+        )
+      }
+    />
   );
 }

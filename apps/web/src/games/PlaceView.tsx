@@ -1,38 +1,46 @@
 import {
   type PrintedSign,
-  accidentalOfSign,
   diatonicDistance,
   midiOf,
   noteAtStep,
   otherClef,
-  pitchedNote,
   whiteKeyNote,
+  effectivePitches,
+  keyOfSymbols,
 } from '@clube/theory';
 import type { KeyboardView } from '@clube/games';
-import { type ReactNode, useEffect } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { playNote } from '../audio/piano';
-import { KeyboardMinimap, PianoKeyboard, Staff, useStaffWriter } from '../components/molecules';
+import { Button, Icon } from '../components/atoms';
+import { KeyboardMinimap, PianoKeyboard, Staff, type StaffNote, useStaffWriter } from '../components/molecules';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
-import { clefName } from '../game-text/clef-text';
+import { barePlace, clefName } from '../game-text/clef-text';
 import { MIDDLE_C } from '../game-text/staff-text';
-import { noteName } from '../game-text/note-name';
+import { noteName, spelledName } from '../game-text/note-name';
 import { nearestStep, writeFeedback, writeQuestionText } from '../game-text/write-text';
 import { referenceName } from '../game-text/keyboard-text';
 import { writeSpelledFeedback } from '../game-text/pitch-text';
 import { isT8Place, t8PlaceFeedback, t8PlaceHint } from '../game-text/scale-text';
+import { rowFeedback, t9PlaceTitle } from '../game-text/keysig-text';
 import { type QuestionViewProps, highlightNote, resultOf } from './question-view';
 
 /** Ponha na pauta: the student moves a note on the staff. The right note sounds after "Pronto". */
 /** The words for a screen reader: where the Dó central is, on the keys or past one end. */
-function keyboardLabel({ first, minimap }: KeyboardView) {
-  if (!minimap) return 'staff.write.keyboardLabel';
-  return diatonicDistance(first, MIDDLE_C) < 0 ? 'staff.write.keyboardLabelAbove' : 'staff.write.keyboardLabelBelow';
+/** The label of the keyboard of a lit key; a black key (T9, AC44) is told by the white key before it. */
+function keyboardLabel({ first, minimap }: KeyboardView, black: boolean) {
+  const base = !minimap
+    ? 'staff.write.keyboardLabel'
+    : diatonicDistance(first, MIDDLE_C) < 0
+      ? 'staff.write.keyboardLabelAbove'
+      : 'staff.write.keyboardLabelBelow';
+  return black ? (`${base}Black` as const) : base;
 }
 
 export function PlaceView(props: QuestionViewProps<'place'>) {
-  // the place of the note starts again at every question
+  // the place of the note starts again at every question; T9 (AC45): a row of notes to write
+  if (props.question.prompt.type === 'row') return <RowPlaceView key={props.game.current} {...props} />;
   return <PlaceQuestionView key={props.game.current} {...props} />;
 }
 
@@ -50,13 +58,21 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
     step !== undefined && right !== undefined
       ? { step, right, ...(question.signs ? { sign, rightSign } : {}) }
       : undefined;
-  /** The pitch of a written note with its sign; no sign keeps the one written before at that place (P4 with ♮). */
+  const writtenAt = (at: number, sign: PrintedSign) => {
+    const note = noteAtStep(at, clef);
+    return { letter: note.note.letter, octave: note.octave, sign };
+  };
+  /**
+   * The pitch of a written note, by the rule of `packages/theory` (`effectivePitches`): under the
+   * question's key signature (T9, AC43 and AC44: the place is written with no sign of its own), and
+   * in the same bar as the note written before (T7 P4: no sign keeps the one written at that place).
+   */
   const sounding = (at: number, printed: PrintedSign | undefined) => {
     const note = noteAtStep(at, clef);
-    const held =
-      printed === 'none' && question.context?.step === at ? (accidentalOfSign(question.context.sign) ?? 0) : 0;
-    const accidental = printed === undefined ? 0 : (accidentalOfSign(printed) ?? held);
-    return pitchedNote(note.note.letter, note.octave, accidental);
+    const written = { letter: note.note.letter, octave: note.octave, sign: printed ?? ('none' as const) };
+    const context =
+      question.context && printed !== undefined ? [writtenAt(question.context.step, question.context.sign)] : [];
+    return effectivePitches([[...context, written]], question.key ? keyOfSymbols(question.key, clef) : []).at(-1)!;
   };
   const rightNote = right !== undefined ? sounding(right, question.signs ? rightSign : undefined) : undefined;
 
@@ -80,22 +96,26 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
     // T8: the tonic is written; EM46 starts on the wrong note, with its sign
     contextLabel: isT8Place(prompt) ? t('scale.write.tonic') : undefined,
     startSign: prompt.type === 'fixWritten' ? prompt.written.sign : undefined,
+    keySigns: question.key,
     onReady: (at, chosen) => game.answer(chosen !== undefined ? { step: at, sign: chosen } : { step: at }),
   });
   // under the question; with a keyboard or another staff there, it goes with the buttons
   let stimulus: ReactNode;
   if (prompt.type === 'key') {
     const { first, whiteKeys, lit } = prompt.keyboard;
+    // a black key (T9, AC44: Fá♯ under Sol maior) is the one just after the white key below it
+    const white = whiteKeyNote(lit[0]!) ?? whiteKeyNote(lit[0]! - 1)!;
+    const black = whiteKeyNote(lit[0]!) === undefined;
     const keys = (
       <PianoKeyboard
         view={prompt.keyboard}
         fit
         middleC={prompt.keyboard.reference === undefined}
         dot={prompt.keyboard.reference}
-        label={t(keyboardLabel(prompt.keyboard), {
+        label={t(keyboardLabel(prompt.keyboard, black), {
           count: whiteKeys,
           middle: diatonicDistance(first, MIDDLE_C) + 1,
-          lit: diatonicDistance(first, whiteKeyNote(lit[0]!)!) + 1,
+          lit: diatonicDistance(first, white) + 1,
         })}
         noteName={(n) => noteName(n.note)}
       />
@@ -121,7 +141,8 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
       </div>
     );
   }
-  const title = writeQuestionText(t, prompt);
+  // T9: a note written under a key signature, without repeating its signs
+  const title = (question.key && t9PlaceTitle(t, prompt)) || writeQuestionText(t, prompt);
   const feedback =
     grade &&
     result &&
@@ -179,6 +200,139 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
             onListen={() => void playNote(rightNote ?? noteAtStep(result.right, clef))}
             onContinue={game.next}
           />
+        )
+      }
+    />
+  );
+}
+
+/**
+ * T9 (AC45) · "Escreva Ré, Mi, Fá♯ em ordem, sem repetir os sinais da armadura": the first note is
+ * written (never counted); each name after it is moved to its place with ↑ and ↓ and put with
+ * "Pôr a nota"; "Desfazer" takes the last one back, and "Pronto" sends the places in order. Only
+ * places are written: the key signature gives the signs.
+ */
+function RowPlaceView({ question, game, paused, frame }: QuestionViewProps<'place'>) {
+  const { t } = useTranslation();
+  const { grade, current } = game;
+  const prompt = question.prompt as Extract<typeof question.prompt, { type: 'row' }>;
+  const clef = question.clefSign ?? 'treble';
+  const [placed, setPlaced] = useState<number[]>([]);
+  const [step, setStep] = useState(question.start);
+  const open = !grade && game.pending === undefined && !paused;
+  // the names start with the note already written (the first one), never placed by the student
+  const given = question.context ? 1 : 0;
+  const toPlace = prompt.names.length - given;
+  const done = placed.length >= toPlace;
+  const sent = grade && 'steps' in grade.answer ? grade.answer.steps : undefined;
+  const right = grade?.result.correctSteps;
+  const move = (by: 1 | -1) => {
+    if (!open || done) return;
+    setStep((now) => Math.min(question.maxStep, Math.max(question.minStep, now + by)));
+  };
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        move(event.key === 'ArrowUp' ? 1 : -1);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+  const notes: StaffNote[] = [];
+  if (question.context) notes.push({ note: noteAtStep(question.context.step, clef), label: '1' });
+  const written = sent ?? placed;
+  written.forEach((at, i) =>
+    notes.push({
+      note: noteAtStep(at, clef),
+      label: String(i + given + 1),
+      ...(right ? { tone: right[i] === at ? ('correct' as const) : ('tapped' as const) } : {}),
+    }),
+  );
+  if (!grade && !done)
+    notes.push({ note: noteAtStep(step, clef), tone: 'moving', label: String(placed.length + given + 1) });
+  const names = prompt.names.map(spelledName);
+  const result = grade ? resultOf(grade.result) : undefined;
+  const rightCount = right && sent ? right.filter((s, i) => sent[i] === s).length : 0;
+  const feedback = result && rowFeedback(t, result, rightCount, toPlace);
+  const arrow = (by: 1 | -1) => (
+    <button
+      type="button"
+      aria-label={t(by === 1 ? 'staff.write.up' : 'staff.write.down')}
+      disabled={!open || done || (by === 1 ? step >= question.maxStep : step <= question.minStep)}
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={() => move(by)}
+      className="flex h-16 min-w-16 flex-1 items-center justify-center rounded-xl border-2 border-primaria bg-fundo text-primaria transition-transform enabled:active:scale-[0.97] disabled:opacity-40"
+    >
+      <Icon name={by === 1 ? 'arrow-up' : 'arrow-down'} size={32} />
+    </button>
+  );
+  return (
+    <RoundTemplate
+      {...frame}
+      question={t9PlaceTitle(t, prompt) ?? ''}
+      questionHint={grade ? undefined : t('keysig.place.rowHint')}
+      stimulus={
+        <>
+          <Staff
+            notes={notes}
+            clef={clef}
+            keySigns={question.key}
+            label={t('staff.write.staffLabel', { clef: clefName(t, clef) })}
+          />
+          <p aria-live="polite" className="sr-only">
+            {!grade && !done ? barePlace(t, noteAtStep(step, clef), clef) : ''}
+          </p>
+        </>
+      }
+      tight={Boolean(grade)}
+      answers={
+        !grade && (
+          <div className="flex flex-col gap-3">
+            <p className="text-lg leading-7 font-bold">
+              {done ? names.join(', ') : t('keysig.place.next', { name: names[placed.length + given] ?? '' })}
+            </p>
+            <div className="flex gap-3">
+              {arrow(1)}
+              {arrow(-1)}
+              <Button
+                variant="secondary"
+                className="min-h-16 flex-[2]"
+                disabled={!open || done}
+                onClick={() => setPlaced((now) => [...now, step])}
+              >
+                {t('keysig.place.put')}
+              </Button>
+            </div>
+            <div className="flex gap-3">
+              <Button
+                variant="secondary"
+                className="min-h-14 flex-1"
+                disabled={!open || placed.length === 0}
+                onClick={() => {
+                  setStep(placed.at(-1)!);
+                  setPlaced((now) => now.slice(0, -1));
+                }}
+              >
+                {t('keysig.write.undo')}
+              </Button>
+              <Button
+                className="min-h-14 flex-[2]"
+                disabled={!open || !done}
+                onClick={() => game.answer({ steps: placed })}
+              >
+                {t('staff.write.ready')}
+              </Button>
+            </div>
+          </div>
+        )
+      }
+      feedback={
+        feedback &&
+        result && (
+          <Feedback key={current} result={result} title={feedback.title} line={feedback.line} onContinue={game.next} />
         )
       }
     />

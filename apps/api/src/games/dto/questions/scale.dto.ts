@@ -5,7 +5,7 @@
 import { SCALE_SEQUENCE_ASKS, type ScaleSequenceAsk } from '@clube/games';
 import { type Clef } from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { CLEFS, PitchDto, UP_DOWN, oneOfBy } from './parts.dto.js';
+import { CLEFS, KeyStaffDto, MeterScoreDto, PitchDto, UP_DOWN, oneOfBy } from './parts.dto.js';
 import { SpelledNameDto, WrittenNoteDto } from './pitch.dto.js';
 
 export class NameScaleItemDto {
@@ -45,6 +45,10 @@ export class ScaleSequenceQuestionDto {
   @ApiPropertyOptional({ description: 'EM25: the letter and the sign are chosen apart' }) readonly spelling?: boolean;
   @ApiPropertyOptional({ type: ScaleStaffDto, description: 'EM42: the written notes to read' })
   readonly staff?: ScaleStaffDto;
+  @ApiPropertyOptional({ type: KeyStaffDto, description: 'T9 (AC28, AC40): a key signature and the notes to read' })
+  readonly keyStaff?: KeyStaffDto;
+  @ApiPropertyOptional({ type: MeterScoreDto, description: 'T9 (AC50): a bar to read' })
+  readonly score?: MeterScoreDto;
 }
 
 /** Every class of T8, for Swagger to document. */

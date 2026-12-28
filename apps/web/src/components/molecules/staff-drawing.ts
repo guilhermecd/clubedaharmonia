@@ -1,12 +1,14 @@
 import {
   type Clef,
   type Figure,
+  type TimeSignature,
   type PitchedNote,
   type PrintedSign,
   type Stem,
   isBeamable,
   stemSide,
 } from '@clube/theory';
+import { type DrawnKeySign, type HeaderPlaces, drawHeader, keySignX, placeHeader } from './key-drawing';
 
 /** A note to draw: whole note (no stem), with its color and, if any, a word under it. */
 export interface DrawnNote {
@@ -75,6 +77,20 @@ export interface StaffDrawing {
   tall?: TallStaff | undefined;
   /** Room for a stem going out of the staff, up or down. */
   stems?: boolean | undefined;
+  /** T9: the key signature after the clef (an empty list draws no sign; absent: none, as before T9). */
+  key?: readonly DrawnKeySign[] | undefined;
+  /** T9 (AC01): a time signature after the key signature. */
+  time?: TimeSignature | undefined;
+  /** T9 (AC01, AC03): numbers under parts of the header and under the sign of the first note. */
+  regions?: StaffRegions | undefined;
+}
+
+/** T9: the numbers under the parts of a staff (the clef, the key signature, the time signature, a local sign). */
+export interface StaffRegions {
+  clef?: number | undefined;
+  key?: number | undefined;
+  time?: number | undefined;
+  local?: number | undefined;
 }
 
 /** Units between staff lines, and where the top and the bottom line are drawn. */
@@ -178,7 +194,7 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
   await document.fonts?.load('30px Bravura');
 
   const { width, lineColor, numbers, tall = false, stems = false } = drawing;
-  const withText = drawing.notes.some((n) => n.label);
+  const withText = drawing.notes.some((n) => n.label) || Boolean(drawing.regions);
   container.replaceChildren();
   const renderer = new Renderer(container as HTMLDivElement, Renderer.Backends.SVG);
   renderer.resize(width, VIEW_TOP + staffHeight(withText, undefined, tall, stems, drawing.clef));
@@ -190,6 +206,8 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
   const margin = numbers ? 14 : 0;
   const stave = new Stave(margin, 0, width - margin);
   if (drawing.clef) stave.addClef(drawing.clef);
+  const header: HeaderPlaces | undefined =
+    drawing.key || drawing.time ? placeHeader(stave, drawing.key?.length ?? 0, Boolean(drawing.time)) : undefined;
   stave.setContext(context).draw();
 
   const staveNotes = drawing.notes.map((drawn) => {
@@ -224,6 +242,7 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
 
   const svg = container.querySelector('svg');
   if (!svg) return;
+  if (header) drawHeader(svg, stave, header, drawing.key ?? [], drawing.time, lineColor);
 
   const minSize = drawing.screenWidth ? (MIN_TEXT_PX * width) / drawing.screenWidth : 0;
   // the numbers stay at 16px, so they never touch each other
@@ -253,6 +272,20 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
       addText(svg, textSize, label, x, BOTTOM_LINE + (stems ? STEM_MARGIN + 6 : TEXT_BELOW[String(tall)]!), lineColor);
     }
   });
+  if (header && drawing.regions) {
+    const { clef, key, time, local } = drawing.regions;
+    const y = BOTTOM_LINE + TEXT_BELOW[String(tall)]!;
+    const signs = drawing.key?.length ?? 0;
+    const firstNote = staveNotes[0];
+    const at: [number | undefined, number][] = [
+      [clef, header.clef + 18],
+      // under the middle of the key signature, whatever its number of signs
+      [key, signs > 0 ? (keySignX(header, 0) + keySignX(header, signs - 1)) / 2 : header.key + 6],
+      [time, header.time + 12],
+      [local, firstNote ? firstNote.getAbsoluteX() - 6 : header.time],
+    ];
+    for (const [number, x] of at) if (number !== undefined) addText(svg, textSize, String(number), x, y, lineColor);
+  }
   if (drawing.litLine) {
     const line = document.createElementNS(SVG, 'line');
     const y = String(stave.getYForLine(5 - drawing.litLine.number));

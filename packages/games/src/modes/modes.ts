@@ -189,6 +189,10 @@ export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
     // T8: what is built (its part and level make the Revisão subject)
     case 'scaleSequence':
       return `scaleSequence:${q.ask}`;
+    // T9: what is written or linked (its part and level make the Revisão subject)
+    case 'keySignature':
+    case 'keyPairs':
+      return `${q.kind}:${q.ask}`;
     // T1 v2.0: what was built (the order or the arrows), never a note
     case 'soundSequence':
       return `soundSequence:${q.ask}:${q.answer.join('-')}`;
@@ -216,7 +220,9 @@ export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
         p.type === 'measure' ||
         // T8: a scale built on the keyboard, any key of a scale in a stretch
         p.type === 'scalePath' ||
-        p.type === 'inScale'
+        p.type === 'inScale' ||
+        // T9: notes read under a key signature
+        p.type === 'keyStaff'
       ) {
         return `find:${p.type}`;
       }

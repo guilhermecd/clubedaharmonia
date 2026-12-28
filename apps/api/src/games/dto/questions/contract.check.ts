@@ -37,6 +37,10 @@ import type {
   PublicNotePairsQuestion,
   PublicPathSequenceQuestion,
   PublicScaleSequenceQuestion,
+  PublicKeySignatureQuestion,
+  PublicKeyPairsQuestion,
+  KeyCard,
+  KeyStaff,
   ScaleItem,
   PitchOption,
   PitchVisual,
@@ -51,6 +55,8 @@ import type * as Q from './questions.dto.js';
 import type * as P from './pitch.dto.js';
 import type * as R from './rhythm.dto.js';
 import type * as S from './scale.dto.js';
+import type * as K from './keysig.dto.js';
+import type { KeyStaffDto } from './parts.dto.js';
 
 type DeepMutable<T> = T extends readonly (infer U)[]
   ? DeepMutable<U>[]
@@ -101,6 +107,10 @@ export const CONTRACT: Record<string, true> = {
   pitchClaim: true satisfies Same<P.PitchClaimDto, PitchClaim>,
   scaleSequence: true satisfies Same<S.ScaleSequenceQuestionDto, PublicScaleSequenceQuestion>,
   scaleItem: true satisfies Same<S.ScaleItemDto, ScaleItem>,
+  keySignature: true satisfies Same<K.KeySignatureQuestionDto, PublicKeySignatureQuestion>,
+  keyPairs: true satisfies Same<K.KeyPairsQuestionDto, PublicKeyPairsQuestion>,
+  keyCard: true satisfies Same<K.KeyCardDto, KeyCard>,
+  keyStaff: true satisfies Same<KeyStaffDto, KeyStaff>,
   // every kind has its class
   all: true satisfies Same<Q.QuestionDto, PublicQuestion>,
 };

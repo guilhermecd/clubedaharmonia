@@ -18,3 +18,4 @@ export * from './rhythm';
 export * from './meter';
 export * from './accidentals';
 export * from './major-scale';
+export * from './key-signature';

@@ -10,6 +10,7 @@ import { type MeterNote, type RhythmSymbol, type TimeSignature, notesUnits, unit
 import type { TFunction } from 'i18next';
 import { noteName } from './note-name';
 import { figureName, unitsText } from './rhythm-text';
+import { keyWords } from './keysig-text';
 
 /*
  * T6 · Compasso simples: the words of the questions, options, labels and feedback (texts in
@@ -50,7 +51,9 @@ export function scoreLabel(t: TFunction, score: MeterScore): string {
   const sign = score.sign === 'common' ? 'C' : score.sign === 'cut' ? f('meter.labels.cut') : undefined;
   const head = score.time ? f('meter.labels.time', { time: sign ?? timeText(score.time) }) : f('meter.labels.noTime');
   const end = score.end === 'final' ? [f('meter.labels.finalBar')] : [];
-  return `${head}: ${[...items, ...end].join(', ')}`;
+  // T9: the key signature after the clef, said by the places of its signs
+  const key = score.key ? `${keyWords(t, score.key)}, ` : '';
+  return `${key}${head}: ${[...items, ...end].join(', ')}`;
 }
 
 /** Marks of the pulse for screen readers: "forte, fraco, fraco | forte…". */

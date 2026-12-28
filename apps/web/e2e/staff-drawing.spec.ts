@@ -25,6 +25,20 @@ const pairs = [
 /** Hastes: Dó3 to Lá4 on the treble clef; a stem going the wrong way is only drawn on the notes inside the staff. */
 const stemUp = every.filter(([step]) => step! >= -2 && step! <= 8);
 const stemDown = every.filter(([step]) => step! >= 0 && step! <= 10);
+/** T9: the two sharps and the two flats taught, and signs on the outer spaces (the builder moves them from -1 to 9). */
+const sharps = [
+  { sign: 'sharp', step: 8 },
+  { sign: 'sharp', step: 5 },
+] as const;
+const flats = [
+  { sign: 'flat', step: 4 },
+  { sign: 'flat', step: 7 },
+] as const;
+const outer = [
+  { sign: 'flat', step: 9 },
+  { sign: 'sharp', step: -1 },
+  { sign: 'sharp', step: 9 },
+] as const;
 const CASES: StaffCase[] = [
   { name: 'card', width: 328, staves: [...every, ...sequences] },
   { name: 'card with words', width: 328, labels: true, staves: pairs },
@@ -40,6 +54,17 @@ const CASES: StaffCase[] = [
   { name: 'card, stem down', width: 328, stem: 'down', staves: stemDown },
   { name: 'small answer, stem up', width: 130, option: true, oneNote: true, stem: 'up', staves: stemUp },
   { name: 'small answer, stem down', width: 130, option: true, oneNote: true, stem: 'down', staves: stemDown },
+  { name: 'card with two sharps', width: 328, keySigns: [...sharps], staves: [[], ...pairs, ...sequences] },
+  { name: 'card with two flats', width: 328, keySigns: [...flats], staves: [[], ...pairs] },
+  { name: 'card with signs out of the staff', width: 328, keySigns: [...outer], staves: [[], [4]] },
+  { name: 'key signature only', width: 220, compact: true, keySigns: [...outer], staves: [[]] },
+  {
+    name: 'answer with a key signature',
+    width: 160,
+    option: true,
+    keySigns: [...sharps],
+    staves: [[], [LOWEST], [HIGHEST]],
+  },
 ];
 
 /** The real `Staff` of the app, alone on a page. */

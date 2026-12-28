@@ -3,7 +3,8 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/atoms';
 import type { KeyMark } from '../components/molecules/PianoKeyboard';
-import { AnswerGrid, MeterScoreView, PianoKeyboard, RhythmLine, Staff } from '../components/molecules';
+import { AnswerGrid, KeyStaffView, MeterScoreView, PianoKeyboard, RhythmLine, Staff } from '../components/molecules';
+import { keyStaffLabel } from '../game-text/keysig-text';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import { clefName } from '../game-text/clef-text';
@@ -77,9 +78,11 @@ export function ListenView({ question, game, paused, frame }: QuestionViewProps<
           ? t5OptionLabel(t, o, i)
           : o.kind === 'pulses' || o.kind === 'score'
             ? t6OptionLabel(t, o, i)
-            : o.kind === 'staff'
-              ? `${t('listen.staffOption', { number: i + 1 })}: ${question.replayAfterAnswer ? staffPlacesLabel(t, o.value) : optionLabel(t, o)}`
-              : optionLabel(t, o),
+            : o.kind === 'keyStaff' || o.kind === 'keySignature'
+              ? `${t('listen.staffOption', { number: i + 1 })}: ${optionLabel(t, o)}`
+              : o.kind === 'staff'
+                ? `${t('listen.staffOption', { number: i + 1 })}: ${question.replayAfterAnswer ? staffPlacesLabel(t, o.value) : optionLabel(t, o)}`
+                : optionLabel(t, o),
   );
   // a word too long for a third of the screen next to its ✓ or ✗ ("Continuou igual")
   const longWord =
@@ -238,6 +241,8 @@ export function ListenView({ question, game, paused, frame }: QuestionViewProps<
           {question.rhythm && (
             <RhythmLine size="option" groups={question.rhythm} label={lineLabel(t, question.rhythm)} />
           )}
+          {/* T9: the notes written under a key signature (none yet in AC60), read with the sound */}
+          {question.keyStaff && <KeyStaffView staff={question.keyStaff} label={keyStaffLabel(t, question.keyStaff)} />}
           {/* T6: the written bar asked about, or the time signature given */}
           {question.score && (
             <MeterScoreView size="option" score={question.score} label={scoreLabel(t, question.score)} />
@@ -297,7 +302,13 @@ export function ListenView({ question, game, paused, frame }: QuestionViewProps<
         }
         compact={labels.some((l) => l.length > 8) || kinds.has('instrument')}
         plain={
-          kinds.has('staff') || kinds.has('rhythm') || kinds.has('figure') || kinds.has('pulses') || kinds.has('score')
+          kinds.has('staff') ||
+          kinds.has('rhythm') ||
+          kinds.has('figure') ||
+          kinds.has('pulses') ||
+          kinds.has('score') ||
+          kinds.has('keyStaff') ||
+          kinds.has('keySignature')
         }
         renderOption={
           question.options.some(isDrawn)
@@ -333,7 +344,8 @@ export function ListenView({ question, game, paused, frame }: QuestionViewProps<
       questionHint={text.hint}
       // T3 v2.0 AM/AX after the answer: the two long staves and the feedback, which plays it again
       // T2 v2.0 (T2.7): the melody's keyboard and a longer feedback after the answer
-      tight={Boolean(grade && (wideStaves || heardNames))}
+      // T9: a staff with its key signature over the answers is tall before the answer too
+      tight={Boolean((grade && (wideStaves || heardNames)) || question.keyStaff)}
       stimulus={stimulus}
       answers={answers}
       answersHint={keyQuestion ? undefined : shortcutsHint(t, question.options.length)}

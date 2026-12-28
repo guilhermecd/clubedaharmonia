@@ -1,13 +1,14 @@
-import { midiOf, whiteKeyNote } from '@clube/theory';
+import { midiOf, simpleSpellings, whiteKeyNote } from '@clube/theory';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { pathSound } from '@clube/games';
+import { attacksSound, pathSound } from '@clube/games';
 import { playKey } from '../audio/piano';
 import { playSound, stopSounds } from '../audio/sounds';
 import {
   MeterScoreView,
   KeyboardMinimap,
   type KeyMark,
+  KeyStaffView,
   type MiddleCPlace,
   PianoKeyboard,
   Staff,
@@ -22,7 +23,19 @@ import { staffNoteName } from '../game-text/staff-game-text';
 import { noteName } from '../game-text/note-name';
 import { isT7Find, t7FindFeedback, t7FindText, visualLabel } from '../game-text/pitch-text';
 import { isT8Find, t8FindFeedback, t8FindText } from '../game-text/scale-text';
+import { isT9Find, keyStaffLabel, t9FindFeedback, t9FindText } from '../game-text/keysig-text';
 import { type QuestionViewProps, highlightNote, resultOf } from './question-view';
+
+/** Plays the right path again (T7.10, T8), or the notes of a row of T9 (400 ms each, one every 500 ms). */
+function playPath(keys: string) {
+  const row = keys.startsWith('row:');
+  const midis = keys.replace('row:', '').split(',').map(Number);
+  const sound = row ? attacksSound(midis.map((m) => simpleSpellings(m)[0]!)) : pathSound(midis);
+  void stopSounds()
+    .catch(() => undefined)
+    .then(() => playSound(sound))
+    .catch(() => undefined);
+}
 
 /** What is said over the 15 keys: what the dot is, or which way to drag to find it. */
 const MIDDLE_C_LINE = {
@@ -56,13 +69,17 @@ export function FindView({ question, game, part, paused, frame }: QuestionViewPr
   // T7.10 and T8, Caminho das notas: one key per step, a key may come again; "Apagar" and "Pronto".
   // T8 (EM15): the keys given before the start are lit too; the start is the last lit key
   const path = question.prompt.type === 'path' || question.prompt.type === 'scalePath';
+  // T9 (AC41): the notes of a staff tapped in order, one key each; "Apagar" and "Pronto" as a path
+  const row = question.prompt.type === 'keyStaff' && question.taps > 1;
   const start = question.keyboard.lit.at(-1);
   const prompt = isT7Find(question.prompt)
     ? t7FindText(t, question.prompt, question.keyboard.lit)
     : isT8Find(question.prompt)
       ? t8FindText(t, question.prompt, question.keyboard.lit)
-      : findPromptText(t, question.prompt, multi ? 0 : question.taps);
-  const confirm = Boolean(question.confirm);
+      : isT9Find(question.prompt)
+        ? t9FindText(t, question.prompt)
+        : findPromptText(t, question.prompt, multi ? 0 : question.taps);
+  const confirm = Boolean(question.confirm) && !row;
   const reference = question.keyboard.reference;
   const tap = (midi: number) => {
     if (multi) {
@@ -71,7 +88,7 @@ export function FindView({ question, game, part, paused, frame }: QuestionViewPr
       setTaps({ question: current, keys });
       return;
     }
-    if (path) {
+    if (path || row) {
       void playKey(midi);
       if (grade || game.pending !== undefined || tapped.length >= question.taps) return;
       setTaps({ question: current, keys: [...tapped, midi] });
@@ -95,12 +112,11 @@ export function FindView({ question, game, part, paused, frame }: QuestionViewPr
     if (rightKey !== undefined) void playKey(rightKey);
   }, [rightKey, current]);
   // T7.10 and T8: after the answer, the right path sounds from its start (FICHA: "tocar caminho correto")
-  const rightPath = path && grade ? [start!, ...(grade.result.correctKeys ?? [])].join(',') : undefined;
-  const playPath = (keys: string) =>
-    void stopSounds()
-      .catch(() => undefined)
-      .then(() => playSound(pathSound(keys.split(',').map(Number))))
-      .catch(() => undefined);
+  // T9 (AC41): the notes of the row as the questions play them; "row:" marks them in the key
+  const rightPath =
+    (path || row) && grade
+      ? `${row ? 'row:' : ''}${[...(row ? [] : [start!]), ...(grade.result.correctKeys ?? [])].join(',')}`
+      : undefined;
   useEffect(() => {
     if (rightPath !== undefined) playPath(rightPath);
   }, [rightPath, current]);
@@ -134,31 +150,35 @@ export function FindView({ question, game, part, paused, frame }: QuestionViewPr
     grade &&
     (isT7Find(question.prompt)
       ? t7FindFeedback(t, question.prompt, resultOf(grade.result), answeredKeys, start, grade.result.correctKeys ?? [])
-      : isT8Find(question.prompt)
-        ? t8FindFeedback(
-            t,
-            question.prompt,
-            resultOf(grade.result),
-            answeredKeys,
-            start,
-            grade.result.correctKeys ?? [],
-          )
-        : findFeedback(
-            t,
-            question.prompt,
-            answeredKeys,
-            resultOf(grade.result),
-            grade.result.correctKeys ?? [],
-            readsWithClefs(part) ? clef : undefined,
-            Boolean(question.naturalOnly),
-            multi,
-          ));
+      : isT9Find(question.prompt)
+        ? t9FindFeedback(t, question.prompt, resultOf(grade.result), answeredKeys, grade.result.correctKeys ?? [])
+        : isT8Find(question.prompt)
+          ? t8FindFeedback(
+              t,
+              question.prompt,
+              resultOf(grade.result),
+              answeredKeys,
+              start,
+              grade.result.correctKeys ?? [],
+            )
+          : findFeedback(
+              t,
+              question.prompt,
+              answeredKeys,
+              resultOf(grade.result),
+              grade.result.correctKeys ?? [],
+              readsWithClefs(part) ? clef : undefined,
+              Boolean(question.naturalOnly),
+              multi,
+            ));
   return (
     <RoundTemplate
       {...frame}
       question={'letter' in question.prompt ? highlightNote(prompt.title, question.prompt.letter) : prompt.title}
       stimulus={
-        question.prompt.type === 'measure' ? (
+        question.prompt.type === 'keyStaff' ? (
+          <KeyStaffView staff={question.prompt.staff} label={keyStaffLabel(t, question.prompt.staff)} />
+        ) : question.prompt.type === 'measure' ? (
           <MeterScoreView
             score={question.prompt.score}
             label={visualLabel(t, { type: 'measure', score: question.prompt.score })}
@@ -186,17 +206,20 @@ export function FindView({ question, game, part, paused, frame }: QuestionViewPr
       }
       wideAnswers={question.keyboard.whiteKeys > 7}
       // T2.6 (15 white keys): the feedback is long, and the keyboard stays clear of it
-      tight={Boolean((staffNote || question.keyboard.whiteKeys > 8) && grade)}
+      // T9: a staff with its key signature over a long keyboard is tall before the answer too
+      tight={Boolean(((staffNote || question.keyboard.whiteKeys > 8) && grade) || question.prompt.type === 'keyStaff')}
       questionHint={
         path && !grade
           ? `${prompt.hint ?? ''} ${t('pitch.find.stepsDone', { done: tapped.length, total: question.taps })}`
-          : question.taps > 1 && !grade && tapped.length > 0
-            ? t('find.tapsLeft', { count: left })
-            : confirm && !grade
-              ? t('find.confirmHint')
-              : question.groupArea && !grade
-                ? t('find.hintGroupArea')
-                : prompt.hint
+          : row && !grade
+            ? `${prompt.hint ?? ''} ${t('keysig.find.rowDone', { done: tapped.length, total: question.taps })}`
+            : question.taps > 1 && !grade && tapped.length > 0
+              ? t('find.tapsLeft', { count: left })
+              : confirm && !grade
+                ? t('find.confirmHint')
+                : question.groupArea && !grade
+                  ? t('find.hintGroupArea')
+                  : prompt.hint
       }
       answers={
         <>
@@ -234,7 +257,7 @@ export function FindView({ question, game, part, paused, frame }: QuestionViewPr
             groupAreas={Boolean(question.groupArea)}
             noteName={(n) => noteName(n.note)}
           />
-          {path && !grade && (
+          {(path || row) && !grade && (
             <div className="flex gap-3">
               <Button
                 variant="secondary"

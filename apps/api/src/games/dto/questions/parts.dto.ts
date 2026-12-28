@@ -19,6 +19,8 @@ import {
   type Clef,
   FIGURES,
   type Figure,
+  KEY_SIGNS,
+  type KeySign,
   LETTERS,
   type Letter,
   METER_BEATS,
@@ -44,6 +46,30 @@ export class NoteNameDto {
 
   @ApiProperty({ enum: [-2, -1, 0, 1, 2], description: '-2 double flat, -1 flat, 0 natural, 1 sharp, 2 double sharp' })
   readonly accidental: Accidental;
+}
+
+/** A name as an option shows it: the letter and the sign printed after it ("Lá♭"). */
+export class SpelledNameDto {
+  @ApiProperty({ enum: LETTERS }) readonly letter: Letter;
+  @ApiProperty({ enum: PRINTED_SIGNS, description: 'The sign printed after the letter: none, ♯, ♭ or ♮' })
+  readonly sign: PrintedSign;
+}
+
+/** A note as it is written on a staff: its place (letter and octave) and the sign printed before it. */
+export class WrittenNoteDto {
+  @ApiProperty({ enum: LETTERS }) readonly letter: Letter;
+  @ApiProperty({ example: 4, description: 'Octave of the written place (Dó central = 4)' }) readonly octave: number;
+  @ApiProperty({ enum: PRINTED_SIGNS, description: 'The sign printed before the note: none, ♯, ♭ or ♮' })
+  readonly sign: PrintedSign;
+  @ApiPropertyOptional({ description: 'Tied from the note before it: the same sound goes on' })
+  readonly tiedFromPrevious?: boolean;
+}
+
+/** T9: one sign of a key signature as drawn: ♯ or ♭ and its place (steps above the bottom line). */
+export class KeySignSymbolDto {
+  @ApiProperty({ enum: KEY_SIGNS }) readonly sign: KeySign;
+  @ApiProperty({ example: 8, description: 'Steps above the bottom line (line 5 = 8, the space above = 9)' })
+  readonly step: number;
 }
 
 /** A note at a height: its name and octave (scientific: Dó central = C4). */
@@ -230,6 +256,36 @@ export class MeterScoreDto {
   readonly fullRest?: boolean;
   @ApiPropertyOptional({ description: 'T7.6: the note asked about, outlined, by its place' })
   readonly marked?: number;
+  @ApiPropertyOptional({ type: [KeySignSymbolDto], description: 'T9: the key signature after the clef' })
+  readonly key?: readonly KeySignSymbolDto[];
+  @ApiPropertyOptional({
+    type: 'array',
+    items: { allOf: [{ $ref: '#/components/schemas/SpelledNameDto' }], nullable: true },
+    description: 'T9 (AC53, AC55): a name written under each note (null: none)',
+  })
+  readonly labels?: readonly (SpelledNameDto | null)[];
+}
+
+/** T9: the numbers under the parts of a staff (AC01, AC03). */
+export class KeyRegionsDto {
+  @ApiPropertyOptional() readonly clef?: number;
+  @ApiPropertyOptional() readonly key?: number;
+  @ApiPropertyOptional() readonly time?: number;
+  @ApiPropertyOptional() readonly local?: number;
+}
+
+/** T9: a staff with its clef, key signature (drawn by the convention) and isolated notes. */
+export class KeyStaffDto {
+  @ApiProperty({ enum: CLEFS }) readonly clef: Clef;
+  @ApiProperty({ type: [KeySignSymbolDto], description: 'Empty: the key signature with no sign' })
+  readonly signs: readonly KeySignSymbolDto[];
+  @ApiProperty({ type: [WrittenNoteDto] }) readonly notes: readonly WrittenNoteDto[];
+  @ApiPropertyOptional({ type: TimeSignatureDto, description: 'AC01: a time signature after the key signature' })
+  readonly time?: TimeSignatureDto;
+  @ApiPropertyOptional({ description: 'The note outlined, by its place' }) readonly marked?: number;
+  @ApiPropertyOptional({ description: 'AC05: each note numbered from 1' }) readonly numbered?: boolean;
+  @ApiPropertyOptional({ type: KeyRegionsDto, description: 'AC01, AC03: numbers under the parts of the staff' })
+  readonly regions?: KeyRegionsDto;
 }
 
 /** Marks of the pulse, each with its weight (or none). */
@@ -294,6 +350,17 @@ export class KeysOptionDto {
   readonly value: KeyboardDto;
 }
 
+export class KeyStaffOptionDto {
+  @ApiProperty({ enum: ['keyStaff'] }) readonly kind: 'keyStaff';
+  @ApiProperty({ type: KeyStaffDto, description: 'T9 (AC59): a staff with a key signature and notes' })
+  readonly value: KeyStaffDto;
+}
+export class KeySignatureOptionDto {
+  @ApiProperty({ enum: ['keySignature'] }) readonly kind: 'keySignature';
+  @ApiProperty({ type: KeyStaffDto, description: 'T9 (AC60): a key signature alone (its notes are the question’s)' })
+  readonly value: KeyStaffDto;
+}
+
 export const LISTEN_OPTIONS = {
   text: TextOptionDto,
   arrow: ArrowOptionDto,
@@ -313,6 +380,8 @@ export const LISTEN_OPTIONS = {
   leap: LeapOptionDto,
   steps: StepsOptionDto,
   keys: KeysOptionDto,
+  keyStaff: KeyStaffOptionDto,
+  keySignature: KeySignatureOptionDto,
 } as const;
 export type ListenOptionDto = InstanceType<(typeof LISTEN_OPTIONS)[keyof typeof LISTEN_OPTIONS]>;
 

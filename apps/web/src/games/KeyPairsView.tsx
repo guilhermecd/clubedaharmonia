@@ -1,0 +1,59 @@
+import type { KeyCard } from '@clube/games';
+import { useTranslation } from 'react-i18next';
+import { KeyStaffView, PairsBoard } from '../components/molecules';
+import { Feedback } from '../components/organisms';
+import { RoundTemplate } from '../components/templates';
+import { keyCardWords, keyPairsFeedback, keyPairsTitle, keyStaffLabel } from '../game-text/keysig-text';
+import { type QuestionViewProps, resultOf } from './question-view';
+
+/**
+ * T9 · Pares (AC03, AC11, AC18, AC27): three cards linked to three, one each. A key signature is
+ * drawn on a small staff of its clef; numbers, functions, counts and scales are written. AC03 shows
+ * the staff with its numbered parts above the cards. ✓ all 3, ~ 1, ✗ none. Nothing sounds: the
+ * question is about the writing.
+ */
+export function KeyPairsView({ question, game, paused, frame }: QuestionViewProps<'keyPairs'>) {
+  const { t } = useTranslation();
+  const { grade, current } = game;
+  const matches = grade?.result.correctPairs;
+  const drawn = (cards: readonly KeyCard[]) =>
+    cards.map((card) => ({
+      label: keyCardWords(t, card),
+      content:
+        card.kind === 'key' ? (
+          <span className="flex w-full justify-center">
+            <KeyStaffView option staff={{ clef: card.clef, signs: card.signs, notes: [] }} label="" />
+          </span>
+        ) : (
+          <span className="text-lg leading-6 font-extrabold">{keyCardWords(t, card)}</span>
+        ),
+    }));
+  const result = grade ? resultOf(grade.result) : undefined;
+  const feedback = result && keyPairsFeedback(t, result);
+  return (
+    <RoundTemplate
+      {...frame}
+      question={keyPairsTitle(t, question)}
+      stimulus={question.staff && <KeyStaffView staff={question.staff} label={keyStaffLabel(t, question.staff)} />}
+      tight={Boolean(grade)}
+      answers={
+        <PairsBoard
+          key={current}
+          cards={[]}
+          names={[]}
+          drawings={{ cards: drawn(question.left), partners: drawn(question.right) }}
+          disabled={game.pending !== undefined || paused}
+          matches={matches}
+          onReady={(pairs) => game.answer({ pairs })}
+        />
+      }
+      feedback={
+        grade &&
+        feedback &&
+        result && (
+          <Feedback key={current} result={result} title={feedback.title} line={feedback.line} onContinue={game.next} />
+        )
+      }
+    />
+  );
+}

@@ -72,6 +72,11 @@ export function gameOf(question: Pick<TrailQuestion, 'kind'> & { readonly spot?:
     case 'pathSequence':
     case 'scaleSequence':
       return 'sequence';
+    // T9: a key signature written on the staff, Pares of key signatures
+    case 'keySignature':
+      return 'place';
+    case 'keyPairs':
+      return 'pairs';
     default:
       return kind;
   }
@@ -146,6 +151,10 @@ export function questionType(q: TrailQuestion): string {
       return `scaleSequence:${q.ask}`;
     case 'place':
       return `place:${q.prompt.type}`;
+    // T9: what is written or linked
+    case 'keySignature':
+    case 'keyPairs':
+      return `${q.kind}:${q.ask}`;
     case 'listen': {
       const right = q.options[q.correctIndex]!;
       if (right.kind === 'staff' || right.kind === 'names') return `listen:${q.prompt}:${shapeOf(right.value)}`;
@@ -173,6 +182,9 @@ export function rightAnswerKey(q: TrailQuestion): string | undefined {
   if (q.kind === 'pathSequence') return q.answer.join('-');
   // T8: names or steps in order; a melody has many right ones
   if (q.kind === 'scaleSequence') return q.ask === 'melody' ? undefined : q.answer.join('-');
+  // T9: the key signature written, the links made
+  if (q.kind === 'keySignature') return q.answer.map((s) => `${s.sign}${s.step}`).join('-') || 'empty';
+  if (q.kind === 'keyPairs') return q.matches.join('-');
   // any right way of filling: no answer to repeat
   if (q.kind === 'fill') return undefined;
   if (!hasOptions(q)) return undefined;
@@ -207,6 +219,8 @@ export function noteAsked(q: TrailQuestion): string | undefined {
       }
       // T7.10 and T8: several keys; T8 (EM60): any key of a stretch
       if (p.type === 'path' || p.type === 'scalePath' || p.type === 'inScale') return undefined;
+      // T9: the pitch a note under a key signature sounds; a row, several
+      if (p.type === 'keyStaff') return q.targets.length === 1 ? `key:${q.targets[0]}` : undefined;
       return p.type === 'between' ? whiteKeyNote(q.targets[0]!)!.note.letter : p.letter;
     }
     case 'name':

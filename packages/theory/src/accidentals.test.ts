@@ -4,7 +4,6 @@ import {
   accidentalOfSign,
   areEnharmonicPitches,
   distanceClass,
-  effectivePitches,
   naturalStep,
   pathKeys,
   pathStepsRight,
@@ -14,6 +13,7 @@ import {
   simpleSpellings,
   spellWithLetter,
 } from './accidentals';
+import { effectivePitches } from './key-signature';
 import { LETTERS, type Letter } from './notes';
 import { type PitchedNote, midiOf, parsePitchedNote as p, samePitchedNote, toScientificPitch } from './staff';
 

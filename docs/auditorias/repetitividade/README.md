@@ -1,6 +1,6 @@
 # Auditoria de repetitividade das questões
 
-Diagnóstico de 28/12/2026 sobre quanto as rodadas da T1 à T9 repetem questões, dentro de uma rodada e entre rodadas seguidas, e o que a Fase 11.1 mudou. A regra permanente que saiu dela está em [docs/arquitetura.md](../../arquitetura.md#diversidade-das-questões-diretriz-permanente-fase-111).
+Diagnóstico de 28/12/2026 sobre quanto as rodadas da T1 à T9 repetem questões, dentro de uma rodada e entre rodadas seguidas, e o que as Fases 11.1 e 11.2 mudaram. A regra permanente que saiu dela está em [docs/arquitetura.md](../../arquitetura.md#diversidade-das-questões-diretriz-permanente-fases-111-e-112).
 
 | Documento | O que é |
 |---|---|
@@ -12,7 +12,7 @@ Diagnóstico de 28/12/2026 sobre quanto as rodadas da T1 à T9 repetem questões
 | [MATRIZ.md](MATRIZ.md) | a matriz completa das 186 unidades, com a memória da Fase 11.2 |
 | [EXEMPLOS.md](EXEMPLOS.md) | rodadas reais sucessivas do diagnóstico, com as repetições marcadas |
 
-**Situação:** Frente A implementada na Fase 11.1 e Frente B na Fase 11.2. A Frente C espera aprovação.
+**Situação:** Frente A integrada na Fase 11.1 (PR #82) e Frente B na Fase 11.2 (PR #83), ambas encerradas. A Frente C espera aprovação.
 
 ## Reproduzir
 

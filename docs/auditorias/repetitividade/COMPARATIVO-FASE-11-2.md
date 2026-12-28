@@ -91,7 +91,15 @@ A revisão perguntou se uma questão lida do histórico tem a mesma assinatura d
 
 Aprovadas: a memória pela assinatura musical, os pesos em camadas (na rodada 1.000.000 e 1.000; recente 3, 2 e 1), o sorteio sem memória depois de 100 tentativas, a memória que segue o aluno e não a turma, o teste do professor sem memória, o teste por média no lugar do teste rodada a rodada e o efeito dos bancos pequenos na sobreposição com as 3 anteriores. **Ressalva registrada:** numa rodada deixada no meio, tomar como vista a questão que estava na tela é uma aproximação aceitável, não uma confirmação de que o aluno a viu.
 
-## 6. Limitações
+## 6. Limitações e ressalvas para acompanhamento
+
+A Frente B está encerrada (PR #83). Ficam duas ressalvas para acompanhar depois:
+
+- **Os índices de repetição são de simulação.** São referências do comportamento do motor, não resultados comprovados em produção: o histórico simulado é de rodadas terminadas e sequências de 10 rodadas, sem alunos reais. Medir de verdade pede ler `game_sessions` da homologação ou da produção (por exemplo, a sobreposição de cada rodada com as 3 anteriores do mesmo aluno), o que ainda não existe.
+- **Desempenho da T2.7 N3.** Média de 11 ms, p95 de 33 ms, e uma rodada isolada de 223 ms na medição final (93 ms na medição anterior com memória; 76 ms sem memória). Acompanhar quando houver métricas de tempo de resposta da abertura de rodada; se o pico se repetir, o primeiro lugar a olhar é o custo das candidatas desse nível.
+
+Limitações da medição:
+
 
 - **A simulação usa histórico de rodadas terminadas.** Rodadas deixadas no meio entram na API com menos questões; não foram simuladas à parte.
 - **A rodada depende do histórico.** As mesmas entradas dão a mesma rodada, mas a semente gravada sozinha não refaz uma rodada antiga; a correção e a retomada usam a cópia gravada.

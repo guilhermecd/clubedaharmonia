@@ -313,7 +313,7 @@ Este documento concentra as regras permanentes; o CLAUDE.md é o resumo operacio
 | Resposta a caminho: espera dita na faixa do retorno, limite de 15 s, resposta não confirmada travada | Em revisão | Fase 9.1, seção 4 deste documento |
 | Som conferido contra a música: teste das alturas enviadas ao player em toda atividade com som | Consolidada (28/12/2026) | Seção 3 deste documento; origem nos defeitos da EM25 e da T9 ([T9](trilha/T9-armaduras-de-clave/IMPLEMENTACAO.md#revisão-de-28122026-o-som)) |
 | Diversidade das questões: receita nova avaliada quanto à diversidade antes da aprovação; assinatura, resposta por valor, posição sem reposição e candidatas por lugar no motor | Consolidada (Fase 11.1, PR #82) | Seção 4 deste documento; [auditoria de repetitividade](auditorias/repetitividade/README.md) |
-| Memória das 3 últimas rodadas do nível na Trilha: preferência, não proibição; a rodada depende do histórico, a correção da cópia gravada | Em revisão (Fase 11.2) | Seção 4 deste documento; [comparativo](auditorias/repetitividade/COMPARATIVO-FASE-11-2.md) |
+| Memória das 3 últimas rodadas do nível na Trilha: preferência, não proibição; a rodada depende do histórico, a correção da cópia gravada | Consolidada (Fase 11.2, PR #83; ressalvas no comparativo, seção 6) | Seção 4 deste documento; [comparativo](auditorias/repetitividade/COMPARATIVO-FASE-11-2.md) |
 
 Pendências não são autorizações de implementação: observabilidade dos registros inválidos, formato histórico de answers.question, avisos de dependências de desenvolvimento e conferência de homologação permanecem no registro da Fase 6.2. As necessidades específicas da T5 à T12 devem ser confirmadas nas fichas vigentes, não inferidas exclusivamente da auditoria histórica.
 

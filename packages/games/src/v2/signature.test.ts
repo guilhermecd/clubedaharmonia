@@ -107,3 +107,38 @@ describe('similar questions: the same stimulus and answer, other wrong options',
     expect(sig(a).arranged).not.toBe(sig(b).arranged);
   });
 });
+
+describe('signatures do not depend on the order of the fields (Fase 11.2)', () => {
+  /** The value with the fields of every object in reverse order, arrays kept. */
+  const reversed = (value: unknown): unknown =>
+    Array.isArray(value)
+      ? value.map(reversed)
+      : value && typeof value === 'object'
+        ? Object.fromEntries(
+            Object.entries(value)
+              .reverse()
+              .map(([k, v]) => [k, reversed(v)]),
+          )
+        : value;
+
+  it.each([
+    ['T1.2', 5],
+    ['T5.6', 1],
+    ['T6.8', 1],
+    ['T7.3', 2],
+    ['T8.4', 1],
+    ['T9.5', 2],
+  ])('keeps both signatures of %s N%i with every object written in another order', (part, level) => {
+    for (const q of drawEvidencedRound(part, level, 7, 0)) {
+      expect(questionSignatures(reversed(q.question) as TrailQuestion)).toEqual(questionSignatures(q.question));
+    }
+  });
+
+  it('still tells apart two sequences with the same items in another order', () => {
+    const [q] = questionsOf('T8.1', 2, 'EM04', 1);
+    const answer = (q as Extract<TrailQuestion, { answer: readonly unknown[] }>).answer;
+    expect(answer.length).toBeGreaterThan(1);
+    const backwards = { ...q, answer: [...answer].reverse() } as TrailQuestion;
+    expect(questionSignatures(backwards).arranged).not.toBe(questionSignatures(q!).arranged);
+  });
+});

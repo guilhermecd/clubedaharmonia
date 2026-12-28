@@ -22,7 +22,7 @@ Clube da Harmonia · 28/12/2026 · branch `feat/fase-11-2-memoria-entre-rodadas`
 | Rodadas impossíveis | 0 em 186.000 | 0 em 186.000 |
 | Tentativas de rodada inteira (média · máx.) | 1,08 · 20 | 1,08 · 17 |
 | Sorteios de família por rodada (média · máx.) | 11,7 · 200 | 30,5 · 777 |
-| Tempo para montar uma rodada: média · p95 entre unidades · pior rodada | 0,8 · 4,6 · 76 ms | 2,1 · 15,3 · 104 ms |
+| Tempo para montar uma rodada: média · p95 entre unidades · pior rodada | 0,8 · 4,6 · 76 ms | 2,5 · 14,5 · 223 ms (uma rodada isolada da T2.7 N3; p95 dela 33 ms) |
 
 As referências do protótipo eram 12,6% com a rodada anterior e 25,5% com as 3 anteriores; o implementado dá 12,8% e 25,7%. A memória nunca caiu para o sorteio sem ela: nenhuma rodada precisou de 100 tentativas.
 
@@ -68,13 +68,28 @@ O que resta na T8.10 B e na T9.9 B é EM04 (uma escala possível, Dó maior) e A
 
 - **Consulta ao histórico** (`GameSessionsRepository.latestAtLevel`): usa o índice `(student_id, started_at desc)`, que já existia, filtra parte, nível, modo e versão na linha e só lê o JSON das 3 linhas devolvidas. A contagem de respostas usa o índice único `(game_sessions_id, position)`. Medida num banco descartável com 600 mil rodadas de 2.000 alunos e um aluno de 5.000 rodadas cujas 3 do nível pedido eram as mais antigas (pior caso, 4.997 linhas descartadas): **1,4 ms**, 320 páginas em cache. Para um aluno com 300 rodadas: 0,2 ms. O limite de 3 linhas não garante isso sozinho: quem garante é o índice começar pelo aluno. Nenhum índice novo é necessário enquanto um aluno tiver no máximo alguns milhares de rodadas.
 - **Leitura:** até 3 rodadas gravadas, de 3 a 26 KB cada, validadas pelo leitor de sempre.
-- **Sorteio:** com a memória, cada lugar testa mais candidatas (11,7 → 30,5 sorteios por rodada). Média de 0,8 → 2,1 ms por rodada. O nível mais pesado é a T5.6 N1 (ritmos com som): 5 → 21 ms em média e pior rodada de 104 ms, com a sobreposição dele com a rodada anterior caindo de 26,4% para 1,1%. O tempo varia uns 20% de uma medição para outra na mesma máquina.
+- **Sorteio:** com a memória, cada lugar testa mais candidatas (11,7 → 30,5 sorteios por rodada). Média de 0,8 → 2,5 ms por rodada (2,1 ms antes da assinatura independente da ordem dos campos, seção 5.1, que custa cerca de 0,4 ms). O nível mais pesado é a T5.6 N1 (ritmos com som): 5 → 21 ms em média e pior rodada de 104 ms, com a sobreposição dele com a rodada anterior caindo de 26,4% para 1,1%. O tempo varia uns 20% de uma medição para outra na mesma máquina.
 
 ## 5. Testes
 
 - `variety.test.ts`: mesma semente, rodada e histórico dão a mesma rodada; um histórico de outro nível não muda nada; com todas as questões do nível na memória, todo nível ainda sorteia uma rodada válida; em todos os níveis, a memória nunca traz de volta, em média, mais da rodada anterior do que o sorteio sem ela.
 - `apps/api/test/round-memory.e2e.test.ts`: cada rodada aberta pela API é igual ao sorteio com o histórico esperado (as 3 últimas terminadas, a mais recente primeiro; a primeira sem histórico); a rodada deixada no meio entra com as respondidas e a da tela; as rodadas de outro aluno e o teste do professor nunca entram.
 - Continuam valendo os testes da rodada interrompida (`round-recovery.e2e.test.ts`), do Desafio do dia (`daily-challenge.e2e.test.ts`) e dos modos (`modes.e2e.test.ts`), que não passam pela memória.
+
+### 5.1 Assinatura depois do banco (revisão do PR #83)
+
+A revisão perguntou se uma questão lida do histórico tem a mesma assinatura da mesma questão recém-sorteada. **Não tinha.** O `jsonb` do Postgres reordena os campos dos objetos (e o leitor validado, Zod, os escreve na ordem do esquema), e o `stableText` usava `JSON.stringify` direto, que segue a ordem dos campos. No banco de teste, a assinatura mudava depois do `jsonb` em quase todos os tipos de pergunta (sons, notas, figuras, compassos, armaduras, sequências) e, em parte deles, também depois do Zod. Na API, portanto, a memória só reconhecia parte das questões recentes. A simulação não pegou isso porque passava as questões direto, sem gravar.
+
+**Correção:** `stableText` escreve os campos de todo objeto, em qualquer profundidade, em ordem de nome, e mantém a ordem dos itens das listas (numa sequência, num ritmo ou nos sons de uma pergunta, a ordem é música). Uma função só, a mesma que a Fase 11.1 já usava.
+
+**Comprovação:**
+- `apps/api/test/signature-stability.e2e.test.ts`: 3 rodadas de cada uma das 186 unidades, todas as mecânicas, passam por `jsonb` no Postgres de teste e pelo leitor da API, com as duas assinaturas iguais nas três formas. Antes da correção, o mesmo teste falhava em 377 combinações nível × tipo de pergunta.
+- `signature.test.ts`: os objetos escritos em outra ordem dão a mesma assinatura; a mesma escala com as notas em outra ordem continua sendo outra questão.
+- **Nada muda sem histórico:** a impressão digital das rodadas das 186 unidades continua a da `main` (`b8733c08…`). A matriz com memória é idêntica byte a byte à anterior (`dados/fase-11-2-final/` contra `dados/fase-11-2/`), porque a simulação nunca reordenou campos. Os números deste documento passam a valer também para a API.
+
+### 5.2 Aprovações técnicas (revisão do PR #83, 28/12/2026)
+
+Aprovadas: a memória pela assinatura musical, os pesos em camadas (na rodada 1.000.000 e 1.000; recente 3, 2 e 1), o sorteio sem memória depois de 100 tentativas, a memória que segue o aluno e não a turma, o teste do professor sem memória, o teste por média no lugar do teste rodada a rodada e o efeito dos bancos pequenos na sobreposição com as 3 anteriores. **Ressalva registrada:** numa rodada deixada no meio, tomar como vista a questão que estava na tela é uma aproximação aceitável, não uma confirmação de que o aluno a viu.
 
 ## 6. Limitações
 

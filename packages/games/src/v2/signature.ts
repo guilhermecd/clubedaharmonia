@@ -47,12 +47,23 @@ const STIMULUS = [
 const SOUND_LABEL = /^sound(\d)$/;
 const NOTE_LABEL = /^note(\d)$/;
 
+/** An object with its fields in key order; arrays (sequences, sounds, cards) keep their order. */
+const sortedFields = (_key: string, value: unknown): unknown => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+  const sorted: Plain = {};
+  for (const key of Object.keys(value).sort()) sorted[key] = (value as Plain)[key];
+  return sorted;
+};
+
 /**
- * The text of a value. The generators always write the fields of a value in the same order, so
- * plain JSON is enough and fast (a round compares about a hundred questions, with their sounds);
- * two equal values written in different orders would only look different, never the other way.
+ * The text of a value, with the fields of every object, at any depth, in key order. A question
+ * read back from `game_sessions.questions` does not keep the order the generator wrote: Postgres
+ * `jsonb` reorders the fields and the stored reader (zod) writes them in its schema's order, and
+ * the memory of the last rounds (Fase 11.2) compares those with questions just drawn
+ * (`signature-stability.e2e.test.ts`). The order of the items of an array is kept: in a sequence,
+ * a rhythm or the sounds of a question it is part of the music.
  */
-export const stableText = (value: unknown): string => JSON.stringify(value) ?? 'undefined';
+export const stableText = (value: unknown): string => JSON.stringify(value, sortedFields) ?? 'undefined';
 
 /** A collection in which the order is only the arrangement: compared as a set (with repeats). */
 const unordered = (values: readonly unknown[]): string[] => values.map(stableText).sort();

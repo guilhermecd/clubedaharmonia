@@ -85,3 +85,11 @@ Escolhas operacionais deste fechamento: IDs T4-O01–O14 vinculados à versão 2
 Critério de controle: registrar a versão antes de alterar o contrato ativo; manter a configuração YAML do aplicativo e a ficha vigente até compatibilização. Nenhuma mudança na T5, no código ou na main. O pacote preserva os predecessores.
 
 A conferência local é simbólica, não executa o gerador, renderizador, amostras, migração ou app. Validar escolhas de elaboração durante piloto.
+
+## Fase 11.3: diversidade das receitas (Frente C, 28/12/2026)
+
+Decisão do Guilherme sobre a [auditoria de repetitividade](../../auditorias/repetitividade/DECISOES-PEDAGOGICAS.md), com os números do motor real depois das Frentes A e B ([comparativo](../../auditorias/repetitividade/COMPARATIVO-FASE-11-3.md)).
+
+| ID | Decisão | Justificativa |
+|---|---|---|
+| T4-FC1 | T4.1 N1: proposta REF×1 · CLV×3 **rejeitada**; a receita NOM×4 · REF×2 · CLV×2 · VIZ×2 fica. | No motor real, a troca quase não muda a repetição dentro da rodada (1,2% → 1,0%) e, embora reduza a sobreposição com a rodada anterior (59% → 39%), aumenta a sobreposição com as 3 anteriores (81% → 98%). As duas formas da REF ("qual é Fá?" entre Mi3 e Fá3) são as primeiras notas da clave de fá, e reconhecê-las a cada rodada é parte do objetivo. |

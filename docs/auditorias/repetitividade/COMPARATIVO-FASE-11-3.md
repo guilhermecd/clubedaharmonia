@@ -63,9 +63,9 @@ Na T8.1 N2, o caso que motivou a auditoria: a construção de Dó maior inteira 
 
 ## 3. O que continua
 
-- **Repetição na rodada ≥ 10%:** T5.3 N1 (13%, fluência registrada, T5-FC2) e T5.7 N1 (14,8%, sem decisão). Entre 5% e 10%: T2.5 N1, T3.3 N1, T6.8 N1 e T9.4 N1 (5% a 7%).
-- **Sobreposição alta entre rodadas:** as 13 unidades da Fase 11.2 continuam, todas curriculares. 10 delas estão registradas como fluência; T4.1 N1, T5.7 N1 e T6.8 N1 ficaram sem decisão.
-- **Revisões T8.10 B e T9.9 B:** EM04, AC13 e AC20 continuam saindo iguais em toda variante B. Não estavam entre as propostas; ficam para decisão à parte.
+- **Repetição na rodada ≥ 10%:** T5.3 N1 (13%, fluência registrada, T5-FC2) e T5.7 N1 (14,8%, receita mantida, T5-FC5). Entre 5% e 10%: T2.5 N1, T3.3 N1, T6.8 N1 e T9.4 N1 (5% a 7%); na T6.8 N1, os 7% vêm do gerador (seção 5.1 das decisões).
+- **Sobreposição alta entre rodadas:** as 13 unidades da Fase 11.2 continuam, todas curriculares: 10 registradas como fluência; T5.7 N1 com a receita mantida (T5-FC5); T4.1 N1 com a proposta rejeitada (T4-FC1); T6.8 N1 em análise ([decisões, 5.1](DECISOES-PEDAGOGICAS.md#51-t68-n1-manter-variar-o-andamento-ou-variar-o-timbre)).
+- **Revisões T8.10 B e T9.9 B:** EM04, AC13 e AC20 continuam saindo iguais em toda variante B: cada uma só tem uma questão possível, e a ficha pede itens novos na refação. Diagnóstico e alternativas em [decisões, 5.2](DECISOES-PEDAGOGICAS.md#52-revisões-t810-b-em04-e-t99-b-ac13-e-ac20).
 
 ## 4. Desempenho e equilíbrio
 
@@ -82,7 +82,8 @@ Na T8.1 N2, o caso que motivou a auditoria: a construção de Dó maior inteira 
 ## 6. Revisão crítica
 
 - **Evidência por competência:** as cotas trocam questões entre famílias do mesmo objetivo e da mesma competência, salvo na T6.2 N1. Lá a A3 (C14.b, visual) passa de 2 para 1 por rodada e a A2 (C04, auditiva) de 4 para 5. As duas A3 de antes eram a mesma questão, então a evidência de C14.b, em questões diferentes, continua 1 por rodada. A ficha da T6 dizia que "A3 usa dois cartões diferentes", e o gerador não fazia isso; agora a ficha diz uma A3.
-- **Dificuldade:** na T8.1 N2, a rodada passa a ter 1 construção integral em vez de 3; as outras viram segmentos (EM05) e perguntas de ordem (EM06). A rodada fica mais curta e talvez um pouco mais fácil; a ficha já pedia "medir duração" dessas construções. Fica para a validação (V3).
+- **Competências e modalidade** (300 rodadas de cada nível, cotas antigas contra novas): toda competência do nível continua evidenciada em todas as rodadas, e os objetivos são os mesmos. Muda a proporção de modalidades: T6.2 N1 de 8 auditivas e 2 visuais para 9 e 1; T8.1 N2 de 6 construtivas e 4 conceituais para 5 e 5; T9.2 N2 e T9.3 N2 de 2 construtivas por rodada para 1 (as outras 9 visuais ou conceituais). Nenhuma ficha fixa um mínimo por modalidade nesses níveis; a construção dos dois sinais continua em toda rodada.
+- **Dificuldade:** na T8.1 N2, a rodada passa a ter 1 construção integral em vez de 3; as outras viram segmentos (EM05) e perguntas de ordem (EM06). A rodada fica mais curta e talvez um pouco mais fácil. **A duração e a dificuldade precisam ser validadas com alunos (V3)**, registrado na T8-FC1 e nas pendências da T8 (`IMPLEMENTACAO.md`).
 - **Progressão:** a regra de passagem (D11/D17), a correção e a memória não mudaram. Uma rodada aberta antes desta versão continua com as questões gravadas.
 - **Outros modos:** Treino livre e Desafio do dia sorteiam os mesmos níveis e passam a usar as cotas novas. O Desafio continua igual para a turma, porque depende só da data.
 

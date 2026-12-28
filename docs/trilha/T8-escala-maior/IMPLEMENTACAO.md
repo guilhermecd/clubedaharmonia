@@ -156,6 +156,7 @@ Nenhuma migração. A T8 usa as tabelas e os valores de `evidence_modality` que 
 - **Validação pedagógica V1–V5** ([protocolo](VALIDACAO-PEDAGOGICA.md)): nenhuma etapa feita. Nenhum especialista nem aluno avaliou a T8.
 - **Calibração do som** (400/500/600 ms, provisórios) em celulares reais (V3).
 - **Carga cognitiva e duração** das construções integrais (EM11, EM25, EM04, EM16/27/34) com alunos (V3; T8-R10).
+- **T8.1 N2 depois da T8-FC1** (Fase 11.3): a rodada passou de 3 construções integrais para 1 (com 4 segmentos e 5 perguntas de ordem). Medir com alunos (V3) a duração e a dificuldade da rodada nova, comparadas com a anterior, antes de considerar a receita validada.
 - **Teclado longo no celular em pé:** de 9 a 15 teclas, conforme a largura, o teclado rola de lado (o app pede para virar o celular). Aprovado provisoriamente; a usabilidade em celulares reais e com crianças é da V3.
 - **Verificações já feitas são técnicas:** testes automáticos, telas em 360, 390/412 e 1280 px no navegador de teste e conferência musical do código. Nenhuma substitui V1–V5.
 - **Abrir a T8 em produção:** acrescentar `T8` a `AUTHORIZED_STAGES` (`packages/games/src/trail/stages.ts`), só com autorização e depois das validações. Reverter a T8 inteira antes disso é tirar a etapa de `STAGES` (volta ao "em breve") e reverter este PR; nenhuma migração a desfazer.

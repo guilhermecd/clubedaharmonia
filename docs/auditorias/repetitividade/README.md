@@ -13,7 +13,7 @@ Diagnóstico de 28/12/2026 sobre quanto as rodadas da T1 à T9 repetem questões
 | [MATRIZ.md](MATRIZ.md) | a matriz completa das 186 unidades, com a memória da Fase 11.2 e as cotas da Fase 11.3 |
 | [EXEMPLOS.md](EXEMPLOS.md) | rodadas reais sucessivas do diagnóstico, com as repetições marcadas |
 
-**Situação:** Frente A integrada na Fase 11.1 (PR #82) e Frente B na Fase 11.2 (PR #83), ambas encerradas. Frente C decidida e implementada na Fase 11.3 ([decisões](DECISOES-PEDAGOGICAS.md)).
+**Situação:** Frente A integrada na Fase 11.1 (PR #82) e Frente B na Fase 11.2 (PR #83), ambas encerradas. Frente C decidida e integrada na Fase 11.3 (PR #84) e encerrada; T6.8 N1 e as revisões T8.10 B e T9.9 B ficam analisadas, à espera de decisão ([decisões](DECISOES-PEDAGOGICAS.md), seção 5).
 
 ## Reproduzir
 

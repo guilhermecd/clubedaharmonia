@@ -19,6 +19,7 @@ import type {
 } from '@clube/games';
 import { type PitchedNote, type PrintedSign, type WrittenNote, majorScaleNotes, pathStepsRight } from '@clube/theory';
 import type { TFunction } from 'i18next';
+import { isT9Sequence, t9SequenceText } from './keysig-text';
 import { noteName, pitchName, spelledName } from './note-name';
 
 type Translate = (key: string, values?: Record<string, unknown>) => string;
@@ -184,6 +185,8 @@ function answerWords(t: TFunction, option: PitchOption): string {
     case 'pair':
     case 'keys':
     case 'card':
+    case 'key':
+    case 'marks':
       return '';
   }
 }
@@ -422,6 +425,7 @@ export const scaleItemWord = (t: TFunction, item: ScaleItem): string =>
 
 /** Title and help line of a Monte a sequência of T8. */
 export function scaleSequenceText(t: TFunction, q: PublicScaleSequenceQuestion): { title: string; hint: string } {
+  if (isT9Sequence(q)) return t9SequenceText(t, q);
   const f = tr(t);
   const tonic = q.scale ? spelledName(q.scale) : '';
   const title = f(`scale.sequence.${q.ask}_${q.direction}`, { scale: q.scale ? scaleName(t, q.scale) : '', tonic });

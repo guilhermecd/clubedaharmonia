@@ -8,5 +8,8 @@ export function toAnswerDto(answer: TrailAnswer): Omit<SubmitAnswerDto, 'positio
   if ('names' in answer) return { names: [...answer.names] };
   if ('order' in answer) return { order: [...answer.order] };
   if ('optionIndexes' in answer) return { optionIndexes: [...answer.optionIndexes] };
+  // T9: the places of a row of notes; the signs of a key signature written
+  if ('steps' in answer) return { steps: [...answer.steps] };
+  if ('keySigns' in answer) return { keySigns: answer.keySigns.map(({ sign, step }) => ({ sign, step })) };
   return answer;
 }

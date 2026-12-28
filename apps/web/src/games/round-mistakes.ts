@@ -12,6 +12,7 @@ import { noteOfStaffText } from '../game-text/staff-game-text';
 import { gameName, substageTitle } from '../game-text/trail-text';
 import { noteName } from '../game-text/note-name';
 import { isT7Find, pitchOptionText } from '../game-text/pitch-text';
+import { isT9Find } from '../game-text/keysig-text';
 import { nearestStep } from '../game-text/write-text';
 
 /** An answer already graded by the API. */
@@ -55,6 +56,15 @@ export function roundMistakes(
     }
     if (q.kind === 'notePairs') return [{ right: '', chosen: '', subject: gameName(t, 'pairs') }];
     if (q.kind === 'pathSequence') return [{ right: '', chosen: '', subject: gameName(t, 'sequence') }];
+    // T9: a key signature written or linked, notes read under one: grouped by part, like the drawings
+    if (
+      q.kind === 'keySignature' ||
+      q.kind === 'keyPairs' ||
+      (q.kind === 'place' && q.key !== undefined) ||
+      (q.kind === 'find' && isT9Find(q.prompt))
+    ) {
+      return [{ right: '', chosen: '', subject: part ? substageTitle(t, part) : gameName(t, gameOfT9(q.kind)) }];
+    }
     if (q.kind === 'find' && isT7Find(q.prompt)) {
       return [{ right: '', chosen: '', subject: part ? substageTitle(t, part) : gameName(t, 'find') }];
     }
@@ -71,6 +81,8 @@ export function roundMistakes(
       const subject = part ? substageTitle(t, part) : listenQuestionText(t, q).title;
       // T6: a drawing heard (marks of the pulse, a written bar) says nothing in words: the subject alone
       if (right?.kind === 'pulses' || right?.kind === 'score') return [{ right: '', chosen: '', subject }];
+      // T9: a staff or a key signature heard says nothing in words either
+      if (right?.kind === 'keyStaff' || right?.kind === 'keySignature') return [{ right: '', chosen: '', subject }];
       return right && chosen ? [{ right: optionLabel(t, right), chosen: optionLabel(t, chosen), subject }] : [];
     }
     if (q.kind === 'spot') return [{ right: '', chosen: '', subject: gameName(t, 'spot') }];
@@ -148,4 +160,9 @@ export function roundMistakes(
     // "Nota 2" and "Linha" say nothing alone: grouped by part, like the sounds
     return [{ right, chosen, ...(part ? { subject: substageTitle(t, part) } : {}) }];
   });
+}
+
+/** The game of a T9 question without its part (a mixed round with no part told). */
+function gameOfT9(kind: 'keySignature' | 'keyPairs' | 'place' | 'find') {
+  return kind === 'keyPairs' ? 'pairs' : kind === 'find' ? 'find' : 'place';
 }

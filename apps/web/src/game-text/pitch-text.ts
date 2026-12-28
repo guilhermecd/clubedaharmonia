@@ -25,6 +25,7 @@ import {
 } from '@clube/theory';
 import type { TFunction } from 'i18next';
 import { noteName, pitchName, spelledName } from './note-name';
+import { isT9Pitch, t9OptionText, t9PitchFeedbackLine, t9PitchText, t9VisualLabel } from './keysig-text';
 import { isT8Pitch, pathInScale, t8OptionText, t8PitchFeedbackLine, t8PitchText, t8VisualLabel } from './scale-text';
 
 /** "Lá": the name of a letter (not from `keyboard-text`, which imports this module). */
@@ -59,7 +60,8 @@ export const pairText = (pair: readonly PitchedNote[]): string => pairNotes(pair
 
 /** Title and help line of a `pitch` question. */
 export function pitchQuestionText(t: TFunction, q: PublicPitchQuestion): { title: string; hint?: string } {
-  // T8: its own texts (scales, degrees, steps)
+  // T8 and T9: their own texts (scales, degrees, steps; key signatures)
+  if (isT9Pitch(q)) return t9PitchText(t, q);
   if (isT8Pitch(q)) return t8PitchText(t, q);
   const f = tr(t);
   const note = q.note ? pitchName(q.note) : '';
@@ -92,7 +94,12 @@ export function pitchQuestionText(t: TFunction, q: PublicPitchQuestion): { title
 }
 
 /** The words of an option; a drawn option says what it shows (screen readers) with its number. */
-export function pitchOptionText(t: TFunction, option: PitchOption, index: number): string {
+export function pitchOptionText(
+  t: TFunction,
+  option: PitchOption,
+  index: number,
+  ask?: PublicPitchQuestion['ask'],
+): string {
   const f = tr(t);
   switch (option.kind) {
     case 'word':
@@ -114,6 +121,10 @@ export function pitchOptionText(t: TFunction, option: PitchOption, index: number
     case 'semitones':
     case 'scale':
       return t8OptionText(t, option);
+    // T9
+    case 'key':
+    case 'marks':
+      return t9OptionText(t, option, index, ask);
   }
 }
 
@@ -166,6 +177,10 @@ export function visualLabel(t: TFunction, v: PitchVisual): string {
     case 'steps':
     case 'staffRun':
       return t8VisualLabel(t, v);
+    // T9
+    case 'keyStaff':
+    case 'keyPair':
+      return t9VisualLabel(t, v);
   }
 }
 
@@ -191,6 +206,8 @@ function pairOf(q: PublicPitchQuestion, rightIndex: number): readonly PitchedNot
 export function pitchFeedbackLine(t: TFunction, q: PublicPitchQuestion, rightIndex: number): string {
   const f = tr(t);
   const right = q.options[rightIndex]!;
+  // T9: what a key signature does to the notes (its words for every ask it has)
+  if (isT9Pitch(q)) return t9PitchFeedbackLine(t, q, pitchOptionText(t, right, rightIndex, q.ask), rightIndex);
   const answer = pitchOptionText(t, right, rightIndex);
   const pair = pairOf(q, rightIndex);
   const card = f('pitch.feedback.card', { number: rightIndex + 1 });
@@ -283,6 +300,26 @@ export function pitchFeedbackLine(t: TFunction, q: PublicPitchQuestion, rightInd
     case 'melodyInScale':
     case 'validNext':
       return t8PitchFeedbackLine(t, q, rightIndex);
+    // T9 (answered above)
+    case 'whereKey':
+    case 'whereChange':
+    case 'keyAffects':
+    case 'affectedNotes':
+    case 'whichSharps':
+    case 'whichFlats':
+    case 'signPlace':
+    case 'sameKeyOtherClef':
+    case 'orderGap':
+    case 'wrongKey':
+    case 'scaleAlterations':
+    case 'keyOfScale':
+    case 'scaleOfKey':
+    case 'stepsOfRun':
+    case 'breaksMajor':
+    case 'sameOrDifferent':
+    case 'signToWrite':
+    case 'wrongContext':
+      return t9PitchFeedbackLine(t, q, answer, rightIndex);
   }
 }
 

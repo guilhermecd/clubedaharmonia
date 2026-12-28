@@ -5,6 +5,7 @@ import { Icon } from '../../components/atoms';
 import { noteName } from '../../game-text/note-name';
 import {
   BarsDrawing,
+  KeyStaffView,
   PianoKeyboard,
   StepsDiagram,
   ContourDrawing,
@@ -29,6 +30,8 @@ const DRAWN = new Set<Option['kind']>([
   'leap',
   'steps',
   'keys',
+  'keyStaff',
+  'keySignature',
 ]);
 
 /** True for an answer drawn inside its button (`ListenOption`); the others show their label. */
@@ -147,6 +150,23 @@ export function ListenOption({
         ) : (
           <PianoKeyboard view={o.value} fit mini label="" noteName={(n) => noteName(n.note)} />
         )}
+        <span className="flex items-center gap-1 text-lg leading-6">
+          {right && <Icon name="check" size={20} />}
+          {chosenWrong && <Icon name="cross" size={20} />}
+          {index + 1}
+        </span>
+      </span>
+    );
+  }
+  // T9 (AC59, AC60): a staff with its key signature, or a key signature alone, numbered
+  if (o.kind === 'keyStaff' || o.kind === 'keySignature') {
+    return (
+      <span className="flex w-full flex-col items-center gap-1" aria-hidden="true">
+        <KeyStaffView
+          option
+          staff={o.kind === 'keyStaff' ? o.value : { clef: o.value.clef, signs: o.value.signs, notes: [] }}
+          label=""
+        />
         <span className="flex items-center gap-1 text-lg leading-6">
           {right && <Icon name="check" size={20} />}
           {chosenWrong && <Icon name="cross" size={20} />}

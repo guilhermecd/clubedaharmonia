@@ -12,6 +12,7 @@ import type { TFunction } from 'i18next';
 import { clefName, placeInClef, readReason, sitsText } from './clef-text';
 import { letterName } from './keyboard-text';
 import { writeSpelledTitle } from './pitch-text';
+import { t9PlaceTitle } from './keysig-text';
 import { t8PlaceTitle } from './scale-text';
 import { staffNoteName } from './staff-text';
 
@@ -46,6 +47,9 @@ export function writeQuestionText(t: TFunction, prompt: Place['prompt']): string
     case 'scaleDegree':
     case 'fixWritten':
       return t8PlaceTitle(t, prompt);
+    // T9 (AC45): a row of names to write under a key signature
+    case 'row':
+      return t9PlaceTitle(t, prompt)!;
   }
 }
 

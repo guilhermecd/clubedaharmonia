@@ -116,7 +116,7 @@ describe('decide: the scenarios of the validation', () => {
     assert.equal(decide({ event: 'workflow_dispatch', files: [], specFiles: SPECS }).lane, 'full');
     const t3 = decide({ event: 'workflow_dispatch', files: [], scope: 't3', specFiles: SPECS });
     assert.deepEqual([t3.lane, t3.specs], ['stage', ['e2e/t3-v2.spec.ts']]);
-    assert.equal(decide({ event: 'workflow_dispatch', files: [], scope: 'T9', specFiles: SPECS }).lane, 'full');
+    assert.equal(decide({ event: 'workflow_dispatch', files: [], scope: 'T10', specFiles: SPECS }).lane, 'full');
     assert.equal(decide({ event: 'workflow_dispatch', files: [], scope: 'lixo', specFiles: SPECS }).lane, 'full');
   });
   it('7. nightly: skips when only documentation changed since the last complete run that passed', () => {

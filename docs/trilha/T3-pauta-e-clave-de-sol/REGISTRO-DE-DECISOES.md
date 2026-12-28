@@ -33,3 +33,13 @@ IDs das famílias e jogos como rótulos documentais; receitas O15/O16 especifica
 ## Estado e pendências
 
 Aprovadas e especificadas: 18 decisões. Não validadas: áudio, renderizador, gerador, usabilidade, migração, retenção, fluência, transferência, licenças, indicadores e eficácia do piloto. Preservar originais e versão ativa de CONFIGURACAO no repositório até atualização coordenada com implementação. Nenhuma regra definitiva nova de passagem. Ver conferência.
+
+## Fase 11.3: diversidade das receitas (Frente C, 28/12/2026)
+
+Decisões do Guilherme sobre a [auditoria de repetitividade](../../auditorias/repetitividade/DECISOES-PEDAGOGICAS.md), com os números do motor real depois das Frentes A e B ([comparativo](../../auditorias/repetitividade/COMPARATIVO-FASE-11-3.md)). Repetição na rodada = % das 10 questões que repetem outra da mesma rodada; sobreposição = % das questões que já estavam na rodada anterior do mesmo aluno no nível.
+
+| ID | Decisão | Justificativa |
+|---|---|---|
+| T3-FC1 | T3.3 N1: Repetição aceita como fluência (sem mudar a receita). O NM pede 4 questões e só tem 4 (as notas apresentadas na T3.3), e toda rodada mostra as 4. | Ampliar as notas anteciparia a T3.4; nomear as notas recém-apresentadas até automatizar é o objetivo do nível. |
+| T3-FC2 | T3.5 N1: Repetição aceita como fluência (sem mudar a receita). O NM pede as 5 notas novas e mostra as 5 em toda rodada. | As 5 notas são o conteúdo da parte; o CP (comparar alturas, 40 formas) já varia a operação com as mesmas notas. A alternativa NM×4 · CP×3 ficou adiada (T3-FC3). |
+| T3-FC3 | Alterações de cota na T3.4 N1 (NM×5 · SP×3) e na T3.5 N1 (NM×4 · CP×3) adiadas para a validação pedagógica (V1–V3 com os professores e alunos). | A repetição dentro da rodada já é baixa nas duas (0,9% e 1,8% com as Frentes A e B); a proposta reduz a sobreposição com a rodada anterior (48% → 30% e 59% → 41%), mas a T3 está em produção e a troca muda a proporção entre nomear e localizar/comparar. Decidir com evidência de alunos. |

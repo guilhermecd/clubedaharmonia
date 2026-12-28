@@ -1,6 +1,17 @@
 # Receitas que precisam de decisão pedagógica
 
-Auditoria de repetitividade, 2ª versão (28/12/2026). **Nada aqui está aprovado nem implementado.** Cada linha é uma proposta para o Guilherme decidir, com os números medidos pelos geradores reais (`main` 4de5236).
+Auditoria de repetitividade, 2ª versão (28/12/2026). Cada linha foi uma proposta para o Guilherme decidir, com os números medidos pelos geradores reais (`main` 4de5236).
+
+**Decisões de 28/12/2026 (Fase 11.3, Frente C),** tomadas com os números refeitos no motor real depois das Frentes A e B ([COMPARATIVO-FASE-11-3.md](COMPARATIVO-FASE-11-3.md), seção 1). O registro de cada decisão está no `REGISTRO-DE-DECISOES.md` da etapa (IDs `Tn-FCx`):
+
+- **Cotas mudadas:** T8.1 N2 (EM04×1 · EM05×4 · EM06×5), T8.1 N1 (EM02×2 · EM03×4), T6.2 N1 (A2×5 · A3×1), T9.2 N2 (AC13×1 · AC15×2) e T9.3 N2 (AC20×1 · AC22×2).
+- **Repetição aceita como fluência, sem mudar a receita** (cada uma com o motivo próprio no registro da etapa): T3.3 N1, T3.5 N1, T5.2 N1, T5.3 N1 (a proposta FV×3 · VC×4 só movia a repetição para o VC), T5.3 N2, T5.5 N1, T6.7 N1, T8.2 N3, T9.4 N1, T9.5 N1 e T9.5 N2 (repartir as cotas registrado como possibilidade futura, T9-FC5).
+- **Mantida a receita atual:** T5.7 N1 (T5-FC5: AI×3 · AS×4 reduzia a repetição na rodada, 14,8% → 4,4%, mas aumentava a sobreposição entre rodadas, 55% → 62%).
+- **Adiadas para a validação pedagógica:** T3.4 N1 (NM×5 · SP×3) e T3.5 N1 (NM×4 · CP×3) (T3-FC3).
+- **Rejeitada:** T4.1 N1 REF×1 · CLV×3 (T4-FC1).
+- **Em análise, sem decisão** (seção 5): T6.8 N1 e as revisões T8.10 B e T9.9 B.
+
+As tabelas abaixo são as propostas como foram apresentadas, com os números do protótipo.
 
 ## Como ler
 
@@ -81,3 +92,44 @@ Leitura:
 3. **Opcionais, depois das frentes A e B:** T4.1 N1 (REF×1), T3.4 N1 (NM×5), T6.8 N1 (variar andamento ou timbre).
 
 Cada mudança de receita aprovada exige atualizar a ficha, o `CONFIGURACAO.yaml`, o registro de decisões e a evidência por família da etapa, no mesmo PR. Para isso valem as regras já em uso (`versions.test.ts`, contrato pedagógico).
+
+## 5. Análises pedidas em 28/12/2026 (sem alteração)
+
+Números do motor atual (Fases 11.1 a 11.3, com memória; `dados/fase-11-3/`). Os pisos são estimativas pelo tamanho dos bancos, não medições.
+
+### 5.1 T6.8 N1: manter, variar o andamento ou variar o timbre
+
+**Hoje:** O1×4 · O2×4 · O3×2, cada família com 4 questões possíveis (2 métricas × 2 timbres, clique e madeira). A rodada mostra quase todo o banco: repetição dentro da rodada de 7% (O1 10,6%, O2 6,9%), sobreposição com a rodada anterior de 76% e com as 3 anteriores de 97%. O objetivo é distinguir agrupamentos de 2 e 3 tempos pelo acento (`distinguir_binario_ternario`).
+
+**Os 7% dentro da rodada são deficiência do gerador, não do banco.** A ficha pede "duas perguntas de cada métrica" no O1 e no O2 e diz que "o banco tem combinações de métrica, tipo e áudio suficientes para 10 itens distintos". Com 2 métricas × 2 timbres, as duas perguntas de 2/4 podem ter timbres diferentes, mas o timbre se alterna pela rodada inteira (`timbreOf`, `evenly`), sem olhar a métrica, e às vezes as duas saem com o mesmo timbre. As candidatas da Fase 11.1 não trocam o timbre sem quebrar essa alternância. Alternar o timbre dentro de cada família e métrica zeraria esses 7% sem estímulo novo, sem mudar a receita e sem ligar timbre a métrica (a cada rodada a combinação muda).
+
+| | Manter (com o ajuste do gerador) | Variar o andamento | Variar o timbre |
+|---|---|---|---|
+| O que muda | nada no som; timbre alternado por família e métrica | entre perguntas (nunca dentro de uma), por exemplo 72, 80 e 88 batidas/min | um terceiro timbre entre perguntas, por exemplo a nota lá 4 que a T6.8 N2 já usa (T6-I02) |
+| Questões possíveis por família | 4 | 12 (× 3 andamentos) | 6 (× 3 timbres) |
+| Repetição dentro da rodada (piso) | 0 | 0 | 0 |
+| Sobreposição com a anterior (piso) | cerca de 80% | perto de 0 | cerca de 40% |
+| Dificuldade | igual | muda: a 88 o trecho dura 8,2 s, a 72, 10 s; andamento mais rápido pode fazer o aluno agrupar os pulsos em unidades maiores (2 virar 4) | igual, se o acento continuar claro; um timbre sustentado pode apagar a diferença entre forte e fraco, que a ficha proíbe |
+| Competência | preservada | preservada se a faixa for estreita; a ficha pede medir tempo total e fadiga "antes de decidir variar velocidade" (V3) | preservada; a ficha já pede "variar timbre entre perguntas" e "nunca fazer um timbre corresponder sempre a um compasso" |
+| Custo e risco | baixo, só gerador; teste de som igual | médio: sons novos, teste "som conferido contra a música", decisão pedagógica e medição com alunos | baixo a médio: som já existente, teste de som, conferir o acento no celular |
+
+**Recomendação:** primeiro o ajuste do gerador (atende a ficha, sem mudar som nem receita). Depois, se a repetição entre rodadas incomodar na validação, variar o timbre antes do andamento: a ficha já prevê isso e não mexe na dificuldade. O andamento só depois da medição de duração e fadiga que a própria ficha pede. Nada disso foi implementado.
+
+### 5.2 Revisões T8.10 B (EM04) e T9.9 B (AC13 e AC20)
+
+**O que acontece:** na variante B, que se repete enquanto o aluno não alcança 8 (D17), EM04, AC13 e AC20 saem iguais toda vez. Com a memória, a sobreposição com a rodada anterior é de 10,6% na T8.10 B (1 questão de 10) e de 20% na T9.9 B (2 de 10). Isso é exatamente o que essas famílias repetem; o resto da variante já varia.
+
+**Causa: limitação do universo da família escolhida, não falha do gerador nem necessidade pedagógica.**
+- A EM04 vem da T8.1 N2 ("Ordenar Dó maior com repetição da tônica"): Dó maior subindo, com a tônica dada. Só existe uma questão, e o gerador a produz corretamente. A AC13 ("ordene dois sustenidos": Fá♯ e Dó♯) e a AC20 (Si♭ e Mi♭) também têm uma única resposta; os 4 cartões são fixos.
+- A ficha da T8 pede, na revisão refeita, "repetir receita com novos itens", e a da T9 "resolva um novo item" em "trechos inéditos". Com essas famílias, a variante B não consegue cumprir isso: é uma inconsistência entre a especificação e as famílias escolhidas para a B.
+- Não há necessidade pedagógica de repetir a mesma questão: a revisão quer recuperar o objetivo de origem, e outras famílias do mesmo objetivo têm questões novas.
+
+**Alternativas (nenhuma aplicada):**
+1. **Aceitar como âncora**, registrando que essas famílias são uma questão fixa da variante. Custo zero; sobra 1 questão (T8) ou 2 (T9) repetidas a cada refação.
+2. **Trocar a família na variante B por outra do mesmo objetivo de origem** (mudança de receita da revisão, decisão pedagógica):
+   - T8.10 B: EM04 → EM05 (T8.1 N2, mesmo objetivo C20.b, também construtiva, 106 formas: completar um trecho de Dó maior). Mantém a modalidade construtiva da variante.
+   - T9.9 B: AC13 → AC15 (O05, achar o erro de ordem dos sustenidos, 40 formas) e AC20 → AC22 (O07, 36 formas). Mantém o objetivo, mas troca construção por identificação: a variante B perde 2 das suas questões construtivas (continua com AC36 e AC40). Trocar só uma das duas é um meio-termo.
+3. **Ampliar a própria EM04, AC13 ou AC20 na revisão** (outra escala, outros sinais): **não recomendado.** Mudaria o objetivo de origem (Dó maior; os dois primeiros sinais) e anteciparia ou duplicaria outras famílias (EM25 e EM31; AC25).
+4. **Mudar a regra de refação** (outra variante quando a B falha): **não recomendado.** Mexe na progressão D11/D17 para resolver um problema de receita.
+
+**Recomendação:** a alternativa 2 na T8.10 B (EM04 → EM05), que preserva objetivo e modalidade. Na T9.9 B, decidir entre a alternativa 1 e trocar só uma das duas (por exemplo, AC20 → AC22), para não tirar duas construções da variante.

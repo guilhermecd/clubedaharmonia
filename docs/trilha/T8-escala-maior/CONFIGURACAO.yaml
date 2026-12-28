@@ -122,8 +122,8 @@
       "objective": "Reconhecer a ordem de Dó maior em ambas direções",
       "recipe": {
         "EM01": 4,
-        "EM02": 3,
-        "EM03": 3
+        "EM02": 2,
+        "EM03": 4
       }
     },
     {
@@ -131,9 +131,9 @@
       "competency": "C20.b",
       "objective": "Ordenar Dó maior com repetição da tônica",
       "recipe": {
-        "EM04": 3,
-        "EM05": 3,
-        "EM06": 4
+        "EM04": 1,
+        "EM05": 4,
+        "EM06": 5
       }
     },
     {

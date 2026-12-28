@@ -12,7 +12,7 @@ Um por nível. Ensino com demonstração visual e sonora, exemplo resolvido, aju
 
 **Erro e recuperação:** Trocar Si por Dó cedo; apontar o próximo nome e ouvir de novo.
 
-**Retirada de apoio:** após exemplo guiado, ocultar solução e solicitar item inédito, sem exigir execução ou canto. Passagem conforme D11; EM01×4, EM02×3, EM03×3.
+**Retirada de apoio:** após exemplo guiado, ocultar solução e solicitar item inédito, sem exigir execução ou canto. Passagem conforme D11; EM01×4, EM02×2, EM03×4.
 
 ## T8.1.N2 — Ordenar Dó maior com repetição da tônica
 
@@ -24,7 +24,7 @@ Um por nível. Ensino com demonstração visual e sonora, exemplo resolvido, aju
 
 **Erro e recuperação:** Contar oito nomes diferentes; assinalar os dois Dós e ouvir a oitava.
 
-**Retirada de apoio:** após exemplo guiado, ocultar solução e solicitar item inédito, sem exigir execução ou canto. Passagem conforme D11; EM04×3, EM05×3, EM06×4.
+**Retirada de apoio:** após exemplo guiado, ocultar solução e solicitar item inédito, sem exigir execução ou canto. Passagem conforme D11; EM04×1, EM05×4, EM06×5.
 
 ## T8.2.N1 — Classificar distâncias adjacentes de Dó maior
 

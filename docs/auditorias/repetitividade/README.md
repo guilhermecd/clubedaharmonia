@@ -9,10 +9,11 @@ Diagnóstico de 28/12/2026 sobre quanto as rodadas da T1 à T9 repetem questões
 | [DECISOES-PEDAGOGICAS.md](DECISOES-PEDAGOGICAS.md) | as receitas que precisam de decisão pedagógica (Frente C), uma a uma, com as propostas simuladas |
 | [COMPARATIVO-FASE-11-1.md](COMPARATIVO-FASE-11-1.md) | antes e depois da Frente A, por parte e por nível |
 | [COMPARATIVO-FASE-11-2.md](COMPARATIVO-FASE-11-2.md) | antes e depois da Frente B (memória das 3 últimas rodadas), por parte e por nível |
-| [MATRIZ.md](MATRIZ.md) | a matriz completa das 186 unidades, com a memória da Fase 11.2 |
+| [COMPARATIVO-FASE-11-3.md](COMPARATIVO-FASE-11-3.md) | antes e depois da Frente C (cotas de 5 níveis), por parte e por nível |
+| [MATRIZ.md](MATRIZ.md) | a matriz completa das 186 unidades, com a memória da Fase 11.2 e as cotas da Fase 11.3 |
 | [EXEMPLOS.md](EXEMPLOS.md) | rodadas reais sucessivas do diagnóstico, com as repetições marcadas |
 
-**Situação:** Frente A integrada na Fase 11.1 (PR #82) e Frente B na Fase 11.2 (PR #83), ambas encerradas. A Frente C espera aprovação.
+**Situação:** Frente A integrada na Fase 11.1 (PR #82) e Frente B na Fase 11.2 (PR #83), ambas encerradas. Frente C decidida e integrada na Fase 11.3 (PR #84) e encerrada; T6.8 N1 e as revisões T8.10 B e T9.9 B ficam analisadas, à espera de decisão ([decisões](DECISOES-PEDAGOGICAS.md), seção 5).
 
 ## Reproduzir
 
@@ -29,6 +30,7 @@ node run.ts t8.ts 100 200         # T8 em detalhe e jornada da etapa
 node run.ts journey.ts            # jornadas de 4 perfis de aluno pela progressão oficial
 MEMORY=3 node run.ts bench.ts ../dados/com-memoria/bench.csv 100 10   # tempo, tentativas e sorteios por rodada
 node run.ts hash-rounds.ts 30     # impressão digital das rodadas sem histórico (compara duas versões)
+node run.ts proposals.ts 100 10 > ../dados/frente-c/propostas.csv   # propostas de cota pelo motor atual (só a spec copiada muda)
 node run.ts probe-t6.ts           # T6.2 N2 e T6.8 N1: posições e repetições por família
 node run.ts proto.ts 30 8 T       # protótipo das políticas do plano técnico (só no código de 4de5236)
 python potential.py               # pisos teóricos por tamanho das famílias

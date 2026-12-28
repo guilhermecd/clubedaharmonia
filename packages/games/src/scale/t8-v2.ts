@@ -228,8 +228,8 @@ export const T8_FAMILIES: Readonly<Record<string, Readonly<Record<string, Family
 
 /** The recipes of the YAML (`levels[].recipe`), by objective, in its order. */
 export const T8_RECIPES: Readonly<Record<string, Readonly<Record<string, number>>>> = {
-  'T8.1.N1': { EM01: 4, EM02: 3, EM03: 3 },
-  'T8.1.N2': { EM04: 3, EM05: 3, EM06: 4 },
+  'T8.1.N1': { EM01: 4, EM02: 2, EM03: 4 },
+  'T8.1.N2': { EM04: 1, EM05: 4, EM06: 5 },
   'T8.2.N1': { EM07: 4, EM08: 3, EM09: 3 },
   'T8.2.N2': { EM10: 3, EM11: 3, EM12: 2, EM13: 2 },
   'T8.2.N3': { EM14: 3, EM15: 2, EM16: 1, EM17: 4 },

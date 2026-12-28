@@ -98,7 +98,7 @@ export const T6_FAMILIES: Readonly<Record<string, Readonly<Record<string, Family
 /** The recipes of the YAML (`substages[].recipes`), by objective, in its order. */
 export const T6_RECIPES: Readonly<Record<string, Readonly<Record<string, number>>>> = {
   identificar_barras_e_contar_compassos: { B1: 4, B2: 3, B3: 3 },
-  localizar_acento: { A1: 4, A2: 4, A3: 2 },
+  localizar_acento: { A1: 4, A2: 5, A3: 1 },
   interpretar_agrupamento: { A4: 4, A5: 3, A6: 3 },
   interpretar_formula: { F1: 4, F2: 3, F3: 3 },
   relacionar_compasso_e_subdivisao: { F4: 4, F5: 3, F6: 3 },

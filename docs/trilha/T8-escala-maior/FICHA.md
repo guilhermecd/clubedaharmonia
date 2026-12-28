@@ -37,8 +37,8 @@ Ascendente T–T–ST–T–T–T–ST; descendente ST–T–T–T–ST–T–T.
 
 | Nível | Dimensão | Objetivo | Receita |
 |---|---|---|---|
-| T8.1.N1 | C20.a | Reconhecer a ordem de Dó maior em ambas direções | EM01×4, EM02×3, EM03×3 |
-| T8.1.N2 | C20.b | Ordenar Dó maior com repetição da tônica | EM04×3, EM05×3, EM06×4 |
+| T8.1.N1 | C20.a | Reconhecer a ordem de Dó maior em ambas direções | EM01×4, EM02×2, EM03×4 |
+| T8.1.N2 | C20.b | Ordenar Dó maior com repetição da tônica | EM04×1, EM05×4, EM06×5 |
 | T8.2.N1 | C20.a | Classificar distâncias adjacentes de Dó maior | EM07×4, EM08×3, EM09×3 |
 | T8.2.N2 | C20.a | Reconhecer e reconstruir padrão maior e localizar semitons | EM10×3, EM11×3, EM12×2, EM13×2 |
 | T8.2.N3 | C20.b | Construir Dó maior por deslocamentos | EM14×3, EM15×2, EM16×1, EM17×4 |
@@ -102,7 +102,7 @@ Pauta: cartões independentes semibreves não são compasso; acidentes locais an
 
 ### Receitas e cobertura
 
-Receitas preservadas; EM11 e EM25 têm subtipos internos acima, sem aumentar cotas. EM14 = três destinos (quatro alturas contando partida), EM15 quatro destinos (prefixo), EM16/27/34 sete destinos. EM26/33 até três destinos. Segmento curto até três móveis, integral e 4+ destinos longos; escrita longa, pares intermediária. Em T8.2.N3 há três longas (EM15×2, EM16×1), em T8.4/5 duas longas (EM25 integral, EM27), em T8.6.N2 uma integral EM34, em T8.7.N2 quatro place (exceção aprovada). T8.1.N2 tem três EM04 integrais; medir duração. Cotas por família e máximo três consecutivas; balancear escolhas por aridade piso/teto, excedentes rotativos e ordem semântica preservada, escolhas binárias alternadas, sem relaxamento silencioso. Não confundir tabuleiro ou áudio comparativo com vários itens.
+Receitas preservadas, exceto T8.1.N1 e T8.1.N2 (T8-FC2 e T8-FC1, Fase 11.3); EM11 e EM25 têm subtipos internos acima, sem aumentar cotas. EM14 = três destinos (quatro alturas contando partida), EM15 quatro destinos (prefixo), EM16/27/34 sete destinos. EM26/33 até três destinos. Segmento curto até três móveis, integral e 4+ destinos longos; escrita longa, pares intermediária. Em T8.2.N3 há três longas (EM15×2, EM16×1), em T8.4/5 duas longas (EM25 integral, EM27), em T8.6.N2 uma integral EM34, em T8.7.N2 quatro place (exceção aprovada). T8.1.N2 tem uma EM04 integral (T8-FC1, Fase 11.3: eram três, idênticas, porque a EM04 só tem uma questão possível). Cotas por família e máximo três consecutivas; balancear escolhas por aridade piso/teto, excedentes rotativos e ordem semântica preservada, escolhas binárias alternadas, sem relaxamento silencioso. Não confundir tabuleiro ou áudio comparativo com vários itens.
 
 T8.4.N1 e T8.5.N1 concentram a escala atual. Nos N2, uma retomada EM24 e uma EM28 da escala imediatamente anterior do mesmo tipo (Sol ou Fá), oito itens na atual; EM24 atual cobre os dois acidentes em dois itens diferentes; EM25 integral, EM27 integral sempre na escala atual. Se a retomada não for possível, regenerar, não reduzir evidência. T8.6.N2: dois itens por cada uma das cinco escalas em cada rodada; EM34 roda em ordem Dó, Sol, Ré, Fá, Si♭ por momento de exposição prospectivo (não selecionar retrospectivamente acertos), outra ocorrência da escala integral em uma família curta; distribuir EM33×3, EM35×2, EM36×4 nos nove lugares restantes. Não alegar que duas rodadas D11 comprovem cinco construções integrais descendentes: recolher amostras específicas independentes se CP for autorizado, sem gate. T8.7: 5/5 por clave sempre que viável; repartir cada família entre claves quando cota ≥2; ao menos um acidente e uma natural em ambas na rodada quando pertinente ao alvo; rejeitar conjuntos sem solução, não criar exceção automática.
 

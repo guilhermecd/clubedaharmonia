@@ -104,3 +104,12 @@ Decisões técnicas da implementação aprovadas na mesma data (detalhes em [IMP
 
 Essas aprovações não aprovam nem validam as demais propostas: T8-R07 (laboratório) segue inativa; o modelo híbrido, o CP experimental e a recuperação espaçada seguem inativos; T8-R10 (V1–V5 e calibrações) segue pendente. Os esclarecimentos R01, R04, R06, R08 e R09 foram seguidos como escritos na implementação.
 
+## Fase 11.3: diversidade das receitas (Frente C, 28/12/2026)
+
+Decisões do Guilherme sobre a [auditoria de repetitividade](../../auditorias/repetitividade/DECISOES-PEDAGOGICAS.md), com os números do motor real depois das Frentes A e B ([comparativo](../../auditorias/repetitividade/COMPARATIVO-FASE-11-3.md)). Repetição na rodada = % das 10 questões que repetem outra da mesma rodada; sobreposição = % das questões que já estavam na rodada anterior do mesmo aluno no nível.
+
+| ID | Decisão | Justificativa |
+|---|---|---|
+| T8-FC1 | T8.1 N2: EM04×1 · EM05×4 · EM06×5 (era EM04×3 · EM05×3 · EM06×4). | A EM04 só tem uma questão possível (Dó maior subindo, com a tônica dada): as 3 da rodada eram a mesma construção com o banco embaralhado. A construção integral continua em toda rodada, uma vez; EM05 e EM06 são do mesmo objetivo (C20.b) e continuam em Dó maior. Construir de Ré a Ré com as notas de Dó foi descartado: é outro modo, não Dó maior. Repetição na rodada 20% → 0; sobreposição com a anterior 36% → 18%. |
+| T8-FC2 | T8.1 N1: EM01×4 · EM02×2 · EM03×4 (era EM01×4 · EM02×3 · EM03×3). | A EM02 ("sobe ou desce?") tem 2 questões possíveis, uma por direção: com 3, uma sempre repetia; com 2, cada direção sai uma vez. A EM03 (erro de ordem, 360 formas) é do mesmo objetivo (C20.a). Repetição na rodada 10% → 0; sobreposição com a anterior 30% → 20%. |
+| T8-FC3 | T8.2 N3: Repetição aceita como fluência (sem mudar a receita). A EM15 (trecho de Dó maior no teclado) tem 2 formas e mostra as 2 em toda rodada. | Outros trechos só seriam legítimos como trechos de Dó maior, nunca como escala de outra nota; fica para a validação. |

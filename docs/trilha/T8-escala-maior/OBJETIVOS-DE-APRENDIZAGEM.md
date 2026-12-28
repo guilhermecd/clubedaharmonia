@@ -2,8 +2,8 @@
 
 | Nível | Dimensão | Ação observável | Famílias/cotas |
 |---|---|---|---|
-| T8.1.N1 | C20.a | Reconhecer a ordem de Dó maior em ambas direções | EM01×4, EM02×3, EM03×3 |
-| T8.1.N2 | C20.b | Ordenar Dó maior com repetição da tônica | EM04×3, EM05×3, EM06×4 |
+| T8.1.N1 | C20.a | Reconhecer a ordem de Dó maior em ambas direções | EM01×4, EM02×2, EM03×4 |
+| T8.1.N2 | C20.b | Ordenar Dó maior com repetição da tônica | EM04×1, EM05×4, EM06×5 |
 | T8.2.N1 | C20.a | Classificar distâncias adjacentes de Dó maior | EM07×4, EM08×3, EM09×3 |
 | T8.2.N2 | C20.a | Reconhecer e reconstruir padrão maior e localizar semitons | EM10×3, EM11×3, EM12×2, EM13×2 |
 | T8.2.N3 | C20.b | Construir Dó maior por deslocamentos | EM14×3, EM15×2, EM16×1, EM17×4 |

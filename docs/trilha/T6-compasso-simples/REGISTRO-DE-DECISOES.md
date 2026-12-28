@@ -35,3 +35,12 @@ Decisões tomadas na implementação ([IMPLEMENTACAO.md](IMPLEMENTACAO.md)), sem
 |---|---|---|
 | T6-I01 | F5 registra só `C14.c`; `C14.e` fica como possibilidade pendente de avaliação pedagógica, sem registro ativo | A ficha diz "F1–F5 C14.c"; só o quadro de evidências dizia C14.c/e. O objetivo da F5 (`relacionar_compasso_e_subdivisao`) não lista C14.e. Harmonizados YAML (`familyContracts.F5`), quadro de evidências e código. Ampliar exige decisão pedagógica |
 | T6-I02 | T6.8.N2 só com percussão (clique e nota lá 4); a melodia original sobre o pulso não foi implementada | A ficha permite a melodia ("podendo incluir"), não a exige. Estímulos melódicos podem entrar depois da V3, com o clique métrico identificável e sem timbre ligado a um compasso |
+
+## Fase 11.3: diversidade das receitas (Frente C, 28/12/2026)
+
+Decisões do Guilherme sobre a [auditoria de repetitividade](../../auditorias/repetitividade/DECISOES-PEDAGOGICAS.md), com os números do motor real depois das Frentes A e B ([comparativo](../../auditorias/repetitividade/COMPARATIVO-FASE-11-3.md)). Repetição na rodada = % das 10 questões que repetem outra da mesma rodada; sobreposição = % das questões que já estavam na rodada anterior do mesmo aluno no nível.
+
+| ID | Decisão | Justificativa |
+|---|---|---|
+| T6-FC1 | T6.2 N1: A1×4 · A2×5 · A3×1 (era A1×4 · A2×4 · A3×2). | A A3 ("qual desenho começa forte?") só tem uma questão possível: as duas da rodada eram a mesma, com os desenhos em outra ordem. A A2 (comparar intensidade, 36 formas) é do mesmo objetivo (`localizar_acento`). Variar a A3 pediria compassos da T6.3. Repetição na rodada 10% → 0; sobreposição com a anterior 29% → 18%. |
+| T6-FC2 | T6.7 N1: Repetição aceita como fluência (sem mudar a receita). P1 e P2 têm 2 formas cada (mínima e semínima pontuadas). | São as duas figuras pontuadas estudadas. |

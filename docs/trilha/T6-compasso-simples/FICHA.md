@@ -71,7 +71,7 @@ Os códigos abaixo são identificadores de conteúdo (não são código-fonte). 
 | Parte/nível | Famílias e cotas | Total |
 |---|---|---:|
 | T6.1.N1 | B1 ×4 B2 ×3 B3 ×3 | 10 |
-| T6.2.N1 | A1 ×4 A2 ×4 A3 ×2 | 10 |
+| T6.2.N1 | A1 ×4 A2 ×5 A3 ×1 | 10 |
 | T6.2.N2 | A4 ×4 A5 ×3 A6 ×3 | 10 |
 | T6.3.N1 | F1 ×4 F2 ×3 F3 ×3 | 10 |
 | T6.3.N2 | F4 ×4 F5 ×3 F6 ×3 | 10 |
@@ -177,7 +177,7 @@ Cada nível tem um objetivo observável, a tarefa que o evidencia e o retorno pr
 
 **N2:** 12 pulsos, padrões binário/ternário/quaternário; em 4, acento secundário claramente mais fraco que o principal. A4: “De quantas em quantas batidas volta o tempo mais forte?” 2 · 3 · 4. Pode haver linha neutra de 12 marcas sem agrupamento, que acende em sincronia. A5: “Qual desenho combina com o que ouviu?” Três diagramas de 12 marcas, cada um com um dos padrões; sem fórmula. A6: diagramas de dois ciclos (ou 12 marcas) já agrupados; “Quantos tempos há em cada grupo?” 2 · 3 · 4, ou “Em qual desses grupos há também um tempo meio-forte?” três cartões de padrões distintos, somente o quaternário com meio-forte. Este último subtipo no máximo uma vez; evitar resposta 4 constante.
 
-**Variedade:** N1 tem quatro posições acentuadas e múltiplas diferenças de intensidade audíveis; quatro A2 alternam direção da comparação e ordem dos sons; A3 usa dois cartões diferentes. N2 tem três agrupamentos e três famílias de pergunta; selecionar alvo 4/3/3 ao longo das dez, variar timbre entre estímulos (não dentro de comparação), apoio visual neutro e sequências. Não repetir o mesmo par tipo + agrupamento mais de duas vezes no nível; se A4 precisa de quatro questões, repetir um agrupamento apenas com estímulo diferente. Em A6, manter resposta semântica variável.
+**Variedade:** N1 tem quatro posições acentuadas e múltiplas diferenças de intensidade audíveis; cinco A2 alternam direção da comparação e ordem dos sons (diferença máxima de uma ocorrência); uma A3 por rodada (T6-FC1, Fase 11.3: com duas, as duas eram a mesma questão, só com os desenhos em outra ordem). N2 tem três agrupamentos e três famílias de pergunta; selecionar alvo 4/3/3 ao longo das dez, variar timbre entre estímulos (não dentro de comparação), apoio visual neutro e sequências. Não repetir o mesmo par tipo + agrupamento mais de duas vezes no nível; se A4 precisa de quatro questões, repetir um agrupamento apenas com estímulo diferente. Em A6, manter resposta semântica variável.
 
 **Explicações:** ✓ “Isso! A batida 3 foi a mais forte.” ✗ “Ouça de novo: a batida 2 foi a mais forte.” N2: “O tempo mais forte volta a cada 4 batidas. A terceira tem um acento menor.” No retorno acender a contagem e distinguir F/m/f por tamanho, símbolo e texto, não só cor.
 

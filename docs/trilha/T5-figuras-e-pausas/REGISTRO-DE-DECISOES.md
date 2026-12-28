@@ -56,3 +56,14 @@ Base main ab037bc5e061a385f13a5bbe6a68cfdc734378de. As 22 decisões aprovadas s�
 - T5-C07: O04 não dependerá do componente legado retirado no PR #47; validar interface atual antes de implementar.
 - T5-C08: manter semínima-unidade apenas como convenção local; pausa de compasso inteiro, ponto, ligadura e métrica reservados à T6.
 Nenhuma decisão de implementação, ativação, migração ou merge foi tomada.
+
+## Fase 11.3: diversidade das receitas (Frente C, 28/12/2026)
+
+Decisões do Guilherme sobre a [auditoria de repetitividade](../../auditorias/repetitividade/DECISOES-PEDAGOGICAS.md), com os números do motor real depois das Frentes A e B ([comparativo](../../auditorias/repetitividade/COMPARATIVO-FASE-11-3.md)). Repetição na rodada = % das 10 questões que repetem outra da mesma rodada; sobreposição = % das questões que já estavam na rodada anterior do mesmo aluno no nível.
+
+| ID | Decisão | Justificativa |
+|---|---|---|
+| T5-FC1 | T5.2 N1: Repetição aceita como fluência (sem mudar a receita). FN e NF pedem 4 cada, com as 4 figuras ensinadas. | Associar nome e símbolo das 4 figuras até automatizar; não há outra figura sem antecipar conteúdo. |
+| T5-FC2 | T5.3 N1: Repetição aceita como fluência (sem mudar a receita). O nível inteiro só gera 10 questões diferentes para uma rodada de 10 (3 figuras). | A proposta FV×3 · VF×3 · VC×4 só movia a repetição do FV para o VC (13,1% → 6,6% na rodada) e aumentava a sobreposição com a rodada anterior (88% → 94%); não foi adotada. |
+| T5-FC3 | T5.3 N2: Repetição aceita como fluência (sem mudar a receita). FV pede 4 com 4 figuras. | Mesma razão da T5-FC1, com o valor das figuras. |
+| T5-FC4 | T5.5 N1: Repetição aceita como fluência (sem mudar a receita). RN e NR mostram as 4 pausas em toda rodada. | Associar nome e símbolo das 4 pausas; mesma razão da T5-FC1. |

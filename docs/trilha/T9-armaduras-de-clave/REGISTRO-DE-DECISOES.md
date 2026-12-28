@@ -50,3 +50,14 @@ Base e38cb34c877fd3c498099550a59764c47dc5a5ae; autorização de publicação doc
 
 ## Implementação: decisões técnicas aprovadas em 28/12/2026
 Aprovadas expressamente pelo responsável (Guilherme) na revisão do PR #81 (Fase 11), sobre a implementação, não sobre o currículo: tipos de questão `keySignature` e `keyPairs`; reutilização da pauta compartilhada; regras musicais centralizadas em `packages/theory`; reutilização da resolução de acidentes contextuais da T7; AC05 com seleção múltipla exata, sem parcial; AC43–AC45 com escrita sem repetir os sinais da armadura, condicionada à correção do som (feita na mesma revisão); AC41 por alturas exatas, não por passos; AC60 com alternativas que soam diferente; convenção gráfica explicitada no enunciado; modo compacto no celular, **provisório** até validação com alunos; crescimento dinâmico da pauta, **provisório** até validação em aparelhos reais; evidência pelo objetivo efetivamente avaliado; figurinhas na infraestrutura existente, sem tabela nem serviço. Descrição de cada uma em [IMPLEMENTACAO](IMPLEMENTACAO.md#decisões-técnicas-aprovadas-em-28122026). Nenhuma proposta pedagógica candidata foi aprovada nem adotada; P53–P104 seguem sem aprovação individual presumida. Implementação aberta na homologação; ativação em produção e V1–V5 não autorizadas nem feitas.
+
+## Fase 11.3: diversidade das receitas (Frente C, 28/12/2026)
+
+Decisões do Guilherme sobre a [auditoria de repetitividade](../../auditorias/repetitividade/DECISOES-PEDAGOGICAS.md), com os números do motor real depois das Frentes A e B ([comparativo](../../auditorias/repetitividade/COMPARATIVO-FASE-11-3.md)). Repetição na rodada = % das 10 questões que repetem outra da mesma rodada; sobreposição = % das questões que já estavam na rodada anterior do mesmo aluno no nível.
+
+| ID | Decisão | Justificativa |
+|---|---|---|
+| T9-FC1 | T9.2 N2: AC13×1 · AC15×2 (era AC13×2 · AC15×1). | A AC13 ("ordene Dó♯ e Fá♯") só tem uma questão possível com dois sustenidos. A AC15 (erro de ordem dos sustenidos, 40 formas) é do mesmo objetivo (O05). Ordenar 3 ou mais sustenidos anteciparia conteúdo. Repetição na rodada 10% → 0; sobreposição com a anterior 23% → 13%. |
+| T9-FC2 | T9.3 N2: AC20×1 · AC22×2 (era AC20×2 · AC22×1). | Espelho da T9-FC1 com os bemóis (Si♭ e Mi♭), objetivo O07. Mesmos números. |
+| T9-FC3 | T9.4 N1: Repetição aceita como fluência (sem mudar a receita). A AC25 ordena Ré maior ou Si♭ maior e mostra as 2 em toda rodada. | Ré e Si♭ são as escalas da etapa. |
+| T9-FC4 | T9.5 N1 e N2: Repetição aceita como fluência (sem mudar a receita). Construir e converter as 5 armaduras estudadas em cada clave sai inteiro a cada rodada. | Escrever as armaduras até automatizar é o objetivo; a alternativa de repartir as conversões (N2) não foi adotada. |

@@ -281,8 +281,8 @@ describe('the same question twice in a round (Fase 11.1)', () => {
   /**
    * Levels where a rule of the sheet narrows a family inside the round, so the bank of the
    * family overstates what it can give: SG in T3.3 asks its two ways in turn (2 and 1 a round),
-   * and the way of the clef line has few questions. Provisional (approved 28/12/2026), to review with
-   * the recipes (Frente C). The limit of 1% is a technical guard of the engine, not a validated
+   * and the way of the clef line has few questions. Provisional (approved 28/12/2026); the Frente C
+   * kept the recipe of T3.3 N1 as fluency (T3-FC1), so the exception stays until the validation. The limit of 1% is a technical guard of the engine, not a validated
    * pedagogical criterion (docs/auditorias/repetitividade/COMPARATIVO-FASE-11-1.md, 3.2).
    */
   const NARROWED: Readonly<Record<string, number>> = { 'T3.3 N1': 3 };
@@ -312,6 +312,35 @@ describe('the same question twice in a round (Fase 11.1)', () => {
     );
     expect(outside).toEqual([]);
   });
+});
+
+/**
+ * Fase 11.3 (Frente C): the recipes changed because a family asked for more questions than it has
+ * (REGISTRO-DE-DECISOES.md of T6, T8 and T9: T6-FC1, T8-FC1, T8-FC2, T9-FC1, T9-FC2). In them no
+ * question may come twice in a round any more, not even rearranged or with other distractors.
+ */
+describe('the recipes changed so that no question repeats in the round (Fase 11.3)', () => {
+  const CHANGED: readonly (readonly [string, number, Readonly<Record<string, number>>])[] = [
+    ['T6.2', 1, { A1: 4, A2: 5, A3: 1 }],
+    ['T8.1', 1, { EM01: 4, EM02: 2, EM03: 4 }],
+    ['T8.1', 2, { EM04: 1, EM05: 4, EM06: 5 }],
+    ['T9.2', 2, { AC09: 2, AC10: 2, AC11: 1, AC12: 1, AC13: 1, AC14: 1, AC15: 2 }],
+    ['T9.3', 2, { AC16: 2, AC17: 2, AC18: 1, AC19: 1, AC20: 1, AC21: 1, AC22: 2 }],
+  ];
+
+  it.each(CHANGED)(
+    '%s N%i: the quotas of the sheet and 1,000 rounds without a repeated question',
+    (part, level, quotas) => {
+      for (let i = 0; i < 1000; i++) {
+        const round = drawEvidencedRound(part, level, i * 7919 + 3, i % 5);
+        const count: Record<string, number> = {};
+        for (const q of round) count[q.family] = (count[q.family] ?? 0) + 1;
+        expect(count, `${part} N${level} seed ${i}`).toEqual(quotas);
+        const musical = round.map((q) => questionSignatures(q.question).musical);
+        expect(new Set(musical).size, `${part} N${level} seed ${i}`).toBe(10);
+      }
+    },
+  );
 });
 
 /** Fase 11.2: the questions of the student's last rounds at the level, avoided when the level has others. */

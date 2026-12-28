@@ -26,6 +26,7 @@ node run.ts control.ts            # controle de diversidade de hoje e chaves por
 node run.ts t8.ts 100 200         # T8 em detalhe e jornada da etapa
 node run.ts journey.ts            # jornadas de 4 perfis de aluno pela progressão oficial
 node run.ts bench.ts ../dados/bench.csv 100 10   # tempo, tentativas e sorteios por rodada
+node run.ts probe-t6.ts           # T6.2 N2 e T6.8 N1: posições e repetições por família
 node run.ts proto.ts 30 8 T       # protótipo das políticas do plano técnico (só no código de 4de5236)
 python potential.py               # pisos teóricos por tamanho das famílias
 python build_report.py            # MATRIZ.md, planilha-auditoria.xlsx e relatorio-visual.html

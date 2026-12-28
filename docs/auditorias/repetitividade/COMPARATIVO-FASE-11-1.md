@@ -49,13 +49,27 @@ Das 20 combinações de nível e família da auditoria (`estimulo-por-posicao.cs
 | T8.1 N1 | 12 → 10 | **EM02 ×3 com 2 possíveis** (forçada). |
 | T9.2 N2 | 10 → 10 | **AC13 ×2, um par possível** (Fá♯ e Dó♯): R2 por construção. |
 | T9.3 N2 | 10 → 10 | **AC20 ×2, um par possível**: R2 por construção. |
-| T6.2 N2 | 13 → 7,3 | A4, A5, A6: 2 questões por lugar da resposta; quando o balanceamento comum de posições põe 3 respostas no mesmo lugar para a família, a 3ª repete. O balanceamento tem prioridade. |
-| T6.8 N1 | 18,6 → 7,2 | O1 e O2 ×4, 4 possíveis, 2 por lugar: a mesma causa. |
+| T6.2 N2 | 13 → 7,3 | A4 ×4 com 3 respostas (2, 3 ou 4 tempos): uma resposta vem duas vezes em toda rodada, e o estímulo (12 pulsações agrupadas) só muda pelo timbre. Seção 3.1. |
+| T6.8 N1 | 18,6 → 7,2 | O1 e O2 ×4 com 2 fórmulas (2/4 e 3/4), cada uma duas vezes por regra da ficha: o mesmo compasso volta, só o timbre muda. Seção 3.1. |
 | T9.4 N1 | 8,9 → 5,8 | AC23 e AC24: só R3 (mesmo estímulo e resposta, outras opções): semelhança, permitida. |
 | T2.5 N1 | 15,9 → 5,6 | V1 e V2: só R3 da régua da auditoria, que ignora o trecho do teclado; para o produto, outro trecho é outra questão. |
 | T3.3 N1 | 6,8 → 5 | SG: as duas formas vêm em turno (2 e 1 por rodada, regra da ficha) e a forma "linha da clave" tem poucas questões. |
 
 **Os 7 níveis com repetição forçada pela receita continuam identificados** (T5.3 N1, T5.7 N1, T6.2 N1, T8.1 N1, T8.1 N2, T9.2 N2, T9.3 N2): são exatamente os 7 com repetição ≥ 10% depois, e nenhuma receita foi alterada. As propostas para eles estão em [DECISOES-PEDAGOGICAS.md](DECISOES-PEDAGOGICAS.md) e esperam decisão (Frente C).
+
+### 3.1 T6.2 N2 e T6.8 N1: `eachPlaceOnce` avaliado e não aplicado
+
+Avaliado a pedido da revisão do PR #82, com 300 rodadas de cada nível e a auditoria inteira de novo. **Não muda nada:** as respostas já vêm uma vez por lugar antes de repetir. Na T6.2 N2, A5 e A6 têm cada resposta uma vez por rodada e A4 tem 2, 1 e 1 (o extra girando pela rodada). Na T6.8 N1, O1 e O2 já usam `eachTarget`, que dá cada fórmula o mesmo número de vezes, como pede a ficha. Com `eachPlaceOnce` em A4, A5 e A6, todos os números da auditoria ficaram iguais até a última casa decimal, e a mudança foi desfeita para não deixar código sem efeito. (O diagnóstico do PR, que atribuía a repetição ao balanceamento de posições, estava errado.)
+
+**A causa real** é a receita junto com o estímulo. A4 pede 4 questões para 3 respostas, e O1 e O2 pedem 4 para 2 fórmulas, então a mesma resposta volta na rodada. Nessas famílias, a resposta decide o estímulo (as mesmas 12 pulsações agrupadas), e só o timbre (tique ou madeira) pode mudar. O timbre vem de uma alternância da rodada inteira (`timbreOf`, `evenly` em todas as questões ouvidas da T6), que as candidatas não podem reordenar sem mexer nessa regra auditiva. Pela assinatura do produto, a mesma pulsação com outro timbre é outra questão; pela régua da auditoria, é a mesma. O que fica: T6.2 N2 em 7,3% e T6.8 N1 em 7,2%. Reduzir mais exige mudar a cota (Frente C) ou a regra do timbre, e as duas coisas estão fora do escopo desta fase.
+
+### 3.2 Aprovações técnicas (revisão do PR #82, 28/12/2026)
+
+O Guilherme aprovou as decisões técnicas da Fase 11.1: a assinatura do produto diferente da régua da auditoria, os pesos (mesma questão 1000, semelhante 1), a família com uma questão só na rodada voltando ao balanceamento comum, o estado da rodada só no `DrawState`, a assinatura exportada pelo pacote, a exceção da T3.3 N1 e o tempo-limite de 30 s nos testes de `packages/games`. Com estas condições:
+
+- **O limite de 1% de repetição evitável** (`variety.test.ts`) é uma **referência técnica** contra regressão do motor, **não um critério pedagógico validado**.
+- **A exceção da T3.3 N1** (até 3%, pelas duas formas do SG em turno) é **provisória**: será revista com a Frente C ou com a validação da etapa.
+- **O tempo-limite de 30 s** vale para o pacote inteiro. Dar tempo-limite próprio só aos testes mais pesados fica como **melhoria futura, não impeditiva**.
 
 ## 4. Efeito colateral: sobreposição entre rodadas nos bancos pequenos
 
@@ -78,7 +92,7 @@ A Frente A quase não muda a T8: as construções da escala inteira já eram de 
 ## 7. Limitações
 
 - **Duas assinaturas.** A do produto (`questionSignatures`) mantém como diferença os distratores de uma escolha entre duas, os sons comparados por rótulo e o trecho do teclado; a K3 da auditoria ignora os distratores e, na versão "sem janela", o teclado. Por isso parte do R3 que sobra (T5.7 N1 AL, T2.5 N1) é diferença que o produto considera legítima.
-- **Preferência, não proibição.** A rodada pode repetir quando a família não tem outra questão, quando as 8 candidatas repetem ou quando o balanceamento comum de posições pede (seção 3).
+- **Preferência, não proibição.** A rodada pode repetir quando a família não tem outra questão, ou quando as 8 candidatas repetem porque o que varia vem de uma regra da rodada inteira, como o timbre da T6 (seção 3.1).
 - **Sem dados de alunos.** Os números são de simulação; a percepção de repetição só se confirma com os alunos.
 - Tempo medido numa máquina só; o servidor da homologação é outro.
 

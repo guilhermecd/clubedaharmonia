@@ -281,7 +281,9 @@ describe('the same question twice in a round (Fase 11.1)', () => {
   /**
    * Levels where a rule of the sheet narrows a family inside the round, so the bank of the
    * family overstates what it can give: SG in T3.3 asks its two ways in turn (2 and 1 a round),
-   * and the way of the clef line has few questions.
+   * and the way of the clef line has few questions. Provisional (approved 28/12/2026), to review with
+   * the recipes (Frente C). The limit of 1% is a technical guard of the engine, not a validated
+   * pedagogical criterion (docs/auditorias/repetitividade/COMPARATIVO-FASE-11-1.md, 3.2).
    */
   const NARROWED: Readonly<Record<string, number>> = { 'T3.3 N1': 3 };
 

@@ -39,3 +39,4 @@ export * from './UndoNotice';
 export { WayArrows } from './WayArrows';
 export * from './MeterScoreView';
 export * from './PulseDiagramView';
+export * from './KeyStaffView';

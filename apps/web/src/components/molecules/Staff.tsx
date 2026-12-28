@@ -1,6 +1,8 @@
 import {
   type Clef,
   type Figure,
+  type KeySignSymbol,
+  type TimeSignature,
   type PitchedNote,
   type PrintedSign,
   type Stem,
@@ -9,7 +11,8 @@ import {
 } from '@clube/theory';
 import { useEffect, useRef } from 'react';
 import { useIsDark } from '../../settings/useSettings';
-import { type StaffNumbers, type TallStaff, drawStaff, staffHeight } from './staff-drawing';
+import { headerWidth } from './key-drawing';
+import { type StaffNumbers, type StaffRegions, type TallStaff, drawStaff, staffHeight } from './staff-drawing';
 
 /**
  * How a note shows: `plain` as the lines; `correct` green (the right answer); `lit` orange,
@@ -43,6 +46,11 @@ const TONE_COLOR: Record<NoteTone, string> = {
   gap: '--cor-pauta',
 };
 const FADED = 0.35;
+
+/** T9: a sign of the key signature, in the tone of a note (the one moved, the right one). */
+export interface StaffKeySign extends KeySignSymbol {
+  tone?: NoteTone | undefined;
+}
 const CARD_WIDTH = 180;
 const OPTION_WIDTH = 150;
 /** An answer staff alone on its line (T3.7 v2.0): 4–5 notes spread out, no taller than two side by side. */
@@ -82,6 +90,10 @@ export function Staff({
   clefOnly = false,
   oneNote = false,
   tall: alwaysTall = false,
+  keySigns,
+  time,
+  regions,
+  compact = false,
 }: {
   notes: readonly StaffNote[];
   /** null: no clef yet (T3.1). */
@@ -100,12 +112,20 @@ export function Staff({
   oneNote?: boolean;
   /** Room for 2 ledger lines, on both sides or on one, even when this note has none: the screen does not jump. */
   tall?: TallStaff;
+  /** T9: the key signature after the clef (empty: none drawn, but the header is the T9 one). */
+  keySigns?: readonly StaffKeySign[] | undefined;
+  /** T9 (AC01): the time signature after the key signature. */
+  time?: TimeSignature | undefined;
+  /** T9 (AC01, AC03): numbers under the parts of the staff. */
+  regions?: StaffRegions | undefined;
+  /** A smaller staff, for one with only its header (T9: a key signature to read, not to write on). */
+  compact?: boolean;
 }) {
   const tall = alwaysTall || roomFor(notes, clef);
   const ref = useRef<HTMLDivElement>(null);
   // the colors are read when it is drawn: another theme, another drawing
   const dark = useIsDark();
-  const width = numbers
+  const baseWidth = numbers
     ? NUMBERED_WIDTH
     : clefOnly
       ? CLEF_WIDTH
@@ -116,7 +136,12 @@ export function Staff({
             ? WIDE_OPTION_WIDTH
             : OPTION_WIDTH
           : CARD_WIDTH;
-  const withText = notes.some((n) => n.label);
+  // T9: the header takes its room after the clef, so the notes keep theirs
+  const width =
+    keySigns || time
+      ? baseWidth + headerWidth(keySigns?.length ?? 0, Boolean(time)) + 14 * Math.max(0, notes.length - 3)
+      : baseWidth;
+  const withText = notes.some((n) => n.label) || Boolean(regions);
   // with stems, the same height in every question
   const stems = notes.some((n) => n.stem !== undefined);
   const key = JSON.stringify([
@@ -130,6 +155,9 @@ export function Staff({
     oneNote,
     tall,
     dark,
+    keySigns,
+    time,
+    regions,
   ]);
 
   useEffect(() => {
@@ -155,6 +183,13 @@ export function Staff({
       numbers,
       tall,
       stems,
+      key: keySigns?.map(({ sign, step, tone = 'plain' }) => ({
+        sign,
+        step,
+        color: option ? 'currentColor' : cssColor(TONE_COLOR[tone]),
+      })),
+      time,
+      regions,
       litLine: litLine === undefined ? undefined : { number: litLine, color: cssColor('--cor-destaque') },
     })
       .then(() => {
@@ -181,7 +216,9 @@ export function Staff({
             ? wide
               ? 'w-full max-w-[324px]'
               : 'w-full max-w-[210px]'
-            : `w-full max-w-[324px] ${numbers ? '' : 'md:max-w-[420px]'}`
+            : compact
+              ? 'w-full max-w-[220px] md:max-w-[300px]'
+              : `w-full max-w-[324px] ${numbers ? '' : 'md:max-w-[420px]'}`
       }
     />
   );

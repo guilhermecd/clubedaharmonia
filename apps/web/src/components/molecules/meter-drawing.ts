@@ -1,5 +1,6 @@
-import type { MeterScore } from '@clube/games';
+import type { MeterScore, NoteName } from '@clube/games';
 import { type MeterNote, beatBeams, hasStem } from '@clube/theory';
+import { type HeaderPlaces, drawHeader, headerWidth, placeHeader } from './key-drawing';
 import { FIGURE_CODE, SIGN_CODE } from './staff-drawing';
 
 /**
@@ -20,13 +21,15 @@ export interface MeterDrawing {
   width: number;
   /** E4: a bar line drawn at this numbered place (the one chosen, or the right one after the answer). */
   barAt?: number | undefined;
+  /** T9 (AC53, AC55): how a name under a note is written (Dó-Ré-Mi with its sign). */
+  nameOf: (name: NoteName) => string;
 }
 
 const TOP_LINE = 40;
 /** Top shown, in VexFlow units: room for the stems up, the clef and the outline of a pair. */
 const VIEW_TOP = 12;
 /** Height shown: the staff and the stems down; a row of numbered places under it when there is one. */
-export const meterHeight = (score: MeterScore): number => (score.slots ? 106 : 88);
+export const meterHeight = (score: MeterScore): number => (score.slots || score.labels ? 106 : 88);
 const GAP = 10;
 const BOTTOM_LINE = TOP_LINE + 4 * GAP;
 
@@ -46,7 +49,9 @@ export function meterWidth(score: MeterScore): number {
   return (
     ENDS +
     (score.clef ? CLEF : 0) +
-    (score.time ? METER : 0) +
+    (score.key ? headerWidth(score.key.length, Boolean(score.time)) : score.time ? METER : 0) +
+    // T9 (AC53, AC55): a name under each note needs a little more room
+    (score.labels ? 10 * score.notes.length : 0) +
     PER_NOTE * Math.max(notes, score.fullRest ? 3 : 1) +
     PER_DOT * dots +
     PER_SIGN * score.notes.filter((n) => n.sign && n.sign !== 'none').length +
@@ -112,7 +117,11 @@ export async function drawMeter(container: HTMLElement, drawing: MeterDrawing): 
   // a rhythm line: the middle line alone
   stave.setConfigForLines(Array.from({ length: 5 }, (_, i) => ({ visible: five || i === 2 })));
   if (score.clef) stave.addClef(score.clef);
-  if (score.time) {
+  // T9: clef, key signature, time signature (drawn by `drawHeader`, so the order is always this one)
+  const header: HeaderPlaces | undefined = score.key
+    ? placeHeader(stave, score.key.length, Boolean(score.time))
+    : undefined;
+  if (score.time && !header) {
     const sign = score.sign === 'common' ? 'C' : score.sign === 'cut' ? 'C|' : `${score.time.beats}/${score.time.unit}`;
     stave.addTimeSignature(sign);
   }
@@ -169,6 +178,10 @@ export async function drawMeter(container: HTMLElement, drawing: MeterDrawing): 
 
   const svg = container.querySelector('svg');
   if (!svg) return;
+  if (header) {
+    const signs = score.key!.map((s) => ({ ...s, color }));
+    drawHeader(svg, stave, header, signs, score.time, color);
+  }
   const mark = { fill: 'none', stroke: markColor, 'stroke-width': 2.5 };
   // the tied pair asked about: one outline around both
   if (score.pair !== undefined && made[score.pair] && made[score.pair + 1]) {
@@ -231,6 +244,16 @@ export async function drawMeter(container: HTMLElement, drawing: MeterDrawing): 
       { x, y: BOTTOM_LINE + 24, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 800, fill: color },
       String(i + 1),
     );
+  });
+
+  // T9 (AC53, AC55): each note numbered over it, and its name under it
+  score.labels?.forEach((name, i) => {
+    const note = made[i];
+    if (!note) return;
+    const x = note.getAbsoluteX() + note.getGlyphWidth() / 2;
+    const font = { 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 800, fill: color };
+    add(svg, 'text', { ...font, x, y: VIEW_TOP + 10 }, String(i + 1));
+    if (name) add(svg, 'text', { ...font, x, y: BOTTOM_LINE + 24 }, drawing.nameOf(name));
   });
 
   svg.setAttribute('viewBox', `0 ${VIEW_TOP} ${width} ${height}`);

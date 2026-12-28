@@ -13,12 +13,15 @@ export function KeyStaffView({
   label,
   option = false,
   keySigns,
+  tall = false,
 }: {
   staff: KeyStaff;
   label: string;
   option?: boolean;
   /** The signs to draw in place of the staff's (the one being written, with its tones). */
   keySigns?: readonly StaffKeySign[];
+  /** Room above and below for a sign moved to the outer spaces, so the staff does not jump (the builder). */
+  tall?: boolean;
 }) {
   const notes: StaffNote[] = staff.notes.map((n, i) => ({
     note: pitchedNote(n.letter, n.octave),
@@ -35,6 +38,7 @@ export function KeyStaffView({
       keySigns={keySigns ?? staff.signs}
       time={staff.time}
       regions={staff.regions}
+      tall={tall}
       // only the header: a key signature to read takes less room than a staff of notes
       compact={!option && !keySigns && staff.notes.length === 0 && !staff.regions}
     />

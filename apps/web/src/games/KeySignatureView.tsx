@@ -121,6 +121,9 @@ function KeySignatureQuestionView({ question, game, paused, frame }: QuestionVie
       <KeyStaffView
         staff={{ clef: question.clef, signs: [], notes: [] }}
         keySigns={drawnSigns}
+        // a sign can be moved to the spaces above and below: the staff keeps their room from the start;
+        // converting (two staves), it only grows when a sign goes there, so 360x800 still fits
+        tall={!question.source}
         label={t('keysig.write.staffLabel', {
           clef: clefWord(t, question.clef),
           signs: signsWords([...given, ...(written ?? signs)]),

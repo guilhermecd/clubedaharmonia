@@ -63,10 +63,11 @@ const CLEF_WIDTH = 60;
 const NUMBERED_WIDTH = 130;
 
 /** The room notes past the 1st ledger line need: on the side where they are, or on both. */
-function roomFor(notes: readonly StaffNote[], clef: Clef | null): TallStaff {
+function roomFor(notes: readonly StaffNote[], clef: Clef | null, keySigns: readonly KeySignSymbol[] = []): TallStaff {
   const steps = notes.map(({ note }) => staffPosition(note, clef ?? 'treble').step);
-  const above = steps.some((step) => step > 10);
-  const below = steps.some((step) => step < -2);
+  // T9: a sign of the key signature on the space above or below the staff reaches past it
+  const above = steps.some((step) => step > 10) || keySigns.some((s) => s.step > 8);
+  const below = steps.some((step) => step < -2) || keySigns.some((s) => s.step < 0);
   return above && below ? true : above ? 'above' : below ? 'below' : false;
 }
 
@@ -121,7 +122,7 @@ export function Staff({
   /** A smaller staff, for one with only its header (T9: a key signature to read, not to write on). */
   compact?: boolean;
 }) {
-  const tall = alwaysTall || roomFor(notes, clef);
+  const tall = alwaysTall || roomFor(notes, clef, keySigns);
   const ref = useRef<HTMLDivElement>(null);
   // the colors are read when it is drawn: another theme, another drawing
   const dark = useIsDark();

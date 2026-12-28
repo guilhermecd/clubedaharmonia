@@ -2,6 +2,9 @@
  * "Variedade na rodada", in many rounds of every part and level of the trail (content 2.0), and
  * in the rounds of several parts: Treino livre and Revisão dos erros.
  */
+import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { keyboard } from '@clube/theory';
 import { describe, expect, it } from 'vitest';
 import { longestRun } from './keyboard/rounds';
@@ -30,6 +33,9 @@ import {
   rightAnswerKey,
   rightAnswerOf,
 } from './index';
+import { questionSignatures } from './v2/signature';
+
+const here = dirname(fileURLToPath(import.meta.url));
 
 const ROUNDS = 200;
 const LEVELS = TRAIL.flatMap((stage) => stage.substages).flatMap((s) =>
@@ -236,5 +242,72 @@ describe('places of the right answer from round to round', () => {
       (t) => t === '0,1,2,3',
     ).length;
     expect(plainTurns).toBeLessThan(4);
+  });
+});
+
+/**
+ * Fase 11.1: a question does not come twice in a round when its family has another to give.
+ * Counted by the arranged signature (the same question, even with its cards or options in another
+ * order); a family's questions are the ones drawn in all the rounds sampled.
+ */
+describe('the same question twice in a round (Fase 11.1)', () => {
+  const SAMPLE = 100;
+  /** Questions repeated though the family had others, over the questions of the level (%). */
+  function avoidableRepetition(substage: string, level: number): number {
+    const sampled = Array.from({ length: SAMPLE }, (_, i) =>
+      drawEvidencedRound(substage, level, i * 104729 + 7, i % 4),
+    );
+    const bank = new Map<string, Set<string>>();
+    for (const round of sampled)
+      for (const q of round) {
+        const own = bank.get(q.family) ?? new Set<string>();
+        own.add(questionSignatures(q.question).arranged);
+        bank.set(q.family, own);
+      }
+    let avoidable = 0;
+    for (const round of sampled) {
+      const byFamily = new Map<string, string[]>();
+      for (const q of round)
+        byFamily.set(q.family, [...(byFamily.get(q.family) ?? []), questionSignatures(q.question).arranged]);
+      for (const [family, signatures] of byFamily) {
+        const repeated = signatures.length - new Set(signatures).size;
+        // only what the family could have avoided: it has as many questions as it gives in a round
+        if (bank.get(family)!.size >= signatures.length) avoidable += repeated;
+      }
+    }
+    return (100 * avoidable) / (SAMPLE * 10);
+  }
+
+  /**
+   * Levels where a rule of the sheet narrows a family inside the round, so the bank of the
+   * family overstates what it can give: SG in T3.3 asks its two ways in turn (2 and 1 a round),
+   * and the way of the clef line has few questions.
+   */
+  const NARROWED: Readonly<Record<string, number>> = { 'T3.3 N1': 3 };
+
+  it('every level: at most 1 question in 100 repeats one the family could have avoided', () => {
+    const over = LEVELS.map(([s, l]) => [`${s} N${l}`, avoidableRepetition(s, l)] as const).filter(
+      ([unit, rate]) => rate > (NARROWED[unit] ?? 1),
+    );
+    expect(over).toEqual([]);
+  });
+
+  it('the same level, seed and round always give the same questions, with the candidates drawn', () => {
+    for (const [substage, level] of LEVELS) {
+      const seed = 31 * level + substage.length;
+      expect(drawEvidencedRound(substage, level, seed, 2), `${substage}:${level}`).toEqual(
+        drawEvidencedRound(substage, level, seed, 2),
+      );
+    }
+  });
+
+  it('the families keep the state of the round only in the DrawState (a draw not kept leaves no trace)', () => {
+    const sources = readdirSync(here, { recursive: true, encoding: 'utf8' }).filter(
+      (file) => file.endsWith('.ts') && !file.endsWith('.test.ts'),
+    );
+    const outside = sources.filter((file) =>
+      /WeakMap<\s*DrawState|Map<\s*DrawState/.test(readFileSync(join(here, file), 'utf8')),
+    );
+    expect(outside).toEqual([]);
   });
 });

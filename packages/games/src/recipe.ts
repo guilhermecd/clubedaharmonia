@@ -176,3 +176,16 @@ export function balancedPositions(random: Random, n: number, k: number, round?: 
   );
   return shuffle(random, positions);
 }
+
+/**
+ * The places of a family whose options come in a fixed order, so that the place of the right
+ * answer decides what is asked (FV: the figure; EM02: the direction). Each place once before any
+ * comes twice in the round, the extras turning by round (`balancedPositions`): without it, the
+ * places balanced with the other families of as many options could ask the same figure twice
+ * while another was left out (Fase 11.1).
+ */
+export const eachPlaceOnce =
+  (k: number) =>
+  (random: Random, n: number, round: number): number[] | undefined =>
+    // one question has nothing to repeat: it takes its place in the round's balance
+    n < 2 ? undefined : balancedPositions(random, n, k, round);

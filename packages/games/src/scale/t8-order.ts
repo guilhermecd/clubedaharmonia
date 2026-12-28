@@ -18,6 +18,7 @@ import type { PitchOption } from '../pitch/questions';
 import { placed, pitchQuestion, spotQuestion } from '../pitch/t7-common';
 import { pick, shuffle } from '../random';
 import type { Family, FamilyDraw } from '../v2/rounds';
+import { eachPlaceOnce } from '../recipe';
 import type { ScaleItem, ScaleSequenceQuestion } from './questions';
 import { type ScaleId, SIMPLE_NAMES, scaleName, scaleRun, tonicOf, withOctaveOf } from './t8-common';
 
@@ -140,6 +141,7 @@ export const EM02: Family = {
   id: 'EM02',
   game: 'lightning',
   options: 2,
+  positions: eachPlaceOnce(2),
   draw: ({ state, want }) => {
     const direction = want === 0 ? 'up' : 'down';
     const run = scaleRun('C', direction);

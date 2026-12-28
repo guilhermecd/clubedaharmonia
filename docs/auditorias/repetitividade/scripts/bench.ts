@@ -7,27 +7,32 @@
  * sorteio no lugar 0 da rodada; no motor com candidatas, o lugar 0 nunca tem com o que repetir,
  * então continua sendo um sorteio por tentativa.
  *
- * Uso: node run.ts bench.ts SAIDA.csv [SEQS] [ROUNDS]
+ * Uso: [MEMORY=3] node run.ts bench.ts SAIDA.csv [SEQS] [ROUNDS] (MEMORY: as rodadas anteriores da sequência, Fase 11.2)
  */
 import { writeFileSync } from 'node:fs';
 import { answerPlace, drawLevel, levelSpec, levelsOf } from '../../../../packages/games/src/v2/index';
 import type { Family, LevelSpec } from '../../../../packages/games/src/v2/rounds';
 import { STAGES } from '../../../../packages/games/src/trail/stages';
 import { seedFor } from './lib/seed';
+import type { TrailQuestion } from '../../../../packages/games/src/keyboard/questions';
 
 const OUT = process.argv[3]!;
+const MEMORY = Number(process.env.MEMORY ?? 0);
 const SEQS = Number(process.argv[4] ?? 100);
 const ROUNDS = Number(process.argv[5] ?? 10);
 const VAR = ['A', 'B', 'C'];
 const rows: string[] = [
   'unit,rounds,failures,ms_mean,ms_p95,ms_max,attempts_mean,attempts_max,draws_mean,draws_max,answer_place_max_dev_pp',
 ];
-const counter = { draws: 0, attempts: 0 };
+// a whole-round attempt starts when the draw comes back to place 0 from another place (the
+// candidates of place 0, Fase 11.1, are not new attempts)
+const counter = { draws: 0, attempts: 0, lastIndex: -1 };
 const wrap = (f: Family): Family => ({
   ...f,
   draw: (input) => {
     counter.draws++;
-    if (input.state.index === 0) counter.attempts++;
+    if (input.state.index === 0 && counter.lastIndex !== 0) counter.attempts++;
+    counter.lastIndex = input.state.index;
     return f.draw(input);
   },
 });
@@ -49,14 +54,18 @@ for (const st of STAGES)
         const dr: number[] = [];
         let failures = 0;
         const places = new Map<number, number[]>();
-        for (let s = 0; s < SEQS; s++)
+        for (let s = 0; s < SEQS; s++) {
+          const past: TrailQuestion[][] = [];
           for (let r = 0; r < ROUNDS; r++) {
             counter.draws = 0;
             counter.attempts = 0;
+            counter.lastIndex = -1;
             const t = performance.now();
             try {
-              const qs = drawLevel(spec, seedFor(unit, s, r), r, v);
+              const recent = MEMORY ? past.slice(Math.max(0, r - MEMORY), r).reverse() : [];
+              const qs = drawLevel(spec, seedFor(unit, s, r), r, v, recent);
               ms.push(performance.now() - t);
+              past.push(qs.map((x) => x.question));
               for (const x of qs) {
                 const p = answerPlace(x.question);
                 const k = 'options' in x.question && Array.isArray(x.question.options) ? x.question.options.length : 0;
@@ -71,6 +80,7 @@ for (const st of STAGES)
             att.push(counter.attempts);
             dr.push(counter.draws);
           }
+        }
         let dev = 0;
         for (const [k, c] of places) {
           const n = c.reduce((a, b) => a + b, 0);

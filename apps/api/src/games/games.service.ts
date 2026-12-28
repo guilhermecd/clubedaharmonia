@@ -5,7 +5,9 @@ import {
   isPlayableLevel,
   isPlayableSubstage,
   newSeed,
+  MEMORY_ROUNDS,
   plannedTrailRound,
+  type RecentRounds,
   VARIANT_NAMES,
   type VariantName,
   variantsOf,
@@ -74,7 +76,8 @@ export class GamesService {
       level: plan.level,
       contentVersion: CONTENT_VERSION,
     });
-    const questions = plannedTrailRound(plan.substage.id, plan.level, seed, round, plan.goodRounds);
+    const recent = await this.recentRounds(user.id, plan.substage.id, plan.level);
+    const questions = plannedTrailRound(plan.substage.id, plan.level, seed, round, plan.goodRounds, recent);
     const session = await this.sessions.create({
       studentId: user.id,
       classroomsId: plan.classroomsId,
@@ -89,6 +92,25 @@ export class GamesService {
       questions: storedQuestions(questions),
     });
     return trailRoundDto(session.id, plan.substage, plan.level, questions);
+  }
+
+  /**
+   * The questions the student met in their last rounds at this level (Fase 11.2), which the draw
+   * avoids when it can: a finished round, all of them; a round left halfway, the ones answered
+   * and the one that was on screen. A round stored by an older version that does not fit is left
+   * out, never guessed (as everywhere stored questions are read).
+   */
+  private async recentRounds(studentId: string, substage: string, level: number): Promise<RecentRounds> {
+    const rounds = await this.sessions.latestAtLevel(
+      { studentId, substage, level, contentVersion: CONTENT_VERSION },
+      MEMORY_ROUNDS,
+    );
+    return rounds.flatMap((round) => {
+      const stored = readStoredRound(round.questions);
+      if (!stored.ok) return [];
+      const met = round.finishedAt ? stored.value.length : round._count.answers + 1;
+      return [stored.value.slice(0, met).map((q) => q.question)];
+    });
   }
 
   /**

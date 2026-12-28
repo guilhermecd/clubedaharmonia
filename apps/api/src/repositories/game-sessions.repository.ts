@@ -88,6 +88,23 @@ export class GameSessionsRepository {
     });
   }
 
+  /**
+   * The latest trail rounds of a student at a level of a part, in this content version, finished
+   * or not (never a teacher's trial, never deleted): their questions and how many were answered.
+   * Walks the index (student_id, started_at desc) and stops at the `take`-th.
+   */
+  latestAtLevel(
+    where: { studentId: string; substage: string; level: number; contentVersion: string },
+    take: number,
+  ): Promise<{ questions: Prisma.JsonValue; finishedAt: Date | null; _count: { answers: number } }[]> {
+    return this.db.client.gameSession.findMany({
+      where: { ...where, mode: 'trail', isTeacherTrial: false, deletedAt: null },
+      orderBy: { startedAt: 'desc' },
+      take,
+      select: { questions: true, finishedAt: true, _count: { select: { answers: true } } },
+    });
+  }
+
   /** Trail rounds a student finished in a stage. */
   countFinishedInStage(studentId: string, classroomsId: string, stage: string): Promise<number> {
     return this.db.client.gameSession.count({

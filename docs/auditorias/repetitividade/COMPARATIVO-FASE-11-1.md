@@ -1,6 +1,6 @@
 # Fase 11.1: antes e depois da Frente A
 
-Clube da Harmonia · 28/12/2026 · branch `feat/fase-11-1-diversidade-rodadas`. Comparação da [auditoria](RELATORIO.md) (antes: `main` em `4de5236`) com os geradores implementados na Fase 11.1 (depois), pelos mesmos scripts e as mesmas sementes: **1.000 rodadas em cada uma das 186 unidades** da T1 à T9 (10.000 questões por unidade). As regras implementadas estão em [docs/arquitetura.md](../../arquitetura.md#diversidade-das-questões-diretriz-permanente-fase-111); a matriz completa de hoje, em [MATRIZ.md](MATRIZ.md).
+Clube da Harmonia · 28/12/2026 · branch `feat/fase-11-1-diversidade-rodadas`. Comparação da [auditoria](RELATORIO.md) (antes: `main` em `4de5236`) com os geradores implementados na Fase 11.1 (depois), pelos mesmos scripts e as mesmas sementes: **1.000 rodadas em cada uma das 186 unidades** da T1 à T9 (10.000 questões por unidade). As regras implementadas estão em [docs/arquitetura.md](../../arquitetura.md#diversidade-das-questões-diretriz-permanente-fases-111-e-112); a matriz completa de hoje, em [MATRIZ.md](MATRIZ.md).
 
 Receitas, cotas, correção, progressão, banco e telas não mudaram. A repetição é medida pela assinatura **da auditoria** (K1, K2, K3 de `scripts/lib/signatures.ts`), não pela do produto, para a régua ser a mesma do diagnóstico (diferenças entre as duas na seção 7).
 

@@ -1,6 +1,6 @@
 # T9 — Armaduras de clave
 
-Base v1.0 aprovada; consolidação documental candidata v1.1 de 21/12/2026; **implementada na Fase 11** ([registro](IMPLEMENTACAO.md)): aberta na homologação, fechada em produção (fora de `AUTHORIZED_STAGES`); validação V1–V5 pendente. 9 partes, 25 objetivos, 63 famílias, 22 níveis, 24 receitas, 32/23 rodadas D11/híbrido experimental. C21.
+Base v1.0 aprovada; consolidação documental candidata v1.1 de 21/12/2026; **implementada na Fase 11** ([registro](IMPLEMENTACAO.md)), com as decisões técnicas aprovadas em 28/12/2026 (modo compacto e crescimento da pauta provisórios): aberta na homologação, fechada em produção (fora de `AUTHORIZED_STAGES`); validação V1–V5 pendente. 9 partes, 25 objetivos, 63 famílias documentadas (62 ativas; AC58 experimental), 22 níveis, 24 receitas, 7 mecânicas, 22 cartões, 10 figurinhas, 32/23 rodadas D11/híbrido experimental inativo. C21.
 
 - [FICHA](FICHA.md)
 - [IMPLEMENTACAO](IMPLEMENTACAO.md)

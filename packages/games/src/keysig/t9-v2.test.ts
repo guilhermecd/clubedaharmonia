@@ -11,6 +11,7 @@ import {
   keySignatureOf,
   keySymbols,
   midiOf,
+  effectivePitches,
   pitchedNote,
   resolveBars,
 } from '@clube/theory';
@@ -26,6 +27,7 @@ import {
   minimumRounds,
   publicQuestion,
   rightAnswerOf,
+  rowPitches,
 } from '../index';
 import { drawLevel } from '../v2/rounds';
 import { midiOfPitchName } from '../listen/pitch';
@@ -435,6 +437,41 @@ describe('T9 · building a key signature (Regra P)', () => {
 });
 
 describe('T9 · the sound the player receives', () => {
+  it('a row read from the staff (AC40, AC50) sounds the staff: each name in its written octave and alteration', () => {
+    let sameNameTwoOctaves = 0;
+    let rows = 0;
+    // the levels with AC40 or AC50 (CONFIGURACAO.yaml)
+    for (const [part, level] of [
+      ['T9.6', 2],
+      ['T9.7', 2],
+      ['T9.9', 1],
+    ] as const)
+      for (let seed = 1; seed <= 300; seed++) {
+        const round = drawEvidencedRound(part, level, seed);
+        for (const { question: q } of round) {
+          if (q.kind !== 'scaleSequence' || (q.ask !== 'readKeyStaff' && q.ask !== 'readContext')) continue;
+          rows++;
+          const want = q.keyStaff
+            ? effectivePitches([q.keyStaff.notes], keyOfSymbols(q.keyStaff.signs, q.keyStaff.clef))
+            : scoreSounds(q.score!, keyOfSymbols(q.score!.key ?? [], q.score!.clef ?? 'treble')).flatMap((p) =>
+                p ? [p] : [],
+              );
+          expect(rowPitches(q, q.answer).map(midiOf)).toEqual(want.map(midiOf));
+          const letters = want.map((p) => p.note.letter);
+          if (
+            want.some(
+              (p, i) =>
+                letters.indexOf(p.note.letter) !== i && want[letters.indexOf(p.note.letter)]!.octave !== p.octave,
+            )
+          )
+            sameNameTwoOctaves++;
+        }
+      }
+    // the case of the defect (Sol2 … Sol3 played as Sol2 … Sol2) is among the rows drawn
+    expect(rows).toBeGreaterThan(1000);
+    expect(sameNameTwoOctaves).toBeGreaterThan(0);
+  });
+
   it('isolated attacks play the pitch under the key signature, in the written register, 400 ms every 500 ms', () => {
     const notes = [
       { letter: 'F', octave: 4, sign: 'none' },

@@ -8,7 +8,15 @@
  * is right by what is put in it (a name by its spelling, a step by its size), never by which card:
  * two cards with the same name are the same answer.
  */
-import { type Clef, type PitchedNote, type WrittenNote, belongsToMajor, midiOf, nextInRegister } from '@clube/theory';
+import {
+  type Clef,
+  type PitchedNote,
+  type WrittenNote,
+  belongsToMajor,
+  midiOf,
+  nextInRegister,
+  pitchedNote,
+} from '@clube/theory';
 import type { NoteName } from '../pitch/questions';
 import type { KeyStaff } from '../keysig/questions';
 import type { MeterScore } from '../rhythm/meter-questions';
@@ -83,14 +91,24 @@ export function filledRow(q: Pick<ScaleSequenceQuestion, 'slots' | 'bank'>, orde
  * The notes a row sounds, in order (steps sound nothing). The names of the bank of names and signs
  * (`spelling`, EM25) carry no register (the same 21 cards serve every scale): each is put after the
  * note before it, the way the row goes, from the given first name (`nextInRegister`), so Sol maior
- * sounds Sol4 … Si4 Dó5 … Sol5 and never jumps back an octave. The other rows sound the octaves
- * their cards were drawn with.
+ * sounds Sol4 … Si4 Dó5 … Sol5 and never jumps back an octave. A row read from a staff (T9: AC40,
+ * AC50) sounds each name in the octave written on the staff at its place, since one card of the
+ * reusable bank serves the same name in any register (Sol2 and Sol3); its alteration stays the
+ * card's. The other rows sound the octaves their cards were drawn with.
  */
 export function rowPitches(
-  q: Pick<ScaleSequenceQuestion, 'slots' | 'bank' | 'direction' | 'spelling'>,
+  q: Pick<ScaleSequenceQuestion, 'slots' | 'bank' | 'direction' | 'spelling' | 'keyStaff' | 'score'>,
   order: readonly number[],
 ): PitchedNote[] {
   const names = filledRow(q, order).flatMap((item) => (item.kind === 'name' ? [item.note] : []));
+  const written = writtenRow(q);
+  if (written && written.length === names.length) {
+    return names.map((name, i) =>
+      name.note.letter === written[i]!.letter
+        ? pitchedNote(name.note.letter, written[i]!.octave, name.note.accidental)
+        : name,
+    );
+  }
   if (!q.spelling) return names;
   const pitches: PitchedNote[] = [];
   for (const name of names) {
@@ -98,6 +116,15 @@ export function rowPitches(
     pitches.push(before ? nextInRegister(before, name.note, q.direction) : name);
   }
   return pitches;
+}
+
+/** The letters and octaves written on the staff a row is read from (its notes, rests left out), if any. */
+function writtenRow(q: Pick<ScaleSequenceQuestion, 'keyStaff' | 'score'>) {
+  if (q.keyStaff && q.keyStaff.notes.length > 0) return q.keyStaff.notes;
+  if (!q.score) return undefined;
+  return q.score.notes.flatMap((n) =>
+    n.rest || !n.pitch ? [] : [{ letter: n.pitch.note.letter, octave: n.pitch.octave }],
+  );
 }
 
 /**

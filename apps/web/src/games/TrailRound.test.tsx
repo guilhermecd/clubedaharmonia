@@ -1055,3 +1055,39 @@ describe('Ponha na pauta: the pitch sent to the audio after the answer', () => {
     expect(heard()).toBe(midiOf(pitchedNote(q.prompt.letter, noteAtStep(answer.step, clef).octave, accidental)));
   });
 });
+
+describe('T9 · Monte a sequência lida na pauta (AC40): the pitches sent to the audio', () => {
+  beforeEach(() => {
+    session.set({ accessToken: 'token', user: student as never });
+    localStorage.setItem('clube.volumeChecked', '1');
+    settings.change({ soundOn: true });
+    sounds.playSound.mockClear();
+  });
+
+  it('the same name in two octaves sounds in each written octave, not in the octave of its card', async () => {
+    // a row with one name twice, an octave apart (Sol2 … Sol3): one card of the bank for both
+    const twoOctaves = (q: TrailQuestion) => {
+      if (q.kind !== 'scaleSequence' || q.ask !== 'readKeyStaff' || !q.keyStaff) return false;
+      const notes = q.keyStaff.notes;
+      return notes.some((n, i) => notes.some((m, j) => j < i && m.letter === n.letter && m.octave !== n.octave));
+    };
+    const { questions } = serve('T9.6', 2, twoOctaves, (part, level, seed) =>
+      drawEvidencedRound(part, level, seed).map((q) => q.question),
+    );
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'scaleSequence' }>;
+    const staff = q.keyStaff!;
+    const expected = effectivePitches([staff.notes], keyOfSymbols(staff.signs, staff.clef)).map(midiOf);
+    const user = userEvent.setup();
+    renderAt('/student/trail/part/T9.6/play');
+    const bank = await screen.findByRole('group', { name: ptBR.scale.sequence.cards });
+    for (const card of q.answer) await user.click(within(bank).getAllByRole('button')[card]!);
+    await user.click(screen.getByRole('button', { name: ptBR.sequence.ready }));
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveAttribute('data-result', 'correct');
+    await user.click(within(feedback).getByRole('button', { name: ptBR.round.listenNote }));
+    const heard = (sounds.playSound.mock.lastCall![0] as { events: { pitch: string }[] }).events.map((e) =>
+      midiOf(parsePitchedNote(e.pitch)),
+    );
+    expect(heard).toEqual(expected);
+  });
+});

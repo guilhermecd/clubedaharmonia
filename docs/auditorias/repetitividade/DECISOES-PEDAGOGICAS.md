@@ -1,6 +1,15 @@
 # Receitas que precisam de decisão pedagógica
 
-Auditoria de repetitividade, 2ª versão (28/12/2026). **Nada aqui está aprovado nem implementado.** Cada linha é uma proposta para o Guilherme decidir, com os números medidos pelos geradores reais (`main` 4de5236).
+Auditoria de repetitividade, 2ª versão (28/12/2026). Cada linha foi uma proposta para o Guilherme decidir, com os números medidos pelos geradores reais (`main` 4de5236).
+
+**Decisões de 28/12/2026 (Fase 11.3, Frente C),** tomadas com os números refeitos no motor real depois das Frentes A e B ([COMPARATIVO-FASE-11-3.md](COMPARATIVO-FASE-11-3.md), seção 1). O registro de cada decisão está no `REGISTRO-DE-DECISOES.md` da etapa (IDs `Tn-FCx`):
+
+- **Cotas mudadas:** T8.1 N2 (EM04×1 · EM05×4 · EM06×5), T8.1 N1 (EM02×2 · EM03×4), T6.2 N1 (A2×5 · A3×1), T9.2 N2 (AC13×1 · AC15×2) e T9.3 N2 (AC20×1 · AC22×2).
+- **Repetição aceita como fluência, sem mudar a receita:** T5.3 N1 (a proposta FV×3 · VC×4 só movia a repetição para o VC), T3.3 N1, T3.5 N1, T5.2 N1, T5.3 N2, T5.5 N1, T6.7 N1, T8.2 N3, T9.4 N1, T9.5 N1 e T9.5 N2.
+- **Sem decisão, ficam como estão:** T5.7 N1 (AI×3 · AS×4 rendia menos que o protótipo previa: 14,8% → 4,4% na rodada, com a sobreposição entre rodadas subindo de 55% para 62%), os opcionais T3.4 N1, T3.5 N1 (NM×4 · CP×3), T4.1 N1 e T9.5 N2 (repartir), e T6.8 N1 (variar andamento ou timbre).
+- **Fora desta lista, vistos na Fase 11.2:** as revisões T8.10 B (EM04) e T9.9 B (AC13 e AC20) repetem a mesma questão em toda variante B; ficam para uma decisão à parte.
+
+As tabelas abaixo são as propostas como foram apresentadas, com os números do protótipo.
 
 ## Como ler
 

@@ -1,6 +1,6 @@
 # Matriz consolidada — todos os níveis
 
-Fonte: `dados/fase-11-2/matriz-niveis.csv` (186 unidades; revisões em variantes, uma linha por variante). "Questões únicas %" = questões efetivamente diferentes (K3) na rodada, média de 1.000 rodadas. R1/R2/R3 = % das 10 questões que repetem outra da mesma rodada. "Sobreposição" = % das questões cuja forma K3 já esteve na rodada anterior. "Diferentes no nível" = formas K3 distintas em 10.000 sorteios. "Maior concentração" = máximo de vezes que uma mesma questão (K3) apareceu numa rodada. Criticidade: limiares diagnósticos (scripts/lib_crit.py).
+Fonte: `dados/fase-11-3/matriz-niveis.csv` (186 unidades; revisões em variantes, uma linha por variante). "Questões únicas %" = questões efetivamente diferentes (K3) na rodada, média de 1.000 rodadas. R1/R2/R3 = % das 10 questões que repetem outra da mesma rodada. "Sobreposição" = % das questões cuja forma K3 já esteve na rodada anterior. "Diferentes no nível" = formas K3 distintas em 10.000 sorteios. "Maior concentração" = máximo de vezes que uma mesma questão (K3) apareceu numa rodada. Criticidade: limiares diagnósticos (scripts/lib_crit.py).
 
 | Etapa | Parte | Nível | Famílias | Mecânicas | Questões únicas % | R1 % | R2 % | R3 % | Sobrep. rodada anterior % | Diferentes no nível | Maior concentração | Criticidade |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -96,7 +96,7 @@ Fonte: `dados/fase-11-2/matriz-niveis.csv` (186 unidades; revisões em variantes
 | T5 | T5.8 | T5.8 N2 B | 10 | 6 | 100 | 0 | 0 | 0 | 4.1 | 1577 | 1 | baixa |
 | T5 | T5.8 | T5.8 N2 C | 10 | 6 | 100 | 0 | 0 | 0 | 1.2 | 347 | 1 | baixa |
 | T6 | T6.1 | T6.1 N1 | 3 | 1 | 100 | 0 | 0 | 0 | 0 | 415 | 1 | baixa |
-| T6 | T6.2 | T6.2 N1 | 3 | 2 | 90 | 0 | 10 | 0 | 29 | 45 | 2 | crítica |
+| T6 | T6.2 | T6.2 N1 | 3 | 2 | 100 | 0 | 0 | 0 | 18.4 | 45 | 1 | baixa |
 | T6 | T6.2 | T6.2 N2 | 3 | 2 | 98.8 | 1.2 | 0 | 0 | 48 | 16 | 2 | média |
 | T6 | T6.3 | T6.3 N1 | 3 | 1 | 97.3 | 2.7 | 0 | 0 | 22.9 | 551 | 2 | baixa |
 | T6 | T6.3 | T6.3 N2 | 3 | 1 | 100 | 0 | 0 | 0 | 20.1 | 640 | 1 | baixa |
@@ -142,8 +142,8 @@ Fonte: `dados/fase-11-2/matriz-niveis.csv` (186 unidades; revisões em variantes
 | T7 | T7.11 | T7.11 N2 A | 10 | 5 | 100 | 0 | 0 | 0 | 0 | 3140 | 1 | baixa |
 | T7 | T7.11 | T7.11 N2 B | 10 | 5 | 100 | 0 | 0 | 0 | 0 | 2425 | 1 | baixa |
 | T7 | T7.11 | T7.11 N2 C | 10 | 6 | 100 | 0 | 0 | 0 | 0 | 4651 | 1 | baixa |
-| T8 | T8.1 | T8.1 N1 | 3 | 2 | 90 | 10 | 0 | 0 | 30 | 382 | 2 | crítica |
-| T8 | T8.1 | T8.1 N2 | 3 | 2 | 80 | 0 | 20 | 0 | 36 | 119 | 3 | crítica |
+| T8 | T8.1 | T8.1 N1 | 3 | 2 | 100 | 0 | 0 | 0 | 20 | 382 | 1 | baixa |
+| T8 | T8.1 | T8.1 N2 | 3 | 2 | 100 | 0 | 0 | 0 | 17.7 | 119 | 1 | baixa |
 | T8 | T8.2 | T8.2 N1 | 3 | 2 | 100 | 0 | 0 | 0 | 2.9 | 213 | 2 | baixa |
 | T8 | T8.2 | T8.2 N2 | 4 | 3 | 100 | 0 | 0 | 0 | 10 | 466 | 1 | baixa |
 | T8 | T8.2 | T8.2 N3 | 4 | 2 | 100 | 0 | 0 | 0 | 50.4 | 16 | 1 | alta |
@@ -169,9 +169,9 @@ Fonte: `dados/fase-11-2/matriz-niveis.csv` (186 unidades; revisões em variantes
 | T9 | T9.1 | T9.1 N1 | 5 | 2 | 100 | 0 | 0 | 0 | 3.3 | 3209 | 1 | baixa |
 | T9 | T9.1 | T9.1 N2 | 5 | 3 | 100 | 0 | 0 | 0 | 0.1 | 3551 | 1 | baixa |
 | T9 | T9.2 | T9.2 N1 | 5 | 2 | 100 | 0 | 0 | 0 | 41.4 | 1972 | 1 | média |
-| T9 | T9.2 | T9.2 N2 | 7 | 4 | 90 | 0.4 | 9.6 | 0 | 23.2 | 63 | 2 | crítica |
+| T9 | T9.2 | T9.2 N2 | 7 | 4 | 100 | 0 | 0 | 0 | 13 | 63 | 1 | baixa |
 | T9 | T9.3 | T9.3 N1 | 5 | 2 | 100 | 0 | 0 | 0 | 40.5 | 1873 | 1 | média |
-| T9 | T9.3 | T9.3 N2 | 7 | 4 | 90 | 0.4 | 9.6 | 0 | 23 | 59 | 2 | crítica |
+| T9 | T9.3 | T9.3 N2 | 7 | 4 | 100 | 0 | 0 | 0 | 13 | 59 | 1 | baixa |
 | T9 | T9.4 | T9.4 N1 | 3 | 2 | 94.6 | 0 | 0 | 5.4 | 52.9 | 17 | 2 | alta |
 | T9 | T9.4 | T9.4 N2 | 3 | 3 | 99.1 | 0 | 0 | 0.9 | 13.5 | 80 | 2 | baixa |
 | T9 | T9.4 | T9.4 N3 | 5 | 2 | 100 | 0 | 0 | 0 | 2 | 105 | 2 | baixa |
@@ -236,7 +236,7 @@ Fonte: `dados/fase-11-2/matriz-niveis.csv` (186 unidades; revisões em variantes
 | T5 | T5.7 | 3 | 95.1 | 3.3 | 0.0 | 1.6 | 25.0 | 55.1 | 14 | T5.7 N1 | crítica:1 baixa:2 |
 | T5 | T5.8 | 4 | 99.4 | 0.0 | 0.0 | 0.6 | 4.9 | 14.4 | 180 | T5.8 N1 | baixa:4 |
 | T6 | T6.1 | 1 | 100.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 415 | T6.1 N1 | baixa:1 |
-| T6 | T6.2 | 2 | 94.4 | 0.6 | 5.0 | 0.0 | 38.5 | 48.0 | 16 | T6.2 N1 | crítica:1 média:1 |
+| T6 | T6.2 | 2 | 99.4 | 0.6 | 0.0 | 0.0 | 33.2 | 48.0 | 16 | T6.2 N2 | média:1 baixa:1 |
 | T6 | T6.3 | 3 | 99.1 | 0.9 | 0.0 | 0.0 | 25.4 | 33.2 | 32 | T6.3 N3 | média:1 baixa:2 |
 | T6 | T6.4 | 3 | 100.0 | 0.0 | 0.0 | 0.0 | 13.6 | 32.5 | 30 | T6.4 N1 | média:1 baixa:2 |
 | T6 | T6.5 | 2 | 100.0 | 0.0 | 0.0 | 0.0 | 15.0 | 30.0 | 4674 | T6.5 N2 | média:1 baixa:1 |
@@ -255,7 +255,7 @@ Fonte: `dados/fase-11-2/matriz-niveis.csv` (186 unidades; revisões em variantes
 | T7 | T7.9 | 3 | 100.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 268 | T7.9 N1 | baixa:3 |
 | T7 | T7.10 | 2 | 100.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 1194 | T7.10 N1 | baixa:2 |
 | T7 | T7.11 | 4 | 100.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 1251 | T7.11 N1 | baixa:4 |
-| T8 | T8.1 | 2 | 85.0 | 5.0 | 10.0 | 0.0 | 33.0 | 36.0 | 119 | T8.1 N2 | crítica:2 |
+| T8 | T8.1 | 2 | 100.0 | 0.0 | 0.0 | 0.0 | 18.9 | 20.0 | 119 | T8.1 N1 | baixa:2 |
 | T8 | T8.2 | 3 | 100.0 | 0.0 | 0.0 | 0.0 | 21.1 | 50.4 | 16 | T8.2 N3 | alta:1 baixa:2 |
 | T8 | T8.3 | 2 | 99.2 | 0.0 | 0.1 | 0.8 | 10.1 | 14.5 | 40 | T8.3 N2 | baixa:2 |
 | T8 | T8.4 | 2 | 100.0 | 0.0 | 0.0 | 0.0 | 35.2 | 40.0 | 264 | T8.4 N1 | média:2 |
@@ -266,8 +266,8 @@ Fonte: `dados/fase-11-2/matriz-niveis.csv` (186 unidades; revisões em variantes
 | T8 | T8.9 | 2 | 100.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 774 | T8.9 N1 | baixa:2 |
 | T8 | T8.10 | 3 | 100.0 | 0.0 | 0.0 | 0.0 | 4.3 | 10.6 | 1317 | T8.10 N1 A | baixa:3 |
 | T9 | T9.1 | 2 | 100.0 | 0.0 | 0.0 | 0.0 | 1.7 | 3.3 | 3209 | T9.1 N1 | baixa:2 |
-| T9 | T9.2 | 2 | 95.0 | 0.2 | 4.8 | 0.0 | 32.3 | 41.4 | 63 | T9.2 N2 | crítica:1 média:1 |
-| T9 | T9.3 | 2 | 95.0 | 0.2 | 4.8 | 0.0 | 31.8 | 40.5 | 59 | T9.3 N2 | crítica:1 média:1 |
+| T9 | T9.2 | 2 | 100.0 | 0.0 | 0.0 | 0.0 | 27.2 | 41.4 | 63 | T9.2 N1 | média:1 baixa:1 |
+| T9 | T9.3 | 2 | 100.0 | 0.0 | 0.0 | 0.0 | 26.8 | 40.5 | 59 | T9.3 N1 | média:1 baixa:1 |
 | T9 | T9.4 | 3 | 97.9 | 0.0 | 0.0 | 2.1 | 22.8 | 52.9 | 17 | T9.4 N1 | alta:1 baixa:2 |
 | T9 | T9.5 | 2 | 100.0 | 0.0 | 0.0 | 0.0 | 72.1 | 80.0 | 14 | T9.5 N1 | crítica:2 |
 | T9 | T9.6 | 3 | 100.0 | 0.0 | 0.0 | 0.0 | 0.1 | 0.2 | 705 | T9.6 N1 | baixa:3 |

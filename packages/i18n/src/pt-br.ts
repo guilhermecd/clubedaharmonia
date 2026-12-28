@@ -507,6 +507,12 @@ export const ptBR = {
           3: 'Construir as escalas de Dó, Sol, Ré, Fá e Si♭ maior, subindo e descendo, com os sinais certos',
           4: 'Ler e escrever a escala na pauta, reconhecê-la de ouvido e usá-la em melodias',
         },
+        T9: {
+          1: 'Saber para que serve a armadura e reconhecer seus sustenidos e bemóis',
+          2: 'Ligar cada armadura à sua escala maior e escrevê-la nas claves de sol e de fá',
+          3: 'Ler as notas com a armadura e entender os acidentes dentro do compasso',
+          4: 'Ouvir a diferença que a armadura e os acidentes fazem',
+        },
       },
       // nested like trail.substages: t('trail.goals.parts.T3.5')
       parts: {
@@ -595,6 +601,17 @@ export const ptBR = {
           8: 'Ouvir a escala maior e diferenciá-la de outros caminhos.',
           9: 'Usar as notas de uma escala para escolher e completar melodias.',
           10: 'Rever a etapa: padrão, graus, construção, pauta, ouvido e melodias.',
+        },
+        T9: {
+          1: 'Diferenciar a armadura do acidente e saber que ela vale em todas as oitavas.',
+          2: 'Reconhecer, pôr em ordem e achar o Fá♯ e o Dó♯ da armadura nas duas claves.',
+          3: 'Reconhecer, pôr em ordem e achar o Si♭ e o Mi♭ da armadura nas duas claves.',
+          4: 'Descobrir a armadura de cada escala maior e a escala maior de cada armadura.',
+          5: 'Escrever armaduras nas claves de sol e de fá e passá-las de uma clave para a outra.',
+          6: 'Ler, tocar e escrever notas com a armadura.',
+          7: 'Entender o acidente no compasso: até onde vale, outra oitava, barra e ligadura.',
+          8: 'Ouvir a diferença que a armadura e os acidentes fazem.',
+          9: 'Rever a etapa: armadura, escalas, escrita, leitura, acidentes e ouvido.',
         },
       },
     },
@@ -732,6 +749,22 @@ export const ptBR = {
         9: { 1: 'notas da escala', 2: 'complete a melodia' },
         10: { 1: 'revisão final, em três rodadas' },
       },
+      T9: {
+        1: { 1: 'armadura ou acidente?', 2: 'todas as oitavas e depois da barra' },
+        2: { 1: 'um sustenido', 2: 'dois sustenidos, em ordem' },
+        3: { 1: 'um bemol', 2: 'dois bemóis, em ordem' },
+        4: { 1: 'a armadura da escala', 2: 'a escala da armadura', 3: 'confira tons e semitons' },
+        5: { 1: 'escreva a armadura', 2: 'passe para a outra clave' },
+        6: { 1: 'leia uma nota', 2: 'leia e toque em ordem', 3: 'escreva sem repetir o sinal' },
+        7: {
+          1: 'o acidente junto da nota',
+          2: 'no mesmo compasso',
+          3: 'outra oitava e outro compasso',
+          4: 'ligadura e novo ataque',
+        },
+        8: { 1: 'igual ou diferente?', 2: 'ouça e ache a pauta', 3: 'a execução seguiu a partitura?' },
+        9: { 1: 'revisão final, em três rodadas' },
+      },
     },
     // nested so the part code works as a key path: t('trail.substages.T2.3')
     substages: {
@@ -820,6 +853,17 @@ export const ptBR = {
         8: 'Reconhecendo a escala maior pelo ouvido',
         9: 'A escala maior na música',
         10: 'Revisão integrada',
+      },
+      T9: {
+        1: 'Função e alcance',
+        2: 'Sustenidos',
+        3: 'Bemóis',
+        4: 'Armaduras e escalas maiores',
+        5: 'Construção nas duas claves',
+        6: 'Leitura e realização',
+        7: 'Acidentes locais',
+        8: 'Percepção auditiva',
+        9: 'Revisão e transferência',
       },
     },
     cardExample: {
@@ -1160,6 +1204,44 @@ export const ptBR = {
         10: {
           title: 'Revisão',
           text: 'Um pouco de tudo da etapa: ordem, padrão, graus, construção, pauta, ouvido e melodias.',
+        },
+      },
+      T9: {
+        1: {
+          title: 'Função e alcance',
+          text: 'A armadura fica logo depois da clave. Ela diz quais notas têm sustenido ou bemol na música toda, em todas as oitavas.',
+        },
+        2: {
+          title: 'Sustenidos',
+          text: 'Com um sustenido, a armadura tem Fá♯. Com dois, Fá♯ e depois Dó♯, sempre nessa ordem.',
+        },
+        3: {
+          title: 'Bemóis',
+          text: 'Com um bemol, a armadura tem Si♭. Com dois, Si♭ e depois Mi♭, sempre nessa ordem.',
+        },
+        4: {
+          title: 'Armaduras e escalas maiores',
+          text: 'A armadura guarda os sinais da escala maior: Sol maior tem Fá♯, Ré maior tem Fá♯ e Dó♯, Fá maior tem Si♭ e Si♭ maior tem Si♭ e Mi♭.',
+        },
+        5: {
+          title: 'Construção nas duas claves',
+          text: 'Os sinais são os mesmos nas duas claves; o lugar de cada um muda. Dó maior não tem nenhum sinal.',
+        },
+        6: {
+          title: 'Leitura e realização',
+          text: 'Leia o nome e a altura da nota e depois aplique a armadura. Ela vale para todas as notas com aquele nome.',
+        },
+        7: {
+          title: 'Acidentes locais',
+          text: 'O sinal junto da nota vale naquele lugar até a barra. Não passa para outra oitava, e a ligadura não leva o sinal para um novo ataque.',
+        },
+        8: {
+          title: 'Percepção auditiva',
+          text: 'Ouça com atenção: um único sinal muda uma nota, e a música soa diferente.',
+        },
+        9: {
+          title: 'Revisão e transferência',
+          text: 'Um pouco de tudo da etapa, em trechos novos: armadura, escalas, escrita, leitura, acidentes e ouvido.',
         },
       },
     },
@@ -3568,6 +3650,116 @@ export const ptBR = {
         title: 'Revisão da escala maior',
         text: 'Perguntas de todas as partes: padrão, graus, construção, pauta, ouvido e melodias. São três rodadas boas.',
         example: 'Ré maior: Ré Mi Fá♯ Sol Lá Si Dó♯ Ré, com T T ST T T T ST.',
+      },
+      T9_1_N1: {
+        title: 'Armadura ou acidente?',
+        text: 'A armadura fica logo depois da clave e vale para o nome da nota em todas as oitavas. O sinal junto de uma nota é um acidente: vale só ali.',
+        example: 'Fá♯ na armadura: todos os Fás são Fá♯. Um ♮ junto de um Fá: só aquele Fá fica natural.',
+      },
+      T9_1_N2: {
+        title: 'A barra não apaga a armadura',
+        text: 'A armadura continua valendo depois da barra de compasso e em todas as oitavas.',
+        example: 'Em Sol maior, o Fá de baixo e o Fá de cima soam Fá♯, antes e depois da barra.',
+      },
+      T9_2_N1: {
+        title: 'Um sustenido: Fá♯',
+        text: 'Uma armadura com um sustenido tem Fá♯. Na clave de sol ele fica na 5ª linha; na clave de fá, na 4ª linha.',
+        example: 'Na clave de fá, o Fá da 4ª linha soa Fá♯.',
+      },
+      T9_2_N2: {
+        title: 'Dois sustenidos, em ordem',
+        text: 'Primeiro vem o Fá♯, depois o Dó♯. A ordem é sempre essa.',
+        example: 'Clave de sol: Fá♯ na 5ª linha e Dó♯ no 3º espaço.',
+      },
+      T9_3_N1: {
+        title: 'Um bemol: Si♭',
+        text: 'Uma armadura com um bemol tem Si♭. Na clave de sol ele fica na 3ª linha; na clave de fá, na 2ª linha.',
+        example: 'Na clave de fá, o Si da 2ª linha soa Si♭.',
+      },
+      T9_3_N2: {
+        title: 'Dois bemóis, em ordem',
+        text: 'Primeiro vem o Si♭, depois o Mi♭. A ordem é sempre essa.',
+        example: 'Clave de fá: Si♭ na 2ª linha e Mi♭ no 3º espaço.',
+      },
+      T9_4_N1: {
+        title: 'A armadura vem da escala',
+        text: 'A armadura guarda os sinais que a escala maior precisa para ter o caminho T T ST T T T ST.',
+        example: 'Ré Mi Fá♯ Sol Lá Si Dó♯ Ré: a armadura é Fá♯ e Dó♯.',
+      },
+      T9_4_N2: {
+        title: 'A escala maior da armadura',
+        text: 'Cada armadura tem uma escala maior correspondente. Aqui a pergunta é a escala maior, não o tom de uma música.',
+        example: 'Si♭ e Mi♭: Si♭ maior. Um bemol só: Fá maior.',
+      },
+      T9_4_N3: {
+        title: 'Confira o caminho',
+        text: 'T T ST T T T ST vale para qualquer escala maior. Se um passo não bate, falta ou sobra um sinal.',
+        example: 'Fá Sol Lá Si Dó Ré Mi Fá: com Si natural o caminho quebra; com Si♭, fica certo.',
+      },
+      T9_5_N1: {
+        title: 'Escreva a armadura',
+        text: 'Escreva os sinais na ordem e no lugar certo da clave. Se a escala não tem sinal, confirme a armadura vazia.',
+        example: 'Ré maior na clave de sol: Fá♯ na 5ª linha e Dó♯ no 3º espaço. Dó maior: nenhum sinal.',
+      },
+      T9_5_N2: {
+        title: 'Outra clave, outro lugar',
+        text: 'Os sinais continuam os mesmos; o lugar de cada um muda. Procure o nome da nota na outra clave.',
+        example: 'Fá♯: na clave de sol, 5ª linha; na clave de fá, 4ª linha.',
+      },
+      T9_6_N1: {
+        title: 'Leia e aplique a armadura',
+        text: 'Leia o nome da nota e em que altura ela está; depois aplique a armadura.',
+        example: 'Em Ré maior, o Dó soa Dó♯. Em Sol maior, o Mi continua Mi.',
+      },
+      T9_6_N2: {
+        title: 'Vale para a sequência toda',
+        text: 'A armadura vale para todas as notas do trecho, uma depois da outra.',
+        example: 'Ré Mi Fá em Sol maior: Ré, Mi, Fá♯.',
+      },
+      T9_6_N3: {
+        title: 'Não repita o sinal',
+        text: 'Se a armadura já altera a nota, você escreve a nota sem sinal: a armadura já diz o sinal.',
+        example: 'Em Fá maior, para Si♭ escreva o Si sem sinal.',
+      },
+      T9_7_N1: {
+        title: 'O sinal da nota manda',
+        text: '♮ deixa natural, ♭ deixa bemol, ♯ deixa sustenido. O sinal não se soma ao da armadura.',
+        example: 'Com Fá♯ na armadura, um Fá com ♭ soa Fá♭, não Fá natural.',
+      },
+      T9_7_N2: {
+        title: 'Até a barra',
+        text: 'O sinal junto da nota continua valendo naquele lugar até outro sinal ou até a barra.',
+        example: 'Em Sol maior, compasso 4/4: Fá com ♮, Fá, Fá com ♯, Sol soam Fá, Fá, Fá♯, Sol.',
+      },
+      T9_7_N3: {
+        title: 'Outra oitava, outro compasso',
+        text: 'O sinal da nota não passa para outra oitava. Depois da barra, a armadura volta.',
+        example: 'Em Sol maior: Fá com ♮ e o Fá de cima soam Fá e Fá♯; depois da barra, o Fá volta a ser Fá♯.',
+      },
+      T9_7_N4: {
+        title: 'A ligadura prolonga o som',
+        text: 'A ligadura continua o mesmo som, sem tocar de novo. Uma nota nova depois dela segue a armadura.',
+        example: 'Em Sol maior: Fá com ♮ ligado por cima da barra soa natural até o fim; o Fá seguinte é Fá♯.',
+      },
+      T9_8_N1: {
+        title: 'Uma nota muda tudo',
+        text: 'Basta uma nota diferente para dois trechos soarem diferentes.',
+        example: 'Ré Mi Fá Sol e Ré Mi Fá♯ Sol: diferentes.',
+      },
+      T9_8_N2: {
+        title: 'Ouça e compare',
+        text: 'A primeira nota é igual em todas as opções. Ouça o que muda depois dela.',
+        example: 'Pauta Ré Mi Fá Sol e som com Fá♯: é a armadura de Sol maior, se a outra opção não tem sinais.',
+      },
+      T9_8_N3: {
+        title: 'A execução seguiu a partitura?',
+        text: 'Confira se o som respeita cada sinal da armadura e de cada nota.',
+        example: 'Em Fá maior, Lá Si Dó Ré deve soar Lá, Si♭, Dó, Ré.',
+      },
+      T9_9_N1: {
+        title: 'Revisão das armaduras',
+        text: 'Confira a armadura, a oitava, o sinal junto da nota e se a nota é tocada de novo. São três rodadas boas.',
+        example: 'Em Si♭ maior, um ♮ no Si de cima não muda o Si de baixo: ele continua Si♭.',
       },
     },
   },

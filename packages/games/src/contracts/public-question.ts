@@ -27,6 +27,7 @@ import type { ListenQuestion, Sound } from '../listen/questions';
 import type { MeterQuestion } from '../rhythm/meter-questions';
 import type { NotePairsQuestion, PathSequenceQuestion, PitchQuestion } from '../pitch/questions';
 import type { ScaleSequenceQuestion } from '../scale/questions';
+import type { KeyPairsQuestion, KeySignatureQuestion } from '../keysig/questions';
 import type {
   FillQuestion,
   RhythmPairsQuestion,
@@ -68,6 +69,10 @@ export type PublicNotePairsQuestion = Omit<NotePairsQuestion, 'matches'>;
 export type PublicPathSequenceQuestion = Omit<PathSequenceQuestion, 'answer'>;
 /** T8 · Monte a sequência of names and steps: the places, the given items and the bank; the order is the answer. */
 export type PublicScaleSequenceQuestion = Omit<ScaleSequenceQuestion, 'answer'>;
+/** T9 · a key signature to write: the clef, the scale or the source, the given sign; the signs are the answer. */
+export type PublicKeySignatureQuestion = Omit<KeySignatureQuestion, 'answer'>;
+/** T9 · Pares of key signatures, counts, scales and functions. */
+export type PublicKeyPairsQuestion = Omit<KeyPairsQuestion, 'matches'>;
 
 /** Monte a sequência on the staff: the notes are read to answer. */
 export interface PublicStaffSequenceQuestion {
@@ -132,7 +137,9 @@ export type PublicQuestion =
   | PublicPitchQuestion
   | PublicNotePairsQuestion
   | PublicPathSequenceQuestion
-  | PublicScaleSequenceQuestion;
+  | PublicScaleSequenceQuestion
+  | PublicKeySignatureQuestion
+  | PublicKeyPairsQuestion;
 
 /** The kinds of question, as the device gets them. */
 export type PublicKind = PublicQuestion['kind'];
@@ -159,10 +166,12 @@ export const SECRET_FIELDS = {
   fill: [],
   rhythmSequence: ['answer'],
   meter: ['correctIndex'],
-  pitch: ['correctIndex'],
+  pitch: ['correctIndex', 'correctSet'],
   notePairs: ['matches'],
   pathSequence: ['answer'],
   scaleSequence: ['answer'],
+  keySignature: ['answer'],
+  keyPairs: ['matches'],
 } as const satisfies { readonly [K in TrailQuestion['kind']]: readonly string[] };
 
 /** Drops the named fields (the secrets of the kind). */
@@ -240,5 +249,9 @@ export function publicQuestion(q: TrailQuestion): PublicQuestion {
       return without(q, SECRET_FIELDS.pathSequence);
     case 'scaleSequence':
       return without(q, SECRET_FIELDS.scaleSequence);
+    case 'keySignature':
+      return without(q, SECRET_FIELDS.keySignature);
+    case 'keyPairs':
+      return without(q, SECRET_FIELDS.keyPairs);
   }
 }

@@ -59,6 +59,11 @@ export interface Family {
    * it, the origin of the recipe line.
    */
   readonly originOf?: (question: TrailQuestion) => string;
+  /**
+   * The objective a question is evidence of, when the sheet gives each family its own (T9: 25
+   * objectives in 22 levels, AC53 by the variant drawn). Without it, the level's objective.
+   */
+  readonly objectiveOf?: (question: TrailQuestion) => string;
 }
 
 /**
@@ -200,7 +205,7 @@ export function drawLevel(spec: LevelSpec, seed: number, round = 0, goodRounds =
       }
       return {
         question,
-        objective: spec.objective,
+        objective: slot.family.objectiveOf?.(question) ?? spec.objective,
         family: slot.id,
         game: slot.family.game,
         ...(origin ? { origin } : {}),

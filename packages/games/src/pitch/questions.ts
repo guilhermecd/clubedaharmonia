@@ -11,9 +11,17 @@
  * - Ache no instrumento, Caminho das notas (`pitch_path`) and Ponha na pauta with signs are the
  *   `find` and `place` of earlier stages (`keyboard/questions.ts`); Ouça e responda is `listen`.
  */
-import { type PitchedNote, type PrintedSign, type WrittenNote, pathStepsRight } from '@clube/theory';
+import {
+  type Clef,
+  type KeySignSymbol,
+  type PitchedNote,
+  type PrintedSign,
+  type WrittenNote,
+  pathStepsRight,
+} from '@clube/theory';
 import type { KeyboardView } from '../keyboard/questions';
 import type { MeterScore } from '../rhythm/meter-questions';
+import type { KeyStaff } from '../keysig/questions';
 
 /**
  * Two notes shown as names, in the order they are read: the second is in the next written octave
@@ -75,6 +83,18 @@ export type PitchVisual =
       readonly clef: 'treble' | 'bass';
       readonly notes: readonly (WrittenNote | null)[];
       readonly marked?: number;
+    }
+  /**
+   * T9: a staff with its header (clef, key signature, the time signature when told) and isolated
+   * notes (`KeyStaff`): the key signature alone, a note to read under it, numbered notes.
+   */
+  | ({ readonly type: 'keyStaff' } & KeyStaff)
+  /** T9 (AC39): the same written note under two key signatures, side by side. */
+  | {
+      readonly type: 'keyPair';
+      readonly clef: Clef;
+      readonly note: WrittenNote;
+      readonly keys: readonly (readonly KeySignSymbol[])[];
     };
 export type PitchVisualType = PitchVisual['type'];
 
@@ -98,6 +118,24 @@ export const PITCH_WORDS = [
   'diatonic',
   'oneDegree', // T8 (EM23): "Um grau só"
   'twoDegrees', // T8 (EM23): "Dois graus diferentes"
+  // T9 (AC02): where the alteration of a note comes from
+  'fromKey', // "Da armadura (fixa)"
+  'fromLocal', // "De um acidente local"
+  'noChange', // "Não está alterada"
+  // T9 (AC39): the same written place under two key signatures
+  'sameSound', // "Soa igual"
+  'differentSound', // "Soa diferente"
+  // T9 (AC10, AC17): the place of a sign, counted from the bottom as taught ("5ª linha", "3º espaço")
+  'line1',
+  'line2',
+  'line3',
+  'line4',
+  'line5',
+  'space1',
+  'space2',
+  'space3',
+  'space4',
+  'spaceAbove', // "Espaço acima da pauta"
 ] as const;
 export type PitchWord = (typeof PITCH_WORDS)[number];
 
@@ -130,7 +168,11 @@ export type PitchOption =
   /** T8 (EM12): where the semitones are, by the degree each starts on: [3, 7] is "3–4 e 7–8". */
   | { readonly kind: 'semitones'; readonly at: readonly number[] }
   /** T8 (EM22): the name of a major scale, by its tonic ("Sol maior"). */
-  | { readonly kind: 'scale'; readonly tonic: NoteName };
+  | { readonly kind: 'scale'; readonly tonic: NoteName }
+  /** T9: a key signature drawn on a small staff of its clef (no signs: an empty one). */
+  | { readonly kind: 'key'; readonly clef: Clef; readonly signs: readonly KeySignSymbol[] }
+  /** T9: numbers marked on the staff shown ("1 e 3"; one number for one place). */
+  | { readonly kind: 'marks'; readonly values: readonly number[] };
 export type PitchOptionKind = PitchOption['kind'];
 
 /** What a `pitch` question asks; each has its own text (the families in brackets). */
@@ -192,6 +234,25 @@ export const PITCH_ASKS = [
   'outsideScale', // [EM57] "Qual cartão tem uma nota fora de Fá maior?"
   'melodyInScale', // [EM58] "Qual melodia usa só notas de Ré maior?"
   'validNext', // [EM59] "Em Dó maior, depois do Mi, qual nota sobe e é da escala?" (`note`, `direction`)
+  // T9 (version 1.1 of the sheet, families in brackets); `soundsHere` and `wrongSounding` also serve T9
+  'whereKey', // [AC01] "Qual número mostra a armadura?"
+  'whereChange', // [AC02] "De onde vem a alteração da nota marcada?"
+  'keyAffects', // [AC04] "Que nota a armadura altera?"
+  'affectedNotes', // [AC05] "Quais notas a armadura altera?"
+  'whichSharps', // [AC09] "Que sustenidos tem esta armadura?"
+  'whichFlats', // [AC16] "Que bemóis tem esta armadura?"
+  'signPlace', // [AC10, AC17] "Em que linha ou espaço está o Fá♯ desta armadura?" (`note`)
+  'sameKeyOtherClef', // [AC12, AC19] "Qual é esta mesma armadura na outra clave?"
+  'orderGap', // [AC14, AC21] "Olhe a ordem dos sustenidos: qual falta?" (`sign`)
+  'wrongKey', // [AC15, AC22] "Qual armadura está escrita errado?"
+  'scaleAlterations', // [AC23] "Que alterações tem esta escala maior?"
+  'keyOfScale', // [AC24] "Qual é a armadura desta escala maior?"
+  'scaleOfKey', // [AC26] "Qual é a escala maior correspondente a esta armadura?"
+  'stepsOfRun', // [AC29] "Que padrão de tons e semitons tem esta sequência?"
+  'breaksMajor', // [AC30] "Qual escala não segue o padrão da escala maior?"
+  'sameOrDifferent', // [AC39] "A mesma nota escrita soa igual ou diferente com estas armaduras?"
+  'signToWrite', // [AC48] "Que sinal escrever para esta nota soar Fá?" (`note`)
+  'wrongContext', // [AC53, AC55] "Qual nome está errado?"
 ] as const;
 export type PitchAsk = (typeof PITCH_ASKS)[number];
 
@@ -216,6 +277,11 @@ export interface PitchQuestion {
   readonly degree?: number;
   /** T8: the way the scale or the melody goes ("subindo", "descendo"). */
   readonly direction?: 'up' | 'down';
+  /**
+   * T9 (AC05): every right option, chosen together (`{ optionIndexes }`, sent with "Pronto"); only
+   * the exact set is right. How many are right is never shown; `correctIndex` is the first.
+   */
+  readonly correctSet?: readonly number[];
 }
 
 /**

@@ -6,6 +6,7 @@ import { T5 } from './t5';
 import { T6 } from './t6';
 import { T7 } from './t7';
 import { T8 } from './t8';
+import { T9 } from './t9';
 import {
   PILOT_RULES,
   type PartShape,
@@ -29,7 +30,7 @@ export const STAGES: readonly Stage[] = [
   T6,
   T7,
   T8,
-  comingSoon('T9', 'C'),
+  T9,
   comingSoon('T10', 'C'),
   comingSoon('T11', 'C'),
   comingSoon('T12', 'C'),

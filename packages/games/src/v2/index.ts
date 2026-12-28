@@ -40,6 +40,7 @@ import { T9_V2 } from '../keysig/t9-v2';
 import { type LevelSpec, type V2Question, drawLevel, evidenceOf } from './rounds';
 
 export * from './rounds';
+export { type QuestionSignatures, answerValues, questionSignatures } from './signature';
 export { MOVEMENTS, T4_OBJECTIVE_COMPETENCIES } from '../staff/t4-v2';
 export {
   T5_FAMILIES,

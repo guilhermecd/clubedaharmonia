@@ -184,6 +184,19 @@ Se faltar uma peça, a compilação ou um teste aponta: `switch` exaustivo em `p
 `contracts.test.ts` (zod ≠ domínio, segredo vazando) e `apps/web/src/api/contract.test.ts` (cliente
 ≠ domínio). Detalhes em `docs/implementacao-v2/fase-6-2-contratos.md`.
 
+### Diversidade das questões (diretriz permanente, Fase 11.1)
+
+**Toda nova receita deve ser avaliada quanto à diversidade efetiva das questões, à capacidade dos geradores e à repetição dentro e entre rodadas antes de sua aprovação.** A avaliação usa os geradores reais e os scripts da [auditoria de repetitividade](auditorias/repetitividade/README.md): quantas questões diferentes cada família consegue dar, quantas a receita pede por rodada e quanto uma rodada repete a anterior. Uma família com menos questões do que a cota repete por construção; isso se decide na ficha (cota, estímulos permitidos ou repetição aceita como fluência), não no motor.
+
+O motor (`drawLevel`, `packages/games/src/v2/rounds.ts`) aplica quatro regras:
+
+- **Assinatura da questão** (`questionSignatures`, `v2/signature.ts`). A **arrumada** é a mesma para a mesma questão com cartões, banco ou opções em outra ordem (embaralhar não faz questão nova). A **musical** é a mesma para o mesmo estímulo e a mesma resposta com outros distratores. Continuam diferenças: o trecho do teclado mostrado, os sons ou notas comparados por rótulo ("Som 1", "Som 2") e o outro lado de uma escolha entre duas.
+- **Resposta por valor:** `rightAnswerKey` compara notas, sons, passos e pares, nunca a posição de um cartão; assim "a mesma resposta no máximo 3 vezes seguidas" vê a mesma escala montada de bancos embaralhados.
+- **Posição sem reposição** (`eachPlaceOnce`, `recipe.ts`) nas famílias em que o lugar da resposta decide o estímulo (FN, NF, FV, VF, RN, NR, AI, EM02; A4, A5 e A6 na T6.2 N2): com duas ou mais questões da família, cada lugar uma vez antes de repetir.
+- **Candidatas por lugar** (`CANDIDATES_PER_PLACE` = 8): cada lugar da rodada sorteia até 8 candidatas, cada uma a partir de uma cópia do `DrawState`, e fica a primeira que não repete a rodada; sem nenhuma, a que menos repete (repetir a mesma questão pesa 1000; a mesma musical, 1). É preferência, nunca proibição: nenhuma rodada fica impossível, nenhuma regra da ficha é relaxada, e a mesma semente dá a mesma rodada (o Desafio do dia continua igual para a turma). Por isso **todo estado de uma rodada fica no `DrawState`** (contadores em `turns`, baralhos em `halves`); um `WeakMap` indexado pelo estado escaparia da cópia (`variety.test.ts` confere). O teste também barra mais de 1% de repetição evitável por nível: referência técnica contra regressão do motor, não critério pedagógico validado (exceção provisória: T3.3 N1, até 3%; aprovações em [COMPARATIVO-FASE-11-1.md](auditorias/repetitividade/COMPARATIVO-FASE-11-1.md#32-aprovações-técnicas-revisão-do-pr-82-28122026)).
+
+O que a rodada anterior teve não entra no sorteio (memória entre rodadas, Frente B do [plano](auditorias/repetitividade/PLANO-TECNICO.md)), e as cotas das receitas não mudam (Frente C, [decisões pedagógicas](auditorias/repetitividade/DECISOES-PEDAGOGICAS.md)): os dois dependem de aprovação à parte.
+
 ### Etapas abertas por ambiente
 
 - **O código traz as etapas construídas** (`STAGES` em `packages/games/src/trail/stages.ts`).
@@ -294,6 +307,7 @@ Este documento concentra as regras permanentes; o CLAUDE.md é o resumo operacio
 | Override temporário de effect | Consolidada, com condição de retirada | Fase 6.2 |
 | Resposta a caminho: espera dita na faixa do retorno, limite de 15 s, resposta não confirmada travada | Em revisão | Fase 9.1, seção 4 deste documento |
 | Som conferido contra a música: teste das alturas enviadas ao player em toda atividade com som | Consolidada (28/12/2026) | Seção 3 deste documento; origem nos defeitos da EM25 e da T9 ([T9](trilha/T9-armaduras-de-clave/IMPLEMENTACAO.md#revisão-de-28122026-o-som)) |
+| Diversidade das questões: receita nova avaliada quanto à diversidade antes da aprovação; assinatura, resposta por valor, posição sem reposição e candidatas por lugar no motor | Em revisão (Fase 11.1) | Seção 4 deste documento; [auditoria de repetitividade](auditorias/repetitividade/README.md) |
 
 Pendências não são autorizações de implementação: observabilidade dos registros inválidos, formato histórico de answers.question, avisos de dependências de desenvolvimento e conferência de homologação permanecem no registro da Fase 6.2. As necessidades específicas da T5 à T12 devem ser confirmadas nas fichas vigentes, não inferidas exclusivamente da auditoria histórica.
 

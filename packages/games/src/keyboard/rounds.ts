@@ -3,6 +3,7 @@ import { optionKey } from '../listen/questions';
 import { noteInClef } from '../staff/staff-notes';
 import type { TrailGame } from '../trail/types';
 import type { QuestionEvidence } from '../v2/rounds';
+import { answerValues, stableText } from '../v2/signature';
 import type { RhythmOption, RhythmQuestion, RhythmSpotQuestion } from '../rhythm/questions';
 import type { MeterOption } from '../rhythm/meter-questions';
 import type { PitchOption } from '../pitch/questions';
@@ -172,19 +173,20 @@ function shapeOf(notes: readonly unknown[]): string {
   return steps.filter((s, i) => s !== steps[i - 1]).join('-') || 'one';
 }
 
-/** The right answer, to keep it from repeating; undefined when the answer is a key or a place. */
+/**
+ * The right answer, to keep it from repeating; undefined when the answer is a key or a place.
+ * Cards and pairs count by what they are, never by their places (Fase 11.1): the same scale built
+ * from a shuffled bank is the same answer.
+ */
 export function rightAnswerKey(q: TrailQuestion): string | undefined {
-  if (q.kind === 'pairs') return q.matches.join('-');
   if (q.kind === 'sequence') return q.answer.join('-');
   if (q.kind === 'keySequence') return q.targets.join('-');
-  if (q.kind === 'soundSequence' || q.kind === 'rhythmSequence') return q.answer.join('-');
-  if (q.kind === 'rhythmPairs' || q.kind === 'notePairs') return q.matches.join('-');
-  if (q.kind === 'pathSequence') return q.answer.join('-');
-  // T8: names or steps in order; a melody has many right ones
-  if (q.kind === 'scaleSequence') return q.ask === 'melody' ? undefined : q.answer.join('-');
-  // T9: the key signature written, the links made
+  // T9: the key signature written
   if (q.kind === 'keySignature') return q.answer.map((s) => `${s.sign}${s.step}`).join('-') || 'empty';
-  if (q.kind === 'keyPairs') return q.matches.join('-');
+  // cards and pairs (a melody has many right ones: undefined)
+  const values = answerValues(q);
+  if (values) return stableText(values);
+  if (q.kind === 'scaleSequence') return undefined;
   // any right way of filling: no answer to repeat
   if (q.kind === 'fill') return undefined;
   if (!hasOptions(q)) return undefined;

@@ -32,6 +32,8 @@ export interface DrawState {
   readonly halves: Map<string, unknown[]>;
   /** What cannot come twice in the round (see `pickNew`). */
   readonly used: Set<string>;
+  /** Counters of the round by name: how many questions of a kind came so far (T3: SG, PN, `inTurn`). */
+  readonly turns: Map<string, number>;
 }
 
 export const newDrawState = (random: Random): DrawState => ({
@@ -40,7 +42,46 @@ export const newDrawState = (random: Random): DrawState => ({
   recent: [],
   halves: new Map(),
   used: new Set(),
+  turns: new Map(),
 });
+
+/** What a draw changed in the state, to draw again from the same point (`copyDrawState`). */
+export interface DrawStateCopy {
+  readonly recent: readonly string[];
+  readonly lastFirst: number | undefined;
+  readonly halves: readonly (readonly [string, readonly unknown[]])[];
+  readonly used: readonly string[];
+  readonly turns: readonly (readonly [string, number])[];
+}
+
+/** A copy of what the draws keep in the state (everything but the random numbers, which go on). */
+export const copyDrawState = (state: DrawState): DrawStateCopy => ({
+  recent: [...state.recent],
+  lastFirst: state.lastFirst,
+  halves: [...state.halves].map(([key, left]) => [key, [...left]] as const),
+  used: [...state.used],
+  turns: [...state.turns],
+});
+
+/** Puts the state back as it was copied: a draw that is not kept leaves no trace in the round. */
+export function restoreDrawState(state: DrawState, copy: DrawStateCopy): void {
+  state.recent.splice(0, state.recent.length, ...copy.recent);
+  if (copy.lastFirst === undefined) delete state.lastFirst;
+  else state.lastFirst = copy.lastFirst;
+  state.halves.clear();
+  for (const [key, left] of copy.halves) state.halves.set(key, [...left]);
+  state.used.clear();
+  for (const key of copy.used) state.used.add(key);
+  state.turns.clear();
+  for (const [key, count] of copy.turns) state.turns.set(key, count);
+}
+
+/** The count of `key` in the round so far, counting this one: 0 for the first. */
+export function nextTurn(state: DrawState, key: string): number {
+  const nth = state.turns.get(key) ?? 0;
+  state.turns.set(key, nth + 1);
+  return nth;
+}
 
 /** One type of question of a level. */
 export interface QuestionType {

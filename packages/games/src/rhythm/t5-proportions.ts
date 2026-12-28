@@ -11,6 +11,7 @@ import { type Figure, type RhythmGroup, doubleOf, figureRatio, groupUnits, halfO
 import { type DrawState, evenly, pickNew, pickVaried } from '../drawing';
 import { shuffle } from '../random';
 import type { Family } from '../v2/rounds';
+import { eachPlaceOnce } from '../recipe';
 import type { RhythmOption, RhythmPairsQuestion } from './questions';
 import {
   FIVE,
@@ -256,6 +257,7 @@ export const RN: Family = {
   id: 'RN',
   game: 'lightning',
   options: 4,
+  positions: eachPlaceOnce(4),
   evidence: () => ['C11'],
   draw: ({ state, want }) =>
     rhythmQuestion(
@@ -271,6 +273,7 @@ export const NR: Family = {
   id: 'NR',
   game: 'lightning',
   options: 4,
+  positions: eachPlaceOnce(4),
   evidence: () => ['C11'],
   draw: ({ state, want }) =>
     rhythmQuestion(

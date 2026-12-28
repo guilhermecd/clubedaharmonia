@@ -14,6 +14,7 @@ import { type DrawState, evenly, pickVaried } from '../drawing';
 import type { ListenOption, Sound } from '../listen/questions';
 import { pick, shuffle } from '../random';
 import type { Family } from '../v2/rounds';
+import { eachPlaceOnce } from '../recipe';
 import {
   BEAT,
   FIVE,
@@ -166,6 +167,7 @@ export const FN_FOUR: Family = {
   id: 'FN',
   game: 'lightning',
   options: 4,
+  positions: eachPlaceOnce(4),
   evidence: () => ['C11'],
   draw: ({ state, want }) => {
     const figure = FOUR[want]!;
@@ -183,6 +185,7 @@ export const NF: Family = {
   id: 'NF',
   game: 'lightning',
   options: 4,
+  positions: eachPlaceOnce(4),
   evidence: () => ['C11'],
   draw: ({ state, want }) =>
     rhythmQuestion(
@@ -402,6 +405,7 @@ export function fv(set: readonly Figure[], size: number): Family {
     id: 'FV',
     game: 'lightning',
     options: size,
+    positions: eachPlaceOnce(size),
     evidence: () => ['C11'],
     draw: ({ state, want }) => {
       const { right, options } = orderedPick(state, set, size, want, (f) => `figure:${f}`);
@@ -421,6 +425,7 @@ export function vf(set: readonly Figure[], size: number): Family {
     id: 'VF',
     game: 'lightning',
     options: size,
+    positions: eachPlaceOnce(size),
     evidence: () => ['C11'],
     draw: ({ state, want }) => {
       const { right, options } = orderedPick(state, set, size, want, (f) => `figure:${f}`);

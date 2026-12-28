@@ -3,12 +3,13 @@
  * `recipe.ts`), and each question keeps the objective it is evidence of, its family and, in
  * reviews, the objective it recovers. Families are written per stage (`staff/t4-v2.ts`).
  */
-import { type DrawState, newDrawState } from '../drawing';
+import { type DrawState, type DrawStateCopy, copyDrawState, newDrawState, restoreDrawState } from '../drawing';
 import { type OptionQuestion, type TrailQuestion, hasOptions } from '../keyboard/questions';
 import { longestRun, noteAsked, rightAnswerKey } from '../keyboard/rounds';
 import { type Random, seededRandom, shuffle } from '../random';
 import { type PlannedSlot, type RecipeLine, planRecipe } from '../recipe';
 import type { TrailGame } from '../trail/types';
+import { type QuestionSignatures, questionSignatures } from './signature';
 
 /** What a family draws with: the round so far, and what the round planned for this question. */
 export interface FamilyDraw {
@@ -193,10 +194,14 @@ export function drawLevel(spec: LevelSpec, seed: number, round = 0, goodRounds =
     const wants = placesOfAnswers(random, slots, round);
     const extras = spec.prepare?.(random, slots, round) ?? [];
     const state = newDrawState(random);
+    const seen = new SeenInRound();
     const questions = slots.map((slot, index): V2Question => {
       state.index = index;
-      const drawn = slot.family.draw({ state, want: wants[index] ?? 0, round, extra: extras[index] });
-      const question = slot.family.modality === 'auditory' ? needsSound(drawn) : drawn;
+      const draw = () => {
+        const drawn = slot.family.draw({ state, want: wants[index] ?? 0, round, extra: extras[index] });
+        return slot.family.modality === 'auditory' ? needsSound(drawn) : drawn;
+      };
+      const question = drawNew(state, draw, seen);
       const competencies = [...new Set([...spec.evidencedByAll, ...(slot.family.evidence?.(question) ?? [])])];
       const origin = slot.family.originOf?.(question) ?? slot.origin;
       const possible = slot.family.possibleCompetencies;
@@ -225,6 +230,59 @@ export function drawLevel(spec: LevelSpec, seed: number, round = 0, goodRounds =
     }
   }
   throw new Error(`No round of ${spec.objective} keeps the rules of its sheet`);
+}
+
+/**
+ * Draws for one place of a round tried before a question that repeats the round is kept
+ * (Fase 11.1; the repetition audit measured 8 as enough for every level of T1–T9).
+ */
+export const CANDIDATES_PER_PLACE = 8;
+
+/** How much a question repeats the round: the same question (even rearranged) far above a similar one. */
+const SAME_QUESTION = 1000;
+const SIMILAR_QUESTION = 1;
+
+/** The signatures of the questions already drawn in a round, with how many times each came. */
+class SeenInRound {
+  private readonly arranged = new Map<string, number>();
+  private readonly musical = new Map<string, number>();
+
+  /** What a question would add to the repetition of the round: 0 when it is new. */
+  cost({ arranged, musical }: QuestionSignatures): number {
+    return SAME_QUESTION * (this.arranged.get(arranged) ?? 0) + SIMILAR_QUESTION * (this.musical.get(musical) ?? 0);
+  }
+
+  keep({ arranged, musical }: QuestionSignatures): void {
+    this.arranged.set(arranged, (this.arranged.get(arranged) ?? 0) + 1);
+    this.musical.set(musical, (this.musical.get(musical) ?? 0) + 1);
+  }
+}
+
+/**
+ * The question of one place: the first draw that repeats nothing in the round, or, when none of
+ * `CANDIDATES_PER_PLACE` does (a family with fewer questions than the recipe asks), the one that
+ * repeats least: a repetition is allowed when it is needed, never a round left impossible.
+ * Each draw starts from the same state, and the state of the kept one is the one that goes on,
+ * so a family's own rules over the round (`evenly`, `pickNew`, `pickVaried`, the turns of T3) see
+ * only the questions kept. The same seed still gives the same round.
+ */
+function drawNew(state: DrawState, draw: () => TrailQuestion, seen: SeenInRound): TrailQuestion {
+  const before = copyDrawState(state);
+  let best: { question: TrailQuestion; signatures: QuestionSignatures; cost: number; after: DrawStateCopy } | undefined;
+  for (let tries = 0; tries < CANDIDATES_PER_PLACE; tries++) {
+    if (tries > 0) restoreDrawState(state, before);
+    const question = draw();
+    const signatures = questionSignatures(question);
+    const cost = seen.cost(signatures);
+    if (cost === 0) {
+      seen.keep(signatures);
+      return question;
+    }
+    if (!best || cost < best.cost) best = { question, signatures, cost, after: copyDrawState(state) };
+  }
+  restoreDrawState(state, best!.after);
+  seen.keep(best!.signatures);
+  return best!.question;
 }
 
 /** The recipe a round plays: the variant of the good rounds so far, or the level's only one. */

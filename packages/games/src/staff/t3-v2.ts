@@ -29,7 +29,7 @@ import {
   staffPosition,
   toScientificPitch,
 } from '@clube/theory';
-import { type DrawState, evenly, half, pickNew, pickVaried } from '../drawing';
+import { type DrawState, evenly, half, nextTurn, pickNew, pickVaried } from '../drawing';
 import type {
   FindPrompt,
   FindQuestion,
@@ -408,53 +408,44 @@ const NM_SOL: Family = {
   }),
 };
 
-const turns = new WeakMap<DrawState, Map<string, number>>();
 /**
  * The values in turn within a round, starting one further each round: with an odd count, the
  * value that comes once more changes from round to round (difference of one, the extra alternating).
  */
 function inTurn<T>(state: DrawState, key: string, values: readonly T[], round: number): T {
-  const counts = turns.get(state) ?? new Map<string, number>();
-  turns.set(state, counts);
-  const nth = counts.get(key) ?? 0;
-  counts.set(key, nth + 1);
-  return values[(nth + round) % values.length]!;
+  return values[(nextTurn(state, `turn:${key}`) + round) % values.length]!;
 }
 
-const decks = new WeakMap<DrawState, Map<string, unknown[]>>();
 /**
  * Like `inTurn` for `n` questions of a round, in a shuffled order: two decks drawn this way are
  * not tied to each other (no "3 notes always without a repeat").
  */
 function shuffledTurns<T>(state: DrawState, key: string, values: readonly T[], round: number, n: number): T {
-  const all = decks.get(state) ?? new Map<string, unknown[]>();
-  decks.set(state, all);
-  let deck = all.get(key) as T[] | undefined;
+  // kept with the round's even splits, so a draw that is not kept leaves no trace (Fase 11.1)
+  let deck = state.halves.get(`deck:${key}`) as T[] | undefined;
   if (!deck || deck.length === 0) {
     deck = shuffle(
       state.random,
       Array.from({ length: n }, (_, i) => values[(i + round) % values.length]!),
     );
-    all.set(key, deck);
+    state.halves.set(`deck:${key}`, deck);
   }
   return deck.pop()!;
 }
 
 /** The values given, each once, in a shuffled order over the questions of a round. */
 function shuffledTurnsOf<T>(state: DrawState, key: string, values: readonly T[]): T {
-  const all = decks.get(state) ?? new Map<string, unknown[]>();
-  decks.set(state, all);
-  let deck = all.get(key) as T[] | undefined;
+  // kept with the round's even splits, so a draw that is not kept leaves no trace (Fase 11.1)
+  let deck = state.halves.get(`deck:${key}`) as T[] | undefined;
   if (!deck || deck.length === 0) {
     deck = shuffle(state.random, [...values]);
-    all.set(key, deck);
+    state.halves.set(`deck:${key}`, deck);
   }
   return deck.pop()!;
 }
 
 /** The two ways SG asks, the one with a question more alternating by round. */
 const SG_WAYS = ['whichNote', 'clefLine'] as const;
-const sgCount = new WeakMap<DrawState, number>();
 
 /**
  * SG: "Qual delas é o Sol?" (Sol4 and another note of Fá4–Si4), or "Em que linha a clave de sol
@@ -466,9 +457,7 @@ const SG: Family = {
   game: 'lightning',
   options: 2,
   draw: ({ state, want, round }) => {
-    const nth = sgCount.get(state) ?? 0;
-    sgCount.set(state, nth + 1);
-    const way = SG_WAYS[(nth + round) % 2]!;
+    const way = SG_WAYS[(nextTurn(state, 'SG') + round) % 2]!;
     if (way === 'clefLine') {
       // lines from the bottom: the 2nd and one above it, or the 1st and the 2nd
       const other = want === 0 ? pick(state.random, ['line3', 'line4', 'line5'] as const) : 'line1';
@@ -601,7 +590,6 @@ const RG: Family = {
 
 /** How a PN asks: a name alone (every place with it is right), a name and its register, or the Dó central. */
 type PnWay = 'name' | 'register' | 'middleC';
-const pnCount = new WeakMap<DrawState, number>();
 const stepOf = (note: PitchedNote) => staffPosition(note).step;
 
 /**
@@ -619,9 +607,7 @@ function pn(pool: readonly PitchedNote[], ways: readonly PnWay[], names: readonl
     id: 'PN',
     game: 'place',
     draw: ({ state }): PlaceQuestion => {
-      const nth = pnCount.get(state) ?? 0;
-      pnCount.set(state, nth + 1);
-      const way = ways[nth % ways.length]!;
+      const way = ways[nextTurn(state, 'PN') % ways.length]!;
       let prompt: PlacePrompt;
       let targets: number[];
       if (way === 'middleC') {

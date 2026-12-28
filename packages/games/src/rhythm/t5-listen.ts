@@ -13,6 +13,7 @@ import { type DrawState, evenly, pickNew, pickVaried } from '../drawing';
 import type { ListenOption } from '../listen/questions';
 import { pick, shuffle } from '../random';
 import type { Family } from '../v2/rounds';
+import { eachPlaceOnce } from '../recipe';
 import { type RhythmCard, type RhythmSequenceQuestion, T5_RHYTHM_CARDS, cardsLine } from './questions';
 import { rhythmSound } from './sounds';
 import { group, listenQuestion, twoSounds } from './t5-common';
@@ -70,9 +71,12 @@ export function ai(set: readonly Figure[], evidence: readonly string[]): Family 
     options: set.length,
     modality: 'auditory',
     evidence: () => evidence,
-    // O16: 3 of 4, always with the colcheia (the last one), the others turning by round
+    // O16: 3 of 4, always with the colcheia (the last one), the others turning by round; otherwise
+    // each figure once before any comes again (the place of the answer is the figure)
     positions: (random, n, round) =>
-      set.length === 4 && n === 3 ? shuffle(random, [3, ...[0, 1, 2].filter((p) => p !== round % 3)]) : undefined,
+      set.length === 4 && n === 3
+        ? shuffle(random, [3, ...[0, 1, 2].filter((p) => p !== round % 3)])
+        : eachPlaceOnce(set.length)(random, n, round),
     draw: ({ state, want }) => {
       const options: ListenOption[] = set.map((value) => ({ kind: 'figure', value }));
       return listenQuestion(state, 't5WhichFigure', [rhythmSound([group(set[want]!)], LINE_WINDOW)], options, want);

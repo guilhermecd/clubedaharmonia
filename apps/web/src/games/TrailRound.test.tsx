@@ -10,7 +10,7 @@ import {
   TRAIL,
 } from '@clube/games';
 import { ptBR } from '@clube/i18n';
-import { midiOf, parsePitchedNote } from '@clube/theory';
+import { effectivePitches, keyOfSymbols, midiOf, parsePitchedNote } from '@clube/theory';
 import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -864,5 +864,62 @@ describe('T8 · Monte a escala com nome e sinal (EM25): the pitches sent to the 
     expect(feedback).not.toHaveAttribute('data-result', 'correct');
     expect(semitones(heard())).toEqual([2, 2, 1, 2, 2, 2, 1]);
     expect(heard().some((p) => p.includes('#'))).toBe(true);
+  });
+});
+
+/*
+ * T9 · Percepção auditiva: what reaches the audio, checked against the theory itself (the lesson of
+ * EM25: the names and the answer can be right while another register sounds). The pitches heard are
+ * worked out here from the staff of the right answer: its key signature, its local signs, its octave.
+ */
+describe('T9 · the pitches sent to the audio', () => {
+  beforeEach(() => {
+    session.set({ accessToken: 'token', user: student as never });
+    localStorage.setItem('clube.volumeChecked', '1');
+    settings.change({ soundOn: true });
+    sounds.playSound.mockClear();
+    sounds.isSoundOn.mockImplementation(() => true);
+  });
+
+  const heardMidi = (call: number) =>
+    (sounds.playSound.mock.calls[call]![0] as { events: { pitch: string }[] }).events.map((e) =>
+      midiOf(parsePitchedNote(e.pitch)),
+    );
+
+  it('AC59: the stretch heard is the right staff read with its key signature, in its written octave', async () => {
+    const { questions } = serve(
+      'T9.8',
+      2,
+      (q) => q.kind === 'listen' && q.prompt === 't9WhichStaff',
+      (part, level, seed) => drawEvidencedRound(part, level, seed).map((q) => q.question),
+    );
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'listen' }>;
+    const right = q.options[q.correctIndex]!;
+    if (right.kind !== 'keyStaff') throw new Error('AC59 answers with staves');
+    const { clef, signs, notes } = right.value;
+    const expected = effectivePitches([notes], keyOfSymbols(signs, clef)).map(midiOf);
+    renderAt('/student/trail/part/T9.8/play');
+    await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    expect(heardMidi(0)).toEqual(expected);
+    // at least one note is altered by the key signature, so a plain reading would sound otherwise
+    expect(expected).not.toEqual(effectivePitches([notes]).map(midiOf));
+  });
+
+  it('AC62 and AC63: the screen plays the stored sounds as they are, a tied note never attacked again', async () => {
+    const { questions } = serve(
+      'T9.8',
+      3,
+      (q) => q.kind === 'listen' && (q.prompt === 't9CheckPlay' || q.prompt === 't9WhichPlay'),
+      (part, level, seed) => drawEvidencedRound(part, level, seed).map((q) => q.question),
+    );
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'listen' }>;
+    renderAt('/student/trail/part/T9.8/play');
+    await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(q.sounds.length), { timeout: 5000 });
+    expect(sounds.playSound.mock.calls.map((c) => c[0])).toEqual(q.sounds);
+    // each written note is one attack, but a tied continuation adds none
+    if (q.score) {
+      const attacks = q.score.notes.filter((n, i) => !n.rest && !(i > 0 && q.score!.notes[i - 1]!.tie)).length;
+      for (const [i] of q.sounds.entries()) expect(heardMidi(i)).toHaveLength(attacks);
+    }
   });
 });

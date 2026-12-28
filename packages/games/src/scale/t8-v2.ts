@@ -427,7 +427,8 @@ export const T8_REVIEW_SOURCES: Readonly<Record<'A' | 'B' | 'C', readonly Review
     { family: 'EM53', origin: 'T8.8.N3' },
   ],
   B: [
-    { family: 'EM04', origin: 'T8.1.N2' },
+    // EM05, not EM04 (T8-CS1): EM04 has one question only, and a failed B is played again with new items
+    { family: 'EM05', origin: 'T8.1.N2' },
     { family: 'EM13', origin: 'T8.2.N2' },
     { family: 'EM20', origin: 'T8.3.N1' },
     { family: 'EM24', origin: 'T8.4.N2', scale: 'Ré' },

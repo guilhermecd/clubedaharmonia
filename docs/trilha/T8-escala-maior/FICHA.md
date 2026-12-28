@@ -62,7 +62,7 @@ Ascendente T–T–ST–T–T–T–ST; descendente ST–T–T–T–ST–T–T.
 ## T8.10.N1 — revisão integrada
 A: EM01 (T8.1), EM10 (T8.2), EM18 (T8.3), EM27 (T8.4), EM24 (T8.5), EM31 (T8.6), EM40 (T8.7), EM47 (T8.8), EM60 (T8.9), EM53 (T8.8)
 
-B: EM04 (T8.1), EM13 (T8.2), EM20 (T8.3), EM24 (T8.4), EM27 (T8.5), EM34 (T8.6), EM44 (T8.7), EM50 (T8.8), EM57 (T8.9), EM54 (T8.8)
+B: EM05 (T8.1; T8-FC4, era EM04), EM13 (T8.2), EM20 (T8.3), EM24 (T8.4), EM27 (T8.5), EM34 (T8.6), EM44 (T8.7), EM50 (T8.8), EM57 (T8.9), EM54 (T8.8)
 
 C: EM03 (T8.1), EM12 (T8.2), EM22 (T8.3), EM25 (T8.4), EM28 (T8.5), EM30 (T8.6), EM46 (T8.7), EM53 (T8.8), EM61 (T8.9), EM55 (T8.8)
 

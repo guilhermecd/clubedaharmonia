@@ -180,8 +180,25 @@ export function lineOf(
   return undefined;
 }
 
+const TIMBRES = ['tick', 'wood'] as const;
+
 /** The pulse timbre of a question, turning so that no timbre goes with a meter. */
-export const timbreOf = (state: DrawState): PulseTimbre => evenly(state, 'timbre', ['tick', 'wood'] as const);
+export const timbreOf = (state: DrawState): PulseTimbre => evenly(state, 'timbre', TIMBRES);
+
+/**
+ * The pulse timbre of a question of a family about one meter (T6.8 O1, O2). Each meter turns its
+ * own timbres, so its first two questions in the round are heard in both (the sheet: "nunca fazer
+ * um timbre corresponder sempre a um compasso"); the next question of the same family and meter
+ * takes the other timbre than that family's last one, so that two of them are never the same sound
+ * (the sheet: "10 itens distintos").
+ */
+export function timbreOfMeter(state: DrawState, family: string, beats: MeterBeats): PulseTimbre {
+  const key = `timbre:${family}:${beats}`;
+  const [last] = (state.halves.get(key) as PulseTimbre[] | undefined) ?? [];
+  const timbre = last === undefined ? evenly(state, `timbre:${beats}`, TIMBRES) : TIMBRES.find((t) => t !== last)!;
+  state.halves.set(key, [timbre]);
+  return timbre;
+}
 
 /** One meter out of these, not the same three times in a row. */
 export const pickMeter = (state: DrawState, beats: readonly MeterBeats[], key = 'meter') =>

@@ -9,7 +9,7 @@ Auditoria de repetitividade, 2ª versão (28/12/2026). Cada linha foi uma propos
 - **Mantida a receita atual:** T5.7 N1 (T5-FC5: AI×3 · AS×4 reduzia a repetição na rodada, 14,8% → 4,4%, mas aumentava a sobreposição entre rodadas, 55% → 62%).
 - **Adiadas para a validação pedagógica:** T3.4 N1 (NM×5 · SP×3) e T3.5 N1 (NM×4 · CP×3) (T3-FC3).
 - **Rejeitada:** T4.1 N1 REF×1 · CLV×3 (T4-FC1).
-- **Em análise, sem decisão** (seção 5): T6.8 N1 e as revisões T8.10 B e T9.9 B.
+- **Correções de consistência** (seção 6, depois da análise da seção 5): T6.8 N1 e N2 com 10 questões distintas (T6-CS1); T8.10 B com EM05 no lugar da EM04 (T8-CS1); T9.9 B mantida, com a incompatibilidade registrada (T9-CS1).
 
 As tabelas abaixo são as propostas como foram apresentadas, com os números do protótipo.
 
@@ -93,7 +93,7 @@ Leitura:
 
 Cada mudança de receita aprovada exige atualizar a ficha, o `CONFIGURACAO.yaml`, o registro de decisões e a evidência por família da etapa, no mesmo PR. Para isso valem as regras já em uso (`versions.test.ts`, contrato pedagógico).
 
-## 5. Análises pedidas em 28/12/2026 (sem alteração)
+## 5. Análises pedidas em 28/12/2026 (antes das correções da seção 6)
 
 Números do motor atual (Fases 11.1 a 11.3, com memória; `dados/fase-11-3/`). Os pisos são estimativas pelo tamanho dos bancos, não medições.
 
@@ -133,3 +133,44 @@ Números do motor atual (Fases 11.1 a 11.3, com memória; `dados/fase-11-3/`). O
 4. **Mudar a regra de refação** (outra variante quando a B falha): **não recomendado.** Mexe na progressão D11/D17 para resolver um problema de receita.
 
 **Recomendação:** a alternativa 2 na T8.10 B (EM04 → EM05), que preserva objetivo e modalidade. Na T9.9 B, decidir entre a alternativa 1 e trocar só uma das duas (por exemplo, AC20 → AC22), para não tirar duas construções da variante.
+
+## 6. Correções de consistência (28/12/2026)
+
+Autorizadas pelo Guilherme depois da seção 5, num PR próprio, sem reabrir as Frentes A, B e C. Medição no motor real: as 186 unidades, 100 sequências × 10 rodadas cada (1.000 rodadas), com a memória das 3 rodadas, contra a medição da Fase 11.3 (`dados/fase-11-3/` → `dados/consistencia-completa/`). Mudaram só as 4 unidades abaixo; as outras 182 saíram iguais em todos os indicadores.
+
+| Unidade | Repetição na rodada % | Sobreposição com a anterior % | Com as 3 anteriores % |
+|---|---|---|---|
+| T6.8 N1 | 7,0 → 0 | 76,4 → 80,1 | 96,5 → 97,8 |
+| T6.8 N2 | 2,3 → 0 | 30,5 → 26,2 | 89,2 → 90,8 |
+| T6.9 N2 A (usa a O1) | 0 → 0 | 5,8 → 4,7 | 15,1 → 13,7 |
+| T8.10 B | 0 → 0 | 10,6 → 0,8 | 19,7 → 9,7 |
+
+Nas 186 unidades: repetição média na rodada 0,45 → 0,40%; unidades com 5% ou mais, 6 → 5; com 10% ou mais, 2 → 2 (T5.3 N1 e T5.7 N1, decididas na Frente C). Nenhuma rodada impossível; o tempo de montar uma rodada não mudou além do ruído da medição (média geral 2,41 → 2,52 ms; T6.8 N1 7,3 → 8,0 ms).
+
+### 6.1 T6.8 N1 e N2 (T6-CS1): ajuste do gerador
+
+- **O que mudou:** o timbre de O1 e O2 segue o compasso da pergunta. Cada compasso tem o seu rodízio de timbre, e a segunda pergunta do mesmo compasso na mesma família leva o outro timbre. Acento, andamento, timbres (`tick`, `wood`), cotas, objetivos e correção não mudaram.
+- **Distinção efetiva, não só a assinatura:** um teste confere, em 1.000 rodadas de cada nível, o que o aluno encontra em cada questão (o que se pergunta, o compasso pedido, o timbre e os sons, em qualquer ordem): 10 diferentes em toda rodada. O mesmo teste lê o compasso dos próprios ganhos do som (o pulso forte acima de todos os outros) e confere que bate com o pedido. Pela API, 15 rodadas gravadas de cada nível, lidas do banco.
+- **Regra do timbre preservada e reforçada:** cada compasso é ouvido nos dois timbres em toda rodada (antes, falhava em 0,8% das rodadas do N2). A primeira versão desta correção, com o rodízio por família e compasso, fazia isso falhar em 11,7% das rodadas do N2; foi descartada antes do commit.
+- **Sobreposição entre rodadas no N1:** subiu para 80%, e não há como baixar sem mudar o universo. O N1 tem 12 questões possíveis e cada rodada mostra 10 delas, então duas rodadas seguidas compartilham pelo menos 8 das 10. Baixar isso exige variar o timbre ou o andamento (seção 5.1), que dependem de decisão e de medição com alunos.
+
+### 6.2 T8.10 B (T8-CS1): EM05 no lugar da EM04
+
+- **Equivalência conferida:** mesma origem (T8.1.N2), mesma competência (C20.b), mesma modalidade (construtiva). Em 300 rodadas de cada variante, B continua com 4 questões construtivas por rodada, entre elas duas escalas inteiras com a tônica nas duas pontas (EM27 Si♭ maior subindo e EM34 descendente).
+- **Dificuldade:** o item fica menor (completar 1 a 3 notas de um trecho de 3 ou 4, contra montar as 8 da escala) e não mostra os dois Dós. Nas variantes A e C, o lugar da T8.1 já é visual (EM01, EM03), mais leve que a EM05. A regra de passagem não muda. **A dificuldade do item é menor; se isso pesar, a decisão volta para a validação (V3).**
+- **Itens novos na refação:** em 500 alunos simulados com 3 rodadas B seguidas, mais de 97% receberam 3 EM05 diferentes (o teste exige isso); pela API, com o banco, as 3 rodadas B de um aluno vieram iguais ao sorteio com o histórico esperado e com 3 EM05 diferentes.
+
+### 6.3 T9.9 B (T9-CS1): mantida, incompatibilidade registrada
+
+Nenhuma alternativa dentro do currículo aprovado preserva ao mesmo tempo as duas questões construtivas, o equilíbrio entre sustenidos e bemóis, os objetivos (O05 e O07) e a dificuldade, aumentando a diversidade na refação:
+
+| Alternativa | Construção | Sustenido e bemol | Objetivo | Diversidade na refação |
+|---|---|---|---|---|
+| AC25 (ordenar os sinais de Ré ou Si♭ maior) | sim | sim | não (O08) | não: mesma resposta, mesmos cartões |
+| AC14 e AC21 (sinal que falta na ordem) | não (conceitual) | sim | sim | pouca (2 formas cada) |
+| AC15 e AC22 (erro de ordem) | não (identificação) | sim | sim | sim; recusada pelo Guilherme |
+| AC31, AC33 ou AC35 (construir ou converter armaduras) | sim | sim | não (O11 a O13; a T9.5 já está na B pela AC36) | sim |
+| Variar os cartões distratores da AC13/AC20 | sim | sim | sim | não: mesma resposta e mesma operação |
+| Trocar só quando a B é refeita | depende | sim | sim | muda a receita a cada tentativa |
+
+A causa está no currículo: a ficha avalia só os dois primeiros sinais de cada tipo, então "ordene dois sustenidos" e "ordene dois bemóis" têm uma questão cada. A configuração fica como está, e o registro diz que é **incompatibilidade entre a diversidade esperada ("resolva um novo item") e o universo disponível, não fluência**. Efeito: 2 das 10 questões voltam iguais quando a B é refeita (20% de sobreposição com a rodada anterior). A decisão (aceitar ou rever o texto da ficha para essas duas origens) fica para a validação V2.

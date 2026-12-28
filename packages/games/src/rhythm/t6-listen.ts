@@ -23,7 +23,7 @@ import type { RhythmCard, RhythmSequenceQuestion } from './questions';
 import { CARD_GROUP } from './questions';
 import { measuresSound, metricSound } from './meter-sounds';
 import { listenQuestion } from './t5-common';
-import { METER, lineOf, oneBar, timbreOf, unitsOfLine } from './t6-common';
+import { METER, lineOf, oneBar, timbreOf, timbreOfMeter, unitsOfLine } from './t6-common';
 
 /**
  * Places of the right answer when the sheet asks for each target the same number of times (O1, O2
@@ -61,7 +61,13 @@ export function o1(meters: readonly MeterBeats[], evidence: readonly string[]): 
     evidence: () => evidence,
     positions: eachTarget(meters.length),
     draw: ({ state, want }) =>
-      listenQuestion(state, 't6CountingBy', [metricSound(meters[want]!, timbreOf(state))], meterOptions(meters), want),
+      listenQuestion(
+        state,
+        't6CountingBy',
+        [metricSound(meters[want]!, timbreOfMeter(state, 'O1', meters[want]!))],
+        meterOptions(meters),
+        want,
+      ),
   };
 }
 
@@ -77,7 +83,7 @@ export function o2(meters: readonly MeterBeats[], evidence: readonly string[]): 
     positions: eachTarget(meters.length),
     draw: ({ state, want }) => {
       const target = evenly(state, 'o2target', meters);
-      const timbre = timbreOf(state);
+      const timbre = timbreOfMeter(state, 'O2', target);
       const others = shuffle(
         state.random,
         meters.filter((b) => b !== target),

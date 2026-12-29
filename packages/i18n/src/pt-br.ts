@@ -4081,8 +4081,8 @@ export const ptBR = {
         example: 'Dó e Mi em sequência e depois Dó e Mi juntos: as notas são as mesmas, só muda o jeito de tocar.',
       },
       T10_1_N2: {
-        title: 'Sobe, desce ou fica',
-        text: 'No intervalo melódico, a segunda nota pode ser mais aguda, mais grave ou igual à primeira. No harmônico, as notas estão juntas: não há subida nem descida.',
+        title: 'Desce, sobe ou fica',
+        text: 'No intervalo melódico, a segunda nota pode ser mais grave, mais aguda ou igual à primeira. No harmônico, as notas estão juntas: não há subida nem descida.',
         example: 'Sol – Mi desce. Mi – Sol sobe. Mi – Mi fica na mesma altura.',
       },
       T10_2_N1: {

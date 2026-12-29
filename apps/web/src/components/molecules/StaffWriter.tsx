@@ -61,8 +61,8 @@ export function useStaffWriter({
   onReady: (step: number, sign?: PrintedSign) => void;
   /** T7 (P4): the sign is chosen apart (Sem sinal · ♯ · ♭ · ♮) and kept while the note moves. */
   signs?: boolean;
-  /** T7 (P4 with ♮): a note written before it in the same bar, fixed, with its sign. */
-  context?: { step: number; sign: PrintedSign } | undefined;
+  /** T7 (P4 with ♮): a note written before it in the same bar, fixed, with its sign; `bar` (T11): a bar line after it. */
+  context?: { step: number; sign: PrintedSign; bar?: boolean } | undefined;
   /** T8 (EM40, EM46): what the fixed note is ("tônica"); the T7 words without it. */
   contextLabel?: string | undefined;
   /**
@@ -115,7 +115,11 @@ export function useStaffWriter({
     ...(printed !== undefined ? { sign: printed } : {}),
   });
   const notes: StaffNote[] = reference ? [{ note: reference }] : [];
-  if (context) notes.push(written(context.step, 'plain', contextLabel ?? t('pitch.write.context'), context.sign));
+  if (context)
+    notes.push({
+      ...written(context.step, 'plain', contextLabel ?? t('pitch.write.context'), context.sign),
+      ...(context.bar ? { barAfter: true } : {}),
+    });
   if (!result) notes.push(written(step, 'moving', undefined, signs ? (sign ?? 'none') : undefined));
   else if (result.step === result.right && result.sign === result.rightSign)
     notes.push(written(result.right, 'correct', undefined, result.rightSign));

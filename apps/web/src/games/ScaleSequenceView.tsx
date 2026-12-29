@@ -1,4 +1,4 @@
-import { type ScaleItem, filledRow, melodyPlacesRight, rowPitches, scaleItemKey } from '@clube/games';
+import { type ScaleItem, filledRow, melodyPlacesRight, motifPlacesRight, rowPitches, scaleItemKey } from '@clube/games';
 import { type Letter, type PrintedSign, pitchedNote } from '@clube/theory';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +8,7 @@ import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import { keyStaffLabel } from '../game-text/keysig-text';
 import { scoreLabel } from '../game-text/meter-text';
+import { motifDegrees } from '../game-text/minor-scale-text';
 import { noteName } from '../game-text/note-name';
 import { scaleItemWord, scaleSequenceFeedback, scaleSequenceText } from '../game-text/scale-text';
 import { type QuestionViewProps, resultOf } from './question-view';
@@ -36,10 +37,11 @@ export function ScaleSequenceView({ question, game, paused, frame }: QuestionVie
   const words = question.bank.map((item) => scaleItemWord(t, item));
   const right = grade?.result.correctOrder;
   const given = grade && 'order' in grade.answer ? grade.answer.order : undefined;
-  const melody = question.ask === 'melody';
   const { playStaffNotes } = useStaffPlayer([], current);
   // EM61: each place by the conditions (the same rule the API graded with), never by one answer
-  const rightPlaces = melody && given ? melodyPlacesRight({ ...question, answer: [] }, given) : undefined;
+  // T11 (EMN44): a motif too, by the degrees each place may have
+  const judge = question.ask === 'melody' ? melodyPlacesRight : question.motif ? motifPlacesRight : undefined;
+  const rightPlaces = given && judge?.({ ...question, answer: [] }, given);
   const board = useSequenceBoard({
     cards: words,
     places: question.slots.filter((s) => s === null).length,
@@ -49,6 +51,7 @@ export function ScaleSequenceView({ question, game, paused, frame }: QuestionVie
     disabled: game.pending !== undefined || paused,
     answer: right?.map((i) => words[i]!),
     rightPlaces,
+    captions: question.motif && motifDegrees(t, question.motif.places),
     cardsLabel: t(question.ask === 'buildSteps' ? 'scale.sequence.stepsCards' : 'scale.sequence.cards'),
     onReady: (order) => game.answer({ order }),
   });

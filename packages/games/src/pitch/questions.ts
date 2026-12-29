@@ -16,6 +16,7 @@ import {
   type KeySignSymbol,
   type PitchedNote,
   type PrintedSign,
+  type ScaleMode,
   type WrittenNote,
   pathStepsRight,
 } from '@clube/theory';
@@ -95,8 +96,17 @@ export type PitchVisual =
       readonly clef: Clef;
       readonly note: WrittenNote;
       readonly keys: readonly (readonly KeySignSymbol[])[];
-    };
+    }
+  /** T11: scales to compare, each by its name and, when told, its notes in a row. */
+  | { readonly type: 'scales'; readonly scales: readonly NamedScale[] };
 export type PitchVisualType = PitchVisual['type'];
+
+/** A scale named on the screen ("Ré menor natural"), with its notes when they are shown. */
+export interface NamedScale {
+  readonly tonic: NoteName;
+  readonly mode: ScaleMode;
+  readonly notes?: readonly PitchedNote[];
+}
 
 /** Words that answer a question of T7, each with its own text. */
 export const PITCH_WORDS = [
@@ -136,6 +146,20 @@ export const PITCH_WORDS = [
   'space3',
   'space4',
   'spaceAbove', // "Espaço acima da pauta"
+  // T11 (EMN13): how two scales are related
+  'relative', // "Relativas"
+  'parallel', // "Homônimas"
+  'otherRelation', // "Outra relação"
+  // T11 (EMN26): the form of a minor scale; going down, natural and classical melodic are one answer
+  'formNatural', // "Natural"
+  'formHarmonic', // "Harmônica"
+  'formMelodic', // "Melódica clássica"
+  'formNaturalOrMelodic', // "Natural ou melódica clássica"
+  // T11 (EMN45): which of the degrees 6 and 7 come both natural and raised
+  'onlySixth', // "Só o grau 6"
+  'onlySeventh', // "Só o grau 7"
+  'sixthAndSeventh', // "O 6 e o 7"
+  'noDegree', // "Nenhum dos dois"
 ] as const;
 export type PitchWord = (typeof PITCH_WORDS)[number];
 
@@ -143,6 +167,15 @@ export type PitchWord = (typeof PITCH_WORDS)[number];
 export type PitchClaim =
   | { readonly type: 'name'; readonly name: NoteName }
   | { readonly type: 'word'; readonly value: PitchWord }
+  /** T11: the scale the card says it follows, and the way it goes. */
+  | {
+      readonly type: 'scale';
+      readonly tonic: NoteName;
+      readonly mode: ScaleMode;
+      readonly direction?: 'up' | 'down';
+    }
+  /** T11: the degrees the card says it shows, in the order read ("graus 5 a 8"). */
+  | { readonly type: 'degrees'; readonly from: number; readonly to: number }
   | { readonly type: 'none' };
 
 /** An option of a `pitch` question. */
@@ -167,8 +200,12 @@ export type PitchOption =
   | { readonly kind: 'degree'; readonly value: number }
   /** T8 (EM12): where the semitones are, by the degree each starts on: [3, 7] is "3–4 e 7–8". */
   | { readonly kind: 'semitones'; readonly at: readonly number[] }
-  /** T8 (EM22): the name of a major scale, by its tonic ("Sol maior"). */
-  | { readonly kind: 'scale'; readonly tonic: NoteName }
+  /** T8 (EM22): the name of a scale, by its tonic ("Sol maior"); T11: of the mode told ("Lá menor"). */
+  | { readonly kind: 'scale'; readonly tonic: NoteName; readonly mode?: ScaleMode }
+  /** T11 (EMN04): a degree and how far it moves ("grau 3, 1 semitom abaixo": -1). */
+  | { readonly kind: 'degreeChange'; readonly degree: number; readonly semitones: number }
+  /** T11 (EMN30): a note and its distance to the note next to it ("Sol, 2 semitons"). */
+  | { readonly kind: 'noteStep'; readonly name: NoteName; readonly semitones: number }
   /** T9: a key signature drawn on a small staff of its clef (no signs: an empty one). */
   | { readonly kind: 'key'; readonly clef: Clef; readonly signs: readonly KeySignSymbol[] }
   /** T9: numbers marked on the staff shown ("1 e 3"; one number for one place). */
@@ -253,6 +290,23 @@ export const PITCH_ASKS = [
   'sameOrDifferent', // [AC39] "A mesma nota escrita soa igual ou diferente com estas armaduras?"
   'signToWrite', // [AC48] "Que sinal escrever para esta nota soar Fá?" (`note`)
   'wrongContext', // [AC53, AC55] "Qual nome está errado?"
+  // T11 (sheet v1.1, families in brackets); `mode` says the form of `scale`
+  'degreeChange', // [EMN04] "O que muda de Ré maior para Ré menor natural?"
+  'stepBetween', // [EMN05] "Em Lá menor natural, do grau 2 ao 3: tom ou semitom?" (`degree`, `toDegree`)
+  'relativeMinor', // [EMN10] "Qual é a relativa menor de Si♭ maior?"
+  'relativeMajor', // [EMN11] "Qual é a relativa maior de Si menor?"
+  'scaleRelation', // [EMN13] "Qual é a relação entre estas escalas?"
+  'wrongKeyOfScale', // [EMN17] "Qual cartão tem a armadura errada?"
+  'raisedDegree', // [EMN18] "Qual é o grau 7 elevado?" (`degree`)
+  'breaksForm', // [EMN22, EMN28] "Qual trecho não segue a escala do seu cartão?"
+  'raisedDegrees', // [EMN24] "Quais são os graus 6 e 7 da melódica clássica subindo?"
+  'whichForm', // [EMN26] "Que forma tem estes graus 6 e 7?" (`direction`)
+  'melodicNote', // [EMN30] "Grau 7, descendo até o 6: que nota e que distância?" (`degree`, `toDegree`)
+  'wrongWriting', // [EMN33] "Qual pauta tem um erro para Ré menor harmônica subindo?"
+  'notInScale', // [EMN43] "Qual nota não é de Ré menor natural?"
+  'variesInMotif', // [EMN45] "Quais graus aparecem das duas maneiras, natural e elevado?"
+  'degreeGroup', // [EMN47] "Qual grupo tem os graus 1, 3 e 5?"
+  'segmentDown', // [EMN48] "Qual trecho desce do grau 8 ao 5?" (`degree`, `toDegree`)
 ] as const;
 export type PitchAsk = (typeof PITCH_ASKS)[number];
 
@@ -273,8 +327,12 @@ export interface PitchQuestion {
   readonly spot?: boolean;
   /** T8: the tonic of the scale the question is about ("Em Sol maior"). */
   readonly scale?: NoteName;
+  /** T11: the mode of `scale`; without it, major (every question before T11). */
+  readonly mode?: ScaleMode;
   /** T8: the degree the question names ("o grau 4"). */
   readonly degree?: number;
+  /** T11: the degree the stretch asked about goes to ("do grau 2 ao 3"). */
+  readonly toDegree?: number;
   /** T8: the way the scale or the melody goes ("subindo", "descendo"). */
   readonly direction?: 'up' | 'down';
   /**

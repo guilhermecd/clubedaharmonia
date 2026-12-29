@@ -33,6 +33,8 @@ export interface DrawnNote {
    * gives: a bequadro has accidental 0 and still shows.
    */
   sign?: PrintedSign | undefined;
+  /** T11: a bar line after this note. */
+  barAfter?: boolean | undefined;
 }
 
 /** VexFlow's code of each printed sign (none: no glyph). */
@@ -193,7 +195,8 @@ function addText(svg: SVGElement, size: number, text: string, x: number, y: numb
  * VexFlow (with the Bravura music font embedded, no network) loads only when the first staff is drawn.
  */
 export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): Promise<void> {
-  const { Accidental, Formatter, Renderer, Stave, StaveNote } = await import('vexflow/bravura');
+  const { Accidental, BarNote, BarlineType, Formatter, Renderer, Stave, StaveNote, Voice } =
+    await import('vexflow/bravura');
   await document.fonts?.load('30px Bravura');
 
   const { width, lineColor, numbers, tall = false, stems = false } = drawing;
@@ -260,7 +263,14 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
   };
   const staveNotes =
     drawing.together && drawing.notes.length > 1 ? [chordOf(drawing.notes)] : drawing.notes.map(single);
-  if (staveNotes.length > 0) Formatter.FormatAndDraw(context, stave, staveNotes);
+  if (drawing.notes.some((n) => n.barAfter)) {
+    const tickables = staveNotes.flatMap((n, i) =>
+      drawing.notes[i]?.barAfter ? [n, new BarNote(BarlineType.SINGLE)] : [n],
+    );
+    const voice = new Voice().setMode(Voice.Mode.SOFT).addTickables(tickables);
+    new Formatter().joinVoices([voice]).formatToStave([voice], stave);
+    voice.draw(context, stave);
+  } else if (staveNotes.length > 0) Formatter.FormatAndDraw(context, stave, staveNotes);
 
   const svg = container.querySelector('svg');
   if (!svg) return;

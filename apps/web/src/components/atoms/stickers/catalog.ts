@@ -182,21 +182,32 @@ const T10_SYMBOL: Piece[] = [
   hop(27, 73, 36, 11),
 ];
 
+/** T11: Mi Fá Sol♯ Lá, the end of Lá menor harmônica, with its raised degree in the accent color. */
+const T11_STAFF = staff(8, 34, 84, 9);
+const T11_SYMBOL: Piece[] = [
+  lines(T11_STAFF),
+  ...head(T11_STAFF, 14, 0),
+  ...head(T11_STAFF, 32, 1),
+  sign(T11_STAFF, 'sharp', 47, 2),
+  ...head(T11_STAFF, 58, 2, true),
+  ...head(T11_STAFF, 77, 3),
+];
+
 /** T8: eight noteheads in a row of steps, going up or down; the two tonics in the accent color. */
 const scaleStairs = (direction: 'up' | 'down'): Piece[] =>
   Array.from({ length: 8 }, (_, i) =>
     glyph('noteheadBlack', 8 + i * 11, direction === 'up' ? 82 - i * 8 : 26 + i * 8, 8, i === 0 || i === 7),
   );
 
-/** T8: the steps of the major scale as a staircase, a tone twice as high as a semitone (accent). */
-function majorStaircase(): Piece[] {
+/** T8, T11: the steps of a scale as a staircase, a tone twice as high as a semitone (accent). */
+function staircase(steps: readonly number[]): Piece[] {
   const run = 10;
   const unit = 4.5;
   let x = 10;
   let y = 84;
   let d = `M${x} ${y}`;
   const semitones: Piece[] = [];
-  for (const step of [2, 2, 1, 2, 2, 2, 1]) {
+  for (const step of steps) {
     x += run;
     d += `H${x}`;
     if (step === 1) semitones.push({ type: 'stroke', d: `M${x} ${y}V${y - unit}`, stroke: 5, accent: true });
@@ -611,7 +622,7 @@ export const STAGE_STICKERS: Partial<Record<StageId, StageStickers>> = {
       // Descobrindo a escala maior: eight notes in order, from a tonic to the next
       1: [...scaleStairs('up'), head3(92, 12, 'up', 4)],
       // A estrutura da escala maior: T T ST T T T ST, the semitones short and in the accent color
-      2: majorStaircase(),
+      2: staircase([2, 2, 1, 2, 2, 2, 1]),
       // Graus e tônica: the tonic is the degree 1
       3: [
         { type: 'stroke', d: 'M50 20a28 28 0 1 0 0.01 0', stroke: 4 },
@@ -641,7 +652,7 @@ export const STAGE_STICKERS: Partial<Record<StageId, StageStickers>> = {
       // Reconhecendo a escala maior pelo ouvido: the sound and the steps going up
       8: [
         wave(14, 16, 72, 6, 3, 3.5),
-        { type: 'group', transform: 'translate(8 18) scale(0.84)', pieces: majorStaircase() },
+        { type: 'group', transform: 'translate(8 18) scale(0.84)', pieces: staircase([2, 2, 1, 2, 2, 2, 1]) },
       ],
       // A escala maior na música: a melody of Fá maior, Lá Sol Si♭ Fá
       9: [
@@ -788,6 +799,70 @@ export const STAGE_STICKERS: Partial<Record<StageId, StageStickers>> = {
         bar(S, 84),
       ],
       11: review(T10_SYMBOL),
+    },
+  },
+  T11: {
+    shape: 'ticket',
+    symbol: T11_SYMBOL,
+    parts: {
+      // A terça que muda: the same Ré, with Fá and with Fá♯
+      1: (() => {
+        const top = staff(10, 10, 80, 7);
+        const low = staff(10, 58, 80, 7);
+        return [
+          lines(top),
+          ...head(top, 26, -1),
+          sign(top, 'sharp', 50, 1),
+          ...head(top, 62, 1, true),
+          lines(low),
+          ...head(low, 26, -1),
+          ...head(low, 62, 1, true),
+        ];
+      })(),
+      // A menor natural: the staircase with its semitones after the 2nd and the 5th degrees
+      2: staircase([2, 1, 2, 2, 1, 2, 2]),
+      // Relativas e homônimas: two scales that share most of their notes, each from its own tonic
+      3: [
+        { type: 'stroke', d: 'M10 50a26 26 0 1 0 52 0a26 26 0 1 0-52 0', stroke: 4 },
+        { type: 'stroke', d: 'M38 50a26 26 0 1 0 52 0a26 26 0 1 0-52 0', stroke: 4, accent: true },
+      ],
+      // Armaduras das menores: Si♭ on the bass clef, the key signature of Ré menor
+      4: [
+        lines(T9_STAFF),
+        clef(T9_STAFF, 'fClef'),
+        ...keySignature(T9_STAFF, 'fClef', 'flat', 1, 42),
+        ...head(T9_STAFF, 70, 4),
+      ],
+      // A menor harmônica: Fá–Sol♯, three semitones, and Sol♯–Lá, one
+      5: [keys(10, 44, 80, 44, 7, [3, 'b4', 5]), hop(50, 67, 38, 12, true), hop(67, 76, 38, 6)],
+      // A menor melódica clássica: one way up, another down
+      6: [
+        ...[0, 1, 2, 3].map((i) => glyph('noteheadBlack', 12 + i * 11, 78 - i * 15, 9, i === 1 || i === 2)),
+        ...[0, 1, 2].map((i) => glyph('noteheadBlack', 58 + i * 12, 44 + i * 17, 9)),
+      ],
+      // Leia e escreva as formas menores: a sign next to the note, under a key signature
+      7: [
+        lines(S),
+        clef(S, 'gClef'),
+        ...keySignature(S, 'gClef', 'flat', 2, 40, false),
+        sign(S, 'natural', 65, 7),
+        ...head(S, 76, 7, true),
+      ],
+      // Escute as escalas menores: a sound over the notes of a scale
+      8: [
+        wave(14, 22, 72, 8, 3, 3.5),
+        ...Array.from({ length: 6 }, (_, i) => glyph('noteheadBlack', 12 + i * 13, 88 - i * 8, 9, i === 2)),
+      ],
+      // A menor na música: a short melody, with a raised degree on the way to the tonic
+      9: [
+        lines(S),
+        ...head(S, 14, 6),
+        ...head(S, 32, 3),
+        sign(S, 'sharp', 46, 5),
+        ...head(S, 57, 5, true),
+        ...head(S, 76, 6),
+      ],
+      10: review(T11_SYMBOL),
     },
   },
 };

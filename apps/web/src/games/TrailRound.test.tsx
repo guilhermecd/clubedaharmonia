@@ -12,6 +12,7 @@ import {
 } from '@clube/games';
 import { ptBR } from '@clube/i18n';
 import {
+  type Accidental,
   type PitchedNote,
   effectivePitches,
   keyOfSymbols,
@@ -46,6 +47,42 @@ vi.mock('../components/molecules/staff-drawing', () => ({ drawStaff: vi.fn(async
 const student = { id: 's1', kind: 'student', name: null, nickname: 'Lia', email: null };
 const SESSION = '33333333-3333-4333-8333-333333333333';
 const ANSWERS = `POST /games/sessions/${SESSION}/answers`;
+
+/** Fills each place with the sign and then the letter of a bank name, and taps "Pronto". */
+async function spell(q: Extract<TrailQuestion, { kind: 'scaleSequence' }>, order: readonly number[]) {
+  const user = userEvent.setup();
+  const signs = await screen.findByRole('group', { name: ptBR.scale.sequence.signs });
+  const letters = screen.getByRole('group', { name: ptBR.scale.sequence.letters });
+  for (const i of order) {
+    const card = q.bank[i]!;
+    if (card.kind !== 'name') throw new Error('a bank of names');
+    const { letter, accidental } = card.note.note;
+    const sign =
+      accidental > 0 ? ptBR.pitch.signs.sharp : accidental < 0 ? ptBR.pitch.signs.flat : ptBR.scale.sequence.noSign;
+    await user.click(within(signs).getByRole('button', { name: sign }));
+    await user.click(within(letters).getAllByRole('button')['CDEFGAB'.indexOf(letter)]!);
+  }
+  await user.click(screen.getByRole('button', { name: ptBR.sequence.ready }));
+  const feedback = await screen.findByRole('status');
+  await user.click(within(feedback).getByRole('button', { name: ptBR.round.listenNote }));
+  return feedback;
+}
+
+/** Writes the note on a place with the arrows (and its sign first, when asked), then "Pronto". */
+async function write(q: PlaceQuestion, at: number, sign?: string) {
+  const user = userEvent.setup();
+  await screen.findByRole('region', { name: 'Respostas' });
+  if (sign) await user.click(screen.getByRole('button', { name: new RegExp(`^${sign}$`) }));
+  const arrow = screen.getByRole('button', { name: at > q.start ? 'Subir a nota' : 'Descer a nota' });
+  for (let i = 0; i < Math.abs(at - q.start); i++) await user.click(arrow);
+  // a first move is needed before "Pronto": up and back down when the place is the start
+  if (at === q.start) {
+    await user.click(screen.getByRole('button', { name: at < q.maxStep ? 'Subir a nota' : 'Descer a nota' }));
+    await user.click(screen.getByRole('button', { name: at < q.maxStep ? 'Descer a nota' : 'Subir a nota' }));
+  }
+  await user.click(screen.getByRole('button', { name: 'Pronto' }));
+  return screen.findByRole('status');
+}
 
 /**
  * Fakes the API for one round: it grades with the shared rules, like the real one. The types of
@@ -815,25 +852,6 @@ describe('T8 · Monte a escala com nome e sinal (EM25): the pitches sent to the 
     sounds.playSound.mockClear();
   });
 
-  /** Fills each place with the sign and then the letter of a bank name, and taps "Pronto". */
-  async function spell(q: Extract<TrailQuestion, { kind: 'scaleSequence' }>, order: readonly number[]) {
-    const user = userEvent.setup();
-    const signs = await screen.findByRole('group', { name: ptBR.scale.sequence.signs });
-    const letters = screen.getByRole('group', { name: ptBR.scale.sequence.letters });
-    for (const i of order) {
-      const card = q.bank[i]!;
-      if (card.kind !== 'name') throw new Error('EM25 has names');
-      const { letter, accidental } = card.note.note;
-      const sign =
-        accidental > 0 ? ptBR.pitch.signs.sharp : accidental < 0 ? ptBR.pitch.signs.flat : ptBR.scale.sequence.noSign;
-      await user.click(within(signs).getByRole('button', { name: sign }));
-      await user.click(within(letters).getAllByRole('button')['CDEFGAB'.indexOf(letter)]!);
-    }
-    await user.click(screen.getByRole('button', { name: ptBR.sequence.ready }));
-    const feedback = await screen.findByRole('status');
-    await user.click(within(feedback).getByRole('button', { name: ptBR.round.listenNote }));
-    return feedback;
-  }
   const heard = () =>
     (sounds.playSound.mock.lastCall![0] as { events: { pitch: string }[] }).events.map((e) => e.pitch);
   const semitones = (pitches: readonly string[]) => {
@@ -950,21 +968,6 @@ describe('Ponha na pauta: the pitch sent to the audio after the answer', () => {
   const evidenced = (part: string, level: number, seed: number) =>
     drawEvidencedRound(part, level, seed).map((q) => q.question);
 
-  /** Writes the note on a place with the arrows (and its sign first, when asked), then "Pronto". */
-  async function write(q: PlaceQuestion, at: number, sign?: string) {
-    const user = userEvent.setup();
-    await screen.findByRole('region', { name: 'Respostas' });
-    if (sign) await user.click(screen.getByRole('button', { name: new RegExp(`^${sign}$`) }));
-    const arrow = screen.getByRole('button', { name: at > q.start ? 'Subir a nota' : 'Descer a nota' });
-    for (let i = 0; i < Math.abs(at - q.start); i++) await user.click(arrow);
-    // a first move is needed before "Pronto": up and back down when the place is the start
-    if (at === q.start) {
-      await user.click(screen.getByRole('button', { name: at < q.maxStep ? 'Subir a nota' : 'Descer a nota' }));
-      await user.click(screen.getByRole('button', { name: at < q.maxStep ? 'Descer a nota' : 'Subir a nota' }));
-    }
-    await user.click(screen.getByRole('button', { name: 'Pronto' }));
-    return screen.findByRole('status');
-  }
   const heard = () => midiOf(vi.mocked(playNote).mock.lastCall![0] as PitchedNote);
   /** A place next to the right one, inside the stretch: a wrong answer. */
   const wrongPlace = (q: PlaceQuestion) => (q.targets[0]! + 1 <= q.maxStep ? q.targets[0]! + 1 : q.targets[0]! - 1);
@@ -1265,4 +1268,166 @@ describe('T10 · the intervals sent to the audio', () => {
       ]);
     },
   );
+});
+
+/*
+ * T11 · Escalas menores: what reaches the audio, against the scales written here by hand (steps in
+ * semitones, names), never against the generator or the screen's code.
+ */
+describe('T11 · the minor scales sent to the audio', () => {
+  beforeEach(() => {
+    session.set({ accessToken: 'token', user: student as never });
+    localStorage.setItem('clube.volumeChecked', '1');
+    settings.change({ soundOn: true });
+    sounds.playSound.mockClear();
+    sounds.isSoundOn.mockImplementation(() => true);
+    vi.mocked(playNote).mockClear();
+  });
+  const evidenced = (part: string, level: number, seed: number) =>
+    drawEvidencedRound(part, level, seed).map((q) => q.question);
+  type Played = { events: { pitch: string; at: number; duration: number }[] };
+  const played = (call: number) => (sounds.playSound.mock.calls.at(call)![0] as Played).events;
+  const midi = (events: Played['events']) => events.map((e) => midiOf(parsePitchedNote(e.pitch)));
+  const steps = (keys: readonly number[]) => keys.slice(1).map((k, i) => k - keys[i]!);
+  const gaps = (events: Played['events']) => steps(events.map((e) => Math.round(e.at * 1000)));
+  const classes = (keys: readonly number[]) => keys.map((k) => k % 12);
+
+  const UP = { natural: [2, 1, 2, 2, 1, 2, 2], harmonic: [2, 1, 2, 2, 1, 3, 1], melodic: [2, 1, 2, 2, 2, 2, 1] };
+  const DOWN = {
+    natural: [-2, -2, -1, -2, -2, -1, -2],
+    harmonic: [-1, -3, -1, -2, -2, -1, -2],
+    melodic: [-2, -2, -1, -2, -2, -1, -2],
+  };
+
+  it.each(['natural', 'harmonic', 'melodic'] as const)(
+    'EMN40, %s: eight notes of that form, one octave up, evenly spaced',
+    async (form) => {
+      const at = ['natural', 'harmonic', 'melodic'].indexOf(form);
+      const { questions } = serve(
+        'T11.8',
+        2,
+        (q) => q.kind === 'listen' && q.prompt === 'minorForm' && q.correctIndex === at,
+        evidenced,
+      );
+      expect(questions[0]!.kind).toBe('listen');
+      renderAt('/student/trail/part/T11.8/play');
+      await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(1), { timeout: 3000 });
+      expect(steps(midi(played(0)))).toEqual(UP[form]);
+      expect(new Set(gaps(played(0))).size).toBe(1);
+      // the form is said by the name of the right button, in the order of the sheet
+      expect(screen.getByRole('button', { name: new RegExp(`^${['Natural', 'Harmônica', 'Melódica clássica'][at]}`) }));
+    },
+  );
+
+  it('EMN37: the names of the right option are the notes heard, in their order', async () => {
+    const { questions } = serve('T11.8', 1, (q) => q.kind === 'listen' && q.prompt === 'scaleOfRun', evidenced);
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'listen' }>;
+    const right = q.options[q.correctIndex]!;
+    if (right.kind !== 'run') throw new Error('run');
+    renderAt('/student/trail/part/T11.8/play');
+    await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    expect(classes(midi(played(0)))).toEqual(classes(right.value.map((n) => midiOf(n!))));
+    expect(midi(played(0))).toHaveLength(8);
+  });
+
+  it('EMN41: 15 notes up and down with one top note; the options show from the 5 to the 8 and back', async () => {
+    const { questions } = serve('T11.8', 3, (q) => q.kind === 'listen' && q.prompt === 'scaleThereAndBack', evidenced);
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'listen' }>;
+    const right = q.options[q.correctIndex]!;
+    if (right.kind !== 'run') throw new Error('run');
+    renderAt('/student/trail/part/T11.8/play');
+    await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    const keys = midi(played(0));
+    const shapes = (['natural', 'harmonic', 'melodic'] as const).map((f) => [...UP[f], ...DOWN[f]].join());
+    expect(shapes).toContain(steps(keys).join());
+    expect(classes(keys.slice(4, 11))).toEqual(classes(right.value.map((n) => midiOf(n!))));
+    // the top tonic is attacked once, and no attack is late
+    expect(new Set(gaps(played(0))).size).toBe(1);
+  });
+
+  it('EMN29: melodic from the 5 to the 8 and back: the 6 and the 7 raised only on the way up', async () => {
+    const { questions } = serve('T11.6', 3, (q) => q.kind === 'scaleSequence' && q.ask === 'thereAndBack', evidenced);
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'scaleSequence' }>;
+    renderAt('/student/trail/part/T11.6/play');
+    expect(await spell(q, q.answer)).toHaveAttribute('data-result', 'correct');
+    expect(steps(midi(played(-1)))).toEqual([2, 2, 1, -2, -2, -1]);
+  });
+
+  it.each([
+    ['T11.2', 2, UP.natural],
+    ['T11.5', 3, DOWN.harmonic],
+    ['T11.6', 2, DOWN.melodic],
+  ] as const)(
+    'a whole scale written (%s level %i) sounds in its own way, inside one octave',
+    async (part, level, way) => {
+      const down = way[0]! < 0;
+      const { questions } = serve(
+        part,
+        level,
+        (q) => q.kind === 'scaleSequence' && q.slots.length === 8 && (q.direction === 'down') === down,
+        evidenced,
+      );
+      const q = questions[0] as Extract<TrailQuestion, { kind: 'scaleSequence' }>;
+      renderAt(`/student/trail/part/${part}/play`);
+      expect(await spell(q, q.answer)).toHaveAttribute('data-result', 'correct');
+      expect(steps(midi(played(-1)))).toEqual(way);
+    },
+  );
+
+  it('EMN44: another right motif than the stored one is right, and the notes heard are the written ones', async () => {
+    const { questions } = serve(
+      'T11.9',
+      2,
+      (q) => q.kind === 'scaleSequence' && q.motif?.order === 'changing',
+      evidenced,
+    );
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'scaleSequence' }>;
+    const [a, b, c] = q.answer as [number, number, number];
+    renderAt('/student/trail/part/T11.9/play');
+    const order = [b, a, c];
+    expect(await spell(q, order)).toHaveAttribute('data-result', 'correct');
+    const heard = midi(played(-1));
+    const written = order.map((i) => {
+      const card = q.bank[i]!;
+      if (card.kind !== 'name') throw new Error('names');
+      return midiOf(card.note) % 12;
+    });
+    expect(classes(heard).slice(-3)).toEqual(written);
+    // every note between the tonic and the one above it
+    expect(Math.max(...heard) - Math.min(...heard)).toBeLessThanOrEqual(12);
+  });
+
+  it.each([
+    ['after a bar line the key signature is back', true],
+    ['in the same bar the sign written before still counts', false],
+  ] as const)('EMN32, %s: the note heard is the one the sign makes', async (_, bar) => {
+    const { questions } = serve(
+      'T11.7',
+      2,
+      (q) => q.kind === 'place' && q.context !== undefined && Boolean(q.context.bar) === bar,
+      evidenced,
+    );
+    const q = questions[0] as PlaceQuestion;
+    const answer = rightAnswerOf(q);
+    if (!('step' in answer)) throw new Error('step');
+    const sign = 'sign' in answer ? answer.sign! : 'none';
+    renderAt('/student/trail/part/T11.7/play');
+    const word = {
+      none: ptBR.pitch.words.noSign,
+      sharp: ptBR.pitch.words.sharp,
+      flat: ptBR.pitch.words.flat,
+      natural: ptBR.pitch.words.natural,
+    }[sign];
+    expect(await write(q, answer.step, word)).toHaveAttribute('data-result', 'correct');
+    const { note, octave } = noteAtStep(answer.step, q.clefSign ?? 'treble');
+    // read by hand: its own sign, else the one before it in the same bar at the same place, else the key's
+    const alter = { sharp: 1, flat: -1, natural: 0 } as const;
+    const fromKey = keyOfSymbols(q.key ?? [], q.clefSign ?? 'treble').find((n) => n.letter === note.letter)?.accidental;
+    const before = !bar && q.context!.step === answer.step && q.context!.sign !== 'none' ? q.context!.sign : undefined;
+    const accidental: Accidental = sign !== 'none' ? alter[sign] : before ? alter[before] : (fromKey ?? 0);
+    await vi.waitFor(() => expect(playNote).toHaveBeenCalled());
+    expect(midiOf(vi.mocked(playNote).mock.lastCall![0] as PitchedNote)).toBe(
+      midiOf(pitchedNote(note.letter, octave, accidental)),
+    );
+  });
 });

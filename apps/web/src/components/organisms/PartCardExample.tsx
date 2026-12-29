@@ -173,6 +173,7 @@ const STAGE_EXAMPLES: Readonly<Record<string, ComponentType<{ substage: string }
   T8: PitchCardExample,
   T9: PitchCardExample,
   T10: PitchCardExample,
+  T11: PitchCardExample,
 };
 
 /** What there is to see or hear on the example card of a part: the same for the student and the teacher. */

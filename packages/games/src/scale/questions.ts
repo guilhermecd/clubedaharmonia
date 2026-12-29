@@ -11,14 +11,19 @@
 import {
   belongsToMajor,
   type Clef,
+  degreeNoteOf,
   midiOf,
+  nearestPitchedNote,
   nextInRegister,
   pitchedNote,
   type PitchedNote,
+  sameNote,
+  scaleOfMode,
+  type ScaleMode,
   type WrittenNote,
 } from '@clube/theory';
 import type { KeyStaff } from '../keysig/questions';
-import { accidentalOfName } from '../pitch/names';
+import { accidentalOfName, pitchOfName } from '../pitch/names';
 import type { NoteName, PitchPair } from '../pitch/questions';
 import type { MeterScore } from '../rhythm/meter-questions';
 
@@ -41,8 +46,24 @@ export const SCALE_SEQUENCE_ASKS = [
   'readContext', // [AC50] "Leia o compasso e monte, em ordem, o nome de cada nota"
   // T10
   'countNames', // [IN08] "Conte de Mi até Sol, subindo": every name passed, both ends included (`pair`)
+  // T11 (`mode` says the form of `scale` in every ask)
+  'thereAndBack', // [EMN29] "Complete a ida e a volta": up to the note of `turnsAt`, then down
+  'motif', // [EMN44] "Complete o motivo com os graus pedidos" (`motif`): every right way is accepted
 ] as const;
 export type ScaleSequenceAsk = (typeof SCALE_SEQUENCE_ASKS)[number];
+
+/**
+ * T11 (EMN44): what each empty place of a motif may hold, in degrees of its scale (1 to 7; 8 is the
+ * upper tonic), and how the places relate: always going up (`rising`) or down (`falling`), each one
+ * another degree than the one before (`changing`), or only the degrees (`free`). `from` is the
+ * degree of the given first note.
+ */
+export const MOTIF_ORDERS = ['rising', 'falling', 'changing', 'free'] as const;
+export interface MotifRule {
+  readonly from: number;
+  readonly places: readonly (readonly number[])[];
+  readonly order: (typeof MOTIF_ORDERS)[number];
+}
 
 /**
  * Monte a sequência of T8. `slots` are the places in order, a given item or `null` (a place to
@@ -61,7 +82,13 @@ export interface ScaleSequenceQuestion {
   readonly ask: ScaleSequenceAsk;
   /** The tonic of the scale ("Monte Fá maior"). */
   readonly scale?: NoteName;
+  /** T11: the mode of `scale`; without it, major. */
+  readonly mode?: ScaleMode;
   readonly direction: 'up' | 'down';
+  /** T11 (EMN29): the place of the highest note: the row goes up to it, then down. */
+  readonly turnsAt?: number;
+  /** T11 (EMN44): the conditions of the empty places. */
+  readonly motif?: MotifRule;
   readonly slots: readonly (ScaleItem | null)[];
   readonly bank: readonly ScaleItem[];
   readonly reusable: boolean;
@@ -102,7 +129,8 @@ export function filledRow(q: Pick<ScaleSequenceQuestion, 'slots' | 'bank'>, orde
  * card's. The other rows sound the octaves their cards were drawn with.
  */
 export function rowPitches(
-  q: Pick<ScaleSequenceQuestion, 'slots' | 'bank' | 'direction' | 'spelling' | 'keyStaff' | 'score'>,
+  q: Pick<ScaleSequenceQuestion, 'slots' | 'bank' | 'direction' | 'spelling' | 'keyStaff' | 'score'> &
+    Partial<Pick<ScaleSequenceQuestion, 'scale' | 'mode' | 'turnsAt' | 'motif'>>,
   order: readonly number[],
 ): PitchedNote[] {
   const names = filledRow(q, order).flatMap((item) => (item.kind === 'name' ? [item.note] : []));
@@ -115,13 +143,74 @@ export function rowPitches(
     );
   }
   if (!q.spelling) return names;
+  if (q.motif) return motifPitches(q, names);
   const pitches: PitchedNote[] = [];
-  for (const name of names) {
+  names.forEach((name, i) => {
     const before = pitches.at(-1);
-    pitches.push(before ? nextInRegister(before, name.note, q.direction) : name);
-  }
+    const direction = q.turnsAt === undefined ? q.direction : i <= q.turnsAt ? 'up' : 'down';
+    pitches.push(before ? nextInRegister(before, name.note, direction) : name);
+  });
   return pitches;
 }
+
+/** The degree of its scale a name of a motif is at a place, among the ones allowed there. */
+function motifDegree(
+  q: Pick<ScaleSequenceQuestion, 'scale' | 'mode' | 'motif' | 'direction'>,
+  i: number,
+  n: PitchedNote,
+) {
+  if (!q.scale || !q.motif) throw new Error('a motif has its scale and its conditions');
+  const tonic = pitchOfName(q.scale).note;
+  return q.motif.places[i]!.find((d) => sameNote(degreeNoteOf(tonic, q.mode ?? 'major', d, q.direction), n.note));
+}
+
+/**
+ * The register of the names of a motif: each allowed degree where the scale has it, from the given
+ * first note; any other name, the nearest to the note before it.
+ */
+function motifPitches(
+  q: Pick<ScaleSequenceQuestion, 'scale' | 'mode' | 'motif' | 'direction'>,
+  names: readonly PitchedNote[],
+): PitchedNote[] {
+  const first = names[0]!;
+  const tonic = pitchOfName(q.scale!).note;
+  // the lower tonic of the scale the given note is in
+  const low = [first.octave - 1, first.octave]
+    .map((octave) => scaleOfMode({ note: tonic, octave }, q.mode ?? 'major'))
+    .find((run) => midiOf(run[q.motif!.from - 1]!) === midiOf(first))!;
+  const out = [first];
+  names.slice(1).forEach((name, i) => {
+    const degree = motifDegree(q, i, name);
+    out.push(degree ? { ...low[degree - 1]!, note: name.note } : nearestPitchedNote(name.note, out.at(-1)!));
+  });
+  return out;
+}
+
+/**
+ * EMN44 (sheet, "Catálogos de aplicação"): for each empty place, true when its name is a degree
+ * allowed there, spelled as the form has it in that direction, and it keeps the order asked from the
+ * place before it. A place after a wrong one is judged by its own degree alone.
+ */
+export function motifPlacesRight(q: ScaleSequenceQuestion, order: readonly number[]): boolean[] {
+  const rule = q.motif;
+  if (!rule) throw new Error('a motif has its conditions');
+  let before: number | undefined = rule.from;
+  return order.map((card, i) => {
+    const item = q.bank[card];
+    const degree = item?.kind === 'name' ? motifDegree(q, i, item.note) : undefined;
+    const kept =
+      degree !== undefined &&
+      (before === undefined ||
+        rule.order === 'free' ||
+        (rule.order === 'rising' ? degree > before : rule.order === 'falling' ? degree < before : degree !== before));
+    before = kept ? degree : undefined;
+    return kept;
+  });
+}
+
+/** True for the asks with many right answers: `answer` is one of them. */
+export const hasManyAnswers = (q: Pick<ScaleSequenceQuestion, 'ask'>): boolean =>
+  q.ask === 'melody' || q.ask === 'motif';
 
 /** The letters and octaves written on the staff a row is read from (its notes, rests left out), if any. */
 function writtenRow(q: Pick<ScaleSequenceQuestion, 'keyStaff' | 'score'>) {
@@ -172,6 +261,7 @@ const goesTheWay = (direction: 'up' | 'down', from: PitchedNote, to: PitchedNote
 /** Empty places right: by the item put there (EM61: by its conditions). */
 export function scaleSequenceRight(q: ScaleSequenceQuestion, order: readonly number[]): number {
   if (q.ask === 'melody') return melodyPlacesRight(q, order).filter(Boolean).length;
+  if (q.ask === 'motif') return motifPlacesRight(q, order).filter(Boolean).length;
   return q.answer.filter((card, i) => {
     const chosen = q.bank[order[i]!];
     return chosen !== undefined && scaleItemKey(chosen) === scaleItemKey(q.bank[card]!);

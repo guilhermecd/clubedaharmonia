@@ -40,6 +40,7 @@ import {
   TimeSignatureDto,
   UP_DOWN,
   oneOfBy,
+  SpelledNameDto,
 } from './parts.dto.js';
 import {
   type FindPromptDto,
@@ -154,6 +155,8 @@ export class ListenQuestionDto {
   @ApiPropertyOptional({ enum: INSTRUMENTS, description: 'whichInstrument: the instrument asked for' })
   readonly instrument?: Instrument;
   @ApiPropertyOptional({ description: 'T1 v2.0 (BR): the first sound is the reference' }) readonly reference?: boolean;
+  @ApiPropertyOptional({ type: SpelledNameDto, description: 'T11: the tonic of the scale heard, when told' })
+  readonly scale?: SpelledNameDto;
   @ApiPropertyOptional({ description: 'T1 v2.0 (O19): a melody kept for transfer' }) readonly transfer?: boolean;
   @ApiPropertyOptional({ enum: LETTERS, description: 'T2.7: the first note, given by name' })
   readonly startLetter?: Letter;
@@ -234,6 +237,7 @@ export class SameNoteQuestionDto {
 export class PlaceContextDto {
   @ApiProperty({ example: 3 }) readonly step: number;
   @ApiProperty({ enum: PRINTED_SIGNS }) readonly sign: PrintedSign;
+  @ApiPropertyOptional({ description: 'T11: a bar line after it, which ends its sign' }) readonly bar?: boolean;
 }
 
 export class PlaceQuestionDto {

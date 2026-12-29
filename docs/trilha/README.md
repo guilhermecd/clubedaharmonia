@@ -12,7 +12,7 @@
 - [T8 — Escala maior](T8-escala-maior/README.md) — v1.1 aprovada para implementação e implementada (Fase 10; T8-R02, R03 e R05 aprovadas em 27/12/2026): aberta na homologação, sem autorização para produção; V1–V5 pendentes. [Implementação](T8-escala-maior/IMPLEMENTACAO.md).
 - [T9 — Armaduras de clave](T9-armaduras-de-clave/README.md) — base v1.0 aprovada, consolidação v1.1 candidata, implementada (Fase 11): aberta na homologação, sem autorização para produção; V1–V5 pendentes. [Implementação](T9-armaduras-de-clave/IMPLEMENTACAO.md).
 - [T10 — Intervalos](T10-intervalos/README.md) — especificação aprovada pelo proprietário (20/12/2026) e implementada (Fase 12, em revisão): aberta na homologação, sem autorização para produção; V1–V5 pendentes. [Implementação](T10-intervalos/IMPLEMENTACAO.md); [registro de aprovação](T10-intervalos/APROVACAO-E-INTEGRACAO.md).
-- [T11 — Escalas menores](T11-escalas-menores/README.md) — Especificação pedagógica aprovada pelo proprietário (20/12/2026); não implementada, não ativa; V1–V5 pendentes. [Registro de aprovação](T11-escalas-menores/APROVACAO-E-INTEGRACAO.md).
+- [T11 — Escalas menores](T11-escalas-menores/README.md) — especificação aprovada pelo proprietário (20/12/2026) e implementada (Fase 13, aprovada no PR #90): aberta na homologação, sem autorização para produção; V1–V5 pendentes. [Implementação](T11-escalas-menores/IMPLEMENTACAO.md); [registro de aprovação](T11-escalas-menores/APROVACAO-E-INTEGRACAO.md).
 
 - [T12 — Tríades e cifras](T12-triades-e-cifras/README.md) — Especificação pedagógica candidata, não implementada/ativa; V1–V5 pendentes. [Encerramento da Trilha 1](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md).
 
@@ -20,7 +20,7 @@ T1–T4 têm v2.0 oficial na pasta principal; T5–T7 também usam a pasta princ
 
 ## Configuração
 
-Cada etapa tem `FICHA.md` para a especificação pedagógica e `CONFIGURACAO.yaml` como fonte canônica dos dados estruturados. Da T1 à T10, o código não repete esses dados: `pnpm sheets` gera `packages/games/src/trail/generated/tN.ts` a partir do YAML, e `generated.test.ts` falha se o arquivo estiver desatualizado. **Mudou o YAML, rode `pnpm sheets` e envie os dois juntos.** Veja [Etapas plug and play](../arquitetura.md#etapas-plug-and-play-diretriz-permanente-29122026). A [migração](MIGRACAO-TESTES-YAML.md) das fichas antigas foi concluída em 17/12/2026.
+Cada etapa tem `FICHA.md` para a especificação pedagógica e `CONFIGURACAO.yaml` como fonte canônica dos dados estruturados. Da T1 à T11, o código não repete esses dados: `pnpm sheets` gera `packages/games/src/trail/generated/tN.ts` a partir do YAML, e `generated.test.ts` falha se o arquivo estiver desatualizado. **Mudou o YAML, rode `pnpm sheets` e envie os dois juntos.** Veja [Etapas plug and play](../arquitetura.md#etapas-plug-and-play-diretriz-permanente-29122026). A [migração](MIGRACAO-TESTES-YAML.md) das fichas antigas foi concluída em 17/12/2026.
 
 **Objetivos para o aluno** ("Nesta etapa você vai treinar", "Nesta parte você vai treinar"): os textos ficam em `packages/i18n` (`trail.goals`) e os objetivos oficiais que cada texto resume, em `packages/games/src/trail/goals.ts` (`GOAL_SOURCES`). O teste `goals.test.ts` confere que toda etapa construída tem de 2 a 4 itens, toda parte jogável tem a sua frase e todo ID citado existe no `CONFIGURACAO.yaml` da etapa (nunca no Markdown: mudança só em documentação não roda os testes do app). Etapa nova traz os seus textos no PR que a constrói.
 

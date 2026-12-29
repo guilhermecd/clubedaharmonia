@@ -16,6 +16,7 @@
  * stimulus (Ache o erro, three scales to pick the ordered one).
  */
 import { hasOptions, type TrailQuestion } from '../keyboard/questions';
+import { hasManyAnswers } from '../scale/questions';
 
 /** The two signatures of a question. */
 export interface QuestionSignatures {
@@ -158,7 +159,7 @@ export function answerValues(question: TrailQuestion): readonly unknown[] | unde
     case 'rhythmSequence':
       return question.answer.map((i) => question.cards[i]);
     case 'scaleSequence':
-      return question.ask === 'melody' ? undefined : question.answer.map((i) => question.bank[i]);
+      return hasManyAnswers(question) ? undefined : question.answer.map((i) => question.bank[i]);
     case 'pairs': {
       const right: readonly unknown[] = question.names.length ? question.names : (question.partners ?? []);
       return unordered(question.cards.map((card, i) => [card, right[question.matches[i]!]]));
@@ -201,7 +202,7 @@ function musicalOf(question: TrailQuestion, arranged: Plain): Plain {
     delete o.maxStep;
   }
   if (question.kind === 'scaleSequence') {
-    if (question.ask === 'melody') delete o.answer;
+    if (hasManyAnswers(question)) delete o.answer;
     else delete o.bank;
     // name cards without a staff never show an octave
     if (!question.staff && !question.keyStaff && !question.score) {

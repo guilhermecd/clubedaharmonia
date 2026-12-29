@@ -5467,6 +5467,9 @@
                 "$ref": "#/components/schemas/HeardPromptDto"
               },
               {
+                "$ref": "#/components/schemas/ScaleDegreePromptDto"
+              },
+              {
                 "$ref": "#/components/schemas/ScalePathPromptDto"
               },
               {
@@ -5499,6 +5502,7 @@
                 "semitones": "#/components/schemas/SemitonesPromptDto",
                 "interval": "#/components/schemas/IntervalPromptDto",
                 "heard": "#/components/schemas/HeardPromptDto",
+                "scaleDegree": "#/components/schemas/ScaleDegreePromptDto",
                 "scalePath": "#/components/schemas/ScalePathPromptDto",
                 "inScale": "#/components/schemas/InScalePromptDto",
                 "keyStaff": "#/components/schemas/KeyStaffPromptDto",
@@ -6086,6 +6090,37 @@
           "events"
         ]
       },
+      "SpelledNameDto": {
+        "type": "object",
+        "properties": {
+          "letter": {
+            "type": "string",
+            "enum": [
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "A",
+              "B"
+            ]
+          },
+          "sign": {
+            "type": "string",
+            "enum": [
+              "none",
+              "sharp",
+              "flat",
+              "natural"
+            ],
+            "description": "The sign printed after the letter: none, ♯, ♭ or ♮"
+          }
+        },
+        "required": [
+          "letter",
+          "sign"
+        ]
+      },
       "RhythmGroupDto": {
         "type": "object",
         "properties": {
@@ -6571,7 +6606,18 @@
               "t10Widest",
               "t10Distance",
               "t10WhichDistance",
-              "t10BetweenAttacks"
+              "t10BetweenAttacks",
+              "whichMinorThird",
+              "whichLeadingTone",
+              "whichMinorScale",
+              "whichMajorScale",
+              "scaleOfRun",
+              "scaleMode",
+              "whichHarmonicForm",
+              "minorForm",
+              "scaleThereAndBack",
+              "nearerToTonic",
+              "fartherFromTonic"
             ],
             "description": "What the question asks"
           },
@@ -6651,6 +6697,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/TimelineOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/RunOptionDto"
                 }
               ],
               "discriminator": {
@@ -6677,7 +6726,8 @@
                   "keyStaff": "#/components/schemas/KeyStaffOptionDto",
                   "keySignature": "#/components/schemas/KeySignatureOptionDto",
                   "semitones": "#/components/schemas/SemitonesListenOptionDto",
-                  "timeline": "#/components/schemas/TimelineOptionDto"
+                  "timeline": "#/components/schemas/TimelineOptionDto",
+                  "run": "#/components/schemas/RunOptionDto"
                 }
               }
             },
@@ -6698,6 +6748,14 @@
           "reference": {
             "type": "boolean",
             "description": "T1 v2.0 (BR): the first sound is the reference"
+          },
+          "scale": {
+            "description": "T11: the tonic of the scale heard, when told",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpelledNameDto"
+              }
+            ]
           },
           "transfer": {
             "type": "boolean",
@@ -6968,6 +7026,10 @@
               "flat",
               "natural"
             ]
+          },
+          "bar": {
+            "type": "boolean",
+            "description": "T11: a bar line after it, which ends its sign"
           }
         },
         "required": [
@@ -7839,37 +7901,6 @@
           "options"
         ]
       },
-      "SpelledNameDto": {
-        "type": "object",
-        "properties": {
-          "letter": {
-            "type": "string",
-            "enum": [
-              "C",
-              "D",
-              "E",
-              "F",
-              "G",
-              "A",
-              "B"
-            ]
-          },
-          "sign": {
-            "type": "string",
-            "enum": [
-              "none",
-              "sharp",
-              "flat",
-              "natural"
-            ],
-            "description": "The sign printed after the letter: none, ♯, ♭ or ♮"
-          }
-        },
-        "required": [
-          "letter",
-          "sign"
-        ]
-      },
       "PitchQuestionDto": {
         "type": "object",
         "properties": {
@@ -7960,7 +7991,23 @@
               "breaksMajor",
               "sameOrDifferent",
               "signToWrite",
-              "wrongContext"
+              "wrongContext",
+              "degreeChange",
+              "stepBetween",
+              "relativeMinor",
+              "relativeMajor",
+              "scaleRelation",
+              "wrongKeyOfScale",
+              "raisedDegree",
+              "breaksForm",
+              "raisedDegrees",
+              "whichForm",
+              "melodicNote",
+              "wrongWriting",
+              "notInScale",
+              "variesInMotif",
+              "degreeGroup",
+              "segmentDown"
             ],
             "description": "What the question asks"
           },
@@ -7995,6 +8042,9 @@
               },
               {
                 "$ref": "#/components/schemas/KeyPairVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/ScalesVisualDto"
               }
             ],
             "discriminator": {
@@ -8009,7 +8059,8 @@
                 "steps": "#/components/schemas/StepsVisualDto",
                 "staffRun": "#/components/schemas/StaffRunVisualDto",
                 "keyStaff": "#/components/schemas/KeyStaffVisualDto",
-                "keyPair": "#/components/schemas/KeyPairVisualDto"
+                "keyPair": "#/components/schemas/KeyPairVisualDto",
+                "scales": "#/components/schemas/ScalesVisualDto"
               }
             },
             "description": "What is shown above the options"
@@ -8049,6 +8100,12 @@
                   "$ref": "#/components/schemas/ScalePitchOptionDto"
                 },
                 {
+                  "$ref": "#/components/schemas/DegreeChangePitchOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/NoteStepPitchOptionDto"
+                },
+                {
                   "$ref": "#/components/schemas/KeyPitchOptionDto"
                 },
                 {
@@ -8068,6 +8125,8 @@
                   "degree": "#/components/schemas/DegreePitchOptionDto",
                   "semitones": "#/components/schemas/SemitonesPitchOptionDto",
                   "scale": "#/components/schemas/ScalePitchOptionDto",
+                  "degreeChange": "#/components/schemas/DegreeChangePitchOptionDto",
+                  "noteStep": "#/components/schemas/NoteStepPitchOptionDto",
                   "key": "#/components/schemas/KeyPitchOptionDto",
                   "marks": "#/components/schemas/MarksPitchOptionDto"
                 }
@@ -8104,10 +8163,26 @@
               }
             ]
           },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "major",
+              "minor",
+              "natural",
+              "harmonic",
+              "melodic"
+            ],
+            "description": "T11: the mode of the scale; without it, major"
+          },
           "degree": {
             "type": "number",
             "example": 4,
             "description": "T8: the degree the question names"
+          },
+          "toDegree": {
+            "type": "number",
+            "example": 5,
+            "description": "T11: the degree the stretch asked about goes to"
           },
           "direction": {
             "type": "string",
@@ -8217,6 +8292,54 @@
           "cards"
         ]
       },
+      "MotifRuleDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "number",
+            "example": 1,
+            "description": "The degree of the given first note (8: the upper tonic)"
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "example": [
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                5
+              ]
+            ],
+            "description": "The degrees each empty place may have"
+          },
+          "order": {
+            "type": "string",
+            "enum": [
+              "rising",
+              "falling",
+              "changing",
+              "free"
+            ],
+            "description": "How each place goes from the one before"
+          }
+        },
+        "required": [
+          "from",
+          "places",
+          "order"
+        ]
+      },
       "ScaleStaffDto": {
         "type": "object",
         "properties": {
@@ -8266,7 +8389,9 @@
               "scaleFromKey",
               "readKeyStaff",
               "readContext",
-              "countNames"
+              "countNames",
+              "thereAndBack",
+              "motif"
             ],
             "description": "What the question asks"
           },
@@ -8278,11 +8403,35 @@
               }
             ]
           },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "major",
+              "minor",
+              "natural",
+              "harmonic",
+              "melodic"
+            ],
+            "description": "T11: the mode of the scale; without it, major"
+          },
           "direction": {
             "type": "string",
             "enum": [
               "up",
               "down"
+            ]
+          },
+          "turnsAt": {
+            "type": "number",
+            "example": 3,
+            "description": "T11 (EMN29): the place of the top; after it the row goes down"
+          },
+          "motif": {
+            "description": "T11 (EMN44): the conditions of the empty places",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MotifRuleDto"
+              }
             ]
           },
           "slots": {
@@ -8434,12 +8583,23 @@
             "description": "The clef to write on"
           },
           "scale": {
-            "description": "The major scale whose key signature is asked",
+            "description": "The scale whose key signature is asked",
             "allOf": [
               {
                 "$ref": "#/components/schemas/SpelledNameDto"
               }
             ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "major",
+              "minor",
+              "natural",
+              "harmonic",
+              "melodic"
+            ],
+            "description": "T11: the mode of the scale; without it, major"
           },
           "source": {
             "description": "convert: the key signature on the other clef",
@@ -8485,7 +8645,8 @@
               "keyCount",
               "keyScale",
               "classDistance",
-              "inversions"
+              "inversions",
+              "relatives"
             ]
           },
           "left": {
@@ -8658,7 +8819,8 @@
               "wrongInversion",
               "inScale",
               "inContext",
-              "wrongAnalysis"
+              "wrongAnalysis",
+              "classAndDistance"
             ],
             "description": "What the question asks"
           },
@@ -8793,6 +8955,11 @@
             "type": "number",
             "example": 7,
             "description": "The degree the tonic goes to (IN29, IN74)"
+          },
+          "toDegree": {
+            "type": "number",
+            "example": 7,
+            "description": "T11: the degree the interval goes to"
           },
           "spot": {
             "type": "boolean",
@@ -9402,6 +9569,17 @@
                 "$ref": "#/components/schemas/SpelledNameDto"
               }
             ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "major",
+              "minor",
+              "natural",
+              "harmonic",
+              "melodic"
+            ],
+            "description": "T11: the mode of the scale; without it, major"
           }
         },
         "required": [
@@ -9529,6 +9707,42 @@
           "sound"
         ]
       },
+      "ScaleDegreePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "scaleDegree"
+            ],
+            "description": "T11: \"Toque o grau 3 de Mi menor\", from the lit tonic"
+          },
+          "scale": {
+            "$ref": "#/components/schemas/SpelledNameDto"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "major",
+              "minor",
+              "natural",
+              "harmonic",
+              "melodic"
+            ]
+          },
+          "degree": {
+            "type": "number",
+            "example": 3,
+            "description": "8 is the upper tonic"
+          }
+        },
+        "required": [
+          "type",
+          "scale",
+          "mode",
+          "degree"
+        ]
+      },
       "ScalePathPromptDto": {
         "type": "object",
         "properties": {
@@ -9546,6 +9760,17 @@
                 "$ref": "#/components/schemas/SpelledNameDto"
               }
             ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "major",
+              "minor",
+              "natural",
+              "harmonic",
+              "melodic"
+            ],
+            "description": "T11: the mode of the scale; without it, major"
           },
           "direction": {
             "type": "string",
@@ -9977,6 +10202,25 @@
             "type": "number",
             "example": 7,
             "description": "2 to 7"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "major",
+              "minor",
+              "natural",
+              "harmonic",
+              "melodic"
+            ],
+            "description": "T11: the mode of the scale; without it, major"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "T11: the way the form goes"
           }
         },
         "required": [
@@ -10261,7 +10505,12 @@
               "signSharp",
               "signFlat",
               "melodic",
-              "harmonic"
+              "harmonic",
+              "modeMajor",
+              "modeMinor",
+              "formNatural",
+              "formHarmonic",
+              "formMelodic"
             ],
             "description": "Words on the button"
           }
@@ -10798,6 +11047,28 @@
               "together"
             ],
             "description": "T10 (IN03): two notes in time, drawn"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "RunOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "run"
+            ]
+          },
+          "value": {
+            "description": "T11: names in a row, in the order heard",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
           }
         },
         "required": [
@@ -11679,6 +11950,35 @@
           "time"
         ]
       },
+      "NamedScaleDto": {
+        "type": "object",
+        "properties": {
+          "tonic": {
+            "$ref": "#/components/schemas/SpelledNameDto"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "major",
+              "minor",
+              "natural",
+              "harmonic",
+              "melodic"
+            ]
+          },
+          "notes": {
+            "description": "Its notes in a row, when shown",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          }
+        },
+        "required": [
+          "tonic",
+          "mode"
+        ]
+      },
       "KeysVisualDto": {
         "type": "object",
         "properties": {
@@ -12015,6 +12315,28 @@
           "keys"
         ]
       },
+      "ScalesVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "scales"
+            ],
+            "description": "T11: scales to compare, by their names"
+          },
+          "scales": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedScaleDto"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "scales"
+        ]
+      },
       "NameClaimDto": {
         "type": "object",
         "properties": {
@@ -12077,13 +12399,86 @@
               "space2",
               "space3",
               "space4",
-              "spaceAbove"
+              "spaceAbove",
+              "relative",
+              "parallel",
+              "otherRelation",
+              "formNatural",
+              "formHarmonic",
+              "formMelodic",
+              "formNaturalOrMelodic",
+              "onlySixth",
+              "onlySeventh",
+              "sixthAndSeventh",
+              "noDegree"
             ]
           }
         },
         "required": [
           "type",
           "value"
+        ]
+      },
+      "ScaleClaimDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "scale"
+            ],
+            "description": "T11: the scale the card says it follows"
+          },
+          "tonic": {
+            "$ref": "#/components/schemas/SpelledNameDto"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "major",
+              "minor",
+              "natural",
+              "harmonic",
+              "melodic"
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "tonic",
+          "mode"
+        ]
+      },
+      "DegreesClaimDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "degrees"
+            ],
+            "description": "T11: the degrees the card says it shows, in order"
+          },
+          "from": {
+            "type": "number",
+            "example": 5
+          },
+          "to": {
+            "type": "number",
+            "example": 8
+          }
+        },
+        "required": [
+          "type",
+          "from",
+          "to"
         ]
       },
       "NoClaimDto": {
@@ -12144,7 +12539,18 @@
               "space2",
               "space3",
               "space4",
-              "spaceAbove"
+              "spaceAbove",
+              "relative",
+              "parallel",
+              "otherRelation",
+              "formNatural",
+              "formHarmonic",
+              "formMelodic",
+              "formNaturalOrMelodic",
+              "onlySixth",
+              "onlySeventh",
+              "sixthAndSeventh",
+              "noDegree"
             ]
           }
         },
@@ -12274,6 +12680,9 @@
               },
               {
                 "$ref": "#/components/schemas/KeyPairVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/ScalesVisualDto"
               }
             ],
             "discriminator": {
@@ -12288,7 +12697,8 @@
                 "steps": "#/components/schemas/StepsVisualDto",
                 "staffRun": "#/components/schemas/StaffRunVisualDto",
                 "keyStaff": "#/components/schemas/KeyStaffVisualDto",
-                "keyPair": "#/components/schemas/KeyPairVisualDto"
+                "keyPair": "#/components/schemas/KeyPairVisualDto",
+                "scales": "#/components/schemas/ScalesVisualDto"
               }
             },
             "description": "What the card shows"
@@ -12302,6 +12712,12 @@
                 "$ref": "#/components/schemas/WordClaimDto"
               },
               {
+                "$ref": "#/components/schemas/ScaleClaimDto"
+              },
+              {
+                "$ref": "#/components/schemas/DegreesClaimDto"
+              },
+              {
                 "$ref": "#/components/schemas/NoClaimDto"
               }
             ],
@@ -12310,6 +12726,8 @@
               "mapping": {
                 "name": "#/components/schemas/NameClaimDto",
                 "word": "#/components/schemas/WordClaimDto",
+                "scale": "#/components/schemas/ScaleClaimDto",
+                "degrees": "#/components/schemas/DegreesClaimDto",
                 "none": "#/components/schemas/NoClaimDto"
               }
             },
@@ -12422,17 +12840,77 @@
             ]
           },
           "tonic": {
-            "description": "T8: a major scale by its tonic",
+            "description": "T8: a scale by its tonic",
             "allOf": [
               {
                 "$ref": "#/components/schemas/SpelledNameDto"
               }
             ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "major",
+              "minor",
+              "natural",
+              "harmonic",
+              "melodic"
+            ],
+            "description": "T11: the mode of the scale; without it, major"
           }
         },
         "required": [
           "kind",
           "tonic"
+        ]
+      },
+      "DegreeChangePitchOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "degreeChange"
+            ]
+          },
+          "degree": {
+            "type": "number",
+            "example": 3
+          },
+          "semitones": {
+            "type": "number",
+            "example": -1,
+            "description": "T11: how far the degree moves (+ up)"
+          }
+        },
+        "required": [
+          "kind",
+          "degree",
+          "semitones"
+        ]
+      },
+      "NoteStepPitchOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "noteStep"
+            ]
+          },
+          "name": {
+            "$ref": "#/components/schemas/SpelledNameDto"
+          },
+          "semitones": {
+            "type": "number",
+            "example": 2,
+            "description": "T11: semitones to the degree the question tells"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "semitones"
         ]
       },
       "KeyPitchOptionDto": {
@@ -12589,12 +13067,23 @@
             ]
           },
           "tonic": {
-            "description": "A major scale by its tonic",
+            "description": "A scale by its tonic",
             "allOf": [
               {
                 "$ref": "#/components/schemas/SpelledNameDto"
               }
             ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "major",
+              "minor",
+              "natural",
+              "harmonic",
+              "melodic"
+            ],
+            "description": "T11: the mode of the scale; without it, major"
           }
         },
         "required": [
@@ -12817,10 +13306,21 @@
             "enum": [
               "scale"
             ],
-            "description": "A major scale from tonic to tonic, two places marked"
+            "description": "A scale from tonic to tonic, two places marked"
           },
           "tonic": {
             "$ref": "#/components/schemas/SpelledNameDto"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "major",
+              "minor",
+              "natural",
+              "harmonic",
+              "melodic"
+            ],
+            "description": "T11: the mode of the scale; without it, major"
           },
           "notes": {
             "type": "array",
@@ -13255,6 +13755,11 @@
           },
           "interval": {
             "$ref": "#/components/schemas/IntervalClassDto"
+          },
+          "semitones": {
+            "type": "number",
+            "example": 3,
+            "description": "T11: the class told with its distance"
           }
         },
         "required": [

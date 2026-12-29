@@ -29,6 +29,7 @@ export function useSequenceBoard({
   given,
   wrap,
   rightPlaces,
+  captions,
 }: {
   /** The words on the cards, shuffled. */
   cards: readonly string[];
@@ -64,6 +65,8 @@ export function useSequenceBoard({
    * places are marked by it and no word shows under them (`answer` is then one right example only).
    */
   rightPlaces?: readonly boolean[] | undefined;
+  /** T11: a few words over each empty place, in order (the degrees it may hold). */
+  captions?: readonly string[] | undefined;
 }): {
   places: ReactNode;
   cards: ReactNode;
@@ -109,9 +112,15 @@ export function useSequenceBoard({
       {layout.map((fixedWord, position) => {
         const number = position + 1;
         const i = placeAt[position];
+        const caption = captions && (
+          <span className="text-center text-lg leading-6 font-bold text-texto-secundario">
+            {i === undefined ? '\u00a0' : captions[i]}
+          </span>
+        );
         if (i === undefined)
           return (
             <li key={position} className="flex flex-col gap-1.5" data-given>
+              {caption}
               {/* looks like a place already filled, not like a card to tap */}
               <span className={`${placeClass} border-2 border-primaria bg-item-ativo text-texto`}>
                 <span aria-hidden="true">{renderWord(fixedWord ?? '')}</span>
@@ -127,6 +136,7 @@ export function useSequenceBoard({
           const right = isRight(i);
           return (
             <li key={position} className="flex flex-col gap-1.5" data-result={right ? 'correct' : 'wrong'}>
+              {caption}
               <span
                 className={`${placeClass} ${right ? 'bg-acerto text-texto-sobre-acerto' : 'bg-erro text-texto-sobre-erro'}`}
               >
@@ -148,7 +158,8 @@ export function useSequenceBoard({
           );
         }
         return (
-          <li key={position}>
+          <li key={position} className={captions ? 'flex flex-col gap-1.5' : undefined}>
+            {caption}
             {word === undefined ? (
               <span
                 className={`${placeClass} bg-fundo ${i === next ? 'border-[3px] border-destaque' : 'border-2 border-dashed border-vazio-borda'}`}

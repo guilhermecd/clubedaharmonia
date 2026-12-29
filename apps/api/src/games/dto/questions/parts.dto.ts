@@ -373,6 +373,12 @@ export class TimelineOptionDto {
   readonly value: 'sequence' | 'together';
 }
 
+export class RunOptionDto {
+  @ApiProperty({ enum: ['run'] }) readonly kind: 'run';
+  @ApiProperty({ type: [PitchDto], description: 'T11: names in a row, in the order heard' })
+  readonly value: readonly PitchDto[];
+}
+
 export const LISTEN_OPTIONS = {
   text: TextOptionDto,
   arrow: ArrowOptionDto,
@@ -396,6 +402,7 @@ export const LISTEN_OPTIONS = {
   keySignature: KeySignatureOptionDto,
   semitones: SemitonesListenOptionDto,
   timeline: TimelineOptionDto,
+  run: RunOptionDto,
 } as const;
 export type ListenOptionDto = InstanceType<(typeof LISTEN_OPTIONS)[keyof typeof LISTEN_OPTIONS]>;
 

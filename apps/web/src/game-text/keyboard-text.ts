@@ -13,6 +13,7 @@ import type { TFunction } from 'i18next';
 import { pitchFindFeedback, pitchFindText } from './pitch-text';
 import { scaleFindFeedback, scaleFindText } from './scale-text';
 import { keysigFindFeedback, keysigFindText } from './keysig-text';
+import { degreeFindFeedback, degreeFindText } from './minor-scale-text';
 import { intervalFindFeedback, intervalFindText } from './interval-text';
 import { staffTouchFeedback, touchNames } from './staff-game-text';
 
@@ -108,6 +109,9 @@ export function findPromptText(t: TFunction, prompt: FindPrompt, taps: number): 
     case 'interval':
     case 'heard':
       return intervalFindText(t, prompt);
+    // T11: a degree of a scale, from its lit tonic
+    case 'scaleDegree':
+      return degreeFindText(t, prompt);
   }
 }
 
@@ -295,6 +299,8 @@ function promptFeedback(
     case 'interval':
     case 'heard':
       return intervalFindFeedback(t, prompt, result, correctKeys[0]!);
+    case 'scaleDegree':
+      return degreeFindFeedback(t, prompt, result);
   }
 }
 

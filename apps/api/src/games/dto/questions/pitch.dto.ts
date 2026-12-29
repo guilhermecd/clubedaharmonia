@@ -4,7 +4,7 @@
  * of its type in `@clube/games` (contract.check.ts).
  */
 import { PITCH_ASKS, PITCH_WORDS, type PitchAsk, type PitchWord } from '@clube/games';
-import { PRINTED_SIGNS, type PrintedSign } from '@clube/theory';
+import { PRINTED_SIGNS, type PrintedSign, SCALE_MODES, type ScaleMode } from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   KeySignSymbolDto,
@@ -104,6 +104,16 @@ export class KeyPairVisualDto {
   })
   readonly keys: readonly (readonly KeySignSymbolDto[])[];
 }
+export class NamedScaleDto {
+  @ApiProperty({ type: SpelledNameDto }) readonly tonic: SpelledNameDto;
+  @ApiProperty({ enum: SCALE_MODES }) readonly mode: ScaleMode;
+  @ApiPropertyOptional({ type: [PitchDto], description: 'Its notes in a row, when shown' })
+  readonly notes?: readonly PitchDto[];
+}
+export class ScalesVisualDto {
+  @ApiProperty({ enum: ['scales'], description: 'T11: scales to compare, by their names' }) readonly type: 'scales';
+  @ApiProperty({ type: [NamedScaleDto] }) readonly scales: readonly NamedScaleDto[];
+}
 export const PITCH_VISUALS = {
   keys: KeysVisualDto,
   names: NamesVisualDto,
@@ -115,6 +125,7 @@ export const PITCH_VISUALS = {
   staffRun: StaffRunVisualDto,
   keyStaff: KeyStaffVisualDto,
   keyPair: KeyPairVisualDto,
+  scales: ScalesVisualDto,
 } as const;
 export type PitchVisualDto = InstanceType<(typeof PITCH_VISUALS)[keyof typeof PITCH_VISUALS]>;
 
@@ -131,7 +142,25 @@ export class WordClaimDto {
 export class NoClaimDto {
   @ApiProperty({ enum: ['none'] }) readonly type: 'none';
 }
-export const PITCH_CLAIMS = { name: NameClaimDto, word: WordClaimDto, none: NoClaimDto } as const;
+export class ScaleClaimDto {
+  @ApiProperty({ enum: ['scale'], description: 'T11: the scale the card says it follows' }) readonly type: 'scale';
+  @ApiProperty({ type: SpelledNameDto }) readonly tonic: SpelledNameDto;
+  @ApiProperty({ enum: SCALE_MODES }) readonly mode: ScaleMode;
+  @ApiPropertyOptional({ enum: ['up', 'down'] }) readonly direction?: 'up' | 'down';
+}
+export class DegreesClaimDto {
+  @ApiProperty({ enum: ['degrees'], description: 'T11: the degrees the card says it shows, in order' })
+  readonly type: 'degrees';
+  @ApiProperty({ example: 5 }) readonly from: number;
+  @ApiProperty({ example: 8 }) readonly to: number;
+}
+export const PITCH_CLAIMS = {
+  name: NameClaimDto,
+  word: WordClaimDto,
+  scale: ScaleClaimDto,
+  degrees: DegreesClaimDto,
+  none: NoClaimDto,
+} as const;
 export type PitchClaimDto = InstanceType<(typeof PITCH_CLAIMS)[keyof typeof PITCH_CLAIMS]>;
 
 // ---- the options
@@ -186,7 +215,20 @@ export class SemitonesPitchOptionDto {
 }
 export class ScalePitchOptionDto {
   @ApiProperty({ enum: ['scale'] }) readonly kind: 'scale';
-  @ApiProperty({ type: SpelledNameDto, description: 'T8: a major scale by its tonic' }) readonly tonic: SpelledNameDto;
+  @ApiProperty({ type: SpelledNameDto, description: 'T8: a scale by its tonic' }) readonly tonic: SpelledNameDto;
+  @ApiPropertyOptional({ enum: SCALE_MODES, description: 'T11: the mode of the scale; without it, major' })
+  readonly mode?: ScaleMode;
+}
+export class DegreeChangePitchOptionDto {
+  @ApiProperty({ enum: ['degreeChange'] }) readonly kind: 'degreeChange';
+  @ApiProperty({ example: 3 }) readonly degree: number;
+  @ApiProperty({ example: -1, description: 'T11: how far the degree moves (+ up)' }) readonly semitones: number;
+}
+export class NoteStepPitchOptionDto {
+  @ApiProperty({ enum: ['noteStep'] }) readonly kind: 'noteStep';
+  @ApiProperty({ type: SpelledNameDto }) readonly name: SpelledNameDto;
+  @ApiProperty({ example: 2, description: 'T11: semitones to the degree the question tells' })
+  readonly semitones: number;
 }
 export class KeyPitchOptionDto {
   @ApiProperty({ enum: ['key'] }) readonly kind: 'key';
@@ -210,6 +252,8 @@ export const PITCH_OPTIONS = {
   degree: DegreePitchOptionDto,
   semitones: SemitonesPitchOptionDto,
   scale: ScalePitchOptionDto,
+  degreeChange: DegreeChangePitchOptionDto,
+  noteStep: NoteStepPitchOptionDto,
   key: KeyPitchOptionDto,
   marks: MarksPitchOptionDto,
 } as const;
@@ -231,7 +275,11 @@ export class PitchQuestionDto {
   @ApiPropertyOptional({ description: 'Ache o erro: four cards, one wrong' }) readonly spot?: boolean;
   @ApiPropertyOptional({ type: SpelledNameDto, description: 'T8: the scale the question is about ("Em Sol maior")' })
   readonly scale?: SpelledNameDto;
+  @ApiPropertyOptional({ enum: SCALE_MODES, description: 'T11: the mode of the scale; without it, major' })
+  readonly mode?: ScaleMode;
   @ApiPropertyOptional({ example: 4, description: 'T8: the degree the question names' }) readonly degree?: number;
+  @ApiPropertyOptional({ example: 5, description: 'T11: the degree the stretch asked about goes to' })
+  readonly toDegree?: number;
   @ApiPropertyOptional({ enum: ['up', 'down'], description: 'T8: the way the scale is told' })
   readonly direction?: 'up' | 'down';
 }
@@ -265,6 +313,7 @@ export const PITCH_MODELS = [
   SpelledNameDto,
   KeySignSymbolDto,
   KeyStaffDto,
+  NamedScaleDto,
   ...Object.values(PITCH_VISUALS),
   ...Object.values(PITCH_CLAIMS),
   ...Object.values(PITCH_OPTIONS),

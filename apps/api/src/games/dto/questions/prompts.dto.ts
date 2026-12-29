@@ -2,7 +2,15 @@
  * What a question asks, when it has several shapes: Ache no instrumento (`FindPrompt`), the
  * Relâmpago without a staff (`NameStimulus`) and Ponha na pauta (`PlacePrompt`).
  */
-import { type Clef, LETTERS, type Letter, PRINTED_SIGNS, type PrintedSign } from '@clube/theory';
+import {
+  type Clef,
+  LETTERS,
+  type Letter,
+  PRINTED_SIGNS,
+  type PrintedSign,
+  SCALE_MODES,
+  type ScaleMode,
+} from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   CLEFS,
@@ -107,6 +115,8 @@ export class PathPromptDto {
   readonly steps: readonly number[];
   @ApiPropertyOptional({ type: SpelledNameDto, description: 'T8 (EM26, EM33): the scale the steps come from' })
   readonly scale?: SpelledNameDto;
+  @ApiPropertyOptional({ enum: SCALE_MODES, description: 'T11: the mode of the scale; without it, major' })
+  readonly mode?: ScaleMode;
 }
 export class ScalePathPromptDto {
   @ApiProperty({
@@ -115,6 +125,8 @@ export class ScalePathPromptDto {
   })
   readonly type: 'scalePath';
   @ApiProperty({ type: SpelledNameDto, description: 'The tonic of the scale' }) readonly scale: SpelledNameDto;
+  @ApiPropertyOptional({ enum: SCALE_MODES, description: 'T11: the mode of the scale; without it, major' })
+  readonly mode?: ScaleMode;
   @ApiProperty({ enum: UP_DOWN }) readonly direction: 'up' | 'down';
 }
 export class InScalePromptDto {
@@ -165,6 +177,13 @@ export class HeardPromptDto {
   readonly from: PitchDto;
   @ApiProperty({ type: SoundDto }) readonly sound: SoundDto;
 }
+export class ScaleDegreePromptDto {
+  @ApiProperty({ enum: ['scaleDegree'], description: 'T11: "Toque o grau 3 de Mi menor", from the lit tonic' })
+  readonly type: 'scaleDegree';
+  @ApiProperty({ type: SpelledNameDto }) readonly scale: SpelledNameDto;
+  @ApiProperty({ enum: SCALE_MODES }) readonly mode: ScaleMode;
+  @ApiProperty({ example: 3, description: '8 is the upper tonic' }) readonly degree: number;
+}
 export const FIND_PROMPTS = {
   group: GroupPromptDto,
   neighbor: NeighborPromptDto,
@@ -183,6 +202,7 @@ export const FIND_PROMPTS = {
   semitones: SemitonesPromptDto,
   interval: IntervalPromptDto,
   heard: HeardPromptDto,
+  scaleDegree: ScaleDegreePromptDto,
   scalePath: ScalePathPromptDto,
   inScale: InScalePromptDto,
   keyStaff: KeyStaffPromptDto,
@@ -272,6 +292,10 @@ export class ScaleDegreePlacePromptDto {
   readonly type: 'scaleDegree';
   @ApiProperty({ type: SpelledNameDto }) readonly scale: SpelledNameDto;
   @ApiProperty({ example: 7, description: '2 to 7' }) readonly degree: number;
+  @ApiPropertyOptional({ enum: SCALE_MODES, description: 'T11: the mode of the scale; without it, major' })
+  readonly mode?: ScaleMode;
+  @ApiPropertyOptional({ enum: UP_DOWN, description: 'T11: the way the form goes' })
+  readonly direction?: 'up' | 'down';
 }
 export class FixWrittenPlacePromptDto {
   @ApiProperty({ enum: ['fixWritten'], description: 'T8 (EM46): "Corrija o grau 7 de Dó maior" from the wrong note' })

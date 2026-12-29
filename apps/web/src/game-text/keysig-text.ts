@@ -4,7 +4,7 @@
  * sign of a key signature is said by its place ("sustenido na 5ª linha"), never by its name, so a
  * screen reader hears what is drawn and not what it means (the meaning is often the question).
  *
- * Imports only `note-name`: `pitch-text`, `scale-text` and `meter-text` use this module for the
+ * Imports no text that imports it: `pitch-text`, `scale-text` and `meter-text` use this module for the
  * drawings, options and sequences of T9.
  */
 import type {
@@ -31,15 +31,14 @@ import {
   signOfAccidental,
 } from '@clube/theory';
 import type { TFunction } from 'i18next';
+import { minorKeyLine, relativesLine } from './minor-scale-text';
 import { noteName, pitchName, spelledName } from './note-name';
+import { scaleName } from './scale-name';
 import { className, isIntervalPairs, semitonesText } from './interval-text';
 
 type Translate = (key: string, values?: Record<string, unknown>) => string;
 const tr = (t: TFunction) => t as unknown as Translate;
 type Result = 'correct' | 'partial' | 'wrong';
-
-/** "Sol maior" (the same words as `scale-text`, which imports this module). */
-const scaleName = (t: TFunction, tonic: NoteName): string => tr(t)('scale.name', { tonic: spelledName(tonic) });
 
 /** "sol", "fá": the clef in a sentence ("na clave de sol"). */
 export const clefWord = (t: TFunction, clef: Clef): string => tr(t)(`keysig.clefs.${clef}`);
@@ -220,7 +219,7 @@ function orderStart(sign: KeySign): string {
 export function keySignatureText(t: TFunction, q: PublicKeySignatureQuestion): { title: string; hint: string } {
   const f = tr(t);
   const title = f(`keysig.write.${q.ask}`, {
-    scale: q.scale ? scaleName(t, q.scale) : '',
+    scale: q.scale ? scaleName(t, q.scale, q.mode) : '',
     clef: clefWord(t, q.clef),
   });
   return { title, hint: f(q.ask === 'complete' ? 'keysig.write.hintComplete' : 'keysig.write.hint') };
@@ -237,13 +236,16 @@ export function keySignatureFeedback(
   const f = tr(t);
   const title = f(`keysig.feedback.${result}`);
   const names = keyNamesText(t, right, q.clef);
-  const rightLine = q.scale
-    ? right.length === 0
-      ? f('keysig.feedback.emptyKey', { scale: scaleName(t, q.scale) })
-      : f('keysig.feedback.key', { scale: scaleName(t, q.scale), names })
-    : right.length === 0
-      ? f('keysig.write.rightEmpty')
-      : f('keysig.write.rightKey', { signs: right.map((s) => signPlaceWords(t, s)).join(f('keysig.labels.and')) });
+  const rightLine =
+    q.scale && q.mode && q.mode !== 'major'
+      ? minorKeyLine(t, q.scale)
+      : q.scale
+        ? right.length === 0
+          ? f('keysig.feedback.emptyKey', { scale: scaleName(t, q.scale) })
+          : f('keysig.feedback.key', { scale: scaleName(t, q.scale), names })
+        : right.length === 0
+          ? f('keysig.write.rightEmpty')
+          : f('keysig.write.rightKey', { signs: right.map((s) => signPlaceWords(t, s)).join(f('keysig.labels.and')) });
   if (result === 'correct') return { title, line: rightLine };
   if (right.length === 0) return { title, line: rightLine };
   if (written.length === 0) return { title, line: `${f('keysig.write.wrongEmpty')} ${rightLine}` };
@@ -265,7 +267,7 @@ export function keyCardWords(t: TFunction, card: KeyCard): string {
     case 'count':
       return f('keysig.pairs.count', { count: card.value });
     case 'scale':
-      return scaleName(t, card.tonic);
+      return scaleName(t, card.tonic, card.mode);
     case 'mark':
       return f('keysig.labels.mark', { value: card.value });
     case 'function':
@@ -281,8 +283,13 @@ export function keyCardWords(t: TFunction, card: KeyCard): string {
 export const keyPairsTitle = (t: TFunction, q: Pick<PublicKeyPairsQuestion, 'ask'>): string =>
   tr(t)(isIntervalPairs(q) ? `interval.pairs.${q.ask}` : `keysig.pairs.${q.ask}`);
 
-export function keyPairsFeedback(t: TFunction, result: Result): { title: string; line: string } {
+export function keyPairsFeedback(
+  t: TFunction,
+  q: Pick<PublicKeyPairsQuestion, 'ask' | 'left'>,
+  result: Result,
+): { title: string; line: string } {
   const f = tr(t);
+  if (q.ask === 'relatives') return { title: f(`keysig.feedback.${result}`), line: relativesLine(t, q.left) };
   return {
     title: f(`keysig.feedback.${result}`),
     line: f(result === 'correct' ? 'keysig.pairs.right' : 'keysig.pairs.some'),

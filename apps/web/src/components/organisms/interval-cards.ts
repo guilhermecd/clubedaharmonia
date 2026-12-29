@@ -1,6 +1,6 @@
 import { type KeyboardView, type Sound, inARow, together } from '@clube/games';
 import { type Clef, midiOf, parsePitchedNote, pitchedNote } from '@clube/theory';
-import { soundLength } from '../../audio/sounds';
+import { inTurn } from './card-sounds';
 
 /** T10: two notes on one staff ("C4", "Eb4"), in a row or together. */
 export interface CardPair {
@@ -16,18 +16,6 @@ interface IntervalCard {
   sound?: () => Sound;
 }
 
-/** Seconds of silence between two examples of a card. */
-const BETWEEN = 0.6;
-/** Sounds one after the other. */
-function inTurn(...sounds: Sound[]): Sound {
-  let start = 0;
-  const events = sounds.flatMap((sound) => {
-    const moved = sound.events.map((e) => ({ ...e, at: e.at + start }));
-    start += soundLength(sound) + BETWEEN;
-    return moved;
-  });
-  return { events };
-}
 const keysOf = (notes: readonly string[]) => notes.map((n) => midiOf(parsePitchedNote(n)));
 
 /** Pairs drawn on the treble staff, and played as drawn. */

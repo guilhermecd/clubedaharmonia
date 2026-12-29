@@ -23,8 +23,9 @@ import {
   type WrittenNote,
 } from '@clube/theory';
 import type { DrawState } from '../drawing';
-import { pianoNote, RUN_ATTACK_SECONDS, RUN_NOTE_SECONDS } from '../listen/piano';
+import { RUN_ATTACK_SECONDS, RUN_NOTE_SECONDS } from '../listen/piano';
 import type { Sound } from '../listen/questions';
+import { runSound } from '../listen/run-question';
 import { isWhiteAltered } from '../pitch/names';
 import { shuffle } from '../random';
 
@@ -88,10 +89,7 @@ export const T8_ATTACK_SECONDS = RUN_ATTACK_SECONDS;
 /** Seconds of silence between two sounds heard one after the other (600 ms, provisional). */
 export const T8_BETWEEN_SECONDS = 0.6;
 
-/** Piano notes one after the other, a note every 500 ms, all the same length and level. */
-export const runSound = (keys: readonly number[]): Sound => ({
-  events: keys.map((k, i) => pianoNote(k, i * T8_ATTACK_SECONDS, T8_NOTE_SECONDS)),
-});
+export { runSound };
 
 /** The sound of a run of spelled notes. */
 export const soundOfRun = (run: readonly PitchedNote[]): Sound => runSound(run.map(midiOf));

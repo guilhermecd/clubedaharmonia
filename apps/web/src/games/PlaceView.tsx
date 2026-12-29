@@ -70,7 +70,9 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
   const sign = grade && 'sign' in grade.answer ? grade.answer.sign : undefined;
   const t10 = isIntervalPlace(prompt) ? prompt : undefined;
   // T10: a bequadro where no sign was needed is right too, and stays as it was written
-  const rightSign = t10 && grade?.result.isCorrect ? sign : (grade?.result.correctSign as PrintedSign | undefined);
+  // T11: a sign of precaution is right too, so what the student wrote stays
+  const keepsOwn = t10 !== undefined || (question.key !== undefined && prompt.type === 'scaleDegree');
+  const rightSign = keepsOwn && grade?.result.isCorrect ? sign : (grade?.result.correctSign as PrintedSign | undefined);
   const result =
     step !== undefined && right !== undefined
       ? { step, right, ...(question.signs ? { sign, rightSign } : {}) }
@@ -92,7 +94,9 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
       question.context && printed !== undefined && !t10
         ? [writtenAt(question.context.step, question.context.sign)]
         : [];
-    return effectivePitches([[...context, written]], question.key ? keyOfSymbols(question.key, clef) : []).at(-1)!;
+    // T11: after a bar line, the sign of the note before it is over
+    const bars = question.context?.bar ? [context, [written]] : [[...context, written]];
+    return effectivePitches(bars, question.key ? keyOfSymbols(question.key, clef) : []).at(-1)!;
   };
   const rightNote = right !== undefined ? sounding(right, question.signs ? rightSign : undefined) : undefined;
 
@@ -129,7 +133,10 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
     context: question.context,
     // T8: the tonic is written; EM46 starts on the wrong note, with its sign
     contextLabel: isScalePlace(prompt)
-      ? t('scale.write.tonic')
+      ? // T11: under a key signature the note before may be another degree, told by its own place
+        question.key === undefined || question.context?.step === question.minStep
+        ? t('scale.write.tonic')
+        : t('minor.write.before')
       : t10
         ? t(t10.type === 'invert' ? 'interval.write.kept' : 'interval.write.start')
         : undefined,
@@ -190,10 +197,14 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
         ? scalePlaceFeedback(
             t,
             prompt,
-            { letter: noteAtStep(result.right, clef).note.letter, sign: rightSign },
+            // under a key signature, the name of what sounds, not only the sign written
+            question.key && rightNote
+              ? { letter: rightNote.note.letter, sign: signOfAccidental(rightNote.note.accidental) ?? 'none' }
+              : { letter: noteAtStep(result.right, clef).note.letter, sign: rightSign },
             { step: result.step, sign: sign ?? 'none' },
             result.right,
             resultOf(grade.result),
+            question.context,
           )
         : question.signs && prompt.type === 'spelled' && rightSign
           ? writeSpelledFeedback(

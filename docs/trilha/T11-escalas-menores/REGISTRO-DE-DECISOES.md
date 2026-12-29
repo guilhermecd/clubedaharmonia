@@ -28,6 +28,36 @@ Diretrizes consolidadas mantidas: D01 nomes pt-BR até T11; D11/D17 progressão;
 | T11-P20 | YAML separado com catálogo explícito e origem por família | Proposta documental; nenhuma alteração de consumidores existentes. |
 | T11-P21 | Teste V1–V5 por perfil musical, não idade como corte | Preservar proteção e consentimento dos menores; parâmetros amostrais experimentais. |
 
+### Decisões da implementação (29/12/2026)
+
+Aprovadas pelo Guilherme na revisão do PR #90. Nenhuma muda objetivo, receita, cota ou critério de passagem.
+
+| ID | Decisão | Alcance e condição |
+|---|---|---|
+| T11-I01 | A repetição **entre rodadas** que vem do universo curricular limitado é aceita **provisoriamente**. | Sujeita à V3, que verifica se o aluno entende ou decora. Números em [IMPLEMENTACAO](IMPLEMENTACAO.md#diversidade). Dentro da rodada, o limite continua zero. |
+| T11-I02 | T11.5 N1 continua **só em Lá menor**, como na ficha. | A validação avalia especialmente a transferência para Mi, Si, Ré e Sol na T11.5 N2. |
+| T11-I03 | A revisão T11.10 mantém as **tônicas fixas** da ficha. A repetição das famílias abaixo, quando a mesma forma é refeita, é **exceção formal e inevitável**. | É incompatibilidade entre "novos itens" e o universo da família com uma tônica, não fluência (como a T9-CS1). Vale só para estas famílias, nestas formas. |
+| T11-I04 | Os **modelos dos cartões** podem ser usados quando a ficha os prevê expressamente. | Lá menor natural (T11.2 N1), Sol → Sol♯ (T11.5 N1) e Lá harmônica (T11.5 N3). |
+| T11-I05 | A EMN44 aceita **todas as soluções musicalmente válidas**. | Válida é a que cumpre os graus, a grafia da forma e a ordem pedida em cada casa. |
+| T11-I06 | A EMN32 aceita o **sinal de precaução** quando musicalmente correto. | O sinal repete o que já vale naquele ponto. Sinal que muda a nota pedida continua errado ou `~`. |
+
+**Exceções da T11-I03.** Questões possíveis por família (assinatura musical), medidas em 3.000 rodadas de cada forma. "Volta" é quanto a questão reaparece quando a mesma forma é refeita cinco vezes seguidas, com a memória de três rodadas:
+
+| Forma | Família (origem, tônica) | Questões | Volta |
+|---|---|---:|---:|
+| A | EMN02 (T11.1.N1, Ré) | 1 | 100% |
+| A | EMN07 (T11.2.N2, Mi) | 1 | 100% |
+| A | EMN29 (T11.6.N3, Sol) | 1 | 100% |
+| C | EMN25 (T11.6.N1, Ré) | 1 | 100% |
+| A | EMN16 (T11.4.N2, Ré) | 2 | 74% |
+| A | EMN21 (T11.5.N3, Lá) | 2 | 75% |
+| B | EMN27 (T11.6.N2, Ré) | 2 | 75% |
+| C | EMN34 (T11.7.N2, Ré) | 2 | 75% |
+| A | EMN47 (T11.9.N2, Si) | 3 | 49% |
+| B | EMN15 (T11.4.N1, Sol) | 3 | 48% |
+
+Com até três questões e três rodadas de memória, alguma volta é forçada. As demais famílias da revisão têm quatro ou mais.
+
 ### Pendências e impedimentos à integração
 
 - Compatibilização T10 realizada em 20/12/2026; C22 oficial, C23 candidata. V2 e V5 permanecem pendentes.

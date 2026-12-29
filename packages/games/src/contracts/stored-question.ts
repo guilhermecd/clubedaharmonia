@@ -7,7 +7,15 @@
  *
  * Imported from `@clube/games/stored` (only the API), so the app does not carry zod.
  */
-import { FIGURES, INTERVAL_QUALITIES, LETTERS, METER_BEATS, METER_UNITS, PRINTED_SIGNS } from '@clube/theory';
+import {
+  FIGURES,
+  INTERVAL_QUALITIES,
+  LETTERS,
+  METER_BEATS,
+  METER_UNITS,
+  PRINTED_SIGNS,
+  SCALE_MODES,
+} from '@clube/theory';
 import { z } from 'zod';
 import {
   KEY_ANSWERS,
@@ -27,7 +35,7 @@ import { FIGURE_TRAITS, RHYTHM_CARDS, RHYTHM_WORDS } from '../rhythm/questions';
 import { METER_ASKS, METER_WORDS } from '../rhythm/meter-questions';
 import { MODALITIES } from '../v2/rounds';
 import { PITCH_ASKS, PITCH_WORDS } from '../pitch/questions';
-import { SCALE_SEQUENCE_ASKS } from '../scale/questions';
+import { MOTIF_ORDERS, SCALE_SEQUENCE_ASKS } from '../scale/questions';
 import { INTERVAL_ASKS, INTERVAL_WORDS } from '../interval/questions';
 import { KEY_FUNCTIONS, KEY_PAIRS_ASKS, KEY_SIGNATURE_ASKS } from '../keysig/questions';
 
@@ -83,6 +91,8 @@ const sound = z.object({ events: z.array(soundEvent), length: optional(z.number(
 
 // T10
 const intervalClass = z.object({ number: int, quality: z.enum(INTERVAL_QUALITIES) });
+// T11: the mode of a scale (absent: major)
+const scaleMode = z.enum(SCALE_MODES);
 
 const findPrompt = z.union([
   z.object({ type: z.literal('group'), size: z.union([z.literal(2), z.literal(3)]) }),
@@ -109,10 +119,20 @@ const findPrompt = z.union([
   }),
   z.object({ type: z.literal('spelled'), note: pitched }),
   z.object({ type: z.literal('cancel'), note: pitched }),
-  z.object({ type: z.literal('path'), steps: z.array(int), scale: optional(z.lazy(() => noteName)) }),
+  z.object({
+    type: z.literal('path'),
+    steps: z.array(int),
+    scale: optional(z.lazy(() => noteName)),
+    mode: optional(scaleMode),
+  }),
   z.object({ type: z.literal('measure'), score: z.lazy(() => meterScore) }),
   // T8
-  z.object({ type: z.literal('scalePath'), scale: z.lazy(() => noteName), direction: upDown }),
+  z.object({
+    type: z.literal('scalePath'),
+    scale: z.lazy(() => noteName),
+    mode: optional(scaleMode),
+    direction: upDown,
+  }),
   z.object({ type: z.literal('inScale'), scale: z.lazy(() => noteName), direction: upDown, limit: pitched }),
   // T9
   z.object({ type: z.literal('keyStaff'), staff: keyStaff }),
@@ -120,6 +140,8 @@ const findPrompt = z.union([
   z.object({ type: z.literal('semitones'), from: pitched, value: int, direction: upDown }),
   z.object({ type: z.literal('interval'), from: pitched, interval: intervalClass, direction: optional(upDown) }),
   z.object({ type: z.literal('heard'), from: pitched, sound }),
+  // T11
+  z.object({ type: z.literal('scaleDegree'), scale: z.lazy(() => noteName), mode: scaleMode, degree: int }),
 ]);
 
 const nameStimulus = z.union([
@@ -142,7 +164,13 @@ const placePrompt = z.union([
   // T7
   z.object({ type: z.literal('spelled'), letter, sign: printedSign }),
   // T8
-  z.object({ type: z.literal('scaleDegree'), scale: z.lazy(() => noteName), degree: int }),
+  z.object({
+    type: z.literal('scaleDegree'),
+    scale: z.lazy(() => noteName),
+    degree: int,
+    mode: optional(scaleMode),
+    direction: optional(upDown),
+  }),
   z.object({
     type: z.literal('fixWritten'),
     scale: z.lazy(() => noteName),
@@ -252,6 +280,8 @@ const listenOption = z.discriminatedUnion('kind', [
   // T10
   z.object({ kind: z.literal('semitones'), value: int }),
   z.object({ kind: z.literal('timeline'), value: z.enum(['sequence', 'together']) }),
+  // T11
+  z.object({ kind: z.literal('run'), value: z.array(pitched) }),
 ]);
 
 // T7
@@ -277,10 +307,18 @@ const pitchVisual = z.discriminatedUnion('type', [
   // T9
   keyStaff.extend({ type: z.literal('keyStaff') }),
   z.object({ type: z.literal('keyPair'), clef, note: writtenNote, keys: z.array(z.array(keySignSymbol)) }),
+  // T11
+  z.object({
+    type: z.literal('scales'),
+    scales: z.array(z.object({ tonic: noteName, mode: scaleMode, notes: optional(z.array(pitched)) })),
+  }),
 ]);
 const pitchClaim = z.discriminatedUnion('type', [
   z.object({ type: z.literal('name'), name: noteName }),
   z.object({ type: z.literal('word'), value: z.enum(PITCH_WORDS) }),
+  // T11
+  z.object({ type: z.literal('scale'), tonic: noteName, mode: scaleMode, direction: optional(upDown) }),
+  z.object({ type: z.literal('degrees'), from: int, to: int }),
   z.object({ type: z.literal('none') }),
 ]);
 const pitchOption = z.discriminatedUnion('kind', [
@@ -294,7 +332,10 @@ const pitchOption = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('steps'), steps: z.array(int) }),
   z.object({ kind: z.literal('degree'), value: int }),
   z.object({ kind: z.literal('semitones'), at: z.array(int) }),
-  z.object({ kind: z.literal('scale'), tonic: noteName }),
+  z.object({ kind: z.literal('scale'), tonic: noteName, mode: optional(scaleMode) }),
+  // T11
+  z.object({ kind: z.literal('degreeChange'), degree: int, semitones: int }),
+  z.object({ kind: z.literal('noteStep'), name: noteName, semitones: int }),
   // T9
   z.object({ kind: z.literal('key'), clef, signs: z.array(keySignSymbol) }),
   z.object({ kind: z.literal('marks'), values: z.array(int) }),
@@ -304,7 +345,7 @@ const pitchOption = z.discriminatedUnion('kind', [
 const keyCard = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('key'), clef, signs: z.array(keySignSymbol) }),
   z.object({ kind: z.literal('count'), value: int }),
-  z.object({ kind: z.literal('scale'), tonic: noteName }),
+  z.object({ kind: z.literal('scale'), tonic: noteName, mode: optional(scaleMode) }),
   z.object({ kind: z.literal('mark'), value: int }),
   z.object({ kind: z.literal('function'), value: z.enum(KEY_FUNCTIONS) }),
   // T10
@@ -318,7 +359,14 @@ const intervalVisual = z.discriminatedUnion('type', [
   z.object({ type: z.literal('staff'), clef, pair: pitchPair, together: optional(z.boolean()) }),
   z.object({ type: z.literal('pairs'), pairs: z.array(pitchPair).length(2) }),
   z.object({ type: z.literal('keys'), keyboard: keyboardView, from: int, to: int }),
-  z.object({ type: z.literal('scale'), tonic: noteName, notes: z.array(pitched), from: int, to: int }),
+  z.object({
+    type: z.literal('scale'),
+    tonic: noteName,
+    mode: optional(scaleMode),
+    notes: z.array(pitched),
+    from: int,
+    to: int,
+  }),
   z.object({ type: z.literal('measure'), score: meterScore }),
   z.object({ type: z.literal('class'), interval: intervalClass }),
   z.object({ type: z.literal('number'), value: int }),
@@ -340,7 +388,7 @@ const intervalOption = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('semitones'), value: int }),
   z.object({ kind: z.literal('tones'), value: int }),
   z.object({ kind: z.literal('size'), number: int, semitones: int }),
-  z.object({ kind: z.literal('class'), interval: intervalClass }),
+  z.object({ kind: z.literal('class'), interval: intervalClass, semitones: optional(int) }),
   z.object({ kind: z.literal('notPerfect'), number: int }),
   z.object({ kind: z.literal('way'), semitones: int, direction: upDown }),
   z.object({ kind: z.literal('name'), name: noteName }),
@@ -484,6 +532,7 @@ const byKind = z.discriminatedUnion('kind', [
     correctIndex: int,
     instrument: optional(z.enum(INSTRUMENTS)),
     reference: flag,
+    scale: optional(noteName),
     transfer: flag,
     startLetter: optional(letter),
     melodyKeys: optional(z.array(int)),
@@ -533,7 +582,7 @@ const byKind = z.discriminatedUnion('kind', [
     maxStep: int,
     targets: z.array(int),
     signs: flag,
-    context: optional(z.object({ step: int, sign: printedSign })),
+    context: optional(z.object({ step: int, sign: printedSign, bar: flag })),
     targetSign: optional(printedSign),
     key: optional(z.array(keySignSymbol)),
     exact: flag,
@@ -636,7 +685,9 @@ const byKind = z.discriminatedUnion('kind', [
     sign: optional(printedSign),
     spot: flag,
     scale: optional(noteName),
+    mode: optional(scaleMode),
     degree: optional(int),
+    toDegree: optional(int),
     direction: optional(upDown),
     correctSet: optional(z.array(int)),
   }),
@@ -663,7 +714,10 @@ const byKind = z.discriminatedUnion('kind', [
     index: int,
     ask: z.enum(SCALE_SEQUENCE_ASKS),
     scale: optional(noteName),
+    mode: optional(scaleMode),
     direction: upDown,
+    turnsAt: optional(int),
+    motif: optional(z.object({ from: int, places: z.array(z.array(int)), order: z.enum(MOTIF_ORDERS) })),
     slots: z.array(scaleItem.nullable()),
     bank: z.array(scaleItem),
     reusable: z.boolean(),
@@ -681,6 +735,7 @@ const byKind = z.discriminatedUnion('kind', [
     ask: z.enum(KEY_SIGNATURE_ASKS),
     clef,
     scale: optional(noteName),
+    mode: optional(scaleMode),
     source: optional(z.object({ clef, signs: z.array(keySignSymbol) })),
     given: optional(z.array(keySignSymbol)),
     answer: z.array(keySignSymbol),
@@ -705,6 +760,7 @@ const byKind = z.discriminatedUnion('kind', [
     number: optional(int),
     interval: optional(intervalClass),
     degree: optional(int),
+    toDegree: optional(int),
     spot: flag,
   }),
 ]);

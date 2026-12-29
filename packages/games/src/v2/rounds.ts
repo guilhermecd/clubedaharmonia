@@ -182,9 +182,12 @@ const MAX_SAME_ANSWER_RUN = 3;
 const MAX_SAME_NOTE_RUN = 2;
 
 /**
- * Draws the 10 questions of a level of version 2.0. The same level, seed and round always give
- * the same questions. Throws when no draw keeps the rules: a level that cannot is a mistake of
- * its recipe, never relaxed in silence.
+ * Draws the 10 questions of a level of version 2.0. The same level, seed, round and recent rounds
+ * always give the same questions. Every round returned keeps all the rules (recipe, places of the
+ * answers, runs, the level's `check`); among the valid ones, the first that repeats nothing in
+ * itself, or else the one repeating least of up to `ROUNDS_TRIED` (the first on a tie). Throws
+ * when no draw keeps the rules: a level that cannot is a mistake of its recipe, never relaxed in
+ * silence.
  */
 export function drawLevel(
   spec: LevelSpec,
@@ -196,6 +199,10 @@ export function drawLevel(
   const random = seededRandom(seed);
   const recipe = recipeOf(spec, goodRounds);
   const memory = recentMemory(recent);
+  // the first valid round that repeats nothing in itself is the round; one that repeats is kept
+  // while other whole rounds are tried (`ROUNDS_TRIED`), and the one repeating least goes
+  let best: { questions: V2Question[]; repetition: number } | undefined;
+  let valid = 0;
   for (let tries = 0; tries < 300; tries++) {
     const slots = planRecipe(random, recipe, spec.allowLongRuns ? { allowLongRuns: true } : {});
     const wants = placesOfAnswers(random, slots, round);
@@ -234,9 +241,13 @@ export function drawLevel(
       (spec.fixedTargetName || longestRun(asked.map(noteAsked)) <= MAX_SAME_NOTE_RUN) &&
       (spec.check?.(questions) ?? true)
     ) {
-      return questions;
+      if (seen.repetition === 0) return questions;
+      // a tie keeps the first round found
+      if (!best || seen.repetition < best.repetition) best = { questions, repetition: seen.repetition };
+      if (++valid === ROUNDS_TRIED) return best.questions;
     }
   }
+  if (best) return best.questions;
   throw new Error(`No round of ${spec.objective} keeps the rules of its sheet`);
 }
 
@@ -245,6 +256,14 @@ export function drawLevel(
  * (Fase 11.1; the repetition audit measured 8 as enough for every level of T1–T9).
  */
 export const CANDIDATES_PER_PLACE = 8;
+
+/**
+ * Whole rounds tried when the first valid one repeats a question in itself (the engine, every
+ * stage): a repetition the candidates of a place cannot avoid may be avoided by another plan of
+ * the round (another order, other places of the answers, other turns of the families' rules).
+ * The memory of the recent rounds never asks for more rounds: it stays a preference.
+ */
+export const ROUNDS_TRIED = 4;
 
 /**
  * How much a question costs, in tiers that never mix: the same question in the round (even
@@ -286,6 +305,9 @@ class SeenInRound {
   private readonly arranged = new Map<string, number>();
   private readonly musical = new Map<string, number>();
 
+  /** What the questions kept repeat of the round itself (the memory left out): 0 when nothing. */
+  repetition = 0;
+
   constructor(private readonly memory: Memory = EMPTY_MEMORY) {}
 
   /** What a question would add to the repetition of the round and of the recent ones: 0 when new. */
@@ -299,6 +321,8 @@ class SeenInRound {
   }
 
   keep({ arranged, musical }: QuestionSignatures): void {
+    this.repetition +=
+      SAME_QUESTION * (this.arranged.get(arranged) ?? 0) + SIMILAR_QUESTION * (this.musical.get(musical) ?? 0);
     this.arranged.set(arranged, (this.arranged.get(arranged) ?? 0) + 1);
     this.musical.set(musical, (this.musical.get(musical) ?? 0) + 1);
   }

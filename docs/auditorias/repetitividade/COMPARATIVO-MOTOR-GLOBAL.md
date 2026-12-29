@@ -139,7 +139,15 @@ As unidades em que algum indicador mudou (36; as outras 150 ficaram iguais). "Ev
 
 O limite geral é 1% de evitável e 1% de indeterminada. Não afrouxa regra mais rigorosa da ficha (`STRICTER`: a T1 pede "não repetir item idêntico na rodada", limite 0). Não há exceção aceita. A exceção provisória da T3.3 N1 (Fase 11.1) saiu. Com o motor antigo (`ROUNDS_TRIED` = 1) e a T5-CS1 já corrigida, o teste falha em 7 etapas.
 
-O teste também confere, em todas as unidades, que a mesma entrada com histórico dá a mesma rodada. Na API, `round-engine.e2e.test.ts` abre 8 rodadas da T2.5 N1 pelo banco de teste. Cada rodada gravada é igual ao sorteio do pacote com o histórico que a API leu e é lida de volta pelo leitor validado; houve no máximo 1 repetição em 80 questões, contra cerca de 4 antes. O Desafio do dia, a memória e a rodada interrompida continuam passando nos seus testes de ponta a ponta.
+O teste também confere, em todas as unidades, que a mesma entrada com histórico dá a mesma rodada.
+
+Na API, `round-engine.e2e.test.ts` abre 8 rodadas da T2.5 N1 pelo banco de teste, com as sementes de uma sequência fixa:
+
+- **O motor tenta outra rodada inteira, e isso fica provado:** o `check` do nível é observado durante o sorteio. Em 5 das 8 rodadas, a primeira rodada válida repetia uma questão. Em 4 delas, a API gravou outra rodada, sem repetição. Na quinta, as 4 rodadas válidas repetiam, e ficou a primeira, como manda a regra do empate.
+- **Rodadas gravadas:** cada rodada gravada é igual ao sorteio do pacote com o histórico que a API leu, é lida de volta pelo leitor validado e continua igual depois das rodadas seguintes.
+- **Rodada interrompida:** uma rodada deixada na 4ª resposta, com a semente trocada no banco, continua com as questões gravadas e as 4 respostas.
+
+A correção usa a cópia gravada desde a Fase 6.2 (`games.e2e.test.ts`). O Desafio do dia, a memória e a retomada continuam passando nos seus testes de ponta a ponta.
 
 ## 5. T6.8 N1 e o PR #85
 
@@ -150,7 +158,31 @@ Medida antes do PR #85, só com o motor global, a T6.8 N1 caía de 6,98% para 0,
 
 A troca de EM04 por EM05 na T8.10 B e a decisão da T9.9 B são do PR #85; esta mudança não mexe nelas.
 
-## 6. Limitações
+## 6. Verificações antes do merge e limpeza (29/12/2026)
+
+**Repetição indeterminada:** nenhuma, antes e depois. Na auditoria (1.000 rodadas por unidade), as únicas repetições forçadas são as 1.000 da T5.3 N1 e as 1.000 da T5.7 N1, iguais nas duas versões. As duas famílias deram exatamente o universo declarado, 3 questões cada, então essas repetições se comprovam inevitáveis. Nenhuma outra unidade tem repetição sem alternativa observada, então nada fica escondido como indeterminado.
+
+**Impactos residuais aceitos** (sem nova otimização agora):
+
+- **Tempo:** o sorteio fica cerca de 0,3 ms mais lento em média, mais nos níveis com repetição forçada (T5.7 N1, cerca de 17 ms em média). É pouco perto da rede.
+- **Sobreposição entre rodadas:** sobe 0,15 ponto na média (até 6 pontos nos níveis com poucas questões), porque cada rodada cobre mais do banco.
+- **Repetição evitável:** as 9 unidades que sobram ficam abaixo de 0,7%.
+- **T5.3 N1 e T5.7 N1:** a repetição é curricular e intencional.
+
+**Limpeza do que as Frentes A, B e C e esta mudança deixaram para trás:**
+
+- **Volta ao sorteio sem memória:** saiu do motor (`MEMORY_TRIES`, depois de 100 rodadas inválidas). Em 186.000 rodadas, nenhuma passou de 21 tentativas, então nunca disparou. A memória só escolhe entre as candidatas de um lugar e nunca recusa uma rodada; o teste com o banco inteiro na memória continua passando.
+- **Scripts temporários:** saíram `proto.ts`, `proposals.ts`, `probe-t6.ts`, `hash-rounds.ts` e `dump-kinds.ts`, que ficam no Git até `a3e1443`. O que eles mediam está nos documentos que os citam.
+- **Cópia congelada do motor antigo:** nunca foi versionada.
+- **O que fica e por quê:**
+  - `CANDIDATES_PER_PLACE` e a escolha da candidata (Frente A): a rodada inteira não substitui, porque resolve a repetição dentro de cada tentativa;
+  - a memória (Frente B);
+  - `eachPlaceOnce` e as cotas da Frente C;
+  - a guarda antiga de candidatas (`variety.test.ts`), que confere o estado do sorteio.
+- **Código antigo como alternativa:** nenhum.
+- **Fora do escopo:** 31 exports sem uso nos geradores das etapas (por exemplo, `pickMeter`, `figureKey`, `pickOne`). Eles já estavam sem uso antes da Fase 11.1, então não são resto das Frentes.
+
+## 7. Limitações
 
 - O universo de cada família é o que a amostra encontrou: um limite inferior do real. Questão rara pode não aparecer; nesse caso a repetição fica indeterminada, nunca inevitável.
 - Uma regra da ficha que restringe o sorteio, como o turno das formas do SG na T3.3, aparece como evitável. É por isso que uma exceção precisa da decisão registrada.

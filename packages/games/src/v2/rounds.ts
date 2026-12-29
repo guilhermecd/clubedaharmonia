@@ -208,8 +208,7 @@ export function drawLevel(
     const wants = placesOfAnswers(random, slots, round);
     const extras = spec.prepare?.(random, slots, round) ?? [];
     const state = newDrawState(random);
-    // the memory is a preference: if the rules of the sheet refuse rounds with it, it goes
-    const seen = new SeenInRound(tries < MEMORY_TRIES ? memory : EMPTY_MEMORY);
+    const seen = new SeenInRound(memory);
     const questions = slots.map((slot, index): V2Question => {
       state.index = index;
       const draw = () => {
@@ -282,12 +281,8 @@ export type RecentRounds = readonly (readonly TrailQuestion[])[];
 /** How many recent rounds the draw avoids (Fase 11.2; the audit compared 1 and 3). */
 export const MEMORY_ROUNDS = 3;
 
-/** Attempts at a whole round with the memory; after them, the round is drawn without it. */
-const MEMORY_TRIES = 100;
-
 /** Each musical signature of the recent rounds with how many rounds ago it came (the nearest). */
 type Memory = ReadonlyMap<string, number>;
-const EMPTY_MEMORY: Memory = new Map();
 
 function recentMemory(recent: RecentRounds): Memory {
   const memory = new Map<string, number>();
@@ -308,7 +303,7 @@ class SeenInRound {
   /** What the questions kept repeat of the round itself (the memory left out): 0 when nothing. */
   repetition = 0;
 
-  constructor(private readonly memory: Memory = EMPTY_MEMORY) {}
+  constructor(private readonly memory: Memory) {}
 
   /** What a question would add to the repetition of the round and of the recent ones: 0 when new. */
   cost({ arranged, musical }: QuestionSignatures): number {

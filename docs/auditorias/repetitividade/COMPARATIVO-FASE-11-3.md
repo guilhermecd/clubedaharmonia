@@ -4,7 +4,7 @@ Clube da Harmonia · 28/12/2026 · branch `feat/fase-11-3-receitas-frente-c`, so
 
 ## 1. As propostas refeitas no motor real (antes da decisão)
 
-Os números de `DECISOES-PEDAGOGICAS.md` vinham de um protótipo de antes das Frentes A e B. Antes de decidir, cada proposta foi sorteada pelo motor atual (`scripts/proposals.ts`: a spec real do nível copiada, só com as cotas trocadas), com 100 sequências de 10 rodadas e a memória das 3 últimas. Repetição na rodada = % das 10 questões que repetem outra da mesma rodada (K3); sobreposição = % das questões que estavam na rodada anterior (ou numa das 3 anteriores). Aqui a sobreposição com as 3 anteriores só conta da 4ª rodada em diante; por isso difere um pouco da matriz, que a conta desde a 2ª.
+Os números de `DECISOES-PEDAGOGICAS.md` vinham de um protótipo de antes das Frentes A e B. Antes de decidir, cada proposta foi sorteada pelo motor atual (`scripts/proposals.ts`, retirado depois do motor da rodada inteira; no Git até `a3e1443`: a spec real do nível copiada, só com as cotas trocadas), com 100 sequências de 10 rodadas e a memória das 3 últimas. Repetição na rodada = % das 10 questões que repetem outra da mesma rodada (K3); sobreposição = % das questões que estavam na rodada anterior (ou numa das 3 anteriores). Aqui a sobreposição com as 3 anteriores só conta da 4ª rodada em diante; por isso difere um pouco da matriz, que a conta desde a 2ª.
 
 | Nível | Receita | Repetição na rodada % | Sobrep. anterior % | Sobrep. 3 anteriores % | Rodadas impossíveis |
 |---|---|---|---|---|---|

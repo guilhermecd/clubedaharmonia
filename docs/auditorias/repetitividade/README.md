@@ -30,12 +30,8 @@ node run.ts control.ts            # controle de diversidade de hoje e chaves por
 node run.ts t8.ts 100 200         # T8 em detalhe e jornada da etapa
 node run.ts journey.ts            # jornadas de 4 perfis de aluno pela progressão oficial
 MEMORY=3 node run.ts bench.ts ../dados/com-memoria/bench.csv 100 10   # tempo, tentativas e sorteios por rodada
-node run.ts hash-rounds.ts 30     # impressão digital das rodadas sem histórico (compara duas versões)
 MEMORY=3 node run.ts causes.ts ../dados/x/unidades.csv ../dados/x/familias.csv 100 10   # causa de cada repetição restante (universo, posição, colapso, amostragem)
 node run.ts identity.ts ../dados/x/identidade.csv 100 10   # impressão digital de cada rodada, com histórico; depois: identity.ts compare ANTES.csv DEPOIS.csv
-node run.ts proposals.ts 100 10 > ../dados/frente-c/propostas.csv   # propostas de cota pelo motor atual (só a spec copiada muda)
-node run.ts probe-t6.ts           # T6.2 N2 e T6.8 N1: posições e repetições por família
-node run.ts proto.ts 30 8 T       # protótipo das políticas do plano técnico (só no código de 4de5236)
 python potential.py               # pisos teóricos por tamanho das famílias
 python build_report.py com-memoria   # MATRIZ.md, planilha-auditoria.xlsx e relatorio-visual.html (os dois últimos fora do git)
 python compare.py sem-memoria com-memoria   # antes e depois entre duas pastas
@@ -46,6 +42,6 @@ O `build_report.py` também lê, na pasta indicada, as saídas de `recipes.ts`, 
 
 Para comparar duas versões do código, rode os scripts em cada uma (por exemplo, num `git worktree` da versão antiga) com `OUT` em pastas diferentes e `python compare.py PASTA_ANTES PASTA_DEPOIS`. Cada simulação grava na sua pasta, e a comparação confere que as duas têm as mesmas unidades; com filtro de parte, o `simulate.ts` grava arquivos com o filtro no nome, que não entram na comparação.
 
-O protótipo (`proto.ts`) não é código do produto: copia funções privadas do motor de antes da Fase 11.1 e confere a cópia contra o motor real antes de medir, por isso só roda na versão `4de5236`.
+Scripts temporários das fases anteriores saíram depois do motor da rodada inteira e ficam no Git (até `a3e1443`): `proto.ts` (protótipo das políticas do plano técnico, só rodava no código de `4de5236`), `proposals.ts` (propostas de cota da Frente C, já decididas), `probe-t6.ts` (sondagem da T6.2 N2 e da T6.8 N1, substituída por `causes.ts`), `hash-rounds.ts` (impressão digital sem histórico, substituída por `identity.ts`) e `dump-kinds.ts` (lista de tipos de pergunta usada no diagnóstico).
 
 As assinaturas da auditoria (`scripts/lib/signatures.ts`: K1 exata, K2 sem a ordem, K3 musical) são uma régua própria, separada da do produto (`packages/games/src/v2/signature.ts`), para medir o motor sem depender dele. Limitações e casos que pedem leitura humana: RELATORIO.md, seções 4.4 e 15.

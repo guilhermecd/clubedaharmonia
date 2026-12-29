@@ -844,9 +844,9 @@ export const STAGE_STICKERS: Partial<Record<StageId, StageStickers>> = {
       7: [
         lines(S),
         clef(S, 'gClef'),
-        ...keySignature(S, 'gClef', 'flat', 2, 32, false),
-        sign(S, 'natural', 58, 7),
-        ...head(S, 70, 7, true),
+        ...keySignature(S, 'gClef', 'flat', 2, 40, false),
+        sign(S, 'natural', 65, 7),
+        ...head(S, 76, 7, true),
       ],
       // Escute as escalas menores: a sound over the notes of a scale
       8: [

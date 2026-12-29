@@ -180,7 +180,7 @@ A troca de EM04 por EM05 na T8.10 B e a decisão da T9.9 B são do PR #85; esta 
   - `eachPlaceOnce` e as cotas da Frente C;
   - a guarda antiga de candidatas (`variety.test.ts`), que confere o estado do sorteio.
 - **Código antigo como alternativa:** nenhum.
-- **Fora do escopo:** 31 exports sem uso nos geradores das etapas (por exemplo, `pickMeter`, `figureKey`, `pickOne`). Eles já estavam sem uso antes da Fase 11.1, então não são resto das Frentes.
+- **Fora do escopo:** 32 exports sem uso nos geradores e contratos das etapas (por exemplo, `pickMeter`, `figureKey`, `pickOne`). Na `4de5236`, antes da Fase 11.1, todos já só apareciam na própria definição, então não são resto das Frentes.
 
 ## 7. Limitações
 

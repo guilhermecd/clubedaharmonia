@@ -171,7 +171,7 @@ export function PartCardExample({ substage }: { substage: string }) {
   if (substage.startsWith('T4.')) return <ClefCardExample substage={substage} />;
   if (substage.startsWith('T5.')) return <RhythmCardExample substage={substage} />;
   if (substage.startsWith('T6.')) return <MeterCardExample substage={substage} />;
-  if (['T7.', 'T8.', 'T9.'].some((stage) => substage.startsWith(stage)))
+  if (['T7.', 'T8.', 'T9.', 'T10.'].some((stage) => substage.startsWith(stage)))
     return <PitchCardExample substage={substage} />;
   return substage.startsWith('T3.') ? <StaffCardExample substage={substage} /> : <CardSounds substage={substage} />;
 }

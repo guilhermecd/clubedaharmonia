@@ -40,6 +40,7 @@ import { T9_V2 } from '../keysig/t9-v2';
 export {
   T10_FAMILIES,
   T10_FAMILY_LEVELS,
+  t10Modality,
   T10_FINAL_VARIANTS,
   T10_LEVEL_OBJECTIVES,
   T10_OBJECTIVE_DIMENSIONS,

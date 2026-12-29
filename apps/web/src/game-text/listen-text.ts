@@ -8,6 +8,7 @@ import { isT6Listen, t6ListenLine, t6ListenText, t6OptionLabel } from './meter-t
 import { isT7Listen, leapLabel, t7ListenLine, t7ListenText } from './pitch-text';
 import { heardKeysLabel, heardStepsLabel, isT8Listen, t8ListenLine } from './scale-text';
 import { isT9Listen, keyStaffLabel, keyWords, t9ListenText } from './keysig-text';
+import { isT10Listen, t10ListenLine, t10ListenOption, t10ListenText } from './interval-text';
 import { isT5Listen, t5ListenLine, t5ListenTitle, t5OptionLabel } from './rhythm-text';
 import { positionText } from './staff-text';
 import { barsLabel, movesOf, pathFeedback, t1Feedback, withReview } from './t1-text';
@@ -98,6 +99,10 @@ export function optionLabel(t: TFunction, option: ListenOption): string {
       return keyStaffLabel(t, option.value);
     case 'keySignature':
       return keyWords(t, option.value.signs);
+    // T10: a distance, or a still drawing of two notes in a row or together
+    case 'semitones':
+    case 'timeline':
+      return t10ListenOption(t, option);
   }
 }
 
@@ -135,6 +140,7 @@ export function listenQuestionText(t: TFunction, q: PublicListen): { title: stri
   // T8: the question, and what to listen for (the steps, never the first or the last note)
   if (isT8Listen(q)) return { title: tr(`listen.questions.${q.prompt}`), hint: tr('scale.hints.listen') };
   if (isT9Listen(q)) return t9ListenText(t, q);
+  if (isT10Listen(q)) return t10ListenText(t, q);
   if (isT2Heard(q.prompt)) {
     const note = letterName(q.startLetter ?? 'C');
     const title = tr(`listen.questions.${q.prompt}`, { note });
@@ -181,9 +187,9 @@ const ABOUT_SOUND = {
 
 const soundNumber = (option: ListenOption) => Number(String(option.value).replace('sound', ''));
 
-type T1Prompt = Extract<PublicListen['prompt'], `t1${string}`>;
-/** True for a question of T1 v2.0 (its prompts start with `t1`). */
-const isT1Prompt = (prompt: PublicListen['prompt']): prompt is T1Prompt => prompt.startsWith('t1');
+type T1Prompt = Exclude<Extract<PublicListen['prompt'], `t1${string}`>, `t10${string}`>;
+/** True for a question of T1 v2.0 (its prompts are `t1` and a word; the ones of T10 start with `t10`). */
+export const isT1Prompt = (prompt: PublicListen['prompt']): prompt is T1Prompt => /^t1[A-Z]/.test(prompt);
 
 /**
  * Title and line of the feedback, from the sheets: "Isso! O Som 2 é mais agudo: mais fino." /
@@ -358,6 +364,22 @@ export function listenFeedback(
       return correct
         ? { title: yes, line }
         : { title: tr('rhythm.feedback.wrong'), line: `${line} ${tr('rhythm.feedback.listenAgain')}` };
+    }
+    // T10: the distance heard in semitones, never a class
+    case 't10Presentation':
+    case 't10WhichTimeline':
+    case 't10Movement':
+    case 't10Wider':
+    case 't10Narrower':
+    case 't10SameDistance':
+    case 't10Widest':
+    case 't10Distance':
+    case 't10WhichDistance':
+    case 't10BetweenAttacks': {
+      const line = t10ListenLine(t, q, q.options.indexOf(right));
+      return correct
+        ? { title: yes, line }
+        : { title: tr('interval.feedback.wrong'), line: `${line} ${tr('interval.feedback.listenAgain')}` };
     }
     case 'secondPitch':
     case 'secondLength':

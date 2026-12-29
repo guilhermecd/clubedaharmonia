@@ -110,9 +110,9 @@ export async function preloadSounds(sounds: readonly Sound[]): Promise<void> {
   await Promise.all([...[...instruments].map(loadInstrument), ...(events.some((e) => e.noise) ? [loadNoises()] : [])]);
 }
 
-/** Seconds a sound lasts, with the tail of its last note. */
+/** Seconds a sound lasts, with the tail of its last note (T10: at least its own `length`, silence included). */
 export function soundLength(sound: Sound): number {
-  return Math.max(0, ...sound.events.map((e) => e.at + e.duration));
+  return Math.max(sound.length ?? 0, ...sound.events.map((e) => e.at + e.duration));
 }
 
 const toDecibels = (gain: number) => 20 * Math.log10(Math.max(gain, 0.001));

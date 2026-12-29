@@ -20,7 +20,7 @@ import {
   parsePitchedNote,
   pitchedNote,
 } from '@clube/theory';
-import { playNote } from '../audio/piano';
+import { playKey, playNote } from '../audio/piano';
 import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -1090,4 +1090,179 @@ describe('T9 · Monte a sequência lida na pauta (AC40): the pitches sent to the
     );
     expect(heard).toEqual(expected);
   });
+});
+
+/*
+ * T10 · Intervalos: what reaches the audio, checked against what is written or asked, worked out here
+ * from the question (pitches, register, attacks, durations), never from the screen's code.
+ */
+describe('T10 · the intervals sent to the audio', () => {
+  beforeEach(() => {
+    session.set({ accessToken: 'token', user: student as never });
+    localStorage.setItem('clube.volumeChecked', '1');
+    settings.change({ soundOn: true });
+    sounds.playSound.mockClear();
+    sounds.isSoundOn.mockImplementation(() => true);
+    vi.mocked(playKey).mockClear();
+  });
+  const evidenced = (part: string, level: number, seed: number) =>
+    drawEvidencedRound(part, level, seed).map((q) => q.question);
+  type Played = { events: { pitch: string; at: number; duration: number }[]; length?: number };
+  const played = (call: number) => sounds.playSound.mock.calls.at(call)![0] as Played;
+  const pitches = (sound: Played) => sound.events.map((e) => midiOf(parsePitchedNote(e.pitch)));
+  const attacks = (sound: Played) => sound.events.map((e) => e.at);
+
+  it('T10.9: each distance heard is the one of its answer; two notes together start in the same instant', async () => {
+    const { questions } = serve(
+      'T10.9',
+      5,
+      (q) => q.kind === 'listen' && q.prompt === 't10Distance' && q.options[0]?.kind === 'semitones',
+      evidenced,
+    );
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'listen' }>;
+    renderAt('/student/trail/part/T10.9/play');
+    await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(q.sounds.length), { timeout: 3000 });
+    const heard = played(0);
+    const [a, b] = pitches(heard);
+    const right = q.options[q.correctIndex]!;
+    expect(right).toEqual({ kind: 'semitones', value: Math.abs(b! - a!) });
+    expect(attacks(heard)).toEqual([0, 0]);
+    expect(heard.events.every((e) => e.duration === 0.5)).toBe(true);
+    // on the screen as long as two notes in a row: the length never tells them apart
+    expect(heard.length).toBeCloseTo(1.15);
+  });
+
+  it('Relâmpago on a staff: nothing before the answer; after it, the two written notes, in order', async () => {
+    const { questions } = serve(
+      'T10.5',
+      1,
+      (q) => q.kind === 'noteInterval' && q.visual?.type === 'staff' && !q.spot,
+      evidenced,
+    );
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'noteInterval' }>;
+    if (q.visual?.type !== 'staff') throw new Error('staff');
+    const user = userEvent.setup();
+    renderAt('/student/trail/part/T10.5/play');
+    const answers = await screen.findByRole('region', { name: ptBR.round.answersRegion });
+    expect(sounds.playSound).not.toHaveBeenCalled();
+    await user.click(within(answers).getAllByRole('button')[q.correctIndex]!);
+    const feedback = await screen.findByRole('status');
+    expect(feedback).toHaveAttribute('data-result', 'correct');
+    await user.click(within(feedback).getByRole('button', { name: ptBR.round.listenNote }));
+    await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(1));
+    expect(pitches(played(0))).toEqual(q.visual.pair.map(midiOf));
+    expect(attacks(played(0))).toEqual([0, 0.65]);
+  });
+
+  it('a bar (T10.10): what sounds after the answer is what the key signature and the signs make of the two notes', async () => {
+    const altered = (q: TrailQuestion) => {
+      if (q.kind !== 'noteInterval' || q.visual?.type !== 'measure' || !q.visual.score.key?.length) return false;
+      const { score } = q.visual;
+      const letters = keyOfSymbols(score.key!, score.clef!).map((n) => n.letter);
+      return score.notes.slice(score.pair!, score.pair! + 2).some((n) => letters.includes(n.pitch!.note.letter));
+    };
+    const { questions } = serve('T10.10', 2, altered, evidenced);
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'noteInterval' }>;
+    if (q.visual?.type !== 'measure') throw new Error('measure');
+    const { score } = q.visual;
+    // read by hand: the last sign at the same place in the bar, else the key signature
+    const signs = keyOfSymbols(score.key!, score.clef!);
+    const barOf = (i: number) => score.bars.filter((b) => b <= i).length;
+    const sounding = (i: number) => {
+      const { note, octave } = score.notes[i]!.pitch!;
+      let accidental = signs.find((s) => s.letter === note.letter)?.accidental ?? 0;
+      for (let j = 0; j <= i; j++) {
+        const other = score.notes[j]!;
+        if (barOf(j) !== barOf(i) || other.pitch!.note.letter !== note.letter || other.pitch!.octave !== octave)
+          continue;
+        if (other.sign && other.sign !== 'none')
+          accidental = other.sign === 'sharp' ? 1 : other.sign === 'flat' ? -1 : 0;
+      }
+      return midiOf(pitchedNote(note.letter, octave, accidental));
+    };
+    const user = userEvent.setup();
+    renderAt('/student/trail/part/T10.10/play');
+    const answers = await screen.findByRole('region', { name: ptBR.round.answersRegion });
+    await user.click(within(answers).getAllByRole('button')[q.correctIndex]!);
+    const feedback = await screen.findByRole('status');
+    await user.click(within(feedback).getByRole('button', { name: ptBR.round.listenNote }));
+    await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(1));
+    expect(pitches(played(0))).toEqual([sounding(score.pair!), sounding(score.pair! + 1)]);
+  });
+
+  it('Ache no instrumento (T10.7): the key is silent; a wrong one is heard from the start, then the right one', async () => {
+    const { questions } = serve('T10.7', 1, (q) => q.kind === 'find' && q.prompt.type === 'interval', evidenced);
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'find' }>;
+    const user = userEvent.setup();
+    renderAt('/student/trail/part/T10.7/play');
+    await screen.findByRole('region', { name: ptBR.round.answersRegion });
+    const start = q.keyboard.lit[0]!;
+    const wrong = [...document.querySelectorAll('button[data-midi]')]
+      .map((b) => Number(b.getAttribute('data-midi')))
+      .find((m) => m !== q.targets[0] && m !== start)!;
+    await user.click(document.querySelector(`button[data-midi="${wrong}"]`)!);
+    expect(playKey).not.toHaveBeenCalled();
+    expect(sounds.playSound).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: ptBR.sequence.ready }));
+    await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(2));
+    expect([pitches(played(0)), pitches(played(1))]).toEqual([
+      [start, wrong],
+      [start, q.targets[0]],
+    ]);
+  });
+
+  it('the second note by ear (IN72): the keys wait for the sound, which starts on the lit key', async () => {
+    const { questions } = serve('T10.9', 5, (q) => q.kind === 'find' && q.prompt.type === 'heard', evidenced);
+    const q = questions[0] as Extract<TrailQuestion, { kind: 'find' }>;
+    const user = userEvent.setup();
+    let end: () => void = () => undefined;
+    sounds.playSound.mockImplementationOnce(() => new Promise<void>((resolve) => (end = resolve)));
+    renderAt('/student/trail/part/T10.9/play');
+    await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    expect(pitches(played(0))).toEqual([q.keyboard.lit[0], q.targets[0]]);
+    expect(attacks(played(0))).toEqual([0, 0.65]);
+    const key = document.querySelector(`button[data-midi="${q.targets[0]}"]`)!;
+    await user.click(key);
+    expect(screen.getByRole('button', { name: ptBR.sequence.ready })).toBeDisabled();
+    end();
+    await vi.waitFor(() => expect(screen.queryByText(ptBR.listen.hearToTheEnd)).toBeNull());
+    await user.click(key);
+    await user.click(screen.getByRole('button', { name: ptBR.sequence.ready }));
+    expect(await screen.findByRole('status')).toHaveAttribute('data-result', 'correct');
+  });
+
+  it.each([
+    ['T10.7', 2, 'interval'],
+    ['T10.7', 3, 'change'],
+    ['T10.8', 1, 'invert'],
+    ['T10.2', 2, 'number'],
+  ] as const)(
+    'Ponha na pauta, %s level %i (%s): the fixed note and the right one sound, in order',
+    async (part, level, type) => {
+      const { questions } = serve(part, level, (q) => q.kind === 'place' && q.prompt.type === type, evidenced);
+      const q = questions[0] as PlaceQuestion;
+      const p = q.prompt;
+      const fixed = p.type === 'invert' ? p.kept : 'from' in p ? (p.from as PitchedNote) : undefined;
+      const answer = rightAnswerOf(q);
+      if (!('step' in answer)) throw new Error('step');
+      const sign = 'sign' in answer ? answer.sign! : 'none';
+      const user = userEvent.setup();
+      renderAt(`/student/trail/part/${part}/play`);
+      await screen.findByRole('region', { name: ptBR.round.answersRegion });
+      await user.click(
+        screen.getByRole('button', { name: ptBR.pitch.words[sign === 'none' ? 'noSign' : sign], exact: true } as never),
+      );
+      const arrow = screen.getByRole('button', { name: answer.step > q.start ? 'Subir a nota' : 'Descer a nota' });
+      for (let i = 0; i < Math.abs(answer.step - q.start); i++) await user.click(arrow);
+      await user.click(screen.getByRole('button', { name: 'Pronto' }));
+      expect(await screen.findByRole('status')).toHaveAttribute('data-result', 'correct');
+      await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(1));
+      const place = noteAtStep(answer.step, q.clefSign ?? 'treble');
+      const accidental = sign === 'sharp' ? 1 : sign === 'flat' ? -1 : 0;
+      expect(pitches(played(0))).toEqual([
+        midiOf(fixed!),
+        midiOf(pitchedNote(place.note.letter, place.octave, accidental)),
+      ]);
+    },
+  );
 });

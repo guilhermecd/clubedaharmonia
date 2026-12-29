@@ -21,6 +21,7 @@ import { type PitchedNote, type PrintedSign, type WrittenNote, majorScaleNotes, 
 import type { TFunction } from 'i18next';
 import { isT9Sequence, t9SequenceText } from './keysig-text';
 import { noteName, pitchName, spelledName } from './note-name';
+import { isT10Sequence, t10SequenceFeedback, t10SequenceText } from './interval-text';
 
 type Translate = (key: string, values?: Record<string, unknown>) => string;
 const tr = (t: TFunction) => t as unknown as Translate;
@@ -426,6 +427,7 @@ export const scaleItemWord = (t: TFunction, item: ScaleItem): string =>
 /** Title and help line of a Monte a sequência of T8. */
 export function scaleSequenceText(t: TFunction, q: PublicScaleSequenceQuestion): { title: string; hint: string } {
   if (isT9Sequence(q)) return t9SequenceText(t, q);
+  if (isT10Sequence(q)) return t10SequenceText(t, q);
   const f = tr(t);
   const tonic = q.scale ? spelledName(q.scale) : '';
   const title = f(`scale.sequence.${q.ask}_${q.direction}`, { scale: q.scale ? scaleName(t, q.scale) : '', tonic });
@@ -446,6 +448,7 @@ export function scaleSequenceFeedback(
   right: number,
   example: readonly string[],
 ): { title: string; line: string } {
+  if (isT10Sequence(q)) return t10SequenceFeedback(t, q, result);
   const f = tr(t);
   const title = f(`scale.feedback.${result}`);
   const total = q.slots.filter((s) => s === null).length;

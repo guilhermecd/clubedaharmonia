@@ -10,6 +10,7 @@ import { RoundTemplate } from '../components/templates';
 import { clefName } from '../game-text/clef-text';
 import {
   gapLine,
+  isT1Prompt,
   listenAnswerFeedback,
   listenQuestionText,
   optionLabel,
@@ -68,7 +69,7 @@ export function ListenView({ question, game, paused, frame }: QuestionViewProps<
 
   const text = listenQuestionText(t, question);
   // T1 v2.0: a drawing said move by move ("sobe, repete, desce")
-  const t1 = question.prompt.startsWith('t1');
+  const t1 = isT1Prompt(question.prompt);
   const labels = question.options.map((o, i) =>
     t1 && o.kind === 'contour'
       ? contourMovesLabel(t, o.value)
@@ -296,7 +297,7 @@ export function ListenView({ question, game, paused, frame }: QuestionViewProps<
           // T6: marks of the pulse as wide as the screen, so 12 of them stay readable
           kinds.has('names') || wideStaves || longWord || kinds.has('pulses')
             ? 1
-            : question.options.length === 3 && !kinds.has('instrument')
+            : question.options.length === 3 && !kinds.has('instrument') && !kinds.has('semitones')
               ? 3
               : 2
         }
@@ -308,7 +309,8 @@ export function ListenView({ question, game, paused, frame }: QuestionViewProps<
           kinds.has('pulses') ||
           kinds.has('score') ||
           kinds.has('keyStaff') ||
-          kinds.has('keySignature')
+          kinds.has('keySignature') ||
+          kinds.has('timeline')
         }
         renderOption={
           question.options.some(isDrawn)

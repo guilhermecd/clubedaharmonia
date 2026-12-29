@@ -44,6 +44,7 @@ export function PairsBoard({
   matches,
   sounding,
   drawings,
+  words = false,
   onReady,
 }: {
   cards: readonly PairCard[];
@@ -51,6 +52,8 @@ export function PairsBoard({
    * T5: the two columns drawn by the game instead of notes and names (`cards` and `names` empty):
    * figures on the left, groups or rests of the same length on the right.
    */
+  /** T10: the `drawings` are words: the number and its mark go under them, never over. */
+  words?: boolean;
   drawings?: { cards: readonly PairDrawing[]; partners: readonly PairDrawing[] } | undefined;
   names: readonly Letter[];
   /** Instead of the names: the same notes on the other clef. */
@@ -107,7 +110,11 @@ export function PairsBoard({
       <span
         aria-hidden="true"
         // two staves leave less room: the number goes over the end of the lines
-        className={`flex w-7 shrink-0 flex-col items-center gap-1 ${partners || drawings ? 'absolute right-1 bg-inherit' : ''}`}
+        className={
+          words
+            ? 'flex h-7 shrink-0 items-center gap-1'
+            : `flex w-7 shrink-0 flex-col items-center gap-1 ${partners || drawings ? 'absolute right-1 bg-inherit' : ''}`
+        }
       >
         {card >= 0 && shown[card] !== undefined && (
           <span className="flex size-7 items-center justify-center rounded-full border-2 border-current text-base font-extrabold">
@@ -128,11 +135,11 @@ export function PairsBoard({
           data-look={look}
           disabled={locked}
           onClick={() => tap(side, index)}
-          className={`relative flex w-full min-w-0 items-center gap-1 rounded-xl border-2 px-2 py-1 ${LOOKS[look]}`}
+          className={`relative flex w-full min-w-0 items-center gap-1 rounded-xl border-2 px-2 py-1 ${words ? 'flex-col' : ''} ${LOOKS[look]}`}
         >
-          {side === 'name' && badge}
+          {side === 'name' && !words && badge}
           {content}
-          {side === 'note' && badge}
+          {(side === 'note' || words) && badge}
         </button>
       </div>
     );

@@ -237,6 +237,7 @@ function heardAnswers(q: ListenQuestion): number[] {
 
 // ---- the sheet
 
+import { T10_CARD_PAIRS, askedPair } from './t10-cards';
 describe('T10 · the code and the sheet agree', () => {
   it('has the parts, the levels, the objectives and the recipes of the YAML', () => {
     expect(stage.substages.map((s) => [s.id, s.levels])).toEqual(sheet.parts.map((p) => [p.id, p.levels]));
@@ -541,6 +542,15 @@ describe('T10 · the round', () => {
         return [`${a.note.letter}${a.note.accidental}>${b.note.letter}${b.note.accidental}:${place(b) - place(a)}`];
       });
       expect(seen.length - new Set(seen).size, `${name} ${seen.join(' ')}`).toBe(0);
+    }
+  });
+
+  it('never asks the example solved on the card of the level', () => {
+    for (const { name, questions } of rounds) {
+      const level = Object.keys(T10_CARD_PAIRS).find((l) => name.startsWith(l));
+      if (!level) continue;
+      const asked = questions.map((q) => askedPair(q.question));
+      for (const solved of T10_CARD_PAIRS[level]!) expect(asked, name).not.toContain(solved);
     }
   });
 

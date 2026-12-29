@@ -13,6 +13,7 @@
 import { longestRun, rightAnswerKey } from '../keyboard/rounds';
 import type { RecipeLine } from '../recipe';
 import type { Family, LevelSpec, Modality, V2Question } from '../v2/rounds';
+import { cardExampleFree } from './t10-cards';
 import {
   IN08,
   IN12,
@@ -197,12 +198,20 @@ export const T10_FAMILIES: Readonly<Record<string, Family>> = Object.fromEntries
 const answerRunOk = (questions: readonly V2Question[]) =>
   longestRun(questions.map((q) => rightAnswerKey(q.question))) <= 3;
 
+/** The rules of a round of a level: the run of answers, and never the example solved on its card. */
+const checkOf = (level: string) => (questions: readonly V2Question[]) =>
+  answerRunOk(questions) &&
+  cardExampleFree(
+    level,
+    questions.map((q) => q.question),
+  );
+
 const regular = ([level, dimension, recipe]: (typeof REGULAR)[number]): LevelSpec => ({
   objective: level,
   objectiveCompetencies: [dimension],
   evidencedByAll: [],
   recipe: Object.entries(recipe).map(([id, count]): RecipeLine<Family> => ({ family: T10_FAMILIES[id]!, id, count })),
-  check: answerRunOk,
+  check: checkOf(level),
 });
 
 /** The ten families of each review round, one from each part before it (`reviewForms`). */
@@ -236,7 +245,7 @@ const review = (level: 'T10.11.N1' | 'T10.11.N2', forms: readonly (keyof typeof 
   originCompetencies: ORIGINS,
   recipe: reviewRecipe(forms[0]!, level),
   ...(forms.length > 1 ? { variants: forms.map((form) => reviewRecipe(form, level)) } : {}),
-  check: answerRunOk,
+  check: checkOf(level),
 });
 
 /** The levels of each part of T10. */

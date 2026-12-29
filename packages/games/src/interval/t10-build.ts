@@ -114,6 +114,8 @@ const find = (input: FamilyDraw, from: number, to: number, prompt: FindPrompt): 
   prompt,
   taps: 1,
   targets: [to],
+  // chosen in silence, then "Pronto" (sheet: "Escolher e confirmar")
+  confirm: true,
 });
 
 /** IN14: a number of semitones up or down from a named, lit key. */

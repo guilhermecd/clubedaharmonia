@@ -13,6 +13,7 @@ import { clefName, placeInClef, readReason, sitsText } from './clef-text';
 import { letterName } from './keyboard-text';
 import { writeSpelledTitle } from './pitch-text';
 import { t9PlaceTitle } from './keysig-text';
+import { t10PlaceTitle } from './interval-text';
 import { t8PlaceTitle } from './scale-text';
 import { staffNoteName } from './staff-text';
 
@@ -50,6 +51,12 @@ export function writeQuestionText(t: TFunction, prompt: Place['prompt']): string
     // T9 (AC45): a row of names to write under a key signature
     case 'row':
       return t9PlaceTitle(t, prompt)!;
+    // T10: a note written from a fixed one
+    case 'interval':
+    case 'number':
+    case 'change':
+    case 'invert':
+      return t10PlaceTitle(t, prompt);
   }
 }
 

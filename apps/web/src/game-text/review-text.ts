@@ -12,6 +12,7 @@ import { findPromptText, keyName, letterName, nameQuestionText, noteToTap } from
 import { reportNoteLabel } from './report-text';
 import { noteOfStaffText, touchNames } from './staff-game-text';
 import { levelText, substageTitle } from './trail-text';
+import { intervalOptionText, intervalQuestionText, isDrawnInterval } from './interval-text';
 
 /** An error that can only be asked again with the sound on (Ouça e responda). */
 export const needsSound = (item: ReviewItemDto): boolean =>
@@ -208,6 +209,23 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
     const chosen = words(item.lastAnswer.optionIndex);
     const title = pitchQuestionText(t, q).title;
     const rightWords = words(item.rightAnswer.optionIndex);
+    return {
+      label,
+      origin,
+      subject: rightWords || title,
+      ...(rightWords ? { context: title } : {}),
+      lastAnswer: chosen ? tr(`${said}.youChose`, { answer: chosen }) + times : missed,
+    };
+  }
+  // T10: the question itself; an answer in words is said, a card or a staff is not
+  if (q.kind === 'noteInterval') {
+    const words = (i: number | undefined) => {
+      const option = i === undefined ? undefined : q.options[i];
+      return !option || i === undefined || isDrawnInterval(option) ? '' : intervalOptionText(t, option, i);
+    };
+    const title = intervalQuestionText(t, q).title;
+    const rightWords = words(item.rightAnswer.optionIndex);
+    const chosen = words(item.lastAnswer.optionIndex);
     return {
       label,
       origin,

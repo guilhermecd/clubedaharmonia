@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { soundLength } from '../../audio/sounds';
 import { HeardLengths, SoundButtons } from '../../components/molecules';
-import { LENGTH_PROMPTS } from '../../game-text/t1-text';
+import { LENGTH_PROMPTS } from '../../game-text/sound-quality-text';
 
 /**
  * The sounds of an Ouça e responda question: a button for each one, the line under them (heard,

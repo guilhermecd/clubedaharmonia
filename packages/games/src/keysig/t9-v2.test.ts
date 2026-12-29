@@ -3,52 +3,45 @@
  * of many drawn rounds against the rules of music and of the sheet; the sounds checked as the events
  * the player receives (the lesson of EM25: names right, register wrong).
  */
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import {
-  type KeySignSymbol,
+  effectivePitches,
   isConventionalDrawing,
   keySignatureOf,
+  type KeySignSymbol,
   keySymbols,
   midiOf,
-  effectivePitches,
   pitchedNote,
   resolveBars,
 } from '@clube/theory';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import {
-  AUTHORIZED_STAGES,
-  type TrailQuestion,
-  type V2Question,
   answerFits,
+  AUTHORIZED_STAGES,
   drawEvidencedRound,
   gradeAnswer,
   minimumRounds,
   publicQuestion,
   rightAnswerOf,
   rowPitches,
+  type TrailQuestion,
+  type V2Question,
 } from '../index';
-import { drawLevel } from '../v2/rounds';
 import { midiOfPitchName } from '../listen/pitch';
 import type { ListenQuestion, Sound } from '../listen/questions';
 import type { PitchQuestion } from '../pitch/questions';
 import { T9 } from '../trail/t9';
-import { type KeySignatureQuestion, gradeKeySignature } from './questions';
-import { attacksSound, keyNames, passageSound, scoreSounds, signsOf, soundsOfIsolated } from './t9-common';
-import { AC53_OBJECTIVE, contextVariantOf, scoreOf } from './t9-local';
-import {
-  T9_FAMILIES,
-  T9_FAMILY_OBJECTIVES,
-  T9_FINAL_VARIANTS,
-  T9_LEVELS,
-  T9_MODALITIES,
-  T9_OBJECTIVE_DIMENSIONS,
-  T9_RECIPES,
-  T9_RECOVERY,
-  T9_REVIEW_SOURCES,
-  T9_V2,
-} from './t9-v2';
+import { VARIANT_NAMES } from '../v2';
+import { playedCounts, playedLines } from '../v2/played-recipes';
+import { drawLevel } from '../v2/rounds';
+import { gradeKeySignature, type KeySignatureQuestion } from './questions';
+import { scoreOf, scoreSounds } from './score';
+import { keyNames, signsOf } from './signatures';
+import { attacksSound, passageSound, soundsOfIsolated } from './t9-common';
+import { AC53_OBJECTIVE, contextVariantOf } from './t9-local';
+import { T9_FAMILIES, T9_FAMILY_OBJECTIVES, T9_MODALITIES, T9_OBJECTIVE_DIMENSIONS, T9_V2 } from './t9-v2';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the YAML is read as it is */
 const sheet = parse(
@@ -83,13 +76,14 @@ describe('T9 against its CONFIGURACAO.yaml', () => {
     expect(sheet.status).toBe('pedagogical_specification_not_active');
     expect(T9.substages.map((s) => s.id)).toEqual(sheet.parts.map((p: any) => p.id));
     expect(LEVELS.map(([p, l]) => levelId(p, l))).toEqual(sheet.levels.map((l: any) => l.id));
-    expect(Object.values(T9_LEVELS).flat()).toHaveLength(22);
+    expect(LEVELS).toHaveLength(22);
     expect(AUTHORIZED_STAGES).not.toContain('T9');
   });
 
   it('has the recipes of the YAML, 10 questions each', () => {
     for (const level of sheet.levels.filter((l: any) => l.recipe)) {
-      expect(T9_RECIPES[level.id], level.id).toEqual(level.recipe);
+      const [part, n] = level.id.split('.N');
+      expect(playedCounts(part, Number(n)), level.id).toEqual(level.recipe);
       expect(
         Object.values(level.recipe as Record<string, number>).reduce((a, b) => a + b, 0),
         level.id,
@@ -165,9 +159,9 @@ describe('T9 against its CONFIGURACAO.yaml', () => {
 
   it('keeps the review variants A, B, C of the YAML, AC53 only in B', () => {
     const review = sheet.levels.find((l: any) => l.id === 'T9.9.N1');
-    for (const [i, v] of T9_FINAL_VARIANTS.entries()) {
+    for (const [i, v] of VARIANT_NAMES.entries()) {
       expect(
-        T9_REVIEW_SOURCES[v].map((s) => s.family),
+        playedLines('T9.9', 1, i).map((l) => l.id),
         v,
       ).toEqual(review.variantes[v]);
       for (let seed = 0; seed < 30; seed++) {
@@ -194,7 +188,8 @@ describe('T9 against its CONFIGURACAO.yaml', () => {
 describe('T9 evidence', () => {
   it('records the objective of the family and its dimension, never the level’s', () => {
     for (const [part, level] of LEVELS.filter(([p]) => p !== 'T9.9')) {
-      const recovery = T9_RECOVERY[levelId(part, level)] ?? {};
+      const recovered = levelId(part, level) in sheet.CC01_aprovada.receitas;
+      const recovery = recovered ? sheet.CC01_aprovada.origem_recuperacao : {};
       for (const round of rounds(part, level)) {
         for (const q of round) {
           const objective =
@@ -202,7 +197,7 @@ describe('T9 evidence', () => {
           expect(q.objective, q.family).toBe(objective);
           expect(q.competencies, q.family).toEqual([T9_OBJECTIVE_DIMENSIONS[objective!]]);
           expect(q.modality, q.family).toBe(T9_MODALITIES[q.family]);
-          expect(q.origin, q.family).toBe(recovery[q.family]);
+          expect(q.origin, q.family).toBe(recovery[q.family] && `T9-${recovery[q.family]}`);
         }
       }
     }
@@ -214,7 +209,7 @@ describe('T9 evidence', () => {
       ['T9.3', 'F'],
     ] as const) {
       const level = sheet.CC01_aprovada.receitas[`${part}.N1`];
-      expect(T9_RECIPES[`${part}.N1`]).toEqual(level);
+      expect(playedCounts(part, 1)).toEqual(level);
       for (const round of rounds(part, 1)) {
         const recovered = round.filter((q) => q.origin);
         expect(recovered).toHaveLength(5);

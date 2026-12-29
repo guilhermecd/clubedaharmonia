@@ -175,11 +175,8 @@ export function meterFeedbackLine(t: TFunction, q: PublicMeterQuestion, rightInd
 
 // ---- T6 by ear (`t6…` prompts of Ouça e responda)
 
-/** A T6 question of Ouça e responda (its prompt starts with `t6`). */
-export const isT6Listen = (q: Pick<PublicListenQuestion, 'prompt'>): boolean => q.prompt.startsWith('t6');
-
 /** Title and help line of a T6 question by ear. */
-export function t6ListenText(t: TFunction, q: PublicListenQuestion): { title: string; hint: string } {
+export function meterListenText(t: TFunction, q: PublicListenQuestion): { title: string; hint: string } {
   const f = tr(t);
   const title = f(`meter.questions.${q.prompt}`, { time: q.meter ? timeText(q.meter) : '' });
   const hint = f(
@@ -191,7 +188,7 @@ export function t6ListenText(t: TFunction, q: PublicListenQuestion): { title: st
 }
 
 /** The words of a T6 option by ear (what screen readers say for a drawing too). */
-export function t6OptionLabel(t: TFunction, option: ListenOption, index: number): string {
+export function meterOptionLabel(t: TFunction, option: ListenOption, index: number): string {
   const f = tr(t);
   switch (option.kind) {
     case 'number':
@@ -208,7 +205,7 @@ export function t6OptionLabel(t: TFunction, option: ListenOption, index: number)
 }
 
 /** The line of the feedback of a T6 question by ear. */
-export function t6ListenLine(t: TFunction, q: PublicListenQuestion, rightIndex: number): string {
+export function meterListenLine(t: TFunction, q: PublicListenQuestion, rightIndex: number): string {
   const f = tr(t);
   const right = q.options[rightIndex]!;
   switch (q.prompt) {
@@ -216,7 +213,7 @@ export function t6ListenLine(t: TFunction, q: PublicListenQuestion, rightIndex: 
       return f('meter.feedback.loudest', { number: rightIndex + 1 });
     case 't6AccentEvery':
     case 't6CountingBy':
-      return f('meter.feedback.every', { answer: t6OptionLabel(t, right, rightIndex) });
+      return f('meter.feedback.every', { answer: meterOptionLabel(t, right, rightIndex) });
     case 't6SilentBeat':
       return f('meter.feedback.silentBeat', { number: String(right.value) });
     case 't6TiedSound':

@@ -50,15 +50,9 @@ import {
 } from './questions';
 import { T7_GAP_SECONDS, T7_NOTE_SECONDS } from './t7-common';
 import { MODELS } from './t7-measure';
-import {
-  T7_FAMILIES,
-  T7_FINAL_VARIANTS,
-  T7_OBJECTIVES,
-  T7_OBJECTIVE_COMPETENCIES,
-  T7_RECIPES,
-  T7_REVIEW_SOURCES,
-  codeOf,
-} from './t7-v2';
+import { T7_FAMILIES, T7_OBJECTIVE_COMPETENCIES } from './t7-v2';
+import { VARIANT_NAMES } from '../v2';
+import { playedCounts, playedLines } from '../v2/played-recipes';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the YAML is read as it is */
 const sheet = parse(
@@ -113,14 +107,12 @@ describe('T7 follows its sheet', () => {
     expect(sheet.minimumRounds * 10).toBe(sheet.minimumQuestions);
   });
 
-  it('each level has the objective, skill and recipe of the sheet', () => {
+  it('each level has the objective and recipe of the sheet', () => {
     for (const part of sheet.substages) {
-      const ours = T7_OBJECTIVES[part.id as keyof typeof T7_OBJECTIVES].map(([id, skill]) => ({ id, skill }));
-      expect(ours, part.id).toEqual(part.objectives.map((o: any) => ({ id: o.id, skill: o.skill })));
       part.objectives.forEach((objective: any, i: number) => {
         expect(levelSpec(part.id, i + 1)!.objective).toBe(objective.id);
         if (part.id === 'T7.11') return;
-        expect(T7_RECIPES[objective.id], objective.id).toEqual(part.recipes[i]);
+        expect(playedCounts(part.id, i + 1), objective.id).toEqual(part.recipes[i]);
         expect(Object.keys(T7_FAMILIES[objective.id]!), objective.id).toEqual(Object.keys(part.recipes[i]));
         expect(T7_OBJECTIVE_COMPETENCIES[objective.id], objective.id).toBeDefined();
       });
@@ -132,7 +124,7 @@ describe('T7 follows its sheet', () => {
     expect(codes.size).toBe(58);
     expect([...codes].sort()).toEqual(Object.keys(sheet.questionTypes).sort());
     // 21 regular levels, the initial review and the three final variants
-    expect(Object.keys(T7_RECIPES).length + 1 + T7_FINAL_VARIANTS.length).toBe(25);
+    expect(Object.keys(T7_FAMILIES).length + 1 + VARIANT_NAMES.length).toBe(25);
     for (const objective of Object.values(T7_FAMILIES)) {
       for (const [code, family] of Object.entries(objective)) {
         const contract = sheet.questionTypes[code];
@@ -146,16 +138,15 @@ describe('T7 follows its sheet', () => {
 
   it('the reviews take the sources and origins of the sheet, and the final its variants A, B, C in order', () => {
     const review = sheet.substages.find((s: any) => s.id === 'T7.11');
-    const asRecipe = (sources: readonly string[]) => Object.fromEntries(sources.map((s) => [codeOf(s), 1]));
-    expect(asRecipe(T7_REVIEW_SOURCES.initial)).toEqual(review.recipes[0]);
-    for (const v of T7_FINAL_VARIANTS) expect(asRecipe(T7_REVIEW_SOURCES[v]), v).toEqual(review.recipes[1][v]);
-    expect([...T7_FINAL_VARIANTS]).toEqual(review.finalRecipeOrder);
-    const origins = (sources: readonly string[]) =>
-      Object.fromEntries(sources.map((s) => [codeOf(s), s.split('/')[0]]));
-    expect(origins(T7_REVIEW_SOURCES.initial)).toEqual(sheet.reviewOrigins.N1);
-    for (const v of T7_FINAL_VARIANTS) expect(origins(T7_REVIEW_SOURCES[v]), v).toEqual(sheet.reviewOrigins[v]);
+    expect(playedCounts('T7.11', 1)).toEqual(review.recipes[0]);
+    VARIANT_NAMES.forEach((v, i) => expect(playedCounts('T7.11', 2, i), v).toEqual(review.recipes[1][v]));
+    expect([...VARIANT_NAMES]).toEqual(review.finalRecipeOrder);
+    const origins = (level: number, variant = 0) =>
+      Object.fromEntries(playedLines('T7.11', level, variant).map((l) => [l.id, l.origin]));
+    expect(origins(1)).toEqual(sheet.reviewOrigins.N1);
+    VARIANT_NAMES.forEach((v, i) => expect(origins(2, i), v).toEqual(sheet.reviewOrigins[v]));
     // the final plays A, then B, then C, with the origin of each item kept
-    for (const [i, v] of T7_FINAL_VARIANTS.entries()) {
+    for (const [i, v] of VARIANT_NAMES.entries()) {
       const round = drawEvidencedRound('T7.11', 2, 5, 0, i);
       expect(new Set(round.map((q) => q.family))).toEqual(new Set(Object.keys(review.recipes[1][v])));
       for (const q of round) expect(q.origin, q.family).toBe(sheet.reviewOrigins[v][q.family]);

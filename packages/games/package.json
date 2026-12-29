@@ -7,6 +7,7 @@
   "scripts": {
     "build": "tsdown",
     "dev": "tsdown --watch",
+    "sheets": "node scripts/sheets.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json"
   },

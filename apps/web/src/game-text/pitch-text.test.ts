@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import i18n from '../i18n';
-import { t7FindFeedback } from './pitch-text';
+import { pitchFindFeedback } from './pitch-text';
 
 const t = i18n.t.bind(i18n);
 
@@ -8,7 +8,7 @@ const t = i18n.t.bind(i18n);
 const path = { type: 'path' as const, steps: [-2, -1, 2] };
 const right = [65, 64, 66];
 const feedback = (tapped: number[], result: 'correct' | 'partial' | 'wrong') =>
-  t7FindFeedback(t, path, result, tapped, 67, right).line;
+  pitchFindFeedback(t, path, result, tapped, 67, right).line;
 
 describe('T7.10, Caminho das notas: the feedback of a path', () => {
   it('all steps right says so, and nothing else', () => {
@@ -34,6 +34,6 @@ describe('T7.10, Caminho das notas: the feedback of a path', () => {
   it('a key may come back: returning to a key tapped before is measured like any other step', () => {
     // tom ↓, tom ↑: back to the lit key (67)
     const back = { type: 'path' as const, steps: [-2, 2] };
-    expect(t7FindFeedback(t, back, 'correct', [65, 67], 67, [65, 67]).line).toBe('Todos os passos certos.');
+    expect(pitchFindFeedback(t, back, 'correct', [65, 67], 67, [65, 67]).line).toBe('Todos os passos certos.');
   });
 });

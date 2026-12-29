@@ -9,12 +9,13 @@
  * - N2: EM21 the tonic, EM22 the name of the scale, EM23 the tonic again at the octave (one degree,
  *   in two places).
  */
-import { evenly } from '../drawing';
+import { evenly, placed } from '../drawing';
+import { nameOf } from '../pitch/names';
+import { pitchQuestion } from '../pitch/pitch-question';
 import type { NotePairsQuestion, PitchOption } from '../pitch/questions';
-import { nameOf, pitchQuestion, placed } from '../pitch/t7-common';
 import { pick, shuffle } from '../random';
 import type { Family } from '../v2/rounds';
-import { T8_SCALES, scaleName, scaleRun } from './t8-common';
+import { scaleName, scaleRun, MAJOR_SCALES } from './scales';
 import type { ScaleChoice } from './t8-order';
 
 /** EM18 (N1): "Em Sol maior, que grau é o Mi?": the scale given, four degrees. */
@@ -134,7 +135,7 @@ export const EM22 = (scaleOf: ScaleChoice): Family => ({
     const direction = evenly(state, 'EM22:way', ['up', 'down'] as const);
     const others = shuffle(
       state.random,
-      T8_SCALES.filter((s) => s !== scale),
+      MAJOR_SCALES.filter((s) => s !== scale),
     ).slice(0, 2);
     const options = placed<PitchOption>(
       state,

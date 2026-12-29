@@ -14,34 +14,32 @@
  */
 import {
   type Clef,
-  type Letter,
-  type PitchedNote,
-  type PrintedSign,
-  type WrittenNote,
   keyAlteration,
+  type Letter,
   midiOf,
   noteAtStep,
   pitchedNote,
+  type PitchedNote,
+  type PrintedSign,
+  type WrittenNote,
 } from '@clube/theory';
-import { evenly } from '../drawing';
+import { clefInTurn, evenly, insertedAt, one } from '../drawing';
 import type { ListenOption, ListenPrompt, ListenQuestion, Sound, TextAnswer } from '../listen/questions';
 import { type Random, shuffle } from '../random';
+import type { ScaleId } from '../scale/scales';
 import type { Family, FamilyDraw } from '../v2/rounds';
+import { scoreOf } from './score';
+import { keyNames } from './signatures';
 import {
-  type ScaleId,
-  T9_KEYS,
   allPlayable,
   attacksSound,
-  clefFor,
-  keyNames,
   keyStaff,
-  one,
   passageSound,
   placesOn,
   soundsOfIsolated,
+  T9_KEYS,
   writtenAt,
 } from './t9-common';
-import { scoreOf } from './t9-local';
 
 /** A listening question of T9. */
 function listen(
@@ -94,7 +92,7 @@ function oneChanged(input: FamilyDraw, notes: readonly PitchedNote[]): PitchedNo
 /** A stretch heard under a key signature that alters one of its inner notes. */
 function heardStretch(input: FamilyDraw) {
   const key = one(input.state, ['G', 'D', 'F', 'Bb'] as const);
-  const clef = clefFor(input.state, 'T9.8:clef');
+  const clef = clefInTurn(input.state, 'T9.8:clef');
   const notes = stretch(
     input,
     clef,
@@ -179,7 +177,7 @@ export const AC59: Family = {
       const { key, clef, notes, pitches } = heardStretch(input);
       const others = distinctKeys(input, notes, key, 2);
       if (others.length < 2) continue;
-      const keys = [...others.slice(0, want), key, ...others.slice(want)];
+      const keys = insertedAt(want, key, others);
       const options = keys.map((k): ListenOption => ({ kind: 'keyStaff', value: keyStaff(clef, k, notes) }));
       return listen(input, 't9WhichStaff', [attacksSound(pitches)], options, want);
     }
@@ -202,7 +200,7 @@ export const AC60: Family = {
       const { key, clef, notes, pitches } = heardStretch(input);
       const others = distinctKeys(input, notes, key, 2);
       if (others.length < 2) continue;
-      const keys = [...others.slice(0, want), key, ...others.slice(want)];
+      const keys = insertedAt(want, key, others);
       const options = keys.map((k): ListenOption => ({ kind: 'keySignature', value: keyStaff(clef, k) }));
       return listen(input, 't9WhichKey', [attacksSound(pitches)], options, want, {
         keyStaff: keyStaff(clef, [], notes),
@@ -242,7 +240,7 @@ export const AC61: Family = {
     const { want, state } = input;
     for (let tries = 0; tries < 100; tries++) {
       const key = one(state, ['G', 'D', 'F', 'Bb'] as const);
-      const clef = clefFor(state, 'AC61');
+      const clef = clefInTurn(state, 'AC61');
       const onAltered = want === 1 && evenly(state, 'AC61:altered', [true, false]);
       const notes = stretch(input, clef, (ns) => !alters(key, ns[0]!.letter));
       const places = [1, 2, 3].filter((i) =>
@@ -299,7 +297,7 @@ function played(input: FamilyDraw, id: string): Played {
     };
   }
   const key = one(state, ['G', 'D', 'F', 'Bb'] as const);
-  const clef = clefFor(state, `${id}:clef`);
+  const clef = clefInTurn(state, `${id}:clef`);
   const letter = keyNames(key)[0]!.letter;
   const step = one(
     state,

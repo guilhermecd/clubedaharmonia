@@ -25,8 +25,21 @@ import {
 } from '@clube/theory';
 import type { TFunction } from 'i18next';
 import { noteName, pitchName, spelledName } from './note-name';
-import { isT9Pitch, t9OptionText, t9PitchFeedbackLine, t9PitchText, t9VisualLabel } from './keysig-text';
-import { isT8Pitch, pathInScale, t8OptionText, t8PitchFeedbackLine, t8PitchText, t8VisualLabel } from './scale-text';
+import {
+  isKeysigPitch,
+  keysigOptionText,
+  keysigPitchFeedbackLine,
+  keysigPitchText,
+  keysigVisualLabel,
+} from './keysig-text';
+import {
+  isScalePitch,
+  pathInScale,
+  scaleOptionText,
+  scalePitchFeedbackLine,
+  scalePitchText,
+  scaleVisualLabel,
+} from './scale-text';
 
 /** "Lá": the name of a letter (not from `keyboard-text`, which imports this module). */
 const letterName = (letter: NoteName['letter']) => noteName({ letter, accidental: 0 });
@@ -61,8 +74,8 @@ export const pairText = (pair: readonly PitchedNote[]): string => pairNotes(pair
 /** Title and help line of a `pitch` question. */
 export function pitchQuestionText(t: TFunction, q: PublicPitchQuestion): { title: string; hint?: string } {
   // T8 and T9: their own texts (scales, degrees, steps; key signatures)
-  if (isT9Pitch(q)) return t9PitchText(t, q);
-  if (isT8Pitch(q)) return t8PitchText(t, q);
+  if (isKeysigPitch(q)) return keysigPitchText(t, q);
+  if (isScalePitch(q)) return scalePitchText(t, q);
   const f = tr(t);
   const note = q.note ? pitchName(q.note) : '';
   const natural = q.note ? letterName(q.note.note.letter) : '';
@@ -120,11 +133,11 @@ export function pitchOptionText(
     case 'degree':
     case 'semitones':
     case 'scale':
-      return t8OptionText(t, option);
+      return scaleOptionText(t, option);
     // T9
     case 'key':
     case 'marks':
-      return t9OptionText(t, option, index, ask);
+      return keysigOptionText(t, option, index, ask);
   }
 }
 
@@ -176,11 +189,11 @@ export function visualLabel(t: TFunction, v: PitchVisual): string {
     case 'run':
     case 'steps':
     case 'staffRun':
-      return t8VisualLabel(t, v);
+      return scaleVisualLabel(t, v);
     // T9
     case 'keyStaff':
     case 'keyPair':
-      return t9VisualLabel(t, v);
+      return keysigVisualLabel(t, v);
   }
 }
 
@@ -207,7 +220,7 @@ export function pitchFeedbackLine(t: TFunction, q: PublicPitchQuestion, rightInd
   const f = tr(t);
   const right = q.options[rightIndex]!;
   // T9: what a key signature does to the notes (its words for every ask it has)
-  if (isT9Pitch(q)) return t9PitchFeedbackLine(t, q, pitchOptionText(t, right, rightIndex, q.ask), rightIndex);
+  if (isKeysigPitch(q)) return keysigPitchFeedbackLine(t, q, pitchOptionText(t, right, rightIndex, q.ask), rightIndex);
   const answer = pitchOptionText(t, right, rightIndex);
   const pair = pairOf(q, rightIndex);
   const card = f('pitch.feedback.card', { number: rightIndex + 1 });
@@ -299,7 +312,7 @@ export function pitchFeedbackLine(t: TFunction, q: PublicPitchQuestion, rightInd
     case 'outsideScale':
     case 'melodyInScale':
     case 'validNext':
-      return t8PitchFeedbackLine(t, q, rightIndex);
+      return scalePitchFeedbackLine(t, q, rightIndex);
     // T9 (answered above)
     case 'whereKey':
     case 'whereChange':
@@ -319,19 +332,23 @@ export function pitchFeedbackLine(t: TFunction, q: PublicPitchQuestion, rightInd
     case 'sameOrDifferent':
     case 'signToWrite':
     case 'wrongContext':
-      return t9PitchFeedbackLine(t, q, answer, rightIndex);
+      return keysigPitchFeedbackLine(t, q, answer, rightIndex);
   }
 }
 
 // ---- Ache no instrumento of T7 (prompts `move`, `spelled`, `cancel`, `path`, `measure`)
 
 /** T7 prompts of Ache no instrumento. */
-export type T7FindPrompt = Extract<FindPrompt, { type: 'move' | 'spelled' | 'cancel' | 'path' | 'measure' }>;
-export const isT7Find = (p: FindPrompt): p is T7FindPrompt =>
+export type PitchFindPrompt = Extract<FindPrompt, { type: 'move' | 'spelled' | 'cancel' | 'path' | 'measure' }>;
+export const isPitchFind = (p: FindPrompt): p is PitchFindPrompt =>
   p.type === 'move' || p.type === 'spelled' || p.type === 'cancel' || p.type === 'path' || p.type === 'measure';
 
 /** Title and help line; `lit` the keys lit by the question (a spelled note with its natural lit). */
-export function t7FindText(t: TFunction, p: T7FindPrompt, lit: readonly number[]): { title: string; hint?: string } {
+export function pitchFindText(
+  t: TFunction,
+  p: PitchFindPrompt,
+  lit: readonly number[],
+): { title: string; hint?: string } {
   const f = tr(t);
   switch (p.type) {
     case 'move': {
@@ -363,9 +380,9 @@ export function t7FindText(t: TFunction, p: T7FindPrompt, lit: readonly number[]
 }
 
 /** The feedback of a T7 Ache no instrumento. */
-export function t7FindFeedback(
+export function pitchFindFeedback(
   t: TFunction,
-  p: T7FindPrompt,
+  p: PitchFindPrompt,
   result: Result,
   tapped: readonly number[],
   start: number | undefined,
@@ -473,11 +490,8 @@ export function writeSpelledFeedback(
 
 // ---- Ouça e responda of T7 (`t7…` prompts)
 
-/** A T7 question of Ouça e responda. */
-export const isT7Listen = (q: Pick<ListenQuestion, 'prompt'>): boolean => q.prompt.startsWith('t7');
-
 /** Title and help line of a T7 question by ear. */
-export function t7ListenText(t: TFunction, q: Pick<ListenQuestion, 'prompt'>): { title: string; hint: string } {
+export function pitchListenText(t: TFunction, q: Pick<ListenQuestion, 'prompt'>): { title: string; hint: string } {
   const f = tr(t);
   return { title: f(`listen.questions.${q.prompt}`), hint: f('pitch.hints.listen') };
 }
@@ -488,7 +502,11 @@ export function leapLabel(t: TFunction, option: Extract<ListenOption, { kind: 'l
 }
 
 /** The line of the feedback of a T7 question by ear. */
-export function t7ListenLine(t: TFunction, q: Pick<ListenQuestion, 'prompt' | 'options'>, rightIndex: number): string {
+export function pitchListenLine(
+  t: TFunction,
+  q: Pick<ListenQuestion, 'prompt' | 'options'>,
+  rightIndex: number,
+): string {
   const f = tr(t);
   const right = q.options[rightIndex]!;
   switch (q.prompt) {

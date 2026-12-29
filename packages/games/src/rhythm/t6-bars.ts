@@ -8,15 +8,15 @@
  * - A1/A2: loudness only (C04), the same timbre, length and spacing; A3: the first beat strong;
  * - A4/A5/A6: 12 pulses grouped in 2, 3 or 4 (F–f, F–f–f, F–f–m–f).
  */
-import { type MeterBeats, METER_BEATS, accentsOf } from '@clube/theory';
-import { evenly, pickVaried } from '../drawing';
+import { accentsOf, METER_BEATS, type MeterBeats } from '@clube/theory';
+import { evenly, insertedAt, pickVaried, placed } from '../drawing';
+import { listenQuestion, twoSounds } from '../listen/listen-question';
 import type { ListenOption } from '../listen/questions';
 import { pick, shuffle } from '../random';
 import type { Family } from '../v2/rounds';
 import type { PulseDiagram, PulseMark } from './meter-questions';
 import { evenClicks, loudestOfFour, METRIC_PULSES, metricSound } from './meter-sounds';
-import { listenQuestion, twoSounds } from './t5-common';
-import { A4, barsScore, countOption, meterQuestion, n, placeCard, scoreVisual, timbreOf } from './t6-common';
+import { A4, barsScore, countOption, meterQuestion, n, scoreVisual, timbreOf } from './t6-common';
 
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
@@ -188,7 +188,7 @@ export const A3: Family = {
   possibleCompetencies: ['C14.b'],
   evidence: () => ['C14.b'],
   draw: ({ state, want }) => {
-    const cards = placeCard(state, oneStrong(0), [1, 2, 3].map(oneStrong), want);
+    const cards = placed(state, want, oneStrong(0), [1, 2, 3].map(oneStrong));
     return meterQuestion(
       state,
       'startsStrong',
@@ -261,7 +261,7 @@ export const A6: Family = {
     const medium = evenly(state, 'a6medium', [true, false, false]);
     if (medium) {
       const others = shuffle(state.random, [2, 3] as const);
-      const order: MeterBeats[] = [...others.slice(0, want), 4, ...others.slice(want)];
+      const order: MeterBeats[] = insertedAt(want, 4, others);
       return meterQuestion(
         state,
         'whichHasMedium',

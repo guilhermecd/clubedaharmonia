@@ -7,19 +7,23 @@
  * - N2: EM59 the only note that keeps every condition, EM60 any key that does (all accepted), EM61
  *   a melody completed by local and global conditions (every valid melody accepted).
  */
-import { type PitchedNote, midiOf, pitchedNote } from '@clube/theory';
-import { evenly } from '../drawing';
+import { midiOf, pitchClassOf, pitchedNote, type PitchedNote } from '@clube/theory';
+import { evenly, placed } from '../drawing';
 import type { FindQuestion } from '../keyboard/questions';
+import { windowAround } from '../keyboard/windows';
+import { nameOf } from '../pitch/names';
+import { pitchQuestion } from '../pitch/pitch-question';
 import type { PitchOption } from '../pitch/questions';
-import { nameOf, pitchQuestion, placed } from '../pitch/t7-common';
 import { pick, shuffle } from '../random';
 import type { Family } from '../v2/rounds';
 import type { ScaleItem } from './questions';
-import { type ScaleId, SIMPLE_NAMES, inScale, scaleName, scaleRun, scaleWindow, withOctaveOf } from './t8-common';
+import { scaleSequence } from './scale-sequence';
+import { inScale, type ScaleId, scaleName, scaleRun } from './scales';
 import { spotScale } from './t8-build';
-import { type ScaleChoice, outsideOf, scaleSequence } from './t8-order';
+import { SIMPLE_NAMES, withOctaveOf } from './t8-common';
+import { outsideOf, type ScaleChoice } from './t8-order';
 
-const pitchClass = (p: PitchedNote) => ((midiOf(p) % 12) + 12) % 12;
+const pitchClass = (p: PitchedNote) => pitchClassOf(p.note);
 
 /** Names outside a scale whose sound is not that of a note of the scale (no enharmonic rival). */
 const outside = (scale: ScaleId): PitchedNote[] => {
@@ -180,7 +184,7 @@ export const EM60 = (scaleOf: ScaleChoice): Family => ({
     const start = run[from]!;
     const targets = run.slice(from + 1, from + 1 + count);
     const limit = targets.at(-1)!;
-    const view = scaleWindow(state, [midiOf(start), ...targets.map(midiOf)]);
+    const view = windowAround(state, [midiOf(start), ...targets.map(midiOf)]);
     return {
       kind: 'find',
       index: state.index,

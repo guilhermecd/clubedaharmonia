@@ -23,9 +23,14 @@ import { noteName, spelledName } from '../game-text/note-name';
 import { nearestStep, writeFeedback, writeQuestionText } from '../game-text/write-text';
 import { referenceName } from '../game-text/keyboard-text';
 import { writeSpelledFeedback } from '../game-text/pitch-text';
-import { isT8Place, t8PlaceFeedback, t8PlaceHint } from '../game-text/scale-text';
-import { rowFeedback, t9PlaceTitle } from '../game-text/keysig-text';
-import { type T10PlacePrompt, fixedNote, isT10Place, t10PlaceFeedback } from '../game-text/interval-text';
+import { isScalePlace, scalePlaceFeedback, scalePlaceHint } from '../game-text/scale-text';
+import { rowFeedback, keysigPlaceTitle } from '../game-text/keysig-text';
+import {
+  type IntervalPlacePrompt,
+  fixedNote,
+  isIntervalPlace,
+  intervalPlaceFeedback,
+} from '../game-text/interval-text';
 import { playSound, stopSounds } from '../audio/sounds';
 import { type QuestionViewProps, highlightNote, resultOf } from './question-view';
 
@@ -42,7 +47,7 @@ function keyboardLabel({ first, minimap }: KeyboardView, black: boolean) {
 }
 
 /** T10: the sign the note to change (or to move) already has; a number is written without one. */
-function startSignOf(prompt: T10PlacePrompt): PrintedSign | undefined {
+function startSignOf(prompt: IntervalPlacePrompt): PrintedSign | undefined {
   if (prompt.type === 'number') return 'none';
   if (prompt.type === 'interval') return undefined;
   return signOfAccidental((prompt.type === 'change' ? prompt.to : prompt.moved).note.accidental);
@@ -63,7 +68,7 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
   const right = grade && step !== undefined ? nearestStep(grade.result.correctSteps ?? [step], step) : undefined;
   // T7 (P4): the sign written and the one asked for
   const sign = grade && 'sign' in grade.answer ? grade.answer.sign : undefined;
-  const t10 = isT10Place(prompt) ? prompt : undefined;
+  const t10 = isIntervalPlace(prompt) ? prompt : undefined;
   // T10: a bequadro where no sign was needed is right too, and stays as it was written
   const rightSign = t10 && grade?.result.isCorrect ? sign : (grade?.result.correctSign as PrintedSign | undefined);
   const result =
@@ -123,7 +128,7 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
     signs: Boolean(question.signs),
     context: question.context,
     // T8: the tonic is written; EM46 starts on the wrong note, with its sign
-    contextLabel: isT8Place(prompt)
+    contextLabel: isScalePlace(prompt)
       ? t('scale.write.tonic')
       : t10
         ? t(t10.type === 'invert' ? 'interval.write.kept' : 'interval.write.start')
@@ -175,14 +180,14 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
     );
   }
   // T9: a note written under a key signature, without repeating its signs
-  const title = (question.key && t9PlaceTitle(t, prompt)) || writeQuestionText(t, prompt);
+  const title = (question.key && keysigPlaceTitle(t, prompt)) || writeQuestionText(t, prompt);
   const feedback =
     grade &&
     result &&
     (t10 && rightNote
-      ? t10PlaceFeedback(t, t10, sounding(result.step, sign ?? 'none'), rightNote, resultOf(grade.result))
-      : isT8Place(prompt) && rightSign
-        ? t8PlaceFeedback(
+      ? intervalPlaceFeedback(t, t10, sounding(result.step, sign ?? 'none'), rightNote, resultOf(grade.result))
+      : isScalePlace(prompt) && rightSign
+        ? scalePlaceFeedback(
             t,
             prompt,
             { letter: noteAtStep(result.right, clef).note.letter, sign: rightSign },
@@ -208,8 +213,8 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
       questionHint={
         t10 && !grade
           ? t(t10.type === 'invert' ? 'interval.hints.kept' : 'interval.hints.fixed')
-          : isT8Place(prompt) && !grade
-            ? t8PlaceHint(t, prompt)
+          : isScalePlace(prompt) && !grade
+            ? scalePlaceHint(t, prompt)
             : prompt.type === 'key' && !grade
               ? prompt.keyboard.reference !== undefined
                 ? t('keyboard.dotIs', { reference: referenceName(t, prompt.keyboard.reference) })
@@ -309,7 +314,7 @@ function RowPlaceView({ question, game, paused, frame }: QuestionViewProps<'plac
   return (
     <RoundTemplate
       {...frame}
-      question={t9PlaceTitle(t, prompt) ?? ''}
+      question={keysigPlaceTitle(t, prompt) ?? ''}
       questionHint={grade ? undefined : t('keysig.place.rowHint')}
       stimulus={
         <>

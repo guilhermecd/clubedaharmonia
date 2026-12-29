@@ -14,7 +14,7 @@ import {
   keySignatureOf,
   keySymbols,
   minimalSign,
-  playableInT9,
+  writableAndPlayable,
   resolveBars,
   symbolName,
 } from './key-signature';
@@ -224,13 +224,13 @@ describe('the sign to write (minimal writing under a key signature)', () => {
 describe('the ranges of T9 (treble Lá3–Dó6, bass Dó2–Mi4, sound 36–84)', () => {
   it('refuses the extremes that fall outside by their sound (K12) or their place', () => {
     expect(SOUND_RANGE).toEqual({ low: 36, high: 84 });
-    expect(playableInT9(p('Cb2'), 'bass')).toBe(false); // 35
-    expect(playableInT9(p('C#6'), 'treble')).toBe(false); // 85
-    expect(playableInT9(p('C2'), 'bass')).toBe(true);
-    expect(playableInT9(p('C6'), 'treble')).toBe(true);
-    expect(playableInT9(p('A3'), 'treble')).toBe(true);
-    expect(playableInT9(p('G3'), 'treble')).toBe(false);
-    expect(playableInT9(p('E4'), 'bass')).toBe(true);
-    expect(playableInT9(p('F4'), 'bass')).toBe(false);
+    expect(writableAndPlayable(p('Cb2'), 'bass')).toBe(false); // 35
+    expect(writableAndPlayable(p('C#6'), 'treble')).toBe(false); // 85
+    expect(writableAndPlayable(p('C2'), 'bass')).toBe(true);
+    expect(writableAndPlayable(p('C6'), 'treble')).toBe(true);
+    expect(writableAndPlayable(p('A3'), 'treble')).toBe(true);
+    expect(writableAndPlayable(p('G3'), 'treble')).toBe(false);
+    expect(writableAndPlayable(p('E4'), 'bass')).toBe(true);
+    expect(writableAndPlayable(p('F4'), 'bass')).toBe(false);
   });
 });

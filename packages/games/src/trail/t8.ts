@@ -1,4 +1,5 @@
-import type { Stage } from './types';
+import { T8_SHEET } from './generated/t8';
+import { stageFrom } from './stage-from-sheet';
 
 /**
  * T8 · Escala maior (sheet `docs/trilha/T8-escala-maior/FICHA.md`, v1.1 of 21/12/2026, approved for implementation on 27/12/2026):
@@ -10,56 +11,7 @@ import type { Stage } from './types';
  * the most to the least (the YAML has no game per part: `t8-v2.test.ts` derives them from its
  * families). Caminho das notas (`pitch_path`) is a variant of `find`.
  */
-const READY = true;
-export const T8: Stage = {
-  id: 'T8',
+export const T8 = stageFrom(T8_SHEET, {
   block: 'C',
   games: ['lightning', 'spot', 'sequence', 'find', 'pairs', 'place', 'listen'],
-  substages: [
-    { id: 'T8.1', game: 'lightning', extraGames: ['sequence', 'spot'], levels: 2, assetsReady: READY, hasCard: true },
-    {
-      id: 'T8.2',
-      game: 'lightning',
-      extraGames: ['find', 'sequence', 'spot'],
-      levels: 3,
-      assetsReady: READY,
-      hasCard: true,
-    },
-    { id: 'T8.3', game: 'lightning', extraGames: ['pairs'], levels: 2, assetsReady: READY, hasCard: true },
-    {
-      id: 'T8.4',
-      game: 'lightning',
-      extraGames: ['find', 'sequence', 'spot'],
-      levels: 2,
-      assetsReady: READY,
-      hasCard: true,
-    },
-    {
-      id: 'T8.5',
-      game: 'lightning',
-      extraGames: ['find', 'sequence', 'spot'],
-      levels: 2,
-      assetsReady: READY,
-      hasCard: true,
-    },
-    { id: 'T8.6', game: 'lightning', extraGames: ['sequence', 'find'], levels: 2, assetsReady: READY, hasCard: true },
-    {
-      id: 'T8.7',
-      game: 'lightning',
-      extraGames: ['place', 'spot', 'find', 'sequence'],
-      levels: 3,
-      assetsReady: READY,
-      hasCard: true,
-    },
-    { id: 'T8.8', game: 'listen', levels: 3, assetsReady: READY, hasCard: true },
-    {
-      id: 'T8.9',
-      game: 'lightning',
-      extraGames: ['spot', 'find', 'sequence'],
-      levels: 2,
-      assetsReady: READY,
-      hasCard: true,
-    },
-    { id: 'T8.10', game: 'mixed', levels: 1, finalRoundsToPass: 3, assetsReady: READY, hasCard: true },
-  ],
-};
+});

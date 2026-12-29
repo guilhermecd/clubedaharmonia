@@ -16,7 +16,7 @@ import {
   nameFeedback,
   nameQuestionText,
 } from '../game-text/keyboard-text';
-import { clefName, countToNote, readsWithClefs } from '../game-text/clef-text';
+import { clefName, countToNote, readsWithClefs, keepsStaffTall } from '../game-text/clef-text';
 import { optionWords } from '../game-text/option-words';
 import {
   countFromSol,
@@ -99,7 +99,7 @@ export function LightningView({
 
   const answerWords = question.options.map((_, i) => optionWords(t, question, i) ?? '');
   // notes far from the staff come in these parts: the same height in every question
-  const tall = part === 'T4.3' || part === 'T4.4';
+  const tall = keepsStaffTall(part);
   // 3 narrow answers: ✓ and ✗ go over the words
   const threeWords = question.options.length === 3;
   // T3 v2.0 (CT): each option is the keyboard with the keys of the two notes marked "1" and "2",

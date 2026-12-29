@@ -5,34 +5,30 @@
  * the ear in `t10-listen.ts`.
  */
 import {
-  type IntervalClass,
-  type PitchedNote,
-  SIMPLE_CLASSES,
   arrivalOf,
   classOf,
   classSemitones,
+  type IntervalClass,
   isPerfectNumber,
+  type PitchedNote,
+  SIMPLE_CLASSES,
   writtenDirection,
 } from '@clube/theory';
-import { evenly, half, pickNew } from '../drawing';
-import { scaleName, scaleRun, T8_SCALES, type ScaleId } from '../scale/t8-common';
+import { evenly, half, one, pickNew, placed } from '../drawing';
+import { MAJOR_SCALES, type ScaleId, scaleName, scaleRun } from '../scale/scales';
 import type { FamilyDraw } from '../v2/rounds';
-import { type IntervalClaim, type IntervalOption, type IntervalVisual, classKey } from './questions';
+import { classKey, type IntervalClaim, type IntervalOption, type IntervalVisual } from './questions';
 import {
   ALTERED_QUALITIES,
-  ENHARMONIC_GROUPS,
-  NATURAL_QUALITIES,
-  PERFECT_CLASSES,
-  type NoteRule,
-  type Pair,
   anyName,
   byName,
   card,
+  classes,
   classOfPair,
   classQuestion,
-  classes,
   cls,
   drawPair,
+  ENHARMONIC_GROUPS,
   family,
   findPair,
   keysView,
@@ -40,10 +36,12 @@ import {
   namesOrStaff,
   namesVisual,
   natural,
+  NATURAL_QUALITIES,
   nextClass,
-  one,
+  type NoteRule,
+  type Pair,
   pairName,
-  placedAt,
+  PERFECT_CLASSES,
   rowAround,
   spot,
   staffVisual,
@@ -151,7 +149,7 @@ export const IN09 = family(
       kind: 'pair',
       pair: byName(pairOfNumber(input, n, NATURAL_PAIR_CLASSES, natural)),
     });
-    const options = placedAt(
+    const options = placed(
       input.state,
       input.want,
       pairOption(number),
@@ -326,7 +324,7 @@ export const IN18 = family(
     const aside = half(state, 'T10:IN18:number') ? 1 : -1;
     const wide = half(state, 'T10:IN18:distance') ? 1 : -1;
     const wrong = [size(n + aside, s), size(n, s + wide), size(n + aside, s + wide)];
-    return lightning(input, 'numberAndDistance', placedAt(state, want, size(n, s), wrong), want, {
+    return lightning(input, 'numberAndDistance', placed(state, want, size(n, s), wrong), want, {
       visual: namesOrStaff(state, pair),
     });
   },
@@ -367,7 +365,7 @@ const whichPair = (id: string, pool: readonly IntervalClass[]) =>
         pair: byName(drawPair(state, { interval })),
       });
       const others = pool.filter((c) => classKey(c) !== classKey(asked)).map(option);
-      return lightning(input, 'whichClass', placedAt(state, want, option(asked), others), want, { interval: asked });
+      return lightning(input, 'whichClass', placed(state, want, option(asked), others), want, { interval: asked });
     },
     4,
   );
@@ -394,7 +392,7 @@ export const IN23 = family(
     return lightning(
       input,
       'perfectOrNot',
-      placedAt(state, want, right, [perfect ? not : justo(number), ...others]),
+      placed(state, want, right, [perfect ? not : justo(number), ...others]),
       want,
       { visual: staffVisual(pair) },
     );
@@ -445,7 +443,7 @@ export interface ScaleRelation {
 }
 
 /** Every relation between two places (0 to 7) of the five scales. */
-const RELATIONS: readonly ScaleRelation[] = T8_SCALES.flatMap((id) => {
+const RELATIONS: readonly ScaleRelation[] = MAJOR_SCALES.flatMap((id) => {
   const run = scaleRun(id);
   return run.flatMap((a, from) =>
     run.flatMap((b, to) => (from === to ? [] : [{ id, from, to, interval: classOfPair({ from: a, to: b }) }])),
@@ -465,7 +463,7 @@ const scaleVisual = ({ id, from, to }: ScaleRelation): IntervalVisual => ({
 function relation(input: FamilyDraw, key: string, accept: (r: ScaleRelation) => boolean): ScaleRelation {
   const { state } = input;
   const up = half(state, `T10:${key}:way`);
-  const id = evenly(state, 'T10:scale', T8_SCALES);
+  const id = evenly(state, 'T10:scale', MAJOR_SCALES);
   const fits = (r: ScaleRelation) => accept(r) && up === r.to > r.from;
   const all = RELATIONS.filter(fits);
   const here = all.filter((r) => r.id === id);
@@ -599,7 +597,7 @@ export const IN37 = family(
     return lightning(
       input,
       'class',
-      placedAt(state, want, right, wrong).map((interval) => ({ kind: 'class', interval })),
+      placed(state, want, right, wrong).map((interval) => ({ kind: 'class', interval })),
       want,
       { visual: namesOrStaff(state, pair) },
     );

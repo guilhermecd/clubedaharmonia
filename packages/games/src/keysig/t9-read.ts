@@ -13,39 +13,37 @@
  */
 import {
   type Clef,
-  LETTERS,
-  type Letter,
-  type PitchedNote,
-  type WrittenNote,
   keyAlteration,
+  type Letter,
+  LETTERS,
   midiOf,
   noteAtStep,
   pitchedNote,
+  type PitchedNote,
+  type WrittenNote,
 } from '@clube/theory';
-import { evenly } from '../drawing';
+import { clefInTurn, evenly, one } from '../drawing';
 import type { FindQuestion, PlaceQuestion } from '../keyboard/questions';
+import { isWhiteAltered, nameKey } from '../pitch/names';
+import { pitchQuestion, spotQuestion } from '../pitch/pitch-question';
 import type { NoteName, PitchOption, PitchWord } from '../pitch/questions';
-import { isWhiteAltered, nameKey, pitchQuestion, spotQuestion } from '../pitch/t7-common';
 import { shuffle } from '../random';
 import type { ScaleItem } from '../scale/questions';
-import { scaleSequence } from '../scale/t8-order';
+import { scaleSequence } from '../scale/scale-sequence';
+import type { ScaleId } from '../scale/scales';
 import type { Family, FamilyDraw } from '../v2/rounds';
+import { keyNames, signsOf } from './signatures';
 import {
-  type ScaleId,
-  T9_KEYS,
-  clefFor,
-  keyNames,
-  keyStaff,
   keyboardFor,
+  keyStaff,
   nameOfPitch,
-  one,
   placesOn,
-  signsOf,
   soundOfNote,
   soundsOfIsolated,
+  T9_KEYS,
   writtenAt,
 } from './t9-common';
-import { type KeyChoice, findWritten } from './t9-function';
+import { findWritten, type KeyChoice } from './t9-function';
 
 /** The right option at `want`, the others shuffled around it. */
 function around<T>(input: FamilyDraw, right: T, others: readonly T[]): T[] {
@@ -106,7 +104,7 @@ export const AC37 = (keyOf: KeyChoice): Family => ({
   draw: (input) => {
     const { state, want } = input;
     const key = keyOf(input);
-    const clef = clefFor(state, 'AC37');
+    const clef = clefInTurn(state, 'AC37');
     const note = writtenAt(placeToRead(input, 'AC37', key, clef), clef);
     const right = soundOfNote(note, keyNames(key));
     const staff = keyStaff(clef, key, [note]);
@@ -120,7 +118,7 @@ export const AC38 = (keyOf: KeyChoice): Family => ({
   game: 'find',
   draw: (input): FindQuestion => {
     const key = keyOf(input);
-    const clef = clefFor(input.state, 'AC38');
+    const clef = clefInTurn(input.state, 'AC38');
     return findWritten(input, clef, key, writtenAt(placeToRead(input, 'AC38', key, clef), clef));
   },
 });
@@ -139,7 +137,7 @@ export const AC39: Family = {
   options: 2,
   draw: (input) => {
     const { state, want } = input;
-    const clef = clefFor(state, 'AC39');
+    const clef = clefInTurn(state, 'AC39');
     for (let tries = 0; tries < 100; tries++) {
       const [a, b] = shuffle(state.random, T9_KEYS).slice(0, 2) as [ScaleId, ScaleId];
       const step = one(
@@ -200,7 +198,7 @@ export const AC40 = (keyOf: KeyChoice): Family => ({
     const { state } = input;
     let key = keyOf(input);
     if (key === 'C') key = one(state, SIGNED_KEYS);
-    const clef = clefFor(state, 'AC40');
+    const clef = clefInTurn(state, 'AC40');
     const notes = rowUnder(input, key, clef);
     const sounds = soundsOfIsolated(notes, keyNames(key));
     const cards = new Map<string, ScaleItem>();
@@ -237,7 +235,7 @@ export const AC41 = (keyOf: KeyChoice): Family => ({
     const { state } = input;
     let key = keyOf(input);
     if (key === 'C') key = one(state, SIGNED_KEYS);
-    const clef = clefFor(state, 'AC41');
+    const clef = clefInTurn(state, 'AC41');
     const notes = rowUnder(input, key, clef);
     const targets = soundsOfIsolated(notes, keyNames(key)).map(midiOf);
     return {
@@ -264,7 +262,7 @@ export const AC42 = (keyOf: KeyChoice): Family => ({
     const { state, want } = input;
     let key = keyOf(input);
     if (key === 'C') key = one(state, SIGNED_KEYS);
-    const clef = clefFor(state, 'AC42');
+    const clef = clefInTurn(state, 'AC42');
     const altered = shuffle(state.random, placesAltered(key, clef, true));
     const plain = shuffle(state.random, placesAltered(key, clef, false));
     const card = (step: number, named: PitchedNote): PitchOption => ({
@@ -312,7 +310,7 @@ export const AC43 = (keyOf: KeyChoice): Family => ({
     const { state } = input;
     let key = keyOf(input);
     if (key === 'C') key = one(state, SIGNED_KEYS);
-    const clef = clefFor(state, 'AC43');
+    const clef = clefInTurn(state, 'AC43');
     const target = placeToRead(input, 'AC43', key, clef);
     const name = nameOfPitch(soundOfNote(writtenAt(target, clef), keyNames(key)));
     const { low, high } = stretchAround(input, clef, target);
@@ -342,7 +340,7 @@ export const AC44 = (keyOf: KeyChoice): Family => ({
     const { state } = input;
     let key = keyOf(input);
     if (key === 'C') key = one(state, SIGNED_KEYS);
-    const clef = clefFor(state, 'AC44');
+    const clef = clefInTurn(state, 'AC44');
     const target = placeToRead(input, 'AC44', key, clef);
     const sound = midiOf(soundOfNote(writtenAt(target, clef), keyNames(key)));
     const places = placesOn(clef);
@@ -376,7 +374,7 @@ export const AC45 = (keyOf: KeyChoice): Family => ({
     const { state } = input;
     let key = keyOf(input);
     if (key === 'C') key = one(state, SIGNED_KEYS);
-    const clef = clefFor(state, 'AC45');
+    const clef = clefInTurn(state, 'AC45');
     const places = placesOn(clef);
     for (let tries = 0; tries < 100; tries++) {
       const low = one(

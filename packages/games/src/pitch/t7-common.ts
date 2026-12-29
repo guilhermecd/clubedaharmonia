@@ -12,31 +12,22 @@
  */
 import {
   type Letter,
-  type PitchedNote,
-  type PrintedSign,
-  type WrittenNote,
-  isBlackKey,
-  keyboard,
   midiOf,
   pitchedNote,
+  type PitchedNote,
+  type PrintedSign,
   signOfAccidental,
   simpleSpellings,
+  type WrittenNote,
 } from '@clube/theory';
 import type { DrawState } from '../drawing';
 import type { FindPrompt, FindQuestion, KeyboardView } from '../keyboard/questions';
-import { pitchName } from '../listen/pitch';
+import { keysOfView, lighting, viewFrom } from '../keyboard/windows';
+import { pianoNote } from '../listen/piano';
 import type { Sound, SoundEvent } from '../listen/questions';
 import { pick, shuffle } from '../random';
-import {
-  type NoteName,
-  type PitchAsk,
-  type PitchOption,
-  type PitchPair,
-  type PitchQuestion,
-  type PitchVisual,
-  type PitchWord,
-  pairNotes,
-} from './questions';
+import { isWhiteAltered } from './names';
+import { pairNotes, type PitchOption, type PitchPair, type PitchWord } from './questions';
 
 // ---- sound
 
@@ -48,14 +39,7 @@ export const T7_GAP_SECONDS = 0.18;
 export const T7_BETWEEN_PAIRS_SECONDS = 0.45;
 
 /** A piano note of T7, at the reference level (0 dB): every note the same length and level. */
-const pianoTone = (midi: number, at: number): SoundEvent => ({
-  at,
-  duration: T7_NOTE_SECONDS,
-  pitch: pitchName(midi),
-  instrument: 'piano',
-  levelDb: 0,
-  gain: 1,
-});
+const pianoTone = (midi: number, at: number): SoundEvent => pianoNote(midi, at, T7_NOTE_SECONDS);
 
 /** Two piano notes one after the other, the same length and level: never together, never a glide. */
 export const pairSound = (a: number, b: number): Sound => ({
@@ -91,19 +75,6 @@ export const hasWindow = (keys: readonly number[]): boolean =>
     return keys.every((k) => onIt.includes(k));
   });
 
-export const viewFrom = (first: PitchedNote, whiteKeys: number, lit: readonly number[] = []): KeyboardView => ({
-  first,
-  whiteKeys,
-  labels: false,
-  lit,
-});
-
-/** The keys (MIDI) of a keyboard, from the lowest. */
-export const keysOfView = (view: KeyboardView): number[] => keyboard(view.first, view.whiteKeys).map((k) => k.midi);
-
-/** The same keyboard with these keys lit. */
-export const lighting = (view: KeyboardView, lit: readonly number[]): KeyboardView => ({ ...view, lit });
-
 /** A question of Ache no instrumento of T7: one tap, black keys are answers, the pitch counts. */
 export function findOne(
   state: DrawState,
@@ -127,18 +98,6 @@ export const WHITE_ALTERED: readonly PitchedNote[] = [
   pitchedNote('B', 4, 1),
   pitchedNote('C', 5, -1),
 ];
-
-/** Mi♯, Fá♭, Si♯ or Dó♭: an altered spelling of a white key. */
-export const isWhiteAltered = (p: PitchedNote): boolean => p.note.accidental !== 0 && !isBlackKey(midiOf(p));
-
-/** The name of a spelled note, with the sign written after it ("Fá♯"; a natural, none). */
-export const nameOf = (p: PitchedNote): NoteName => ({
-  letter: p.note.letter,
-  sign: signOfAccidental(p.note.accidental),
-});
-
-/** The key of a name, to compare options. */
-export const nameKey = (n: NoteName) => `${n.letter}${n.sign}`;
 export const spelledKey = (p: PitchedNote) => `${p.note.letter}${p.note.accidental}@${p.octave}`;
 
 /**
@@ -159,44 +118,10 @@ export const written = (p: PitchedNote, sign: PrintedSign = signOfAccidental(p.n
 
 // ---- questions
 
-/** A `pitch` question (Relâmpago or Ache o erro of T7). */
-export function pitchQuestion(
-  state: DrawState,
-  ask: PitchAsk,
-  visual: PitchVisual | undefined,
-  options: readonly PitchOption[],
-  correctIndex: number,
-  more: Partial<Pick<PitchQuestion, 'note' | 'sign' | 'spot' | 'scale' | 'degree' | 'direction'>> = {},
-): PitchQuestion {
-  if (correctIndex < 0 || correctIndex >= options.length) throw new Error(`${ask}: no right option`);
-  return { kind: 'pitch', index: state.index, ask, ...(visual ? { visual } : {}), options, correctIndex, ...more };
-}
-
 export const word = (value: PitchWord): PitchOption => ({ kind: 'word', value });
 
 /** Two words in their own order; the right one is the one at `want` (the content follows the place). */
 export const wordsInOrder = (words: readonly [PitchWord, PitchWord]): PitchOption[] => words.map(word);
-
-/** Options without an order of their own: the right one at `want`, the others shuffled around it. */
-export function placed<T>(state: DrawState, want: number, right: T, others: readonly T[]): T[] {
-  const rest = shuffle(state.random, others);
-  return [...rest.slice(0, want), right, ...rest.slice(want)];
-}
-
-/** An Ache o erro of T7: four cards, the wrong one at `want`. */
-export function spotQuestion(
-  state: DrawState,
-  ask: PitchAsk,
-  want: number,
-  wrong: PitchOption,
-  right: readonly PitchOption[],
-): PitchQuestion {
-  if (right.length !== 3) throw new Error('an Ache o erro has three right cards and one wrong');
-  return pitchQuestion(state, ask, undefined, placed(state, want, wrong, right), want, { spot: true });
-}
-
-/** Two notes shown as names, from the first to the second. */
-export const pair = (a: PitchedNote, b: PitchedNote): PitchPair => [a, b];
 
 /** The key of a pair, to keep the pairs of a question (and of a round) different. */
 export const pairKey = (p: PitchPair) => pairNotes(p).map(spelledKey).join('-');

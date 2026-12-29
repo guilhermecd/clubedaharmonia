@@ -8,31 +8,30 @@
  * - F7: the beat figure of n/d; F8: what fills the bar (unidade de compasso); F9: C, C cortado, words.
  */
 import {
+  beatFigure,
   type Figure,
-  type MeterBeats,
+  measureFigure,
   METER_BEATS,
   METER_UNITS,
+  type MeterBeats,
   type MeterNote,
   type MeterUnit,
-  type TimeSignature,
-  beatFigure,
-  measureFigure,
   timeSignature,
+  type TimeSignature,
 } from '@clube/theory';
-import { type DrawState, evenly, pickNew, pickVaried } from '../drawing';
+import { type DrawState, evenly, pickNew, pickVaried, placed } from '../drawing';
 import { pick, shuffle } from '../random';
 import type { Family } from '../v2/rounds';
 import type { MeterScore, MeterWord, PulseMark } from './meter-questions';
 import {
-  METER,
   barsScore,
   countOption,
   lineKey,
+  METER,
   meterOption,
   meterQuestion,
   n,
   oneBar,
-  placeCard,
   scoreOption,
   scoreVisual,
   symbolOption,
@@ -166,7 +165,7 @@ export const F5: Family = {
     const card = (b: number): MeterScore =>
       oneBar(undefined, measureOfBlocks(state, b, ['half', 'quarter', 'eighths']));
     const others = METER_BEATS.filter((b) => b !== beats).map(card);
-    const cards = placeCard(state, card(beats), others, want);
+    const cards = placed(state, want, card(beats), others);
     return meterQuestion(state, 'barOfMeter', { type: 'meter', time: METER[beats] }, cards.map(scoreOption), want);
   },
 };
@@ -183,7 +182,7 @@ const beatCard = (figure: Figure, count: number): MeterScore => {
 function drawF6(state: DrawState, want: number, subtype: F6Subtype) {
   if (subtype === 'binary_subdivision') {
     // no order of their own: the cards go anywhere
-    const cards = placeCard(state, beatCard('eighth', 2), [beatCard('quarter', 1), beatCard('sixteenth', 4)], want);
+    const cards = placed(state, want, beatCard('eighth', 2), [beatCard('quarter', 1), beatCard('sixteenth', 4)]);
     return meterQuestion(state, 'splitsBeat', undefined, cards.map(scoreOption), want);
   }
   if (subtype === 'two_eighths_per_beat') {

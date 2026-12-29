@@ -5,7 +5,7 @@ import { SoundButtons } from '../components/molecules';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import { substageTitle } from '../game-text/trail-text';
-import { twoChangedFeedback, withReview } from '../game-text/t1-text';
+import { twoChangedFeedback, withReview } from '../game-text/sound-quality-text';
 import { listenQuestionText, optionLabel } from '../game-text/listen-text';
 import { useHeardSounds } from './heard-sounds';
 import type { QuestionViewProps } from './question-view';

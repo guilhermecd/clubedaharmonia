@@ -3,7 +3,7 @@ import { Icon } from '../components/atoms';
 import { AnswerGrid, Staff } from '../components/molecules';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
-import { barePlace, placeInClef } from '../game-text/clef-text';
+import { barePlace, placeInClef, keepsStaffTall } from '../game-text/clef-text';
 import { letterName } from '../game-text/keyboard-text';
 import { staffNoteName } from '../game-text/staff-text';
 import { type QuestionViewProps, shortcutsHint } from './question-view';
@@ -25,7 +25,7 @@ export function SpotView({ question, game, part, paused, frame }: QuestionViewPr
   const rightAt = grade?.result.correctIndex;
   const wrongCard = rightAt === undefined ? undefined : options[rightAt];
   // the 4 cards of these parts keep the same height in every question
-  const tall = part === 'T4.3' || part === 'T4.4';
+  const tall = keepsStaffTall(part);
   const play = () => void playStaffNotes(options.map((card) => card.note));
 
   const names = wrongCard && { written: letterName(wrongCard.letter), note: staffNoteName(t, wrongCard.note) };

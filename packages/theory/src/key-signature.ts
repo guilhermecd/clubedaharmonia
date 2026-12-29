@@ -238,21 +238,21 @@ export function minimalSign(target: PitchedNote, key: KeySignature, held?: Accid
   }
 }
 
-/** The written places a clef uses in T9 (sheet: treble Lá3–Dó6, bass Dó2–Mi4). */
+/** The written places a clef uses in the trail since T9 (sheet: treble Lá3–Dó6, bass Dó2–Mi4). */
 export const WRITTEN_RANGE: Readonly<Record<Clef, { readonly low: PitchedNote; readonly high: PitchedNote }>> = {
   treble: { low: pitchedNote('A', 3), high: pitchedNote('C', 6) },
   bass: { low: pitchedNote('C', 2), high: pitchedNote('E', 4) },
 };
 
-/** The sounds T9 plays and its keyboard shows: Dó2 (36) to Dó6 (84). */
+/** The sounds these places play and the keyboard shows: Dó2 (36) to Dó6 (84). */
 export const SOUND_RANGE = { low: 36, high: 84 } as const;
 
 /**
- * True when a note can be written and played in T9: its place (the letter and octave, the sign
+ * True when a note can be written and played on the trail: its place (the letter and octave, the sign
  * apart) in the range of its clef, and its sound in `SOUND_RANGE`. Dó♭2 is written on a place of the
  * bass clef, but sounds 35: refused. Dó♯6 sounds 85: refused.
  */
-export function playableInT9(note: PitchedNote, clef: Clef): boolean {
+export function writableAndPlayable(note: PitchedNote, clef: Clef): boolean {
   const { low, high } = WRITTEN_RANGE[clef];
   const place = diatonicIndex(note);
   const midi = midiOf(note);

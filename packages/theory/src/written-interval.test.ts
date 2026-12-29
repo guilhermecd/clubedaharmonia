@@ -14,7 +14,7 @@ import {
   isIntervalClass,
   midiOf,
   parsePitchedNote,
-  playableInT9,
+  writableAndPlayable,
   sameClass,
   writtenDirection,
 } from './index';
@@ -32,7 +32,7 @@ function written(clef: Clef): PitchedNote[] {
     .flatMap((note) =>
       ([-1, 0, 1] as Accidental[]).map((accidental) => ({ ...note, note: { ...note.note, accidental } })),
     )
-    .filter((note) => playableInT9(note, clef));
+    .filter((note) => writableAndPlayable(note, clef));
 }
 
 describe('interval classes', () => {

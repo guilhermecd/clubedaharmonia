@@ -12,13 +12,13 @@
  *   on another note, so the register never gives the answer.
  */
 import { type IntervalDirection, simpleSpellings } from '@clube/theory';
-import { evenly, half, pickNew } from '../drawing';
+import { evenly, half, one, pickNew, placed } from '../drawing';
 import type { FindQuestion } from '../keyboard/questions';
-import { pitchName } from '../listen/pitch';
+import { pianoNote } from '../listen/piano';
 import type { ListenOption, ListenPrompt, ListenQuestion, Sound, SoundEvent, TextAnswer } from '../listen/questions';
 import { shuffle } from '../random';
 import type { FamilyDraw } from '../v2/rounds';
-import { family, keysView, one, placedAt, usual } from './t10-common';
+import { family, keysView, usual } from './t10-common';
 
 // ---- sound
 
@@ -31,14 +31,7 @@ export const TOGETHER_DB = -3;
 export const HEARD_LOW = 48;
 export const HEARD_HIGH = 79;
 
-const tone = (midi: number, at: number, levelDb = 0): SoundEvent => ({
-  at,
-  duration: T10_NOTE_SECONDS,
-  pitch: pitchName(midi),
-  instrument: 'piano',
-  levelDb,
-  gain: levelDb === 0 ? 1 : 0.708,
-});
+const tone = (midi: number, at: number): SoundEvent => pianoNote(midi, at, T10_NOTE_SECONDS);
 
 /** Notes one after the other: a repeated one is attacked again. */
 export const inARow = (keys: readonly number[]): Sound => ({
@@ -46,7 +39,7 @@ export const inARow = (keys: readonly number[]): Sound => ({
 });
 /** Two notes in the same instant, as long on the screen as two in a row. */
 export const together = (keys: readonly number[]): Sound => ({
-  events: keys.map((k) => tone(k, 0, TOGETHER_DB)),
+  events: keys.map((k) => ({ ...tone(k, 0), levelDb: TOGETHER_DB, gain: 0.708 })),
   length: T10_ATTACK_SECONDS + T10_NOTE_SECONDS,
 });
 
@@ -225,7 +218,7 @@ export const IN60 = family(
       ),
     );
     const widest = Math.max(...left);
-    const sizes = placedAt(
+    const sizes = placed(
       state,
       want,
       widest,

@@ -8,22 +8,21 @@
  *   apart from the notes, a terminal mark; nothing lit while it plays; heard to the end.
  */
 import {
+  measureUnits,
   type MeterBeats,
   type MeterNote,
+  meterSignature,
   type RhythmSymbol,
   type TimeSignature,
-  measureUnits,
-  meterSignature,
 } from '@clube/theory';
-import { evenly, pickNew } from '../drawing';
+import { evenly, insertedAt, pickNew } from '../drawing';
+import { listenQuestion } from '../listen/listen-question';
 import type { ListenOption } from '../listen/questions';
-import { type Random, pick, shuffle } from '../random';
+import { pick, type Random, shuffle } from '../random';
 import type { Family } from '../v2/rounds';
-import type { RhythmCard, RhythmSequenceQuestion } from './questions';
-import { CARD_GROUP } from './questions';
 import { measuresSound, metricSound } from './meter-sounds';
-import { listenQuestion } from './t5-common';
-import { METER, lineOf, oneBar, timbreOf, timbreOfMeter, unitsOfLine } from './t6-common';
+import { CARD_GROUP, type RhythmCard, type RhythmSequenceQuestion } from './questions';
+import { lineOf, METER, oneBar, timbreOf, timbreOfMeter, unitsOfLine } from './t6-common';
 
 /**
  * Places of the right answer when the sheet asks for each target the same number of times (O1, O2
@@ -88,7 +87,7 @@ export function o2(meters: readonly MeterBeats[], evidence: readonly string[]): 
         state.random,
         meters.filter((b) => b !== target),
       );
-      const order = [...others.slice(0, want), target, ...others.slice(want)];
+      const order = insertedAt(want, target, others);
       return listenQuestion(
         state,
         't6WhichMeter',
@@ -199,7 +198,7 @@ export const O5: Family = {
       if (distractors.length < 2) continue;
       if (state.used.has(`o5:${signature}`)) continue;
       state.used.add(`o5:${signature}`);
-      const order = [...distractors.slice(0, want), target, ...distractors.slice(want)];
+      const order = insertedAt(want, target, distractors);
       const options: ListenOption[] = order.map((line) => ({ kind: 'score', value: oneBar(time, line) }));
       return listenQuestion(state, 't6WhichNotation', [measuresSound(target, time, timbreOf(state))], options, want, {
         meter: time,

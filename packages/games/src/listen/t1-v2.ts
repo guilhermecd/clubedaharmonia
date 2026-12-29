@@ -22,6 +22,15 @@
  * Competencies: one per family, as the YAML gives it (`families.<id>.competency`); CC is
  * conceptual (decision of 19/12/2026): it records C15 but never as listening.
  */
+import { T1_SHEET } from '../trail/generated/t1';
+import {
+  type FamilySource,
+  competenciesFrom,
+  familyCompetencies,
+  levelsInParts,
+  recipeFrom,
+  sheetLevel,
+} from '../v2/from-sheet';
 import { pick, shuffle } from '../random';
 import { type DrawState, evenly, pickNew } from '../drawing';
 import type { Move, SoundSequenceQuestion, StatementQuestion } from '../keyboard/questions';
@@ -44,72 +53,12 @@ import {
 // ---- competencies
 
 /** The competency of each family (YAML `families`). */
-export const T1_FAMILY_COMPETENCIES: Readonly<Record<string, string>> = {
-  CL: 'C15',
-  CP: 'C15',
-  CT: 'C15',
-  CC: 'C15',
-  AG: 'C01',
-  AA: 'C01',
-  AR: 'C01',
-  ATG: 'C01',
-  ATA: 'C01',
-  ATM: 'C01',
-  ATO: 'C01',
-  DV: 'C02',
-  DG: 'C02',
-  DM: 'C02',
-  DI: 'C02',
-  DC: 'C02',
-  DO: 'C02',
-  TC: 'C03',
-  TL: 'C03',
-  TR: 'C03',
-  TI: 'C03',
-  TD: 'C03',
-  TTM: 'C03',
-  TTX: 'C03',
-  TTI: 'C03',
-  TO: 'C03',
-  IF: 'C04',
-  IW: 'C04',
-  IR: 'C04',
-  II: 'C04',
-  IE: 'C04',
-  B2: 'C05',
-  B4: 'C05',
-  BR: 'C05',
-  BD: 'C05',
-  BT: 'C05',
-  BC: 'C05',
-  X1: 'C16',
-  X2: 'C16',
-};
+export const T1_FAMILY_COMPETENCIES: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(familyCompetencies(T1_SHEET)).map(([id, [competency]]) => [id, competency!]),
+);
 
 /** The competency of each objective (YAML `competency` of each level; O21 is transversal). */
-export const T1_OBJECTIVE_COMPETENCIES: Readonly<Record<string, readonly string[]>> = {
-  'T1-O01': ['C15'],
-  'T1-O02': ['C01'],
-  'T1-O03': ['C01'],
-  'T1-O04': ['C01'],
-  'T1-O05': ['C01'],
-  'T1-O06': ['C01'],
-  'T1-O07': ['C02'],
-  'T1-O08': ['C02'],
-  'T1-O09': ['C02'],
-  'T1-O10': ['C02'],
-  'T1-O11': ['C03'],
-  'T1-O12': ['C03'],
-  'T1-O13': ['C03'],
-  'T1-O14': ['C04'],
-  'T1-O15': ['C04'],
-  'T1-O16': ['C04'],
-  'T1-O17': ['C05'],
-  'T1-O18': ['C05'],
-  'T1-O19': ['C05'],
-  'T1-O20': ['C16'],
-  'T1-O22': ['C16'],
-};
+export const T1_OBJECTIVE_COMPETENCIES = competenciesFrom(T1_SHEET);
 
 /** A family that records its competency (and only it): the YAML's, also its upper bound. */
 const recording = (family: Family): Family => {
@@ -1228,14 +1177,14 @@ const X2: Family = {
 // ---- levels
 
 /** A level: its objective, the YAML's competency for it, and its recipe. */
-function level(objective: string, recipe: LevelSpec['recipe'], extra: Partial<LevelSpec> = {}): LevelSpec {
+function level(objective: string, families: FamilySource, extra: Partial<LevelSpec> = {}): LevelSpec {
   return {
     objective,
     objectiveCompetencies: T1_OBJECTIVE_COMPETENCIES[objective] ?? [],
     originCompetencies: T1_OBJECTIVE_COMPETENCIES,
     // each family records its own competency
     evidencedByAll: [],
-    recipe,
+    recipe: recipeFrom(sheetLevel(T1_SHEET, objective).recipe, families),
     ...extra,
   };
 }
@@ -1243,118 +1192,72 @@ function level(objective: string, recipe: LevelSpec['recipe'], extra: Partial<Le
 const pitchLevel = (objective: string) => {
   const gaps = PITCH_GAPS[objective]!;
   return level(objective, [
-    { family: recording(lowOrHigh('AG', gaps)), id: 'AG', count: 4 },
-    { family: recording(lowOrHigh('AA', gaps)), id: 'AA', count: 4 },
-    { family: recording(secondPitch(gaps)), id: 'AR', count: 2 },
+    recording(lowOrHigh('AG', gaps)),
+    recording(lowOrHigh('AA', gaps)),
+    recording(secondPitch(gaps)),
   ]);
 };
 
 /** The levels of T1 in version 2.0 built so far, part by part. */
-export const T1_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
-  'T1.1': [
-    level('T1-O01', [
-      { family: recording(CL), id: 'CL', count: 4 },
-      { family: recording(CP), id: 'CP', count: 2 },
-      { family: recording(CT), id: 'CT', count: 2 },
-      { family: recording(CC), id: 'CC', count: 2 },
-    ]),
-  ],
-  'T1.2': [
-    ...['T1-O02', 'T1-O03', 'T1-O04', 'T1-O05'].map(pitchLevel),
-    level('T1-O06', [
-      { family: recording(ofThree('ATG')), id: 'ATG', count: 3 },
-      { family: recording(ofThree('ATA')), id: 'ATA', count: 2 },
-      { family: recording(ofThree('ATM')), id: 'ATM', count: 2 },
-      { family: recording(ATO), id: 'ATO', count: 3 },
-    ]),
-  ],
-  'T1.3': [
-    level('T1-O07', [
-      { family: recording(DV), id: 'DV', count: 4 },
-      { family: recording(DG(PITCH_GAPS['T1-O02']!)), id: 'DG', count: 6 },
-    ]),
-    level('T1-O08', [
-      { family: recording(DG(PITCH_GAPS['T1-O04']!)), id: 'DG', count: 4 },
-      { family: recording(DM), id: 'DM', count: 6 },
-    ]),
-    // the sheet's exception: one family for the whole level (YAML varietyException)
-    level('T1-O09', [{ family: recording(DI), id: 'DI', count: 10 }], { allowLongRuns: true }),
-    level('T1-O10', [
-      { family: recording(DC), id: 'DC', count: 6 },
-      { family: recording(DO), id: 'DO', count: 4 },
-    ]),
-  ],
-  'T1.4': [
-    level('T1-O11', [
-      { family: recording(shortOrLong('TC', 'T1-O11')), id: 'TC', count: 4 },
-      { family: recording(shortOrLong('TL', 'T1-O11')), id: 'TL', count: 4 },
-      { family: recording(secondLength('T1-O11')), id: 'TR', count: 2 },
-    ]),
-    level('T1-O12', [
-      { family: recording(TI), id: 'TI', count: 6 },
-      { family: recording(TD), id: 'TD', count: 4 },
-    ]),
-    level('T1-O13', [
-      { family: recording(ofThreeLengths('TTM')), id: 'TTM', count: 3 },
-      { family: recording(ofThreeLengths('TTX')), id: 'TTX', count: 2 },
-      { family: recording(ofThreeLengths('TTI')), id: 'TTI', count: 2 },
-      { family: recording(TO), id: 'TO', count: 3 },
-    ]),
-  ],
-  'T1.5': [
-    level('T1-O14', [
-      { family: recording(loudOrSoft('IF', 'T1-O14')), id: 'IF', count: 4 },
-      { family: recording(loudOrSoft('IW', 'T1-O14')), id: 'IW', count: 4 },
-      { family: recording(IR), id: 'IR', count: 2 },
-    ]),
-    level('T1-O15', [
-      { family: recording(II), id: 'II', count: 6 },
-      { family: recording(loudOrSoft('IF', 'T1-O15')), id: 'IF', count: 2 },
-      { family: recording(loudOrSoft('IW', 'T1-O15')), id: 'IW', count: 2 },
-    ]),
-    // the sheet's exception: one family for the whole level (YAML varietyException)
-    level('T1-O16', [{ family: recording(IE), id: 'IE', count: 10 }], { allowLongRuns: true }),
-  ],
-  'T1.6': [
-    level('T1-O17', [
-      { family: recording(whichSource('B2')), id: 'B2', count: 4 },
-      { family: recording(sameAsReference(FIRST_SOURCES, false)), id: 'BR', count: 4 },
-      { family: recording(BT), id: 'BT', count: 2 },
-    ]),
-    level('T1-O18', [
-      { family: recording(whichSource('B4')), id: 'B4', count: 6 },
-      { family: recording(BC), id: 'BC', count: 2 },
-      { family: recording(BD), id: 'BD', count: 2 },
-    ]),
-    level('T1-O19', [
-      { family: recording(whichSource('B4', true)), id: 'B4', count: 6 },
-      { family: recording(sameAsReference(T1_SOURCES, true)), id: 'BR', count: 4 },
-    ]),
-  ],
-  'T1.7': [
-    // the sheet's exception: one family for the whole level (YAML varietyException)
-    level('T1-O20', [{ family: recording(X1), id: 'X1', count: 10 }], { allowLongRuns: true }),
-    // review: each item keeps the conditions and the competency of its objective of origin
-    level('T1-O21', [
-      { family: recording(CL), id: 'CL', count: 1, origin: 'T1-O01' },
-      { family: recording(lowOrHigh('AG', PITCH_GAPS['T1-O04']!)), id: 'AG', count: 1, origin: 'T1-O04' },
-      { family: recording(DO), id: 'DO', count: 1, origin: 'T1-O10' },
-      { family: recording(shortOrLong('TC', 'T1-O11')), id: 'TC', count: 1, origin: 'T1-O11' },
-      { family: recording(II), id: 'II', count: 1, origin: 'T1-O15' },
-      { family: recording(whichSource('B4', true)), id: 'B4', count: 1, origin: 'T1-O19' },
-      { family: recording(X1), id: 'X1', count: 1, origin: 'T1-O20' },
-      { family: recording(ATO), id: 'ATO', count: 1, origin: 'T1-O06' },
-      { family: recording(DC), id: 'DC', count: 1, origin: 'T1-O10' },
-      { family: recording(TO), id: 'TO', count: 1, origin: 'T1-O13' },
-    ]),
-    level('T1-O22', [
-      { family: recording(X2), id: 'X2', count: 4 },
-      { family: recording(CL), id: 'CL', count: 1, origin: 'T1-O01' },
-      { family: recording(lowOrHigh('AA', PITCH_GAPS['T1-O05']!)), id: 'AA', count: 1, origin: 'T1-O05' },
-      { family: recording(DO), id: 'DO', count: 1, origin: 'T1-O10' },
-      { family: recording(shortOrLong('TL', 'T1-O11')), id: 'TL', count: 1, origin: 'T1-O11' },
-      { family: recording(II), id: 'II', count: 1, origin: 'T1-O15' },
-      { family: recording(whichSource('B4', true)), id: 'B4', count: 1, origin: 'T1-O19' },
-    ]),
-  ],
-};
+const LEVELS: readonly LevelSpec[] = [
+  // T1.1
+  level('T1-O01', [recording(CL), recording(CP), recording(CT), recording(CC)]),
+  // T1.2
+  ...['T1-O02', 'T1-O03', 'T1-O04', 'T1-O05'].map(pitchLevel),
+  level('T1-O06', [recording(ofThree('ATG')), recording(ofThree('ATA')), recording(ofThree('ATM')), recording(ATO)]),
+  // T1.3
+  level('T1-O07', [recording(DV), recording(DG(PITCH_GAPS['T1-O02']!))]),
+  level('T1-O08', [recording(DG(PITCH_GAPS['T1-O04']!)), recording(DM)]),
+  // the sheet's exception: one family for the whole level (YAML varietyException)
+  level('T1-O09', [recording(DI)], { allowLongRuns: true }),
+  level('T1-O10', [recording(DC), recording(DO)]),
+  // T1.4
+  level('T1-O11', [
+    recording(shortOrLong('TC', 'T1-O11')),
+    recording(shortOrLong('TL', 'T1-O11')),
+    recording(secondLength('T1-O11')),
+  ]),
+  level('T1-O12', [recording(TI), recording(TD)]),
+  level('T1-O13', [
+    recording(ofThreeLengths('TTM')),
+    recording(ofThreeLengths('TTX')),
+    recording(ofThreeLengths('TTI')),
+    recording(TO),
+  ]),
+  // T1.5
+  level('T1-O14', [recording(loudOrSoft('IF', 'T1-O14')), recording(loudOrSoft('IW', 'T1-O14')), recording(IR)]),
+  level('T1-O15', [recording(II), recording(loudOrSoft('IF', 'T1-O15')), recording(loudOrSoft('IW', 'T1-O15'))]),
+  // the sheet's exception: one family for the whole level (YAML varietyException)
+  level('T1-O16', [recording(IE)], { allowLongRuns: true }),
+  // T1.6
+  level('T1-O17', [recording(whichSource('B2')), recording(sameAsReference(FIRST_SOURCES, false)), recording(BT)]),
+  level('T1-O18', [recording(whichSource('B4')), recording(BC), recording(BD)]),
+  level('T1-O19', [recording(whichSource('B4', true)), recording(sameAsReference(T1_SOURCES, true))]),
+  // T1.7
+  // the sheet's exception: one family for the whole level (YAML varietyException)
+  level('T1-O20', [recording(X1)], { allowLongRuns: true }),
+  // review: each item keeps the conditions and the competency of its objective of origin
+  level('T1-O21', [
+    recording(CL),
+    recording(lowOrHigh('AG', PITCH_GAPS['T1-O04']!)),
+    recording(DO),
+    recording(shortOrLong('TC', 'T1-O11')),
+    recording(II),
+    recording(whichSource('B4', true)),
+    recording(X1),
+    recording(ATO),
+    recording(DC),
+    recording(TO),
+  ]),
+  level('T1-O22', [
+    recording(X2),
+    recording(CL),
+    recording(lowOrHigh('AA', PITCH_GAPS['T1-O05']!)),
+    recording(DO),
+    recording(shortOrLong('TL', 'T1-O11')),
+    recording(II),
+    recording(whichSource('B4', true)),
+  ]),
+];
+
+export const T1_V2 = levelsInParts(T1_SHEET, LEVELS);

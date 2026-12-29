@@ -19,7 +19,7 @@ Registro da implementação da T5 v2.0 (branch `feat/t5-figuras-e-pausas`). A fo
 
 ### Famílias no código
 
-Todas em `packages/games/src/rhythm/` (tabela `T5_FAMILIES` em `t5-v2.ts`, receitas em `T5_RECIPES`, iguais às do YAML; `t5-v2.test.ts` confere os dois).
+Todas em `packages/games/src/rhythm/` (tabela `T5_FAMILIES` em `t5-v2.ts`, as receitas vêm do YAML (`trail/generated/t5.ts`, gerado por `pnpm sheets`)).
 
 | Famílias | Tipo de pergunta (`kind`) | Arquivo |
 |---|---|---|

@@ -32,7 +32,7 @@ import {
 } from '@clube/theory';
 import type { TFunction } from 'i18next';
 import { noteName, pitchName, spelledName } from './note-name';
-import { className, isT10Pairs, semitonesText } from './interval-text';
+import { className, isIntervalPairs, semitonesText } from './interval-text';
 
 type Translate = (key: string, values?: Record<string, unknown>) => string;
 const tr = (t: TFunction) => t as unknown as Translate;
@@ -87,7 +87,7 @@ export function keyStaffLabel(t: TFunction, staff: KeyStaff): string {
 }
 
 /** What a T9 drawing of a `pitch` question shows. */
-export function t9VisualLabel(t: TFunction, v: Extract<PitchVisual, { type: 'keyStaff' | 'keyPair' }>): string {
+export function keysigVisualLabel(t: TFunction, v: Extract<PitchVisual, { type: 'keyStaff' | 'keyPair' }>): string {
   if (v.type === 'keyStaff') return keyStaffLabel(t, v);
   const [first, second] = v.keys.map((signs) => keyStaffLabel(t, { clef: v.clef, signs, notes: [v.note] }));
   return tr(t)('keysig.labels.keyPair', { first, second });
@@ -95,7 +95,7 @@ export function t9VisualLabel(t: TFunction, v: Extract<PitchVisual, { type: 'key
 
 // ---- the `pitch` questions of T9
 
-const T9_ASKS = new Set<PublicPitchQuestion['ask']>([
+const KEYSIG_ASKS = new Set<PublicPitchQuestion['ask']>([
   'whereKey',
   'whereChange',
   'keyAffects',
@@ -117,21 +117,23 @@ const T9_ASKS = new Set<PublicPitchQuestion['ask']>([
 ]);
 
 /** True for a drawing of T9: a staff with its key signature, or bars written under one. */
-const isT9Visual = (v: PitchVisual | undefined): boolean =>
+const showsKeySignature = (v: PitchVisual | undefined): boolean =>
   v?.type === 'keyStaff' || v?.type === 'keyPair' || (v?.type === 'measure' && v.score.key !== undefined);
 
 /**
  * A `pitch` question of T9: its own asks, and the asks of T7 it shares (`soundsHere`,
  * `wrongSounding`) when what they show has a key signature.
  */
-export const isT9Pitch = (q: Pick<PublicPitchQuestion, 'ask' | 'visual' | 'options'>): boolean =>
-  T9_ASKS.has(q.ask) || isT9Visual(q.visual) || q.options.some((o) => o.kind === 'card' && isT9Visual(o.visual));
+export const isKeysigPitch = (q: Pick<PublicPitchQuestion, 'ask' | 'visual' | 'options'>): boolean =>
+  KEYSIG_ASKS.has(q.ask) ||
+  showsKeySignature(q.visual) ||
+  q.options.some((o) => o.kind === 'card' && showsKeySignature(o.visual));
 
 /** AC05: every option right, chosen together. */
 export const choosesMany = (q: Pick<PublicPitchQuestion, 'ask'>): boolean => q.ask === 'affectedNotes';
 
 /** Title and help line of a T9 `pitch` question. */
-export function t9PitchText(t: TFunction, q: PublicPitchQuestion): { title: string; hint?: string } {
+export function keysigPitchText(t: TFunction, q: PublicPitchQuestion): { title: string; hint?: string } {
   const f = tr(t);
   const v = q.visual;
   const title = f(`keysig.asks.${q.ask}`, {
@@ -154,7 +156,7 @@ export function t9PitchText(t: TFunction, q: PublicPitchQuestion): { title: stri
 }
 
 /** The words of a T9 option: a key signature (by places) or numbers marked on the staff. */
-export function t9OptionText(
+export function keysigOptionText(
   t: TFunction,
   option: Extract<PitchOption, { kind: 'key' | 'marks' }>,
   index: number,
@@ -167,7 +169,12 @@ export function t9OptionText(
 }
 
 /** The line of the feedback of a T9 `pitch` question: what is right, and why. */
-export function t9PitchFeedbackLine(t: TFunction, q: PublicPitchQuestion, answer: string, rightIndex: number): string {
+export function keysigPitchFeedbackLine(
+  t: TFunction,
+  q: PublicPitchQuestion,
+  answer: string,
+  rightIndex: number,
+): string {
   const f = tr(t);
   const right = q.options[rightIndex];
   const v = q.visual;
@@ -272,7 +279,7 @@ export function keyCardWords(t: TFunction, card: KeyCard): string {
 }
 
 export const keyPairsTitle = (t: TFunction, q: Pick<PublicKeyPairsQuestion, 'ask'>): string =>
-  tr(t)(isT10Pairs(q) ? `interval.pairs.${q.ask}` : `keysig.pairs.${q.ask}`);
+  tr(t)(isIntervalPairs(q) ? `interval.pairs.${q.ask}` : `keysig.pairs.${q.ask}`);
 
 export function keyPairsFeedback(t: TFunction, result: Result): { title: string; line: string } {
   const f = tr(t);
@@ -284,11 +291,11 @@ export function keyPairsFeedback(t: TFunction, result: Result): { title: string;
 
 // ---- Ache no instrumento of T9 (prompt `keyStaff`)
 
-export type T9FindPrompt = Extract<FindPrompt, { type: 'keyStaff' }>;
-export const isT9Find = (p: FindPrompt): p is T9FindPrompt => p.type === 'keyStaff';
+export type KeysigFindPrompt = Extract<FindPrompt, { type: 'keyStaff' }>;
+export const isKeysigFind = (p: FindPrompt): p is KeysigFindPrompt => p.type === 'keyStaff';
 
 /** Title and help line; one note is always tapped where it is written (its octave shown by the staff). */
-export function t9FindText(t: TFunction, p: T9FindPrompt): { title: string; hint: string } {
+export function keysigFindText(t: TFunction, p: KeysigFindPrompt): { title: string; hint: string } {
   const f = tr(t);
   const many = p.staff.notes.length > 1;
   return {
@@ -297,9 +304,9 @@ export function t9FindText(t: TFunction, p: T9FindPrompt): { title: string; hint
   };
 }
 
-export function t9FindFeedback(
+export function keysigFindFeedback(
   t: TFunction,
-  p: T9FindPrompt,
+  p: KeysigFindPrompt,
   result: Result,
   tapped: readonly number[],
   correctKeys: readonly number[],
@@ -321,7 +328,7 @@ export function t9FindFeedback(
 // ---- Ponha na pauta of T9 (a note under a key signature; a row of notes)
 
 /** The title of a note to write under a key signature (AC43, AC44, AC45). */
-export function t9PlaceTitle(t: TFunction, p: PlacePrompt): string | undefined {
+export function keysigPlaceTitle(t: TFunction, p: PlacePrompt): string | undefined {
   const f = tr(t);
   if (p.type === 'spelled') return f('keysig.place.spelled', { note: spelledName({ letter: p.letter, sign: p.sign }) });
   if (p.type === 'key') return f('keysig.place.key');
@@ -342,13 +349,13 @@ export function rowFeedback(t: TFunction, result: Result, right: number, total: 
 
 // ---- Monte a sequência of T9
 
-const T9_SEQUENCES = new Set<PublicScaleSequenceQuestion['ask']>([
+const KEYSIG_SEQUENCES = new Set<PublicScaleSequenceQuestion['ask']>([
   'signOrder',
   'scaleFromKey',
   'readKeyStaff',
   'readContext',
 ]);
-export const isT9Sequence = (q: Pick<PublicScaleSequenceQuestion, 'ask'>): boolean => T9_SEQUENCES.has(q.ask);
+export const isKeysigSequence = (q: Pick<PublicScaleSequenceQuestion, 'ask'>): boolean => KEYSIG_SEQUENCES.has(q.ask);
 
 /** The sign of an order to build: the one most cards of the bank have (three of the four). */
 function bankSign(q: PublicScaleSequenceQuestion): KeySign {
@@ -356,7 +363,7 @@ function bankSign(q: PublicScaleSequenceQuestion): KeySign {
   return sharps * 2 > q.bank.length ? 'sharp' : 'flat';
 }
 
-export function t9SequenceText(t: TFunction, q: PublicScaleSequenceQuestion): { title: string; hint: string } {
+export function keysigSequenceText(t: TFunction, q: PublicScaleSequenceQuestion): { title: string; hint: string } {
   const f = tr(t);
   const title =
     q.ask === 'signOrder'
@@ -376,9 +383,7 @@ export function t9SequenceText(t: TFunction, q: PublicScaleSequenceQuestion): { 
 
 // ---- Ouça e responda of T9 (`t9…` prompts)
 
-export const isT9Listen = (q: Pick<ListenQuestion, 'prompt'>): boolean => q.prompt.startsWith('t9');
-
-export function t9ListenText(t: TFunction, q: Pick<ListenQuestion, 'prompt'>): { title: string; hint: string } {
+export function keysigListenText(t: TFunction, q: Pick<ListenQuestion, 'prompt'>): { title: string; hint: string } {
   const f = tr(t);
   const same = q.prompt === 't9SameOrDifferent' || q.prompt === 't9MatchReference';
   return { title: f(`listen.questions.${q.prompt}`), hint: f(same ? 'keysig.listen.sameHint' : 'keysig.listen.hint') };

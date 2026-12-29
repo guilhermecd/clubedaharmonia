@@ -9,38 +9,35 @@
  * (`noDuplicateSemanticStimulus`).
  */
 import {
+  classSemitones,
   type Clef,
+  diatonicDistance,
   type IntervalClass,
   type IntervalDirection,
-  type PitchedNote,
-  SIMPLE_CLASSES,
-  classSemitones,
-  diatonicDistance,
   intervalOf,
   isBlackKey,
   midiOf,
   noteAtStep,
-  playableInT9,
+  type PitchedNote,
+  writableAndPlayable,
+  SIMPLE_CLASSES,
   staffPosition,
   writtenDirection,
 } from '@clube/theory';
-import { type DrawState, evenly, pickNew } from '../drawing';
+import { clefInTurn, type DrawState, evenly, pickNew, placed } from '../drawing';
 import type { KeyboardView } from '../keyboard/questions';
-import { clefFor, one, placedAt } from '../keysig/t9-common';
+import { windowAround } from '../keyboard/windows';
 import { shuffle } from '../random';
 import { eachPlaceOnce } from '../recipe';
-import { scaleWindow } from '../scale/t8-common';
 import type { Family, FamilyDraw } from '../v2/rounds';
 import {
+  classKey,
   type IntervalAsk,
   type IntervalClaim,
   type IntervalOption,
   type IntervalQuestion,
   type IntervalVisual,
-  classKey,
 } from './questions';
-
-export { one, placedAt };
 
 /** A class written short, as the sheet does: `cls('3m')`, `cls('5J')`. */
 export function cls(text: string): IntervalClass {
@@ -88,7 +85,7 @@ function enumerate(): void {
       for (const accidental of [-1, 0, 1] as const) {
         const place = noteAtStep(step, clef);
         const note = { ...place, note: { ...place.note, accidental } };
-        if (playableInT9(note, clef)) notes.push(note);
+        if (writableAndPlayable(note, clef)) notes.push(note);
       }
     }
     for (const from of notes) {
@@ -138,7 +135,7 @@ export const pairName = ({ from, to }: Pick<Pair, 'from' | 'to'>): string =>
 export function findPair(state: DrawState, wish: PairWish): Pair | undefined {
   const { interval, notes = usual, accept = () => true, memory = 'pair' } = wish;
   const direction = wish.direction ?? evenly(state, 'T10:direction', DIRECTIONS);
-  const clef = wish.clef ?? clefFor(state, 'T10');
+  const clef = wish.clef ?? clefInTurn(state, 'T10');
   // a repeated note goes nowhere (kept once in the table, as going up)
   const still = classSemitones(interval) === 0 && interval.number === 1;
   const ways: IntervalDirection[] = still
@@ -214,7 +211,7 @@ export const spot = (
   kind: 'noteInterval',
   index: state.index,
   ask,
-  options: placedAt(state, want, wrong, right),
+  options: placed(state, want, wrong, right),
   correctIndex: want,
   spot: true,
 });
@@ -261,7 +258,7 @@ export const classQuestion = (
   lightning(
     input,
     ask,
-    placedAt(input.state, input.want, right, nearClasses(input.state, right, pool)).map(classOption),
+    placed(input.state, input.want, right, nearClasses(input.state, right, pool)).map(classOption),
     input.want,
     more,
   );
@@ -283,7 +280,7 @@ export const valuesAt = (want: number, low: number, high: number, size = 4): num
 
 /** A keyboard with these keys, never showing the answer by its edges; the first one lit when told. */
 export function keysView(state: DrawState, keys: readonly number[], lit: readonly number[] = []): KeyboardView {
-  const view = scaleWindow(state, keys);
+  const view = windowAround(state, keys);
   const first = midiOf(view.first);
   const holdsC4 = first <= 60 && first + Math.round((view.whiteKeys * 12) / 7) > 60;
   return { ...view, lit, ...(holdsC4 ? { reference: 60 } : { minimap: true }) };

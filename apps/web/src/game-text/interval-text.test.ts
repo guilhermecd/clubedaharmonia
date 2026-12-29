@@ -15,9 +15,9 @@ import {
   intervalQuestionText,
   pairArrow,
   semitonesText,
-  t10FindText,
-  t10PlaceFeedback,
-  t10PlaceTitle,
+  intervalFindText,
+  intervalPlaceFeedback,
+  intervalPlaceTitle,
   tonesText,
 } from './interval-text';
 import { findFeedback, findPromptText } from './keyboard-text';
@@ -61,24 +61,24 @@ describe('T10 · words of the intervals', () => {
   });
 
   it('asks for keys and for notes on the staff without an octave number', () => {
-    expect(t10FindText(t, { type: 'semitones', from: n('A4'), value: 3, direction: 'down' }).title).toBe(
+    expect(intervalFindText(t, { type: 'semitones', from: n('A4'), value: 3, direction: 'down' }).title).toBe(
       'A partir do Lá, toque 3 semitons abaixo.',
     );
     const sixth = { number: 6, quality: 'minor' } as const;
-    expect(t10FindText(t, { type: 'interval', from: n('E4'), interval: sixth, direction: 'up' }).title).toBe(
+    expect(intervalFindText(t, { type: 'interval', from: n('E4'), interval: sixth, direction: 'up' }).title).toBe(
       'A partir do Mi, toque uma 6ª menor acima.',
     );
-    expect(t10FindText(t, { type: 'interval', from: n('E4'), interval: { number: 1, quality: 'perfect' } }).title).toBe(
-      'A partir do Mi, toque um uníssono justo.',
-    );
-    expect(t10PlaceTitle(t, { type: 'change', from: n('C4'), to: n('A4'), interval: sixth })).toBe(
+    expect(
+      intervalFindText(t, { type: 'interval', from: n('E4'), interval: { number: 1, quality: 'perfect' } }).title,
+    ).toBe('A partir do Mi, toque um uníssono justo.');
+    expect(intervalPlaceTitle(t, { type: 'change', from: n('C4'), to: n('A4'), interval: sixth })).toBe(
       'Dó – Lá: mude a segunda nota para formar uma 6ª menor.',
     );
   });
 
   it('tells a wrong sign, another octave and another name with the same sound apart', () => {
     const p = { type: 'interval', from: n('C4'), interval: { number: 3, quality: 'minor' }, direction: 'up' } as const;
-    const said = (written: string) => t10PlaceFeedback(t, p, n(written), n('Eb4'), 'partial').line;
+    const said = (written: string) => intervalPlaceFeedback(t, p, n(written), n('Eb4'), 'partial').line;
     expect(said('E4')).toContain('falta acertar o sinal: é Mi♭');
     expect(said('Eb5')).toContain('outra oitava');
     expect(said('D#4')).toContain('O som é o mesmo, mas a escrita pedida é Mi♭');

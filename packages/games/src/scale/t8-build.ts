@@ -13,15 +13,19 @@
  * The keyboard proves the pitch, never the spelling: EM26, EM27, EM33 and EM34 grade keys; EM24 and
  * EM25 grade names.
  */
-import { LETTERS, type PitchedNote, midiOf, pitchedNote } from '@clube/theory';
-import { evenly } from '../drawing';
+import { midiOf, type PitchedNote } from '@clube/theory';
+import { evenly, placed } from '../drawing';
+import { windowAround } from '../keyboard/windows';
+import { nameOf } from '../pitch/names';
+import { pitchQuestion, spotQuestion } from '../pitch/pitch-question';
 import type { PitchOption } from '../pitch/questions';
-import { nameOf, pitchQuestion, placed, spotQuestion } from '../pitch/t7-common';
 import { pick, shuffle } from '../random';
 import type { Family } from '../v2/rounds';
 import type { ScaleItem } from './questions';
-import { ALTERED_DEGREES, type ScaleId, otherNames, scaleName, scaleRun, scaleWindow } from './t8-common';
-import { type ScaleChoice, extraOf, outsideOf, scaleSequence } from './t8-order';
+import { scaleSequence, SPELLING_BANK } from './scale-sequence';
+import { ALTERED_DEGREES, type ScaleId, scaleName, scaleRun } from './scales';
+import { otherNames } from './t8-common';
+import { extraOf, outsideOf, type ScaleChoice } from './t8-order';
 
 /**
  * EM24: "Em Ré maior, qual nome completa o grau 3?": the scale with that place empty, and four names:
@@ -54,11 +58,6 @@ export const EM24 = (scaleOf: ScaleChoice): Family => ({
     );
   },
 });
-
-/** Every name with no sign, ♯ and ♭ (7 × 3), in the order of the letters: the bank of EM25. */
-export const SPELLING_BANK: readonly ScaleItem[] = LETTERS.flatMap((letter) =>
-  ([0, 1, -1] as const).map((accidental): ScaleItem => ({ kind: 'name', note: pitchedNote(letter, 4, accidental) })),
-);
 
 const bankItem = (p: PitchedNote): ScaleItem =>
   SPELLING_BANK.find(
@@ -124,7 +123,7 @@ export const scaleSegmentPath = (id: 'EM26' | 'EM33', scaleOf: ScaleChoice): Fam
       Array.from({ length: 8 - steps }, (_, i) => i),
     );
     const keys = run.slice(from, from + steps + 1);
-    const view = scaleWindow(state, keys);
+    const view = windowAround(state, keys);
     return {
       kind: 'find' as const,
       index: state.index,

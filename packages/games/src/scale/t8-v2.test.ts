@@ -2,31 +2,28 @@
  * T8 · Escala maior, v1.1: the code against the sheet (`CONFIGURACAO.yaml`), and every
  * question of many drawn rounds against the rules of music and of the sheet.
  */
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import {
-  MAJOR_STEPS_DOWN,
-  MAJOR_STEPS_UP,
-  type PitchedNote,
   belongsToMajor,
   isBlackKey,
   keyboard,
+  MAJOR_STEPS_DOWN,
+  MAJOR_STEPS_UP,
   majorScale,
   midiOf,
   noteAtStep,
   pitchedNote,
+  type PitchedNote,
   sameNote,
   samePitchedNote,
   stepsOf,
   toScientificPitch,
 } from '@clube/theory';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import {
   AUTHORIZED_STAGES,
-  type TrailAnswer,
-  type TrailQuestion,
-  type V2Question,
   availableStages,
   drawEvidencedRound,
   gradeAnswer,
@@ -35,26 +32,24 @@ import {
   publicQuestion,
   questionSignatures,
   rightAnswerOf,
+  type TrailAnswer,
   trailFor,
+  type TrailQuestion,
+  type V2Question,
 } from '../index';
 import type { FindQuestion, PlaceQuestion } from '../keyboard/questions';
 import { midiOfPitchName } from '../listen/pitch';
 import type { ListenQuestion } from '../listen/questions';
 import type { NoteName, NotePairsQuestion, PitchOption, PitchQuestion } from '../pitch/questions';
 import { T8 } from '../trail/t8';
-import { type ScaleSequenceQuestion, filledRow, gradeScaleSequence, rowPitches, scaleItemKey } from './questions';
-import { SPELLING_BANK } from './t8-build';
-import { T8_ATTACK_SECONDS, T8_NOTE_SECONDS, scaleOfName, scaleRun } from './t8-common';
-import { MAJOR_SHAPE, NOT_MAJOR } from './t8-listen';
-import {
-  T8_FAMILIES,
-  T8_FINAL_VARIANTS,
-  T8_MODALITIES,
-  T8_OBJECTIVES,
-  T8_OBJECTIVE_COMPETENCIES,
-  T8_RECIPES,
-  T8_REVIEW_SOURCES,
-} from './t8-v2';
+import { VARIANT_NAMES } from '../v2';
+import { playedCounts, playedLines } from '../v2/played-recipes';
+import { filledRow, gradeScaleSequence, rowPitches, scaleItemKey, type ScaleSequenceQuestion } from './questions';
+import { SPELLING_BANK } from './scale-sequence';
+import { MAJOR_SHAPE, scaleOfName, scaleRun } from './scales';
+import { T8_ATTACK_SECONDS, T8_NOTE_SECONDS } from './t8-common';
+import { NOT_MAJOR } from './t8-listen';
+import { T8_FAMILIES, T8_MODALITIES, T8_OBJECTIVE_COMPETENCIES } from './t8-v2';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the YAML is read as it is */
 const sheet = parse(
@@ -111,15 +106,12 @@ describe('T8 follows its sheet', () => {
   });
 
   it('each level has the objective, dimension and recipe of the sheet; 22 objectives', () => {
-    const objectives = Object.values(T8_OBJECTIVES).flat();
-    expect(objectives.map(([id, text]) => ({ id, objective: text }))).toEqual(
-      sheet.levels.map((l: any) => ({ id: l.id, objective: l.objective })),
-    );
+    expect(sheet.levels).toHaveLength(22);
     for (const level of sheet.levels) {
       const [part, n] = [level.id.split('.').slice(0, 2).join('.'), Number(level.id.split('.N')[1])];
       expect(levelSpec(part, n)!.objective).toBe(level.id);
       if (!level.recipe) continue;
-      expect(T8_RECIPES[level.id], level.id).toEqual(level.recipe);
+      expect(playedCounts(part, n), level.id).toEqual(level.recipe);
       expect(Object.keys(T8_FAMILIES[level.id]!), level.id).toEqual(Object.keys(level.recipe));
       expect(T8_OBJECTIVE_COMPETENCIES[level.id], level.id).toEqual([level.competency]);
     }
@@ -134,7 +126,7 @@ describe('T8 follows its sheet', () => {
       expect(T8_MODALITIES[f.id], f.id).toBeDefined();
     }
     // 21 regular levels and the three variants of the review
-    expect(Object.keys(T8_RECIPES).length + T8_FINAL_VARIANTS.length).toBe(24);
+    expect(Object.keys(T8_FAMILIES).length + VARIANT_NAMES.length).toBe(24);
     expect(new Set(sheet.families.map((f: any) => f.game)).size).toBe(7);
     // the variant: the families of Caminho das notas draw paths
     for (const f of sheet.families.filter((x: any) => x.variant === 'pitch_path')) {
@@ -159,17 +151,12 @@ describe('T8 follows its sheet', () => {
   });
 
   it('the review plays A, B, C with the families, origins and scales of the sheet', () => {
-    for (const [i, v] of T8_FINAL_VARIANTS.entries()) {
-      const ours = T8_REVIEW_SOURCES[v];
+    for (const [i, v] of VARIANT_NAMES.entries()) {
+      // the scale of each source is checked question by question below
       expect(
-        ours.map((s) => s.family),
+        playedLines('T8.10', 1, i).map((l) => [l.id, l.origin]),
         v,
-      ).toEqual(sheet.review[v].map((s: any) => s.family));
-      for (const [j, s] of sheet.review[v].entries()) {
-        if (s.origin_level) expect(ours[j]!.origin, `${v} ${s.family}`).toBe(s.origin_level);
-        if (s.origin_by_scale) expect(ours[j]!.byScale, `${v} ${s.family}`).toEqual(s.origin_by_scale);
-        if (s.scale && !s.origin_by_scale) expect(ours[j]!.scale, `${v} ${s.family}`).toBe(s.scale);
-      }
+      ).toEqual(sheet.review[v].map((s: any) => [s.family, s.origin_by_scale ? undefined : s.origin_level]));
       for (let seed = 0; seed < 40; seed++) {
         const round = drawEvidencedRound('T8.10', 1, seed * 31 + 7, 0, i);
         expect(round.map((q) => q.family).sort(), v).toEqual(sheet.review[v].map((s: any) => s.family).sort());

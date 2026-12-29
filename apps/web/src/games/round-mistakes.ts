@@ -11,9 +11,9 @@ import { rhythmOptionWords } from '../game-text/rhythm-text';
 import { noteOfStaffText } from '../game-text/staff-game-text';
 import { gameName, substageTitle } from '../game-text/trail-text';
 import { noteName } from '../game-text/note-name';
-import { isT7Find, pitchOptionText } from '../game-text/pitch-text';
-import { isT9Find } from '../game-text/keysig-text';
-import { intervalOptionText, isDrawnInterval, isT10Find, isT10Place } from '../game-text/interval-text';
+import { isPitchFind, pitchOptionText } from '../game-text/pitch-text';
+import { isKeysigFind } from '../game-text/keysig-text';
+import { intervalOptionText, isDrawnInterval, isIntervalFind, isIntervalPlace } from '../game-text/interval-text';
 import { nearestStep } from '../game-text/write-text';
 
 /** An answer already graded by the API. */
@@ -67,7 +67,7 @@ export function roundMistakes(
         { right: intervalOptionText(t, right, rightAt), chosen: intervalOptionText(t, chosen, chosenAt), subject },
       ];
     }
-    if ((q.kind === 'find' && isT10Find(q.prompt)) || (q.kind === 'place' && isT10Place(q.prompt))) {
+    if ((q.kind === 'find' && isIntervalFind(q.prompt)) || (q.kind === 'place' && isIntervalPlace(q.prompt))) {
       return [{ right: '', chosen: '', subject: part ? substageTitle(t, part) : gameName(t, q.kind) }];
     }
     if (q.kind === 'notePairs') return [{ right: '', chosen: '', subject: gameName(t, 'pairs') }];
@@ -77,11 +77,11 @@ export function roundMistakes(
       q.kind === 'keySignature' ||
       q.kind === 'keyPairs' ||
       (q.kind === 'place' && q.key !== undefined) ||
-      (q.kind === 'find' && isT9Find(q.prompt))
+      (q.kind === 'find' && isKeysigFind(q.prompt))
     ) {
       return [{ right: '', chosen: '', subject: part ? substageTitle(t, part) : gameName(t, gameOfT9(q.kind)) }];
     }
-    if (q.kind === 'find' && isT7Find(q.prompt)) {
+    if (q.kind === 'find' && isPitchFind(q.prompt)) {
       return [{ right: '', chosen: '', subject: part ? substageTitle(t, part) : gameName(t, 'find') }];
     }
     if (q.kind === 'place' && q.signs && q.prompt.type === 'spelled') {

@@ -9,31 +9,30 @@
  * - stems (O04): lone notes inside the staff, one voice; the 3rd line takes both ways and is
  *   never an error; HE exactly one stem against the rule.
  */
-import { type Clef, type Figure, type Stem, isRightStem, noteAtStep, stemSide } from '@clube/theory';
-import { type DrawState, evenly, pickVaried } from '../drawing';
+import { type Clef, type Figure, isRightStem, noteAtStep, type Stem, stemSide } from '@clube/theory';
+import { type DrawState, evenly, insertedAt, pickVaried } from '../drawing';
+import { listenQuestion, twoSounds } from '../listen/listen-question';
 import type { ListenOption, Sound } from '../listen/questions';
 import { pick, shuffle } from '../random';
-import type { Family } from '../v2/rounds';
 import { eachPlaceOnce } from '../recipe';
+import type { Family } from '../v2/rounds';
+import { type FigureTrait, type RhythmSpotCard, type RhythmSpotQuestion, TRAIT_FIGURE } from './questions';
+import { clickPattern, eventsSound } from './sounds';
 import {
   BEAT,
+  comparePair,
   FIVE,
   FOUR,
-  comparePair,
   group,
-  listenQuestion,
-  nameOption,
   namedSpot,
+  nameOption,
   orderedPick,
   rhythmQuestion,
   stemFor,
   symbolOption,
-  twoSounds,
-  unitsOption,
   unitsOfFigure,
+  unitsOption,
 } from './t5-common';
-import { type FigureTrait, type RhythmSpotCard, type RhythmSpotQuestion, TRAIT_FIGURE } from './questions';
-import { clickPattern, eventsSound } from './sounds';
 
 // ---- T5.1 O pulso (by ear)
 
@@ -465,7 +464,7 @@ export const VE: Family = {
       state.random,
       FIVE.filter((f) => f !== absent && f !== wrong),
     );
-    const figures = [...others.slice(0, want), wrong, ...others.slice(want)];
+    const figures = insertedAt(want, wrong, others);
     const options: RhythmSpotCard[] = figures.map((figure) => ({
       type: 'valued',
       figure,

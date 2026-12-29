@@ -7,7 +7,7 @@
  * - The five key signatures assessed: Dó (none), Sol (Fá♯), Ré (Fá♯ Dó♯), Fá (Si♭), Si♭ (Si♭ Mi♭).
  *   Lá and Mi♭ are references of the Laboratório, never drawn here.
  * - Places of the sheet: treble clef Lá3 to Dó6, bass clef Dó2 to Mi4; sounds from Dó2 to Dó6
- *   (`playableInT9`).
+ *   (`writableAndPlayable`).
  * - Notes without a time signature are isolated attacks, each read on its own (a sign of one never
  *   holds for the next); notes in bars follow the rule of the bar (`resolveBars`).
  * - Sound: isolated attacks on the piano, 400 ms each, one every 500 ms, 600 ms between two sounds
@@ -18,50 +18,41 @@ import {
   type Clef,
   type KeySignSymbol,
   type Letter,
-  type Note,
-  type PitchedNote,
-  type PrintedSign,
-  type WrittenEvent,
-  type WrittenNote,
-  QUARTER_BEAT,
-  keySignatureOf,
-  keySymbols,
-  unitsOf,
   midiOf,
+  type Note,
   noteAtStep,
   pitchedNote,
-  playableInT9,
+  type PitchedNote,
+  writableAndPlayable,
+  type PrintedSign,
+  QUARTER_BEAT,
   resolveBars,
   signOfAccidental,
   staffPosition,
+  unitsOf,
+  type WrittenNote,
 } from '@clube/theory';
 import type { DrawState } from '../drawing';
 import type { KeyboardView } from '../keyboard/questions';
-import { pitchName } from '../listen/pitch';
+import { windowAround } from '../keyboard/windows';
+import { pianoNote, RUN_ATTACK_SECONDS, RUN_NOTE_SECONDS } from '../listen/piano';
 import type { Sound, SoundEvent } from '../listen/questions';
+import { nameKey, nameOf } from '../pitch/names';
 import type { NoteName } from '../pitch/questions';
-import { nameKey, nameOf } from '../pitch/t7-common';
-import { pick, shuffle } from '../random';
 import type { MeterScore } from '../rhythm/meter-questions';
 import { BEAT_SECONDS, NOTE_GAP } from '../rhythm/sounds';
-import { type ScaleId, T8_SCALES, T8_ATTACK_SECONDS, T8_NOTE_SECONDS, scaleWindow, tonicOf } from '../scale/t8-common';
+import { MAJOR_SCALES, type ScaleId, tonicOf } from '../scale/scales';
 import type { KeyStaff } from './questions';
-
-export { type ScaleId, scaleName, tonicOf } from '../scale/t8-common';
+import { scoreSounds } from './score';
+import { keyNames, signsOf } from './signatures';
 
 /** The five key signatures of T9, by the tonic of their major scale, in the order of the sheet. */
-export const T9_KEYS: readonly ScaleId[] = T8_SCALES;
+export const T9_KEYS: readonly ScaleId[] = MAJOR_SCALES;
 /** With sharps (Sol, Ré) and with flats (Fá, Si♭). */
 export const SHARP_KEYS: readonly ScaleId[] = ['G', 'D'];
 export const FLAT_KEYS: readonly ScaleId[] = ['F', 'Bb'];
 /** The key signatures of one sign (T9.1, CC01): Fá♯ or Si♭. */
 export const ONE_SIGN_KEYS: readonly ScaleId[] = ['G', 'F'];
-
-/** The altered names of a key signature, in the order written (Ré: Fá♯, Dó♯). */
-export const keyNames = (id: ScaleId): Note[] => keySignatureOf(tonicOf(id));
-
-/** The signs of a key signature drawn on a clef. */
-export const signsOf = (id: ScaleId, clef: Clef): KeySignSymbol[] => keySymbols(keyNames(id), clef);
 
 /** The key signature of drawn conventional signs (back from `signsOf`). */
 export const keyIdOf = (signs: readonly KeySignSymbol[], clef: Clef): ScaleId | undefined =>
@@ -99,7 +90,7 @@ export const soundOfNote = (note: WrittenNote, key: readonly Note[]): PitchedNot
 
 /** True when every note can be written on the clef and played (sheet: Dó♭2 and Dó♯6 refused). */
 export const allPlayable = (notes: readonly PitchedNote[], clef: Clef): boolean =>
-  notes.every((n) => playableInT9(n, clef));
+  notes.every((n) => writableAndPlayable(n, clef));
 
 /** A staff of T9: the clef, the key signature drawn by the convention, and isolated notes. */
 export const keyStaff = (
@@ -111,7 +102,6 @@ export const keyStaff = (
 
 /** The name of a sounding pitch as an option shows it ("Fá♯"; a natural, with no sign). */
 export const nameOfPitch = (p: PitchedNote): NoteName => nameOf(p);
-export { nameKey };
 
 /** The names of a key signature as names ("Fá♯", "Dó♯"). */
 export const namesOfKey = (id: ScaleId): NoteName[] =>
@@ -120,23 +110,11 @@ export const namesOfKey = (id: ScaleId): NoteName[] =>
 /** A natural name ("Fá"), the letter alone. */
 export const naturalName = (letter: Letter): NoteName => ({ letter, sign: 'none' });
 
-/** A pitched note of a name in octave 4 (names shown without octave; kept for the contract). */
-export const pitchOfName = (n: NoteName, octave = 4): PitchedNote =>
-  pitchedNote(n.letter, octave, n.sign === 'sharp' ? 1 : n.sign === 'flat' ? -1 : 0);
-
-/** Picks a clef in turn within the round (each family alone keeps its own turn). */
-export const clefFor = (state: DrawState, key: string): Clef => {
-  const order = (state.halves.get(`clef:${key}`) as Clef[] | undefined) ?? [];
-  if (order.length === 0) order.push(...shuffle(state.random, ['treble', 'bass'] as const));
-  state.halves.set(`clef:${key}`, order);
-  return order.pop()!;
-};
-
 /** The written places a note may take on a clef in T9 (inside the staff and one ledger line). */
 export const placesOn = (clef: Clef): number[] => {
   const out: number[] = [];
   for (let step = -2; step <= 10; step++) {
-    if (playableInT9(noteAtStep(step, clef), clef)) out.push(step);
+    if (writableAndPlayable(noteAtStep(step, clef), clef)) out.push(step);
   }
   return out;
 };
@@ -147,49 +125,17 @@ export const placesOfLetter = (letter: Letter, clef: Clef): number[] =>
 
 // ---- sound
 
-/** Seconds a note of an isolated attack sounds, and from one attack to the next (T8's values). */
-export const T9_NOTE_SECONDS = T8_NOTE_SECONDS;
-export const T9_ATTACK_SECONDS = T8_ATTACK_SECONDS;
+/** Seconds a note of an isolated attack sounds, and from one attack to the next (the run of T8). */
+export const T9_NOTE_SECONDS = RUN_NOTE_SECONDS;
+export const T9_ATTACK_SECONDS = RUN_ATTACK_SECONDS;
 
-const piano = (midi: number, at: number, duration: number): SoundEvent => ({
-  at: Math.round(at * 1000) / 1000,
-  duration: Math.round(duration * 1000) / 1000,
-  pitch: pitchName(midi),
-  instrument: 'piano',
-  levelDb: 0,
-  gain: 1,
-});
+const piano = (midi: number, at: number, duration: number): SoundEvent =>
+  pianoNote(midi, Math.round(at * 1000) / 1000, Math.round(duration * 1000) / 1000);
 
 /** Isolated attacks, one every 500 ms, each 400 ms, all at the same level. */
 export const attacksSound = (notes: readonly PitchedNote[]): Sound => ({
   events: notes.map((n, i) => piano(midiOf(n), i * T9_ATTACK_SECONDS, T9_NOTE_SECONDS)),
 });
-
-/** The written events of the bars of a score, for `resolveBars` (a tie: the next note is its continuation). */
-export function barsOf(score: Pick<MeterScore, 'notes' | 'bars'>): WrittenEvent[][] {
-  const bars: WrittenEvent[][] = [[]];
-  score.notes.forEach((n, i) => {
-    if (i > 0 && score.bars.includes(i)) bars.push([]);
-    const bar = bars.at(-1)!;
-    if (n.rest) {
-      bar.push({ rest: true });
-      return;
-    }
-    if (!n.pitch) throw new Error('a note of T9 has its place');
-    const tied = i > 0 && score.notes[i - 1]!.tie === true;
-    bar.push({
-      letter: n.pitch.note.letter,
-      octave: n.pitch.octave,
-      sign: n.sign ?? 'none',
-      ...(tied ? { tiedFromPrevious: true } : {}),
-    });
-  });
-  return bars;
-}
-
-/** The pitch each note of a score sounds under the key signature of the score (null for a rest). */
-export const scoreSounds = (score: MeterScore, key: readonly Note[]): (PitchedNote | null)[] =>
-  resolveBars(barsOf(score), key);
 
 /**
  * The sound of written bars under a key signature: each attack at its time, as long as its figure
@@ -230,7 +176,7 @@ export function keyboardFor(state: DrawState, keys: readonly number[]): Keyboard
   const around = keys.flatMap((k) => [k, k + 12 <= 84 ? k + 12 : k - 12]).filter((k) => k >= 36 && k <= 84);
   for (const set of [around, keys]) {
     try {
-      const view = scaleWindow(state, set);
+      const view = windowAround(state, set);
       const last = midiOf(view.first) + 30;
       const holdsC4 = midiOf(view.first) <= 60 && last >= 60;
       return holdsC4 ? { ...view, reference: 60 } : { ...view, minimap: true };
@@ -242,15 +188,6 @@ export function keyboardFor(state: DrawState, keys: readonly number[]): Keyboard
 }
 
 // ---- options
-
-/** Places the right item at `want` among the others, which are shuffled. */
-export function placedAt<T>(state: DrawState, want: number, right: T, others: readonly T[]): T[] {
-  const rest = shuffle(state.random, others);
-  return [...rest.slice(0, want), right, ...rest.slice(want)];
-}
-
-/** A random item. */
-export const one = <T>(state: DrawState, items: readonly T[]): T => pick(state.random, items);
 
 /** The five key signatures by name in the order of the sheet, and the letter of their tonic. */
 export const tonicLetter = (id: ScaleId): Letter => tonicOf(id).letter;

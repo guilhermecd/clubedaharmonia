@@ -9,38 +9,37 @@
  *   length change; a tie is never a second attack.
  */
 import {
+  diatonicShift,
   type Figure,
-  type MeterBeats,
+  measureUnits,
   METER_BEATS,
+  type MeterBeats,
   type MeterNote,
+  notesUnits,
   type PitchedNote,
   type RhythmSymbol,
-  diatonicShift,
-  measureUnits,
-  notesUnits,
   unitsOf,
 } from '@clube/theory';
-import { type DrawState, evenly, pickNew, pickVaried } from '../drawing';
+import { type DrawState, evenly, pickNew, pickVaried, placed } from '../drawing';
+import { listenQuestion, twoSounds } from '../listen/listen-question';
 import type { ListenQuestion } from '../listen/questions';
 import { pick, shuffle } from '../random';
 import type { Family } from '../v2/rounds';
 import type { MeterScore } from './meter-questions';
 import { measuresSound, notesSound } from './meter-sounds';
-import { listenQuestion, twoSounds } from './t5-common';
 import { distinctOfFour } from './t6-bars';
 import {
   A4,
-  METER,
-  STAFF_NOTES,
   barsScore,
   lineOf,
+  METER,
   meterQuestion,
   n,
   oneBar,
-  placeCard,
   placeInOrder,
   scoreOption,
   scoreVisual,
+  STAFF_NOTES,
   symbolKey,
   symbolOfUnits,
   symbolOption,
@@ -272,7 +271,7 @@ export function notATie(id: 'L3' | 'L6'): Family {
           const { pair: _pair, ...rest } = c;
           return rest;
         };
-        const options = placeCard(state, plain(wrong), good.map(plain), want);
+        const options = placed(state, want, plain(wrong), good.map(plain));
         return meterQuestion(state, 'notATie', undefined, options.map(scoreOption), want, { spot: true });
       }
       throw new Error(`no ${id} fits`);
@@ -458,7 +457,7 @@ export const P3: Family = {
       const right = alone(tiedPair(pair[0], pair[1], A4));
       const others = shuffle(state.random, pairCards(pair, true).slice(1));
       const distractors = [pairCards(pair, true)[0]!, ...others.slice(0, 2)];
-      const cards = placeCard(state, right, distractors, want);
+      const cards = placed(state, want, right, distractors);
       return meterQuestion(
         state,
         'sameSoundWriting',
@@ -585,7 +584,7 @@ export const P7: Family = {
         const pair = EQUIVALENT[figure];
         const right = alone(tiedPair(pair[0], pair[1], A4));
         const distractors = shuffle(state.random, pairCards(pair, false)).slice(0, 3);
-        const cards = placeCard(state, right, distractors, want);
+        const cards = placed(state, want, right, distractors);
         return meterQuestion(
           state,
           'sameSoundWriting',

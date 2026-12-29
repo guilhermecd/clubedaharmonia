@@ -1,9 +1,10 @@
 /**
- * T9 · Armaduras de clave, v1.1 (consolidation of 21/12/2026 over the approved v1.0): the recipe of
- * each of the 22 levels (sheet `docs/trilha/T9-armaduras-de-clave/FICHA.md`, `CONFIGURACAO.yaml`
- * `levels`, `CC01_aprovada`, `cotas_T9_4_N2`, `variantes_AC53`, `excecoes`). The families are in
+ * T9 · Armaduras de clave, v1.1 (consolidation of 21/12/2026 over the approved v1.0): how each
+ * family of the 22 levels is drawn (sheet `docs/trilha/T9-armaduras-de-clave/FICHA.md`; the recipes,
+ * CC01 and the review come from its `CONFIGURACAO.yaml`; `cotas_T9_4_N2`, `variantes_AC53` and
+ * `excecoes` are rules of the round, written here). The families are in
  * `t9-function.ts`, `t9-signs.ts`, `t9-scales.ts`, `t9-build.ts`, `t9-read.ts`, `t9-local.ts` and
- * `t9-listen.ts`; `t9-v2.test.ts` reads the YAML and checks that both agree.
+ * `t9-listen.ts`.
  *
  * Evidence (`EVIDENCIAS-POR-FAMILIA.md`): T9 has 25 objectives in 22 levels, so each question records
  * the objective of its family (`T9-O14`), never all of its level's; AC53 records O18 or O19 by the
@@ -14,118 +15,26 @@
  */
 import { type Random, shuffle } from '../random';
 import type { PlannedSlot, RecipeLine } from '../recipe';
-import { longestRun, rightAnswerKey } from '../keyboard/rounds';
-import type { Family, LevelSpec, Modality, V2Question } from '../v2/rounds';
+import type { ScaleId } from '../scale/scales';
+import { T9_SHEET } from '../trail/generated/t9';
+import type { SheetLevel, SheetLine } from '../trail/sheet';
+import { familyObjectives, levelsFrom, objectiveDimensions, regularLevel, reviewLevel } from '../v2/from-sheet';
+import { answerRunAtMost, recordedAs } from '../v2/level-rules';
+import type { Family, LevelSpec, Modality } from '../v2/rounds';
 import { buildKey, completeKey, convertKey } from './t9-build';
-import { type ScaleId, T9_KEYS } from './t9-common';
+import { T9_KEYS } from './t9-common';
 import { AC01, AC02, AC03, AC04, AC05, AC06, AC07, AC08, type KeyChoice, keysIn } from './t9-function';
 import { AC56, AC57, AC59, AC60, AC61, AC62, AC63 } from './t9-listen';
-import {
-  AC46,
-  AC47,
-  AC48,
-  AC49,
-  AC50,
-  AC51,
-  AC52,
-  AC53,
-  AC54,
-  AC55,
-  type ContextOperation,
-  type ContextVariant,
-} from './t9-local';
+import { AC46, AC47, AC48, AC49, AC50, AC51, AC52, AC53, AC54, AC55, type ContextOperation } from './t9-local';
 import { AC37, AC38, AC39, AC40, AC41, AC42, AC43, AC44, AC45 } from './t9-read';
 import { AC23, AC24, AC25, AC26, AC27, AC28, AC29, AC30 } from './t9-scales';
 import { orderGap, otherClefKey, signCounts, signOrder, signPlace, whichSigns, wrongKey } from './t9-signs';
 
-/** The levels of T9, by part, with what the level asks (`OBJETIVOS-DE-APRENDIZAGEM.md`, "Condições v1.1"). */
-export const T9_LEVELS = {
-  'T9.1': [
-    ['T9.1.N1', 'Distinguir clave, armadura e local; identificar nome afetado'],
-    ['T9.1.N2', 'Aplicar alcance a outros registros e após barra'],
-  ],
-  'T9.2': [
-    ['T9.2.N1', 'Reconhecer um sustenido nas duas claves e aplicar alcance'],
-    ['T9.2.N2', 'Ordenar e reconhecer dois sustenidos'],
-  ],
-  'T9.3': [
-    ['T9.3.N1', 'Reconhecer um bemol e aplicar alcance'],
-    ['T9.3.N2', 'Ordenar e reconhecer dois bemóis'],
-  ],
-  'T9.4': [
-    ['T9.4.N1', 'Extrair alterações da escala maior completa'],
-    ['T9.4.N2', 'Associar armadura à maior correspondente e reconstruir escala'],
-    ['T9.4.N3', 'Verificar fórmula e localizar incompatibilidade'],
-  ],
-  'T9.5': [
-    ['T9.5.N1', 'Construir e completar 0 a 2 sinais em sol e fá'],
-    ['T9.5.N2', 'Converter entre claves e construir sem prefixo'],
-  ],
-  'T9.6': [
-    ['T9.6.N1', 'Ler nota efetiva e achar altura exata'],
-    ['T9.6.N2', 'Ler e tocar sequência de 3 a 5 notas sem locais'],
-    ['T9.6.N3', 'Escrever notas e sequências sem repetir sinais fixos'],
-  ],
-  'T9.7': [
-    ['T9.7.N1', 'Aplicar acidente local absoluto'],
-    ['T9.7.N2', 'Aplicar persistência e substituição no compasso'],
-    ['T9.7.N3', 'Distinguir outra oitava e novo compasso'],
-    ['T9.7.N4', 'Interpretar sustentação e novo ataque'],
-  ],
-  'T9.8': [
-    ['T9.8.N1', 'Discriminar e corresponder sequências sonoras'],
-    ['T9.8.N2', 'Associar áudio a pauta, armadura e sinal compatíveis'],
-    ['T9.8.N3', 'Verificar execução sonora da partitura'],
-  ],
-  'T9.9': [['T9.9.N1', 'Recuperar e transferir operações para trechos inéditos']],
-} as const;
+/** The objective of each family (AC53: the one of its variant). */
+export const T9_FAMILY_OBJECTIVES = familyObjectives(T9_SHEET);
 
-/** The objective of each family (`families[].objetivo`; AC53 by its variant). */
-export const T9_FAMILY_OBJECTIVES: Readonly<Record<string, string>> = Object.fromEntries(
-  (
-    [
-      [['AC01', 'AC02', 'AC03'], 'O01'],
-      [['AC04', 'AC05'], 'O02'],
-      [['AC06', 'AC07', 'AC08'], 'O03'],
-      [['AC09', 'AC10', 'AC11', 'AC12'], 'O04'],
-      [['AC13', 'AC14', 'AC15'], 'O05'],
-      [['AC16', 'AC17', 'AC18', 'AC19'], 'O06'],
-      [['AC20', 'AC21', 'AC22'], 'O07'],
-      [['AC23', 'AC24', 'AC25'], 'O08'],
-      [['AC26', 'AC27'], 'O09'],
-      [['AC28', 'AC29', 'AC30'], 'O10'],
-      [['AC31', 'AC32'], 'O11'],
-      [['AC33', 'AC34'], 'O12'],
-      [['AC35', 'AC36'], 'O13'],
-      [['AC37', 'AC38', 'AC39'], 'O14'],
-      [['AC40', 'AC41', 'AC42'], 'O15'],
-      [['AC43', 'AC44', 'AC45'], 'O16'],
-      [['AC46', 'AC47', 'AC48'], 'O17'],
-      [['AC49', 'AC50'], 'O18'],
-      [['AC51', 'AC52', 'AC53'], 'O19'],
-      [['AC54', 'AC55'], 'O20'],
-      [['AC56', 'AC57', 'AC58'], 'O21'],
-      [['AC59', 'AC60', 'AC61'], 'O22'],
-      [['AC62', 'AC63'], 'O23'],
-    ] as const
-  ).flatMap(([ids, objective]) => ids.map((id) => [id, `T9-${objective}`])),
-);
-
-/** The dimension of C21 of each objective (`OBJETIVOS-DE-APRENDIZAGEM.md`). */
-export const T9_OBJECTIVE_DIMENSIONS: Readonly<Record<string, string>> = Object.fromEntries(
-  (
-    [
-      ['C21.a', [1, 2, 3]],
-      ['C21.b', [4, 5, 6, 7]],
-      ['C21.c', [8, 9, 10]],
-      ['C21.d', [11, 12, 13]],
-      ['C21.e', [14, 15, 16, 17, 18, 19, 20]],
-      ['C21.f', [21, 22, 23]],
-    ] as const
-  ).flatMap(([dimension, objectives]) =>
-    objectives.map((n) => [`T9-O${String(n).padStart(2, '0')}`, dimension] as const),
-  ),
-);
+/** The dimension of C21 of each objective. */
+export const T9_OBJECTIVE_DIMENSIONS = objectiveDimensions(T9_SHEET);
 
 /** How each family is answered (`EVIDENCIAS-POR-FAMILIA.md`, "Modalidades e atribuição v1.1"). */
 export const T9_MODALITIES: Readonly<Record<string, Modality>> = {
@@ -164,15 +73,11 @@ const dimensionOf = (id: string): string => {
 function recorded(family: Family): Family {
   const modality = T9_MODALITIES[family.id];
   if (!modality) throw new Error(`T9 has no evidence for ${family.id}`);
-  const dimension = dimensionOf(family.id);
-  const objective = T9_FAMILY_OBJECTIVES[family.id]!;
-  return {
-    ...family,
-    evidence: () => [dimension],
-    possibleCompetencies: [dimension],
+  return recordedAs(family, {
+    central: dimensionOf(family.id),
     modality,
-    objectiveOf: family.objectiveOf ?? (() => objective),
-  };
+    objective: T9_FAMILY_OBJECTIVES[family.id]!,
+  });
 }
 
 const ANY = keysIn(T9_KEYS);
@@ -226,40 +131,8 @@ export const T9_FAMILIES: Readonly<Record<string, Readonly<Record<string, Family
   'T9.8.N3': families(AC62, AC63, AC59),
 };
 
-/** The recipes of the YAML (`levels[].recipe`), in its order. */
-export const T9_RECIPES: Readonly<Record<string, Readonly<Record<string, number>>>> = {
-  'T9.1.N1': { AC01: 2, AC02: 3, AC03: 1, AC04: 2, AC05: 2 },
-  'T9.1.N2': { AC04: 1, AC05: 2, AC06: 3, AC07: 2, AC08: 2 },
-  'T9.2.N1': { AC09: 1, AC10: 2, AC12: 2, AC05: 2, AC06: 3 },
-  'T9.2.N2': { AC09: 2, AC10: 2, AC11: 1, AC12: 1, AC13: 1, AC14: 1, AC15: 2 },
-  'T9.3.N1': { AC16: 1, AC17: 2, AC19: 2, AC05: 2, AC06: 3 },
-  'T9.3.N2': { AC16: 2, AC17: 2, AC18: 1, AC19: 1, AC20: 1, AC21: 1, AC22: 2 },
-  'T9.4.N1': { AC23: 4, AC24: 4, AC25: 2 },
-  'T9.4.N2': { AC26: 4, AC27: 3, AC28: 3 },
-  'T9.4.N3': { AC23: 1, AC24: 1, AC26: 1, AC29: 4, AC30: 3 },
-  'T9.5.N1': { AC31: 4, AC32: 1, AC33: 4, AC34: 1 },
-  'T9.5.N2': { AC31: 1, AC33: 1, AC35: 4, AC36: 4 },
-  'T9.6.N1': { AC37: 4, AC38: 4, AC39: 2 },
-  'T9.6.N2': { AC37: 1, AC40: 3, AC41: 3, AC42: 3 },
-  'T9.6.N3': { AC37: 1, AC42: 1, AC43: 3, AC44: 3, AC45: 2 },
-  'T9.7.N1': { AC46: 4, AC47: 3, AC48: 3 },
-  'T9.7.N2': { AC49: 4, AC50: 3, AC53: 3 },
-  'T9.7.N3': { AC51: 4, AC52: 4, AC53: 2 },
-  'T9.7.N4': { AC54: 4, AC55: 4, AC52: 1, AC53: 1 },
-  'T9.8.N1': { AC56: 4, AC57: 6 },
-  'T9.8.N2': { AC59: 4, AC60: 3, AC61: 3 },
-  'T9.8.N3': { AC62: 4, AC63: 5, AC59: 1 },
-};
-
-/** CC01 (P326–P329): the recovery lines of T9.2.N1 and T9.3.N1 and the objective each keeps. */
-export const T9_RECOVERY: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  'T9.2.N1': { AC05: 'T9-O02', AC06: 'T9-O03' },
-  'T9.3.N1': { AC05: 'T9-O02', AC06: 'T9-O03' },
-};
-
 /** The semantic answer of a question: three in a row at most. */
-const answerRunOk = (questions: readonly V2Question[]) =>
-  longestRun(questions.map((q) => rightAnswerKey(q.question))) <= 3;
+const answerRunOk = answerRunAtMost(3);
 
 /** Indexes of the slots of a family. */
 const slotsOf = (slots: readonly PlannedSlot<Family>[], id: string) =>
@@ -314,141 +187,63 @@ const PREPARE: Readonly<Record<string, LevelSpec['prepare']>> = {
   'T9.7.N3': contextPrepare(() => ['octave', 'bar']),
 };
 
-/** The objectives of a level's questions and their dimensions, as the sheet lists them. */
-function competenciesOf(level: string): string[] {
-  const recovery = T9_RECOVERY[level] ?? {};
-  const ids = Object.keys(T9_RECIPES[level]!).filter((id) => !(id in recovery));
-  return [...new Set(ids.map(dimensionOf))];
-}
+/** The dimensions of a level: the ones of its families, but for the recovery lines (CC01, P326–P329). */
+const competenciesOf = (level: SheetLevel): string[] => [
+  ...new Set(level.recipe.filter((line) => !line.origin).map((line) => dimensionOf(line.id))),
+];
 
 /** Origins of the recovery lines and of the review: the dimension of each objective. */
 const ORIGIN_DIMENSIONS: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
   Object.entries(T9_OBJECTIVE_DIMENSIONS).map(([objective, dimension]) => [objective, [dimension]]),
 );
 
-/** A regular level: each question records its family's objective and dimension. */
-function regular(level: string): LevelSpec {
-  const list = T9_FAMILIES[level]!;
-  const recovery = T9_RECOVERY[level] ?? {};
-  const prepare = PREPARE[level];
-  return {
-    objective: level,
-    objectiveCompetencies: competenciesOf(level),
-    evidencedByAll: [],
-    originCompetencies: ORIGIN_DIMENSIONS,
-    recipe: Object.entries(T9_RECIPES[level]!).map(([id, count]): RecipeLine<Family> => ({
-      family: list[id]!,
-      id,
-      count,
-      ...(recovery[id] ? { origin: recovery[id] } : {}),
-    })),
-    ...(prepare ? { prepare } : {}),
-    check: answerRunOk,
-  };
-}
-
-/** One question of a review variant (`levels[T9.9.N1].variantes`). */
-interface ReviewSource {
-  readonly family: string;
-  /** The level the family is drawn as. */
-  readonly from: string;
-  /** The operation of AC53 in TR-B (alcance entre registros). */
-  readonly operation?: ContextOperation;
-}
-
-/** The sources of the final review: items 1 to 9 recover (O24), item 10 integrates (O25). */
-export const T9_REVIEW_SOURCES: Readonly<Record<'A' | 'B' | 'C', readonly ReviewSource[]>> = {
-  A: [
-    { family: 'AC02', from: 'T9.1.N1' },
-    { family: 'AC10', from: 'T9.2.N2' },
-    { family: 'AC17', from: 'T9.3.N2' },
-    { family: 'AC24', from: 'T9.4.N1' },
-    { family: 'AC31', from: 'T9.5.N2' },
-    { family: 'AC38', from: 'T9.6.N1' },
-    { family: 'AC46', from: 'T9.7.N1' },
-    { family: 'AC56', from: 'T9.8.N1' },
-    { family: 'AC60', from: 'T9.8.N2' },
-    { family: 'AC50', from: 'T9.7.N2' },
-  ],
-  B: [
-    { family: 'AC07', from: 'T9.1.N2' },
-    { family: 'AC13', from: 'T9.2.N2' },
-    { family: 'AC20', from: 'T9.3.N2' },
-    { family: 'AC26', from: 'T9.4.N2' },
-    { family: 'AC36', from: 'T9.5.N2' },
-    { family: 'AC40', from: 'T9.6.N2' },
-    { family: 'AC49', from: 'T9.7.N2' },
-    { family: 'AC59', from: 'T9.8.N2' },
-    { family: 'AC62', from: 'T9.8.N3' },
-    { family: 'AC53', from: 'T9.7.N3', operation: 'octave' },
-  ],
-  C: [
-    { family: 'AC08', from: 'T9.1.N2' },
-    { family: 'AC15', from: 'T9.2.N2' },
-    { family: 'AC22', from: 'T9.3.N2' },
-    { family: 'AC30', from: 'T9.4.N3' },
-    { family: 'AC35', from: 'T9.5.N2' },
-    { family: 'AC44', from: 'T9.6.N3' },
-    { family: 'AC54', from: 'T9.7.N4' },
-    { family: 'AC57', from: 'T9.8.N1' },
-    { family: 'AC63', from: 'T9.8.N3' },
-    { family: 'AC55', from: 'T9.7.N4' },
-  ],
+/**
+ * The level each family of the review is drawn as (sheet "T9.9 · Revisão"), when more than one level
+ * has it: the sheet's review gives only the families.
+ */
+const REVIEW_LEVELS: Readonly<Record<string, string>> = {
+  AC10: 'T9.2.N2',
+  AC17: 'T9.3.N2',
+  AC24: 'T9.4.N1',
+  AC26: 'T9.4.N2',
+  AC31: 'T9.5.N2',
+  AC59: 'T9.8.N2',
 };
 
-/** The variant of AC53 in TR-B, fixed before the draw. */
-const TR_B_VARIANT: ContextVariant = 'alcance';
+/** TR-B: AC53 on "alcance entre registros", fixed before the draw. */
+const OCTAVE_CONTEXT = recorded(AC53(SIGNED, 'alcance'));
+const TR_B: Family = {
+  ...OCTAVE_CONTEXT,
+  draw: (input) => OCTAVE_CONTEXT.draw({ ...input, extra: { operation: 'octave' satisfies ContextOperation } }),
+};
+
+function reviewFamily(id: string): Family {
+  if (id === 'AC53') return TR_B;
+  const levels = Object.keys(T9_FAMILIES).filter((level) => id in T9_FAMILIES[level]!);
+  const level = REVIEW_LEVELS[id] ?? (levels.length === 1 ? levels[0]! : undefined);
+  if (!level) throw new Error(`the review of T9 must say the level of ${id}`);
+  return T9_FAMILIES[level]![id]!;
+}
 
 /**
- * A family of the review: it records O24 (O25 for the integrating item) as its objective and its
- * family's objective as the origin (AC53: the one of its variant), with the origin's dimension.
+ * A variant of the review: items 1 to 9 recover (O24), item 10 integrates (O25). Each records that
+ * as its objective and its family's objective as the origin (AC53: the one of its variant).
  */
-function reviewLine(source: ReviewSource, integrating: boolean): RecipeLine<Family> {
-  const { family: id, from, operation } = source;
-  const base = operation ? recorded(AC53(SIGNED, TR_B_VARIANT)) : T9_FAMILIES[from]?.[id];
-  if (!base) throw new Error(`T9 has no family ${from}/${id}`);
-  const originOf = base.objectiveOf!;
-  const family: Family = {
-    ...base,
-    objectiveOf: () => (integrating ? 'T9-O25' : 'T9-O24'),
-    originOf,
-    ...(operation
-      ? {
-          draw: (input) => base.draw({ ...input, extra: { operation } }),
-        }
-      : {}),
+const reviewRecipe = (lines: readonly SheetLine[]): RecipeLine<Family>[] =>
+  lines.map(({ id, count }, i) => {
+    const base = reviewFamily(id);
+    const objective = i === lines.length - 1 ? 'T9-O25' : 'T9-O24';
+    return { family: { ...base, objectiveOf: () => objective, originOf: base.objectiveOf! }, id, count };
+  });
+
+/** The levels of each part of T9: the one without families of its own is the review. */
+export const T9_V2 = levelsFrom(T9_SHEET, (level) => {
+  const families = T9_FAMILIES[level.id];
+  if (!families) return reviewLevel(level, reviewRecipe, ORIGIN_DIMENSIONS, { check: answerRunOk });
+  const prepare = PREPARE[level.id];
+  return {
+    ...regularLevel(level, families, competenciesOf(level), { ...(prepare ? { prepare } : {}), check: answerRunOk }),
+    // the recovery lines keep their origin (O02, O03)
+    originCompetencies: ORIGIN_DIMENSIONS,
   };
-  return { family, id, count: 1 };
-}
-
-const reviewRecipe = (variant: 'A' | 'B' | 'C') =>
-  T9_REVIEW_SOURCES[variant].map((source, i, all) => reviewLine(source, i === all.length - 1));
-
-/** The variants of the final review, in the order they are played (D11: A, B, C). */
-export const T9_FINAL_VARIANTS = ['A', 'B', 'C'] as const;
-
-/** T9.9.N1: one variant per good round; a round under 8 plays it again, new. Three good rounds. */
-const REVIEW: LevelSpec = {
-  objective: 'T9.9.N1',
-  objectiveCompetencies: [],
-  evidencedByAll: [],
-  originCompetencies: ORIGIN_DIMENSIONS,
-  recipe: reviewRecipe('A'),
-  variants: T9_FINAL_VARIANTS.map(reviewRecipe),
-  check: answerRunOk,
-};
-
-const levelsOf = (part: Exclude<keyof typeof T9_LEVELS, 'T9.9'>) => T9_LEVELS[part].map(([id]) => regular(id));
-
-/** The levels of each part of T9. */
-export const T9_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
-  'T9.1': levelsOf('T9.1'),
-  'T9.2': levelsOf('T9.2'),
-  'T9.3': levelsOf('T9.3'),
-  'T9.4': levelsOf('T9.4'),
-  'T9.5': levelsOf('T9.5'),
-  'T9.6': levelsOf('T9.6'),
-  'T9.7': levelsOf('T9.7'),
-  'T9.8': levelsOf('T9.8'),
-  'T9.9': [REVIEW],
-};
+});

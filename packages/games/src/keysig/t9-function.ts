@@ -14,36 +14,33 @@
  */
 import {
   type Clef,
-  LETTERS,
   type Letter,
-  type PitchedNote,
-  type WrittenNote,
+  LETTERS,
   midiOf,
   noteAtStep,
   pitchedNote,
+  type PitchedNote,
   timeSignature,
+  type WrittenNote,
 } from '@clube/theory';
-import { evenly } from '../drawing';
+import { clefInTurn, evenly, one } from '../drawing';
 import type { FindQuestion } from '../keyboard/questions';
+import { pitchQuestion, spotQuestion } from '../pitch/pitch-question';
 import type { PitchOption, PitchWord } from '../pitch/questions';
-import { pitchQuestion, spotQuestion } from '../pitch/t7-common';
 import { shuffle } from '../random';
 import type { MeterScore } from '../rhythm/meter-questions';
+import type { ScaleId } from '../scale/scales';
 import type { Family, FamilyDraw } from '../v2/rounds';
 import type { KeyFunction, KeyPairsQuestion } from './questions';
+import { keyNames, signsOf } from './signatures';
 import {
-  ONE_SIGN_KEYS,
-  type ScaleId,
-  clefFor,
-  keyNames,
-  keyStaff,
   keyboardFor,
+  keyStaff,
   nameOfPitch,
   naturalName,
-  one,
+  ONE_SIGN_KEYS,
   placesOfLetter,
   placesOn,
-  signsOf,
   soundOfNote,
   writtenAt,
 } from './t9-common';
@@ -104,7 +101,7 @@ export const AC01 = (keyOf: KeyChoice): Family => ({
   draw: (input) => {
     const { state, want } = input;
     const key = keyOf(input);
-    const clef = clefFor(state, 'AC01');
+    const clef = clefInTurn(state, 'AC01');
     const [clefN, timeN, localN] = numbersFor(input, 4, want + 1);
     const staff = keyStaff(clef, key, [localNote(input, key, clef)], {
       time: timeSignature(one(state, [2, 4] as const)),
@@ -129,7 +126,7 @@ export const AC02 = (keyOf: KeyChoice): Family => ({
   options: 3,
   draw: (input) => {
     const { state, want } = input;
-    const clef = clefFor(state, 'AC02');
+    const clef = clefInTurn(state, 'AC02');
     const case_ = CHANGE_WORDS[want]!;
     // the empty key signature too, where it does not make the answer: a local sign or no change
     const empty = case_ !== 'fromKey' && evenly(state, 'AC02:empty', [true, false, false]);
@@ -171,7 +168,7 @@ export const AC03 = (keyOf: KeyChoice): Family => ({
   draw: (input): KeyPairsQuestion => {
     const { state } = input;
     const key = keyOf(input);
-    const clef = clefFor(state, 'AC03');
+    const clef = clefInTurn(state, 'AC03');
     const [clefN, keyN, localN] = shuffle(state.random, [1, 2, 3]);
     const functions = shuffle(state.random, ['reference', 'fixed', 'local'] as const);
     const of: Readonly<Record<number, KeyFunction>> = { [clefN!]: 'reference', [keyN!]: 'fixed', [localN!]: 'local' };
@@ -201,7 +198,7 @@ export const AC04 = (keyOf: KeyChoice): Family => ({
   draw: (input) => {
     const { state, want } = input;
     const key = keyOf(input);
-    const clef = clefFor(state, 'AC04');
+    const clef = clefInTurn(state, 'AC04');
     const letter = alteredLetter(key);
     const step = signsOf(key, clef)[0]!.step;
     const copied = noteAtStep(step, clef === 'treble' ? 'bass' : 'treble').note.letter;
@@ -240,7 +237,7 @@ export const AC05 = (keyOf: KeyChoice): Family => ({
     const { state } = input;
     for (let tries = 0; tries < 50; tries++) {
       const key = keyOf(input);
-      const clef = clefFor(state, 'AC05');
+      const clef = clefInTurn(state, 'AC05');
       const letter = alteredLetter(key);
       const places = placesOfLetter(letter, clef);
       if (places.length < 2) continue;
@@ -295,7 +292,7 @@ export const AC06 = (keyOf: KeyChoice): Family => ({
   draw: (input) => {
     const { state } = input;
     const key = keyOf(input);
-    const clef = clefFor(state, 'AC06');
+    const clef = clefInTurn(state, 'AC06');
     const letter = alteredLetter(key);
     const affected = evenly(state, 'AC06:affected', [true, true, false]);
     const steps = placesOn(clef).filter((s) => (noteAtStep(s, clef).note.letter === letter) === affected);
@@ -346,7 +343,7 @@ export const AC07 = (keyOf: KeyChoice): Family => ({
   draw: (input) => {
     const { state, want } = input;
     const key = keyOf(input);
-    const clef = clefFor(state, 'AC07');
+    const clef = clefInTurn(state, 'AC07');
     const affected = evenly(state, 'AC07:affected', [true, false]);
     const { score, note } = afterBarScore(input, key, clef, affected);
     const right = soundOfNote(note, keyNames(key));
@@ -372,7 +369,7 @@ export const AC08 = (keyOf: KeyChoice): Family => ({
     const { state, want } = input;
     for (let tries = 0; tries < 50; tries++) {
       const key = keyOf(input);
-      const clef = clefFor(state, 'AC08');
+      const clef = clefInTurn(state, 'AC08');
       const letter = alteredLetter(key);
       const places = shuffle(state.random, placesOfLetter(letter, clef));
       if (places.length < 2) continue;

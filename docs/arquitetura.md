@@ -158,7 +158,44 @@ recarrega por `onContextReplaced`. Depois que a página sai da tela (tela bloque
 
 Não basta testar os nomes das notas, os símbolos, o resultado da correção, a existência de uma chamada ao player ou a estrutura do objeto de áudio: os defeitos da EM25 (T8) e da AC40, AC43 e AC44 (T9) passavam em todos esses testes e tocavam a nota errada. Testes parametrizados e funções compartilhadas evitam duplicação (exemplos: `packages/games/src/keysig/t9-v2.test.ts`, bloco "the sound the player receives"; `apps/web/src/games/TrailRound.test.tsx`, "Ponha na pauta: the pitch sent to the audio"; `PitchCardExample.test.tsx`). Vale para toda etapa nova a partir da T9 (T10 Intervalos, T11 Escalas menores, T12 Tríades e cifras) e para todo som novo ou alterado; não obriga a reescrever a suíte histórica, cuja auditoria retroativa, se necessária, é decisão à parte.
 
-## 4. Mecânica nova (T5 à T12): o caminho
+## 4. Etapa nova e mecânica nova
+
+### Etapas plug and play (diretriz permanente, 29/12/2026)
+
+**Uma etapa nova entra, antes de tudo, por configuração, parâmetros e conteúdo pedagógico.** Vale para todas as etapas, as de hoje e as que vierem:
+
+- **Compartilhado:** mecânicas, componentes visuais, responsividade, áudio, correção, progressão, persistência e geração de rodadas são os mesmos para toda etapa.
+- **Extensão, não cópia:** o que uma etapa precisa e outra pode vir a usar entra na arquitetura compartilhada, com nome do que faz.
+- **Características, não identificador:** o comportamento se decide pelo tipo e pelos campos da pergunta (`kind`, `ask`, `prompt`, `visual`...), não pelo nome da etapa. O identificador só decide o que é mesmo de uma parte: o conteúdo (cartão, objetivos, figurinha) e as poucas falas que dependem do que já foi ensinado.
+- **Mecânica nova** só quando as existentes não atendem à ficha.
+- **Sem duplicação** de código, configuração ou regra; **sem abstração especulativa**: extrair quando há um segundo uso real.
+- **Regra musical é código.** Não transformar algoritmo em configuração artificial.
+
+**Fonte única: o `CONFIGURACAO.yaml`.** Partes, níveis, jogos, famílias, objetivos, receitas (cotas) e origens das revisões são escritos só nele. `pnpm sheets` (`packages/games/scripts/sheets.ts`) gera `packages/games/src/trail/generated/tN.ts`, dados tipados (`StageSheet`) que vão para o git e nunca se editam à mão; o app não lê YAML ao rodar. `trail/generated.test.ts` falha se o arquivo gerado não for o do YAML, também na faixa `yaml` do CI. A ordem das linhas de uma receita no YAML alimenta o sorteio: trocá-la muda as rodadas.
+
+| O quê | Onde |
+|---|---|
+| Etapa e partes a partir da ficha | `trail/stage-from-sheet.ts` (`stageFrom`) |
+| Receitas, níveis, revisões, competências e objetivos | `v2/from-sheet.ts` |
+| Regras de uma rodada (repetição de resposta, registro da família) | `v2/level-rules.ts` |
+| Notas, teclado, escalas, armaduras, pauta com som, som de piano | `pitch/`, `keyboard/`, `scale/`, `keysig/`, `listen/` (arquivos sem número de etapa) |
+| O que se diz de uma pergunta de ouvido, por assunto | `apps/web/src/game-text/listen-subjects.ts` |
+
+**Dependências:** arquivo de etapa (`tN-*.ts`) não importa o de outra; o que as duas usam mora num arquivo do assunto (`trail/stage-modules.test.ts` confere).
+
+**Valores gravados não mudam de nome.** Os `prompt` `t5…` a `t10…` estão no contrato e nas rodadas gravadas; o nome é histórico e não diz a etapa em jogo. Valor novo leva o nome do assunto.
+
+**Exemplo: criar uma etapa que só usa mecânicas existentes**
+
+1. Ficha e `CONFIGURACAO.yaml` aprovados em `docs/trilha/TN-.../`; a etapa entra em `BUILT` (`scripts/sheets.ts`) e `pnpm sheets` gera os dados.
+2. `trail/tN.ts`: `stageFrom(TN_SHEET, { block, games })`, e a etapa em `STAGES`.
+3. `<assunto>/tN-v2.ts`: uma tabela que liga cada família ao gerador do assunto com os seus parâmetros, e os níveis montados por `v2/from-sheet.ts`; registro em `v2/index.ts`. Só o estímulo que ainda não existe pede função nova, com teste.
+4. Conteúdo: textos (`packages/i18n`), objetivos (`GOAL_SOURCES`), cartões e figurinhas.
+5. Rodam sozinhos para a etapa nova: diversidade, variedade, contratos, API, telas, responsividade, retomada e memória.
+
+Se faltar uma mecânica, vale também o caminho abaixo.
+
+### Mecânica nova: o caminho
 
 1. `packages/theory`: a música (regras, grafia), com teste.
 2. `packages/games`: o tipo da pergunta (em `TrailQuestion` e `PublicQuestion`), o sorteio, a
@@ -323,6 +360,7 @@ Este documento concentra as regras permanentes; o CLAUDE.md é o resumo operacio
 | Resposta a caminho: espera dita na faixa do retorno, limite de 15 s, resposta não confirmada travada | Em revisão | Fase 9.1, seção 4 deste documento |
 | Som conferido contra a música: teste das alturas enviadas ao player em toda atividade com som | Consolidada (28/12/2026) | Seção 3 deste documento; origem nos defeitos da EM25 e da T9 ([T9](trilha/T9-armaduras-de-clave/IMPLEMENTACAO.md#revisão-de-28122026-o-som)) |
 | Diversidade das questões: receita nova avaliada quanto à diversidade antes da aprovação; assinatura, resposta por valor, posição sem reposição, candidatas por lugar e rodada inteira no motor; guarda permanente em todo nível e variante | Consolidada (Fase 11.1, PR #82; rodada inteira e guarda permanente, PR #86) | Seção 4 deste documento; [auditoria de repetitividade](auditorias/repetitividade/README.md) |
+| Etapas plug and play: configuração antes de código, `CONFIGURACAO.yaml` como fonte única com TypeScript gerado, comportamento pelas características da pergunta | Em revisão (29/12/2026) | Seção 4 deste documento |
 | Memória das 3 últimas rodadas do nível na Trilha: preferência, não proibição; a rodada depende do histórico, a correção da cópia gravada | Consolidada (Fase 11.2, PR #83; ressalvas no comparativo, seção 6) | Seção 4 deste documento; [comparativo](auditorias/repetitividade/COMPARATIVO-FASE-11-2.md) |
 
 Pendências não são autorizações de implementação: observabilidade dos registros inválidos, formato histórico de answers.question, avisos de dependências de desenvolvimento e conferência de homologação permanecem no registro da Fase 6.2. As necessidades específicas da T5 à T12 devem ser confirmadas nas fichas vigentes, não inferidas exclusivamente da auditoria histórica.

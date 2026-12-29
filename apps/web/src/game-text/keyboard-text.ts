@@ -13,6 +13,7 @@ import type { TFunction } from 'i18next';
 import { t7FindFeedback, t7FindText } from './pitch-text';
 import { t8FindFeedback, t8FindText } from './scale-text';
 import { t9FindFeedback, t9FindText } from './keysig-text';
+import { t10FindFeedback, t10FindText } from './interval-text';
 import { staffTouchFeedback, touchNames } from './staff-game-text';
 
 /** Dó-Ré-Mi name of a letter (stage 1 has no letters on screen). */
@@ -103,6 +104,10 @@ export function findPromptText(t: TFunction, prompt: FindPrompt, taps: number): 
     // T9: notes read under a key signature
     case 'keyStaff':
       return t9FindText(t, prompt);
+    case 'semitones':
+    case 'interval':
+    case 'heard':
+      return t10FindText(t, prompt);
   }
 }
 
@@ -286,6 +291,10 @@ function promptFeedback(
       return t8FindFeedback(t, prompt, result, tapped, undefined, correctKeys);
     case 'keyStaff':
       return t9FindFeedback(t, prompt, result, tapped, correctKeys);
+    case 'semitones':
+    case 'interval':
+    case 'heard':
+      return t10FindFeedback(t, prompt, result, correctKeys[0]!);
   }
 }
 

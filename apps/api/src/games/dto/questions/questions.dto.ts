@@ -59,6 +59,7 @@ import {
 } from './rhythm.dto.js';
 import { NotePairsQuestionDto, PathSequenceQuestionDto, PitchQuestionDto } from './pitch.dto.js';
 import { ScaleSequenceQuestionDto } from './scale.dto.js';
+import { IntervalQuestionDto } from './interval.dto.js';
 import { KeyPairsQuestionDto, KeySignatureQuestionDto } from './keysig.dto.js';
 
 const INDEX = { example: 0, description: 'Position in the round, from 0' };
@@ -80,6 +81,9 @@ export class FindQuestionDto {
   readonly groupArea?: boolean;
   @ApiPropertyOptional({ description: 'T2 v2.0 (R3): select every key asked for, then "Pronto"' })
   readonly multiSelect?: boolean;
+  @ApiPropertyOptional({ description: 'T10 (IN72): the sound is heard to its end before the key is sent' })
+  readonly mustHear?: boolean;
+  @ApiPropertyOptional({ description: 'T10 (IN72): with the sound of the app on' }) readonly soundRequired?: boolean;
 }
 
 /** A keyboard to look at, not to tap, with 2 answers. */
@@ -201,6 +205,9 @@ export class ListenQuestionDto {
     description: 'T9: the staff shown (AC60: the notes; AC61–AC63: the score)',
   })
   readonly keyStaff?: KeyStaffDto;
+  @ApiPropertyOptional({ example: 3, description: 'T10 (IN70): the distance asked for' }) readonly semitones?: number;
+  @ApiPropertyOptional({ example: 2, description: 'T10 (IN79): from this attack (from 1) to the next one' })
+  readonly between?: number;
 }
 
 /** Ache o erro: 4 cards, one with the wrong name. */
@@ -369,6 +376,7 @@ export const QUESTION_DTOS = {
   scaleSequence: ScaleSequenceQuestionDto,
   keySignature: KeySignatureQuestionDto,
   keyPairs: KeyPairsQuestionDto,
+  noteInterval: IntervalQuestionDto,
 } as const;
 
 /** A question as the device gets it. */

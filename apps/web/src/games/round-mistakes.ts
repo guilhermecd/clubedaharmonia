@@ -13,6 +13,7 @@ import { gameName, substageTitle } from '../game-text/trail-text';
 import { noteName } from '../game-text/note-name';
 import { isT7Find, pitchOptionText } from '../game-text/pitch-text';
 import { isT9Find } from '../game-text/keysig-text';
+import { intervalOptionText, isDrawnInterval, isT10Find, isT10Place } from '../game-text/interval-text';
 import { nearestStep } from '../game-text/write-text';
 
 /** An answer already graded by the API. */
@@ -54,6 +55,21 @@ export function roundMistakes(
         },
       ];
     }
+    // T10: a word, a number, a class or a distance says what was missed; cards, staves and keys do not
+    if (q.kind === 'noteInterval') {
+      const rightAt = g.result.correctIndex ?? -1;
+      const chosenAt = 'optionIndex' in g.answer ? g.answer.optionIndex : -1;
+      const right = q.options[rightAt];
+      const chosen = q.options[chosenAt];
+      const subject = part ? substageTitle(t, part) : gameName(t, q.spot ? 'spot' : 'lightning');
+      if (!right || !chosen || isDrawnInterval(right)) return [{ right: '', chosen: '', subject }];
+      return [
+        { right: intervalOptionText(t, right, rightAt), chosen: intervalOptionText(t, chosen, chosenAt), subject },
+      ];
+    }
+    if ((q.kind === 'find' && isT10Find(q.prompt)) || (q.kind === 'place' && isT10Place(q.prompt))) {
+      return [{ right: '', chosen: '', subject: part ? substageTitle(t, part) : gameName(t, q.kind) }];
+    }
     if (q.kind === 'notePairs') return [{ right: '', chosen: '', subject: gameName(t, 'pairs') }];
     if (q.kind === 'pathSequence') return [{ right: '', chosen: '', subject: gameName(t, 'sequence') }];
     // T9: a key signature written or linked, notes read under one: grouped by part, like the drawings
@@ -82,7 +98,9 @@ export function roundMistakes(
       // T6: a drawing heard (marks of the pulse, a written bar) says nothing in words: the subject alone
       if (right?.kind === 'pulses' || right?.kind === 'score') return [{ right: '', chosen: '', subject }];
       // T9: a staff or a key signature heard says nothing in words either
-      if (right?.kind === 'keyStaff' || right?.kind === 'keySignature') return [{ right: '', chosen: '', subject }];
+      // (T10: nor two notes in a row or together)
+      if (right?.kind === 'keyStaff' || right?.kind === 'keySignature' || right?.kind === 'timeline')
+        return [{ right: '', chosen: '', subject }];
       return right && chosen ? [{ right: optionLabel(t, right), chosen: optionLabel(t, chosen), subject }] : [];
     }
     if (q.kind === 'spot') return [{ right: '', chosen: '', subject: gameName(t, 'spot') }];

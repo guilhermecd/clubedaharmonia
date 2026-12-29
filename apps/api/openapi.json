@@ -2387,6 +2387,9 @@
                 "$ref": "#/components/schemas/KeyPairsQuestionDto"
               },
               {
+                "$ref": "#/components/schemas/IntervalQuestionDto"
+              },
+              {
                 "$ref": "#/components/schemas/SequenceQuestionDto"
               }
             ],
@@ -2418,6 +2421,7 @@
                 "scaleSequence": "#/components/schemas/ScaleSequenceQuestionDto",
                 "keySignature": "#/components/schemas/KeySignatureQuestionDto",
                 "keyPairs": "#/components/schemas/KeyPairsQuestionDto",
+                "noteInterval": "#/components/schemas/IntervalQuestionDto",
                 "sequence": "#/components/schemas/SequenceQuestionDto"
               }
             },
@@ -3122,6 +3126,9 @@
                   "$ref": "#/components/schemas/KeyPairsQuestionDto"
                 },
                 {
+                  "$ref": "#/components/schemas/IntervalQuestionDto"
+                },
+                {
                   "$ref": "#/components/schemas/SequenceQuestionDto"
                 }
               ],
@@ -3153,6 +3160,7 @@
                   "scaleSequence": "#/components/schemas/ScaleSequenceQuestionDto",
                   "keySignature": "#/components/schemas/KeySignatureQuestionDto",
                   "keyPairs": "#/components/schemas/KeyPairsQuestionDto",
+                  "noteInterval": "#/components/schemas/IntervalQuestionDto",
                   "sequence": "#/components/schemas/SequenceQuestionDto"
                 }
               }
@@ -4247,6 +4255,9 @@
                 "$ref": "#/components/schemas/KeyPairsQuestionDto"
               },
               {
+                "$ref": "#/components/schemas/IntervalQuestionDto"
+              },
+              {
                 "$ref": "#/components/schemas/SequenceQuestionDto"
               }
             ],
@@ -4278,6 +4289,7 @@
                 "scaleSequence": "#/components/schemas/ScaleSequenceQuestionDto",
                 "keySignature": "#/components/schemas/KeySignatureQuestionDto",
                 "keyPairs": "#/components/schemas/KeyPairsQuestionDto",
+                "noteInterval": "#/components/schemas/IntervalQuestionDto",
                 "sequence": "#/components/schemas/SequenceQuestionDto"
               }
             },
@@ -5446,6 +5458,15 @@
                 "$ref": "#/components/schemas/MeasurePromptDto"
               },
               {
+                "$ref": "#/components/schemas/SemitonesPromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalPromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/HeardPromptDto"
+              },
+              {
                 "$ref": "#/components/schemas/ScalePathPromptDto"
               },
               {
@@ -5475,6 +5496,9 @@
                 "cancel": "#/components/schemas/CancelPromptDto",
                 "path": "#/components/schemas/PathPromptDto",
                 "measure": "#/components/schemas/MeasurePromptDto",
+                "semitones": "#/components/schemas/SemitonesPromptDto",
+                "interval": "#/components/schemas/IntervalPromptDto",
+                "heard": "#/components/schemas/HeardPromptDto",
                 "scalePath": "#/components/schemas/ScalePathPromptDto",
                 "inScale": "#/components/schemas/InScalePromptDto",
                 "keyStaff": "#/components/schemas/KeyStaffPromptDto",
@@ -5503,6 +5527,14 @@
           "multiSelect": {
             "type": "boolean",
             "description": "T2 v2.0 (R3): select every key asked for, then \"Pronto\""
+          },
+          "mustHear": {
+            "type": "boolean",
+            "description": "T10 (IN72): the sound is heard to its end before the key is sent"
+          },
+          "soundRequired": {
+            "type": "boolean",
+            "description": "T10 (IN72): with the sound of the app on"
           }
         },
         "required": [
@@ -6044,6 +6076,10 @@
             "items": {
               "$ref": "#/components/schemas/SoundEventDto"
             }
+          },
+          "length": {
+            "type": "number",
+            "description": "T10: seconds it takes on the screen, when longer than its events"
           }
         },
         "required": [
@@ -6525,7 +6561,17 @@
               "t9WhichKey",
               "t9WhichSign",
               "t9CheckPlay",
-              "t9WhichPlay"
+              "t9WhichPlay",
+              "t10Presentation",
+              "t10WhichTimeline",
+              "t10Movement",
+              "t10Wider",
+              "t10Narrower",
+              "t10SameDistance",
+              "t10Widest",
+              "t10Distance",
+              "t10WhichDistance",
+              "t10BetweenAttacks"
             ],
             "description": "What the question asks"
           },
@@ -6599,6 +6645,12 @@
                 },
                 {
                   "$ref": "#/components/schemas/KeySignatureOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/SemitonesListenOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/TimelineOptionDto"
                 }
               ],
               "discriminator": {
@@ -6623,7 +6675,9 @@
                   "steps": "#/components/schemas/StepsOptionDto",
                   "keys": "#/components/schemas/KeysOptionDto",
                   "keyStaff": "#/components/schemas/KeyStaffOptionDto",
-                  "keySignature": "#/components/schemas/KeySignatureOptionDto"
+                  "keySignature": "#/components/schemas/KeySignatureOptionDto",
+                  "semitones": "#/components/schemas/SemitonesListenOptionDto",
+                  "timeline": "#/components/schemas/TimelineOptionDto"
                 }
               }
             },
@@ -6779,6 +6833,16 @@
                 "$ref": "#/components/schemas/KeyStaffDto"
               }
             ]
+          },
+          "semitones": {
+            "type": "number",
+            "example": 3,
+            "description": "T10 (IN70): the distance asked for"
+          },
+          "between": {
+            "type": "number",
+            "example": 2,
+            "description": "T10 (IN79): from this attack (from 1) to the next one"
           }
         },
         "required": [
@@ -6958,6 +7022,18 @@
               },
               {
                 "$ref": "#/components/schemas/RowPlacePromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalPlacePromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/NumberPlacePromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/ChangePlacePromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/InvertPlacePromptDto"
               }
             ],
             "discriminator": {
@@ -6970,7 +7046,11 @@
                 "spelled": "#/components/schemas/SpelledPlacePromptDto",
                 "scaleDegree": "#/components/schemas/ScaleDegreePlacePromptDto",
                 "fixWritten": "#/components/schemas/FixWrittenPlacePromptDto",
-                "row": "#/components/schemas/RowPlacePromptDto"
+                "row": "#/components/schemas/RowPlacePromptDto",
+                "interval": "#/components/schemas/IntervalPlacePromptDto",
+                "number": "#/components/schemas/NumberPlacePromptDto",
+                "change": "#/components/schemas/ChangePlacePromptDto",
+                "invert": "#/components/schemas/InvertPlacePromptDto"
               }
             },
             "description": "What to write"
@@ -8185,7 +8265,8 @@
               "signOrder",
               "scaleFromKey",
               "readKeyStaff",
-              "readContext"
+              "readContext",
+              "countNames"
             ],
             "description": "What the question asks"
           },
@@ -8278,6 +8359,15 @@
                 "$ref": "#/components/schemas/MeterScoreDto"
               }
             ]
+          },
+          "pair": {
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "T10 (IN08): from one to the other",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
           }
         },
         "required": [
@@ -8393,7 +8483,9 @@
             "enum": [
               "regionFunction",
               "keyCount",
-              "keyScale"
+              "keyScale",
+              "classDistance",
+              "inversions"
             ]
           },
           "left": {
@@ -8414,6 +8506,12 @@
                 },
                 {
                   "$ref": "#/components/schemas/KeyCardFunctionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeyCardIntervalDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeyCardSemitonesDto"
                 }
               ],
               "discriminator": {
@@ -8423,7 +8521,9 @@
                   "count": "#/components/schemas/KeyCardCountDto",
                   "scale": "#/components/schemas/KeyCardScaleDto",
                   "mark": "#/components/schemas/KeyCardMarkDto",
-                  "function": "#/components/schemas/KeyCardFunctionDto"
+                  "function": "#/components/schemas/KeyCardFunctionDto",
+                  "interval": "#/components/schemas/KeyCardIntervalDto",
+                  "semitones": "#/components/schemas/KeyCardSemitonesDto"
                 }
               }
             }
@@ -8446,6 +8546,12 @@
                 },
                 {
                   "$ref": "#/components/schemas/KeyCardFunctionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeyCardIntervalDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeyCardSemitonesDto"
                 }
               ],
               "discriminator": {
@@ -8455,7 +8561,9 @@
                   "count": "#/components/schemas/KeyCardCountDto",
                   "scale": "#/components/schemas/KeyCardScaleDto",
                   "mark": "#/components/schemas/KeyCardMarkDto",
-                  "function": "#/components/schemas/KeyCardFunctionDto"
+                  "function": "#/components/schemas/KeyCardFunctionDto",
+                  "interval": "#/components/schemas/KeyCardIntervalDto",
+                  "semitones": "#/components/schemas/KeyCardSemitonesDto"
                 }
               }
             }
@@ -8475,6 +8583,227 @@
           "ask",
           "left",
           "right"
+        ]
+      },
+      "IntervalClassDto": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "number",
+            "example": 3,
+            "minimum": 1,
+            "maximum": 8
+          },
+          "quality": {
+            "type": "string",
+            "enum": [
+              "perfect",
+              "major",
+              "minor",
+              "augmented",
+              "diminished"
+            ],
+            "example": "minor"
+          }
+        },
+        "required": [
+          "number",
+          "quality"
+        ]
+      },
+      "IntervalQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "noteInterval"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "ask": {
+            "type": "string",
+            "enum": [
+              "presentation",
+              "movement",
+              "timeDirection",
+              "number",
+              "whichNumber",
+              "wrongNumber",
+              "semitones",
+              "inTones",
+              "compareNumber",
+              "compareDistance",
+              "numberAndDistance",
+              "class",
+              "whichClass",
+              "perfectOrNot",
+              "wrongClass",
+              "wrongFamily",
+              "fromTonic",
+              "changedClass",
+              "compareSound",
+              "wrongInference",
+              "distanceToPlay",
+              "wrongSpelling",
+              "respell",
+              "wrongCorrection",
+              "whichInversion",
+              "invertedNumber",
+              "invertedClass",
+              "wrongInversion",
+              "inScale",
+              "inContext",
+              "wrongAnalysis"
+            ],
+            "description": "What the question asks"
+          },
+          "visual": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IntervalNamesVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalStaffVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalPairsVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalKeysVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalScaleVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalMeasureVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalClassVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalNumberVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalSemitonesVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalOrderVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalChangeVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalRespellVisualDto"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "names": "#/components/schemas/IntervalNamesVisualDto",
+                "staff": "#/components/schemas/IntervalStaffVisualDto",
+                "pairs": "#/components/schemas/IntervalPairsVisualDto",
+                "keys": "#/components/schemas/IntervalKeysVisualDto",
+                "scale": "#/components/schemas/IntervalScaleVisualDto",
+                "measure": "#/components/schemas/IntervalMeasureVisualDto",
+                "class": "#/components/schemas/IntervalClassVisualDto",
+                "number": "#/components/schemas/IntervalNumberVisualDto",
+                "semitones": "#/components/schemas/IntervalSemitonesVisualDto",
+                "order": "#/components/schemas/IntervalOrderVisualDto",
+                "change": "#/components/schemas/IntervalChangeVisualDto",
+                "respell": "#/components/schemas/IntervalRespellVisualDto"
+              }
+            },
+            "description": "What is shown above the options"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/WordIntervalOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/NumberIntervalOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/SemitonesIntervalOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/TonesIntervalOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/SizeIntervalOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/ClassIntervalOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/NotPerfectIntervalOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/WayIntervalOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/NameIntervalOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/PairIntervalOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/CardIntervalOptionDto"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "word": "#/components/schemas/WordIntervalOptionDto",
+                  "number": "#/components/schemas/NumberIntervalOptionDto",
+                  "semitones": "#/components/schemas/SemitonesIntervalOptionDto",
+                  "tones": "#/components/schemas/TonesIntervalOptionDto",
+                  "size": "#/components/schemas/SizeIntervalOptionDto",
+                  "class": "#/components/schemas/ClassIntervalOptionDto",
+                  "notPerfect": "#/components/schemas/NotPerfectIntervalOptionDto",
+                  "way": "#/components/schemas/WayIntervalOptionDto",
+                  "name": "#/components/schemas/NameIntervalOptionDto",
+                  "pair": "#/components/schemas/PairIntervalOptionDto",
+                  "card": "#/components/schemas/CardIntervalOptionDto"
+                }
+              }
+            }
+          },
+          "number": {
+            "type": "number",
+            "example": 4,
+            "description": "The number asked for (IN09)"
+          },
+          "interval": {
+            "description": "The class asked for (IN20, IN26)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IntervalClassDto"
+              }
+            ]
+          },
+          "degree": {
+            "type": "number",
+            "example": 7,
+            "description": "The degree the tonic goes to (IN29, IN74)"
+          },
+          "spot": {
+            "type": "boolean",
+            "description": "Ache o erro: four cards, one wrong"
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "ask",
+          "options"
         ]
       },
       "StaffSequenceQuestionDto": {
@@ -9099,6 +9428,107 @@
           "score"
         ]
       },
+      "SemitonesPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "semitones"
+            ],
+            "description": "T10: \"A partir do Lá, toque 3 semitons abaixo\""
+          },
+          "from": {
+            "description": "The name of the lit key",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchDto"
+              }
+            ]
+          },
+          "value": {
+            "type": "number",
+            "example": 3
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "from",
+          "value",
+          "direction"
+        ]
+      },
+      "IntervalPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "interval"
+            ],
+            "description": "T10: \"A partir do Mi, toque uma 6ª menor acima\""
+          },
+          "from": {
+            "description": "The name of the lit key",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchDto"
+              }
+            ]
+          },
+          "interval": {
+            "$ref": "#/components/schemas/IntervalClassDto"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "Missing for the perfect unison"
+          }
+        },
+        "required": [
+          "type",
+          "from",
+          "interval"
+        ]
+      },
+      "HeardPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "heard"
+            ],
+            "description": "T10: \"Ouça as duas notas e toque a segunda\""
+          },
+          "from": {
+            "description": "The name of the lit key, the first note heard",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchDto"
+              }
+            ]
+          },
+          "sound": {
+            "$ref": "#/components/schemas/SoundDto"
+          }
+        },
+        "required": [
+          "type",
+          "from",
+          "sound"
+        ]
+      },
       "ScalePathPromptDto": {
         "type": "object",
         "properties": {
@@ -9611,6 +10041,165 @@
           "names"
         ]
       },
+      "IntervalPlacePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "interval"
+            ],
+            "description": "T10: \"A partir do Fá, escreva uma 3ª menor acima\""
+          },
+          "from": {
+            "description": "The fixed note",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchDto"
+              }
+            ]
+          },
+          "interval": {
+            "$ref": "#/components/schemas/IntervalClassDto"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "description": "Missing for the perfect unison"
+          },
+          "scale": {
+            "description": "IN75: the major scale the note belongs to",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpelledNameDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "from",
+          "interval"
+        ]
+      },
+      "NumberPlacePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "number"
+            ],
+            "description": "T10 (IN12): \"Escreva a 6ª acima, sem alteração\""
+          },
+          "from": {
+            "description": "The fixed note",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchDto"
+              }
+            ]
+          },
+          "number": {
+            "type": "number",
+            "example": 6
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "from",
+          "number",
+          "direction"
+        ]
+      },
+      "ChangePlacePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "change"
+            ],
+            "description": "T10: \"Mude a chegada para formar uma 6ª menor\""
+          },
+          "from": {
+            "description": "The fixed note",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchDto"
+              }
+            ]
+          },
+          "to": {
+            "description": "The arrival as it is written at the start",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchDto"
+              }
+            ]
+          },
+          "interval": {
+            "$ref": "#/components/schemas/IntervalClassDto"
+          }
+        },
+        "required": [
+          "type",
+          "from",
+          "to",
+          "interval"
+        ]
+      },
+      "InvertPlacePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "invert"
+            ],
+            "description": "T10 (IN54): \"Mantenha o Fá e escreva o Dó uma oitava acima\""
+          },
+          "kept": {
+            "description": "The fixed note",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchDto"
+              }
+            ]
+          },
+          "moved": {
+            "description": "The note to write an octave away",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchDto"
+              }
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "kept",
+          "moved",
+          "direction"
+        ]
+      },
       "TextOptionDto": {
         "type": "object",
         "properties": {
@@ -9670,7 +10259,9 @@
               "signNone",
               "signNatural",
               "signSharp",
-              "signFlat"
+              "signFlat",
+              "melodic",
+              "harmonic"
             ],
             "description": "Words on the button"
           }
@@ -10164,6 +10755,49 @@
                 "$ref": "#/components/schemas/KeyStaffDto"
               }
             ]
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "SemitonesListenOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "semitones"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "example": 5,
+            "description": "T10: a distance in semitones"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "TimelineOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "timeline"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "enum": [
+              "sequence",
+              "together"
+            ],
+            "description": "T10 (IN03): two notes in time, drawn"
           }
         },
         "required": [
@@ -12009,6 +12643,821 @@
         "required": [
           "kind",
           "value"
+        ]
+      },
+      "KeyCardIntervalDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "interval"
+            ]
+          },
+          "interval": {
+            "description": "T10: a class of interval",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IntervalClassDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "interval"
+        ]
+      },
+      "KeyCardSemitonesDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "semitones"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "example": 5,
+            "description": "T10: a distance"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "IntervalNamesVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "names"
+            ],
+            "description": "Two names"
+          },
+          "pair": {
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "Two notes, in the order they are played (the octave is never shown as a number)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "pair"
+        ]
+      },
+      "IntervalStaffVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "staff"
+            ],
+            "description": "Two whole notes on one staff, no bar"
+          },
+          "clef": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ]
+          },
+          "pair": {
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "Two notes, in the order they are played (the octave is never shown as a number)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          },
+          "together": {
+            "type": "boolean",
+            "description": "Both in the same instant (a harmonic interval)"
+          }
+        },
+        "required": [
+          "type",
+          "clef",
+          "pair"
+        ]
+      },
+      "IntervalPairsVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "pairs"
+            ],
+            "description": "Two pairs of names to compare"
+          },
+          "pairs": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/PitchDto"
+              }
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "The two pairs, both from the same note"
+          }
+        },
+        "required": [
+          "type",
+          "pairs"
+        ]
+      },
+      "IntervalKeysVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "keys"
+            ],
+            "description": "Two keys of a keyboard"
+          },
+          "keyboard": {
+            "$ref": "#/components/schemas/KeyboardDto"
+          },
+          "from": {
+            "type": "number",
+            "example": 60,
+            "description": "The key it starts on (MIDI)"
+          },
+          "to": {
+            "type": "number",
+            "example": 65,
+            "description": "The key it arrives at (MIDI)"
+          }
+        },
+        "required": [
+          "type",
+          "keyboard",
+          "from",
+          "to"
+        ]
+      },
+      "IntervalScaleVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "scale"
+            ],
+            "description": "A major scale from tonic to tonic, two places marked"
+          },
+          "tonic": {
+            "$ref": "#/components/schemas/SpelledNameDto"
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          },
+          "from": {
+            "type": "number",
+            "example": 0,
+            "description": "The place the interval starts on, from 0"
+          },
+          "to": {
+            "type": "number",
+            "example": 6,
+            "description": "The place it arrives at, from 0"
+          }
+        },
+        "required": [
+          "type",
+          "tonic",
+          "notes",
+          "from",
+          "to"
+        ]
+      },
+      "IntervalMeasureVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "measure"
+            ],
+            "description": "Whole bars, the two notes outlined together (`pair`)"
+          },
+          "score": {
+            "$ref": "#/components/schemas/MeterScoreDto"
+          }
+        },
+        "required": [
+          "type",
+          "score"
+        ]
+      },
+      "IntervalClassVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "class"
+            ],
+            "description": "A class alone"
+          },
+          "interval": {
+            "$ref": "#/components/schemas/IntervalClassDto"
+          }
+        },
+        "required": [
+          "type",
+          "interval"
+        ]
+      },
+      "IntervalNumberVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "number"
+            ],
+            "description": "A number alone"
+          },
+          "value": {
+            "type": "number",
+            "example": 6
+          }
+        },
+        "required": [
+          "type",
+          "value"
+        ]
+      },
+      "IntervalSemitonesVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "semitones"
+            ],
+            "description": "A distance alone"
+          },
+          "value": {
+            "type": "number",
+            "example": 7
+          }
+        },
+        "required": [
+          "type",
+          "value"
+        ]
+      },
+      "IntervalOrderVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "order"
+            ],
+            "description": "A class to play from a note"
+          },
+          "from": {
+            "$ref": "#/components/schemas/PitchDto"
+          },
+          "interval": {
+            "$ref": "#/components/schemas/IntervalClassDto"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "from",
+          "interval",
+          "direction"
+        ]
+      },
+      "IntervalChangeVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "change"
+            ],
+            "description": "A pair whose arrival moves one semitone, its name kept"
+          },
+          "pair": {
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "Two notes, in the order they are played (the octave is never shown as a number)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          },
+          "semitones": {
+            "type": "number",
+            "example": -1,
+            "description": "1 up or -1 down"
+          }
+        },
+        "required": [
+          "type",
+          "pair",
+          "semitones"
+        ]
+      },
+      "IntervalRespellVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "respell"
+            ],
+            "description": "A pair whose arrival takes another name, its sound kept"
+          },
+          "pair": {
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "Two notes, in the order they are played (the octave is never shown as a number)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          },
+          "interval": {
+            "description": "The class to write",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IntervalClassDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "pair",
+          "interval"
+        ]
+      },
+      "NumberIntervalClaimDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "number"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "example": 5
+          }
+        },
+        "required": [
+          "type",
+          "value"
+        ]
+      },
+      "ClassIntervalClaimDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "class"
+            ]
+          },
+          "interval": {
+            "$ref": "#/components/schemas/IntervalClassDto"
+          }
+        },
+        "required": [
+          "type",
+          "interval"
+        ]
+      },
+      "AskedIntervalClaimDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "asked"
+            ],
+            "description": "The request the pair was written for"
+          },
+          "interval": {
+            "$ref": "#/components/schemas/IntervalClassDto"
+          }
+        },
+        "required": [
+          "type",
+          "interval"
+        ]
+      },
+      "InversionIntervalClaimDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "inversion"
+            ]
+          },
+          "from": {
+            "$ref": "#/components/schemas/IntervalClassDto"
+          },
+          "to": {
+            "$ref": "#/components/schemas/IntervalClassDto"
+          }
+        },
+        "required": [
+          "type",
+          "from",
+          "to"
+        ]
+      },
+      "HeardIntervalClaimDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "heard"
+            ],
+            "description": "What a heard distance says of the spelling"
+          },
+          "semitones": {
+            "type": "number",
+            "example": 6
+          },
+          "interval": {
+            "$ref": "#/components/schemas/IntervalClassDto"
+          },
+          "proves": {
+            "type": "boolean",
+            "description": "\"proves it is\" or \"may be\""
+          }
+        },
+        "required": [
+          "type",
+          "semitones",
+          "interval",
+          "proves"
+        ]
+      },
+      "WordIntervalOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "word"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "enum": [
+              "melodic",
+              "harmonic",
+              "rises",
+              "falls",
+              "stays",
+              "ascending",
+              "descending",
+              "noDirection",
+              "sameNumber",
+              "otherNumber",
+              "sameDistance",
+              "otherDistance",
+              "sameSound",
+              "otherSound"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "NumberIntervalOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "number"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "example": 3
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "SemitonesIntervalOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "semitones"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "example": 5
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "TonesIntervalOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "tones"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "example": 7,
+            "description": "Semitones, shown as tones and semitones"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "SizeIntervalOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "size"
+            ]
+          },
+          "number": {
+            "type": "number",
+            "example": 3
+          },
+          "semitones": {
+            "type": "number",
+            "example": 3
+          }
+        },
+        "required": [
+          "kind",
+          "number",
+          "semitones"
+        ]
+      },
+      "ClassIntervalOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "class"
+            ]
+          },
+          "interval": {
+            "$ref": "#/components/schemas/IntervalClassDto"
+          }
+        },
+        "required": [
+          "kind",
+          "interval"
+        ]
+      },
+      "NotPerfectIntervalOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "notPerfect"
+            ],
+            "description": "The number, but not perfect"
+          },
+          "number": {
+            "type": "number",
+            "example": 4
+          }
+        },
+        "required": [
+          "kind",
+          "number"
+        ]
+      },
+      "WayIntervalOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "way"
+            ]
+          },
+          "semitones": {
+            "type": "number",
+            "example": 6
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "semitones",
+          "direction"
+        ]
+      },
+      "NameIntervalOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "name"
+            ]
+          },
+          "name": {
+            "$ref": "#/components/schemas/SpelledNameDto"
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ]
+      },
+      "PairIntervalOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pair"
+            ]
+          },
+          "pair": {
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "Two notes, in the order they are played (the octave is never shown as a number)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          },
+          "clef": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ],
+            "description": "On a small staff of this clef; without it, by names"
+          }
+        },
+        "required": [
+          "kind",
+          "pair"
+        ]
+      },
+      "CardIntervalOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "card"
+            ]
+          },
+          "visual": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IntervalNamesVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalStaffVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalPairsVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalKeysVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalScaleVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalMeasureVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalClassVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalNumberVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalSemitonesVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalOrderVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalChangeVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/IntervalRespellVisualDto"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "names": "#/components/schemas/IntervalNamesVisualDto",
+                "staff": "#/components/schemas/IntervalStaffVisualDto",
+                "pairs": "#/components/schemas/IntervalPairsVisualDto",
+                "keys": "#/components/schemas/IntervalKeysVisualDto",
+                "scale": "#/components/schemas/IntervalScaleVisualDto",
+                "measure": "#/components/schemas/IntervalMeasureVisualDto",
+                "class": "#/components/schemas/IntervalClassVisualDto",
+                "number": "#/components/schemas/IntervalNumberVisualDto",
+                "semitones": "#/components/schemas/IntervalSemitonesVisualDto",
+                "order": "#/components/schemas/IntervalOrderVisualDto",
+                "change": "#/components/schemas/IntervalChangeVisualDto",
+                "respell": "#/components/schemas/IntervalRespellVisualDto"
+              }
+            }
+          },
+          "claim": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NumberIntervalClaimDto"
+              },
+              {
+                "$ref": "#/components/schemas/ClassIntervalClaimDto"
+              },
+              {
+                "$ref": "#/components/schemas/AskedIntervalClaimDto"
+              },
+              {
+                "$ref": "#/components/schemas/InversionIntervalClaimDto"
+              },
+              {
+                "$ref": "#/components/schemas/HeardIntervalClaimDto"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "number": "#/components/schemas/NumberIntervalClaimDto",
+                "class": "#/components/schemas/ClassIntervalClaimDto",
+                "asked": "#/components/schemas/AskedIntervalClaimDto",
+                "inversion": "#/components/schemas/InversionIntervalClaimDto",
+                "heard": "#/components/schemas/HeardIntervalClaimDto"
+              }
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "claim"
         ]
       },
       "SequenceQuestionDto": {

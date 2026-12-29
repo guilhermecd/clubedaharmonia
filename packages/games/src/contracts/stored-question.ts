@@ -7,7 +7,7 @@
  *
  * Imported from `@clube/games/stored` (only the API), so the app does not carry zod.
  */
-import { FIGURES, LETTERS, METER_BEATS, METER_UNITS, PRINTED_SIGNS } from '@clube/theory';
+import { FIGURES, INTERVAL_QUALITIES, LETTERS, METER_BEATS, METER_UNITS, PRINTED_SIGNS } from '@clube/theory';
 import { z } from 'zod';
 import {
   KEY_ANSWERS,
@@ -28,6 +28,7 @@ import { METER_ASKS, METER_WORDS } from '../rhythm/meter-questions';
 import { MODALITIES } from '../v2/rounds';
 import { PITCH_ASKS, PITCH_WORDS } from '../pitch/questions';
 import { SCALE_SEQUENCE_ASKS } from '../scale/questions';
+import { INTERVAL_ASKS, INTERVAL_WORDS } from '../interval/questions';
 import { KEY_FUNCTIONS, KEY_PAIRS_ASKS, KEY_SIGNATURE_ASKS } from '../keysig/questions';
 
 const optional = <T extends z.ZodType>(schema: T) => schema.exactOptional();
@@ -78,7 +79,10 @@ const soundEvent = z.object({
   levelDb: optional(z.number()),
   endLevelDb: optional(z.number()),
 });
-const sound = z.object({ events: z.array(soundEvent) });
+const sound = z.object({ events: z.array(soundEvent), length: optional(z.number()) });
+
+// T10
+const intervalClass = z.object({ number: int, quality: z.enum(INTERVAL_QUALITIES) });
 
 const findPrompt = z.union([
   z.object({ type: z.literal('group'), size: z.union([z.literal(2), z.literal(3)]) }),
@@ -112,6 +116,10 @@ const findPrompt = z.union([
   z.object({ type: z.literal('inScale'), scale: z.lazy(() => noteName), direction: upDown, limit: pitched }),
   // T9
   z.object({ type: z.literal('keyStaff'), staff: keyStaff }),
+  // T10
+  z.object({ type: z.literal('semitones'), from: pitched, value: int, direction: upDown }),
+  z.object({ type: z.literal('interval'), from: pitched, interval: intervalClass, direction: optional(upDown) }),
+  z.object({ type: z.literal('heard'), from: pitched, sound }),
 ]);
 
 const nameStimulus = z.union([
@@ -143,6 +151,17 @@ const placePrompt = z.union([
   }),
   // T9
   z.object({ type: z.literal('row'), names: z.array(z.lazy(() => noteName)) }),
+  // T10
+  z.object({
+    type: z.literal('interval'),
+    from: pitched,
+    interval: intervalClass,
+    direction: optional(upDown),
+    scale: optional(z.lazy(() => noteName)),
+  }),
+  z.object({ type: z.literal('number'), from: pitched, number: int, direction: upDown }),
+  z.object({ type: z.literal('change'), from: pitched, to: pitched, interval: intervalClass }),
+  z.object({ type: z.literal('invert'), kept: pitched, moved: pitched, direction: upDown }),
 ]);
 
 // T5: durations
@@ -230,6 +249,9 @@ const listenOption = z.discriminatedUnion('kind', [
   // T9
   z.object({ kind: z.literal('keyStaff'), value: keyStaff }),
   z.object({ kind: z.literal('keySignature'), value: keyStaff }),
+  // T10
+  z.object({ kind: z.literal('semitones'), value: int }),
+  z.object({ kind: z.literal('timeline'), value: z.enum(['sequence', 'together']) }),
 ]);
 
 // T7
@@ -285,6 +307,45 @@ const keyCard = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('scale'), tonic: noteName }),
   z.object({ kind: z.literal('mark'), value: int }),
   z.object({ kind: z.literal('function'), value: z.enum(KEY_FUNCTIONS) }),
+  // T10
+  z.object({ kind: z.literal('interval'), interval: intervalClass }),
+  z.object({ kind: z.literal('semitones'), value: int }),
+]);
+
+// T10
+const intervalVisual = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('names'), pair: pitchPair }),
+  z.object({ type: z.literal('staff'), clef, pair: pitchPair, together: optional(z.boolean()) }),
+  z.object({ type: z.literal('pairs'), pairs: z.array(pitchPair).length(2) }),
+  z.object({ type: z.literal('keys'), keyboard: keyboardView, from: int, to: int }),
+  z.object({ type: z.literal('scale'), tonic: noteName, notes: z.array(pitched), from: int, to: int }),
+  z.object({ type: z.literal('measure'), score: meterScore }),
+  z.object({ type: z.literal('class'), interval: intervalClass }),
+  z.object({ type: z.literal('number'), value: int }),
+  z.object({ type: z.literal('semitones'), value: int }),
+  z.object({ type: z.literal('order'), from: pitched, interval: intervalClass, direction: upDown }),
+  z.object({ type: z.literal('change'), pair: pitchPair, semitones: int }),
+  z.object({ type: z.literal('respell'), pair: pitchPair, interval: intervalClass }),
+]);
+const intervalClaim = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('number'), value: int }),
+  z.object({ type: z.literal('class'), interval: intervalClass }),
+  z.object({ type: z.literal('asked'), interval: intervalClass }),
+  z.object({ type: z.literal('inversion'), from: intervalClass, to: intervalClass }),
+  z.object({ type: z.literal('heard'), semitones: int, interval: intervalClass, proves: z.boolean() }),
+]);
+const intervalOption = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('word'), value: z.enum(INTERVAL_WORDS) }),
+  z.object({ kind: z.literal('number'), value: int }),
+  z.object({ kind: z.literal('semitones'), value: int }),
+  z.object({ kind: z.literal('tones'), value: int }),
+  z.object({ kind: z.literal('size'), number: int, semitones: int }),
+  z.object({ kind: z.literal('class'), interval: intervalClass }),
+  z.object({ kind: z.literal('notPerfect'), number: int }),
+  z.object({ kind: z.literal('way'), semitones: int, direction: upDown }),
+  z.object({ kind: z.literal('name'), name: noteName }),
+  z.object({ kind: z.literal('pair'), pair: pitchPair, clef: optional(clef) }),
+  z.object({ kind: z.literal('card'), visual: optional(intervalVisual), claim: intervalClaim }),
 ]);
 
 // T8
@@ -362,6 +423,8 @@ const byKind = z.discriminatedUnion('kind', [
     naturalOnly: flag,
     groupArea: flag,
     multiSelect: flag,
+    mustHear: flag,
+    soundRequired: flag,
   }),
   z.object({
     kind: z.literal('keySequence'),
@@ -442,6 +505,8 @@ const byKind = z.discriminatedUnion('kind', [
     score: optional(meterScore),
     meter: optional(timeSignature),
     keyStaff: optional(keyStaff),
+    semitones: optional(int),
+    between: optional(int),
   }),
   z.object({
     kind: z.literal('spot'),
@@ -606,6 +671,7 @@ const byKind = z.discriminatedUnion('kind', [
     staff: optional(z.object({ clef, notes: z.array(writtenNote) })),
     keyStaff: optional(keyStaff),
     score: optional(meterScore),
+    pair: optional(pitchPair),
     answer: z.array(int),
   }),
   // T9
@@ -627,6 +693,19 @@ const byKind = z.discriminatedUnion('kind', [
     right: z.array(keyCard),
     staff: optional(keyStaff),
     matches: z.array(int),
+  }),
+  // T10
+  z.object({
+    kind: z.literal('noteInterval'),
+    index: int,
+    ask: z.enum(INTERVAL_ASKS),
+    visual: optional(intervalVisual),
+    options: z.array(intervalOption),
+    correctIndex: int,
+    number: optional(int),
+    interval: optional(intervalClass),
+    degree: optional(int),
+    spot: flag,
   }),
 ]);
 /** A stored trail question: by its kind, and Monte a sequência by its shape. */

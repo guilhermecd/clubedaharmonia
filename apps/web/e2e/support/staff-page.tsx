@@ -19,12 +19,17 @@ export interface StaffCase {
   /** T9: the key signature after the clef, by place; `compact`, a staff with only its header. */
   keySigns?: KeySignSymbol[];
   compact?: boolean;
+  /** T10: the notes of a staff sound together, one chord. */
+  together?: boolean;
   /** Notes by place: steps above the bottom line. One staff for each list. */
   staves: number[][];
 }
 
 /** Draws every staff of a case, one under the other, far enough apart to see what goes out of each one. */
-function show(clef: Clef, { width, option, oneNote, tall, labels, stem, keySigns, compact, staves }: StaffCase) {
+function show(
+  clef: Clef,
+  { width, option, oneNote, tall, labels, stem, keySigns, compact, together, staves }: StaffCase,
+) {
   const root = document.createElement('div');
   root.style.cssText = 'display:flex;flex-wrap:wrap;gap:60px;padding:60px;background:#fff;color:#14213d';
   document.body.replaceChildren(root);
@@ -44,6 +49,7 @@ function show(clef: Clef, { width, option, oneNote, tall, labels, stem, keySigns
           {...(tall ? { tall } : {})}
           {...(keySigns ? { keySigns } : {})}
           {...(compact ? { compact } : {})}
+          {...(together ? { together } : {})}
         />
       </div>
     )),

@@ -173,6 +173,15 @@ const T8_SYMBOL: Piece[] = [
   ...[-2, -1, 0, 1, 2, 3, 4, 5].flatMap((position, i) => head(T8_STAFF, 24 + i * 8.6, position, i === 0 || i === 7)),
 ];
 
+/** T10: two notes on a staff and the way from one to the other. */
+const T10_STAFF = staff(10, 42, 80, 9);
+const T10_SYMBOL: Piece[] = [
+  lines(T10_STAFF),
+  ...head(T10_STAFF, 20, 1, true),
+  ...head(T10_STAFF, 66, 5, true),
+  hop(27, 73, 36, 11),
+];
+
 /** T8: eight noteheads in a row of steps, going up or down; the two tonics in the accent color. */
 const scaleStairs = (direction: 'up' | 'down'): Piece[] =>
   Array.from({ length: 8 }, (_, i) =>
@@ -719,6 +728,66 @@ export const STAGE_STICKERS: Partial<Record<StageId, StageStickers>> = {
         ];
       })(),
       9: review(T9_SYMBOL),
+    },
+  },
+  T10: {
+    shape: 'rounded',
+    symbol: T10_SYMBOL,
+    parts: {
+      // O que é um intervalo: the same two notes in a row and together
+      1: [lines(S), ...head(S, 14, 1), ...head(S, 32, 5), bar(S, 54), ...head(S, 68, 1, true), ...head(S, 68, 5, true)],
+      // Número do intervalo: Mi, Fá, Sol, three names from one end to the other
+      2: [lines(S), clef(S, 'gClef'), ...head(S, 38, 0, true), ...head(S, 56, 1), ...head(S, 74, 2, true)],
+      // Distância sonora: key by key, black and white, from Dó to Mi
+      3: [keys(10, 40, 80, 46, 5, [0, 2]), ...[0, 1, 2, 3].map((i) => hop(18 + i * 8, 26 + i * 8, 34, 7, true))],
+      // Intervalos justos: the 5ª, from a space to the second space above it
+      4: [lines(S), clef(S, 'gClef'), ...head(S, 60, 1, true), ...head(S, 60, 5, true)],
+      // Maiores e menores: Mi and Mi♭ over the same Dó
+      5: (() => {
+        const top = staff(10, 10, 80, 7);
+        const low = staff(10, 58, 80, 7);
+        return [
+          lines(top),
+          ...head(top, 26, 1),
+          ...head(top, 62, 3, true),
+          lines(low),
+          ...head(low, 26, 1),
+          sign(low, 'flat', 52, 3),
+          ...head(low, 62, 3, true),
+        ];
+      })(),
+      // Aumentados, diminutos e enarmonia: one black key, two signs
+      6: [glyph('sharp', 24, 22, 9), glyph('flat', 66, 26, 9), keys(10, 44, 80, 46, 7, ['b3'])],
+      // Construa intervalos: from the lit key to the one to find
+      7: [keys(10, 40, 80, 46, 7, [1, 5]), hop(27, 73, 32, 11, true), head3(73, 34, 'down', 5)],
+      // Inversão: the low note goes one octave up, the other stays
+      8: [
+        lines(S),
+        ...head(S, 14, 1),
+        ...head(S, 30, 3, true),
+        bar(S, 52),
+        ...head(S, 60, 3, true),
+        ...head(S, 78, 8),
+        head3(82, 14, 'up', 5),
+      ],
+      // Percepção intervalar: a sound, and two notes near and far
+      9: [
+        wave(14, 20, 72, 7, 3, 3.5),
+        glyph('noteheadBlack', 16, 82, 10),
+        glyph('noteheadBlack', 36, 72, 10, true),
+        glyph('noteheadBlack', 58, 82, 10),
+        glyph('noteheadBlack', 78, 48, 10, true),
+      ],
+      // Intervalos em contexto: Fá♯ and Sol in a bar of Sol maior
+      10: [
+        lines(S),
+        clef(S, 'gClef'),
+        ...keySignature(S, 'gClef', 'sharp', 1, 32, false),
+        ...head(S, 48, 1, true),
+        ...head(S, 64, 2, true),
+        bar(S, 84),
+      ],
+      11: review(T10_SYMBOL),
     },
   },
 };

@@ -17,6 +17,7 @@ import {
   type Note,
   type TimeSignature,
   type WrittenNote,
+  type IntervalClass,
   isConventionalSymbol,
   keyOfSymbols,
   keySymbols,
@@ -149,7 +150,11 @@ export type KeyCard =
   /** A number marked on the staff shown above the cards (AC03). */
   | { readonly kind: 'mark'; readonly value: number }
   /** What a part of the staff does (AC03). */
-  | { readonly kind: 'function'; readonly value: KeyFunction };
+  | { readonly kind: 'function'; readonly value: KeyFunction }
+  /** T10 (IN21, IN30, IN56): a class of interval ("4ª justa"). */
+  | { readonly kind: 'interval'; readonly interval: IntervalClass }
+  /** T10 (IN21, IN30): a distance ("5 semitons"). */
+  | { readonly kind: 'semitones'; readonly value: number };
 
 /**
  * What each part of the staff does (AC03): the clef gives the names and pitches of the places; the
@@ -163,6 +168,9 @@ export const KEY_PAIRS_ASKS = [
   'regionFunction', // [AC03] "Ligue cada número ao que essa parte faz"
   'keyCount', // [AC11, AC18] "Ligue cada armadura ao número de sinais"
   'keyScale', // [AC27] "Ligue cada armadura à sua escala maior correspondente"
+  // T10
+  'classDistance', // [IN21, IN30] "Ligue cada intervalo à sua distância"
+  'inversions', // [IN56] "Ligue cada intervalo à sua inversão"
 ] as const;
 export type KeyPairsAsk = (typeof KEY_PAIRS_ASKS)[number];
 

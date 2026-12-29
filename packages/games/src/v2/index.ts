@@ -37,6 +37,17 @@ export {
   T9_REVIEW_SOURCES,
 } from '../keysig/t9-v2';
 import { T9_V2 } from '../keysig/t9-v2';
+export {
+  T10_FAMILIES,
+  T10_FAMILY_LEVELS,
+  t10Modality,
+  T10_FINAL_VARIANTS,
+  T10_LEVEL_OBJECTIVES,
+  T10_OBJECTIVE_DIMENSIONS,
+  T10_RECIPES,
+  T10_REVIEW_SOURCES,
+} from '../interval/t10-v2';
+import { T10_V2 } from '../interval/t10-v2';
 import { type LevelSpec, type RecentRounds, type V2Question, drawLevel, evidenceOf } from './rounds';
 
 export * from './rounds';
@@ -75,6 +86,7 @@ const LEVELS: Readonly<Record<string, readonly LevelSpec[]>> = {
   ...T7_V2,
   ...T8_V2,
   ...T9_V2,
+  ...T10_V2,
 };
 
 /** The level of a part (from 1), or undefined while it is not built. */

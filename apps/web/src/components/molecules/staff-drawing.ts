@@ -5,6 +5,7 @@ import {
   type PitchedNote,
   type PrintedSign,
   type Stem,
+  diatonicIndex,
   isBeamable,
   stemSide,
 } from '@clube/theory';
@@ -83,6 +84,8 @@ export interface StaffDrawing {
   time?: TimeSignature | undefined;
   /** T9 (AC01, AC03): numbers under parts of the header and under the sign of the first note. */
   regions?: StaffRegions | undefined;
+  /** T10: the notes (plain, without stems) drawn as one attack, one over the other. */
+  together?: boolean | undefined;
 }
 
 /** T9: the numbers under the parts of a staff (the clef, the key signature, the time signature, a local sign). */
@@ -210,9 +213,29 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
     drawing.key || drawing.time ? placeHeader(stave, drawing.key?.length ?? 0, Boolean(drawing.time)) : undefined;
   stave.setContext(context).draw();
 
-  const staveNotes = drawing.notes.map((drawn) => {
+  const signOf = ({ sign, note }: DrawnNote) =>
+    sign !== undefined
+      ? SIGN_CODE[sign]
+      : ({ '-2': 'bb', '-1': 'b', '1': '#', '2': '##' }[String(note.note.accidental)] ?? '');
+  /** T10: notes of one attack: VexFlow wants them from the lowest up, and puts a 2nd side by side. */
+  const chordOf = (notes: readonly DrawnNote[]) => {
+    const sorted = [...notes].sort((a, b) => diatonicIndex(a.note) - diatonicIndex(b.note));
+    const chord = new StaveNote({
+      keys: sorted.map(({ note }) => `${note.note.letter.toLowerCase()}/${note.octave}`),
+      duration: 'w',
+      clef: drawing.clef ?? 'treble',
+    });
+    sorted.forEach((n, i) => {
+      if (signOf(n)) chord.addModifier(new Accidental(signOf(n)), i);
+    });
+    const color = sorted[0]!.color;
+    chord.setStyle({ fillStyle: color, strokeStyle: color });
+    chord.setLedgerLineStyle({ fillStyle: lineColor, strokeStyle: lineColor, lineWidth: 1.6 });
+    return chord;
+  };
+  const single = (drawn: DrawnNote) => {
     const { note, color, stem, figure } = drawn;
-    const { letter, accidental } = note.note;
+    const { letter } = note.note;
     const native = nativeStem(drawn);
     const staveNote = new StaveNote({
       keys: [`${letter.toLowerCase()}/${note.octave}`],
@@ -229,15 +252,14 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
       clef: drawing.clef ?? 'treble',
       ...(native ? { stemDirection: native.direction === 'up' ? 1 : -1 } : {}),
     });
-    const symbol =
-      drawn.sign !== undefined
-        ? SIGN_CODE[drawn.sign]
-        : ({ '-2': 'bb', '-1': 'b', '1': '#', '2': '##' }[String(accidental)] ?? '');
+    const symbol = signOf(drawn);
     if (symbol) staveNote.addModifier(new Accidental(symbol), 0);
     staveNote.setStyle({ fillStyle: color, strokeStyle: color });
     staveNote.setLedgerLineStyle({ fillStyle: lineColor, strokeStyle: lineColor, lineWidth: 1.6 });
     return staveNote;
-  });
+  };
+  const staveNotes =
+    drawing.together && drawing.notes.length > 1 ? [chordOf(drawing.notes)] : drawing.notes.map(single);
   if (staveNotes.length > 0) Formatter.FormatAndDraw(context, stave, staveNotes);
 
   const svg = container.querySelector('svg');

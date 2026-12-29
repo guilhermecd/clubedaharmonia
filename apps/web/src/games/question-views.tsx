@@ -3,6 +3,7 @@ import type { ComponentType } from 'react';
 import { ChangesView } from './ChangesView';
 import { FillView } from './FillView';
 import { FindView } from './FindView';
+import { IntervalView } from './IntervalView';
 import { KeyPairsView } from './KeyPairsView';
 import { KeySequenceView } from './KeySequenceView';
 import { KeySignatureView } from './KeySignatureView';
@@ -83,6 +84,8 @@ const SCREENS: { [K in Kind]: QuestionScreen<K> } = {
   // T9 · Armaduras de clave (a key signature written; Pares of key signatures)
   keySignature: { view: KeySignatureView },
   keyPairs: { view: KeyPairsView },
+  // T10 · Intervalos (Relâmpago and Ache o erro)
+  noteInterval: { view: IntervalView },
 };
 
 /** The screen of the question being asked. */

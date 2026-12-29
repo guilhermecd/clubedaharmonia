@@ -4,7 +4,18 @@
  */
 import { type Clef, LETTERS, type Letter, PRINTED_SIGNS, type PrintedSign } from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { CLEFS, KeyStaffDto, KeyboardDto, MeterScoreDto, PitchDto, UP_DOWN, oneOfBy, ref } from './parts.dto.js';
+import {
+  CLEFS,
+  KeyStaffDto,
+  KeyboardDto,
+  MeterScoreDto,
+  PitchDto,
+  SoundDto,
+  UP_DOWN,
+  oneOfBy,
+  ref,
+} from './parts.dto.js';
+import { IntervalClassDto } from './interval.dto.js';
 import { SpelledNameDto, WrittenNoteDto } from './pitch.dto.js';
 
 // ---- Ache no instrumento
@@ -132,6 +143,28 @@ export class KeyStaffPromptDto {
   readonly type: 'keyStaff';
   @ApiProperty({ type: KeyStaffDto }) readonly staff: KeyStaffDto;
 }
+export class SemitonesPromptDto {
+  @ApiProperty({ enum: ['semitones'], description: 'T10: "A partir do Lá, toque 3 semitons abaixo"' })
+  readonly type: 'semitones';
+  @ApiProperty({ type: PitchDto, description: 'The name of the lit key' }) readonly from: PitchDto;
+  @ApiProperty({ example: 3 }) readonly value: number;
+  @ApiProperty({ enum: UP_DOWN }) readonly direction: 'up' | 'down';
+}
+export class IntervalPromptDto {
+  @ApiProperty({ enum: ['interval'], description: 'T10: "A partir do Mi, toque uma 6ª menor acima"' })
+  readonly type: 'interval';
+  @ApiProperty({ type: PitchDto, description: 'The name of the lit key' }) readonly from: PitchDto;
+  @ApiProperty({ type: IntervalClassDto }) readonly interval: IntervalClassDto;
+  @ApiPropertyOptional({ enum: UP_DOWN, description: 'Missing for the perfect unison' })
+  readonly direction?: 'up' | 'down';
+}
+export class HeardPromptDto {
+  @ApiProperty({ enum: ['heard'], description: 'T10: "Ouça as duas notas e toque a segunda"' })
+  readonly type: 'heard';
+  @ApiProperty({ type: PitchDto, description: 'The name of the lit key, the first note heard' })
+  readonly from: PitchDto;
+  @ApiProperty({ type: SoundDto }) readonly sound: SoundDto;
+}
 export const FIND_PROMPTS = {
   group: GroupPromptDto,
   neighbor: NeighborPromptDto,
@@ -147,6 +180,9 @@ export const FIND_PROMPTS = {
   cancel: CancelPromptDto,
   path: PathPromptDto,
   measure: MeasurePromptDto,
+  semitones: SemitonesPromptDto,
+  interval: IntervalPromptDto,
+  heard: HeardPromptDto,
   scalePath: ScalePathPromptDto,
   inScale: InScalePromptDto,
   keyStaff: KeyStaffPromptDto,
@@ -251,6 +287,37 @@ export class RowPlacePromptDto {
   @ApiProperty({ type: [SpelledNameDto], description: 'The names in order, the given first one included' })
   readonly names: readonly SpelledNameDto[];
 }
+export class IntervalPlacePromptDto {
+  @ApiProperty({ enum: ['interval'], description: 'T10: "A partir do Fá, escreva uma 3ª menor acima"' })
+  readonly type: 'interval';
+  @ApiProperty({ type: PitchDto, description: 'The fixed note' }) readonly from: PitchDto;
+  @ApiProperty({ type: IntervalClassDto }) readonly interval: IntervalClassDto;
+  @ApiPropertyOptional({ enum: UP_DOWN, description: 'Missing for the perfect unison' })
+  readonly direction?: 'up' | 'down';
+  @ApiPropertyOptional({ type: SpelledNameDto, description: 'IN75: the major scale the note belongs to' })
+  readonly scale?: SpelledNameDto;
+}
+export class NumberPlacePromptDto {
+  @ApiProperty({ enum: ['number'], description: 'T10 (IN12): "Escreva a 6ª acima, sem alteração"' })
+  readonly type: 'number';
+  @ApiProperty({ type: PitchDto, description: 'The fixed note' }) readonly from: PitchDto;
+  @ApiProperty({ example: 6 }) readonly number: number;
+  @ApiProperty({ enum: UP_DOWN }) readonly direction: 'up' | 'down';
+}
+export class ChangePlacePromptDto {
+  @ApiProperty({ enum: ['change'], description: 'T10: "Mude a chegada para formar uma 6ª menor"' })
+  readonly type: 'change';
+  @ApiProperty({ type: PitchDto, description: 'The fixed note' }) readonly from: PitchDto;
+  @ApiProperty({ type: PitchDto, description: 'The arrival as it is written at the start' }) readonly to: PitchDto;
+  @ApiProperty({ type: IntervalClassDto }) readonly interval: IntervalClassDto;
+}
+export class InvertPlacePromptDto {
+  @ApiProperty({ enum: ['invert'], description: 'T10 (IN54): "Mantenha o Fá e escreva o Dó uma oitava acima"' })
+  readonly type: 'invert';
+  @ApiProperty({ type: PitchDto, description: 'The fixed note' }) readonly kept: PitchDto;
+  @ApiProperty({ type: PitchDto, description: 'The note to write an octave away' }) readonly moved: PitchDto;
+  @ApiProperty({ enum: UP_DOWN }) readonly direction: 'up' | 'down';
+}
 export const PLACE_PROMPTS = {
   note: NotePlacePromptDto,
   key: KeyPlacePromptDto,
@@ -260,5 +327,9 @@ export const PLACE_PROMPTS = {
   scaleDegree: ScaleDegreePlacePromptDto,
   fixWritten: FixWrittenPlacePromptDto,
   row: RowPlacePromptDto,
+  interval: IntervalPlacePromptDto,
+  number: NumberPlacePromptDto,
+  change: ChangePlacePromptDto,
+  invert: InvertPlacePromptDto,
 } as const;
 export type PlacePromptDto = InstanceType<(typeof PLACE_PROMPTS)[keyof typeof PLACE_PROMPTS]>;

@@ -32,6 +32,7 @@ import {
 } from '@clube/theory';
 import type { TFunction } from 'i18next';
 import { noteName, pitchName, spelledName } from './note-name';
+import { className, isT10Pairs, semitonesText } from './interval-text';
 
 type Translate = (key: string, values?: Record<string, unknown>) => string;
 const tr = (t: TFunction) => t as unknown as Translate;
@@ -262,11 +263,16 @@ export function keyCardWords(t: TFunction, card: KeyCard): string {
       return f('keysig.labels.mark', { value: card.value });
     case 'function':
       return f(`keysig.pairs.functions.${card.value}`);
+    // T10: a class or a distance
+    case 'interval':
+      return className(t, card.interval);
+    case 'semitones':
+      return semitonesText(t, card.value);
   }
 }
 
 export const keyPairsTitle = (t: TFunction, q: Pick<PublicKeyPairsQuestion, 'ask'>): string =>
-  tr(t)(`keysig.pairs.${q.ask}`);
+  tr(t)(isT10Pairs(q) ? `interval.pairs.${q.ask}` : `keysig.pairs.${q.ask}`);
 
 export function keyPairsFeedback(t: TFunction, result: Result): { title: string; line: string } {
   const f = tr(t);

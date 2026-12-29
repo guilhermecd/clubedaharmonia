@@ -11,5 +11,6 @@ export { T6 } from './t6';
 export { T7 } from './t7';
 export { T8 } from './t8';
 export { T9 } from './t9';
+export { T10 } from './t10';
 export * from './versions';
 export * from './migration';

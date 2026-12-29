@@ -136,6 +136,8 @@ export class SoundEventDto {
 export class SoundDto {
   @ApiProperty({ type: [SoundEventDto] })
   readonly events: readonly SoundEventDto[];
+  @ApiPropertyOptional({ description: 'T10: seconds it takes on the screen, when longer than its events' })
+  readonly length?: number;
 }
 
 /** A note on its own small staff (Pares). */
@@ -361,6 +363,16 @@ export class KeySignatureOptionDto {
   readonly value: KeyStaffDto;
 }
 
+export class SemitonesListenOptionDto {
+  @ApiProperty({ enum: ['semitones'] }) readonly kind: 'semitones';
+  @ApiProperty({ example: 5, description: 'T10: a distance in semitones' }) readonly value: number;
+}
+export class TimelineOptionDto {
+  @ApiProperty({ enum: ['timeline'] }) readonly kind: 'timeline';
+  @ApiProperty({ enum: ['sequence', 'together'], description: 'T10 (IN03): two notes in time, drawn' })
+  readonly value: 'sequence' | 'together';
+}
+
 export const LISTEN_OPTIONS = {
   text: TextOptionDto,
   arrow: ArrowOptionDto,
@@ -382,6 +394,8 @@ export const LISTEN_OPTIONS = {
   keys: KeysOptionDto,
   keyStaff: KeyStaffOptionDto,
   keySignature: KeySignatureOptionDto,
+  semitones: SemitonesListenOptionDto,
+  timeline: TimelineOptionDto,
 } as const;
 export type ListenOptionDto = InstanceType<(typeof LISTEN_OPTIONS)[keyof typeof LISTEN_OPTIONS]>;
 

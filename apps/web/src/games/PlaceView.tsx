@@ -3,12 +3,13 @@ import {
   diatonicDistance,
   midiOf,
   noteAtStep,
+  signOfAccidental,
   otherClef,
   whiteKeyNote,
   effectivePitches,
   keyOfSymbols,
 } from '@clube/theory';
-import type { KeyboardView } from '@clube/games';
+import { type KeyboardView, inARow } from '@clube/games';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { playNote } from '../audio/piano';
@@ -24,6 +25,8 @@ import { referenceName } from '../game-text/keyboard-text';
 import { writeSpelledFeedback } from '../game-text/pitch-text';
 import { isT8Place, t8PlaceFeedback, t8PlaceHint } from '../game-text/scale-text';
 import { rowFeedback, t9PlaceTitle } from '../game-text/keysig-text';
+import { type T10PlacePrompt, fixedNote, isT10Place, t10PlaceFeedback } from '../game-text/interval-text';
+import { playSound, stopSounds } from '../audio/sounds';
 import { type QuestionViewProps, highlightNote, resultOf } from './question-view';
 
 /** Ponha na pauta: the student moves a note on the staff. The right note sounds after "Pronto". */
@@ -36,6 +39,13 @@ function keyboardLabel({ first, minimap }: KeyboardView, black: boolean) {
       ? 'staff.write.keyboardLabelAbove'
       : 'staff.write.keyboardLabelBelow';
   return black ? (`${base}Black` as const) : base;
+}
+
+/** T10: the sign the note to change (or to move) already has; a number is written without one. */
+function startSignOf(prompt: T10PlacePrompt): PrintedSign | undefined {
+  if (prompt.type === 'number') return 'none';
+  if (prompt.type === 'interval') return undefined;
+  return signOfAccidental((prompt.type === 'change' ? prompt.to : prompt.moved).note.accidental);
 }
 
 export function PlaceView(props: QuestionViewProps<'place'>) {
@@ -53,7 +63,9 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
   const right = grade && step !== undefined ? nearestStep(grade.result.correctSteps ?? [step], step) : undefined;
   // T7 (P4): the sign written and the one asked for
   const sign = grade && 'sign' in grade.answer ? grade.answer.sign : undefined;
-  const rightSign = grade?.result.correctSign as PrintedSign | undefined;
+  const t10 = isT10Place(prompt) ? prompt : undefined;
+  // T10: a bequadro where no sign was needed is right too, and stays as it was written
+  const rightSign = t10 && grade?.result.isCorrect ? sign : (grade?.result.correctSign as PrintedSign | undefined);
   const result =
     step !== undefined && right !== undefined
       ? { step, right, ...(question.signs ? { sign, rightSign } : {}) }
@@ -71,13 +83,30 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
     const note = noteAtStep(at, clef);
     const written = { letter: note.note.letter, octave: note.octave, sign: printed ?? ('none' as const) };
     const context =
-      question.context && printed !== undefined ? [writtenAt(question.context.step, question.context.sign)] : [];
+      // T10: isolated notes, the fixed one says nothing about the other
+      question.context && printed !== undefined && !t10
+        ? [writtenAt(question.context.step, question.context.sign)]
+        : [];
     return effectivePitches([[...context, written]], question.key ? keyOfSymbols(question.key, clef) : []).at(-1)!;
   };
   const rightNote = right !== undefined ? sounding(right, question.signs ? rightSign : undefined) : undefined;
 
+  /** The right note; T10: the interval, from the fixed note to the right one. */
+  const playRight = () => {
+    if (rightNote === undefined) return;
+    if (!t10) {
+      void playNote(rightNote);
+      return;
+    }
+    const pair = inARow([midiOf(fixedNote(t10)), midiOf(rightNote)]);
+    void stopSounds()
+      .catch(() => undefined)
+      .then(() => playSound(pair))
+      .catch(() => undefined);
+  };
+
   useEffect(() => {
-    if (rightNote !== undefined) void playNote(rightNote);
+    if (rightNote !== undefined) playRight();
     // the right note, once per answer
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [right, rightSign, clef, current]);
@@ -94,8 +123,12 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
     signs: Boolean(question.signs),
     context: question.context,
     // T8: the tonic is written; EM46 starts on the wrong note, with its sign
-    contextLabel: isT8Place(prompt) ? t('scale.write.tonic') : undefined,
-    startSign: prompt.type === 'fixWritten' ? prompt.written.sign : undefined,
+    contextLabel: isT8Place(prompt)
+      ? t('scale.write.tonic')
+      : t10
+        ? t(t10.type === 'invert' ? 'interval.write.kept' : 'interval.write.start')
+        : undefined,
+    startSign: prompt.type === 'fixWritten' ? prompt.written.sign : t10 ? startSignOf(t10) : undefined,
     keySigns: question.key,
     onReady: (at, chosen) => game.answer(chosen !== undefined ? { step: at, sign: chosen } : { step: at }),
   });
@@ -146,38 +179,42 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
   const feedback =
     grade &&
     result &&
-    (isT8Place(prompt) && rightSign
-      ? t8PlaceFeedback(
-          t,
-          prompt,
-          { letter: noteAtStep(result.right, clef).note.letter, sign: rightSign },
-          { step: result.step, sign: sign ?? 'none' },
-          result.right,
-          resultOf(grade.result),
-        )
-      : question.signs && prompt.type === 'spelled' && rightSign
-        ? writeSpelledFeedback(
+    (t10 && rightNote
+      ? t10PlaceFeedback(t, t10, sounding(result.step, sign ?? 'none'), rightNote, resultOf(grade.result))
+      : isT8Place(prompt) && rightSign
+        ? t8PlaceFeedback(
             t,
-            { letter: prompt.letter, sign: prompt.sign },
+            prompt,
+            { letter: noteAtStep(result.right, clef).note.letter, sign: rightSign },
             { step: result.step, sign: sign ?? 'none' },
-            { step: result.right, sign: rightSign },
+            result.right,
             resultOf(grade.result),
-            midiOf(sounding(result.step, sign)) === midiOf(sounding(result.right, rightSign)),
           )
-        : writeFeedback(t, question, result, resultOf(grade.result)));
+        : question.signs && prompt.type === 'spelled' && rightSign
+          ? writeSpelledFeedback(
+              t,
+              { letter: prompt.letter, sign: prompt.sign },
+              { step: result.step, sign: sign ?? 'none' },
+              { step: result.right, sign: rightSign },
+              resultOf(grade.result),
+              midiOf(sounding(result.step, sign)) === midiOf(sounding(result.right, rightSign)),
+            )
+          : writeFeedback(t, question, result, resultOf(grade.result)));
 
   return (
     <RoundTemplate
       {...frame}
       question={prompt.type === 'note' ? highlightNote(title, prompt.letter) : title}
       questionHint={
-        isT8Place(prompt) && !grade
-          ? t8PlaceHint(t, prompt)
-          : prompt.type === 'key' && !grade
-            ? prompt.keyboard.reference !== undefined
-              ? t('keyboard.dotIs', { reference: referenceName(t, prompt.keyboard.reference) })
-              : t(prompt.keyboard.minimap ? 'staff.write.keyHintMap' : 'staff.write.keyHint')
-            : undefined
+        t10 && !grade
+          ? t(t10.type === 'invert' ? 'interval.hints.kept' : 'interval.hints.fixed')
+          : isT8Place(prompt) && !grade
+            ? t8PlaceHint(t, prompt)
+            : prompt.type === 'key' && !grade
+              ? prompt.keyboard.reference !== undefined
+                ? t('keyboard.dotIs', { reference: referenceName(t, prompt.keyboard.reference) })
+                : t(prompt.keyboard.minimap ? 'staff.write.keyHintMap' : 'staff.write.keyHint')
+              : undefined
       }
       stimulus={stimulus ?? staff}
       tight={Boolean(grade)}
@@ -197,7 +234,7 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
             result={resultOf(grade.result)}
             title={feedback.title}
             line={feedback.line}
-            onListen={() => void playNote(rightNote ?? noteAtStep(result.right, clef))}
+            onListen={() => (t10 ? playRight() : void playNote(rightNote ?? noteAtStep(result.right, clef)))}
             onContinue={game.next}
           />
         )

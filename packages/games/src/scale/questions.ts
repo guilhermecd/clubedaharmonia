@@ -17,7 +17,7 @@ import {
   nextInRegister,
   pitchedNote,
 } from '@clube/theory';
-import type { NoteName } from '../pitch/questions';
+import type { NoteName, PitchPair } from '../pitch/questions';
 import type { KeyStaff } from '../keysig/questions';
 import type { MeterScore } from '../rhythm/meter-questions';
 
@@ -38,6 +38,8 @@ export const SCALE_SEQUENCE_ASKS = [
   'scaleFromKey', // [AC28] "Monte a escala maior desta armadura a partir da tônica"
   'readKeyStaff', // [AC40] "Leia as notas com a armadura e monte seus nomes em ordem"
   'readContext', // [AC50] "Leia o compasso e monte, em ordem, o nome de cada nota"
+  // T10
+  'countNames', // [IN08] "Conte de Mi até Sol, subindo": every name passed, both ends included (`pair`)
 ] as const;
 export type ScaleSequenceAsk = (typeof SCALE_SEQUENCE_ASKS)[number];
 
@@ -69,6 +71,8 @@ export interface ScaleSequenceQuestion {
   readonly keyStaff?: KeyStaff;
   /** T9 (AC50): whole bars under a key signature, with their own signs. */
   readonly score?: MeterScore;
+  /** T10 (IN08): the two notes whose names are counted; the first is the given place. */
+  readonly pair?: PitchPair;
   /** One right bank item for each empty place, in order (EM61: one of the right melodies). Secret. */
   readonly answer: readonly number[];
 }

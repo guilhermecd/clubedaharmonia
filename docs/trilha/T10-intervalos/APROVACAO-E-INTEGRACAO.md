@@ -2,6 +2,8 @@
 
 20/12/2026. Este registro fixa o estado atual da T10. Os demais arquivos da pasta foram integrados **exatamente como aprovados** (pacote `T10-Intervalos-Clube-da-Harmonia.zip`, base `main` `443c2310998d7cdc359195def3d736318d27c6dd`). As menções a "candidata", "não aprovada" e "aguardando revisão do proprietário" nesses arquivos são **históricas**: descrevem o estado em 19/12/2026, antes da decisão abaixo. Nenhum conteúdo pedagógico foi reescrito na integração.
 
+> **Depois deste registro:** a etapa foi implementada em 29/12/2026 (Fase 12), em revisão: [IMPLEMENTACAO](IMPLEMENTACAO.md). O estado abaixo é o de 20/12/2026.
+
 ## 1. Estados distintos
 
 | Estado | Situação da T10 | Observação |

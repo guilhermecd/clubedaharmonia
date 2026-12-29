@@ -95,6 +95,7 @@ export function Staff({
   time,
   regions,
   compact = false,
+  together = false,
 }: {
   notes: readonly StaffNote[];
   /** null: no clef yet (T3.1). */
@@ -121,6 +122,8 @@ export function Staff({
   regions?: StaffRegions | undefined;
   /** A smaller staff, for one with only its header (T9: a key signature to read, not to write on). */
   compact?: boolean;
+  /** T10: the notes sound at the same time: one over the other, on the same place of the line. */
+  together?: boolean | undefined;
 }) {
   const tall = alwaysTall || roomFor(notes, clef, keySigns);
   const ref = useRef<HTMLDivElement>(null);
@@ -159,6 +162,7 @@ export function Staff({
     keySigns,
     time,
     regions,
+    together,
   ]);
 
   useEffect(() => {
@@ -191,6 +195,7 @@ export function Staff({
       })),
       time,
       regions,
+      together,
       litLine: litLine === undefined ? undefined : { number: litLine, color: cssColor('--cor-destaque') },
     })
       .then(() => {

@@ -4,6 +4,7 @@ import { KeyStaffView, PairsBoard } from '../components/molecules';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import { keyCardWords, keyPairsFeedback, keyPairsTitle, keyStaffLabel } from '../game-text/keysig-text';
+import { isT10Pairs, t10PairsFeedback } from '../game-text/interval-text';
 import { type QuestionViewProps, resultOf } from './question-view';
 
 /**
@@ -29,7 +30,12 @@ export function KeyPairsView({ question, game, paused, frame }: QuestionViewProp
         ),
     }));
   const result = grade ? resultOf(grade.result) : undefined;
-  const feedback = result && keyPairsFeedback(t, result);
+  // T10: the links are said, in classes and semitones
+  const feedback =
+    result &&
+    (isT10Pairs(question) && matches
+      ? t10PairsFeedback(t, question, matches, (card) => keyCardWords(t, card), result)
+      : keyPairsFeedback(t, result));
   return (
     <RoundTemplate
       {...frame}
@@ -41,6 +47,7 @@ export function KeyPairsView({ question, game, paused, frame }: QuestionViewProp
           key={current}
           cards={[]}
           names={[]}
+          words={isT10Pairs(question)}
           drawings={{ cards: drawn(question.left), partners: drawn(question.right) }}
           disabled={game.pending !== undefined || paused}
           matches={matches}

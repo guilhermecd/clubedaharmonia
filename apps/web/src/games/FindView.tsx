@@ -1,7 +1,7 @@
 import { midiOf, simpleSpellings, whiteKeyNote } from '@clube/theory';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { attacksSound, pathSound } from '@clube/games';
+import { type Sound, attacksSound, inARow, pathSound } from '@clube/games';
 import { playKey } from '../audio/piano';
 import { playSound, stopSounds } from '../audio/sounds';
 import {
@@ -12,6 +12,7 @@ import {
   type MiddleCPlace,
   PianoKeyboard,
   Staff,
+  SoundButtons,
   type StaffNote,
 } from '../components/molecules';
 import { Feedback } from '../components/organisms';
@@ -24,6 +25,8 @@ import { noteName } from '../game-text/note-name';
 import { isT7Find, t7FindFeedback, t7FindText, visualLabel } from '../game-text/pitch-text';
 import { isT8Find, t8FindFeedback, t8FindText } from '../game-text/scale-text';
 import { isT9Find, keyStaffLabel, t9FindFeedback, t9FindText } from '../game-text/keysig-text';
+import { isT10Find } from '../game-text/interval-text';
+import { useHeardSounds } from './heard-sounds';
 import { type QuestionViewProps, highlightNote, resultOf } from './question-view';
 
 /** Plays the right path again (T7.10, T8), or the notes of a row of T9 (400 ms each, one every 500 ms). */
@@ -35,6 +38,15 @@ function playPath(keys: string) {
     .catch(() => undefined)
     .then(() => playSound(sound))
     .catch(() => undefined);
+}
+
+/** T10: pairs of notes in a row, one pair after the other ("60,64;60,63"), while `alive`. */
+async function playPairs(pairs: string, alive: () => boolean = () => true) {
+  await stopSounds().catch(() => undefined);
+  for (const pair of pairs.split(';')) {
+    if (!alive()) return;
+    await playSound(inARow(pair.split(',').map(Number))).catch(() => undefined);
+  }
 }
 
 /** What is said over the 15 keys: what the dot is, or which way to drag to find it. */
@@ -56,7 +68,41 @@ const DOT_LINE = {
  * another tap changes it, "Pronto" sends it, and then the right key sounds; the keyboard starts
  * at its left end whatever the answer, with a dot on the reference of register.
  */
-export function FindView({ question, game, part, paused, frame }: QuestionViewProps<'find'>) {
+export function FindView(props: QuestionViewProps<'find'>) {
+  const { prompt } = props.question;
+  return prompt.type === 'heard' ? <HeardFindView {...props} sound={prompt.sound} /> : <FindQuestionView {...props} />;
+}
+
+/** T10 (IN72): two notes to hear, then the second one on the keys: they open once the sound is heard to its end. */
+function HeardFindView({ sound, ...props }: QuestionViewProps<'find'> & { sound: Sound }) {
+  // the same list while the question is the same: a new one plays on its own
+  const sounds = useMemo(() => [sound], [sound]);
+  const { playing, play, stop, waiting, soundLine } = useHeardSounds(sounds, props.question);
+  const panel = (
+    <div className="flex flex-col gap-3">
+      <SoundButtons count={1} playing={playing} onPlay={(i) => void play([i])} />
+      {soundLine}
+    </div>
+  );
+  return <FindQuestionView {...props} listening={{ waiting, stop, panel }} />;
+}
+
+/** What a question with a sound to hear adds to the keyboard. */
+interface Listening {
+  /** Not heard to its end yet: the keys wait. */
+  readonly waiting: boolean;
+  readonly stop: () => void;
+  readonly panel: ReactNode;
+}
+
+function FindQuestionView({
+  question,
+  game,
+  part,
+  paused,
+  frame,
+  listening,
+}: QuestionViewProps<'find'> & { listening?: Listening }) {
   const { t } = useTranslation();
   const { grade, current } = game;
   const wrong = grade ? !grade.result.isCorrect : false;
@@ -80,6 +126,7 @@ export function FindView({ question, game, part, paused, frame }: QuestionViewPr
         ? t9FindText(t, question.prompt)
         : findPromptText(t, question.prompt, multi ? 0 : question.taps);
   const confirm = Boolean(question.confirm) && !row;
+  const fromStart = isT10Find(question.prompt);
   const reference = question.keyboard.reference;
   const tap = (midi: number) => {
     if (multi) {
@@ -109,8 +156,21 @@ export function FindView({ question, game, part, paused, frame }: QuestionViewPr
   // T3 v2.0: the right key sounds once the answer is sent
   const rightKey = confirm && grade ? grade.result.correctKeys?.[0] : undefined;
   useEffect(() => {
-    if (rightKey !== undefined) void playKey(rightKey);
-  }, [rightKey, current]);
+    if (rightKey !== undefined && !fromStart) void playKey(rightKey);
+  }, [rightKey, fromStart, current]);
+  // T10: the two notes from the start: the ones given first when they were wrong, then the right ones
+  const heardPairs =
+    fromStart && rightKey !== undefined
+      ? [...(wrong ? [[start!, answeredKeys[0]!]] : []), [start!, rightKey]].map((p) => p.join(',')).join(';')
+      : undefined;
+  useEffect(() => {
+    if (heardPairs === undefined) return;
+    let alive = true;
+    void playPairs(heardPairs, () => alive);
+    return () => {
+      alive = false;
+    };
+  }, [heardPairs, current]);
   // T7.10 and T8: after the answer, the right path sounds from its start (FICHA: "tocar caminho correto")
   // T9 (AC41): the notes of the row as the questions play them; "row:" marks them in the key
   const rightPath =
@@ -176,7 +236,9 @@ export function FindView({ question, game, part, paused, frame }: QuestionViewPr
       {...frame}
       question={'letter' in question.prompt ? highlightNote(prompt.title, question.prompt.letter) : prompt.title}
       stimulus={
-        question.prompt.type === 'keyStaff' ? (
+        listening ? (
+          !grade && listening.panel
+        ) : question.prompt.type === 'keyStaff' ? (
           <KeyStaffView staff={question.prompt.staff} label={keyStaffLabel(t, question.prompt.staff)} />
         ) : question.prompt.type === 'measure' ? (
           <MeterScoreView
@@ -207,7 +269,10 @@ export function FindView({ question, game, part, paused, frame }: QuestionViewPr
       wideAnswers={question.keyboard.whiteKeys > 7}
       // T2.6 (15 white keys): the feedback is long, and the keyboard stays clear of it
       // T9: a staff with its key signature over a long keyboard is tall before the answer too
-      tight={Boolean(((staffNote || question.keyboard.whiteKeys > 8) && grade) || question.prompt.type === 'keyStaff')}
+      // T10: the sound to hear, its line and the map of the keyboard are tall too
+      tight={Boolean(
+        ((staffNote || question.keyboard.whiteKeys > 8) && grade) || question.prompt.type === 'keyStaff' || listening,
+      )}
       questionHint={
         path && !grade
           ? `${prompt.hint ?? ''} ${t('pitch.find.stepsDone', { done: tapped.length, total: question.taps })}`
@@ -244,7 +309,7 @@ export function FindView({ question, game, part, paused, frame }: QuestionViewPr
             view={question.keyboard}
             marks={marks}
             onTap={tap}
-            disabled={Boolean(grade) || game.pending !== undefined || paused}
+            disabled={Boolean(grade) || game.pending !== undefined || paused || Boolean(listening?.waiting)}
             // one octave from Fá to Fá is never dragged (T4.7)
             fit={Boolean(grade) || ((readsWithClefs(part) || confirm) && question.keyboard.whiteKeys <= 8)}
             short={readsWithClefs(part) && Boolean(grade)}
@@ -280,8 +345,16 @@ export function FindView({ question, game, part, paused, frame }: QuestionViewPr
             <Button
               fullWidth
               // R3: never empty
-              disabled={tapped.length < (multi ? 1 : question.taps) || game.pending !== undefined || paused}
-              onClick={() => game.answer({ keys: tapped })}
+              disabled={
+                tapped.length < (multi ? 1 : question.taps) ||
+                game.pending !== undefined ||
+                paused ||
+                listening?.waiting
+              }
+              onClick={() => {
+                listening?.stop();
+                game.answer({ keys: tapped });
+              }}
             >
               {t('sequence.ready')}
             </Button>
@@ -298,7 +371,9 @@ export function FindView({ question, game, part, paused, frame }: QuestionViewPr
             onListen={() =>
               rightPath !== undefined
                 ? playPath(rightPath)
-                : void playKey(grade.result.correctKeys?.[0] ?? answeredKeys[0]!)
+                : fromStart && rightKey !== undefined
+                  ? void playPairs(`${start!},${rightKey}`)
+                  : void playKey(grade.result.correctKeys?.[0] ?? answeredKeys[0]!)
             }
             onContinue={game.next}
           />

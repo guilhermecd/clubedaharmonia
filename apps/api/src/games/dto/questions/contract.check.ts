@@ -5,10 +5,14 @@
  */
 import type {
   FindPrompt,
+  IntervalClaim,
+  IntervalOption,
+  IntervalVisual,
   ListenOption,
   NameStimulus,
   PlacePrompt,
   PublicFindQuestion,
+  PublicIntervalQuestion,
   PublicHeardSequenceQuestion,
   PublicKeyChoiceQuestion,
   PublicKeySequenceQuestion,
@@ -56,6 +60,7 @@ import type * as P from './pitch.dto.js';
 import type * as R from './rhythm.dto.js';
 import type * as S from './scale.dto.js';
 import type * as K from './keysig.dto.js';
+import type * as I from './interval.dto.js';
 import type { KeyStaffDto } from './parts.dto.js';
 
 type DeepMutable<T> = T extends readonly (infer U)[]
@@ -110,6 +115,10 @@ export const CONTRACT: Record<string, true> = {
   keySignature: true satisfies Same<K.KeySignatureQuestionDto, PublicKeySignatureQuestion>,
   keyPairs: true satisfies Same<K.KeyPairsQuestionDto, PublicKeyPairsQuestion>,
   keyCard: true satisfies Same<K.KeyCardDto, KeyCard>,
+  noteInterval: true satisfies Same<I.IntervalQuestionDto, PublicIntervalQuestion>,
+  intervalOption: true satisfies Same<I.IntervalOptionDto, IntervalOption>,
+  intervalVisual: true satisfies Same<I.IntervalVisualDto, IntervalVisual>,
+  intervalClaim: true satisfies Same<I.IntervalClaimDto, IntervalClaim>,
   keyStaff: true satisfies Same<KeyStaffDto, KeyStaff>,
   // every kind has its class
   all: true satisfies Same<Q.QuestionDto, PublicQuestion>,

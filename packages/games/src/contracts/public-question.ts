@@ -28,6 +28,7 @@ import type { MeterQuestion } from '../rhythm/meter-questions';
 import type { NotePairsQuestion, PathSequenceQuestion, PitchQuestion } from '../pitch/questions';
 import type { ScaleSequenceQuestion } from '../scale/questions';
 import type { KeyPairsQuestion, KeySignatureQuestion } from '../keysig/questions';
+import type { IntervalQuestion } from '../interval/questions';
 import type {
   FillQuestion,
   RhythmPairsQuestion,
@@ -73,6 +74,8 @@ export type PublicScaleSequenceQuestion = Omit<ScaleSequenceQuestion, 'answer'>;
 export type PublicKeySignatureQuestion = Omit<KeySignatureQuestion, 'answer'>;
 /** T9 · Pares of key signatures, counts, scales and functions. */
 export type PublicKeyPairsQuestion = Omit<KeyPairsQuestion, 'matches'>;
+/** T10 · Relâmpago and Ache o erro about intervals. */
+export type PublicIntervalQuestion = Omit<IntervalQuestion, 'correctIndex'>;
 
 /** Monte a sequência on the staff: the notes are read to answer. */
 export interface PublicStaffSequenceQuestion {
@@ -139,7 +142,8 @@ export type PublicQuestion =
   | PublicPathSequenceQuestion
   | PublicScaleSequenceQuestion
   | PublicKeySignatureQuestion
-  | PublicKeyPairsQuestion;
+  | PublicKeyPairsQuestion
+  | PublicIntervalQuestion;
 
 /** The kinds of question, as the device gets them. */
 export type PublicKind = PublicQuestion['kind'];
@@ -172,6 +176,7 @@ export const SECRET_FIELDS = {
   scaleSequence: ['answer'],
   keySignature: ['answer'],
   keyPairs: ['matches'],
+  noteInterval: ['correctIndex'],
 } as const satisfies { readonly [K in TrailQuestion['kind']]: readonly string[] };
 
 /** Drops the named fields (the secrets of the kind). */
@@ -253,5 +258,7 @@ export function publicQuestion(q: TrailQuestion): PublicQuestion {
       return without(q, SECRET_FIELDS.keySignature);
     case 'keyPairs':
       return without(q, SECRET_FIELDS.keyPairs);
+    case 'noteInterval':
+      return without(q, SECRET_FIELDS.noteInterval);
   }
 }

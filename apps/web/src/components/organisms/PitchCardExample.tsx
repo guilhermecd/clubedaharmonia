@@ -23,6 +23,8 @@ import {
   keyOfSymbols,
   keySignatureOf,
   keySymbols,
+  type PitchedNote,
+  parsePitchedNote,
   pitchedNote,
   timeSignature,
 } from '@clube/theory';
@@ -34,6 +36,8 @@ import { visualLabel } from '../../game-text/pitch-text';
 import { useListen } from '../../settings/sound-notice';
 import { Button, Icon } from '../atoms';
 import { MeterScoreView, PianoKeyboard, Staff } from '../molecules';
+import { intervalVisualLabel } from '../../game-text/interval-text';
+import { type CardPair, T10_DRAWN } from './interval-cards';
 
 /** A keyboard of 8 white keys from a note, with keys lit (no names on the keys). */
 const keys = (first: string, lit: number[]): KeyboardView => ({
@@ -116,12 +120,14 @@ const scoreDrawing = (tonic: string, score: MeterScore): CardDrawing => ({
 });
 
 /** A card's drawing: keys lit, a note on a staff or whole bars, and what it plays. */
-interface CardDrawing {
+export interface CardDrawing {
   keyboard?: KeyboardView;
   staff?: { clef: 'treble' | 'bass'; notes: { place: string; sign: PrintedSign }[] };
   score?: MeterScore;
   /** T9: staves with a key signature (one, or one on each clef). */
   keyStaves?: KeyStaff[];
+  /** T10: two notes on one staff, in a row or together. */
+  pairs?: CardPair[];
   sound?: () => Sound;
 }
 
@@ -288,6 +294,18 @@ export const DRAWN: Readonly<Record<string, CardDrawing>> = {
   },
   'T9.8.N3': withSound({ keyStaves: [keyStaff('F', 'treble', ['A4', 'B4', 'C5', 'D5'])] }),
   'T9.9.N1': scoreDrawing('Bb', keyScore('Bb', 'bass', 2, [at('B3', 'quarter', 'natural'), at('B2', 'quarter')], [])),
+  // T10 · Intervalos: two notes on a staff, on the keys or only heard; the bar of T10.10
+  ...T10_DRAWN,
+  'T10.10.N2': scoreDrawing(
+    'G',
+    keyScore(
+      'G',
+      'treble',
+      2,
+      [at('F4', 'quarter'), at('G4', 'quarter'), at('F4', 'quarter', 'natural'), at('G4', 'quarter')],
+      [2],
+    ),
+  ),
 };
 
 /** The objectives of a part, one per level. */
@@ -295,7 +313,7 @@ const objectivesOf = (substage: string) =>
   Array.from({ length: levelsOf(substage) }, (_, i) => levelSpec(substage, i + 1)?.objective ?? '');
 
 /**
- * T7 and T8 · the cards of a part: one per level, each with a short text, a solved example, its drawing
+ * T7 to T10 · the cards of a part: one per level, each with a short text, a solved example, its drawing
  * and, for the cards about sounds, the example to hear. Nothing to answer, nothing scored.
  */
 export function PitchCardExample({ substage }: { substage: string }) {
@@ -346,6 +364,27 @@ function ObjectiveCard({ objective }: { objective: string }) {
               notes={[{ note: pitchedNote(n.place[0] as Letter, Number(n.place[1])), sign: n.sign }]}
             />
           ))}
+        </div>
+      )}
+      {drawn?.pairs && (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] justify-items-center gap-2">
+          {drawn.pairs.map(({ clef, notes, together }, i) => {
+            const [from, to] = notes.map(parsePitchedNote) as [PitchedNote, PitchedNote];
+            return (
+              <Staff
+                key={i}
+                clef={clef}
+                together={together}
+                label={intervalVisualLabel(t, {
+                  type: 'staff',
+                  clef,
+                  pair: [from, to],
+                  ...(together ? { together: true as const } : {}),
+                })}
+                notes={[{ note: from }, { note: to }]}
+              />
+            );
+          })}
         </div>
       )}
       {drawn?.keyStaves?.map((staff, i) => (

@@ -32,6 +32,7 @@ const DRAWN = new Set<Option['kind']>([
   'keys',
   'keyStaff',
   'keySignature',
+  'timeline',
 ]);
 
 /** True for an answer drawn inside its button (`ListenOption`); the others show their label. */
@@ -132,6 +133,25 @@ export function ListenOption({
           <line x1={x1} y1={from} x2={x2} y2={to} strokeWidth={3} strokeLinecap="round" />
           <circle cx={x1} cy={from} r={6} />
           <circle cx={x2} cy={to} r={6} />
+        </svg>
+        <span className="flex items-center gap-1 text-lg leading-6">
+          {right && <Icon name="check" size={20} />}
+          {chosenWrong && <Icon name="cross" size={20} />}
+          {index + 1}
+        </span>
+      </span>
+    );
+  }
+  // T10 (IN03): two notes in a row or together, still, with no names and no height
+  if (o.kind === 'timeline') {
+    const notes =
+      o.value === 'sequence' ? [[12, 24] as const, [64, 24] as const] : [[38, 9] as const, [38, 39] as const];
+    return (
+      <span className="flex w-full flex-col items-center gap-1" aria-hidden="true">
+        <svg viewBox="0 0 120 60" className="h-14 w-28" fill="currentColor" stroke="none">
+          {notes.map(([x, y]) => (
+            <rect key={`${x}-${y}`} x={x} y={y} width={44} height={12} rx={6} />
+          ))}
         </svg>
         <span className="flex items-center gap-1 text-lg leading-6">
           {right && <Icon name="check" size={20} />}

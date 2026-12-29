@@ -183,6 +183,9 @@ export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
     // T7: what is asked (its part and level make the Revisão subject, see `reviewTarget`)
     case 'pitch':
       return `pitch:${q.ask}`;
+    // T10: what is asked about the interval (its part and level make the Revisão subject)
+    case 'noteInterval':
+      return `noteInterval:${q.ask}`;
     case 'notePairs':
     case 'pathSequence':
       return q.kind;
@@ -222,7 +225,11 @@ export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
         p.type === 'scalePath' ||
         p.type === 'inScale' ||
         // T9: notes read under a key signature
-        p.type === 'keyStaff'
+        p.type === 'keyStaff' ||
+        // T10: an arrival from a distance, a class or a sound
+        p.type === 'semitones' ||
+        p.type === 'interval' ||
+        p.type === 'heard'
       ) {
         return `find:${p.type}`;
       }

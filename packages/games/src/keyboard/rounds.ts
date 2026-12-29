@@ -6,6 +6,7 @@ import type { QuestionEvidence } from '../v2/rounds';
 import { answerValues, stableText } from '../v2/signature';
 import type { RhythmOption, RhythmQuestion, RhythmSpotQuestion } from '../rhythm/questions';
 import type { MeterOption } from '../rhythm/meter-questions';
+import { type IntervalOption, intervalOptionKey } from '../interval/questions';
 import type { PitchOption } from '../pitch/questions';
 import { type OptionQuestion, type TrailQuestion, hasOptions } from './questions';
 
@@ -66,6 +67,7 @@ export function gameOf(question: Pick<TrailQuestion, 'kind'> & { readonly spot?:
       return question.spot ? 'spot' : 'lightning';
     // T7: Relâmpago or Ache o erro, Pares of names, Monte a sequência of a path
     case 'pitch':
+    case 'noteInterval':
       return question.spot ? 'spot' : 'lightning';
     case 'notePairs':
       return 'pairs';
@@ -90,8 +92,8 @@ const drawnOptions = (q: OptionQuestion): q is Extract<OptionQuestion, { kind: '
 /** True for a question answered with yes or no ("Dá" and "Não dá" too). */
 export function isYesNo(q: TrailQuestion): boolean {
   // T5 has no yes-or-no question (maxYesNo 0)
-  if (!hasOptions(q) || drawnOptions(q) || q.kind === 'rhythm' || q.kind === 'meter' || q.kind === 'pitch')
-    return false;
+  if (!hasOptions(q) || drawnOptions(q)) return false;
+  if (q.kind === 'rhythm' || q.kind === 'meter' || q.kind === 'pitch' || q.kind === 'noteInterval') return false;
   return q.options.some((o) => {
     const value = typeof o === 'string' ? o : o.value;
     return value === 'yes' || value === 'isSame';
@@ -144,6 +146,8 @@ export function questionType(q: TrailQuestion): string {
     // T7: what is asked; Pares of names and Monte a sequência of a path
     case 'pitch':
       return `pitch:${q.ask}`;
+    case 'noteInterval':
+      return `noteInterval:${q.ask}`;
     case 'notePairs':
     case 'pathSequence':
       return q.kind;
@@ -197,6 +201,7 @@ export function rightAnswerKey(q: TrailQuestion): string | undefined {
   if (q.kind === 'rhythm') return rhythmAnswerKey(q.options[q.correctIndex]!, q.correctIndex);
   if (q.kind === 'meter') return meterAnswerKey(q.options[q.correctIndex]!, q.correctIndex);
   if (q.kind === 'pitch') return pitchAnswerKey(q.options[q.correctIndex]!, q.correctIndex);
+  if (q.kind === 'noteInterval') return intervalAnswerKey(q.options[q.correctIndex]!, q.correctIndex);
   const option = q.options[q.correctIndex]!;
   if (typeof option === 'string') return option;
   // a drawing changes place: what repeats is the button
@@ -217,6 +222,10 @@ export function noteAsked(q: TrailQuestion): string | undefined {
       if (p.type === 'staffPair') return toScientificPitch(whiteKeyNote(q.targets[0]!)!);
       // T7: a key reached from another, or the pitch of a name: the key is what repeats
       if (p.type === 'move' || p.type === 'spelled' || p.type === 'cancel' || p.type === 'measure') {
+        return `key:${q.targets[0]}`;
+      }
+      // T10: the arrival of an interval
+      if (p.type === 'semitones' || p.type === 'interval' || p.type === 'heard') {
         return `key:${q.targets[0]}`;
       }
       // T7.10 and T8: several keys; T8 (EM60): any key of a stretch
@@ -254,6 +263,7 @@ export function noteAsked(q: TrailQuestion): string | undefined {
     case 'rhythmSequence':
     case 'meter':
     case 'pitch':
+    case 'noteInterval':
     case 'notePairs':
     case 'pathSequence':
     case 'scaleSequence':
@@ -294,6 +304,10 @@ function pitchAnswerKey(option: PitchOption, place: number): string {
   if (option.kind === 'name') return `name:${option.name.letter}:${option.name.sign}:${option.register ?? ''}`;
   return `option${place}`;
 }
+
+/** T10: a class, a number, a distance or a word repeats itself; a pair or a card changes place. */
+const intervalAnswerKey = (option: IntervalOption, place: number): string =>
+  option.kind === 'pair' || option.kind === 'card' ? `option${place}` : intervalOptionKey(option);
 
 /** T5: the key of the right option of a Relâmpago about durations (see `rightAnswerKey`). */
 function rhythmAnswerKey(option: RhythmOption, place: number): string {

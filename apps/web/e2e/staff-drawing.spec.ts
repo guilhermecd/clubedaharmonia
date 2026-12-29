@@ -57,6 +57,8 @@ const CASES: StaffCase[] = [
   { name: 'card with two sharps', width: 328, keySigns: [...sharps], staves: [[], ...pairs, ...sequences] },
   { name: 'card with two flats', width: 328, keySigns: [...flats], staves: [[], ...pairs] },
   { name: 'card with signs out of the staff', width: 328, keySigns: [...outer], staves: [[], [4]] },
+  { name: 'card with notes together', width: 328, together: true, staves: [...pairs, [2, 3], [LOWEST, LOWEST + 1]] },
+  { name: 'answer with notes together', width: 160, option: true, together: true, staves: pairs },
   { name: 'key signature only', width: 220, compact: true, keySigns: [...outer], staves: [[]] },
   {
     name: 'answer with a key signature',

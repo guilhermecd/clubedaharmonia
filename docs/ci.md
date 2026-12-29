@@ -40,7 +40,7 @@ A seleção depende de fatos sobre o código. Os testes de `tools/ci/src/select.
 - Um módulo de etapa só é importado pela própria etapa e pelo registro `v2/index.ts`.
 - O que o registro reexporta de uma etapa só é usado por arquivos dessa etapa.
 - Nenhum código lê arquivos Markdown. Por isso uma mudança só em docs não quebra o app.
-- Só os testes de `packages/games` leem os YAML de `docs/`. Por isso a faixa `yaml` roda os testes certos.
+- Só os testes de `packages/games` e o gerador dos dados das etapas (`packages/games/scripts/sheets.ts`, conferido por `generated.test.ts` e nunca importado pelo app) leem os YAML de `docs/`. Por isso a faixa `yaml` roda os testes certos: YAML mudado sem `pnpm sheets` falha nela; com o arquivo gerado no mesmo PR, a faixa é `full`.
 
 ## Jobs
 

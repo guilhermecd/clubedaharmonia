@@ -220,9 +220,14 @@ describe('guards: what the lanes take for granted', () => {
     assert.deepEqual(readers, [], 'a CSV read by code is no longer documentation: take csv out of DOC_FILE');
   });
 
-  it('only the tests of packages/games read the YAML of docs/, so the yaml lane runs them', () => {
-    const readers = tracked.filter((f) => !f.startsWith('tools/ci/') && /CONFIGURACAO\.ya?ml/.test(code(f)));
-    assert.ok(readers.length > 0);
+  it('only the tests of packages/games and the generator they check read the YAML of docs/, so the yaml lane covers it', () => {
+    const generator = 'packages/games/scripts/sheets.ts';
+    const all = tracked.filter((f) => !f.startsWith('tools/ci/') && /CONFIGURACAO\.ya?ml/.test(code(f)));
+    assert.ok(all.includes(generator));
+    // the generator is never imported by the app, and its test fails when a generated file is stale
+    const users = tracked.filter((f) => /from '[^']*scripts\/sheets(?:\.ts)?'/.test(code(f)));
+    assert.ok(users.includes('packages/games/src/trail/generated.test.ts'));
+    const readers = [...all.filter((f) => f !== generator), ...users];
     for (const reader of readers) assert.match(reader, /^packages\/games\/src\/.+\.test\.ts$/, reader);
   });
 

@@ -81,6 +81,7 @@ Cada resposta sorteada é recalculada por um segundo cálculo, independente do c
 
 - Os textos das perguntas de ouvido da T10 (`t10…`) caíam nos da T1, pelo prefixo `t1`; agora um teste percorre toda pergunta dos 28 níveis e exige texto completo.
 - Nos cartões desenhados faltava o ✓ e o ✗ (só a cor dizia o certo); no Pares, a marca cobria as palavras.
+- Na IN72 (ouvir e tocar a segunda nota), as teclas ignoravam o toque até o som terminar sem ficarem desabilitadas, e a tela de 360×800 passava 16 px; achado pela suíte inteira do navegador.
 - O retorno de erro nas perguntas de ouvido mandava "contar o pulso", conselho da T5.
 
 ### Verificação

@@ -141,7 +141,6 @@ function FindQuestionView({
       setTaps({ question: current, keys: [...tapped, midi] });
       return;
     }
-    if (listening?.waiting) return;
     if (confirm) {
       // chosen, not sent: no sound, and another key takes its place
       if (!grade && game.pending === undefined) setTaps({ question: current, keys: [midi] });
@@ -270,7 +269,10 @@ function FindQuestionView({
       wideAnswers={question.keyboard.whiteKeys > 7}
       // T2.6 (15 white keys): the feedback is long, and the keyboard stays clear of it
       // T9: a staff with its key signature over a long keyboard is tall before the answer too
-      tight={Boolean(((staffNote || question.keyboard.whiteKeys > 8) && grade) || question.prompt.type === 'keyStaff')}
+      // T10: the sound to hear, its line and the map of the keyboard are tall too
+      tight={Boolean(
+        ((staffNote || question.keyboard.whiteKeys > 8) && grade) || question.prompt.type === 'keyStaff' || listening,
+      )}
       questionHint={
         path && !grade
           ? `${prompt.hint ?? ''} ${t('pitch.find.stepsDone', { done: tapped.length, total: question.taps })}`
@@ -307,7 +309,7 @@ function FindQuestionView({
             view={question.keyboard}
             marks={marks}
             onTap={tap}
-            disabled={Boolean(grade) || game.pending !== undefined || paused}
+            disabled={Boolean(grade) || game.pending !== undefined || paused || Boolean(listening?.waiting)}
             // one octave from Fá to Fá is never dragged (T4.7)
             fit={Boolean(grade) || ((readsWithClefs(part) || confirm) && question.keyboard.whiteKeys <= 8)}
             short={readsWithClefs(part) && Boolean(grade)}

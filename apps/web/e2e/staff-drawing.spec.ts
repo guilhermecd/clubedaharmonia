@@ -25,6 +25,13 @@ const pairs = [
 /** Hastes: Dó3 to Lá4 on the treble clef; a stem going the wrong way is only drawn on the notes inside the staff. */
 const stemUp = every.filter(([step]) => step! >= -2 && step! <= 8);
 const stemDown = every.filter(([step]) => step! >= 0 && step! <= 10);
+/** T10: two notes of one attack, at most an octave apart: at the ends, in the middle, and a 2nd side by side. */
+const chords = [
+  [LOWEST, LOWEST + 7],
+  [HIGHEST - 7, HIGHEST],
+  [2, 3],
+  [LOWEST, LOWEST + 1],
+];
 /** T9: the two sharps and the two flats taught, and signs on the outer spaces (the builder moves them from -1 to 9). */
 const sharps = [
   { sign: 'sharp', step: 8 },
@@ -57,8 +64,8 @@ const CASES: StaffCase[] = [
   { name: 'card with two sharps', width: 328, keySigns: [...sharps], staves: [[], ...pairs, ...sequences] },
   { name: 'card with two flats', width: 328, keySigns: [...flats], staves: [[], ...pairs] },
   { name: 'card with signs out of the staff', width: 328, keySigns: [...outer], staves: [[], [4]] },
-  { name: 'card with notes together', width: 328, together: true, staves: [...pairs, [2, 3], [LOWEST, LOWEST + 1]] },
-  { name: 'answer with notes together', width: 160, option: true, together: true, staves: pairs },
+  { name: 'card with notes together', width: 328, together: true, staves: chords },
+  { name: 'answer with notes together', width: 160, option: true, together: true, staves: chords },
   { name: 'key signature only', width: 220, compact: true, keySigns: [...outer], staves: [[]] },
   {
     name: 'answer with a key signature',

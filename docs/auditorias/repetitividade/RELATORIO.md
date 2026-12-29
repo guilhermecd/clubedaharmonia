@@ -130,7 +130,7 @@ Na rodada: R1 = (10 − K1 distintas)/10; R2 = (K1 − K2 distintas)/10; R3 = (K
 - **D:** cada variante A/B/C é uma unidade; uma sequência da mesma variante equivale a refazê-la depois de uma rodada abaixo de 8.
 - **C:** 200 alunos por etapa e cenário, regra de passagem real (`applyRound`, D11). S1 passa sempre. **S2 = S1**, porque o sorteio não lê o acerto. S3 passa com probabilidade 0,6. S4 fica 5 rodadas abaixo de 8 em cada nível de uma parte (100 alunos × 79 partes).
 - **Pisos teóricos:** na rodada, `max(0, cota − banco)` por família; entre rodadas, `min(cota, max(0, 2·cota − banco))`, com banco = formas K3 vistas em 10.000 sorteios. São **limites inferiores**: dizem o que é inevitável, não o que uma implementação alcança.
-- **Protótipo das soluções** (`scripts/proto.ts`): uma cópia de `drawLevel` com as políticas A e B. Sem elas, reproduz o motor real rodada por rodada (930 rodadas conferidas). Avaliado em 186 unidades × 30 sequências × 10 rodadas, por política, mais uma referência de ruído (o motor atual com outras sementes).
+- **Protótipo das soluções** (`scripts/proto.ts`, retirado depois do motor da rodada inteira; no Git até `a3e1443`): uma cópia de `drawLevel` com as políticas A e B. Sem elas, reproduz o motor real rodada por rodada (930 rodadas conferidas). Avaliado em 186 unidades × 30 sequências × 10 rodadas, por política, mais uma referência de ruído (o motor atual com outras sementes).
 - **Denominadores:** "% de questões" = sobre as 10 da rodada, média das rodadas; "% de rodadas" = rodadas com o evento, sobre 1.000; sobreposição = questões da rodada `r` cuja K3 apareceu em `r−1` (ou nas 3 ou 5 anteriores), sobre 10, média de `r ≥ 1`.
 
 ## 6. Resultados por etapa

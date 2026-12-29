@@ -4,7 +4,7 @@ Clube da Harmonia · 28/12/2026 · branch `feat/fase-11-2-memoria-entre-rodadas`
 
 ## Como foi medido
 
-- **Mesmo código, duas simulações**, cada uma na sua pasta: `dados/fase-11-1-final/` (sem histórico, `MEMORY=0`) e `dados/fase-11-2/` (`MEMORY=3`). Sem histórico, o motor da Fase 11.2 dá exatamente as rodadas da Fase 11.1: a impressão digital de 30 rodadas em cada uma das 186 unidades (`scripts/hash-rounds.ts`) é a mesma na `main` e na branch, e a matriz sem memória é idêntica, byte a byte, à medição final do PR #82.
+- **Mesmo código, duas simulações**, cada uma na sua pasta: `dados/fase-11-1-final/` (sem histórico, `MEMORY=0`) e `dados/fase-11-2/` (`MEMORY=3`). Sem histórico, o motor da Fase 11.2 dá exatamente as rodadas da Fase 11.1: a impressão digital de 30 rodadas em cada uma das 186 unidades (`scripts/hash-rounds.ts`, retirado depois do motor da rodada inteira; no Git até `a3e1443`) é a mesma na `main` e na branch, e a matriz sem memória é idêntica, byte a byte, à medição final do PR #82.
 - **1.000 rodadas por unidade** (100 sequências de 10 rodadas seguidas no mesmo nível), nas 186 unidades. Cada rodada recebe as 3 anteriores da sequência, como a API passa as 3 últimas do aluno: é o histórico de quem repete o nível (rodadas terminadas; rodada deixada no meio entra com menos questões).
 - **Régua:** as assinaturas da auditoria (K1, K2, K3), as mesmas da Fase 11.1. O motor lembra pela assinatura musical do produto.
 - **Revisões A/B/C:** cada variante é uma unidade; a sequência repete a variante, como o aluno que não alcança a nota (D17).

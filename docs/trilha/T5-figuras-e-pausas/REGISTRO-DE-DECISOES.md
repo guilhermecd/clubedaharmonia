@@ -68,3 +68,11 @@ Decisões do Guilherme sobre a [auditoria de repetitividade](../../auditorias/re
 | T5-FC3 | T5.3 N2: Repetição aceita como fluência (sem mudar a receita). O FV ("quanto vale a figura?") pede 4 e tem 4 questões possíveis, uma por figura da parte, e mostra as 4 em toda rodada. | O objetivo do nível é automatizar o valor de cada figura em tempos; perguntar o valor das 4 figuras a cada rodada é a prática pedida, e a T5 só ensina essas 4 figuras (semibreve, mínima, semínima e colcheia). VF (do valor para a figura) e VC (comparar valores) já variam a operação. |
 | T5-FC4 | T5.5 N1: Repetição aceita como fluência (sem mudar a receita). RN ("como se chama esta pausa?") e NR ("qual é a pausa?") mostram as 4 pausas ensinadas em toda rodada. | Associar nome e símbolo de cada pausa nas duas direções é o objetivo do nível; as 4 pausas são todo o conteúdo da parte. O RP (pares de figura e pausa) varia a operação. |
 | T5-FC5 | T5.7 N1: a receita AI×4 · AS×3 · AL×3 **fica como está**. | A proposta AI×3 · AS×4 reduzia a repetição dentro da rodada (14,8% → 4,4%) mas aumentava a sobreposição com a rodada anterior (55% → 62%): com 3 figuras ouvidas, cada rodada passa a mostrar todas. Sem ganho claro, a receita aprovada da ficha fica. |
+
+## Correção de conformidade (motor da rodada inteira, 29/12/2026)
+
+Defeito do gerador encontrado pela guarda permanente de diversidade (`packages/games/src/v2/diversity.test.ts`); nenhuma receita, cota ou conteúdo muda.
+
+| ID | Correção | Justificativa |
+|---|---|---|
+| T5-CS1 | T5.4 N1: as três questões EQ (O08) passam a ter sempre uma de cada razão, 2, 4 e 8, em toda rodada. | A T5-P03 pede "nas três questões quantitativas O08 uma de cada". O gerador fixava a razão ausente só para O09 (três de quatro) e deixava O08 ao balanceamento comum das questões de 3 opções, junto com GC; nas rodadas 5, 7 e 8 (de cada 10) duas EQ pediam a mesma razão, e a 8 só tem uma questão (semibreve e colcheia), que saía repetida: 2% das questões do nível. Agora O08 sorteia a ordem das três razões, uma de cada. |

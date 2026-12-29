@@ -63,7 +63,7 @@ São os níveis em que, mesmo sem nenhuma repetição evitável, metade ou mais 
 
 ## 3. Propostas de receita simuladas
 
-Cada proposta foi sorteada no protótipo (`scripts/proto.ts`, 300 rodadas em 30 sequências de 10) com a spec real do nível; só as cotas mudam. Saída em `dados/prototipo-propostas.csv`. "Sem A" = motor atual com a receita nova; "com A" = mais a frente A; "com A+B" = mais a memória das 3 últimas rodadas.
+Cada proposta foi sorteada no protótipo (`scripts/proto.ts`, retirado depois do motor da rodada inteira; no Git até `a3e1443`, 300 rodadas em 30 sequências de 10) com a spec real do nível; só as cotas mudam. Saída em `dados/prototipo-propostas.csv`. "Sem A" = motor atual com a receita nova; "com A" = mais a frente A; "com A+B" = mais a memória das 3 últimas rodadas.
 
 | Proposta | Na rodada: atual → sem A → com A | Rodada anterior: atual → sem A → com A+B | 3 anteriores: atual → com A+B | Rodadas impossíveis |
 |---|---|---|---|---|

@@ -22,7 +22,7 @@ const SEQS = Number(process.argv[4] ?? 100);
 const ROUNDS = Number(process.argv[5] ?? 10);
 const VAR = ['A', 'B', 'C'];
 const rows: string[] = [
-  'unit,rounds,failures,ms_mean,ms_p95,ms_max,attempts_mean,attempts_max,draws_mean,draws_max,answer_place_max_dev_pp',
+  'unit,rounds,failures,ms_mean,ms_p95,ms_p99,ms_max,attempts_mean,attempts_max,draws_mean,draws_max,answer_place_max_dev_pp',
 ];
 // a whole-round attempt starts when the draw comes back to place 0 from another place (the
 // candidates of place 0, Fase 11.1, are not new attempts)
@@ -88,7 +88,7 @@ for (const st of STAGES)
         }
         const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length);
         rows.push(
-          [unit, SEQS * ROUNDS, failures, mean(ms).toFixed(3), q(ms, 0.95).toFixed(3), Math.max(...ms).toFixed(3),
+          [unit, SEQS * ROUNDS, failures, mean(ms).toFixed(3), q(ms, 0.95).toFixed(3), q(ms, 0.99).toFixed(3), Math.max(...ms).toFixed(3),
             mean(att).toFixed(3), Math.max(...att), mean(dr).toFixed(2), Math.max(...dr), dev.toFixed(2)].join(','),
         );
       }

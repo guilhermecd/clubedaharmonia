@@ -19,7 +19,7 @@ import {
   isIntervalClass,
   midiOf,
   type PitchedNote,
-  playableInT9,
+  writableAndPlayable,
   signOfAccidental,
   SIMPLE_CLASSES,
   simpleSpellings,
@@ -311,7 +311,7 @@ function change(input: FamilyDraw, id: string, wanted: readonly IntervalClass[])
     const pair = findPair(state, { interval: one(state, before) });
     if (!pair) continue;
     const target = arrivalOf(pair.from, interval, writtenDirection(pair.from, pair.to) ?? 'up');
-    if (!target || !playableInT9(target, pair.clef)) continue;
+    if (!target || !writableAndPlayable(target, pair.clef)) continue;
     return place(
       input,
       pair.clef,
@@ -337,7 +337,7 @@ export const IN54 = family('IN54', 'place', (input) => {
     const pair = findPair(state, {
       interval: nextClass(state, 'IN54', INVERTIBLE),
       direction: 'up',
-      accept: (p) => playableInT9(octaveAway(direction === 'up' ? p.from : p.to, direction), p.clef),
+      accept: (p) => writableAndPlayable(octaveAway(direction === 'up' ? p.from : p.to, direction), p.clef),
     });
     if (!pair) continue;
     const [kept, moved] = direction === 'up' ? [pair.to, pair.from] : [pair.from, pair.to];
@@ -482,7 +482,9 @@ export const IN52 = family(
       const pair = findPair(state, {
         interval: nextClass(state, 'IN52', INVERTIBLE),
         direction: 'up',
-        accept: (p) => playableInT9(octaveAway(p.from, moves), p.clef) && playableInT9(octaveAway(p.to, moves), p.clef),
+        accept: (p) =>
+          writableAndPlayable(octaveAway(p.from, moves), p.clef) &&
+          writableAndPlayable(octaveAway(p.to, moves), p.clef),
       });
       if (!pair) continue;
       const { from: low, to: high, clef } = pair;

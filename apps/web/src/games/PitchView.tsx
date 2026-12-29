@@ -7,7 +7,7 @@ import { type AnswerKeyState, AnswerKey, Button } from '../components/atoms';
 import { AnswerGrid, KeyStaffView, MeterScoreView, PianoKeyboard, Staff, StepsDiagram } from '../components/molecules';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
-import { choosesMany, keyStaffLabel, t9PitchFeedbackLine } from '../game-text/keysig-text';
+import { choosesMany, keyStaffLabel, keysigPitchFeedbackLine } from '../game-text/keysig-text';
 import { noteName } from '../game-text/note-name';
 import {
   claimWords,
@@ -358,7 +358,7 @@ function PitchChooseView({ question, game, paused, frame }: QuestionViewProps<'p
             key={current}
             result={grade.result.isCorrect ? 'correct' : 'wrong'}
             title={t(grade.result.isCorrect ? 'pitch.feedback.correct' : 'pitch.feedback.wrong')}
-            line={t9PitchFeedbackLine(
+            line={keysigPitchFeedbackLine(
               t,
               question,
               pitchOptionText(

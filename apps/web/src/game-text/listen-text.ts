@@ -4,14 +4,15 @@ import { type Letter, type PitchedNote, diatonicIndex, staffPosition } from '@cl
 import type { TFunction } from 'i18next';
 import { keyName, letterName } from './keyboard-text';
 import { staffNoteWithPlace } from './staff-game-text';
-import { isT6Listen, t6ListenLine, t6ListenText, t6OptionLabel } from './meter-text';
-import { isT7Listen, leapLabel, t7ListenLine, t7ListenText } from './pitch-text';
-import { heardKeysLabel, heardStepsLabel, isT8Listen, t8ListenLine } from './scale-text';
-import { isT9Listen, keyStaffLabel, keyWords, t9ListenText } from './keysig-text';
-import { isT10Listen, t10ListenLine, t10ListenOption, t10ListenText } from './interval-text';
-import { isT5Listen, t5ListenLine, t5ListenTitle, t5OptionLabel } from './rhythm-text';
+import { hasSubject, subjectFeedback, subjectText } from './listen-subjects';
+import { meterOptionLabel } from './meter-text';
+import { leapLabel } from './pitch-text';
+import { heardKeysLabel, heardStepsLabel } from './scale-text';
+import { keyStaffLabel, keyWords } from './keysig-text';
+import { intervalListenOption } from './interval-text';
+import { rhythmOptionLabel } from './rhythm-text';
 import { positionText } from './staff-text';
-import { barsLabel, movesOf, pathFeedback, t1Feedback, withReview } from './t1-text';
+import { barsLabel, movesOf, pathFeedback, soundQualityFeedback, withReview } from './sound-quality-text';
 import { substageTitle } from './trail-text';
 
 type Shape = 'up' | 'down' | 'upDown' | 'downUp';
@@ -79,13 +80,13 @@ export function optionLabel(t: TFunction, option: ListenOption): string {
     case 'beats':
     case 'figure':
     case 'rhythm':
-      return t5OptionLabel(t, option);
+      return rhythmOptionLabel(t, option);
     // T6: a number, a time signature, marks of the pulse or a written bar
     case 'number':
     case 'meter':
     case 'pulses':
     case 'score':
-      return t6OptionLabel(t, option, 0);
+      return meterOptionLabel(t, option, 0);
     // T7: a short or a long way up, drawn
     case 'leap':
       return leapLabel(t, option);
@@ -102,7 +103,7 @@ export function optionLabel(t: TFunction, option: ListenOption): string {
     // T10: a distance, or a still drawing of two notes in a row or together
     case 'semitones':
     case 'timeline':
-      return t10ListenOption(t, option);
+      return intervalListenOption(t, option);
   }
 }
 
@@ -121,27 +122,15 @@ export function gapLine(t: TFunction, gap: readonly (Letter | null)[], filled?: 
 }
 
 /** T2 v2.0 (T2.7): the questions that say the first name ("Começa no Ré."). */
-const T2_HEARD = ['whichNames', 'lastName', 'missingName', 'lastKey'] as const;
-const isT2Heard = (prompt: string): prompt is (typeof T2_HEARD)[number] =>
-  (T2_HEARD as readonly string[]).includes(prompt);
+const NAMED_MELODY = ['whichNames', 'lastName', 'missingName', 'lastKey'] as const;
+const isNamedMelody = (prompt: string): prompt is (typeof NAMED_MELODY)[number] =>
+  (NAMED_MELODY as readonly string[]).includes(prompt);
 
 /** The question and its help line. */
 export function listenQuestionText(t: TFunction, q: PublicListen): { title: string; hint?: string } {
   const tr = t as unknown as Translate;
-  // T5: the pulse of the 4 clicks first (REG has no count-in: its clicks are the question)
-  if (isT5Listen(q)) {
-    return {
-      title: t5ListenTitle(t, q),
-      hint: tr(q.prompt === 't5Regular' ? 'rhythm.hints.regular' : 'rhythm.hints.listen'),
-    };
-  }
-  if (isT6Listen(q)) return t6ListenText(t, q);
-  if (isT7Listen(q)) return t7ListenText(t, q);
-  // T8: the question, and what to listen for (the steps, never the first or the last note)
-  if (isT8Listen(q)) return { title: tr(`listen.questions.${q.prompt}`), hint: tr('scale.hints.listen') };
-  if (isT9Listen(q)) return t9ListenText(t, q);
-  if (isT10Listen(q)) return t10ListenText(t, q);
-  if (isT2Heard(q.prompt)) {
+  if (hasSubject(q.prompt)) return subjectText(t, q.prompt, q);
+  if (isNamedMelody(q.prompt)) {
     const note = letterName(q.startLetter ?? 'C');
     const title = tr(`listen.questions.${q.prompt}`, { note });
     return q.prompt === 'lastKey' ? { title, hint: tr('listen.lastKeyHint', { note }) } : { title };
@@ -187,9 +176,10 @@ const ABOUT_SOUND = {
 
 const soundNumber = (option: ListenOption) => Number(String(option.value).replace('sound', ''));
 
-type T1Prompt = Exclude<Extract<PublicListen['prompt'], `t1${string}`>, `t10${string}`>;
+type SoundQualityPrompt = Exclude<Extract<PublicListen['prompt'], `t1${string}`>, `t10${string}`>;
 /** True for a question of T1 v2.0 (its prompts are `t1` and a word; the ones of T10 start with `t10`). */
-export const isT1Prompt = (prompt: PublicListen['prompt']): prompt is T1Prompt => /^t1[A-Z]/.test(prompt);
+export const isSoundQualityPrompt = (prompt: PublicListen['prompt']): prompt is SoundQualityPrompt =>
+  /^t1[A-Z]/.test(prompt);
 
 /**
  * Title and line of the feedback, from the sheets: "Isso! O Som 2 é mais agudo: mais fino." /
@@ -207,9 +197,12 @@ export function listenFeedback(
   const f = (key: string, values: Record<string, unknown> = {}) => tr(`listen.feedback.${key}`, values);
   const value = right.value as TextAnswer;
   // T1 v2.0: the sheet's lines of each family
-  if (isT1Prompt(q.prompt)) return t1Feedback(t, q, right, correct);
+  if (isSoundQualityPrompt(q.prompt)) return soundQualityFeedback(t, q, right, correct);
+  if (hasSubject(q.prompt)) {
+    return subjectFeedback(t, q.prompt, q, { right, words: optionLabel(t, right), correct });
+  }
   // T2 v2.0 (T2.7): the melody by name, then what to listen for
-  if (isT2Heard(q.prompt)) {
+  if (isNamedMelody(q.prompt)) {
     const keys = q.melodyKeys ?? [];
     const heard = keys.map(keyName);
     const all = heard.join(', ');
@@ -286,100 +279,6 @@ export function listenFeedback(
       return correct
         ? { title: yes, line: f(`${about}Line`, { number }) }
         : { title: f('wasSound', { number }), line: f(`${about}Again`) };
-    }
-    // T5: how long it lasted, or which sound or line it was
-    case 't5CountBeats':
-    case 't5WhichLasts':
-    case 't5CompareLength':
-    case 't5Regular':
-    case 't5WhichFigure':
-    case 't5WhichSound':
-    case 't5WhichLine':
-    case 't5SoundOfLine': {
-      const line = t5ListenLine(t, q, q.options.indexOf(right));
-      return correct
-        ? { title: yes, line }
-        : { title: tr('rhythm.feedback.wrong'), line: `${line} ${tr('rhythm.feedback.listenAgain')}` };
-    }
-    // T6: the pulse, the bar and ties by ear
-    case 't6LoudestBeat':
-    case 't6Louder':
-    case 't6Softer':
-    case 't6AccentEvery':
-    case 't6WhichDiagram':
-    case 't6CountingBy':
-    case 't6WhichMeter':
-    case 't6TiedSound':
-    case 't6TwoAttacks':
-    case 't6NoReattack':
-    case 't6NoAttackAtBar':
-    case 't6DottedSound':
-    case 't6SilentBeat':
-    case 't6WhichNotation': {
-      const line = t6ListenLine(t, q, q.options.indexOf(right));
-      return correct
-        ? { title: yes, line }
-        : { title: tr('rhythm.feedback.wrong'), line: `${line} ${tr('rhythm.feedback.listenAgain')}` };
-    }
-    case 't7SmallerLeap':
-    case 't7LargerLeap':
-    case 't7WhichLeap':
-    case 't7LessChange':
-    case 't7MoreChange':
-    case 't7WhichTone':
-    case 't7WhichSemitone':
-    case 't7SameSize':
-    case 't7ToneOrSemitone': {
-      const line = t7ListenLine(t, q, q.options.indexOf(right));
-      return correct
-        ? { title: yes, line }
-        : { title: tr('rhythm.feedback.wrong'), line: `${line} ${tr('rhythm.feedback.listenAgain')}` };
-    }
-    case 't8SameStructure':
-    case 't8DifferentStructure':
-    case 't8SameSegment':
-    case 't8WhichSteps':
-    case 't8WhichKeys':
-    case 't8WhichStaff':
-    case 't8IsMajorUp':
-    case 't8IsMajorDown':
-    case 't8WhichMajor': {
-      const line = t8ListenLine(t, q, q.options.indexOf(right));
-      return correct
-        ? { title: yes, line }
-        : { title: tr('rhythm.feedback.wrong'), line: `${line} ${tr('rhythm.feedback.listenAgain')}` };
-    }
-    // T9: the right answer, then what to listen for
-    case 't9SameOrDifferent':
-    case 't9MatchReference':
-    case 't9WhichStaff':
-    case 't9WhichKey':
-    case 't9WhichSign':
-    case 't9CheckPlay':
-    case 't9WhichPlay': {
-      const index = q.options.indexOf(right);
-      const drawn = right.kind === 'keyStaff' || right.kind === 'keySignature';
-      const answer = drawn ? tr('pitch.labels.card', { number: index + 1 }) : optionLabel(t, right);
-      const line = tr('keysig.listen.line', { answer });
-      return correct
-        ? { title: yes, line }
-        : { title: tr('rhythm.feedback.wrong'), line: `${line} ${tr('rhythm.feedback.listenAgain')}` };
-    }
-    // T10: the distance heard in semitones, never a class
-    case 't10Presentation':
-    case 't10WhichTimeline':
-    case 't10Movement':
-    case 't10Wider':
-    case 't10Narrower':
-    case 't10SameDistance':
-    case 't10Widest':
-    case 't10Distance':
-    case 't10WhichDistance':
-    case 't10BetweenAttacks': {
-      const line = t10ListenLine(t, q, q.options.indexOf(right));
-      return correct
-        ? { title: yes, line }
-        : { title: tr('interval.feedback.wrong'), line: `${line} ${tr('interval.feedback.listenAgain')}` };
     }
     case 'secondPitch':
     case 'secondLength':

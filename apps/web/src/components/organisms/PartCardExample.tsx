@@ -1,7 +1,7 @@
 import { type Instrument, type Sound, type TextAnswer } from '@clube/games';
 import { diatonicShift, midiOf, parsePitchedNote } from '@clube/theory';
 import { letterName } from '../../game-text/keyboard-text';
-import { useState } from 'react';
+import { type ComponentType, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { playSound } from '../../audio/sounds';
 import { useListen } from '../../settings/sound-notice';
@@ -163,15 +163,23 @@ function KeyboardNamesExample({
   );
 }
 
+/** The cards of each stage, by the drawing they need: a new stage picks the one of its subject. */
+const STAGE_EXAMPLES: Readonly<Record<string, ComponentType<{ substage: string }>>> = {
+  T3: StaffCardExample,
+  T4: ClefCardExample,
+  T5: RhythmCardExample,
+  T6: MeterCardExample,
+  T7: PitchCardExample,
+  T8: PitchCardExample,
+  T9: PitchCardExample,
+  T10: PitchCardExample,
+};
+
 /** What there is to see or hear on the example card of a part: the same for the student and the teacher. */
 export function PartCardExample({ substage }: { substage: string }) {
   if (substage === 'T2.3') return <KeyboardNamesExample from="F3" label="keyboardNames" />;
   if (substage === 'T2.5') return <KeyboardNamesExample from="E3" label="keyboardOrder" />;
   if (substage === 'T2.6') return <KeyboardNamesExample from="C4" label="keyboardOctave" octave />;
-  if (substage.startsWith('T4.')) return <ClefCardExample substage={substage} />;
-  if (substage.startsWith('T5.')) return <RhythmCardExample substage={substage} />;
-  if (substage.startsWith('T6.')) return <MeterCardExample substage={substage} />;
-  if (['T7.', 'T8.', 'T9.', 'T10.'].some((stage) => substage.startsWith(stage)))
-    return <PitchCardExample substage={substage} />;
-  return substage.startsWith('T3.') ? <StaffCardExample substage={substage} /> : <CardSounds substage={substage} />;
+  const Example = STAGE_EXAMPLES[substage.split('.')[0]!] ?? CardSounds;
+  return <Example substage={substage} />;
 }

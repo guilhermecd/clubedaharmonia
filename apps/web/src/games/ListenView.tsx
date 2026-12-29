@@ -10,16 +10,16 @@ import { RoundTemplate } from '../components/templates';
 import { clefName } from '../game-text/clef-text';
 import {
   gapLine,
-  isT1Prompt,
+  isSoundQualityPrompt,
   listenAnswerFeedback,
   listenQuestionText,
   optionLabel,
   staffPlacesLabel,
 } from '../game-text/listen-text';
 import { noteName } from '../game-text/note-name';
-import { scoreLabel, t6OptionLabel, timeText } from '../game-text/meter-text';
-import { lineLabel, t5OptionLabel } from '../game-text/rhythm-text';
-import { barsLabel, contourMovesLabel } from '../game-text/t1-text';
+import { scoreLabel, meterOptionLabel, timeText } from '../game-text/meter-text';
+import { lineLabel, rhythmOptionLabel } from '../game-text/rhythm-text';
+import { barsLabel, contourMovesLabel } from '../game-text/sound-quality-text';
 import { soundMs } from '../audio/sound-clock';
 import { useHeardSounds } from './heard-sounds';
 import { HeardSounds } from './listen/HeardSounds';
@@ -69,16 +69,16 @@ export function ListenView({ question, game, paused, frame }: QuestionViewProps<
 
   const text = listenQuestionText(t, question);
   // T1 v2.0: a drawing said move by move ("sobe, repete, desce")
-  const t1 = isT1Prompt(question.prompt);
+  const t1 = isSoundQualityPrompt(question.prompt);
   const labels = question.options.map((o, i) =>
     t1 && o.kind === 'contour'
       ? contourMovesLabel(t, o.value)
       : o.kind === 'bars'
         ? barsLabel(t, o.value)
         : o.kind === 'rhythm'
-          ? t5OptionLabel(t, o, i)
+          ? rhythmOptionLabel(t, o, i)
           : o.kind === 'pulses' || o.kind === 'score'
-            ? t6OptionLabel(t, o, i)
+            ? meterOptionLabel(t, o, i)
             : o.kind === 'keyStaff' || o.kind === 'keySignature'
               ? `${t('listen.staffOption', { number: i + 1 })}: ${optionLabel(t, o)}`
               : o.kind === 'staff'

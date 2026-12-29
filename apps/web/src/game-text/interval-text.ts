@@ -9,7 +9,6 @@ import {
   type IntervalOption,
   type IntervalVisual,
   type ListenOption,
-  type ListenQuestion,
   type PlacePrompt,
   type PublicIntervalQuestion,
   type PublicKeyPairsQuestion,
@@ -438,11 +437,11 @@ export const intervalFeedbackTitle = (t: TFunction, result: Result): string => t
 
 // ---- Ache no instrumento
 
-export type T10FindPrompt = Extract<FindPrompt, { type: 'semitones' | 'interval' | 'heard' }>;
-export const isT10Find = (p: FindPrompt): p is T10FindPrompt =>
+export type IntervalFindPrompt = Extract<FindPrompt, { type: 'semitones' | 'interval' | 'heard' }>;
+export const isIntervalFind = (p: FindPrompt): p is IntervalFindPrompt =>
   p.type === 'semitones' || p.type === 'interval' || p.type === 'heard';
 
-export function t10FindText(t: TFunction, p: T10FindPrompt): { title: string; hint: string } {
+export function intervalFindText(t: TFunction, p: IntervalFindPrompt): { title: string; hint: string } {
   const f = tr(t);
   const from = pitchName(p.from);
   const hint = f('interval.hints.lit');
@@ -463,9 +462,9 @@ export function t10FindText(t: TFunction, p: T10FindPrompt): { title: string; hi
   }
 }
 
-export function t10FindFeedback(
+export function intervalFindFeedback(
   t: TFunction,
-  p: T10FindPrompt,
+  p: IntervalFindPrompt,
   result: Result,
   rightKey: number,
 ): { title: string; line: string } {
@@ -487,10 +486,10 @@ export function t10FindFeedback(
 
 // ---- Ponha na pauta
 
-export type T10PlacePrompt = Extract<PlacePrompt, { type: 'interval' | 'number' | 'change' | 'invert' }>;
-export const isT10Place = (p: PlacePrompt): p is T10PlacePrompt => isolatedPlace(p);
+export type IntervalPlacePrompt = Extract<PlacePrompt, { type: 'interval' | 'number' | 'change' | 'invert' }>;
+export const isIntervalPlace = (p: PlacePrompt): p is IntervalPlacePrompt => isolatedPlace(p);
 
-export function t10PlaceTitle(t: TFunction, p: T10PlacePrompt): string {
+export function intervalPlaceTitle(t: TFunction, p: IntervalPlacePrompt): string {
   const f = tr(t);
   switch (p.type) {
     case 'interval':
@@ -522,11 +521,11 @@ export function t10PlaceTitle(t: TFunction, p: T10PlacePrompt): string {
 }
 
 /** The note that does not move. */
-export const fixedNote = (p: T10PlacePrompt): PitchedNote => (p.type === 'invert' ? p.kept : p.from);
+export const fixedNote = (p: IntervalPlacePrompt): PitchedNote => (p.type === 'invert' ? p.kept : p.from);
 
-export function t10PlaceFeedback(
+export function intervalPlaceFeedback(
   t: TFunction,
-  p: T10PlacePrompt,
+  p: IntervalPlacePrompt,
   written: PitchedNote,
   right: PitchedNote,
   result: Result,
@@ -552,11 +551,11 @@ export function t10PlaceFeedback(
 
 // ---- Pares and Monte a sequência
 
-export const isT10Pairs = (q: Pick<PublicKeyPairsQuestion, 'ask'>): boolean =>
+export const isIntervalPairs = (q: Pick<PublicKeyPairsQuestion, 'ask'>): boolean =>
   q.ask === 'classDistance' || q.ask === 'inversions';
 
 /** What the links are, said after the answer: "4ª justa = 5 semitons; ...". */
-export function t10PairsFeedback(
+export function intervalPairsFeedback(
   t: TFunction,
   q: PublicKeyPairsQuestion,
   matches: readonly number[],
@@ -569,9 +568,9 @@ export function t10PairsFeedback(
   return { title: intervalFeedbackTitle(t, result), line: f('interval.pairs.distances', { list }) };
 }
 
-export const isT10Sequence = (q: Pick<PublicScaleSequenceQuestion, 'ask'>): boolean => q.ask === 'countNames';
+export const isIntervalSequence = (q: Pick<PublicScaleSequenceQuestion, 'ask'>): boolean => q.ask === 'countNames';
 
-export function t10SequenceText(t: TFunction, q: PublicScaleSequenceQuestion): { title: string; hint: string } {
+export function intervalSequenceText(t: TFunction, q: PublicScaleSequenceQuestion): { title: string; hint: string } {
   const f = tr(t);
   const [first, last] = both(q.pair!).map(pitchName);
   return {
@@ -580,7 +579,7 @@ export function t10SequenceText(t: TFunction, q: PublicScaleSequenceQuestion): {
   };
 }
 
-export function t10SequenceFeedback(
+export function intervalSequenceFeedback(
   t: TFunction,
   q: PublicScaleSequenceQuestion,
   result: Result,
@@ -596,9 +595,7 @@ export function t10SequenceFeedback(
 
 // ---- Ouça e responda (`t10…` prompts)
 
-export const isT10Listen = (q: Pick<ListenQuestion, 'prompt'>): boolean => q.prompt.startsWith('t10');
-
-export function t10ListenText(
+export function intervalListenText(
   t: TFunction,
   q: Pick<PublicListenQuestion, 'prompt' | 'semitones' | 'between'>,
 ): { title: string; hint: string } {
@@ -615,7 +612,7 @@ export function t10ListenText(
 }
 
 /** The words of an option of T10 by ear. */
-export const t10ListenOption = (
+export const intervalListenOption = (
   t: TFunction,
   option: Extract<ListenOption, { kind: 'semitones' | 'timeline' }>,
 ): string =>
@@ -628,7 +625,7 @@ const heardDistance = (sound: Sound, at = 0): number => {
 };
 
 /** The line of the feedback by ear: distances in semitones, never a class. */
-export function t10ListenLine(t: TFunction, q: PublicListenQuestion, rightIndex: number): string {
+export function intervalListenLine(t: TFunction, q: PublicListenQuestion, rightIndex: number): string {
   const f = tr(t);
   const fb = (key: string, values?: Record<string, unknown>) => f(`interval.feedback.${key}`, values);
   const right = q.options[rightIndex]!;

@@ -5,7 +5,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { type IntervalClass, type PitchedNote, noteAtStep, playableInT9, staffPosition } from '@clube/theory';
+import { type IntervalClass, type PitchedNote, noteAtStep, writableAndPlayable, staffPosition } from '@clube/theory';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { publicQuestion } from '../contracts/public-question';
@@ -328,10 +328,10 @@ describe('T10 · every question', () => {
       if (q.kind !== 'noteInterval') continue;
       const visuals = [q.visual, ...q.options.map((o) => (o.kind === 'card' ? o.visual : undefined))];
       for (const v of visuals) {
-        if (v?.type === 'staff') for (const n of v.pair) expect(playableInT9(n, v.clef), family).toBe(true);
+        if (v?.type === 'staff') for (const n of v.pair) expect(writableAndPlayable(n, v.clef), family).toBe(true);
       }
       for (const o of q.options) {
-        if (o.kind === 'pair' && o.clef) for (const n of o.pair) expect(playableInT9(n, o.clef)).toBe(true);
+        if (o.kind === 'pair' && o.clef) for (const n of o.pair) expect(writableAndPlayable(n, o.clef)).toBe(true);
       }
     }
   });
@@ -370,7 +370,7 @@ describe('T10 · what is built', () => {
       if (q.kind !== 'place') continue;
       const p = q.prompt;
       const target = written(q);
-      expect(playableInT9(target, q.clefSign!)).toBe(true);
+      expect(writableAndPlayable(target, q.clefSign!)).toBe(true);
       expect(q.targets[0]).toBeGreaterThanOrEqual(q.minStep);
       expect(q.targets[0]).toBeLessThanOrEqual(q.maxStep);
       if (p.type === 'interval') expect(named([p.from, target]), family).toBe(short(p.interval));

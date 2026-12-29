@@ -1,10 +1,9 @@
+import { STAGE_IDS } from '@clube/games';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { ClassTrailStudentDto } from '../../api/generated';
 import { Button, Card } from '../atoms';
 import { TrailCell, type TrailCellState } from '../molecules';
-
-const STAGES = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12'];
 
 const CELL_LABEL: Record<TrailCellState, string> = {
   done: 'teaching.trail.cellDone',
@@ -66,7 +65,7 @@ export function ClassTrailTable({
               <th scope="col" className={`${head} sticky left-0 bg-superficie-elevada pl-6 text-left`}>
                 {t('teaching.trail.columnNickname')}
               </th>
-              {STAGES.map((s) => (
+              {STAGE_IDS.map((s) => (
                 <th key={s} scope="col" className={head}>
                   {s}
                 </th>
@@ -79,7 +78,7 @@ export function ClassTrailTable({
           <tbody>
             {students.length === 0 && (
               <tr className="border-t border-borda">
-                <td colSpan={STAGES.length + 2} className="px-6 py-5 text-left text-base leading-6 text-texto">
+                <td colSpan={STAGE_IDS.length + 2} className="px-6 py-5 text-left text-base leading-6 text-texto">
                   {t('teaching.trail.noStudents')}
                 </td>
               </tr>

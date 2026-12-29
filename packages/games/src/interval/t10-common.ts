@@ -19,7 +19,7 @@ import {
   midiOf,
   noteAtStep,
   type PitchedNote,
-  playableInT9,
+  writableAndPlayable,
   SIMPLE_CLASSES,
   staffPosition,
   writtenDirection,
@@ -85,7 +85,7 @@ function enumerate(): void {
       for (const accidental of [-1, 0, 1] as const) {
         const place = noteAtStep(step, clef);
         const note = { ...place, note: { ...place.note, accidental } };
-        if (playableInT9(note, clef)) notes.push(note);
+        if (writableAndPlayable(note, clef)) notes.push(note);
       }
     }
     for (const from of notes) {

@@ -11,7 +11,7 @@ import {
   type Letter,
   noteAtStep,
   type PitchedNote,
-  playableInT9,
+  writableAndPlayable,
   type PrintedSign,
   SIMPLE_CLASSES,
 } from '@clube/theory';
@@ -77,7 +77,7 @@ function passage(input: FamilyDraw, key: ScaleId, local: boolean, short = false)
     const score = scoreOf(clef, key, beats, [events], { pair });
     const [a, b] = pairOfScore(score, key);
     const interval = intervalOf(a, b);
-    if (!interval || interval.number === 1 || !playableInT9(a, clef) || !playableInT9(b, clef)) continue;
+    if (!interval || interval.number === 1 || !writableAndPlayable(a, clef) || !writableAndPlayable(b, clef)) continue;
     return { score, interval };
   }
   throw new Error(`T10.10: no passage in ${key}`);

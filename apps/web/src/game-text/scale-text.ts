@@ -19,9 +19,9 @@ import type {
 } from '@clube/games';
 import { type PitchedNote, type PrintedSign, type WrittenNote, majorScaleNotes, pathStepsRight } from '@clube/theory';
 import type { TFunction } from 'i18next';
-import { isT9Sequence, t9SequenceText } from './keysig-text';
+import { isKeysigSequence, keysigSequenceText } from './keysig-text';
 import { noteName, pitchName, spelledName } from './note-name';
-import { isT10Sequence, t10SequenceFeedback, t10SequenceText } from './interval-text';
+import { isIntervalSequence, intervalSequenceFeedback, intervalSequenceText } from './interval-text';
 
 type Translate = (key: string, values?: Record<string, unknown>) => string;
 const tr = (t: TFunction) => t as unknown as Translate;
@@ -61,7 +61,10 @@ const writtenName = (n: WrittenNote): string => spelledName({ letter: n.letter, 
 // ---- drawings and options of `pitch` questions (used by `pitch-text`)
 
 /** What a T8 drawing shows, for screen readers (never the answer: an empty place is said empty). */
-export function t8VisualLabel(t: TFunction, v: Extract<PitchVisual, { type: 'run' | 'steps' | 'staffRun' }>): string {
+export function scaleVisualLabel(
+  t: TFunction,
+  v: Extract<PitchVisual, { type: 'run' | 'steps' | 'staffRun' }>,
+): string {
   const f = tr(t);
   switch (v.type) {
     case 'run':
@@ -87,7 +90,7 @@ export function t8VisualLabel(t: TFunction, v: Extract<PitchVisual, { type: 'run
 }
 
 /** The words of a T8 option: names, steps, a degree, where the semitones are or a scale. */
-export function t8OptionText(
+export function scaleOptionText(
   t: TFunction,
   option: Extract<PitchOption, { kind: 'run' | 'steps' | 'degree' | 'semitones' | 'scale' }>,
 ): string {
@@ -111,7 +114,7 @@ export function t8OptionText(
 // ---- the `pitch` questions of T8 (Relâmpago and Ache o erro)
 
 /** The asks of T8: their texts are under `scale.asks`. */
-const T8_ASKS = new Set<PublicPitchQuestion['ask']>([
+const SCALE_ASKS = new Set<PublicPitchQuestion['ask']>([
   'scaleOrder',
   'whichDirection',
   'breaksOrder',
@@ -142,13 +145,13 @@ const T8_ASKS = new Set<PublicPitchQuestion['ask']>([
 ]);
 
 /** True for a `pitch` question of T8. */
-export const isT8Pitch = (q: Pick<PublicPitchQuestion, 'ask'>): boolean => T8_ASKS.has(q.ask);
+export const isScalePitch = (q: Pick<PublicPitchQuestion, 'ask'>): boolean => SCALE_ASKS.has(q.ask);
 
 /** Asks whose text changes with the way (`_up`, `_down`). */
 const BY_WAY = new Set<PublicPitchQuestion['ask']>(['scaleOrder', 'breaksOrder', 'nextInScale', 'validNext']);
 
 /** Title and help line of a T8 `pitch` question. */
-export function t8PitchText(t: TFunction, q: PublicPitchQuestion): { title: string; hint?: string } {
+export function scalePitchText(t: TFunction, q: PublicPitchQuestion): { title: string; hint?: string } {
   const f = tr(t);
   const key = BY_WAY.has(q.ask) ? `${q.ask}_${q.direction ?? 'up'}` : q.ask;
   const title = f(`scale.asks.${key}`, {
@@ -182,7 +185,7 @@ function answerWords(t: TFunction, option: PitchOption): string {
     case 'degree':
     case 'semitones':
     case 'scale':
-      return t8OptionText(t, option);
+      return scaleOptionText(t, option);
     case 'pair':
     case 'keys':
     case 'card':
@@ -200,7 +203,7 @@ const tonicOfRun = (v: PitchVisual | undefined): NoteName | undefined => {
 const signOf = (accidental: number): PrintedSign => (accidental > 0 ? 'sharp' : accidental < 0 ? 'flat' : 'none');
 
 /** The line of the feedback of a T8 `pitch` question: what is right, and why. */
-export function t8PitchFeedbackLine(t: TFunction, q: PublicPitchQuestion, rightIndex: number): string {
+export function scalePitchFeedbackLine(t: TFunction, q: PublicPitchQuestion, rightIndex: number): string {
   const f = tr(t);
   const right = q.options[rightIndex]!;
   const answer = answerWords(t, right);
@@ -275,11 +278,15 @@ const degreeIn = (option: PitchOption): number | undefined => (option.kind === '
 
 // ---- Ache no instrumento of T8 (`scalePath`, `inScale`; a `path` with its scale)
 
-export type T8FindPrompt = Extract<FindPrompt, { type: 'scalePath' | 'inScale' }>;
-export const isT8Find = (p: FindPrompt): p is T8FindPrompt => p.type === 'scalePath' || p.type === 'inScale';
+export type ScaleFindPrompt = Extract<FindPrompt, { type: 'scalePath' | 'inScale' }>;
+export const isScaleFind = (p: FindPrompt): p is ScaleFindPrompt => p.type === 'scalePath' || p.type === 'inScale';
 
 /** Title and help line; `lit` the keys lit by the question (EM15: a beginning already built). */
-export function t8FindText(t: TFunction, p: T8FindPrompt, lit: readonly number[]): { title: string; hint: string } {
+export function scaleFindText(
+  t: TFunction,
+  p: ScaleFindPrompt,
+  lit: readonly number[],
+): { title: string; hint: string } {
   const f = tr(t);
   const scale = scaleName(t, p.scale);
   if (p.type === 'inScale')
@@ -303,7 +310,7 @@ export const pathInScale = (t: TFunction, scale: NoteName, steps: string): strin
  */
 export function inScaleFeedback(
   t: TFunction,
-  p: Extract<T8FindPrompt, { type: 'inScale' }>,
+  p: Extract<ScaleFindPrompt, { type: 'inScale' }>,
   result: Result,
 ): { title: string; line: string } {
   const f = tr(t);
@@ -318,9 +325,9 @@ export function inScaleFeedback(
  * key tapped before (the start, the last lit key, first), as in T7.10; its steps are the ones of the
  * right keys, told only now.
  */
-export function t8FindFeedback(
+export function scaleFindFeedback(
   t: TFunction,
-  p: T8FindPrompt,
+  p: ScaleFindPrompt,
   result: Result,
   tapped: readonly number[],
   start: number | undefined,
@@ -350,21 +357,22 @@ export function t8FindFeedback(
 
 // ---- Ponha na pauta of T8 (EM40, EM46)
 
-export type T8PlacePrompt = Extract<PlacePrompt, { type: 'scaleDegree' | 'fixWritten' }>;
-export const isT8Place = (p: PlacePrompt): p is T8PlacePrompt => p.type === 'scaleDegree' || p.type === 'fixWritten';
+export type ScalePlacePrompt = Extract<PlacePrompt, { type: 'scaleDegree' | 'fixWritten' }>;
+export const isScalePlace = (p: PlacePrompt): p is ScalePlacePrompt =>
+  p.type === 'scaleDegree' || p.type === 'fixWritten';
 
 /** "Escreva o grau 4 de Fá maior." */
-export const t8PlaceTitle = (t: TFunction, p: T8PlacePrompt): string =>
+export const scalePlaceTitle = (t: TFunction, p: ScalePlacePrompt): string =>
   tr(t)(`scale.write.${p.type}`, { degree: p.degree, scale: scaleName(t, p.scale) });
 
 /** The help line: the tonic already written, or the note to correct. */
-export const t8PlaceHint = (t: TFunction, p: T8PlacePrompt): string =>
+export const scalePlaceHint = (t: TFunction, p: ScalePlacePrompt): string =>
   tr(t)(p.type === 'scaleDegree' ? 'scale.write.hintDegree' : 'scale.write.hintFix');
 
 /** The feedback of EM40 and EM46: the place and the sign, said apart (the right note after the answer). */
-export function t8PlaceFeedback(
+export function scalePlaceFeedback(
   t: TFunction,
-  p: T8PlacePrompt,
+  p: ScalePlacePrompt,
   right: NoteName,
   answer: { step: number; sign: PrintedSign },
   rightStep: number,
@@ -380,11 +388,12 @@ export function t8PlaceFeedback(
 
 // ---- Ouça e responda of T8 (`t8…` prompts)
 
-/** A T8 question of Ouça e responda. */
-export const isT8Listen = (q: Pick<ListenQuestion, 'prompt'>): boolean => q.prompt.startsWith('t8');
-
 /** The line of the feedback of a T8 question by ear: what the right answer shows, never a feeling. */
-export function t8ListenLine(t: TFunction, q: Pick<ListenQuestion, 'prompt' | 'options'>, rightIndex: number): string {
+export function scaleListenLine(
+  t: TFunction,
+  q: Pick<ListenQuestion, 'prompt' | 'options'>,
+  rightIndex: number,
+): string {
   const f = tr(t);
   const number = rightIndex + 1;
   const right = q.options[rightIndex]!;
@@ -426,8 +435,8 @@ export const scaleItemWord = (t: TFunction, item: ScaleItem): string =>
 
 /** Title and help line of a Monte a sequência of T8. */
 export function scaleSequenceText(t: TFunction, q: PublicScaleSequenceQuestion): { title: string; hint: string } {
-  if (isT9Sequence(q)) return t9SequenceText(t, q);
-  if (isT10Sequence(q)) return t10SequenceText(t, q);
+  if (isKeysigSequence(q)) return keysigSequenceText(t, q);
+  if (isIntervalSequence(q)) return intervalSequenceText(t, q);
   const f = tr(t);
   const tonic = q.scale ? spelledName(q.scale) : '';
   const title = f(`scale.sequence.${q.ask}_${q.direction}`, { scale: q.scale ? scaleName(t, q.scale) : '', tonic });
@@ -448,7 +457,7 @@ export function scaleSequenceFeedback(
   right: number,
   example: readonly string[],
 ): { title: string; line: string } {
-  if (isT10Sequence(q)) return t10SequenceFeedback(t, q, result);
+  if (isIntervalSequence(q)) return intervalSequenceFeedback(t, q, result);
   const f = tr(t);
   const title = f(`scale.feedback.${result}`);
   const total = q.slots.filter((s) => s === null).length;

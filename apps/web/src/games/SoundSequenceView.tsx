@@ -5,7 +5,7 @@ import { HeardLengths, SoundButtons, WayArrows, useSequenceBoard } from '../comp
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import { substageTitle } from '../game-text/trail-text';
-import { orderFeedback, pathFeedback, withReview } from '../game-text/t1-text';
+import { orderFeedback, pathFeedback, withReview } from '../game-text/sound-quality-text';
 import { useHeardSounds } from './heard-sounds';
 import type { QuestionViewProps } from './question-view';
 

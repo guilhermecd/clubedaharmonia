@@ -250,15 +250,12 @@ export function fillLine(t: TFunction, q: FillQuestion, order: readonly number[]
   return f('rhythm.feedback.fillFar', { made: unitsText(t, made), total: unitsText(t, q.units) });
 }
 
-/** A T5 question of Ouça e responda (its prompt starts with `t5`). */
-export const isT5Listen = (q: Pick<PublicListenQuestion, 'prompt'>): boolean => q.prompt.startsWith('t5');
-
 /** Title of a T5 question by ear. */
-export const t5ListenTitle = (t: TFunction, q: PublicListenQuestion): string =>
+export const rhythmListenTitle = (t: TFunction, q: PublicListenQuestion): string =>
   tr(t)(`rhythm.questions.${q.prompt}`, { beats: q.beats === undefined ? '' : unitsText(t, q.beats * QUARTER_BEAT) });
 
 /** The words of a T5 option by ear (also what screen readers say for a drawn figure or line). */
-export function t5OptionLabel(t: TFunction, option: ListenOption, index?: number): string {
+export function rhythmOptionLabel(t: TFunction, option: ListenOption, index?: number): string {
   switch (option.kind) {
     case 'beats':
       return unitsText(t, option.value * QUARTER_BEAT);
@@ -274,12 +271,12 @@ export function t5OptionLabel(t: TFunction, option: ListenOption, index?: number
 }
 
 /** The line of the feedback of a T5 question by ear. */
-export function t5ListenLine(t: TFunction, q: PublicListenQuestion, rightIndex: number): string {
+export function rhythmListenLine(t: TFunction, q: PublicListenQuestion, rightIndex: number): string {
   const f = tr(t);
   const right = q.options[rightIndex]!;
   switch (q.prompt) {
     case 't5CountBeats':
-      return f('rhythm.feedback.lasted', { value: t5OptionLabel(t, right) });
+      return f('rhythm.feedback.lasted', { value: rhythmOptionLabel(t, right) });
     case 't5CompareLength':
       return f(`rhythm.feedback.compareLength.${String(right.value)}`);
     case 't5Regular':

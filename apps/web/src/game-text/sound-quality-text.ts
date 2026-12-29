@@ -12,7 +12,7 @@ const soundNumber = (option: ListenOption) => Number(String(option.value).replac
  * "✗ Ouça os dois de novo: o Som 2 é mais grave."). Never "fino" or "grosso" (sheet: no metaphors
  * as definitions), never a note name.
  */
-export function t1Feedback(
+export function soundQualityFeedback(
   t: TFunction,
   q: PublicListen,
   right: ListenOption,

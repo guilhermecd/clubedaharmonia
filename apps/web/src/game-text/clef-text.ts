@@ -30,6 +30,9 @@ const CLEF_NOTE: Readonly<Record<Clef, PitchedNote>> = {
 /** True in the parts that read both clefs and name the ledger lines. */
 export const readsWithClefs = (substage: string | undefined): boolean => substage?.startsWith('T4.') ?? false;
 
+/** True in the parts about notes far from the staff: every staff keeps the same height, question to question. */
+export const keepsStaffTall = (substage: string | undefined): boolean => substage === 'T4.3' || substage === 'T4.4';
+
 /** "clave de sol", "clave de fá". */
 export const clefName = (t: TFunction, clef: Clef): string => t(`staff.clefs.${clef}`);
 

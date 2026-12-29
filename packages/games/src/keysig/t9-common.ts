@@ -7,7 +7,7 @@
  * - The five key signatures assessed: Dó (none), Sol (Fá♯), Ré (Fá♯ Dó♯), Fá (Si♭), Si♭ (Si♭ Mi♭).
  *   Lá and Mi♭ are references of the Laboratório, never drawn here.
  * - Places of the sheet: treble clef Lá3 to Dó6, bass clef Dó2 to Mi4; sounds from Dó2 to Dó6
- *   (`playableInT9`).
+ *   (`writableAndPlayable`).
  * - Notes without a time signature are isolated attacks, each read on its own (a sign of one never
  *   holds for the next); notes in bars follow the rule of the bar (`resolveBars`).
  * - Sound: isolated attacks on the piano, 400 ms each, one every 500 ms, 600 ms between two sounds
@@ -23,7 +23,7 @@ import {
   noteAtStep,
   pitchedNote,
   type PitchedNote,
-  playableInT9,
+  writableAndPlayable,
   type PrintedSign,
   QUARTER_BEAT,
   resolveBars,
@@ -90,7 +90,7 @@ export const soundOfNote = (note: WrittenNote, key: readonly Note[]): PitchedNot
 
 /** True when every note can be written on the clef and played (sheet: Dó♭2 and Dó♯6 refused). */
 export const allPlayable = (notes: readonly PitchedNote[], clef: Clef): boolean =>
-  notes.every((n) => playableInT9(n, clef));
+  notes.every((n) => writableAndPlayable(n, clef));
 
 /** A staff of T9: the clef, the key signature drawn by the convention, and isolated notes. */
 export const keyStaff = (
@@ -114,7 +114,7 @@ export const naturalName = (letter: Letter): NoteName => ({ letter, sign: 'none'
 export const placesOn = (clef: Clef): number[] => {
   const out: number[] = [];
   for (let step = -2; step <= 10; step++) {
-    if (playableInT9(noteAtStep(step, clef), clef)) out.push(step);
+    if (writableAndPlayable(noteAtStep(step, clef), clef)) out.push(step);
   }
   return out;
 };

@@ -22,10 +22,10 @@ import { clefName, readsWithClefs } from '../game-text/clef-text';
 import { findFeedback, findPromptText, noteToTap, referenceName } from '../game-text/keyboard-text';
 import { staffNoteName } from '../game-text/staff-game-text';
 import { noteName } from '../game-text/note-name';
-import { isT7Find, t7FindFeedback, t7FindText, visualLabel } from '../game-text/pitch-text';
-import { isT8Find, t8FindFeedback, t8FindText } from '../game-text/scale-text';
-import { isT9Find, keyStaffLabel, t9FindFeedback, t9FindText } from '../game-text/keysig-text';
-import { isT10Find } from '../game-text/interval-text';
+import { isPitchFind, pitchFindFeedback, pitchFindText, visualLabel } from '../game-text/pitch-text';
+import { isScaleFind, scaleFindFeedback, scaleFindText } from '../game-text/scale-text';
+import { isKeysigFind, keyStaffLabel, keysigFindFeedback, keysigFindText } from '../game-text/keysig-text';
+import { isIntervalFind } from '../game-text/interval-text';
 import { useHeardSounds } from './heard-sounds';
 import { type QuestionViewProps, highlightNote, resultOf } from './question-view';
 
@@ -118,15 +118,15 @@ function FindQuestionView({
   // T9 (AC41): the notes of a staff tapped in order, one key each; "Apagar" and "Pronto" as a path
   const row = question.prompt.type === 'keyStaff' && question.taps > 1;
   const start = question.keyboard.lit.at(-1);
-  const prompt = isT7Find(question.prompt)
-    ? t7FindText(t, question.prompt, question.keyboard.lit)
-    : isT8Find(question.prompt)
-      ? t8FindText(t, question.prompt, question.keyboard.lit)
-      : isT9Find(question.prompt)
-        ? t9FindText(t, question.prompt)
+  const prompt = isPitchFind(question.prompt)
+    ? pitchFindText(t, question.prompt, question.keyboard.lit)
+    : isScaleFind(question.prompt)
+      ? scaleFindText(t, question.prompt, question.keyboard.lit)
+      : isKeysigFind(question.prompt)
+        ? keysigFindText(t, question.prompt)
         : findPromptText(t, question.prompt, multi ? 0 : question.taps);
   const confirm = Boolean(question.confirm) && !row;
-  const fromStart = isT10Find(question.prompt);
+  const fromStart = isIntervalFind(question.prompt);
   const reference = question.keyboard.reference;
   const tap = (midi: number) => {
     if (multi) {
@@ -208,12 +208,19 @@ function FindQuestionView({
         }));
   const feedbackText =
     grade &&
-    (isT7Find(question.prompt)
-      ? t7FindFeedback(t, question.prompt, resultOf(grade.result), answeredKeys, start, grade.result.correctKeys ?? [])
-      : isT9Find(question.prompt)
-        ? t9FindFeedback(t, question.prompt, resultOf(grade.result), answeredKeys, grade.result.correctKeys ?? [])
-        : isT8Find(question.prompt)
-          ? t8FindFeedback(
+    (isPitchFind(question.prompt)
+      ? pitchFindFeedback(
+          t,
+          question.prompt,
+          resultOf(grade.result),
+          answeredKeys,
+          start,
+          grade.result.correctKeys ?? [],
+        )
+      : isKeysigFind(question.prompt)
+        ? keysigFindFeedback(t, question.prompt, resultOf(grade.result), answeredKeys, grade.result.correctKeys ?? [])
+        : isScaleFind(question.prompt)
+          ? scaleFindFeedback(
               t,
               question.prompt,
               resultOf(grade.result),

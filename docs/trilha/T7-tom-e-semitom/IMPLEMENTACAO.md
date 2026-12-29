@@ -31,7 +31,7 @@ Quatro coisas diferentes, que não se confundem:
 
 ### Famílias no código
 
-Todas em `packages/games/src/pitch/`. A tabela `T7_FAMILIES`, as receitas `T7_RECIPES`, os objetivos e as origens da revisão ficam em `t7-v2.ts`, iguais às do YAML; `t7-v2.test.ts` lê o YAML e confere os dois.
+Todas em `packages/games/src/pitch/`. A tabela `T7_FAMILIES` fica em `t7-v2.ts`; as receitas, os objetivos e as origens da revisão vêm do YAML (`trail/generated/t7.ts`, gerado por `pnpm sheets`).
 
 | Famílias | Tipo de pergunta (`kind`) | Arquivo |
 |---|---|---|

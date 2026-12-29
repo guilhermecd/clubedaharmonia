@@ -28,7 +28,7 @@ Registro da implementação da T8 (branch `feat/t8-escala-maior`). A fonte é a 
 
 ### Famílias no código
 
-Todas em `packages/games/src/scale/`. A tabela `T8_FAMILIES`, as receitas `T8_RECIPES`, os objetivos, as competências por objetivo e as origens da revisão ficam em `t8-v2.ts`, iguais às do YAML; `t8-v2.test.ts` lê o YAML e confere os dois.
+Todas em `packages/games/src/scale/`. A tabela `T8_FAMILIES` fica em `t8-v2.ts`; as receitas, os objetivos, as competências por objetivo e as origens da revisão vêm do YAML (`trail/generated/t8.ts`, gerado por `pnpm sheets`).
 
 | Famílias | Tipo de pergunta (`kind`) | Arquivo |
 |---|---|---|
@@ -60,7 +60,7 @@ A variante da T7 (`find` com prompt `path`) foi estendida, sem mecânica nova:
 
 - **`scalePath`** (EM15, EM16, EM27, EM34): "Construa Sol maior subindo a partir da tecla acesa". Os passos **não** aparecem (são a resposta). A partida é fixa: a última tecla acesa (no EM15 as teclas de um começo já construído ficam acesas antes dela). Até 7 deslocamentos, cada destino é a partida do seguinte; sobe ou desce. "Apagar" tira a última tecla; "Pronto" só com todas.
 - **Correção:** a mesma da T7 (`gradePitchPath`, `pathStepsRight`), passo a passo a partir da tecla tocada antes. ✓ só a escala inteira a partir da partida dada; ~ pelo menos metade dos passos; ✗ o resto. **Um caminho deslocado** (os mesmos passos a partir de outra tecla) erra o primeiro passo e nunca é ✓; teste na API e no navegador.
-- **Teclado:** 8 a 15 teclas brancas (`scaleWindow`), sempre com todos os alvos e margem; o começo e o fim nunca são a ponta do teclado (a ponta denunciaria o alvo). No celular em pé, 11 ou mais teclas rolam de lado e o app pede para virar o celular, como já fazia a T2.6; deitado, cabem sem arrastar. As teclas são botões: o foco do teclado do computador também as alcança.
+- **Teclado:** 8 a 15 teclas brancas (`windowAround`), sempre com todos os alvos e margem; o começo e o fim nunca são a ponta do teclado (a ponta denunciaria o alvo). No celular em pé, 11 ou mais teclas rolam de lado e o app pede para virar o celular, como já fazia a T2.6; deitado, cabem sem arrastar. As teclas são botões: o foco do teclado do computador também as alcança.
 - **Altura, não grafia:** a tecla prova a altura, nunca o nome. A grafia é avaliada nas famílias de nomes e de pauta (EM24, EM25, EM40, EM41, EM44–EM46).
 
 ### Monte a sequência da T8 (`scaleSequence`)

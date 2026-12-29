@@ -20,7 +20,7 @@ Registro da implementação da T6 (branch `feat/t6-compasso-simples`). A fonte �
 
 ### Famílias no código
 
-Todas em `packages/games/src/rhythm/`. A tabela `T6_FAMILIES` e as receitas `T6_RECIPES` ficam em `t6-v2.ts`, iguais às do YAML, e `t6-v2.test.ts` confere os dois.
+Todas em `packages/games/src/rhythm/`. A tabela `T6_FAMILIES` fica em `t6-v2.ts`; as receitas vêm do YAML (`trail/generated/t6.ts`, gerado por `pnpm sheets`).
 
 | Famílias | Tipo de pergunta (`kind`) | Arquivo |
 |---|---|---|

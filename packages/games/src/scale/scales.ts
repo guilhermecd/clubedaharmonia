@@ -15,7 +15,7 @@ import {
 import { nameKey, nameOf } from '../pitch/names';
 import type { NoteName } from '../pitch/questions';
 
-/** The five scales of T8, by the tonic, in the order of the sheet. */
+/** The five major scales played, by the tonic, in the order of the sheet. */
 export const MAJOR_SCALES = ['C', 'G', 'D', 'F', 'Bb'] as const;
 
 export type ScaleId = (typeof MAJOR_SCALES)[number];

@@ -4,7 +4,6 @@
  */
 import {
   type Clef,
-  midiOf,
   type MinorForm,
   type Note,
   pitchedNote,
@@ -14,7 +13,7 @@ import {
   type ScaleMode,
   scaleOfMode,
 } from '@clube/theory';
-import { nameKey, nameOf } from '../pitch/names';
+import { nameOf } from '../pitch/names';
 import type { NoteName } from '../pitch/questions';
 import { MAJOR_SCALES, type ScaleId, tonicOf } from './scales';
 
@@ -27,10 +26,6 @@ export const minorTonic = (id: MinorId): Note => ({ letter: id, accidental: 0 })
 
 /** The name of its tonic as shown. */
 export const minorName = (id: MinorId): NoteName => nameOf({ note: minorTonic(id), octave: 4 });
-
-/** The minor scale of a tonic shown (back from `minorName`). */
-export const minorOfName = (name: NoteName): MinorId | undefined =>
-  MINOR_SCALES.find((id) => nameKey(minorName(id)) === nameKey(name));
 
 /** The relative major of a minor scale: the one with its key signature. */
 export const relativeOf = (id: MinorId): ScaleId =>
@@ -60,10 +55,3 @@ export function runOn(
 /** The degrees 5 to 8 of a form going up, or 8 to 5 going down: where the three forms differ. */
 export const upperStretch = (id: MinorId, form: MinorForm, direction: 'up' | 'down' = 'up', clef: Clef = 'treble') =>
   direction === 'up' ? runOn(id, form, 'up', clef).slice(4) : runOn(id, form, 'down', clef).slice(0, 4);
-
-/** Semitones above the lower tonic of each note of a mode, in the order of a direction. */
-export const shapeOf = (mode: ScaleMode, direction: 'up' | 'down' = 'up'): number[] => {
-  const run = runOn('A', mode, direction).map(midiOf);
-  const low = Math.min(...run);
-  return run.map((k) => k - low);
-};

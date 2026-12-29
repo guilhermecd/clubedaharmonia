@@ -9,6 +9,7 @@ import { meterOptionLabel } from './meter-text';
 import { leapLabel } from './pitch-text';
 import { heardKeysLabel, heardStepsLabel } from './scale-text';
 import { keyStaffLabel, keyWords } from './keysig-text';
+import { pitchName } from './note-name';
 import { intervalListenOption } from './interval-text';
 import { rhythmOptionLabel } from './rhythm-text';
 import { positionText } from './staff-text';
@@ -104,6 +105,9 @@ export function optionLabel(t: TFunction, option: ListenOption): string {
     case 'semitones':
     case 'timeline':
       return intervalListenOption(t, option);
+    // T11: a scale written by its names
+    case 'run':
+      return option.value.map(pitchName).join(' ');
   }
 }
 

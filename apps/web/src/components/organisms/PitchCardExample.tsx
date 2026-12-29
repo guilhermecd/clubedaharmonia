@@ -38,6 +38,7 @@ import { Button, Icon } from '../atoms';
 import { MeterScoreView, PianoKeyboard, Staff } from '../molecules';
 import { intervalVisualLabel } from '../../game-text/interval-text';
 import { type CardPair, T10_DRAWN } from './interval-cards';
+import { T11_DRAWN } from './minor-scale-cards';
 
 /** A keyboard of 8 white keys from a note, with keys lit (no names on the keys). */
 const keys = (first: string, lit: number[]): KeyboardView => ({
@@ -306,6 +307,21 @@ export const DRAWN: Readonly<Record<string, CardDrawing>> = {
       [2],
     ),
   ),
+  // T11 · Escalas menores: runs on the keys or heard; on a staff, under the key signature of the relative major
+  ...T11_DRAWN,
+  'T11.4.N1': { keyStaves: [keyStaff('F', 'treble'), keyStaff('F', 'bass')] },
+  'T11.4.N2': { keyStaves: [keyStaff('G', 'treble'), keyStaff('G', 'bass')] },
+  'T11.7.N1': withSound({ keyStaves: [keyStaff('Bb', 'treble', ['D4', 'E4n', 'F4s', 'G4'])] }),
+  'T11.7.N2': scoreDrawing(
+    'Bb',
+    keyScore(
+      'Bb',
+      'treble',
+      2,
+      [at('E4', 'quarter', 'natural'), at('E4', 'quarter'), at('E4', 'quarter'), at('D4', 'quarter')],
+      [2],
+    ),
+  ),
 };
 
 /** The objectives of a part, one per level. */
@@ -313,7 +329,7 @@ const objectivesOf = (substage: string) =>
   Array.from({ length: levelsOf(substage) }, (_, i) => levelSpec(substage, i + 1)?.objective ?? '');
 
 /**
- * T7 to T10 · the cards of a part: one per level, each with a short text, a solved example, its drawing
+ * T7 to T11 · the cards of a part: one per level, each with a short text, a solved example, its drawing
  * and, for the cards about sounds, the example to hear. Nothing to answer, nothing scored.
  */
 export function PitchCardExample({ substage }: { substage: string }) {

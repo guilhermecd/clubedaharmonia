@@ -203,7 +203,7 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
   // T7: the question itself; a chosen word or name is said, a card, a keyboard or a pair is not
   if (q.kind === 'pitch') {
     const words = (i: number | undefined) =>
-      i === undefined || !q.options[i] || !['word', 'name'].includes(q.options[i].kind)
+      i === undefined || !q.options[i] || !['word', 'name', 'degreeChange', 'noteStep'].includes(q.options[i].kind)
         ? ''
         : pitchOptionText(t, q.options[i], i);
     const chosen = words(item.lastAnswer.optionIndex);

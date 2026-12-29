@@ -33,6 +33,14 @@ import {
   keysigVisualLabel,
 } from './keysig-text';
 import {
+  isMinorPitch,
+  minorClaimText,
+  minorOptionText,
+  minorPitchFeedbackLine,
+  minorPitchText,
+  scalesLabel,
+} from './minor-scale-text';
+import {
   isScalePitch,
   pathInScale,
   scaleOptionText,
@@ -73,7 +81,8 @@ export const pairText = (pair: readonly PitchedNote[]): string => pairNotes(pair
 
 /** Title and help line of a `pitch` question. */
 export function pitchQuestionText(t: TFunction, q: PublicPitchQuestion): { title: string; hint?: string } {
-  // T8 and T9: their own texts (scales, degrees, steps; key signatures)
+  // T8, T9 and T11: their own texts (scales, degrees, steps; key signatures; minor scales)
+  if (isMinorPitch(q)) return minorPitchText(t, q);
   if (isKeysigPitch(q)) return keysigPitchText(t, q);
   if (isScalePitch(q)) return scalePitchText(t, q);
   const f = tr(t);
@@ -138,21 +147,33 @@ export function pitchOptionText(
     case 'key':
     case 'marks':
       return keysigOptionText(t, option, index, ask);
+    // T11
+    case 'degreeChange':
+    case 'noteStep':
+      return minorOptionText(t, option);
   }
 }
 
 /** What an Ache o erro card says, after what it shows (", Semitom"). */
 function claimText(t: TFunction, option: Extract<PitchOption, { kind: 'card' }>): string {
-  const { claim } = option;
-  if (claim.type === 'none') return '';
-  return `, ${claim.type === 'name' ? spelledName(claim.name) : tr(t)(`pitch.words.${claim.value}`)}`;
+  const words = claimWords(t, option);
+  return words && `, ${words}`;
 }
 
 /** The words of a claim alone, under a card. */
 export function claimWords(t: TFunction, option: Extract<PitchOption, { kind: 'card' }>): string {
   const { claim } = option;
-  if (claim.type === 'none') return '';
-  return claim.type === 'name' ? spelledName(claim.name) : tr(t)(`pitch.words.${claim.value}`);
+  switch (claim.type) {
+    case 'none':
+      return '';
+    case 'name':
+      return spelledName(claim.name);
+    case 'word':
+      return tr(t)(`pitch.words.${claim.value}`);
+    case 'scale':
+    case 'degrees':
+      return minorClaimText(t, claim);
+  }
 }
 
 /** A keyboard with keys lit, said without telling the answer. */
@@ -194,6 +215,9 @@ export function visualLabel(t: TFunction, v: PitchVisual): string {
     case 'keyStaff':
     case 'keyPair':
       return keysigVisualLabel(t, v);
+    // T11
+    case 'scales':
+      return scalesLabel(t, v);
   }
 }
 
@@ -219,6 +243,7 @@ function pairOf(q: PublicPitchQuestion, rightIndex: number): readonly PitchedNot
 export function pitchFeedbackLine(t: TFunction, q: PublicPitchQuestion, rightIndex: number): string {
   const f = tr(t);
   const right = q.options[rightIndex]!;
+  if (isMinorPitch(q)) return minorPitchFeedbackLine(t, q, pitchOptionText(t, right, rightIndex, q.ask), rightIndex);
   // T9: what a key signature does to the notes (its words for every ask it has)
   if (isKeysigPitch(q)) return keysigPitchFeedbackLine(t, q, pitchOptionText(t, right, rightIndex, q.ask), rightIndex);
   const answer = pitchOptionText(t, right, rightIndex);
@@ -333,6 +358,24 @@ export function pitchFeedbackLine(t: TFunction, q: PublicPitchQuestion, rightInd
     case 'signToWrite':
     case 'wrongContext':
       return keysigPitchFeedbackLine(t, q, answer, rightIndex);
+    // T11 (answered above)
+    case 'degreeChange':
+    case 'stepBetween':
+    case 'relativeMinor':
+    case 'relativeMajor':
+    case 'scaleRelation':
+    case 'wrongKeyOfScale':
+    case 'raisedDegree':
+    case 'raisedDegrees':
+    case 'breaksForm':
+    case 'whichForm':
+    case 'melodicNote':
+    case 'wrongWriting':
+    case 'notInScale':
+    case 'variesInMotif':
+    case 'degreeGroup':
+    case 'segmentDown':
+      return minorPitchFeedbackLine(t, q, answer, rightIndex);
   }
 }
 
@@ -370,7 +413,7 @@ export function pitchFindText(
       return {
         // T8 (EM26, EM33): the same steps, in a scale told as context
         title: p.scale
-          ? pathInScale(t, p.scale, stepsText(t, p.steps))
+          ? pathInScale(t, p.scale, stepsText(t, p.steps), p.mode)
           : f('pitch.find.path', { steps: stepsText(t, p.steps) }),
         hint: f('pitch.find.pathHint'),
       };

@@ -19,6 +19,7 @@ import {
   stepText,
   visualLabel,
 } from '../game-text/pitch-text';
+import { scaleName } from '../game-text/scale-name';
 import { type QuestionViewProps, shortcutsHint } from './question-view';
 
 /** Options drawn inside their buttons (keyboards, cards); words, names and pairs are written. */
@@ -51,7 +52,11 @@ function PitchOneView({ question, game, paused, frame }: QuestionViewProps<'pitc
     (o) =>
       (o.kind === 'card' && (o.visual.type === 'measure' || o.visual.type === 'path')) ||
       ((o.kind === 'run' || o.kind === 'steps') && rowLength(o) > 4) ||
-      o.kind === 'semitones',
+      o.kind === 'semitones' ||
+      // T11: a sentence or a note with its distance
+      o.kind === 'degreeChange' ||
+      o.kind === 'noteStep' ||
+      (o.kind === 'word' && o.value === 'formNaturalOrMelodic'),
   );
   return (
     <RoundTemplate
@@ -209,6 +214,29 @@ function Drawing({
         >
           {visual.keys.map((signs, i) => (
             <KeyStaffView key={i} option={small} staff={{ clef: visual.clef, signs, notes: [visual.note] }} label="" />
+          ))}
+        </div>
+      );
+    // T11: two scales to compare, each with its name (and its notes, when told)
+    case 'scales':
+      return (
+        <div role="img" aria-label={label} className="flex flex-col gap-2">
+          {visual.scales.map((s, i) => (
+            <div
+              key={i}
+              className="flex flex-col items-center gap-1 rounded-2xl bg-superficie px-2 py-2 md:rounded-3xl md:py-3"
+            >
+              <span className={`${s.notes ? 'text-lg leading-6' : 'text-2xl leading-8'} font-extrabold`}>
+                {scaleName(t, s.tonic, s.mode)}
+              </span>
+              {s.notes && (
+                <span className="grid w-full max-w-xl grid-cols-8 text-center text-lg leading-7 font-bold">
+                  {s.notes.map((n, at) => (
+                    <span key={at}>{pitchName(n)}</span>
+                  ))}
+                </span>
+              )}
+            </div>
           ))}
         </div>
       );

@@ -35,7 +35,7 @@ export function KeyPairsView({ question, game, paused, frame }: QuestionViewProp
     result &&
     (isIntervalPairs(question) && matches
       ? intervalPairsFeedback(t, question, matches, (card) => keyCardWords(t, card), result)
-      : keyPairsFeedback(t, result));
+      : keyPairsFeedback(t, question, result));
   return (
     <RoundTemplate
       {...frame}
@@ -47,7 +47,7 @@ export function KeyPairsView({ question, game, paused, frame }: QuestionViewProp
           key={current}
           cards={[]}
           names={[]}
-          words={isIntervalPairs(question)}
+          words={isIntervalPairs(question) || question.ask === 'relatives'}
           drawings={{ cards: drawn(question.left), partners: drawn(question.right) }}
           disabled={game.pending !== undefined || paused}
           matches={matches}

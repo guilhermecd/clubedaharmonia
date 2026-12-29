@@ -12,7 +12,7 @@ import { type Random, shuffle } from '../random';
 import type { RecipeLine } from '../recipe';
 import { T11_SHEET } from '../trail/generated/t11';
 import type { SheetLine } from '../trail/sheet';
-import { levelsFrom, regularLevel, reviewLevel, sheetLevels } from '../v2/from-sheet';
+import { levelsFrom, regularLevel, reviewLevel } from '../v2/from-sheet';
 import { answerRunAtMost, recordedAs } from '../v2/level-rules';
 import type { Family, LevelSpec, Modality, V2Question } from '../v2/rounds';
 import { MINOR_SCALES, type MinorId } from './minor-scales';
@@ -226,6 +226,3 @@ export const T11_V2 = levelsFrom(T11_SHEET, (level): LevelSpec => {
     check: (questions) => answerRunOk(questions) && (check?.(questions) ?? true),
   });
 });
-
-/** The levels of T11, in order (`T11.1.N1`…). */
-export const T11_LEVELS: readonly string[] = sheetLevels(T11_SHEET).map((level) => level.id);

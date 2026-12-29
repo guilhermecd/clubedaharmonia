@@ -4,7 +4,7 @@
  * octaves are never shown as numbers; a step is "T" (tom) or "ST" (semitom). The words never call
  * a scale happy or sad: the questions are about its names, steps, degrees and sound.
  *
- * Imports only `note-name`: `pitch-text` uses this module for the drawings and options of T8.
+ * Imports no text that imports it: `pitch-text` uses this module for the drawings and options of T8.
  */
 import type {
   FindPrompt,
@@ -17,28 +17,20 @@ import type {
   PublicScaleSequenceQuestion,
   ScaleItem,
 } from '@clube/games';
-import { type PitchedNote, type PrintedSign, type WrittenNote, majorScaleNotes, pathStepsRight } from '@clube/theory';
+import { type PitchedNote, type PrintedSign, type ScaleMode, type WrittenNote, pathStepsRight } from '@clube/theory';
 import type { TFunction } from 'i18next';
 import { isKeysigSequence, keysigSequenceText } from './keysig-text';
-import { noteName, pitchName, spelledName } from './note-name';
+import { minorPlaceReason, minorPlaceTitle, minorSequenceRule, minorSequenceTitle } from './minor-scale-text';
+import { pitchName, spelledName } from './note-name';
+import { scaleName, scaleNames } from './scale-name';
 import { isIntervalSequence, intervalSequenceFeedback, intervalSequenceText } from './interval-text';
 
 type Translate = (key: string, values?: Record<string, unknown>) => string;
 const tr = (t: TFunction) => t as unknown as Translate;
 type Result = 'correct' | 'partial' | 'wrong';
-type Way = 'up' | 'down';
 
-const accidentalOf = (sign: PrintedSign): -1 | 0 | 1 => (sign === 'sharp' ? 1 : sign === 'flat' ? -1 : 0);
-
-/** "Sol maior", "Si♭ maior". */
-export const scaleName = (t: TFunction, tonic: NoteName): string => tr(t)('scale.name', { tonic: spelledName(tonic) });
-
-/** The seven names of a major scale, from its tonic, and the tonic again ("Ré Mi Fá♯ … Ré"). */
-export function scaleNames(tonic: NoteName, direction: Way = 'up'): string {
-  const notes = majorScaleNotes({ letter: tonic.letter, accidental: accidentalOf(tonic.sign) });
-  const names = [...notes, notes[0]!].map((n) => noteName(n));
-  return (direction === 'up' ? names : names.reverse()).join(' ');
-}
+// the names of the scales live apart, so the texts this module imports use them too
+export { scaleName, scaleNames };
 
 /** "Dó Ré Mi": names in a row; an empty place is "_". */
 export const runNames = (notes: readonly (PitchedNote | null)[]): string =>
@@ -97,7 +89,8 @@ export function scaleOptionText(
   const f = tr(t);
   switch (option.kind) {
     case 'run':
-      return runNames(option.notes);
+      // T11: a key signature told by its signs may have none
+      return option.notes.length === 0 ? f('minor.options.noSigns') : runNames(option.notes);
     case 'steps':
       return stepsShort(t, option.steps);
     case 'degree':
@@ -107,7 +100,7 @@ export function scaleOptionText(
       return f('scale.semitones', { first, firstNext: first! + 1, second, secondNext: second! + 1 });
     }
     case 'scale':
-      return scaleName(t, option.tonic);
+      return scaleName(t, option.tonic, option.mode);
   }
 }
 
@@ -191,6 +184,8 @@ function answerWords(t: TFunction, option: PitchOption): string {
     case 'card':
     case 'key':
     case 'marks':
+    case 'degreeChange':
+    case 'noteStep':
       return '';
   }
 }
@@ -288,7 +283,7 @@ export function scaleFindText(
   lit: readonly number[],
 ): { title: string; hint: string } {
   const f = tr(t);
-  const scale = scaleName(t, p.scale);
+  const scale = scaleName(t, p.scale, p.type === 'scalePath' ? p.mode : undefined);
   if (p.type === 'inScale')
     return {
       title: f(`scale.find.inScale_${p.direction}`, { scale, limit: pitchName(p.limit) }),
@@ -301,8 +296,8 @@ export function scaleFindText(
 }
 
 /** "Em Sol maior: tom ↑, tom ↑" (EM26, EM33): the steps of T7.10 with their scale. */
-export const pathInScale = (t: TFunction, scale: NoteName, steps: string): string =>
-  tr(t)('scale.find.pathIn', { scale: scaleName(t, scale), steps });
+export const pathInScale = (t: TFunction, scale: NoteName, steps: string, mode?: ScaleMode): string =>
+  tr(t)('scale.find.pathIn', { scale: scaleName(t, scale, mode), steps });
 
 /**
  * The feedback of EM60: any key of the scale in the stretch was right; the green keys show them all.
@@ -336,7 +331,8 @@ export function scaleFindFeedback(
   if (p.type === 'inScale') return inScaleFeedback(t, p, result);
   const f = tr(t);
   const title = f(`scale.feedback.${result}`);
-  if (result === 'correct') return { title, line: f('scale.feedback.pathRight', { scale: scaleName(t, p.scale) }) };
+  const scale = scaleName(t, p.scale, p.mode);
+  if (result === 'correct') return { title, line: f('scale.feedback.pathRight', { scale }) };
   const from = start ?? 0;
   const steps = correctKeys.map((key, i) => key - (i === 0 ? from : correctKeys[i - 1]!));
   const right = pathStepsRight(from, steps, tapped);
@@ -351,7 +347,7 @@ export function scaleFindFeedback(
       }),
     );
   }
-  lines.push(f('scale.feedback.scale', { scale: scaleName(t, p.scale), names: scaleNames(p.scale, p.direction) }));
+  lines.push(f('scale.feedback.scale', { scale, names: scaleNames(p.scale, p.direction, p.mode) }));
   return { title, line: lines.join(' ') };
 }
 
@@ -363,11 +359,15 @@ export const isScalePlace = (p: PlacePrompt): p is ScalePlacePrompt =>
 
 /** "Escreva o grau 4 de Fá maior." */
 export const scalePlaceTitle = (t: TFunction, p: ScalePlacePrompt): string =>
-  tr(t)(`scale.write.${p.type}`, { degree: p.degree, scale: scaleName(t, p.scale) });
+  p.type === 'scaleDegree' && p.mode
+    ? minorPlaceTitle(t, p)
+    : tr(t)(`scale.write.${p.type}`, { degree: p.degree, scale: scaleName(t, p.scale) });
 
 /** The help line: the tonic already written, or the note to correct. */
 export const scalePlaceHint = (t: TFunction, p: ScalePlacePrompt): string =>
-  tr(t)(p.type === 'scaleDegree' ? 'scale.write.hintDegree' : 'scale.write.hintFix');
+  p.type === 'scaleDegree' && p.mode
+    ? `${tr(t)('minor.write.hint')} ${tr(t)('minor.write.hintNote')}`
+    : tr(t)(p.type === 'scaleDegree' ? 'scale.write.hintDegree' : 'scale.write.hintFix');
 
 /** The feedback of EM40 and EM46: the place and the sign, said apart (the right note after the answer). */
 export function scalePlaceFeedback(
@@ -377,10 +377,17 @@ export function scalePlaceFeedback(
   answer: { step: number; sign: PrintedSign },
   rightStep: number,
   result: Result,
+  /** T11: the note written before it, which may change the sign it needs. */
+  context?: { readonly step: number; readonly bar?: boolean },
 ): { title: string; line: string } {
   const f = tr(t);
   const title = f(`scale.feedback.${result}`);
   const note = spelledName(right);
+  if (p.type === 'scaleDegree' && p.mode) {
+    const reason = minorPlaceReason(t, p, note, context, rightStep);
+    const placed = answer.step === rightStep && result !== 'correct';
+    return { title, line: placed ? `${f('scale.feedback.writeSign', { note })} ${reason}` : reason };
+  }
   if (result === 'correct') return { title, line: f('scale.feedback.writeRight', { note }) };
   if (answer.step === rightStep) return { title, line: f('scale.feedback.writeSign', { note }) };
   return { title, line: f('scale.feedback.writeOther', { note, degree: p.degree, scale: scaleName(t, p.scale) }) };
@@ -439,13 +446,17 @@ export function scaleSequenceText(t: TFunction, q: PublicScaleSequenceQuestion):
   if (isIntervalSequence(q)) return intervalSequenceText(t, q);
   const f = tr(t);
   const tonic = q.scale ? spelledName(q.scale) : '';
-  const title = f(`scale.sequence.${q.ask}_${q.direction}`, { scale: q.scale ? scaleName(t, q.scale) : '', tonic });
+  const title =
+    minorSequenceTitle(t, q) ??
+    f(`scale.sequence.${q.ask}_${q.direction}`, { scale: q.scale ? scaleName(t, q.scale, q.mode) : '', tonic });
   const hint =
     q.ask === 'melody'
       ? `${f(q.reusable ? 'scale.sequence.hintBank' : 'scale.sequence.hint')} ${f('scale.sequence.hintMelody')}`
-      : q.spelling
-        ? f('scale.sequence.hintSpelling')
-        : f(q.reusable ? 'scale.sequence.hintBank' : 'scale.sequence.hint');
+      : q.motif
+        ? `${f(`minor.sequence.order.${q.motif.order}`)} ${f('scale.sequence.hintSpelling')}`
+        : q.spelling
+          ? f('scale.sequence.hintSpelling')
+          : f(q.reusable ? 'scale.sequence.hintBank' : 'scale.sequence.hint');
   return { title, hint };
 }
 
@@ -461,7 +472,19 @@ export function scaleSequenceFeedback(
   const f = tr(t);
   const title = f(`scale.feedback.${result}`);
   const total = q.slots.filter((s) => s === null).length;
-  const scale = q.scale ? scaleName(t, q.scale) : '';
+  const scale = q.scale ? scaleName(t, q.scale, q.mode) : '';
+  if (q.ask === 'motif') {
+    if (result === 'correct') return { title, line: f('minor.feedback.motifRight', { scale }) };
+    const places = f('scale.feedback.sequenceSome', { right, total });
+    return { title, line: `${places} ${f('minor.feedback.motifExample', { names: example.join(' ') })}` };
+  }
+  if (q.mode && q.mode !== 'major') {
+    const rule = minorSequenceRule(t, q);
+    return {
+      title,
+      line: result === 'correct' ? rule : `${f('scale.feedback.sequenceSome', { right, total })} ${rule}`,
+    };
+  }
   if (q.ask === 'melody') {
     if (result === 'correct')
       return { title, line: f('scale.feedback.melodyRight', { scale, way: f(`scale.ways.${q.direction}`) }) };

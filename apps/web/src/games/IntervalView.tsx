@@ -21,6 +21,7 @@ import {
   semitonesText,
 } from '../game-text/interval-text';
 import { noteName, pitchName } from '../game-text/note-name';
+import { scaleName } from '../game-text/scale-name';
 import { type QuestionViewProps, shortcutsHint } from './question-view';
 
 /** What a question can play after its answer: the two notes, as they are shown (in a row or together). */
@@ -238,7 +239,7 @@ export function IntervalDrawing({ visual, small = false }: { visual: IntervalVis
   }
 }
 
-/** A major scale by its names with their degrees, and the two notes asked about in boxes, 1st and 2nd. */
+/** A scale by its names with their degrees, and the two notes asked about in boxes, 1st and 2nd. */
 function ScaleRow({ visual, label }: { visual: Extract<IntervalVisual, { type: 'scale' }>; label: string }) {
   const { t } = useTranslation();
   const place = (i: number) => (i === visual.from ? 1 : i === visual.to ? 2 : undefined);
@@ -248,7 +249,7 @@ function ScaleRow({ visual, label }: { visual: Extract<IntervalVisual, { type: '
       aria-label={label}
       className="flex flex-col items-center gap-2 rounded-2xl bg-superficie px-2 py-3 md:rounded-3xl"
     >
-      <span className="text-lg leading-7 font-bold">{t('scale.name', { tonic: pitchName(visual.notes[0]!) })}</span>
+      <span className="text-lg leading-7 font-bold">{scaleName(t, visual.tonic, visual.mode)}</span>
       <div className="grid w-full max-w-xl grid-cols-8">
         {visual.notes.map((n: PitchedNote, i) => {
           const at = place(i);
@@ -260,7 +261,13 @@ function ScaleRow({ visual, label }: { visual: Extract<IntervalVisual, { type: '
                 {pitchName(n)}
               </span>
               <span className="text-base leading-6 font-semibold text-texto-secundario">
-                {at === 1 ? '●' : at === 2 ? (visual.to > visual.from ? '↑' : '↓') : ''}
+                {at === 1
+                  ? '●'
+                  : at === 2
+                    ? midiOf(visual.notes[visual.to]!) > midiOf(visual.notes[visual.from]!)
+                      ? '↑'
+                      : '↓'
+                    : ''}
               </span>
             </span>
           );

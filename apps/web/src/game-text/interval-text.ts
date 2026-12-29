@@ -34,7 +34,9 @@ import {
   writtenDirection,
 } from '@clube/theory';
 import type { TFunction } from 'i18next';
+import { formRule } from './minor-scale-text';
 import { noteName, pitchName, spelledName } from './note-name';
+import { scaleName } from './scale-name';
 
 type Translate = (key: string, values?: Record<string, unknown>) => string;
 const tr = (t: TFunction) => t as unknown as Translate;
@@ -155,7 +157,16 @@ export function notesOf(v: IntervalVisual | undefined): [PitchedNote, PitchedNot
 const COUNT_ASKS = new Set<string>(['number', 'whichNumber', 'wrongNumber', 'compareNumber']);
 const STEP_ASKS = new Set<string>(['semitones', 'compareDistance', 'compareSound']);
 const CLASS_ASKS = new Set<string>([
-  ...['class', 'whichClass', 'wrongClass', 'numberAndDistance', 'perfectOrNot', 'fromTonic', 'inScale'],
+  ...[
+    'class',
+    'whichClass',
+    'wrongClass',
+    'numberAndDistance',
+    'perfectOrNot',
+    'fromTonic',
+    'inScale',
+    'classAndDistance',
+  ],
 ]);
 
 /** Title and help line. */
@@ -198,8 +209,12 @@ export function intervalOptionText(t: TFunction, option: IntervalOption, index: 
       return tonesText(t, option.value);
     case 'size':
       return f('interval.size', { number: option.number, semitones: semitonesText(t, option.semitones) });
-    case 'class':
-      return className(t, option.interval);
+    case 'class': {
+      const name = className(t, option.interval);
+      return option.semitones === undefined
+        ? name
+        : f('interval.classSize', { interval: name, semitones: semitonesText(t, option.semitones) });
+    }
     case 'notPerfect':
       return f(option.number === 1 ? 'interval.notPerfect.one' : 'interval.notPerfect.other', {
         number: option.number,
@@ -259,7 +274,7 @@ export function intervalVisualLabel(t: TFunction, v: IntervalVisual): string {
       return f(v.from === v.to ? 'interval.labels.sameKey' : 'interval.labels.keys');
     case 'scale':
       return f('interval.labels.scale', {
-        scale: f('scale.name', { tonic: spelledName(v.tonic) }),
+        scale: scaleName(t, v.tonic, v.mode),
         names: v.notes.map(pitchName).join(', '),
         first: pitchName(v.notes[v.from]!),
         second: pitchName(v.notes[v.to]!),
@@ -363,9 +378,20 @@ export function intervalFeedbackLine(t: TFunction, q: PublicIntervalQuestion, ri
       });
     }
     case 'class':
-    case 'fromTonic':
     case 'inScale':
       return why(t, pair!);
+    // T11: in a minor scale, what the degree has to do with its form
+    case 'fromTonic':
+      return v?.type === 'scale' && v.mode && v.mode !== 'major'
+        ? `${why(t, pair!)} ${f('minor.feedback.changed')}`
+        : why(t, pair!);
+    case 'classAndDistance': {
+      const augmented = right.kind === 'class' && right.interval.quality === 'augmented';
+      const reason = augmented
+        ? f('minor.feedback.augmentedSecond')
+        : formRule(t, v?.type === 'scale' ? v.mode : undefined, 'up');
+      return `${why(t, pair!)} ${reason}`;
+    }
     case 'whichClass':
       return why(t, right.kind === 'pair' ? right.pair : []);
     case 'perfectOrNot': {

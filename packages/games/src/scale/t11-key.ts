@@ -207,6 +207,8 @@ export const EMN31 = (tonics: Tonics) =>
         { type: 'keyStaff', ...keyStaff(clef, key, [note]) },
         nameOptions(input, right),
         want,
+        // one note with its own sign: the words speak of the sign, not only of the key signature
+        { scale: minorName(tonic), mode: 'melodic' },
       );
     },
     4,
@@ -232,7 +234,7 @@ export const EMN35 = (tonics: Tonics) =>
   });
 
 /** What a degree to write needs: a ♯ or a ♮ that raises it, a sign back after that one, or none after a bar line. */
-export const WRITING_SHAPES = ['raisedSharp', 'raisedNatural', 'restored', 'afterBar'] as const;
+const WRITING_SHAPES = ['raisedSharp', 'raisedNatural', 'restored', 'afterBar'] as const;
 type WritingShape = (typeof WRITING_SHAPES)[number];
 
 /** The tonics whose raised 6 has a ♮: their key signature has it flat. */
@@ -377,7 +379,7 @@ export const EMN33 = (tonics: Tonics) =>
   );
 
 /** The five written cases of the sheet (`contextCases`): degrees of a scale, bar by bar, the last one asked. */
-export const CONTEXT_CASES = ['S1', 'S2', 'S3', 'S4', 'S5'] as const;
+const CONTEXT_CASES = ['S1', 'S2', 'S3', 'S4', 'S5'] as const;
 export type ContextCase = (typeof CONTEXT_CASES)[number];
 
 /** A degree of the upper half going up raised (`up`), or as the natural has it (`down`). */
@@ -450,7 +452,7 @@ const CASES: Readonly<Record<ContextCase, { readonly tonic: MinorId; readonly ba
 const SIGN_WORDS: readonly PitchWord[] = ['noSign', 'sharp', 'flat', 'natural'];
 
 /** The tonic of a case, and the case of a tonic. */
-export const caseOf = (tonic: MinorId): ContextCase => CONTEXT_CASES.find((c) => CASES[c].tonic === tonic)!;
+const caseOf = (tonic: MinorId): ContextCase => CONTEXT_CASES.find((c) => CASES[c].tonic === tonic)!;
 
 /**
  * EMN34: the last note of a stretch with the 6 and the 7 raised before it: the name it sounds, or (S4)

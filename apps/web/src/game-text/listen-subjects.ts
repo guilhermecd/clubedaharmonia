@@ -2,6 +2,7 @@ import type { ListenOption, ListenPrompt, ListenQuestion } from '@clube/games';
 import type { TFunction } from 'i18next';
 import { intervalListenLine, intervalListenText } from './interval-text';
 import { keysigListenText } from './keysig-text';
+import { type ScaleByEarPrompt, isScaleByEar, minorListenLine, minorListenText } from './minor-scale-text';
 import { meterListenLine, meterListenText } from './meter-text';
 import { pitchListenLine, pitchListenText } from './pitch-text';
 import { rhythmListenLine, rhythmListenTitle } from './rhythm-text';
@@ -61,12 +62,16 @@ const SUBJECTS = {
   },
   // the distance heard in semitones, never a class
   t10: { text: intervalListenText, line: lineOf(intervalListenLine), wrong: 'interval.feedback' },
+  // whole scales and their forms: these prompts are named by the subject (`isScaleByEar`)
+  scales: { text: minorListenText, line: minorListenLine, wrong: 'interval.feedback' },
 } as const satisfies Record<string, HeardSubject>;
 
 /** The prompts of these subjects. */
-export type SubjectPrompt = Extract<ListenPrompt, `${Exclude<keyof typeof SUBJECTS, 't10'>}${string}` | `t10${string}`>;
+export type SubjectPrompt =
+  | Extract<ListenPrompt, `${Exclude<keyof typeof SUBJECTS, 't10' | 'scales'>}${string}` | `t10${string}`>
+  | ScaleByEarPrompt;
 
-const keyOf = (prompt: ListenPrompt) => /^t\d+(?=[A-Z])/.exec(prompt)?.[0];
+const keyOf = (prompt: ListenPrompt) => (isScaleByEar(prompt) ? 'scales' : /^t\d+(?=[A-Z])/.exec(prompt)?.[0]);
 
 /** True when one of the subjects says the words of the question. */
 export const hasSubject = (prompt: ListenPrompt): prompt is SubjectPrompt => (keyOf(prompt) ?? '') in SUBJECTS;

@@ -13,7 +13,7 @@ import type { PitchOption, PitchWord } from '../pitch/questions';
 import { shuffle } from '../random';
 import { keyboardFor } from '../keysig/staff';
 import type { Family } from '../v2/rounds';
-import { lowMinorTonic, MINOR_SCALES, minorName, minorTonic, runOn } from './minor-scales';
+import { lowMinorTonic, minorName, minorTonic, runOn } from './minor-scales';
 import { type MotifRule } from './questions';
 import { bankItem, scaleSequence, SPELLING_BANK } from './scale-sequence';
 import { family, tonicFor, type Tonics } from './t11-common';
@@ -213,6 +213,3 @@ export const EMN47 = (tonics: Tonics) =>
     },
     4,
   );
-
-/** The five tonics: every level of T11.9. */
-export const ALL_TONICS: Tonics = MINOR_SCALES;

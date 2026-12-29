@@ -45,7 +45,7 @@ export function roundMistakes(
       const chosenAt = 'optionIndex' in g.answer ? g.answer.optionIndex : -1;
       const chosen = q.options[chosenAt];
       const subject = part ? substageTitle(t, part) : gameName(t, q.spot ? 'spot' : 'lightning');
-      if (!right || !chosen || !['word', 'name', 'pair'].includes(right.kind))
+      if (!right || !chosen || !['word', 'name', 'pair', 'degreeChange', 'noteStep'].includes(right.kind))
         return [{ right: '', chosen: '', subject }];
       return [
         {
@@ -87,6 +87,19 @@ export function roundMistakes(
     if (q.kind === 'place' && q.signs && q.prompt.type === 'spelled') {
       // the note asked for, written on the staff with its sign: grouped by part, like the drawings
       return [{ right: '', chosen: '', subject: part ? substageTitle(t, part) : gameName(t, 'place') }];
+    }
+    // T11: a degree of a scale on the keys, a minor scale built: grouped by part
+    if (
+      (q.kind === 'scaleSequence' && q.mode !== undefined) ||
+      (q.kind === 'find' && q.prompt.type === 'scaleDegree')
+    ) {
+      return [
+        {
+          right: '',
+          chosen: '',
+          subject: part ? substageTitle(t, part) : gameName(t, q.kind === 'find' ? 'find' : 'sequence'),
+        },
+      ];
     }
     if (q.kind === 'find' && 'keys' in g.answer) {
       return [findMistake(t, q.prompt, g.answer.keys, g.result.correctKeys ?? [])];

@@ -34,6 +34,8 @@ export interface StaffNote {
   figure?: Figure | undefined;
   /** T7: the sign printed before it (a bequadro shows on a natural). */
   sign?: PrintedSign | undefined;
+  /** T11: a bar line after it. */
+  barAfter?: boolean | undefined;
 }
 
 const TONE_COLOR: Record<NoteTone, string> = {
@@ -149,7 +151,7 @@ export function Staff({
   // with stems, the same height in every question
   const stems = notes.some((n) => n.stem !== undefined);
   const key = JSON.stringify([
-    notes.map((n) => [toScientificPitch(n.note), n.tone, n.label, n.stem, n.oldStem, n.figure, n.sign]),
+    notes.map((n) => [toScientificPitch(n.note), n.tone, n.label, n.stem, n.oldStem, n.figure, n.sign, n.barAfter]),
     clef,
     option,
     wide,
@@ -171,7 +173,7 @@ export function Staff({
     let cancelled = false;
     const target = document.createElement('div');
     drawStaff(target, {
-      notes: notes.map(({ note, tone = 'plain', label: text, stem, oldStem, figure, sign }) => ({
+      notes: notes.map(({ note, tone = 'plain', label: text, stem, oldStem, figure, sign, barAfter }) => ({
         note,
         color: option ? 'currentColor' : cssColor(TONE_COLOR[tone]),
         label: text,
@@ -179,6 +181,7 @@ export function Staff({
         oldStem,
         figure,
         sign,
+        barAfter,
         ...(tone === 'faded' ? { opacity: FADED } : tone === 'gap' ? { opacity: 0 } : {}),
       })),
       clef,

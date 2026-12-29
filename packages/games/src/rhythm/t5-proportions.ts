@@ -40,12 +40,17 @@ export function eq(set: readonly Figure[], ratios: readonly number[]): Family {
     evidence: () => ['C11'],
     // O08: one of each ratio; O09: three different ones, the one left out turning by round (T5-P03)
     positions: (random, n, round) =>
-      n === ratios.length - 1
+      n === ratios.length
         ? shuffle(
             random,
-            ratios.map((_, i) => i).filter((i) => i !== round % ratios.length),
+            ratios.map((_, i) => i),
           )
-        : undefined,
+        : n === ratios.length - 1
+          ? shuffle(
+              random,
+              ratios.map((_, i) => i).filter((i) => i !== round % ratios.length),
+            )
+          : undefined,
     draw: ({ state, want }) => {
       const ratio = ratios[want]!;
       const pairs = set.flatMap((big) =>

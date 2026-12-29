@@ -33,6 +33,7 @@ import {
   T5_REVIEW_SOURCES,
   type V2Question,
   drawEvidencedRound,
+  drawLevel,
   findSubstage,
   levelSpec,
   longestRun,
@@ -40,7 +41,7 @@ import {
   rightAnswerKey,
 } from '../index';
 import type { ListenQuestion, Sound } from '../listen/questions';
-import { cardsLine, fillSolutions, gradeFill } from './questions';
+import { type RhythmQuestion, cardsLine, fillSolutions, gradeFill } from './questions';
 import { BEAT_SECONDS, COUNT_IN_BEATS, NOTE_GAP, isClick, rhythmSound } from './sounds';
 import { O12_FILL, O13_FILL, O14_FILL, fillRequests } from './t5-fill';
 import { oneWrongStem } from './t5-figures';
@@ -264,6 +265,25 @@ describe('every round of T5 keeps the rules of the round', () => {
           expect(spread, `${part} ${level} ${k} options: ${counts.join()}`).toBeLessThanOrEqual(1);
         }
       }
+    }
+  });
+});
+
+describe('EQ asks the ratios of the sheet (T5-P03)', () => {
+  it('O08: one question of each ratio, 2, 4 and 8, in every round, whatever the round number', () => {
+    const spec = levelSpec('T5.4', 1)!;
+    for (let i = 0; i < 300; i++) {
+      const ratios = drawLevel(spec, i * 7919 + 3, i % 12)
+        .filter((q) => q.family === 'EQ')
+        .map((q) => {
+          const question = q.question as RhythmQuestion;
+          const right = question.options[question.correctIndex]!;
+          return right.kind === 'count' ? right.value : undefined;
+        });
+      expect(
+        ratios.sort((a, b) => a! - b!),
+        `round ${i % 12}`,
+      ).toEqual([2, 4, 8]);
     }
   });
 });

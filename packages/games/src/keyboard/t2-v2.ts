@@ -21,6 +21,8 @@
  * (orientation by the groups of black keys, not knowledge of names): documented here and in the
  * phase record, and not marked with `preparatory`, which qualifies the C08 of T3 only.
  */
+import { T2_SHEET } from '../trail/generated/t2';
+import { type FamilySource, competenciesFrom, levelsInParts, recipeFrom, sheetLevel } from '../v2/from-sheet';
 import {
   LETTERS,
   type Letter,
@@ -96,24 +98,7 @@ export const T2_FAMILY_COMPETENCIES: Readonly<Record<string, readonly string[]>>
 export const T2_PREPARATORY_FAMILIES: readonly string[] = ['G1', 'G2', 'G3'];
 
 /** The competency of each objective, as the T2 YAML gives it (`competence` of each level). */
-export const T2_OBJECTIVE_COMPETENCIES: Readonly<Record<string, readonly string[]>> = {
-  'T2-O01': ['C06'],
-  'T2-O02': ['C06'],
-  'T2-O03': ['C06'],
-  'T2-O04': ['C06'],
-  'T2-O05': ['C06'],
-  'T2-O06': ['C06'],
-  'T2-O07': ['C06'],
-  'T2-O08': ['C06'],
-  'T2-O09': ['C06'],
-  'T2-O10': ['C06'],
-  'T2-O11': ['C06'],
-  'T2-O12': ['C07'],
-  'T2-O13': ['C07'],
-  'T2-O14': ['C02'],
-  'T2-O15': ['C02'],
-  'T2-O16': ['C02'],
-};
+export const T2_OBJECTIVE_COMPETENCIES = competenciesFrom(T2_SHEET);
 
 /**
  * Families whose evidence is complementary (decisions of 18/12/2026): R2 counts the names, and a
@@ -1197,7 +1182,7 @@ const fewRepeats = (questions: readonly V2Question[]) => longestRun(questions.ma
 // ---- levels
 
 /** A level: its objective, the YAML's competency for it, and its recipe. */
-function level(objective: string, recipe: LevelSpec['recipe'], extra: Partial<LevelSpec> = {}): LevelSpec {
+function level(objective: string, families: FamilySource, extra: Partial<LevelSpec> = {}): LevelSpec {
   return {
     objective,
     objectiveCompetencies: T2_OBJECTIVE_COMPETENCIES[objective] ?? [],
@@ -1205,7 +1190,7 @@ function level(objective: string, recipe: LevelSpec['recipe'], extra: Partial<Le
     originCompetencies: T2_OBJECTIVE_COMPETENCIES,
     // each family records its own (approved table): nothing for every question
     evidencedByAll: [],
-    recipe,
+    recipe: recipeFrom(sheetLevel(T2_SHEET, objective).recipe, families),
     ...extra,
   };
 }
@@ -1219,195 +1204,122 @@ function level(objective: string, recipe: LevelSpec['recipe'], extra: Partial<Le
  * the hardest version of each (all 7 names, 15 white keys, 4–5 notes heard), never a copy of an item
  * seen. G1 and G3 stay preparatory evidence of C06 (documented, like at the origin).
  */
-function review(objective: string, recipe: LevelSpec['recipe']): LevelSpec {
+function review(objective: string, families: FamilySource): LevelSpec {
   return {
     objective,
     objectiveCompetencies: [],
     originCompetencies: T2_OBJECTIVE_COMPETENCIES,
     evidencedByAll: [],
-    recipe,
+    recipe: recipeFrom(sheetLevel(T2_SHEET, objective).recipe, families),
     check: fewRepeats,
   };
 }
 
 /** O17: T2.1–T2.7 recalled, listening included. */
 const O17 = review('T2-O17', [
-  { family: recording(G1), id: 'G1', count: 1, origin: 'T2-O01' },
-  { family: recording(G3), id: 'G3', count: 1, origin: 'T2-O01' },
-  { family: recording(D1), id: 'D1', count: 1, origin: 'T2-O02' },
-  { family: recording(l1(LETTERS)), id: 'L1', count: 1, origin: 'T2-O05' },
-  { family: recording(n1(undefined)), id: 'N1', count: 1, origin: 'T2-O08' },
-  { family: recording(beside('V1', 'circle')), id: 'V1', count: 1, origin: 'T2-O10' },
-  { family: recording(V4), id: 'V4', count: 1, origin: 'T2-O11' },
-  { family: recording(r1(LETTERS)), id: 'R1', count: 1, origin: 'T2-O13' },
-  { family: recording(A1_O15), id: 'A1', count: 1, origin: 'T2-O15' },
-  { family: recording(A2), id: 'A2', count: 1, origin: 'T2-O14' },
+  recording(G1),
+  recording(G3),
+  recording(D1),
+  recording(l1(LETTERS)),
+  recording(n1(undefined)),
+  recording(beside('V1', 'circle')),
+  recording(V4),
+  recording(r1(LETTERS)),
+  recording(A1_O15),
+  recording(A2),
 ]);
 
 /** O18: the same knowledge in new stretches, registers and melodies; listening as reference. */
 const O18 = review('T2-O18', [
-  { family: recording(G3), id: 'G3', count: 1, origin: 'T2-O01' },
-  { family: recording(D1), id: 'D1', count: 1, origin: 'T2-O02' },
-  { family: recording(l1(LETTERS)), id: 'L1', count: 1, origin: 'T2-O05' },
-  { family: recording(n1(undefined)), id: 'N1', count: 1, origin: 'T2-O08' },
-  { family: recording(V5), id: 'V5', count: 1, origin: 'T2-O11' },
-  { family: recording(r1(LETTERS)), id: 'R1', count: 1, origin: 'T2-O13' },
-  { family: recording(r3(LETTERS)), id: 'R3', count: 1, origin: 'T2-O13' },
-  { family: recording(a1Like([4, 5], ['repeat', 'turn', 'cross'])), id: 'A1', count: 1, origin: 'T2-O16' },
-  { family: recording(A4), id: 'A4', count: 1, origin: 'T2-O16' },
-  { family: recording(A5), id: 'A5', count: 1, origin: 'T2-O16' },
+  recording(G3),
+  recording(D1),
+  recording(l1(LETTERS)),
+  recording(n1(undefined)),
+  recording(V5),
+  recording(r1(LETTERS)),
+  recording(r3(LETTERS)),
+  recording(a1Like([4, 5], ['repeat', 'turn', 'cross'])),
+  recording(A4),
+  recording(A5),
 ]);
 
-export const T2_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
-  'T2.1': [
-    level('T2-O01', [
-      { family: recording(G1), id: 'G1', count: 3 },
-      { family: recording(G2), id: 'G2', count: 3 },
-      { family: recording(G3), id: 'G3', count: 4 },
-    ]),
-  ],
-  'T2.2': [
-    level(
-      'T2-O02',
-      [
-        { family: recording(D1), id: 'D1', count: 4 },
-        { family: recording(D2), id: 'D2', count: 4 },
-        { family: recording(D3), id: 'D3', count: 2, yesNo: true },
-      ],
-      // the YAML's `fixedTargetNameException`: every question is about the Dó
-      { fixedTargetName: true },
-    ),
-  ],
-  'T2.3': [
-    level(
-      'T2-O03',
-      [
-        { family: recording(l1(AROUND_2)), id: 'L1', count: 4 },
-        { family: recording(l2(AROUND_2, AROUND_2)), id: 'L2', count: 3 },
-        { family: recording(whichKey('L3', AROUND_2)), id: 'L3', count: 3 },
-      ],
-      { check: fewRepeats },
-    ),
-    level(
-      'T2-O04',
-      [
-        { family: recording(l1(AROUND_3)), id: 'L1', count: 4 },
-        // Dó, Ré and Mi are already taught: "entre o Mi e o Sol", "logo antes do Dó"
-        { family: recording(l2(AROUND_3, LETTERS)), id: 'L2', count: 3 },
-        { family: recording(whichKey('L3', AROUND_3)), id: 'L3', count: 3 },
-      ],
-      { check: fewRepeats },
-    ),
-    level(
-      'T2-O05',
-      [
-        { family: recording(l1(LETTERS)), id: 'L1', count: 4 },
-        { family: recording(l2(LETTERS, LETTERS)), id: 'L2', count: 3 },
-        { family: recording(whichKey('L3', LETTERS)), id: 'L3', count: 3 },
-      ],
-      { check: fewRepeats },
-    ),
-  ],
-  'T2.4': [
-    level(
-      'T2-O06',
-      [
-        { family: recording(n1(AROUND_2)), id: 'N1', count: 6 },
-        { family: recording(n2(AROUND_2)), id: 'N2', count: 2, yesNo: true },
-        // the inverse operation: evidence of localization of O03, not of naming
-        { family: recording(whichKey('N3', AROUND_2)), id: 'N3', count: 2, origin: 'T2-O03' },
-      ],
-      { check: fewRepeats },
-    ),
-    level(
-      'T2-O07',
-      [
-        { family: recording(n1(AROUND_3)), id: 'N1', count: 6 },
-        { family: recording(n2(AROUND_3)), id: 'N2', count: 2, yesNo: true },
-        { family: recording(whichKey('N3', AROUND_3)), id: 'N3', count: 2, origin: 'T2-O04' },
-      ],
-      { check: fewRepeats },
-    ),
-    level(
-      'T2-O08',
-      [
-        { family: recording(n1(undefined)), id: 'N1', count: 6 },
-        { family: recording(n2(LETTERS)), id: 'N2', count: 2, yesNo: true },
-        { family: recording(whichKey('N3', LETTERS)), id: 'N3', count: 2, origin: 'T2-O05' },
-      ],
-      { check: fewRepeats },
-    ),
-  ],
-  'T2.5': [
-    level(
-      'T2-O09',
-      [
-        { family: recording(beside('V1', 'line')), id: 'V1', count: 4 },
-        { family: recording(beside('V2', 'line')), id: 'V2', count: 4 },
-        { family: recording(middle('line')), id: 'V3', count: 2 },
-      ],
-      { check: fewRepeats },
-    ),
-    level(
-      'T2-O10',
-      [
-        { family: recording(beside('V1', 'circle')), id: 'V1', count: 4 },
-        { family: recording(beside('V2', 'circle')), id: 'V2', count: 4 },
-        { family: recording(middle('circle')), id: 'V3', count: 2 },
-      ],
-      { check: fewRepeats },
-    ),
-    level(
-      'T2-O11',
-      [
-        { family: recording(V4), id: 'V4', count: 4 },
-        // around the circle, no crossing required: the runs of V4 and V5 cross in part of the items
-        { family: recording(beside('V1', 'circle', false)), id: 'V1', count: 2 },
-        { family: recording(beside('V2', 'circle', false)), id: 'V2', count: 1 },
-        { family: recording(V5), id: 'V5', count: 3 },
-      ],
-      { check: fewRepeats },
-    ),
-  ],
-  'T2.6': [
-    level(
-      'T2-O12',
-      [
-        { family: recording(r1(DO_SOL)), id: 'R1', count: 6 },
-        { family: recording(r2(DO_SOL)), id: 'R2', count: 2 },
-        { family: recording(r3(DO_SOL)), id: 'R3', count: 2 },
-      ],
-      // the Dó and the Sol only: a name comes back often, but never 3 times in a row
-      { check: fewRepeats },
-    ),
-    level(
-      'T2-O13',
-      [
-        { family: recording(r1(LETTERS)), id: 'R1', count: 4 },
-        { family: recording(r2(LETTERS)), id: 'R2', count: 3 },
-        { family: recording(r3(LETTERS)), id: 'R3', count: 3 },
-      ],
-      { check: fewRepeats },
-    ),
-  ],
-  'T2.7': [
-    level('T2-O14', [
-      { family: recording(A1_O14), id: 'A1', count: 6 },
-      { family: recording(A2), id: 'A2', count: 4 },
-    ]),
-    level(
-      'T2-O15',
-      [
-        { family: recording(A1_O15), id: 'A1', count: 6 },
-        { family: recording(A3), id: 'A3', count: 4 },
-      ],
-      { check: o15Round },
-    ),
-    level('T2-O16', [
-      { family: recording(A4), id: 'A4', count: 4 },
-      { family: recording(a1Like([4, 5], ['repeat', 'turn', 'cross'])), id: 'A1', count: 4 },
-      { family: recording(A5), id: 'A5', count: 2 },
-    ]),
-  ],
-  'T2.8': [O17, O18],
-};
+const LEVELS: readonly LevelSpec[] = [
+  // T2.1
+  level('T2-O01', [recording(G1), recording(G2), recording(G3)]),
+  // T2.2
+  level(
+    'T2-O02',
+    [recording(D1), recording(D2), recording(D3)],
+    // the YAML's `fixedTargetNameException`: every question is about the Dó
+    { fixedTargetName: true },
+  ),
+  // T2.3
+  level('T2-O03', [recording(l1(AROUND_2)), recording(l2(AROUND_2, AROUND_2)), recording(whichKey('L3', AROUND_2))], {
+    check: fewRepeats,
+  }),
+  level(
+    'T2-O04',
+    [
+      recording(l1(AROUND_3)),
+      // Dó, Ré and Mi are already taught: "entre o Mi e o Sol", "logo antes do Dó"
+      recording(l2(AROUND_3, LETTERS)),
+      recording(whichKey('L3', AROUND_3)),
+    ],
+    { check: fewRepeats },
+  ),
+  level('T2-O05', [recording(l1(LETTERS)), recording(l2(LETTERS, LETTERS)), recording(whichKey('L3', LETTERS))], {
+    check: fewRepeats,
+  }),
+  // T2.4
+  level(
+    'T2-O06',
+    [
+      recording(n1(AROUND_2)),
+      recording(n2(AROUND_2)),
+      // the inverse operation: evidence of localization of O03, not of naming
+      recording(whichKey('N3', AROUND_2)),
+    ],
+    { check: fewRepeats },
+  ),
+  level('T2-O07', [recording(n1(AROUND_3)), recording(n2(AROUND_3)), recording(whichKey('N3', AROUND_3))], {
+    check: fewRepeats,
+  }),
+  level('T2-O08', [recording(n1(undefined)), recording(n2(LETTERS)), recording(whichKey('N3', LETTERS))], {
+    check: fewRepeats,
+  }),
+  // T2.5
+  level('T2-O09', [recording(beside('V1', 'line')), recording(beside('V2', 'line')), recording(middle('line'))], {
+    check: fewRepeats,
+  }),
+  level('T2-O10', [recording(beside('V1', 'circle')), recording(beside('V2', 'circle')), recording(middle('circle'))], {
+    check: fewRepeats,
+  }),
+  level(
+    'T2-O11',
+    [
+      recording(V4),
+      // around the circle, no crossing required: the runs of V4 and V5 cross in part of the items
+      recording(beside('V1', 'circle', false)),
+      recording(beside('V2', 'circle', false)),
+      recording(V5),
+    ],
+    { check: fewRepeats },
+  ),
+  // T2.6
+  level(
+    'T2-O12',
+    [recording(r1(DO_SOL)), recording(r2(DO_SOL)), recording(r3(DO_SOL))],
+    // the Dó and the Sol only: a name comes back often, but never 3 times in a row
+    { check: fewRepeats },
+  ),
+  level('T2-O13', [recording(r1(LETTERS)), recording(r2(LETTERS)), recording(r3(LETTERS))], { check: fewRepeats }),
+  // T2.7
+  level('T2-O14', [recording(A1_O14), recording(A2)]),
+  level('T2-O15', [recording(A1_O15), recording(A3)], { check: o15Round }),
+  level('T2-O16', [recording(A4), recording(a1Like([4, 5], ['repeat', 'turn', 'cross'])), recording(A5)]),
+  // T2.8
+  O17,
+  O18,
+];
+
+export const T2_V2 = levelsInParts(T2_SHEET, LEVELS);

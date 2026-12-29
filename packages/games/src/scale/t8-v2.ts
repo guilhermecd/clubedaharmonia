@@ -1,9 +1,10 @@
 /**
- * T8 · Escala maior, v1.1 (consolidation of 21/12/2026, approved on 27/12/2026): the recipe of each of the 22
- * levels (sheet `docs/trilha/T8-escala-maior/FICHA.md`, `CONFIGURACAO.yaml` `levels` and `review`).
+ * T8 · Escala maior, v1.1 (consolidation of 21/12/2026, approved on 27/12/2026): how each family of
+ * the 22 levels is drawn (sheet `docs/trilha/T8-escala-maior/FICHA.md`; the recipes and the review
+ * come from its `CONFIGURACAO.yaml`).
  * The families are in `t8-order.ts`, `t8-structure.ts`, `t8-degrees.ts`, `t8-build.ts`,
  * `t8-staff.ts`, `t8-listen.ts` and `t8-music.ts`; the correspondence with the sheet is in the
- * stage's `IMPLEMENTACAO.md`. `t8-v2.test.ts` reads the YAML and checks that both agree.
+ * stage's `IMPLEMENTACAO.md`.
  *
  * Evidence (`EVIDENCIAS-POR-FAMILIA.md`): each question records only the dimension of C20 of the
  * level it comes from (C20.a–f are dimensions of one competency, not new ones). The complementary
@@ -12,7 +13,10 @@
  */
 import { type Random, shuffle } from '../random';
 import type { PlannedSlot, RecipeLine } from '../recipe';
-import { longestRun, rightAnswerKey } from '../keyboard/rounds';
+import { T8_SHEET } from '../trail/generated/t8';
+import type { SheetLine } from '../trail/sheet';
+import { competenciesFrom, levelsFrom, regularLevel, reviewLevel } from '../v2/from-sheet';
+import { answerRunAtMost, recordedAs } from '../v2/level-rules';
 import type { Family, LevelSpec, Modality, V2Question } from '../v2/rounds';
 import { EM24, EM25, EM28, scaleSegmentPath } from './t8-build';
 import { EM18, EM19, EM20, EM21, EM22, EM23 } from './t8-degrees';
@@ -35,74 +39,8 @@ import { EM37, EM38, EM39, EM40, EM41, EM42, EM45, EM46, spotWritten, staffTarge
 import { EM07, EM08, EM09, EM11, EM12, EM13, EM14, EM17, EM36, formulaChoice, scalePath } from './t8-structure';
 import { ALTERED_DEGREES, type ScaleId, T8_SCALES, scaleOfName } from './t8-common';
 
-/** The objectives of T8, by part (`levels[].objective` of the YAML): id and text. */
-export const T8_OBJECTIVES = {
-  'T8.1': [
-    ['T8.1.N1', 'Reconhecer a ordem de Dó maior em ambas direções'],
-    ['T8.1.N2', 'Ordenar Dó maior com repetição da tônica'],
-  ],
-  'T8.2': [
-    ['T8.2.N1', 'Classificar distâncias adjacentes de Dó maior'],
-    ['T8.2.N2', 'Reconhecer e reconstruir padrão maior e localizar semitons'],
-    ['T8.2.N3', 'Construir Dó maior por deslocamentos'],
-  ],
-  'T8.3': [
-    ['T8.3.N1', 'Relacionar notas e graus em escala fornecida'],
-    ['T8.3.N2', 'Identificar tônica, nome da escala e repetição na oitava'],
-  ],
-  'T8.4': [
-    ['T8.4.N1', 'Construir e verificar Sol maior ascendente, incluindo grafia'],
-    ['T8.4.N2', 'Construir e verificar Ré maior ascendente, incluindo grafia'],
-  ],
-  'T8.5': [
-    ['T8.5.N1', 'Construir e verificar Fá maior ascendente, incluindo grafia'],
-    ['T8.5.N2', 'Construir e verificar Si♭ maior ascendente, incluindo grafia'],
-  ],
-  'T8.6': [
-    ['T8.6.N1', 'Reconstruir ordem e padrão descendentes preservando graus'],
-    ['T8.6.N2', 'Construir escalas descendentes a partir da tônica superior'],
-  ],
-  'T8.7': [
-    ['T8.7.N1', 'Identificar notas, graus e acidentes nas duas claves'],
-    ['T8.7.N2', 'Completar segmentos escritos com posição e acidente'],
-    ['T8.7.N3', 'Identificar e corrigir desvios de altura, ordem e grafia'],
-  ],
-  'T8.8': [
-    ['T8.8.N1', 'Contrastar estruturas sonoras com referência'],
-    ['T8.8.N2', 'Corresponder áudio a representação'],
-    ['T8.8.N3', 'Classificar estrutura maior independentemente'],
-  ],
-  'T8.9': [
-    ['T8.9.N1', 'Identificar pertencimento à escala explicitada'],
-    ['T8.9.N2', 'Selecionar ou produzir notas sob condições melódicas'],
-  ],
-  'T8.10': [['T8.10.N1', 'Revisão integrada']],
-} as const;
-
-/** The dimension of C20 of each regular level (`levels[].competency`). */
-export const T8_OBJECTIVE_COMPETENCIES: Readonly<Record<string, readonly string[]>> = {
-  'T8.1.N1': ['C20.a'],
-  'T8.1.N2': ['C20.b'],
-  'T8.2.N1': ['C20.a'],
-  'T8.2.N2': ['C20.a'],
-  'T8.2.N3': ['C20.b'],
-  'T8.3.N1': ['C20.c'],
-  'T8.3.N2': ['C20.c'],
-  'T8.4.N1': ['C20.b'],
-  'T8.4.N2': ['C20.b'],
-  'T8.5.N1': ['C20.b'],
-  'T8.5.N2': ['C20.b'],
-  'T8.6.N1': ['C20.a'],
-  'T8.6.N2': ['C20.b'],
-  'T8.7.N1': ['C20.d'],
-  'T8.7.N2': ['C20.d'],
-  'T8.7.N3': ['C20.d'],
-  'T8.8.N1': ['C20.e'],
-  'T8.8.N2': ['C20.e'],
-  'T8.8.N3': ['C20.e'],
-  'T8.9.N1': ['C20.f'],
-  'T8.9.N2': ['C20.f'],
-};
+/** The dimension of C20 of each regular level. */
+export const T8_OBJECTIVE_COMPETENCIES = competenciesFrom(T8_SHEET);
 
 /** How each family is answered (`EVIDENCIAS-POR-FAMILIA.md`, its first word). */
 export const T8_MODALITIES: Readonly<Record<string, Modality>> = {
@@ -169,7 +107,7 @@ const recorded =
   (family: Family): Family => {
     const modality = T8_MODALITIES[family.id];
     if (!modality) throw new Error(`T8 has no evidence for ${family.id}`);
-    return { ...family, evidence: () => [dimension], possibleCompetencies: [dimension], modality };
+    return recordedAs(family, { central: dimension, modality });
   };
 
 const of = (objective: string, ...families: Family[]): Readonly<Record<string, Family>> =>
@@ -226,34 +164,8 @@ export const T8_FAMILIES: Readonly<Record<string, Readonly<Record<string, Family
   'T8.9.N2': of('T8.9.N2', EM59(anyScale), EM60(anyScale), EM61(anyScale)),
 };
 
-/** The recipes of the YAML (`levels[].recipe`), by objective, in its order. */
-export const T8_RECIPES: Readonly<Record<string, Readonly<Record<string, number>>>> = {
-  'T8.1.N1': { EM01: 4, EM02: 2, EM03: 4 },
-  'T8.1.N2': { EM04: 1, EM05: 4, EM06: 5 },
-  'T8.2.N1': { EM07: 4, EM08: 3, EM09: 3 },
-  'T8.2.N2': { EM10: 3, EM11: 3, EM12: 2, EM13: 2 },
-  'T8.2.N3': { EM14: 3, EM15: 2, EM16: 1, EM17: 4 },
-  'T8.3.N1': { EM18: 4, EM19: 3, EM20: 3 },
-  'T8.3.N2': { EM21: 4, EM22: 3, EM23: 3 },
-  'T8.4.N1': { EM24: 3, EM25: 2, EM26: 2, EM27: 1, EM28: 2 },
-  'T8.4.N2': { EM24: 3, EM25: 2, EM26: 2, EM27: 1, EM28: 2 },
-  'T8.5.N1': { EM24: 3, EM25: 2, EM26: 2, EM27: 1, EM28: 2 },
-  'T8.5.N2': { EM24: 3, EM25: 2, EM26: 2, EM27: 1, EM28: 2 },
-  'T8.6.N1': { EM29: 3, EM30: 3, EM31: 2, EM32: 2 },
-  'T8.6.N2': { EM33: 3, EM34: 1, EM35: 2, EM36: 4 },
-  'T8.7.N1': { EM37: 4, EM38: 3, EM39: 3 },
-  'T8.7.N2': { EM40: 4, EM41: 3, EM42: 3 },
-  'T8.7.N3': { EM43: 3, EM44: 2, EM45: 3, EM46: 2 },
-  'T8.8.N1': { EM47: 4, EM48: 3, EM49: 3 },
-  'T8.8.N2': { EM50: 4, EM51: 3, EM52: 3 },
-  'T8.8.N3': { EM53: 3, EM54: 3, EM55: 4 },
-  'T8.9.N1': { EM56: 4, EM57: 3, EM58: 3 },
-  'T8.9.N2': { EM59: 4, EM60: 3, EM61: 3 },
-};
-
 /** The semantic answer of a question: three in a row at most (the engine's rule; sheet: "máximo três"). */
-const answerRunOk = (questions: readonly V2Question[]) =>
-  longestRun(questions.map((q) => rightAnswerKey(q.question))) <= 3;
+const answerRunOk = answerRunAtMost(3);
 
 /** The scale of a question (by the name it tells), when it tells one. */
 function scaleOfQuestion(q: V2Question['question']): ScaleId | undefined {
@@ -385,129 +297,45 @@ const PREPARE: Readonly<Record<string, LevelSpec['prepare']>> = {
   'T8.7.N3': clefPrepare,
 };
 
-/** A regular level: each family records the dimension of the level. */
-function regular(objective: string): LevelSpec {
-  const families = T8_FAMILIES[objective]!;
-  const check = LEVEL_CHECKS[objective];
-  const prepare = PREPARE[objective];
-  return {
-    objective,
-    objectiveCompetencies: T8_OBJECTIVE_COMPETENCIES[objective]!,
-    evidencedByAll: [],
-    recipe: Object.entries(T8_RECIPES[objective]!).map(([id, count]) => ({ family: families[id]!, id, count })),
-    ...(prepare ? { prepare } : {}),
-    check: (questions) => answerRunOk(questions) && (check?.(questions) ?? true),
-  };
-}
-
 /** The scale of a review source ("Sol"), as the YAML writes it. */
 const SCALE_OF_NAME: Readonly<Record<string, ScaleId>> = { Dó: 'C', Sol: 'G', Ré: 'D', Fá: 'F', 'Si♭': 'Bb' };
 
-/** One question of a review variant (`review.A[]` of the YAML). */
-interface ReviewSource {
-  readonly family: string;
-  readonly origin: string;
-  /** The scale of the source ("Sol"), or the scales it draws from with the origin of each. */
-  readonly scale?: string;
-  readonly byScale?: Readonly<Record<string, string>>;
-}
-
-/** The sources of the final review (YAML `review`): A Sol/Fá, B Ré/Si♭, C one of each by draw. */
-export const T8_REVIEW_SOURCES: Readonly<Record<'A' | 'B' | 'C', readonly ReviewSource[]>> = {
-  A: [
-    { family: 'EM01', origin: 'T8.1.N1' },
-    { family: 'EM10', origin: 'T8.2.N2' },
-    { family: 'EM18', origin: 'T8.3.N1' },
-    { family: 'EM27', origin: 'T8.4.N1', scale: 'Sol' },
-    { family: 'EM24', origin: 'T8.5.N1', scale: 'Fá' },
-    { family: 'EM31', origin: 'T8.6.N1' },
-    { family: 'EM40', origin: 'T8.7.N2' },
-    { family: 'EM47', origin: 'T8.8.N1' },
-    { family: 'EM60', origin: 'T8.9.N2' },
-    { family: 'EM53', origin: 'T8.8.N3' },
-  ],
-  B: [
-    // EM05, not EM04 (T8-CS1): EM04 has one question only, and a failed B is played again with new items
-    { family: 'EM05', origin: 'T8.1.N2' },
-    { family: 'EM13', origin: 'T8.2.N2' },
-    { family: 'EM20', origin: 'T8.3.N1' },
-    { family: 'EM24', origin: 'T8.4.N2', scale: 'Ré' },
-    { family: 'EM27', origin: 'T8.5.N2', scale: 'Si♭' },
-    { family: 'EM34', origin: 'T8.6.N2' },
-    { family: 'EM44', origin: 'T8.7.N3' },
-    { family: 'EM50', origin: 'T8.8.N2' },
-    { family: 'EM57', origin: 'T8.9.N1' },
-    { family: 'EM54', origin: 'T8.8.N3' },
-  ],
-  C: [
-    { family: 'EM03', origin: 'T8.1.N1' },
-    { family: 'EM12', origin: 'T8.2.N2' },
-    { family: 'EM22', origin: 'T8.3.N2' },
-    { family: 'EM25', origin: 'T8.4', byScale: { Sol: 'T8.4.N1', Ré: 'T8.4.N2' } },
-    { family: 'EM28', origin: 'T8.5', byScale: { Fá: 'T8.5.N1', 'Si♭': 'T8.5.N2' } },
-    { family: 'EM30', origin: 'T8.6.N1' },
-    { family: 'EM46', origin: 'T8.7.N3' },
-    { family: 'EM53', origin: 'T8.8.N3' },
-    { family: 'EM61', origin: 'T8.9.N2' },
-    { family: 'EM55', origin: 'T8.8.N3' },
-  ],
-};
-
 /** A family of the review as its origin draws it, with the scale the source fixes. */
-function reviewFamily(source: ReviewSource): RecipeLine<Family> {
-  const { family: id, scale, byScale } = source;
-  if (byScale) {
-    // C: one of the two scales by draw; the origin follows the scale drawn (`origin_by_scale`)
-    const scales = Object.keys(byScale).map((n) => SCALE_OF_NAME[n]!);
+function reviewLine({ id, count, origin = '', scale, originByScale }: SheetLine): RecipeLine<Family> {
+  if (originByScale) {
+    // C: one of the two scales by draw; the origin follows the scale drawn (`originByScale`)
+    const scales = Object.keys(originByScale).map((n) => SCALE_OF_NAME[n]!);
     const choose: ScaleChoice = ({ state }) => scales[Math.floor(state.random() * scales.length)]!;
-    const origins = Object.fromEntries(Object.entries(byScale).map(([n, origin]) => [SCALE_OF_NAME[n]!, origin]));
+    const origins = Object.fromEntries(Object.entries(originByScale).map(([n, origin]) => [SCALE_OF_NAME[n]!, origin]));
     const base = id === 'EM25' ? EM25(choose, true) : EM28(choose);
     const family: Family = {
       ...recorded('C20.b')(base),
       originOf: (q) => origins[scaleOfQuestion(q)!]!,
     };
-    return { family, id, count: 1 };
+    return { family, id, count };
   }
-  const origin = source.origin;
   if (scale) {
     const s = fixed(SCALE_OF_NAME[scale]!);
     const base = id === 'EM24' ? EM24(s) : id === 'EM27' ? scalePath('EM27', s) : undefined;
     if (!base) throw new Error(`T8 review has no scale for ${id}`);
-    return { family: recorded(T8_OBJECTIVE_COMPETENCIES[origin]![0]!)(base), id, count: 1, origin };
+    return { family: recorded(T8_OBJECTIVE_COMPETENCIES[origin]![0]!)(base), id, count, origin };
   }
   const family = T8_FAMILIES[origin]?.[id];
   if (!family) throw new Error(`T8 has no family ${origin}/${id}`);
-  return { family, id, count: 1, origin };
+  return { family, id, count, origin };
 }
 
-const reviewRecipe = (variant: 'A' | 'B' | 'C') => T8_REVIEW_SOURCES[variant].map(reviewFamily);
-
-/** The variants of the final review, in the order they are played (D11: A, B, C). */
-export const T8_FINAL_VARIANTS = ['A', 'B', 'C'] as const;
-
-/** T8.10.N1: one variant per good round; a round under 8 plays it again, new. Three good rounds. */
-const REVIEW: LevelSpec = {
-  objective: 'T8.10.N1',
-  objectiveCompetencies: [],
-  evidencedByAll: [],
-  originCompetencies: T8_OBJECTIVE_COMPETENCIES,
-  recipe: reviewRecipe('A'),
-  variants: T8_FINAL_VARIANTS.map(reviewRecipe),
-  check: answerRunOk,
-};
-
-const levelsOf = (part: Exclude<keyof typeof T8_OBJECTIVES, 'T8.10'>) => T8_OBJECTIVES[part].map(([id]) => regular(id));
-
-/** The levels of each part of T8. */
-export const T8_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
-  'T8.1': levelsOf('T8.1'),
-  'T8.2': levelsOf('T8.2'),
-  'T8.3': levelsOf('T8.3'),
-  'T8.4': levelsOf('T8.4'),
-  'T8.5': levelsOf('T8.5'),
-  'T8.6': levelsOf('T8.6'),
-  'T8.7': levelsOf('T8.7'),
-  'T8.8': levelsOf('T8.8'),
-  'T8.9': levelsOf('T8.9'),
-  'T8.10': [REVIEW],
-};
+/** The levels of each part of T8: the one without families of its own is the review. */
+export const T8_V2 = levelsFrom(T8_SHEET, (level) => {
+  const { objective } = level;
+  const families = T8_FAMILIES[objective];
+  if (!families) {
+    return reviewLevel(level, (lines) => lines.map(reviewLine), T8_OBJECTIVE_COMPETENCIES, { check: answerRunOk });
+  }
+  const check = LEVEL_CHECKS[objective];
+  const prepare = PREPARE[objective];
+  return regularLevel(level, families, T8_OBJECTIVE_COMPETENCIES[objective]!, {
+    ...(prepare ? { prepare } : {}),
+    check: (questions) => answerRunOk(questions) && (check?.(questions) ?? true),
+  });
+});

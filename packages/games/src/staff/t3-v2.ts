@@ -19,6 +19,8 @@
  * questions demand, inside the ones the sheet allows for it (`possibleCompetencies`). O01–O04
  * are preparatory evidence (`preparatory`): their C08 never shows reading by itself.
  */
+import { T3_SHEET } from '../trail/generated/t3';
+import { type FamilySource, familyCompetencies, levelsInParts, recipeFrom, sheetLevel } from '../v2/from-sheet';
 import {
   type Letter,
   type PitchedNote,
@@ -66,35 +68,7 @@ const sci = toScientificPitch;
 // ---- competencies (sheet §5, "competências possíveis") and their evidence
 
 /** What the sheet allows for each family (§5); a test reads them from `CONFIGURACAO.yaml`. */
-export const T3_POSSIBLE_COMPETENCIES: Readonly<Record<string, readonly string[]>> = {
-  LS: ['C08'],
-  LI: ['C08'],
-  ES: ['C08'],
-  LM: ['C08'],
-  PS: ['C08'],
-  CP: ['C08', 'C01'],
-  CT: ['C08', 'C01'],
-  DR: ['C08', 'C02'],
-  CI: ['C08', 'C01'],
-  TR: ['C08', 'C02'],
-  NM: ['C08', 'C06'],
-  SG: ['C08'],
-  VZ: ['C08', 'C06'],
-  SP: ['C08', 'C06'],
-  PN: ['C09'],
-  SN: ['C08', 'C06', 'C02'],
-  RG: ['C08', 'C07'],
-  TK: ['C08', 'C07'],
-  TG: ['C08', 'C07'],
-  TA: ['C08', 'C07'],
-  TC: ['C08', 'C07'],
-  KP: ['C09', 'C07'],
-  SK: ['C08', 'C07', 'C02'],
-  AM: ['C08', 'C02'],
-  AF: ['C08', 'C02', 'C01'],
-  AX: ['C08', 'C02'],
-  AR: ['C08', 'C01', 'C02'],
-};
+export const T3_POSSIBLE_COMPETENCIES = familyCompetencies(T3_SHEET);
 
 /**
  * The family with what the sheet allows for it and what its questions record (approved table).
@@ -1081,13 +1055,13 @@ const twice = (pool: readonly PitchedNote[]) =>
   pool.filter((n) => pool.some((m) => m !== n && m.note.letter === n.note.letter));
 
 /** A level: its objective, the matrix's competencies for it, and its recipe. */
-function level(objective: string, recipe: LevelSpec['recipe'], extra: Partial<LevelSpec> = {}): LevelSpec {
+function level(objective: string, families: FamilySource, extra: Partial<LevelSpec> = {}): LevelSpec {
   return {
     objective,
     objectiveCompetencies: T3_OBJECTIVE_COMPETENCIES[objective] ?? [],
     // each family records its own (approved table): nothing for every question
     evidencedByAll: [],
-    recipe,
+    recipe: recipeFrom(sheetLevel(T3_SHEET, objective).recipe, families),
     ...extra,
   };
 }
@@ -1102,7 +1076,7 @@ const PREPARATORY = { preparatory: true } as const;
  * there, its modality and, for the places and relations of O01–O04, the preparatory character of
  * C08. The review's own objective goes with every answer.
  */
-function review(objective: string, recipe: LevelSpec['recipe']): LevelSpec {
+function review(objective: string, families: FamilySource): LevelSpec {
   return {
     objective,
     // "revisão dos objetivos de origem": each question keeps the list of its origin
@@ -1110,161 +1084,112 @@ function review(objective: string, recipe: LevelSpec['recipe']): LevelSpec {
     originCompetencies: T3_OBJECTIVE_COMPETENCIES,
     preparatoryOrigins: ['T3-O01', 'T3-O02', 'T3-O03', 'T3-O04'],
     evidencedByAll: [],
-    recipe,
+    recipe: recipeFrom(sheetLevel(T3_SHEET, objective).recipe, families),
   };
 }
 
 /** O15 (YAML): T3.1–T3.7 with 1/1/1/2/2/1/2 questions, two PN and two to listen to. */
-const O15 = review('T3-O15', [
-  { family: recording(LS, C08), id: 'LS', count: 1, origin: 'T3-O01' },
-  { family: recording(cp(FAR), C08_C01), id: 'CP', count: 1, origin: 'T3-O03' },
-  { family: recording(SG, C08), id: 'SG', count: 1, origin: 'T3-O05' },
-  { family: recording(nm(T34_N1), C08_C06), id: 'NM', count: 1, origin: 'T3-O06' },
-  { family: recording(pn(T34_N1, ['name']), C09), id: 'PN', count: 1, origin: 'T3-O06' },
-  {
-    family: recording(pn(T35_N1, ['middleC', 'name'], T35_N1.slice(1)), C09),
-    id: 'PN',
-    count: 1,
-    origin: 'T3-O08',
-  },
-  { family: recording(RG, ['C08', 'C07']), id: 'RG', count: 1, origin: 'T3-O09' },
-  { family: recording(tk(T36_N1, KEYS_8), C08_C07), id: 'TK', count: 1, origin: 'T3-O10' },
-  { family: recording(AM, C08_C02), id: 'AM', count: 1, origin: 'T3-O13' },
-  { family: recording(AR, ['C08', 'C01']), id: 'AR', count: 1, origin: 'T3-O14' },
-]);
+const O15 = review('T3-O15', {
+  'T3-O01/LS': recording(LS, C08),
+  'T3-O03/CP': recording(cp(FAR), C08_C01),
+  'T3-O05/SG': recording(SG, C08),
+  'T3-O06/NM': recording(nm(T34_N1), C08_C06),
+  'T3-O06/PN': recording(pn(T34_N1, ['name']), C09),
+  'T3-O08/PN': recording(pn(T35_N1, ['middleC', 'name'], T35_N1.slice(1)), C09),
+  'T3-O09/RG': recording(RG, ['C08', 'C07']),
+  'T3-O10/TK': recording(tk(T36_N1, KEYS_8), C08_C07),
+  'T3-O13/AM': recording(AM, C08_C02),
+  'T3-O14/AR': recording(AR, ['C08', 'C01']),
+});
 
 /** O16 (YAML): T3.1–T3.7 with 1/1/1/1/2/2/2 questions; one PN, one SN, one SK, two to listen to. */
-const O16 = review('T3-O16', [
-  { family: recording(LM, C08), id: 'LM', count: 1, origin: 'T3-O02' },
-  { family: recording(TR, C08_C02), id: 'TR', count: 1, origin: 'T3-O04' },
-  { family: recording(VZ_SOL, C08_C06), id: 'VZ', count: 1, origin: 'T3-O05' },
-  { family: recording(SN, C08_C06), id: 'SN', count: 1, origin: 'T3-O07' },
-  {
-    family: recording(pn(ALL_12, ['name', 'register', 'middleC'], twice(ALL_12)), C09),
-    id: 'PN',
-    count: 1,
-    origin: 'T3-O09',
-  },
-  { family: recording(RG, ['C08', 'C07']), id: 'RG', count: 1, origin: 'T3-O09' },
-  { family: recording(tk(INSIDE, KEYS_15), C08_C07), id: 'TK', count: 1, origin: 'T3-O11' },
-  { family: recording(SK, ['C08', 'C07', 'C02']), id: 'SK', count: 1, origin: 'T3-O12' },
-  { family: recording(AF, C08_C02), id: 'AF', count: 1, origin: 'T3-O13' },
-  { family: recording(AX, C08_C02), id: 'AX', count: 1, origin: 'T3-O14' },
-]);
+const O16 = review('T3-O16', {
+  'T3-O02/LM': recording(LM, C08),
+  'T3-O04/TR': recording(TR, C08_C02),
+  'T3-O05/VZ': recording(VZ_SOL, C08_C06),
+  'T3-O07/SN': recording(SN, C08_C06),
+  'T3-O09/PN': recording(pn(ALL_12, ['name', 'register', 'middleC'], twice(ALL_12)), C09),
+  'T3-O09/RG': recording(RG, ['C08', 'C07']),
+  'T3-O11/TK': recording(tk(INSIDE, KEYS_15), C08_C07),
+  'T3-O12/SK': recording(SK, ['C08', 'C07', 'C02']),
+  'T3-O13/AF': recording(AF, C08_C02),
+  'T3-O14/AX': recording(AX, C08_C02),
+});
 
 /** The levels of T3 in version 2.0, part by part. */
-export const T3_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
-  'T3.1': [
-    level(
-      'T3-O01',
-      [
-        { family: recording(LS, C08), id: 'LS', count: 4 },
-        { family: recording(LI, C08), id: 'LI', count: 4 },
-        { family: recording(ps(ON_LINES), C08), id: 'PS', count: 2 },
-      ],
-      PREPARATORY,
-    ),
-    level(
-      'T3-O02',
-      [
-        { family: recording(ES, C08), id: 'ES', count: 4 },
-        { family: recording(LM, C08), id: 'LM', count: 4 },
-        { family: recording(ps(INSIDE), C08), id: 'PS', count: 2 },
-      ],
-      PREPARATORY,
-    ),
-  ],
-  'T3.2': [
-    level(
-      'T3-O03',
-      [
-        { family: recording(cp(FAR), C08_C01), id: 'CP', count: 4 },
-        { family: recording(ct(FAR), C08_C01), id: 'CT', count: 3 },
-        { family: recording(DR, C08_C02), id: 'DR', count: 3 },
-      ],
-      PREPARATORY,
-    ),
-    level(
-      'T3-O04',
-      [
-        { family: recording(CI, C08_C01), id: 'CI', count: 4 },
-        { family: recording(TR, C08_C02), id: 'TR', count: 3 },
-        { family: recording(ct(NEIGHBOURS), C08_C01), id: 'CT', count: 3 },
-      ],
-      PREPARATORY,
-    ),
-  ],
-  'T3.3': [
-    level('T3-O05', [
-      { family: recording(NM_SOL, C08_C06), id: 'NM', count: 4 },
-      { family: recording(SG, C08), id: 'SG', count: 3 },
-      { family: recording(VZ_SOL, C08_C06), id: 'VZ', count: 3 },
-    ]),
-  ],
-  'T3.4': [
-    level('T3-O06', [
-      { family: recording(nm(T34_N1), C08_C06), id: 'NM', count: 6 },
-      { family: recording(sp(T34_N1), C08_C06), id: 'SP', count: 2 },
-      { family: recording(pn(T34_N1, ['name']), C09), id: 'PN', count: 2 },
-    ]),
-    level('T3-O07', [
-      { family: recording(nm(INSIDE), C08_C06), id: 'NM', count: 6 },
-      // the names in order: no movement to read or play (owner, 18/12/2026), so no C02
-      { family: recording(SN, C08_C06), id: 'SN', count: 2 },
-      // a name the staff has twice (Mi, Fá: both places right), and one with its register
-      { family: recording(pn(INSIDE, ['name', 'register'], twice(INSIDE)), C09), id: 'PN', count: 2 },
-    ]),
-  ],
-  'T3.5': [
-    level('T3-O08', [
-      { family: recording(nm(T35_N1), C08_C06), id: 'NM', count: 5 },
-      // without the distance of O03 (sheet, decisions of elaboration)
-      { family: recording(cp(pairsApart(1, 4, T35_N1)), C08_C01), id: 'CP', count: 2 },
-      { family: recording(pn(T35_N1, ['middleC', 'name', 'name'], T35_N1.slice(1)), C09), id: 'PN', count: 3 },
-    ]),
-    level('T3-O09', [
-      { family: recording(nm(ALL_12), C08_C06), id: 'NM', count: 5 },
-      { family: recording(RG, ['C08', 'C07']), id: 'RG', count: 2 },
-      { family: recording(pn(ALL_12, ['name', 'register', 'middleC'], twice(ALL_12)), C09), id: 'PN', count: 3 },
-    ]),
-  ],
-  'T3.6': [
-    level('T3-O10', [
-      { family: recording(tk(T36_N1, KEYS_8), C08_C07), id: 'TK', count: 6 },
-      { family: recording(pairTouch('TG', T36_N1, KEYS_8, ['down']), C08_C07), id: 'TG', count: 2 },
-      { family: recording(pairTouch('TA', T36_N1, KEYS_8, ['up']), C08_C07), id: 'TA', count: 2 },
-    ]),
-    level('T3-O11', [
-      { family: recording(tk(INSIDE, KEYS_15), C08_C07), id: 'TK', count: 4 },
-      // the lower and the higher evenly (sheet §5), the extra one alternating by round
-      { family: recording(pairTouch('TC', INSIDE, KEYS_15, ['down', 'up']), C08_C07), id: 'TC', count: 3 },
-      { family: recording(KP, ['C09', 'C07']), id: 'KP', count: 3 },
-    ]),
-    level('T3-O12', [
-      { family: recording(tk(ALL_12, KEYS_15), C08_C07), id: 'TK', count: 5 },
-      { family: recording(pairTouch('TC', ALL_12, KEYS_15, ['down', 'up']), C08_C07), id: 'TC', count: 2 },
-      // the order of exact pitches on the keys reproduces the melody: C02 (approved table)
-      { family: recording(SK, ['C08', 'C07', 'C02']), id: 'SK', count: SK_COUNT },
-    ]),
-  ],
-  'T3.7': [
-    level('T3-O13', [
-      { family: recording(AM, C08_C02), id: 'AM', count: 6 },
-      // the last note heard and read (C08, C02); no C01 (decision 4 of 18/12/2026)
-      { family: recording(AF, C08_C02), id: 'AF', count: 4 },
-    ]),
-    level(
-      'T3-O14',
-      [
-        { family: recording(AX, C08_C02), id: 'AX', count: 6 },
-        // the relation heard (C01) and the staves read to answer (C08)
-        { family: recording(AR, ['C08', 'C01']), id: 'AR', count: 4 },
-      ],
-      { check: axRound },
-    ),
-  ],
-  'T3.8': [O15, O16],
-};
+const LEVELS: readonly LevelSpec[] = [
+  // T3.1
+  level('T3-O01', [recording(LS, C08), recording(LI, C08), recording(ps(ON_LINES), C08)], PREPARATORY),
+  level('T3-O02', [recording(ES, C08), recording(LM, C08), recording(ps(INSIDE), C08)], PREPARATORY),
+  // T3.2
+  level('T3-O03', [recording(cp(FAR), C08_C01), recording(ct(FAR), C08_C01), recording(DR, C08_C02)], PREPARATORY),
+  level('T3-O04', [recording(CI, C08_C01), recording(TR, C08_C02), recording(ct(NEIGHBOURS), C08_C01)], PREPARATORY),
+  // T3.3
+  level('T3-O05', [recording(NM_SOL, C08_C06), recording(SG, C08), recording(VZ_SOL, C08_C06)]),
+  // T3.4
+  level('T3-O06', [
+    recording(nm(T34_N1), C08_C06),
+    recording(sp(T34_N1), C08_C06),
+    recording(pn(T34_N1, ['name']), C09),
+  ]),
+  level('T3-O07', [
+    recording(nm(INSIDE), C08_C06),
+    // the names in order: no movement to read or play (owner, 18/12/2026), so no C02
+    recording(SN, C08_C06),
+    // a name the staff has twice (Mi, Fá: both places right), and one with its register
+    recording(pn(INSIDE, ['name', 'register'], twice(INSIDE)), C09),
+  ]),
+  // T3.5
+  level('T3-O08', [
+    recording(nm(T35_N1), C08_C06),
+    // without the distance of O03 (sheet, decisions of elaboration)
+    recording(cp(pairsApart(1, 4, T35_N1)), C08_C01),
+    recording(pn(T35_N1, ['middleC', 'name', 'name'], T35_N1.slice(1)), C09),
+  ]),
+  level('T3-O09', [
+    recording(nm(ALL_12), C08_C06),
+    recording(RG, ['C08', 'C07']),
+    recording(pn(ALL_12, ['name', 'register', 'middleC'], twice(ALL_12)), C09),
+  ]),
+  // T3.6
+  level('T3-O10', [
+    recording(tk(T36_N1, KEYS_8), C08_C07),
+    recording(pairTouch('TG', T36_N1, KEYS_8, ['down']), C08_C07),
+    recording(pairTouch('TA', T36_N1, KEYS_8, ['up']), C08_C07),
+  ]),
+  level('T3-O11', [
+    recording(tk(INSIDE, KEYS_15), C08_C07),
+    // the lower and the higher evenly (sheet §5), the extra one alternating by round
+    recording(pairTouch('TC', INSIDE, KEYS_15, ['down', 'up']), C08_C07),
+    recording(KP, ['C09', 'C07']),
+  ]),
+  level('T3-O12', [
+    recording(tk(ALL_12, KEYS_15), C08_C07),
+    recording(pairTouch('TC', ALL_12, KEYS_15, ['down', 'up']), C08_C07),
+    // the order of exact pitches on the keys reproduces the melody: C02 (approved table)
+    recording(SK, ['C08', 'C07', 'C02']),
+  ]),
+  // T3.7
+  level('T3-O13', [
+    recording(AM, C08_C02),
+    // the last note heard and read (C08, C02); no C01 (decision 4 of 18/12/2026)
+    recording(AF, C08_C02),
+  ]),
+  level(
+    'T3-O14',
+    [
+      recording(AX, C08_C02),
+      // the relation heard (C01) and the staves read to answer (C08)
+      recording(AR, ['C08', 'C01']),
+    ],
+    { check: axRound },
+  ),
+  // T3.8
+  O15,
+  O16,
+];
+
+export const T3_V2 = levelsInParts(T3_SHEET, LEVELS);
 
 /** Exported for the tests. */
 export { ALL_12, AROUND_SOL, FAR, INSIDE, NEIGHBOURS, REFERENCES, T34_N1, T35_N1, T36_N1 };

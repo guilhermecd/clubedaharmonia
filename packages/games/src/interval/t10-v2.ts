@@ -1,17 +1,27 @@
 /**
  * T10 · Intervalos, v1.0 (specification approved on 20/12/2026; implementation authorized on
- * 29/12/2026): the recipe of each of the 28 levels (sheet `docs/trilha/T10-intervalos/FICHA.md`,
- * `CONFIGURACAO.yaml` `levels`, `families`, `reviewForms`). The families are in `t10-read.ts`,
- * `t10-build.ts`, `t10-listen.ts` and `t10-context.ts`; `t10-v2.test.ts` reads the YAML and checks
- * that both agree.
+ * 29/12/2026): how each family of the 28 levels is drawn (sheet
+ * `docs/trilha/T10-intervalos/FICHA.md`; the recipes, the objectives and the review forms come from
+ * its `CONFIGURACAO.yaml`). The families are in `t10-read.ts`,
+ * `t10-build.ts`, `t10-listen.ts` and `t10-context.ts`.
  *
  * Evidence (`EVIDENCIAS-POR-FAMILIA.md`): one objective per level (T10-O01 to O28), and the competency
  * is the dimension of the family (C22.a–i, one competency). The review records its own objective
  * (O27, O28) with the objective of origin of each family and the origin's dimension: it gives no
  * credit of its own (`integracao_sem_credito_automatico`).
  */
-import { longestRun, rightAnswerKey } from '../keyboard/rounds';
 import type { RecipeLine } from '../recipe';
+import { T10_SHEET } from '../trail/generated/t10';
+import type { SheetLine } from '../trail/sheet';
+import {
+  familyObjectives,
+  levelsFrom,
+  objectiveDimensions,
+  regularLevel,
+  reviewLevel,
+  sheetLevels,
+} from '../v2/from-sheet';
+import { answerRunAtMost, recordedAs } from '../v2/level-rules';
 import type { Family, LevelSpec, Modality, V2Question } from '../v2/rounds';
 import { cardExampleFree } from './t10-cards';
 import {
@@ -98,57 +108,16 @@ import {
   IN74,
 } from './t10-read';
 
-/** The regular levels, in order: the dimension of C22 and the recipe (`levels[].recipe`). */
-const REGULAR: readonly (readonly [level: string, dimension: string, recipe: Readonly<Record<string, number>>])[] = [
-  ['T10.1.N1', 'C22.a', { IN01: 4, IN02: 3, IN03: 3 }],
-  ['T10.1.N2', 'C22.a', { IN04: 4, IN05: 3, IN06: 3 }],
-  ['T10.2.N1', 'C22.b', { IN07: 4, IN08: 3, IN09: 3 }],
-  ['T10.2.N2', 'C22.b', { IN10: 4, IN11: 3, IN12: 3 }],
-  ['T10.3.N1', 'C22.c', { IN13: 4, IN14: 3, IN15: 3 }],
-  ['T10.3.N2', 'C22.c', { IN16: 4, IN17: 3, IN18: 3 }],
-  ['T10.4.N1', 'C22.d', { IN19: 4, IN20: 3, IN21: 3 }],
-  ['T10.4.N2', 'C22.d', { IN22: 4, IN23: 3, IN24: 3 }],
-  ['T10.5.N1', 'C22.d', { IN25: 4, IN26: 3, IN27: 3 }],
-  ['T10.5.N2', 'C22.d', { IN28: 4, IN29: 3, IN30: 3 }],
-  ['T10.5.N3', 'C22.d', { IN31: 4, IN32: 3, IN33: 3 }],
-  ['T10.6.N1', 'C22.e', { IN34: 4, IN35: 3, IN36: 3 }],
-  ['T10.6.N2', 'C22.e', { IN37: 4, IN38: 3, IN39: 3 }],
-  ['T10.6.N3', 'C22.e', { IN40: 4, IN41: 3, IN42: 3 }],
-  ['T10.7.N1', 'C22.f', { IN43: 4, IN44: 3, IN45: 3 }],
-  ['T10.7.N2', 'C22.f', { IN46: 4, IN47: 3, IN48: 3 }],
-  ['T10.7.N3', 'C22.f', { IN49: 4, IN50: 3, IN51: 3 }],
-  ['T10.8.N1', 'C22.g', { IN52: 4, IN53: 3, IN54: 3 }],
-  ['T10.8.N2', 'C22.g', { IN55: 4, IN56: 3, IN57: 3 }],
-  ['T10.9.N1', 'C22.h', { IN58: 4, IN59: 3, IN60: 3 }],
-  ['T10.9.N2', 'C22.h', { IN61: 4, IN62: 3, IN63: 3 }],
-  ['T10.9.N3', 'C22.h', { IN64: 4, IN65: 3, IN66: 3 }],
-  ['T10.9.N4', 'C22.h', { IN67: 4, IN68: 3, IN69: 3 }],
-  ['T10.9.N5', 'C22.h', { IN70: 4, IN71: 3, IN72: 3 }],
-  ['T10.10.N1', 'C22.i', { IN73: 4, IN74: 3, IN75: 3 }],
-  ['T10.10.N2', 'C22.i', { IN76: 3, IN77: 3, IN78: 2, IN79: 2 }],
-];
+/** The objective of each family: the one of the level it comes from. */
+export const T10_FAMILY_OBJECTIVES = familyObjectives(T10_SHEET);
 
-const objectiveId = (n: number) => `T10-O${String(n).padStart(2, '0')}`;
-
-/** The objective of each level (`levels[].objectiveId`), in order. */
+/** The objective of each level (T10-O01 to O28). */
 export const T10_LEVEL_OBJECTIVES: Readonly<Record<string, string>> = Object.fromEntries(
-  [...REGULAR.map(([level]) => level), 'T10.11.N1', 'T10.11.N2'].map((level, i) => [level, objectiveId(i + 1)]),
-);
-
-/** The recipes of the regular levels. */
-export const T10_RECIPES: Readonly<Record<string, Readonly<Record<string, number>>>> = Object.fromEntries(
-  REGULAR.map(([level, , recipe]) => [level, recipe]),
-);
-
-/** The level each family comes from (`families[].originLevel`). */
-export const T10_FAMILY_LEVELS: Readonly<Record<string, string>> = Object.fromEntries(
-  REGULAR.flatMap(([level, , recipe]) => Object.keys(recipe).map((id) => [id, level])),
+  sheetLevels(T10_SHEET).map((level) => [level.id, level.objective]),
 );
 
 /** The dimension of C22 of each regular objective. */
-export const T10_OBJECTIVE_DIMENSIONS: Readonly<Record<string, string>> = Object.fromEntries(
-  REGULAR.map(([level, dimension]) => [T10_LEVEL_OBJECTIVES[level]!, dimension]),
-);
+export const T10_OBJECTIVE_DIMENSIONS = objectiveDimensions(T10_SHEET);
 
 /** The answers given by ear (`families[].modality: auditiva`). */
 const BY_EAR = ['IN01', 'IN03', 'IN04', ...Array.from({ length: 15 }, (_, i) => `IN${58 + i}`), 'IN79'];
@@ -179,24 +148,14 @@ export const T10_FAMILIES: Readonly<Record<string, Family>> = Object.fromEntries
     ...[IN55, IN56, IN57, IN58, IN59, IN60, IN61, IN62, IN63, IN64, IN65, IN66, IN67, IN68, IN69, IN70, IN71, IN72],
     ...[IN73, IN74, IN75, IN76, IN77, IN78, IN79],
   ].map((family): [string, Family] => {
-    const objective = T10_LEVEL_OBJECTIVES[T10_FAMILY_LEVELS[family.id]!]!;
-    const dimension = T10_OBJECTIVE_DIMENSIONS[objective]!;
-    return [
-      family.id,
-      {
-        ...family,
-        evidence: () => [dimension],
-        possibleCompetencies: [dimension],
-        modality: t10Modality(family.id),
-        objectiveOf: () => objective,
-      },
-    ];
+    const objective = T10_FAMILY_OBJECTIVES[family.id]!;
+    const central = T10_OBJECTIVE_DIMENSIONS[objective]!;
+    return [family.id, recordedAs(family, { central, modality: t10Modality(family.id), objective })];
   }),
 );
 
 /** The same answer three times in a row at most. */
-const answerRunOk = (questions: readonly V2Question[]) =>
-  longestRun(questions.map((q) => rightAnswerKey(q.question))) <= 3;
+const answerRunOk = answerRunAtMost(3);
 
 /** The rules of a round of a level: the run of answers, and never the example solved on its card. */
 const checkOf = (level: string) => (questions: readonly V2Question[]) =>
@@ -206,55 +165,23 @@ const checkOf = (level: string) => (questions: readonly V2Question[]) =>
     questions.map((q) => q.question),
   );
 
-const regular = ([level, dimension, recipe]: (typeof REGULAR)[number]): LevelSpec => ({
-  objective: level,
-  objectiveCompetencies: [dimension],
-  evidencedByAll: [],
-  recipe: Object.entries(recipe).map(([id, count]): RecipeLine<Family> => ({ family: T10_FAMILIES[id]!, id, count })),
-  check: checkOf(level),
-});
-
-/** The ten families of each review round, one from each part before it (`reviewForms`). */
-export const T10_REVIEW_SOURCES: Readonly<Record<'N1' | 'A' | 'B' | 'C', readonly string[]>> = {
-  N1: ['IN01', 'IN10', 'IN13', 'IN22', 'IN28', 'IN40', 'IN43', 'IN55', 'IN67', 'IN76'],
-  A: ['IN04', 'IN08', 'IN17', 'IN20', 'IN32', 'IN35', 'IN47', 'IN53', 'IN70', 'IN74'],
-  B: ['IN01', 'IN10', 'IN15', 'IN24', 'IN25', 'IN39', 'IN51', 'IN57', 'IN58', 'IN78'],
-  C: ['IN04', 'IN07', 'IN16', 'IN19', 'IN28', 'IN40', 'IN46', 'IN56', 'IN61', 'IN73'],
-};
-/** The forms of T10.11.N2, one per good round (D11), a round under 8 playing its form again. */
-export const T10_FINAL_VARIANTS = ['A', 'B', 'C'] as const;
-
-const reviewRecipe = (form: keyof typeof T10_REVIEW_SOURCES, level: string) =>
-  T10_REVIEW_SOURCES[form].map((id): RecipeLine<Family> => {
-    const family = T10_FAMILIES[id]!;
-    return {
-      family: { ...family, objectiveOf: () => T10_LEVEL_OBJECTIVES[level]!, originOf: family.objectiveOf! },
-      id,
-      count: 1,
-    };
-  });
-
 const ORIGINS: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
   Object.entries(T10_OBJECTIVE_DIMENSIONS).map(([objective, dimension]) => [objective, [dimension]]),
 );
 
-const review = (level: 'T10.11.N1' | 'T10.11.N2', forms: readonly (keyof typeof T10_REVIEW_SOURCES)[]): LevelSpec => ({
-  objective: level,
-  objectiveCompetencies: [],
-  evidencedByAll: [],
-  originCompetencies: ORIGINS,
-  recipe: reviewRecipe(forms[0]!, level),
-  ...(forms.length > 1 ? { variants: forms.map((form) => reviewRecipe(form, level)) } : {}),
-  check: checkOf(level),
-});
+/** The recipe of a review: each question has the review's objective, and its family's as the origin. */
+const reviewRecipe = (objective: string, lines: readonly SheetLine[]): RecipeLine<Family>[] =>
+  lines.map(({ id, count }) => {
+    const family = T10_FAMILIES[id]!;
+    return { family: { ...family, objectiveOf: () => objective, originOf: family.objectiveOf! }, id, count };
+  });
 
-/** The levels of each part of T10. */
-export const T10_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
-  ...Object.fromEntries(
-    Array.from({ length: 10 }, (_, i) => `T10.${i + 1}`).map((part) => [
-      part,
-      REGULAR.filter(([level]) => level.startsWith(`${part}.N`)).map(regular),
-    ]),
-  ),
-  'T10.11': [review('T10.11.N1', ['N1']), review('T10.11.N2', T10_FINAL_VARIANTS)],
-};
+/** The levels of each part of T10: the ones without a competency of their own are the reviews. */
+export const T10_V2 = levelsFrom(T10_SHEET, (level): LevelSpec => {
+  const rules = { check: checkOf(level.id) };
+  const spec = level.competencies
+    ? regularLevel(level, T10_FAMILIES, level.competencies, rules)
+    : reviewLevel(level, (lines) => reviewRecipe(level.objective, lines), ORIGINS, rules);
+  // the level itself (the cards and "Nesta parte" are by level); the questions record T10-O01 to O28
+  return { ...spec, objective: level.id };
+});

@@ -20,14 +20,7 @@ import type { TrailGame } from '../trail/types';
 import { type V2Question, drawLevel, levelSpec } from '../v2';
 import { questionSignatures } from '../v2/signature';
 import type { IntervalClaim, IntervalOption, IntervalQuestion, IntervalVisual } from './questions';
-import {
-  T10_FAMILIES,
-  T10_FAMILY_LEVELS,
-  T10_LEVEL_OBJECTIVES,
-  T10_RECIPES,
-  T10_REVIEW_SOURCES,
-  t10Modality,
-} from './t10-v2';
+import { T10_FAMILIES, T10_FAMILY_OBJECTIVES, T10_LEVEL_OBJECTIVES, t10Modality } from './t10-v2';
 
 interface YamlFamily {
   game: string;
@@ -238,19 +231,21 @@ function heardAnswers(q: ListenQuestion): number[] {
 // ---- the sheet
 
 import { T10_CARD_PAIRS, askedPair } from './t10-cards';
+import { playedCounts } from '../v2/played-recipes';
 describe('T10 · the code and the sheet agree', () => {
   it('has the parts, the levels, the objectives and the recipes of the YAML', () => {
     expect(stage.substages.map((s) => [s.id, s.levels])).toEqual(sheet.parts.map((p) => [p.id, p.levels]));
     expect(T10_LEVEL_OBJECTIVES).toEqual(Object.fromEntries(sheet.levels.map((l) => [l.id, l.objectiveId])));
     for (const level of sheet.levels.filter((l) => !l.id.startsWith('T10.11'))) {
-      expect(T10_RECIPES[level.id], level.id).toEqual(level.recipe);
+      const [part, n] = level.id.split('.N') as [string, string];
+      expect(playedCounts(part, Number(n)), level.id).toEqual(level.recipe);
     }
   });
 
   it('has the 79 families with their level, dimension, game and way of answering', () => {
     expect(Object.keys(T10_FAMILIES)).toEqual(Object.keys(sheet.families));
     for (const [id, family] of Object.entries(sheet.families)) {
-      expect(T10_FAMILY_LEVELS[id], id).toBe(family.originLevel);
+      expect(T10_FAMILY_OBJECTIVES[id], id).toBe(T10_LEVEL_OBJECTIVES[family.originLevel]);
       expect(T10_FAMILIES[id]!.game, id).toBe(family.game);
       expect(T10_FAMILIES[id]!.possibleCompetencies, id).toEqual([family.dimension]);
       expect(t10Modality(id) === 'auditory', id).toBe(family.modality === 'auditiva');
@@ -261,8 +256,11 @@ describe('T10 · the code and the sheet agree', () => {
 
   it('has the four review forms with their origins', () => {
     for (const form of sheet.reviewForms) {
-      expect([...T10_REVIEW_SOURCES[form.id]].sort(), form.id).toEqual(Object.keys(form.recipe).sort());
-      for (const id of T10_REVIEW_SOURCES[form.id]) expect(T10_FAMILY_LEVELS[id]).toBe(form.origins[id]);
+      const variant = ['A', 'B', 'C'].indexOf(form.id);
+      const played = variant < 0 ? playedCounts('T10.11', 1) : playedCounts('T10.11', 2, variant);
+      expect(Object.keys(played).sort(), form.id).toEqual(Object.keys(form.recipe).sort());
+      for (const id of Object.keys(played))
+        expect(T10_FAMILY_OBJECTIVES[id]).toBe(T10_LEVEL_OBJECTIVES[form.origins[id]!]);
     }
   });
 
@@ -581,8 +579,8 @@ describe('T10 · the round', () => {
 describe('T10 · universes and quotas', () => {
   it('has, in every family, more different questions than its quota', () => {
     const quota = new Map<string, number>();
-    for (const recipe of Object.values(T10_RECIPES)) {
-      for (const [id, n] of Object.entries(recipe)) quota.set(id, n);
+    for (const level of sheet.levels.filter((l) => !l.id.startsWith('T10.11'))) {
+      for (const [id, n] of Object.entries(level.recipe)) quota.set(id, n);
     }
     const sizes = Object.fromEntries(
       [...quota].map(([id]) => [id, new Set(ofFamily(id).map((q) => questionSignatures(q).musical)).size]),

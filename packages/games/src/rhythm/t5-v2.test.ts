@@ -26,11 +26,7 @@ import {
   trailFor,
   TRAIL,
   type TrailQuestion,
-  T5_FAMILIES,
-  T5_O19_VARIANTS,
   T5_OBJECTIVE_COMPETENCIES,
-  T5_RECIPES,
-  T5_REVIEW_SOURCES,
   type V2Question,
   drawEvidencedRound,
   drawLevel,
@@ -47,6 +43,8 @@ import { O12_FILL, O13_FILL, O14_FILL, fillRequests } from './t5-fill';
 import { oneWrongStem } from './t5-figures';
 import { O15_BANK, O16_BANK, O16_DISTRACTORS, O17_BANK, lineSignature } from './t5-listen';
 import { O08_BOARDS, O09_BOARDS } from './t5-proportions';
+import { VARIANT_NAMES } from '../v2';
+import { linesOfStage, playedCounts, playedLines } from '../v2/played-recipes';
 import { T5 } from '../trail/t5';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the YAML is read as it is */
@@ -94,31 +92,30 @@ describe('T5 follows its sheet', () => {
       expect(spec.objective, level.objective).toBe(level.objective);
       if (level.objective === 'T5-O18' || level.objective === 'T5-O19') continue;
       expect(T5_OBJECTIVE_COMPETENCIES[level.objective], level.objective).toEqual(level.competencies);
-      expect(T5_RECIPES[level.objective], level.objective).toEqual(level.recipe);
-      expect(Object.keys(T5_FAMILIES[level.objective]!), level.objective).toEqual(Object.keys(level.recipe));
+      expect(playedCounts(level.part, level.level), level.objective).toEqual(level.recipe);
     }
   });
 
   it('34 families in all, 6 mechanics', () => {
-    const codes = new Set(Object.values(T5_FAMILIES).flatMap((f) => Object.keys(f)));
-    expect(codes.size).toBe(34);
-    const games = new Set(Object.values(T5_FAMILIES).flatMap((f) => Object.values(f).map((x) => x.game)));
+    const lines = linesOfStage('T5');
+    expect(new Set(lines.map((l) => l.id)).size).toBe(34);
+    const games = new Set(lines.map((l) => l.family.game));
     expect([...games].sort()).toEqual(['fill', 'lightning', 'listen', 'pairs', 'sequence', 'spot']);
   });
 
   it('the reviews take the sources of the sheet, and O19 its variants in order', () => {
     const review = sheet.details.review;
-    expect(T5_REVIEW_SOURCES.O18).toEqual(review.O18.sources);
-    for (const v of T5_O19_VARIANTS) expect(T5_REVIEW_SOURCES[v], v).toEqual(review.O19.variants[v].sources);
+    const sources = (level: number, variant = 0) =>
+      playedLines('T5.8', level, variant).map((l) => `${l.origin!.slice(3)}/${l.id}`);
+    expect(sources(1)).toEqual(review.O18.sources);
+    VARIANT_NAMES.forEach((v, i) => expect(sources(2, i), v).toEqual(review.O19.variants[v].sources));
     expect(sheet.rules.finalReviewOrderD11).toEqual(['A', 'B', 'C']);
     expect(sheet.rules.pilot.finalReviewOrder).toEqual(['A', 'B']);
     // the good rounds choose the variant: the pending one comes again after a round under 8
-    T5_O19_VARIANTS.forEach((v, good) => {
+    VARIANT_NAMES.forEach((v, good) => {
       for (const seed of [1, 2, 3]) {
         const round = drawEvidencedRound('T5.8', 2, seed, seed, good);
-        expect(round.map((q) => `${q.origin!.slice(3)}/${q.family}`).sort(), v).toEqual(
-          [...T5_REVIEW_SOURCES[v]].sort(),
-        );
+        expect(round.map((q) => `${q.origin!.slice(3)}/${q.family}`).sort(), v).toEqual(sources(2, good).sort());
       }
     });
   });

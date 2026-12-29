@@ -40,16 +40,9 @@ import { ACCENT_GAIN, METRIC_PULSES, T6_COUNT_IN, isNeutral, isNote, isPulse } f
 import { fillSolutions, gradeFill, type FillQuestion, CARD_GROUP } from './questions';
 import { BEAT_SECONDS } from './sounds';
 import { FILL_CATALOG } from './t6-measure';
-import {
-  T6_FAMILIES,
-  T6_FINAL_VARIANTS,
-  T6_OBJECTIVES,
-  T6_OBJECTIVE_COMPETENCIES,
-  T6_RECIPES,
-  T6_REVIEW_SOURCES,
-  codeOf,
-  metersShown,
-} from './t6-v2';
+import { T6_FAMILIES, T6_OBJECTIVE_COMPETENCIES, metersShown } from './t6-v2';
+import { VARIANT_NAMES } from '../v2';
+import { playedCounts } from '../v2/played-recipes';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the YAML is read as it is */
 const sheet = parse(
@@ -109,11 +102,10 @@ describe('T6 follows its sheet', () => {
 
   it('each level has the objective and recipe of the sheet', () => {
     for (const part of sheet.substages) {
-      expect([...T6_OBJECTIVES[part.id as keyof typeof T6_OBJECTIVES]], part.id).toEqual(part.objectives);
       part.objectives.forEach((objective: string, i: number) => {
         expect(levelSpec(part.id, i + 1)!.objective).toBe(objective);
         if (part.id === 'T6.9') return;
-        expect(T6_RECIPES[objective], objective).toEqual(part.recipes[i]);
+        expect(playedCounts(part.id, i + 1), objective).toEqual(part.recipes[i]);
         expect(Object.keys(T6_FAMILIES[objective]!), objective).toEqual(Object.keys(part.recipes[i]));
         expect(T6_OBJECTIVE_COMPETENCIES[objective], objective).toBeDefined();
       });
@@ -126,7 +118,7 @@ describe('T6 follows its sheet', () => {
     const games = new Set(Object.values(T6_FAMILIES).flatMap((f) => Object.values(f).map((x) => x.game)));
     expect([...games].sort()).toEqual([...sheet.games].sort());
     // 18 regular levels, the initial review and the three final variants
-    expect(Object.keys(T6_RECIPES).length + 1 + T6_FINAL_VARIANTS.length).toBe(sheet.recipeCount);
+    expect(Object.keys(T6_FAMILIES).length + 1 + VARIANT_NAMES.length).toBe(sheet.recipeCount);
     // every family is the game the sheet gives it
     for (const objective of Object.values(T6_FAMILIES)) {
       for (const [code, family] of Object.entries(objective))
@@ -136,15 +128,14 @@ describe('T6 follows its sheet', () => {
 
   it('the reviews take the sources of the sheet, and the final its variants A, B, C in order', () => {
     const review = sheet.substages.find((s: any) => s.id === 'T6.9');
-    const counts = (sources: readonly string[]) =>
-      sources.reduce<Record<string, number>>((acc, s) => ({ ...acc, [codeOf(s)]: (acc[codeOf(s)] ?? 0) + 1 }), {});
-    expect(counts(T6_REVIEW_SOURCES.initial)).toEqual(review.recipes[0]);
-    for (const v of T6_FINAL_VARIANTS) expect(counts(T6_REVIEW_SOURCES[v]), v).toEqual(review.recipes[1][v]);
-    expect([...T6_FINAL_VARIANTS]).toEqual(review.finalRecipeOrder);
-    T6_FINAL_VARIANTS.forEach((v, good) => {
+    expect(playedCounts('T6.9', 1)).toEqual(review.recipes[0]);
+    VARIANT_NAMES.forEach((v, i) => expect(playedCounts('T6.9', 2, i), v).toEqual(review.recipes[1][v]));
+    expect([...VARIANT_NAMES]).toEqual(review.finalRecipeOrder);
+    VARIANT_NAMES.forEach((v, good) => {
       for (const seed of [1, 2, 3]) {
         const round = drawEvidencedRound('T6.9', 2, seed, seed, good);
-        expect(round.map((q) => q.family).sort(), v).toEqual(T6_REVIEW_SOURCES[v].map(codeOf).sort());
+        const codes = Object.entries<number>(review.recipes[1][v]).flatMap(([id, n]) => Array<string>(n).fill(id));
+        expect(round.map((q) => q.family).sort(), v).toEqual(codes.sort());
       }
     });
   });

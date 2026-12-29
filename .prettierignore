@@ -7,6 +7,7 @@ apps/api/openapi.json
 apps/api/src/generated
 apps/api/prisma/migrations
 apps/web/src/api/generated.ts
+packages/games/src/trail/generated
 apps/web/test-results
 apps/web/playwright-report
 identidade-visual

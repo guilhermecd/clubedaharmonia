@@ -1,4 +1,5 @@
-import type { Stage } from './types';
+import { T9_SHEET } from './generated/t9';
+import { stageFrom } from './stage-from-sheet';
 
 /**
  * T9 · Armaduras de clave (sheet `docs/trilha/T9-armaduras-de-clave/FICHA.md`, v1.1 of 21/12/2026
@@ -11,62 +12,13 @@ import type { Stage } from './types';
  * the most to the least (`t9-v2.test.ts` derives them from the families of the YAML). Building a key
  * signature (`keySignature`) is a variant of `place`.
  */
-const READY = true;
-export const T9: Stage = {
-  id: 'T9',
+export const T9 = stageFrom(T9_SHEET, {
   block: 'C',
   games: ['lightning', 'place', 'spot', 'find', 'sequence', 'pairs', 'listen'],
-  substages: [
-    {
-      id: 'T9.1',
-      game: 'lightning',
-      extraGames: ['find', 'spot', 'pairs'],
-      levels: 2,
-      assetsReady: READY,
-      hasCard: true,
-    },
-    {
-      id: 'T9.2',
-      game: 'lightning',
-      extraGames: ['find', 'sequence', 'pairs', 'spot'],
-      levels: 2,
-      assetsReady: READY,
-      hasCard: true,
-    },
-    {
-      id: 'T9.3',
-      game: 'lightning',
-      extraGames: ['find', 'sequence', 'pairs', 'spot'],
-      levels: 2,
-      assetsReady: READY,
-      hasCard: true,
-    },
-    {
-      id: 'T9.4',
-      game: 'lightning',
-      extraGames: ['sequence', 'spot', 'pairs'],
-      levels: 3,
-      assetsReady: READY,
-      hasCard: true,
-    },
-    { id: 'T9.5', game: 'place', levels: 2, assetsReady: READY, hasCard: true },
-    {
-      id: 'T9.6',
-      game: 'lightning',
-      extraGames: ['place', 'find', 'spot', 'sequence'],
-      levels: 3,
-      assetsReady: READY,
-      hasCard: true,
-    },
-    {
-      id: 'T9.7',
-      game: 'lightning',
-      extraGames: ['spot', 'find', 'sequence'],
-      levels: 4,
-      assetsReady: READY,
-      hasCard: true,
-    },
-    { id: 'T9.8', game: 'listen', levels: 3, assetsReady: READY, hasCard: true },
-    { id: 'T9.9', game: 'mixed', levels: 1, finalRoundsToPass: 3, assetsReady: READY, hasCard: true },
-  ],
-};
+  // the order shown since Fase 11, where the counts tie or almost
+  partGames: {
+    'T9.2': ['lightning', 'find', 'sequence', 'pairs', 'spot'],
+    'T9.3': ['lightning', 'find', 'sequence', 'pairs', 'spot'],
+    'T9.4': ['lightning', 'sequence', 'spot', 'pairs'],
+  },
+});

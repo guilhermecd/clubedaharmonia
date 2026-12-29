@@ -6,68 +6,21 @@ import { T3_V2 } from '../staff/t3-v2';
 import { T4_V2 } from '../staff/t4-v2';
 import { T5_V2 } from '../rhythm/t5-v2';
 import { T6_V2 } from '../rhythm/t6-v2';
-export {
-  T7_FAMILIES,
-  T7_FINAL_VARIANTS,
-  T7_OBJECTIVES,
-  T7_OBJECTIVE_COMPETENCIES,
-  T7_RECIPES,
-  T7_REVIEW_SOURCES,
-} from '../pitch/t7-v2';
+export { T7_OBJECTIVE_COMPETENCIES } from '../pitch/t7-v2';
 import { T7_V2 } from '../pitch/t7-v2';
-export {
-  T8_FAMILIES,
-  T8_FINAL_VARIANTS,
-  T8_MODALITIES,
-  T8_OBJECTIVES,
-  T8_OBJECTIVE_COMPETENCIES,
-  T8_RECIPES,
-  T8_REVIEW_SOURCES,
-} from '../scale/t8-v2';
+export { T8_MODALITIES, T8_OBJECTIVE_COMPETENCIES } from '../scale/t8-v2';
 import { T8_V2 } from '../scale/t8-v2';
-export {
-  T9_FAMILIES,
-  T9_FAMILY_OBJECTIVES,
-  T9_FINAL_VARIANTS,
-  T9_LEVELS,
-  T9_MODALITIES,
-  T9_OBJECTIVE_DIMENSIONS,
-  T9_RECIPES,
-  T9_RECOVERY,
-  T9_REVIEW_SOURCES,
-} from '../keysig/t9-v2';
+export { T9_FAMILY_OBJECTIVES, T9_MODALITIES, T9_OBJECTIVE_DIMENSIONS } from '../keysig/t9-v2';
 import { T9_V2 } from '../keysig/t9-v2';
-export {
-  T10_FAMILIES,
-  T10_FAMILY_LEVELS,
-  t10Modality,
-  T10_FINAL_VARIANTS,
-  T10_LEVEL_OBJECTIVES,
-  T10_OBJECTIVE_DIMENSIONS,
-  T10_RECIPES,
-  T10_REVIEW_SOURCES,
-} from '../interval/t10-v2';
+export { T10_FAMILY_OBJECTIVES, t10Modality, T10_LEVEL_OBJECTIVES, T10_OBJECTIVE_DIMENSIONS } from '../interval/t10-v2';
 import { T10_V2 } from '../interval/t10-v2';
 import { type LevelSpec, type RecentRounds, type V2Question, drawLevel, evidenceOf } from './rounds';
 
 export * from './rounds';
 export { type QuestionSignatures, answerValues, questionSignatures } from './signature';
 export { MOVEMENTS, T4_OBJECTIVE_COMPETENCIES } from '../staff/t4-v2';
-export {
-  T5_FAMILIES,
-  T5_O19_VARIANTS,
-  T5_OBJECTIVE_COMPETENCIES,
-  T5_RECIPES,
-  T5_REVIEW_SOURCES,
-} from '../rhythm/t5-v2';
-export {
-  T6_FAMILIES,
-  T6_FINAL_VARIANTS,
-  T6_OBJECTIVES,
-  T6_OBJECTIVE_COMPETENCIES,
-  T6_RECIPES,
-  T6_REVIEW_SOURCES,
-} from '../rhythm/t6-v2';
+export { T5_OBJECTIVE_COMPETENCIES } from '../rhythm/t5-v2';
+export { T6_OBJECTIVE_COMPETENCIES } from '../rhythm/t6-v2';
 export { T3_OBJECTIVE_COMPETENCIES, T3_POSSIBLE_COMPETENCIES, stepsOfMovement } from '../staff/t3-v2';
 export { T2_FAMILY_COMPETENCIES, T2_OBJECTIVE_COMPETENCIES, T2_PREPARATORY_FAMILIES } from '../keyboard/t2-v2';
 export { T1_FAMILY_COMPETENCIES, T1_OBJECTIVE_COMPETENCIES, STATEMENT_PAIRS, rightStatement } from '../listen/t1-v2';

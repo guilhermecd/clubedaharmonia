@@ -6,7 +6,7 @@ import {
   T9,
   T10,
   TRAIL,
-  T10_FAMILY_LEVELS,
+  T10_FAMILY_OBJECTIVES,
   T10_LEVEL_OBJECTIVES,
   T10_OBJECTIVE_DIMENSIONS,
   type TrailQuestion,
@@ -221,7 +221,7 @@ describe('stage T10 (built: open in homologação, closed in production)', () =>
       expect(answers).toHaveLength(10);
       for (const a of answers) {
         expect(a).toMatchObject({ result: 'correct', preparatory: false });
-        const own = T10_LEVEL_OBJECTIVES[T10_FAMILY_LEVELS[a.family!]!]!;
+        const own = T10_FAMILY_OBJECTIVES[a.family!]!;
         expect(a.objectiveId).toBe(T10_LEVEL_OBJECTIVES[`${part}.N${level}`]);
         // the review keeps where each family comes from; a regular level is its own origin
         if (part === 'T10.11') expect(a.originObjectiveId).toBe(own);

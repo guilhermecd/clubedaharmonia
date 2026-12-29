@@ -33,6 +33,8 @@
  *   of 3–4 notes (O10 neighbours or repeated, O11 up to 2 places apart), 1 nominal and 2 on the
  *   keyboard a round, every note of one on the keyboard shown.
  */
+import { T4_SHEET } from '../trail/generated/t4';
+import { type FamilySource, competenciesFrom, levelsInParts, recipeFrom, sheetLevel } from '../v2/from-sheet';
 import {
   type Clef,
   type Letter,
@@ -896,40 +898,35 @@ const T42_N2 = notesBetween('G2', 'A3');
 const T43 = { below: notesBetween('A3', 'D4'), above: notesBetween('G5', 'C6') };
 const T44 = { below: notesBetween('C2', 'F2'), above: notesBetween('B3', 'E4') };
 
+/** The competencies of each objective of T4, as the sheet lists them. */
+export const T4_OBJECTIVE_COMPETENCIES = competenciesFrom(T4_SHEET);
+
+/** A level: what every question of it evidences, and the families that draw its recipe. */
+const level = (
+  objective: string,
+  evidencedByAll: readonly string[],
+  families: FamilySource,
+  extra: Partial<LevelSpec> = {},
+): LevelSpec => ({
+  objective,
+  objectiveCompetencies: T4_OBJECTIVE_COMPETENCIES[objective]!,
+  evidencedByAll,
+  recipe: recipeFrom(sheetLevel(T4_SHEET, objective).recipe, families),
+  ...extra,
+});
+
 function outsideLevel(objective: string, clef: Clef, sides: Record<Side, readonly PitchedNote[]>): LevelSpec {
   const pool = [...sides.below, ...sides.above];
-  return {
+  // SUP evidences C08 only (decision of 18/12)
+  return level(
     objective,
-    objectiveCompetencies: ['C08', 'C06'],
-    // SUP evidences C08 only (decision of 18/12)
-    evidencedByAll: ['C08'],
-    recipe: [
-      { family: withEvidence(nom(clef, pool, sides), ['C06']), id: 'NOM', count: 4 },
-      { family: sup(clef), id: 'SUP', count: 3 },
-      { family: withEvidence(err(clef, pool, sides), ['C06']), id: 'ERR', count: 3 },
-    ],
-    prepare: (random) => fiveAndFive(random),
-  };
+    ['C08'],
+    [withEvidence(nom(clef, pool, sides), ['C06']), sup(clef), withEvidence(err(clef, pool, sides), ['C06'])],
+    { prepare: (random) => fiveAndFive(random) },
+  );
 }
 
-/** The levels of T4 in version 2.0 built so far, part by part. */
 // ---- T4.9 Revisão (O13, O14)
-
-/** The competencies of each objective of T4, as the sheet lists them (a test checks the levels). */
-export const T4_OBJECTIVE_COMPETENCIES: Readonly<Record<string, readonly string[]>> = {
-  'T4-O01': ['C08', 'C06'],
-  'T4-O02': ['C08', 'C06'],
-  'T4-O03': ['C08', 'C02', 'C06'],
-  'T4-O04': ['C08', 'C06'],
-  'T4-O05': ['C08', 'C06'],
-  'T4-O06': ['C08', 'C06'],
-  'T4-O07': ['C07', 'C08'],
-  'T4-O08': ['C09', 'C08', 'C07'],
-  'T4-O09': ['C09', 'C08', 'C07'],
-  'T4-O10': ['C08', 'C07', 'C06', 'C02'],
-  'T4-O11': ['C08', 'C07', 'C06', 'C02'],
-  'T4-O12': ['C01', 'C02', 'C08', 'C07'],
-};
 
 /**
  * A review question keeps what its family evidences in its own part (the table of 18/12), its
@@ -941,181 +938,130 @@ const reviewSides = (random: Random, slots: readonly { readonly id: string }[]) 
 
 const C08_C06 = ['C08', 'C06'];
 
-function reviewLevel(objective: string, recipe: LevelSpec['recipe']): LevelSpec {
+function reviewLevel(objective: string, families: FamilySource): LevelSpec {
   return {
     objective,
     // "revisão dos objetivos de origem": each question keeps the list of its origin
     objectiveCompetencies: [],
     originCompetencies: T4_OBJECTIVE_COMPETENCIES,
     evidencedByAll: [],
-    recipe,
+    recipe: recipeFrom(sheetLevel(T4_SHEET, objective).recipe, families),
     prepare: reviewSides,
   };
 }
 
 /** O13: R13 coverage 1–2–1–1–1–1–1–2 over T4.1–T4.8; SEQ-N by name; no stems. */
-const O13 = reviewLevel('T4-O13', [
-  { family: withEvidence(CLV, ['C08']), id: 'CLV', count: 1, origin: 'T4-O01' },
-  { family: withEvidence(nom('bass', T42_N1), C08_C06), id: 'NOM', count: 1, origin: 'T4-O02' },
-  { family: withEvidence(seqNames('bass', T42_N2), C08_C06), id: 'SEQ-N', count: 1, origin: 'T4-O03' },
-  { family: withEvidence(sup('treble'), ['C08']), id: 'SUP', count: 1, origin: 'T4-O04' },
-  {
-    family: withEvidence(nom('bass', [...T44.below, ...T44.above], T44), C08_C06),
-    id: 'NOM',
-    count: 1,
-    origin: 'T4-O05',
-  },
-  { family: withEvidence(EQ, ['C07', 'C08']), id: 'EQ', count: 1, origin: 'T4-O07' },
-  { family: withEvidence(kp(INSIDE_9), ['C09', 'C07']), id: 'KP', count: 1, origin: 'T4-O08' },
-  { family: withEvidence(loc(O10_TOUCH), ['C08', 'C07']), id: 'LOC', count: 1, origin: 'T4-O10' },
-  { family: AP, id: 'AP', count: 1, origin: 'T4-O12' },
-  { family: PA, id: 'PA', count: 1, origin: 'T4-O12' },
-]);
+const O13 = reviewLevel('T4-O13', {
+  'T4-O01/CLV': withEvidence(CLV, ['C08']),
+  'T4-O02/NOM': withEvidence(nom('bass', T42_N1), C08_C06),
+  'T4-O03/SEQ-N': withEvidence(seqNames('bass', T42_N2), C08_C06),
+  'T4-O04/SUP': withEvidence(sup('treble'), ['C08']),
+  'T4-O05/NOM': withEvidence(nom('bass', [...T44.below, ...T44.above], T44), C08_C06),
+  'T4-O07/EQ': withEvidence(EQ, ['C07', 'C08']),
+  'T4-O08/KP': withEvidence(kp(INSIDE_9), ['C09', 'C07']),
+  'T4-O10/LOC': withEvidence(loc(O10_TOUCH), ['C08', 'C07']),
+  'T4-O12/AP': AP,
+  'T4-O12/PA': PA,
+});
 
 /** O14: R14 coverage 1–1–1–1–2–1–1–2 over T4.1–T4.8; SEQ on the keys; EQ and TRA keep the height. */
-const O14 = reviewLevel('T4-O14', [
-  { family: withEvidence(ref('bass', 'F3', AROUND_FA), C08_C06), id: 'REF', count: 1, origin: 'T4-O01' },
-  { family: withEvidence(err('bass', T42_N2), C08_C06), id: 'ERR', count: 1, origin: 'T4-O03' },
-  {
-    family: withEvidence(nom('treble', [...T43.below, ...T43.above], T43), C08_C06),
-    id: 'NOM',
-    count: 1,
-    origin: 'T4-O04',
-  },
-  { family: withEvidence(sup('bass'), ['C08']), id: 'SUP', count: 1, origin: 'T4-O05' },
-  { family: withEvidence(PAR_N, C08_C06), id: 'PAR-N', count: 1, origin: 'T4-O06' },
-  { family: withEvidence(EQ, ['C07', 'C08']), id: 'EQ', count: 1, origin: 'T4-O07' },
-  { family: withEvidence(TRA, ['C09', 'C08', 'C07']), id: 'TRA', count: 1, origin: 'T4-O09' },
-  { family: withEvidence(seq(O11_TOUCH, ['keys']), ['C08', 'C07', 'C02']), id: 'SEQ', count: 1, origin: 'T4-O11' },
-  { family: AP, id: 'AP', count: 1, origin: 'T4-O12' },
-  { family: AR, id: 'AR', count: 1, origin: 'T4-O12' },
-]);
+const O14 = reviewLevel('T4-O14', {
+  'T4-O01/REF': withEvidence(ref('bass', 'F3', AROUND_FA), C08_C06),
+  'T4-O03/ERR': withEvidence(err('bass', T42_N2), C08_C06),
+  'T4-O04/NOM': withEvidence(nom('treble', [...T43.below, ...T43.above], T43), C08_C06),
+  'T4-O05/SUP': withEvidence(sup('bass'), ['C08']),
+  'T4-O06/PAR-N': withEvidence(PAR_N, C08_C06),
+  'T4-O07/EQ': withEvidence(EQ, ['C07', 'C08']),
+  'T4-O09/TRA': withEvidence(TRA, ['C09', 'C08', 'C07']),
+  'T4-O11/SEQ': withEvidence(seq(O11_TOUCH, ['keys']), ['C08', 'C07', 'C02']),
+  'T4-O12/AP': AP,
+  'T4-O12/AR': AR,
+});
 
-export const T4_V2: Readonly<Record<string, readonly LevelSpec[]>> = {
-  'T4.1': [
-    {
-      objective: 'T4-O01',
-      objectiveCompetencies: ['C08', 'C06'],
-      // CLV evidences C08 only (decision of 18/12)
-      evidencedByAll: ['C08'],
-      recipe: [
-        { family: withEvidence(nom('bass', AROUND_FA), ['C06']), id: 'NOM', count: 4 },
-        { family: withEvidence(ref('bass', 'F3', AROUND_FA), ['C06']), id: 'REF', count: 2 },
-        { family: CLV, id: 'CLV', count: 2 },
-        { family: withEvidence(viz('bass', AROUND_FA), ['C06']), id: 'VIZ', count: 2 },
-      ],
-    },
-  ],
-  'T4.2': [
-    {
-      objective: 'T4-O02',
-      objectiveCompetencies: ['C08', 'C06'],
-      evidencedByAll: ['C08', 'C06'],
-      recipe: [
-        { family: nom('bass', T42_N1), id: 'NOM', count: 4 },
-        { family: viz('bass', T42_N1), id: 'VIZ', count: 3 },
-        { family: err('bass', T42_N1), id: 'ERR', count: 3 },
-      ],
-    },
-    {
-      objective: 'T4-O03',
-      // "C08; C02/C06 conforme item": C02/C06 per family, by the table approved on 18/12
-      objectiveCompetencies: ['C08', 'C02', 'C06'],
-      evidencedByAll: ['C08'],
-      recipe: [
-        { family: withEvidence(nom('bass', T42_N2), ['C06']), id: 'NOM', count: 4 },
-        { family: withEvidence(rel('bass', T42_N2), ['C02']), id: 'REL', count: 2 },
-        { family: withEvidence(seqNames('bass', T42_N2), ['C06']), id: 'SEQ-N', count: 2 },
-        { family: withEvidence(err('bass', T42_N2), ['C06']), id: 'ERR', count: 2 },
-      ],
-    },
-  ],
-  'T4.3': [outsideLevel('T4-O04', 'treble', T43)],
-  'T4.4': [outsideLevel('T4-O05', 'bass', T44)],
-  'T4.5': [
-    {
-      objective: 'T4-O06',
-      objectiveCompetencies: ['C08', 'C06'],
-      evidencedByAll: ['C08'],
-      recipe: [
-        { family: withEvidence(PAR_N, ['C06']), id: 'PAR-N', count: 4 },
-        { family: withEvidence(NOM_BOTH, ['C06']), id: 'NOM', count: 4 },
-        { family: CLV, id: 'CLV', count: 2 },
-      ],
-    },
-    {
-      objective: 'T4-O07',
-      objectiveCompetencies: ['C07', 'C08'],
-      evidencedByAll: ['C07', 'C08'],
-      recipe: [
-        { family: PAR_H, id: 'PAR-H', count: 4 },
-        { family: EQ, id: 'EQ', count: 3 },
-        { family: CMP_H, id: 'CMP-H', count: 3 },
-      ],
-    },
-  ],
-  'T4.6': [
-    {
-      objective: 'T4-O08',
-      // "C09; C08/C07 conforme item": C08/C07 per family, by the table approved on 18/12
-      objectiveCompetencies: ['C09', 'C08', 'C07'],
-      evidencedByAll: ['C09'],
-      recipe: [
-        { family: PN, id: 'PN', count: 4 },
-        { family: withEvidence(kp(INSIDE_9), ['C07']), id: 'KP', count: 3 },
-        // the place relative to a note: no height read (decision of 18/12)
-        { family: PV, id: 'PV', count: 3 },
-      ],
-    },
-    {
-      objective: 'T4-O09',
-      objectiveCompetencies: ['C09', 'C08', 'C07'],
-      evidencedByAll: ['C09'],
-      recipe: [
-        { family: withEvidence(PNR, ['C07']), id: 'PNR', count: 3 },
-        { family: withEvidence(kp(ALL_17), ['C07']), id: 'KP', count: 3 },
-        // C08 here differs from the matrix (C08 not in O08/O09): kept, to be harmonized in the docs
-        { family: withEvidence(TRA, ['C08', 'C07']), id: 'TRA', count: 4 },
-      ],
-    },
-  ],
-  'T4.7': [
-    {
-      objective: 'T4-O10',
-      // "C08; C07/C06/C02 conforme item": C07/C06/C02 per family, by the table approved on 18/12
-      objectiveCompetencies: ['C08', 'C07', 'C06', 'C02'],
-      evidencedByAll: ['C08'],
-      recipe: [
-        { family: withEvidence(loc(O10_TOUCH), ['C07']), id: 'LOC', count: 5 },
-        { family: withEvidence(cmpI(O10_TOUCH), ['C07']), id: 'CMP-I', count: 2 },
-        { family: withEvidence(seq(O10_TOUCH), seqEvidence), id: 'SEQ', count: 3 },
-      ],
-    },
-    {
-      objective: 'T4-O11',
-      objectiveCompetencies: ['C08', 'C07', 'C06', 'C02'],
-      evidencedByAll: ['C08'],
-      recipe: [
-        { family: withEvidence(loc(O11_TOUCH), ['C07']), id: 'LOC', count: 4 },
-        { family: withEvidence(cmpI(O11_TOUCH), ['C07']), id: 'CMP-I', count: 3 },
-        { family: withEvidence(seq(O11_TOUCH), seqEvidence), id: 'SEQ', count: 3 },
-      ],
-    },
-  ],
-  'T4.8': [
-    {
-      objective: 'T4-O12',
-      // "C01/C02/C08/C07 conforme item": each family by what it asks (AP, PA, AR)
-      objectiveCompetencies: ['C01', 'C02', 'C08', 'C07'],
-      evidencedByAll: [],
-      recipe: [
-        { family: AP, id: 'AP', count: 4 },
-        { family: PA, id: 'PA', count: 3 },
-        { family: AR, id: 'AR', count: 3 },
-      ],
-    },
-  ],
-  'T4.9': [O13, O14],
-};
+/** The levels of T4 in version 2.0, one by one. */
+const LEVELS: readonly LevelSpec[] = [
+  // T4.1
+  // CLV evidences C08 only (decision of 18/12)
+  level(
+    'T4-O01',
+    ['C08'],
+    [
+      withEvidence(nom('bass', AROUND_FA), ['C06']),
+      withEvidence(ref('bass', 'F3', AROUND_FA), ['C06']),
+      CLV,
+      withEvidence(viz('bass', AROUND_FA), ['C06']),
+    ],
+  ),
+  // T4.2
+  level('T4-O02', ['C08', 'C06'], [nom('bass', T42_N1), viz('bass', T42_N1), err('bass', T42_N1)]),
+  // "C08; C02/C06 conforme item": C02/C06 per family, by the table approved on 18/12
+  level(
+    'T4-O03',
+    ['C08'],
+    [
+      withEvidence(nom('bass', T42_N2), ['C06']),
+      withEvidence(rel('bass', T42_N2), ['C02']),
+      withEvidence(seqNames('bass', T42_N2), ['C06']),
+      withEvidence(err('bass', T42_N2), ['C06']),
+    ],
+  ),
+  // T4.3
+  outsideLevel('T4-O04', 'treble', T43),
+  // T4.4
+  outsideLevel('T4-O05', 'bass', T44),
+  // T4.5
+  level('T4-O06', ['C08'], [withEvidence(PAR_N, ['C06']), withEvidence(NOM_BOTH, ['C06']), CLV]),
+  level('T4-O07', ['C07', 'C08'], [PAR_H, EQ, CMP_H]),
+  // T4.6
+  // "C09; C08/C07 conforme item": C08/C07 per family, by the table approved on 18/12
+  level(
+    'T4-O08',
+    ['C09'],
+    [
+      PN,
+      withEvidence(kp(INSIDE_9), ['C07']),
+      // the place relative to a note: no height read (decision of 18/12)
+      PV,
+    ],
+  ),
+  level(
+    'T4-O09',
+    ['C09'],
+    [
+      withEvidence(PNR, ['C07']),
+      withEvidence(kp(ALL_17), ['C07']),
+      // C08 here differs from the matrix (C08 not in O08/O09): kept, to be harmonized in the docs
+      withEvidence(TRA, ['C08', 'C07']),
+    ],
+  ),
+  // T4.7
+  // "C08; C07/C06/C02 conforme item": C07/C06/C02 per family, by the table approved on 18/12
+  level(
+    'T4-O10',
+    ['C08'],
+    [
+      withEvidence(loc(O10_TOUCH), ['C07']),
+      withEvidence(cmpI(O10_TOUCH), ['C07']),
+      withEvidence(seq(O10_TOUCH), seqEvidence),
+    ],
+  ),
+  level(
+    'T4-O11',
+    ['C08'],
+    [
+      withEvidence(loc(O11_TOUCH), ['C07']),
+      withEvidence(cmpI(O11_TOUCH), ['C07']),
+      withEvidence(seq(O11_TOUCH), seqEvidence),
+    ],
+  ),
+  // T4.8
+  // "C01/C02/C08/C07 conforme item": each family by what it asks (AP, PA, AR)
+  level('T4-O12', [], [AP, PA, AR]),
+  // T4.9
+  O13,
+  O14,
+];
+
+export const T4_V2 = levelsInParts(T4_SHEET, LEVELS);
 
 export { OUTSIDE, OUTSIDE_STEP };

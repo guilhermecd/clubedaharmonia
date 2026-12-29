@@ -2,7 +2,8 @@ import {
   T5,
   TRAIL,
   T5_OBJECTIVE_COMPETENCIES,
-  T5_REVIEW_SOURCES,
+  VARIANT_NAMES,
+  type VariantName,
   type TrailQuestion,
   drawTrailRound,
   levelSpec,
@@ -23,6 +24,12 @@ import {
   stageAvailability,
   teacherWithClassroom,
 } from './support/test-app.js';
+
+/** The questions of a variant of the final review, by objective of origin and family ("O01/PR"). */
+const sourcesOf = (variant: VariantName) =>
+  levelSpec('T5.8', 2)!
+    .variants![VARIANT_NAMES.indexOf(variant)]!.map((line) => `${line.origin!.slice(3)}/${line.id}`)
+    .sort();
 
 /** The 19 levels of T5 and their objectives (sheet `CONFIGURACAO.yaml`). */
 const LEVELS = T5.substages.flatMap((s) =>
@@ -382,7 +389,7 @@ describe('stage T5 (built: open in homologação, closed in production)', () => 
       const sources = (stored.questions as { evidence: { origin: string; family: string } }[]).map(
         (q) => `${q.evidence.origin.slice(3)}/${q.evidence.family}`,
       );
-      expect(sources.sort()).toEqual([...T5_REVIEW_SOURCES[variant]].sort());
+      expect(sources.sort()).toEqual(sourcesOf(variant));
       expect(await prisma.stageProgress.count({ where: { classroomsId: classroomId } })).toBe(0);
     },
   );
@@ -420,7 +427,7 @@ describe('stage T5 (built: open in homologação, closed in production)', () => 
       const sources = (stored.questions as { evidence: { origin: string; family: string } }[]).map(
         (q) => `${q.evidence.origin.slice(3)}/${q.evidence.family}`,
       );
-      expect(sources.sort()).toEqual([...T5_REVIEW_SOURCES[variant]].sort());
+      expect(sources.sort()).toEqual(sourcesOf(variant));
     });
   });
 });

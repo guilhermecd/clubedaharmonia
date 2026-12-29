@@ -17,6 +17,7 @@ import {
 import type { KeyboardView } from '../keyboard/questions';
 import type { MeterScore, PulseDiagram } from '../rhythm/meter-questions';
 import type { KeyStaff } from '../keysig/questions';
+import type { NoteName } from '../pitch/questions';
 
 /** Pitched instruments the app has samples of. */
 export const INSTRUMENTS = ['piano', 'flute', 'guitar', 'violin', 'voice', 'xylophone'] as const;
@@ -223,6 +224,18 @@ export const LISTEN_PROMPTS = [
   't10Distance', // [IN61, IN62, IN65, IN67, IN69, IN71] "Quantos semitons há entre as duas notas?"
   't10WhichDistance', // [IN70] "Qual par tem 3 semitons?" (`semitones`)
   't10BetweenAttacks', // [IN79] "Qual a distância entre a 2ª e a 3ª nota?" (`between`)
+  // T11 (sheet v1.1, families in brackets): scales by ear, each sound heard to its end
+  'whichMinorThird', // [EMN01] "Qual escala tem a terça menor?"
+  'whichLeadingTone', // [EMN23, EMN39] "Em qual o grau 7 fica a um semitom da tônica?"
+  'whichMinorScale', // [EMN36] "Qual é a escala menor?"
+  'whichMajorScale', // [EMN36] "Qual é a escala maior?"
+  'scaleOfRun', // [EMN37] "Qual lista mostra a escala que você ouviu?"
+  'scaleMode', // [EMN38] "Esta escala é maior ou menor?"
+  'whichHarmonicForm', // [EMN39] "Qual é a menor harmônica?"
+  'minorForm', // [EMN40] "Que forma da escala menor você ouviu?" (`scale`)
+  'scaleThereAndBack', // [EMN41] "Qual caminho mostra a ida e a volta que você ouviu?" (`scale`)
+  'nearerToTonic', // [EMN42] the tonic first: "Em qual a penúltima nota fica mais perto da tônica?" (`scale`)
+  'fartherFromTonic', // [EMN42] the same, "mais longe" (`scale`)
 ] as const;
 export type ListenPrompt = (typeof LISTEN_PROMPTS)[number];
 
@@ -291,6 +304,13 @@ export const TEXT_ANSWERS = [
   // T10 (IN01): "Melódico: uma depois da outra" and "Harmônico: juntas"
   'melodic',
   'harmonic',
+  // T11 (EMN38): "Maior" and "Menor"
+  'modeMajor',
+  'modeMinor',
+  // T11 (EMN40): "Natural", "Harmônica" and "Melódica clássica"
+  'formNatural',
+  'formHarmonic',
+  'formMelodic',
 ] as const;
 export type TextAnswer = (typeof TEXT_ANSWERS)[number];
 
@@ -342,7 +362,9 @@ export type ListenOption =
   /** T10: a distance ("5 semitons"); never a class, since the ear does not tell the spelling. */
   | { readonly kind: 'semitones'; readonly value: number }
   /** T10 (IN03): a still drawing of two notes in time, one after the other or together. No names. */
-  | { readonly kind: 'timeline'; readonly value: 'sequence' | 'together' };
+  | { readonly kind: 'timeline'; readonly value: 'sequence' | 'together' }
+  /** T11 (EMN37, EMN41): names in a row, each with its sign, in the order heard. */
+  | { readonly kind: 'run'; readonly value: readonly PitchedNote[] };
 
 /** Ouça e responda. */
 export interface ListenQuestion {
@@ -360,6 +382,8 @@ export interface ListenQuestion {
    * ("Som 1", "Som 2") are the sounds after it.
    */
   readonly reference?: boolean;
+  /** T11: the tonic of the scale heard, when the question tells it. */
+  readonly scale?: NoteName;
   /**
    * T1 v2.0 (O19): a melody of the bank kept for transfer, never heard on the card nor in O17 and
    * O18 ("mesmo com outro trecho").
@@ -461,5 +485,7 @@ export function optionKey(option: ListenOption): string {
     const { signs, notes } = option.value;
     return `${option.kind}:${signs.map((s) => `${s.sign}${s.step}`).join(',')}:${notes.map((n) => `${n.letter}${n.octave}${n.sign}`).join(',')}`;
   }
+  // T11: names in a row are their sounds and spellings
+  if (option.kind === 'run') return `run:${option.value.map(toScientificPitch).join(',')}`;
   return `${option.kind}:${Array.isArray(option.value) ? option.value.join(',') : String(option.value)}`;
 }

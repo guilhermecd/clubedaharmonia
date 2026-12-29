@@ -24,9 +24,9 @@ import {
 } from '@clube/theory';
 import { clefInTurn, evenly, one } from '../drawing';
 import type { FindQuestion, PlaceQuestion } from '../keyboard/questions';
-import { isWhiteAltered, nameKey } from '../pitch/names';
+import { nameOptions } from '../pitch/name-options';
 import { pitchQuestion, spotQuestion } from '../pitch/pitch-question';
-import type { NoteName, PitchOption, PitchWord } from '../pitch/questions';
+import type { PitchOption, PitchWord } from '../pitch/questions';
 import { shuffle } from '../random';
 import type { ScaleItem } from '../scale/questions';
 import { scaleSequence } from '../scale/scale-sequence';
@@ -45,12 +45,6 @@ import {
 } from './t9-common';
 import { findWritten, type KeyChoice } from './t9-function';
 
-/** The right option at `want`, the others shuffled around it. */
-function around<T>(input: FamilyDraw, right: T, others: readonly T[]): T[] {
-  const rest = shuffle(input.state.random, others);
-  return [...rest.slice(0, input.want), right, ...rest.slice(input.want)];
-}
-
 /** True when the key signature alters this letter. */
 const alters = (key: ScaleId, letter: Letter) => keyAlteration(keyNames(key), letter) !== 0;
 
@@ -65,35 +59,6 @@ const placesAltered = (key: ScaleId, clef: Clef, altered: boolean) =>
 function placeToRead(input: FamilyDraw, id: string, key: ScaleId, clef: Clef): number {
   const wantAltered = key !== 'C' && evenly(input.state, `${id}:altered`, [true, false]);
   return one(input.state, placesAltered(key, clef, wantAltered));
-}
-
-/**
- * Four names for "Que nota soa aqui?": the right one, the same letter with the other signs (without
- * Mi♯, Fá♭, Si♯ and Dó♭ unless one of them is the answer) and a letter next to it with no sign, never
- * two names of one sound.
- */
-export function nameOptions(input: FamilyDraw, right: PitchedNote): PitchOption[] {
-  const name = nameOfPitch(right);
-  const sounds = new Set([midiOf(right)]);
-  const others: NoteName[] = [];
-  const add = (p: PitchedNote) => {
-    if (others.length >= 3 || sounds.has(midiOf(p)) || (isWhiteAltered(p) && !isWhiteAltered(right))) return;
-    sounds.add(midiOf(p));
-    others.push(nameOfPitch(p));
-  };
-  for (const accidental of shuffle(input.state.random, [0, 1, -1] as const)) {
-    add(pitchedNote(right.note.letter, right.octave, accidental));
-  }
-  const i = LETTERS.indexOf(right.note.letter);
-  for (const d of shuffle(input.state.random, [-1, 1])) {
-    add(pitchedNote(LETTERS[(i + d + 7) % 7]!, right.octave, 0));
-  }
-  if (others.length < 3) throw new Error(`no three other names for ${nameKey(name)}`);
-  return around<PitchOption>(
-    input,
-    { kind: 'name', name },
-    others.map((n) => ({ kind: 'name', name: n })),
-  );
 }
 
 /** AC37: "Que nota soa aqui?": one note under a key signature (any of the five), no local sign. */

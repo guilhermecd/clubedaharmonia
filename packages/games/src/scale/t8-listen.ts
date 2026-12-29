@@ -18,11 +18,11 @@
 import { midiOf, type PitchedNote } from '@clube/theory';
 import { type DrawState, evenly, insertedAt } from '../drawing';
 import { windowAround } from '../keyboard/windows';
-import type { ListenOption, ListenPrompt, ListenQuestion, Sound } from '../listen/questions';
+import type { ListenOption } from '../listen/questions';
+import { runQuestion as listen, runSound, soundOptions } from '../listen/run-question';
 import { pick, shuffle } from '../random';
 import type { Family } from '../v2/rounds';
 import { MAJOR_SCALES, MAJOR_SHAPE, type ScaleId, scaleRun } from './scales';
-import { runSound } from './t8-common';
 import { alteredOf } from './t8-order';
 
 const same = (a: readonly number[], b: readonly number[]) => a.join() === b.join();
@@ -63,31 +63,6 @@ const keysOf = (tonic: number, shape: readonly number[], direction: 'up' | 'down
   const up = shape.map((s) => tonic + s);
   return direction === 'up' ? up : [...up].reverse();
 };
-
-/** A listening question of T8: heard to its end with the sound on before answering. */
-function listen(
-  state: DrawState,
-  prompt: ListenPrompt,
-  sounds: readonly Sound[],
-  options: readonly ListenOption[],
-  correctIndex: number,
-  more: Partial<ListenQuestion> = {},
-): ListenQuestion {
-  return {
-    kind: 'listen',
-    index: state.index,
-    prompt,
-    sounds,
-    options,
-    correctIndex,
-    mustHear: true,
-    soundRequired: true,
-    ...more,
-  };
-}
-
-const soundOptions = (n: number): ListenOption[] =>
-  (['sound1', 'sound2', 'sound3'] as const).slice(0, n).map((value) => ({ kind: 'text', value }));
 
 /** A tonic not used by the last question (the register moves from question to question). */
 function tonicFor(state: DrawState): number {

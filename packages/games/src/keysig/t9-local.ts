@@ -25,6 +25,7 @@ import {
 } from '@clube/theory';
 import { clefInTurn, evenly, one } from '../drawing';
 import type { FindQuestion, TrailQuestion } from '../keyboard/questions';
+import { nameOptions } from '../pitch/name-options';
 import { pitchQuestion } from '../pitch/pitch-question';
 import type { PitchOption, PitchWord } from '../pitch/questions';
 import { type Random, shuffle } from '../random';
@@ -37,7 +38,6 @@ import { type ScoreEvent, scoreOf, scoreSounds } from './score';
 import { keyNames } from './signatures';
 import { allPlayable, keyStaff, nameOfPitch, placesOn, soundOfNote, writtenAt } from './t9-common';
 import { findWritten, type KeyChoice } from './t9-function';
-import { nameOptions } from './t9-read';
 
 /** The key signatures with signs: a local sign is about one of their letters or another one. */
 const SIGNED_KEYS: readonly ScaleId[] = ['G', 'D', 'F', 'Bb'];

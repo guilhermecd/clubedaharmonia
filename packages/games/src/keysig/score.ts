@@ -4,11 +4,14 @@
 import {
   type Clef,
   type Figure,
+  keyAlteration,
+  minimalSign,
   type Note,
   noteAtStep,
   type PitchedNote,
   type PrintedSign,
   resolveBars,
+  staffPosition,
   timeSignature,
   type WrittenEvent,
 } from '@clube/theory';
@@ -67,4 +70,24 @@ export function scoreOf(
   }));
   const lines = bars.slice(0, -1).reduce<number[]>((acc, bar) => [...acc, (acc.at(-1) ?? 0) + bar.length], []);
   return { time: timeSignature(beats), clef, key: signsOf(key, clef), notes, bars: lines, end: 'final', ...more };
+}
+
+/**
+ * Bars of pitches as they are written under a key signature: each note has only the sign it needs
+ * there, given the key signature and the signs its bar already has at its place.
+ */
+export function engraveBars(
+  bars: readonly (readonly { readonly note: PitchedNote; readonly figure?: Figure }[])[],
+  key: readonly Note[],
+  clef: Clef,
+): ScoreEvent[][] {
+  return bars.map((bar) => {
+    const held = new Map<string, Note['accidental']>();
+    return bar.map(({ note, figure }) => {
+      const place = `${note.note.letter}${note.octave}`;
+      const sign = minimalSign(note, key, held.get(place) ?? keyAlteration(key, note.note.letter));
+      if (sign !== 'none') held.set(place, note.note.accidental);
+      return { step: staffPosition(note, clef).step, sign, ...(figure ? { figure } : {}) };
+    });
+  });
 }

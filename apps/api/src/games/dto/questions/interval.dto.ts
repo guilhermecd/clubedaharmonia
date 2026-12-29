@@ -4,7 +4,7 @@
  * `@clube/games` (contract.check.ts).
  */
 import { INTERVAL_ASKS, INTERVAL_WORDS, type IntervalAsk, type IntervalWord } from '@clube/games';
-import { type Clef, INTERVAL_QUALITIES, type Quality } from '@clube/theory';
+import { type Clef, INTERVAL_QUALITIES, type Quality, SCALE_MODES, type ScaleMode } from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CLEFS, KeyboardDto, MeterScoreDto, PitchDto, SpelledNameDto, UP_DOWN, oneOfBy } from './parts.dto.js';
 
@@ -52,9 +52,11 @@ export class IntervalKeysVisualDto {
   @ApiProperty({ example: 65, description: 'The key it arrives at (MIDI)' }) readonly to: number;
 }
 export class IntervalScaleVisualDto {
-  @ApiProperty({ enum: ['scale'], description: 'A major scale from tonic to tonic, two places marked' })
+  @ApiProperty({ enum: ['scale'], description: 'A scale from tonic to tonic, two places marked' })
   readonly type: 'scale';
   @ApiProperty({ type: SpelledNameDto }) readonly tonic: SpelledNameDto;
+  @ApiPropertyOptional({ enum: SCALE_MODES, description: 'T11: the mode of the scale; without it, major' })
+  readonly mode?: ScaleMode;
   @ApiProperty({ type: [PitchDto] }) readonly notes: readonly PitchDto[];
   @ApiProperty({ example: 0, description: 'The place the interval starts on, from 0' }) readonly from: number;
   @ApiProperty({ example: 6, description: 'The place it arrives at, from 0' }) readonly to: number;
@@ -170,6 +172,8 @@ export class SizeIntervalOptionDto {
 export class ClassIntervalOptionDto {
   @ApiProperty({ enum: ['class'] }) readonly kind: 'class';
   @ApiProperty({ type: IntervalClassDto }) readonly interval: IntervalClassDto;
+  @ApiPropertyOptional({ example: 3, description: 'T11: the class told with its distance' })
+  readonly semitones?: number;
 }
 export class NotPerfectIntervalOptionDto {
   @ApiProperty({ enum: ['notPerfect'], description: 'The number, but not perfect' }) readonly kind: 'notPerfect';
@@ -224,6 +228,7 @@ export class IntervalQuestionDto {
   readonly interval?: IntervalClassDto;
   @ApiPropertyOptional({ example: 7, description: 'The degree the tonic goes to (IN29, IN74)' })
   readonly degree?: number;
+  @ApiPropertyOptional({ example: 7, description: 'T11: the degree the interval goes to' }) readonly toDegree?: number;
   @ApiPropertyOptional({ description: 'Ache o erro: four cards, one wrong' }) readonly spot?: boolean;
 }
 

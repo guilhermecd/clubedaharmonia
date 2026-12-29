@@ -20,3 +20,4 @@ export * from './accidentals';
 export * from './major-scale';
 export * from './key-signature';
 export * from './written-interval';
+export * from './minor-scale';

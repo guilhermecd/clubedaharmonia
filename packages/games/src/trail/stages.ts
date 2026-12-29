@@ -7,6 +7,7 @@ import { T6 } from './t6';
 import { T7 } from './t7';
 import { T8 } from './t8';
 import { T10 } from './t10';
+import { T11 } from './t11';
 import { T9 } from './t9';
 import {
   PILOT_RULES,
@@ -22,20 +23,7 @@ import {
 const comingSoon = (id: StageId, block: Stage['block']): Stage => ({ id, block, games: [], substages: [] });
 
 /** The 12 stages of phase 1, in order, as built in the code (a stage with no part yet is "em breve"). */
-export const STAGES: readonly Stage[] = [
-  T1,
-  T2,
-  T3,
-  T4,
-  T5,
-  T6,
-  T7,
-  T8,
-  T9,
-  T10,
-  comingSoon('T11', 'C'),
-  comingSoon('T12', 'C'),
-];
+export const STAGES: readonly Stage[] = [T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, comingSoon('T12', 'C')];
 
 /**
  * The stages authorized for production by the owner: the only ones open there. Opening one more

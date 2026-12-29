@@ -229,7 +229,9 @@ export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
         // T10: an arrival from a distance, a class or a sound
         p.type === 'semitones' ||
         p.type === 'interval' ||
-        p.type === 'heard'
+        p.type === 'heard' ||
+        // T11: a degree of a scale
+        p.type === 'scaleDegree'
       ) {
         return `find:${p.type}`;
       }

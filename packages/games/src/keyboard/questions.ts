@@ -11,11 +11,15 @@ import {
   type Letter,
   type PitchedNote,
   type PrintedSign,
+  type ScaleMode,
   accidentalOfSign,
   keyboard,
+  keyOfSymbols,
   midiOf,
   noteAtStep,
   pathStepsRight,
+  resolveBars,
+  sameNote,
   whiteKeyNote,
   type WrittenNote,
 } from '@clube/theory';
@@ -135,6 +139,8 @@ export type FindPrompt =
       readonly steps: readonly number[];
       /** T8 (EM26, EM33): the scale the steps come from ("Em Sol maior"), told as context. */
       readonly scale?: NoteName;
+      /** T11: the mode of `scale`; without it, major. */
+      readonly mode?: ScaleMode;
     }
   /** T7.6: written bars with one note outlined (`score.marked`): "Toque a nota marcada". */
   | { readonly type: 'measure'; readonly score: MeterScore }
@@ -144,7 +150,12 @@ export type FindPrompt =
    * each step measured from the key chosen before, as the `path` of T7.10. The steps are the answer:
    * they come from the secret targets, never shown.
    */
-  | { readonly type: 'scalePath'; readonly scale: NoteName; readonly direction: 'up' | 'down' }
+  | {
+      readonly type: 'scalePath';
+      readonly scale: NoteName;
+      readonly mode?: ScaleMode;
+      readonly direction: 'up' | 'down';
+    }
   /**
    * T8 (EM60): "Depois da tecla acesa, toque qualquer nota de Dó maior mais aguda, até o Sol":
    * every key of the scale between the lit one and the limit is right (the targets, all of them).
@@ -183,7 +194,12 @@ export type FindPrompt =
    * T10 (IN72): "Começa no Ré (tecla acesa). Ouça e toque a segunda nota": the sound has the two
    * notes; the key tapped stays silent until the answer (`confirm`).
    */
-  | { readonly type: 'heard'; readonly from: PitchedNote; readonly sound: Sound };
+  | { readonly type: 'heard'; readonly from: PitchedNote; readonly sound: Sound }
+  /**
+   * T11 (EMN46): "Toque o grau 3 de Mi menor (tecla acesa: o grau 1)"; degree 8 is the upper tonic.
+   * One exact key: the lit key fixes the register.
+   */
+  | { readonly type: 'scaleDegree'; readonly scale: NoteName; readonly mode: ScaleMode; readonly degree: number };
 
 /** Ache no instrumento: tap a key, a group, or every key with a name. */
 export interface FindQuestion {
@@ -513,7 +529,14 @@ export type PlacePrompt =
    * the note moves between it and its octave, where each letter has one place; the name is the
    * answer (letter and sign), never told.
    */
-  | { readonly type: 'scaleDegree'; readonly scale: NoteName; readonly degree: number }
+  | {
+      readonly type: 'scaleDegree';
+      readonly scale: NoteName;
+      readonly degree: number;
+      /** T11 (EMN32): the form and the way it goes, under the key signature of the staff (`key`). */
+      readonly mode?: ScaleMode;
+      readonly direction?: 'up' | 'down';
+    }
   /**
    * T8 (EM46): "Corrija o grau 7 de Dó maior": the note starts where it is written wrong, with the
    * sign it has (`written`); the student moves it and/or changes its sign.
@@ -580,9 +603,10 @@ export interface PlaceQuestion {
   readonly signs?: boolean;
   /**
    * T7 (P4 with ♮): a note written before it in the same bar, fixed, with its sign: the bequadro is
-   * asked only with an alteration still in force.
+   * asked only with an alteration still in force. T11 (`bar`): a bar line after it, which ends its
+   * sign.
    */
-  readonly context?: { readonly step: number; readonly sign: PrintedSign };
+  readonly context?: { readonly step: number; readonly sign: PrintedSign; readonly bar?: boolean };
   /**
    * T8 (EM40, EM46): the sign of the right note, when the prompt does not tell it. Secret until the
    * answer. A natural is written without a sign; a ♮ there is a sign of courtesy, never a mistake.
@@ -591,6 +615,7 @@ export interface PlaceQuestion {
   /**
    * T9 (AC43–AC45): the key signature of the staff written on. Only places are written: the
    * question says not to repeat the key signature's signs, and the note has no sign of its own.
+   * T11 (EMN32), with `signs`: the note may need a sign of its own against it.
    */
   readonly key?: readonly KeySignSymbol[];
   /** T9 (AC44): only the exact place is right (the same letter in another octave is ✗, not ~). */
@@ -1226,6 +1251,7 @@ function gradePlace({ targets, clefSign = 'treble', exact }: PlaceQuestion, step
  * same, but the name asked for was Lá♭); ✗ the rest. A ~ never passes.
  */
 function gradeSpelledPlace(question: PlaceQuestion, answer: TrailAnswer): TrailGrade {
+  if (question.key) return gradeUnderKey(question, question.key, answer);
   const { targets, clefSign = 'treble', prompt, context } = question;
   const target = targets[0]!;
   const asked = spelledTarget(question);
@@ -1261,6 +1287,43 @@ function gradeSpelledPlace(question: PlaceQuestion, answer: TrailAnswer): TrailG
     const courtesy = prompt.type !== 'spelled' && asked.sign === 'none' && written === 'natural';
     return courtesy && !(inForce && inForce.step === target);
   }
+}
+
+/**
+ * T11 (EMN32): a note written under a key signature. ✓ the place, with a sign that makes it sound
+ * the note asked for (the least one, or one of precaution: never a mistake); ~ the right place
+ * sounding another note, the right name in another octave, or the same pitch under another name;
+ * ✗ the rest.
+ */
+function gradeUnderKey(question: PlaceQuestion, key: readonly KeySignSymbol[], answer: TrailAnswer): TrailGrade {
+  const { targets, clefSign = 'treble', context, targetSign = 'none' } = question;
+  const target = targets[0]!;
+  const written = (step: number, sign: PrintedSign): WrittenNote => {
+    const { note, octave } = noteAtStep(step, clefSign);
+    return { letter: note.letter, octave, sign };
+  };
+  const names = keyOfSymbols(key, clefSign);
+  const before = context ? [written(context.step, context.sign)] : [];
+  const sounding = (step: number, sign: PrintedSign): PitchedNote => {
+    const note = written(step, sign);
+    const bars = context?.bar ? [before, [note]] : [[...before, note]];
+    return resolveBars(bars, names).at(-1)!;
+  };
+  const asked = sounding(target, targetSign);
+  if (!('step' in answer) || !('sign' in answer)) {
+    return { result: 'wrong', correctSteps: targets, correctSign: targetSign };
+  }
+  const heard = sounding(answer.step, answer.sign);
+  const samePitch = midiOf(heard) === midiOf(asked);
+  const result =
+    answer.step === target
+      ? samePitch
+        ? 'correct'
+        : 'partial'
+      : samePitch || sameNote(heard.note, asked.note)
+        ? 'partial'
+        : 'wrong';
+  return { result, correctSteps: targets, correctSign: targetSign };
 }
 
 /** T10: the fixed note and the one to write are isolated, never in the same bar: each has its own sign. */

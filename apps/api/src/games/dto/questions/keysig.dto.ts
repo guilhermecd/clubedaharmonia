@@ -11,7 +11,7 @@ import {
   type KeyPairsAsk,
   type KeySignatureAsk,
 } from '@clube/games';
-import { type Clef } from '@clube/theory';
+import { type Clef, SCALE_MODES, type ScaleMode } from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IntervalClassDto } from './interval.dto.js';
 import { CLEFS, KeySignSymbolDto, KeyStaffDto, SpelledNameDto, oneOfBy } from './parts.dto.js';
@@ -33,8 +33,10 @@ export class KeySignatureQuestionDto {
   @ApiProperty(INDEX) readonly index: number;
   @ApiProperty({ enum: KEY_SIGNATURE_ASKS, description: 'build, complete or convert' }) readonly ask: KeySignatureAsk;
   @ApiProperty({ enum: CLEFS, description: 'The clef to write on' }) readonly clef: Clef;
-  @ApiPropertyOptional({ type: SpelledNameDto, description: 'The major scale whose key signature is asked' })
+  @ApiPropertyOptional({ type: SpelledNameDto, description: 'The scale whose key signature is asked' })
   readonly scale?: SpelledNameDto;
+  @ApiPropertyOptional({ enum: SCALE_MODES, description: 'T11: the mode of the scale; without it, major' })
+  readonly mode?: ScaleMode;
   @ApiPropertyOptional({ type: DrawnKeyDto, description: 'convert: the key signature on the other clef' })
   readonly source?: DrawnKeyDto;
   @ApiPropertyOptional({ type: [KeySignSymbolDto], description: 'complete: the first sign, written and fixed' })
@@ -52,7 +54,9 @@ export class KeyCardCountDto {
 }
 export class KeyCardScaleDto {
   @ApiProperty({ enum: ['scale'] }) readonly kind: 'scale';
-  @ApiProperty({ type: SpelledNameDto, description: 'A major scale by its tonic' }) readonly tonic: SpelledNameDto;
+  @ApiProperty({ type: SpelledNameDto, description: 'A scale by its tonic' }) readonly tonic: SpelledNameDto;
+  @ApiPropertyOptional({ enum: SCALE_MODES, description: 'T11: the mode of the scale; without it, major' })
+  readonly mode?: ScaleMode;
 }
 export class KeyCardMarkDto {
   @ApiProperty({ enum: ['mark'] }) readonly kind: 'mark';

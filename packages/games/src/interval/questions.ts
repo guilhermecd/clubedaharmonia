@@ -14,7 +14,7 @@
  * staff. A pair shown by its names alone starts always in octave 4, so two questions that look the
  * same to the student are the same question.
  */
-import type { Clef, IntervalClass, PitchedNote } from '@clube/theory';
+import type { Clef, IntervalClass, PitchedNote, ScaleMode } from '@clube/theory';
 import type { KeyboardView } from '../keyboard/questions';
 import type { NoteName, PitchPair } from '../pitch/questions';
 import type { MeterScore } from '../rhythm/meter-questions';
@@ -39,6 +39,8 @@ export type IntervalVisual =
   | {
       readonly type: 'scale';
       readonly tonic: NoteName;
+      /** T11: without it, major. */
+      readonly mode?: ScaleMode;
       readonly notes: readonly PitchedNote[];
       readonly from: number;
       readonly to: number;
@@ -114,8 +116,8 @@ export type IntervalOption =
   | { readonly kind: 'tones'; readonly value: number }
   /** "3ª, 3 semitons" */
   | { readonly kind: 'size'; readonly number: number; readonly semitones: number }
-  /** "3ª menor" */
-  | { readonly kind: 'class'; readonly interval: IntervalClass }
+  /** "3ª menor"; T11 (EMN20) with its distance: "2ª aumentada, 3 semitons" */
+  | { readonly kind: 'class'; readonly interval: IntervalClass; readonly semitones?: number }
   /** "4ª que não é justa" */
   | { readonly kind: 'notPerfect'; readonly number: number }
   /** "6 semitons abaixo" */
@@ -160,6 +162,8 @@ export const INTERVAL_ASKS = [
   'inScale', // [IN73] "Entre as notas marcadas da escala, qual intervalo?"
   'inContext', // [IN76, IN77] "Entre as notas marcadas, qual intervalo?"
   'wrongAnalysis', // [IN78] "Qual análise está errada?"
+  // T11
+  'classAndDistance', // [EMN20] "Do grau 6 ao 7, qual intervalo e qual distância?" (`degree`, `toDegree`)
 ] as const;
 export type IntervalAsk = (typeof INTERVAL_ASKS)[number];
 
@@ -177,6 +181,8 @@ export interface IntervalQuestion {
   readonly interval?: IntervalClass;
   /** The degree of the scale the tonic goes to (IN29, IN74). */
   readonly degree?: number;
+  /** T11 (EMN20): the degree the interval goes to. */
+  readonly toDegree?: number;
   /** Ache o erro: four cards, one wrong. */
   readonly spot?: boolean;
 }
@@ -195,7 +201,7 @@ export function intervalOptionKey(option: IntervalOption): string {
     case 'size':
       return `size:${option.number}:${option.semitones}`;
     case 'class':
-      return `class:${classKey(option.interval)}`;
+      return `class:${classKey(option.interval)}${option.semitones === undefined ? '' : `:${option.semitones}`}`;
     case 'notPerfect':
       return `notPerfect:${option.number}`;
     case 'way':

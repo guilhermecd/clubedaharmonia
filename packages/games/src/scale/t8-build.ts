@@ -22,7 +22,7 @@ import type { PitchOption } from '../pitch/questions';
 import { pick, shuffle } from '../random';
 import type { Family } from '../v2/rounds';
 import type { ScaleItem } from './questions';
-import { scaleSequence, SPELLING_BANK } from './scale-sequence';
+import { bankItem, scaleSequence, SPELLING_BANK } from './scale-sequence';
 import { ALTERED_DEGREES, type ScaleId, scaleName, scaleRun } from './scales';
 import { otherNames } from './t8-common';
 import { extraOf, outsideOf, type ScaleChoice } from './t8-order';
@@ -58,11 +58,6 @@ export const EM24 = (scaleOf: ScaleChoice): Family => ({
     );
   },
 });
-
-const bankItem = (p: PitchedNote): ScaleItem =>
-  SPELLING_BANK.find(
-    (b) => b.kind === 'name' && b.note.note.letter === p.note.letter && b.note.note.accidental === p.note.accidental,
-  )!;
 
 /**
  * EM25 (T8.4, T8.5; review C): the names of the scale with their signs, from the tonic given. Of the

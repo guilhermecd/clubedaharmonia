@@ -205,7 +205,7 @@ export function rightAnswerKey(q: TrailQuestion): string | undefined {
   const option = q.options[q.correctIndex]!;
   if (typeof option === 'string') return option;
   // a drawing changes place: what repeats is the button
-  if (option.kind === 'contour' || option.kind === 'names' || option.kind === 'staff') return `option${q.correctIndex}`;
+  if (['contour', 'names', 'staff', 'run'].includes(option.kind)) return `option${q.correctIndex}`;
   // T6: a drawn diagram or bar changes place; a time signature repeats itself
   if (option.kind === 'pulses' || option.kind === 'score') return `option${q.correctIndex}`;
   if (option.kind === 'meter') return optionKey(option);
@@ -225,7 +225,7 @@ export function noteAsked(q: TrailQuestion): string | undefined {
         return `key:${q.targets[0]}`;
       }
       // T10: the arrival of an interval
-      if (p.type === 'semitones' || p.type === 'interval' || p.type === 'heard') {
+      if (p.type === 'semitones' || p.type === 'interval' || p.type === 'heard' || p.type === 'scaleDegree') {
         return `key:${q.targets[0]}`;
       }
       // T7.10 and T8: several keys; T8 (EM60): any key of a stretch
@@ -302,6 +302,7 @@ function meterAnswerKey(option: MeterOption, place: number): string {
 function pitchAnswerKey(option: PitchOption, place: number): string {
   if (option.kind === 'word') return `word:${option.value}`;
   if (option.kind === 'name') return `name:${option.name.letter}:${option.name.sign}:${option.register ?? ''}`;
+  if (option.kind === 'scale' && option.mode) return `scale:${option.tonic.letter}:${option.tonic.sign}:${option.mode}`;
   return `option${place}`;
 }
 

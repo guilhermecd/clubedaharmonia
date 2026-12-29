@@ -13,7 +13,9 @@ export function pitchQuestion(
   visual: PitchVisual | undefined,
   options: readonly PitchOption[],
   correctIndex: number,
-  more: Partial<Pick<PitchQuestion, 'note' | 'sign' | 'spot' | 'scale' | 'degree' | 'direction'>> = {},
+  more: Partial<
+    Pick<PitchQuestion, 'note' | 'sign' | 'spot' | 'scale' | 'mode' | 'degree' | 'toDegree' | 'direction'>
+  > = {},
 ): PitchQuestion {
   if (correctIndex < 0 || correctIndex >= options.length) throw new Error(`${ask}: no right option`);
   return { kind: 'pitch', index: state.index, ask, ...(visual ? { visual } : {}), options, correctIndex, ...more };
@@ -26,9 +28,10 @@ export function spotQuestion(
   want: number,
   wrong: PitchOption,
   right: readonly PitchOption[],
+  more: Partial<Pick<PitchQuestion, 'scale' | 'mode' | 'direction'>> = {},
 ): PitchQuestion {
   if (right.length !== 3) throw new Error('an Ache o erro has three right cards and one wrong');
-  return pitchQuestion(state, ask, undefined, placed(state, want, wrong, right), want, { spot: true });
+  return pitchQuestion(state, ask, undefined, placed(state, want, wrong, right), want, { spot: true, ...more });
 }
 
 /** Two notes shown as names, from the first to the second. */

@@ -17,7 +17,7 @@ const TRILHA = fileURLToPath(new URL('../../../docs/trilha/', import.meta.url));
 const GENERATED = fileURLToPath(new URL('../src/trail/generated/', import.meta.url));
 
 /** The stages with code (`STAGES`): the others have a sheet that nothing plays yet. */
-export const BUILT = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10'] as const;
+export const BUILT = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11'] as const;
 
 type Data = Record<string, unknown>;
 const isData = (value: unknown): value is Data => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -63,9 +63,11 @@ function linesOf(stage: string, where: string, recipe: unknown, origins: Data = 
       if (!isData(entry)) return fail(stage, `${where}: a line that is not a family`);
       const id = text(firstOf(entry, 'id', 'family')) ?? fail(stage, `${where}: a line without a family`);
       const byScale = entry.origin_by_scale;
+      // T8: `scale`; T11: `tonica`
+      const scale = firstOf(entry, 'scale', 'tonica');
       return line(id, entry.count ?? 1, firstOf(entry, 'origin', 'origin_level'), {
         ...(isData(byScale) ? { originByScale: byScale as Record<string, string> } : {}),
-        ...(text(entry.scale) && !byScale ? { scale: text(entry.scale)! } : {}),
+        ...(text(scale) && !byScale ? { scale: text(scale)! } : {}),
       });
     });
   if (!isData(recipe)) return fail(stage, `${where}: no recipe`);

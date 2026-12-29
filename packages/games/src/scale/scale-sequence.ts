@@ -1,7 +1,7 @@
 /**
  * The questions of kind `scaleSequence` (Monte a sequência with names, degrees, steps or signs).
  */
-import { LETTERS, pitchedNote } from '@clube/theory';
+import { LETTERS, pitchedNote, type PitchedNote } from '@clube/theory';
 import type { DrawState } from '../drawing';
 import type { ScaleItem, ScaleSequenceQuestion } from './questions';
 
@@ -22,3 +22,9 @@ export function scaleSequence(
 export const SPELLING_BANK: readonly ScaleItem[] = LETTERS.flatMap((letter) =>
   ([0, 1, -1] as const).map((accidental): ScaleItem => ({ kind: 'name', note: pitchedNote(letter, 4, accidental) })),
 );
+
+/** The card of the bank of names and signs with the name of a note. */
+export const bankItem = (p: PitchedNote): ScaleItem =>
+  SPELLING_BANK.find(
+    (b) => b.kind === 'name' && b.note.note.letter === p.note.letter && b.note.note.accidental === p.note.accidental,
+  )!;

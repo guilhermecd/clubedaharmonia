@@ -15,6 +15,7 @@ import {
   type Clef,
   type KeySignSymbol,
   type Note,
+  type ScaleMode,
   type TimeSignature,
   type WrittenNote,
   type IntervalClass,
@@ -80,6 +81,8 @@ export interface KeySignatureQuestion {
   readonly clef: Clef;
   /** The major scale whose key signature is asked (build and complete). */
   readonly scale?: NoteName;
+  /** T11 (EMN16): the mode of `scale`; without it, major. */
+  readonly mode?: ScaleMode;
   readonly source?: DrawnKey;
   readonly given?: readonly KeySignSymbol[];
   /** The whole key signature, `given` included, by the convention taught. Secret until the answer. */
@@ -145,8 +148,8 @@ export type KeyCard =
   | { readonly kind: 'key'; readonly clef: Clef; readonly signs: readonly KeySignSymbol[] }
   /** A number of signs ("0", "1", "2"). */
   | { readonly kind: 'count'; readonly value: number }
-  /** A major scale by its tonic ("Sol maior"). */
-  | { readonly kind: 'scale'; readonly tonic: NoteName }
+  /** A scale by its tonic, major unless `mode` says (T11: "Mi menor"). */
+  | { readonly kind: 'scale'; readonly tonic: NoteName; readonly mode?: ScaleMode }
   /** A number marked on the staff shown above the cards (AC03). */
   | { readonly kind: 'mark'; readonly value: number }
   /** What a part of the staff does (AC03). */
@@ -171,6 +174,8 @@ export const KEY_PAIRS_ASKS = [
   // T10
   'classDistance', // [IN21, IN30] "Ligue cada intervalo à sua distância"
   'inversions', // [IN56] "Ligue cada intervalo à sua inversão"
+  // T11
+  'relatives', // [EMN12] "Ligue cada escala maior à sua relativa menor"
 ] as const;
 export type KeyPairsAsk = (typeof KEY_PAIRS_ASKS)[number];
 

@@ -7,41 +7,29 @@
  * answer: tones and semitones come with every mix of white and black keys.
  */
 import {
-  type DistanceClass,
-  type Letter,
-  type PitchedNote,
   distanceClass,
+  type DistanceClass,
   isBlackKey,
+  type Letter,
   letterAfter,
   midiOf,
   pitchedNote,
+  type PitchedNote,
   semitoneKind,
   semitonesBetween,
   simpleSpellings,
   spellWithLetter,
   whiteKeyNote,
 } from '@clube/theory';
-import { type DrawState, evenly, pickNew } from '../drawing';
+import { type DrawState, evenly, pickNew, placed } from '../drawing';
 import type { FindQuestion, KeyboardView } from '../keyboard/questions';
+import { keysOfView, lighting } from '../keyboard/windows';
 import { pick, shuffle } from '../random';
 import type { Family } from '../v2/rounds';
-import { type PitchOption, type PitchPair, type PitchQuestion, type PitchWord, pairNotes } from './questions';
-import {
-  findOne,
-  isWhiteAltered,
-  keysOfView,
-  lighting,
-  pair,
-  pairKey,
-  pitchQuestion,
-  placed,
-  spell,
-  spotQuestion,
-  window8,
-  word,
-  wordsInOrder,
-  written,
-} from './t7-common';
+import { isWhiteAltered } from './names';
+import { pair, pitchQuestion, spotQuestion } from './pitch-question';
+import { pairNotes, type PitchOption, type PitchPair, type PitchQuestion, type PitchWord } from './questions';
+import { findOne, pairKey, spell, window8, word, wordsInOrder, written } from './t7-common';
 
 const LETTER_OCTAVE = 4;
 

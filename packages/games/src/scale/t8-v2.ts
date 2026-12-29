@@ -18,26 +18,26 @@ import type { SheetLine } from '../trail/sheet';
 import { competenciesFrom, levelsFrom, regularLevel, reviewLevel } from '../v2/from-sheet';
 import { answerRunAtMost, recordedAs } from '../v2/level-rules';
 import type { Family, LevelSpec, Modality, V2Question } from '../v2/rounds';
+import { ALTERED_DEGREES, type ScaleId, scaleOfName, MAJOR_SCALES } from './scales';
 import { EM24, EM25, EM28, scaleSegmentPath } from './t8-build';
 import { EM18, EM19, EM20, EM21, EM22, EM23 } from './t8-degrees';
-import { EM49, EM50, EM51, EM52, EM55, classify, compareWhole } from './t8-listen';
+import { classify, compareWhole, EM49, EM50, EM51, EM52, EM55 } from './t8-listen';
 import { EM56, EM57, EM58, EM59, EM60, EM61 } from './t8-music';
 import {
+  anyScale,
+  buildScale,
+  completeSegment,
   EM02,
   EM03,
   EM06,
   EM32,
-  type ScaleChoice,
-  type T8Extra,
-  anyScale,
-  buildScale,
-  completeSegment,
   fixed,
+  type ScaleChoice,
   scaleOrder,
+  type T8Extra,
 } from './t8-order';
 import { EM37, EM38, EM39, EM40, EM41, EM42, EM45, EM46, spotWritten, staffTarget } from './t8-staff';
 import { EM07, EM08, EM09, EM11, EM12, EM13, EM14, EM17, EM36, formulaChoice, scalePath } from './t8-structure';
-import { ALTERED_DEGREES, type ScaleId, T8_SCALES, scaleOfName } from './t8-common';
 
 /** The dimension of C20 of each regular level. */
 export const T8_OBJECTIVE_COMPETENCIES = competenciesFrom(T8_SHEET);
@@ -211,8 +211,8 @@ function buildingPrepare(scale: ScaleId, previous?: ScaleId) {
 
 /** T8.6.N2: EM34 in turn Dó, Sol, Ré, Fá, Si♭ by round; every scale twice in each round. */
 function descendingPrepare(random: Random, slots: readonly PlannedSlot<Family>[], round: number): T8Extra[] {
-  const whole = T8_SCALES[round % T8_SCALES.length]!;
-  const rest = shuffle(random, [...T8_SCALES, ...T8_SCALES.filter((s) => s !== whole)]);
+  const whole = MAJOR_SCALES[round % MAJOR_SCALES.length]!;
+  const rest = shuffle(random, [...MAJOR_SCALES, ...MAJOR_SCALES.filter((s) => s !== whole)]);
   return slots.map((s) => ({ scale: s.id === 'EM34' ? whole : rest.pop()! }));
 }
 

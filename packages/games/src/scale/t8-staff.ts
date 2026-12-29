@@ -15,31 +15,26 @@
  */
 import {
   type Clef,
-  type PitchedNote,
   midiOf,
   pitchedNote,
+  type PitchedNote,
   signOfAccidental,
   simpleSpellings,
   staffPosition,
 } from '@clube/theory';
-import { type DrawState, evenly } from '../drawing';
+import { type DrawState, evenly, placed } from '../drawing';
 import type { FindQuestion, KeyboardView, PlaceQuestion, TrailQuestion } from '../keyboard/questions';
+import { viewFrom } from '../keyboard/windows';
+import { nameOf } from '../pitch/names';
+import { pitchQuestion, spotQuestion } from '../pitch/pitch-question';
 import type { PitchOption } from '../pitch/questions';
-import { nameOf, pitchQuestion, placed, spotQuestion, viewFrom } from '../pitch/t7-common';
 import { pick, shuffle } from '../random';
 import type { Family, FamilyDraw } from '../v2/rounds';
 import type { ScaleItem } from './questions';
-import {
-  ALTERED_DEGREES,
-  type ScaleId,
-  SIMPLE_NAMES,
-  otherNames,
-  scaleName,
-  scaleRun,
-  withOctaveOf,
-  writtenOf,
-} from './t8-common';
-import { type ScaleChoice, extraOf, outsideOf, scaleSequence } from './t8-order';
+import { scaleSequence } from './scale-sequence';
+import { ALTERED_DEGREES, type ScaleId, scaleName, scaleRun } from './scales';
+import { otherNames, SIMPLE_NAMES, withOctaveOf, writtenOf } from './t8-common';
+import { extraOf, outsideOf, type ScaleChoice } from './t8-order';
 
 /** The clef of a question: the one the level prepared, or each in turn. */
 const clefOf = (input: FamilyDraw): Clef =>

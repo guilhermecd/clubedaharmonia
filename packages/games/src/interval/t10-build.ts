@@ -8,46 +8,42 @@
  *   sign, the name in another octave, or another spelling of the same key; ✗ the rest.
  */
 import {
-  type Clef,
-  type IntervalClass,
-  type IntervalDirection,
-  type PitchedNote,
-  SIMPLE_CLASSES,
-  WRITTEN_RANGE,
   areEnharmonicPitches,
   arrivalOf,
   classSemitones,
+  type Clef,
   diatonicShift,
+  type IntervalClass,
+  type IntervalDirection,
   invertClass,
   isIntervalClass,
   midiOf,
+  type PitchedNote,
   playableInT9,
   signOfAccidental,
+  SIMPLE_CLASSES,
   simpleSpellings,
+  WRITTEN_RANGE,
   writtenDirection,
 } from '@clube/theory';
-import { evenly, half, pickNew } from '../drawing';
+import { evenly, half, one, pickNew, placed } from '../drawing';
 import type { FindPrompt, FindQuestion, PlacePrompt, PlaceQuestion } from '../keyboard/questions';
 import type { KeyCard, KeyPairsAsk, KeyPairsQuestion } from '../keysig/questions';
+import { nameKey, nameOf } from '../pitch/names';
 import type { NoteName } from '../pitch/questions';
-import { nameKey, nameOf } from '../pitch/t7-common';
 import { shuffle } from '../random';
 import type { ScaleItem, ScaleSequenceQuestion } from '../scale/questions';
-import { scaleName, scaleRun } from '../scale/t8-common';
+import { scaleName, scaleRun } from '../scale/scales';
 import type { Family, FamilyDraw } from '../v2/rounds';
-import { type IntervalOption, classKey } from './questions';
+import { classKey, type IntervalOption } from './questions';
 import {
   ALTERED_QUALITIES,
-  NATURAL_QUALITIES,
-  PERFECT_CLASSES,
-  type NoteRule,
-  type Pair,
   anyName,
   byName,
   card,
+  classes,
   classOfPair,
   classQuestion,
-  classes,
   cls,
   drawPair,
   family,
@@ -56,10 +52,12 @@ import {
   lightning,
   namesVisual,
   natural,
+  NATURAL_QUALITIES,
   nextClass,
-  one,
+  type NoteRule,
+  type Pair,
   pairName,
-  placedAt,
+  PERFECT_CLASSES,
   rowAround,
   spot,
   staffVisual,
@@ -193,7 +191,7 @@ export const IN45 = family(
     // one semitone off to each side (two to the same side at the ends)
     const off = s === 1 ? [2, 3] : s === 12 ? [11, 10] : [s - 1, s + 1];
     const wrong = [way(s, other), ...off.map((v) => way(v, direction))];
-    return lightning(input, 'distanceToPlay', placedAt(state, want, way(s, direction), wrong), want, {
+    return lightning(input, 'distanceToPlay', placed(state, want, way(s, direction), wrong), want, {
       visual: { type: 'order', from: byName(pair)[0], interval, direction },
     });
   },
@@ -454,7 +452,7 @@ export const IN50 = family(
       ].slice(0, 3);
       const option = (name: NoteName): IntervalOption => ({ kind: 'name', name });
       const shown = byName(pair);
-      return lightning(input, 'respell', placedAt(state, want, right, wrong).map(option), want, {
+      return lightning(input, 'respell', placed(state, want, right, wrong).map(option), want, {
         visual: { type: 'respell', pair: shown, interval: other.interval },
       });
     }
@@ -492,7 +490,7 @@ export const IN52 = family(
       // the low note above the high one, or the high note below the low one
       const right = moves === 'up' ? option(high, octaveAway(low, 'up')) : option(octaveAway(high, 'down'), low);
       const wrong = [option(high, low), option(low, high), option(octaveAway(low, moves), octaveAway(high, moves))];
-      return lightning(input, 'whichInversion', placedAt(state, want, right, wrong), want, {
+      return lightning(input, 'whichInversion', placed(state, want, right, wrong), want, {
         visual: staffVisual(pair),
       });
     }

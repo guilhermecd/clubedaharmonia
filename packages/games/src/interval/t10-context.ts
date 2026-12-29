@@ -6,22 +6,23 @@
 import {
   type Clef,
   type IntervalClass,
-  type Letter,
-  type PitchedNote,
-  type PrintedSign,
-  SIMPLE_CLASSES,
   intervalOf,
   keyAlteration,
+  type Letter,
   noteAtStep,
+  type PitchedNote,
   playableInT9,
+  type PrintedSign,
+  SIMPLE_CLASSES,
 } from '@clube/theory';
-import { evenly, half } from '../drawing';
-import { type ScaleId, clefFor, keyNames, scoreSounds } from '../keysig/t9-common';
-import { scoreOf } from '../keysig/t9-local';
+import { clefInTurn, evenly, half, one } from '../drawing';
+import { scoreOf, scoreSounds } from '../keysig/score';
+import { keyNames } from '../keysig/signatures';
 import type { MeterScore } from '../rhythm/meter-questions';
+import type { ScaleId } from '../scale/scales';
 import type { FamilyDraw } from '../v2/rounds';
 import { classKey } from './questions';
-import { card, classQuestion, family, one, spot } from './t10-common';
+import { card, classQuestion, family, spot } from './t10-common';
 
 const SIGNED: readonly ScaleId[] = ['G', 'D', 'F', 'Bb'];
 
@@ -48,7 +49,7 @@ export function pairOfScore(score: MeterScore, key: ScaleId): [PitchedNote, Pitc
  */
 function passage(input: FamilyDraw, key: ScaleId, local: boolean, short = false): Passage {
   const { state } = input;
-  const clef = clefFor(state, 'T10');
+  const clef = clefInTurn(state, 'T10');
   for (let tries = 0; tries < 400; tries++) {
     const beats = short || half(state, 'T10:beats') ? 2 : 4;
     const eighths = !short && beats === 2 && half(state, 'T10:eighths');

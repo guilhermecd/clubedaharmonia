@@ -12,15 +12,17 @@
  * The scale and its direction are always told; the names keep the octave for the sound after the
  * answer, never shown.
  */
-import { type PitchedNote, majorDegreeOf, midiOf } from '@clube/theory';
-import { type DrawState, evenly } from '../drawing';
+import { majorDegreeOf, pitchClassOf, type PitchedNote } from '@clube/theory';
+import { evenly, placed } from '../drawing';
+import { pitchQuestion, spotQuestion } from '../pitch/pitch-question';
 import type { PitchOption } from '../pitch/questions';
-import { placed, pitchQuestion, spotQuestion } from '../pitch/t7-common';
 import { pick, shuffle } from '../random';
-import type { Family, FamilyDraw } from '../v2/rounds';
 import { eachPlaceOnce } from '../recipe';
-import type { ScaleItem, ScaleSequenceQuestion } from './questions';
-import { type ScaleId, SIMPLE_NAMES, scaleName, scaleRun, tonicOf, withOctaveOf } from './t8-common';
+import type { Family, FamilyDraw } from '../v2/rounds';
+import type { ScaleItem } from './questions';
+import { scaleSequence } from './scale-sequence';
+import { type ScaleId, scaleName, scaleRun, tonicOf } from './scales';
+import { SIMPLE_NAMES, withOctaveOf } from './t8-common';
 
 /** How a family of T8 gets its scale: fixed by its level, prepared for its place, or drawn. */
 export type ScaleChoice = (input: FamilyDraw) => ScaleId;
@@ -45,19 +47,6 @@ export const anyScale: ScaleChoice = (input) =>
   extraOf(input).scale ?? evenly(input.state, 'T8:scale', ['C', 'G', 'D', 'F', 'Bb'] as const);
 
 const name = (note: PitchedNote): ScaleItem => ({ kind: 'name', note });
-
-/** A Monte a sequência of T8: the right bank item of each empty place, in order. */
-export function scaleSequence(
-  state: DrawState,
-  q: Omit<ScaleSequenceQuestion, 'kind' | 'index' | 'answer'>,
-  rights: readonly ScaleItem[],
-): ScaleSequenceQuestion {
-  const empty = q.slots.filter((s) => s === null).length;
-  if (rights.length !== empty) throw new Error(`${q.ask}: ${rights.length} answers for ${empty} places`);
-  const answer = rights.map((item) => q.bank.indexOf(item));
-  if (answer.some((i) => i < 0)) throw new Error(`${q.ask}: an answer is not in the bank`);
-  return { kind: 'scaleSequence', index: state.index, ...q, answer };
-}
 
 /**
  * The same letter with another sign: an altered note loses its sign; a natural gets the one that
@@ -84,12 +73,11 @@ export function alteredOf(n: PitchedNote, random?: () => number): PitchedNote {
  * by its pitch, not only by its spelling.
  */
 export function outsideOf(scale: ScaleId, n: PitchedNote, random: () => number): PitchedNote {
-  const sounds = new Set(scaleRun(scale).map((p) => ((midiOf(p) % 12) + 12) % 12));
+  const sounds = new Set(scaleRun(scale).map((p) => pitchClassOf(p.note)));
   const choices = shuffle(random, [0, 1, -1] as const)
     .map((accidental) => ({ ...n, note: { letter: n.note.letter, accidental } }))
     .filter(
-      (p) =>
-        p.note.accidental !== n.note.accidental && !isWhiteAlteredNote(p) && !sounds.has(((midiOf(p) % 12) + 12) % 12),
+      (p) => p.note.accidental !== n.note.accidental && !isWhiteAlteredNote(p) && !sounds.has(pitchClassOf(p.note)),
     );
   if (choices.length === 0) throw new Error(`no note outside ${scale} on ${n.note.letter}`);
   return choices[0]!;
@@ -247,7 +235,7 @@ export const completeSegment = (id: 'EM05' | 'EM35', scaleOf: ScaleChoice): Fami
     );
     const missing = notes.filter((_, i) => empty.has(i));
     const used = new Set(notes.map((n) => (n.kind === 'name' ? n.note.note.letter : '')));
-    const pitchClass = (p: PitchedNote) => ((midiOf(p) % 12) + 12) % 12;
+    const pitchClass = (p: PitchedNote) => pitchClassOf(p.note);
     const missingPitches = new Set(missing.map((n) => (n.kind === 'name' ? pitchClass(n.note) : -1)));
     const ref = (missing[0] as { note: PitchedNote }).note;
     // EM35: another spelling of a missing sound; EM05 (and when there is none): a letter not in the segment

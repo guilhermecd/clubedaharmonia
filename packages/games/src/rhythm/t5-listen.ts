@@ -9,14 +9,15 @@
  * - RS: 3 or 4 places, the bank of 4 cards, each one usable many times, one internal rest.
  */
 import { type Figure, rhythmSignature } from '@clube/theory';
-import { type DrawState, evenly, pickNew, pickVaried } from '../drawing';
+import { type DrawState, evenly, insertedAt, pickNew, pickVaried } from '../drawing';
+import { listenQuestion, twoSounds } from '../listen/listen-question';
 import type { ListenOption } from '../listen/questions';
 import { pick, shuffle } from '../random';
-import type { Family } from '../v2/rounds';
 import { eachPlaceOnce } from '../recipe';
-import { type RhythmCard, type RhythmSequenceQuestion, T5_RHYTHM_CARDS, cardsLine } from './questions';
+import type { Family } from '../v2/rounds';
+import { cardsLine, type RhythmCard, type RhythmSequenceQuestion, T5_RHYTHM_CARDS } from './questions';
 import { rhythmSound } from './sounds';
-import { group, listenQuestion, twoSounds } from './t5-common';
+import { group } from './t5-common';
 
 /** Every sound of T5.7 has this window after the clicks: the 4 beats of a line and one more. */
 export const LINE_WINDOW = 5;
@@ -122,7 +123,7 @@ export function al(
     draw: ({ state, want }) => {
       const target = pickVaried(state, targets, lineKey);
       const others = distractorsOf(state, target, pool, size - 1);
-      const lines = [...others.slice(0, want), target, ...others.slice(want)];
+      const lines = insertedAt(want, target, others);
       const options: ListenOption[] = lines.map((line) => ({ kind: 'rhythm', value: cardsLine(line) }));
       return listenQuestion(state, 't5WhichLine', [lineSound(target)], options, want);
     },

@@ -14,21 +14,25 @@
 import {
   MAJOR_STEPS_DOWN,
   MAJOR_STEPS_UP,
-  type PitchedNote,
   majorScale,
   midiOf,
   pitchedNote,
+  type PitchedNote,
   stepsOf,
 } from '@clube/theory';
-import { evenly } from '../drawing';
+import { evenly, placed } from '../drawing';
 import type { FindQuestion } from '../keyboard/questions';
+import { keysOfView, windowAround } from '../keyboard/windows';
+import { nameOf } from '../pitch/names';
+import { pair, pitchQuestion, spotQuestion } from '../pitch/pitch-question';
 import type { PitchOption } from '../pitch/questions';
-import { nameOf, pair, pitchQuestion, placed, spotQuestion } from '../pitch/t7-common';
 import { pick, shuffle } from '../random';
 import type { Family } from '../v2/rounds';
 import type { ScaleItem } from './questions';
-import { SIMPLE_NAMES, keysOf, otherNames, scaleName, scaleRun, scaleWindow, withOctaveOf } from './t8-common';
-import { type ScaleChoice, alteredOf, scaleSequence } from './t8-order';
+import { scaleSequence } from './scale-sequence';
+import { scaleName, scaleRun } from './scales';
+import { otherNames, SIMPLE_NAMES, withOctaveOf } from './t8-common';
+import { alteredOf, type ScaleChoice } from './t8-order';
 
 /** Neighbour pairs of Dó maior going up (Dó–Ré … Si–Dó), with their size. */
 const C_PAIRS = scaleRun('C')
@@ -100,7 +104,7 @@ export const EM09: Family = {
     const from = pick(state.random, majorScale(pitchedNote('C', octave)));
     const start = midiOf(from);
     const target = start + (direction === 'up' ? distance : -distance);
-    const view = scaleWindow(state, [start, target], 8);
+    const view = windowAround(state, [start, target], 8);
     return {
       kind: 'find',
       index: state.index,
@@ -244,7 +248,7 @@ function pathQuestion(
   targets: readonly number[],
   prompt: FindQuestion['prompt'],
 ): FindQuestion {
-  const view = scaleWindow(state, [...given, ...targets]);
+  const view = windowAround(state, [...given, ...targets]);
   return {
     kind: 'find',
     index: state.index,
@@ -385,8 +389,8 @@ function simpleNames(midi: number): PitchedNote[] {
   }).filter((p): p is PitchedNote => p !== undefined);
 }
 
-/** The keys of a keyboard: for the round checks (`keysOf`). */
-export const keysOfQuestion = (q: FindQuestion) => keysOf(q.keyboard);
+/** The keys of a keyboard: for the round checks (`keysOfView`). */
+export const keysOfQuestion = (q: FindQuestion) => keysOfView(q.keyboard);
 
 /** The steps of a run: for the tests. */
 export const stepsOfRun = stepsOf;

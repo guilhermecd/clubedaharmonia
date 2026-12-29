@@ -10,31 +10,29 @@
  *   colcheias; E6: the whole-bar rest, by its context (never a piece of a sum).
  */
 import {
+  barPlaces,
   type Figure,
-  type MeterBeats,
+  measureUnits,
   METER_BEATS,
+  type MeterBeats,
   type MeterNote,
   type RhythmSymbol,
-  barPlaces,
-  measureUnits,
 } from '@clube/theory';
-import { type DrawState, evenly, pickNew, pickVaried } from '../drawing';
+import { type DrawState, evenly, pickNew, pickVaried, placed } from '../drawing';
 import { pick, shuffle } from '../random';
 import type { Family } from '../v2/rounds';
-import type { FillQuestion } from './questions';
-import { fillSolutions } from './questions';
 import type { MeterScore } from './meter-questions';
+import { type FillQuestion, fillSolutions } from './questions';
 import { distinctOfFour } from './t6-bars';
 import {
-  METER,
   compositions,
   countOption,
   lineKey,
   lineOf,
+  METER,
   meterQuestion,
   n,
   oneBar,
-  placeCard,
   placeInOrder,
   r,
   scoreOption,
@@ -396,7 +394,7 @@ export const E1: Family = {
       const key = `e1:${beats}:${[...right, wrong].map(lineKey).sort().join('|')}`;
       if (state.used.has(key)) continue;
       state.used.add(key);
-      const cards = placeCard(state, wrong, right, want).map((notes) => oneBar(time, notes));
+      const cards = placed(state, want, wrong, right).map((notes) => oneBar(time, notes));
       return meterQuestion(state, 'barWrong', undefined, cards.map(scoreOption), want, { spot: true });
     }
     throw new Error('no E1 fits');
@@ -544,7 +542,7 @@ export const E5: Family = {
     const chosen = shuffle(state.random, wrong).slice(0, 3);
     const notes = Array.from({ length: count }, () => n('eighth'));
     const card = (sizes: readonly number[]) => oneBar(time, notes, { beams: beamsOf(sizes) });
-    const cards = placeCard(state, card(pairs), chosen.map(card), want);
+    const cards = placed(state, want, card(pairs), chosen.map(card));
     return meterQuestion(state, 'whichBeaming', undefined, cards.map(scoreOption), want);
   },
 };

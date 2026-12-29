@@ -9,13 +9,16 @@
  * - Q3 (Relâmpago): the missing arrival among four names in order of pitch.
  * - Q6 (Ache o erro): four written paths, one with a single wrong step.
  */
-import { type PitchedNote, midiOf, pathKeys } from '@clube/theory';
+import { midiOf, pathKeys, type PitchedNote } from '@clube/theory';
 import { type DrawState, evenly } from '../drawing';
 import type { FindQuestion } from '../keyboard/questions';
+import { keysOfView, lighting } from '../keyboard/windows';
 import { pick, shuffle } from '../random';
 import type { Family } from '../v2/rounds';
+import { nameKey, nameOf } from './names';
+import { pitchQuestion, spotQuestion } from './pitch-question';
 import type { PathSequenceQuestion, PitchOption, PitchVisual } from './questions';
-import { keysOfView, lighting, nameKey, nameOf, pitchQuestion, spell, spotQuestion, window8 } from './t7-common';
+import { spell, window8 } from './t7-common';
 
 /** Steps of two moves the same way (N1): Q01–Q08 of the catalog, and their sizes in any order. */
 const TWO_STEPS: readonly (readonly number[])[] = [

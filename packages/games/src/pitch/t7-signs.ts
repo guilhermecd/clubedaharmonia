@@ -8,38 +8,34 @@
  * only itself, never the other spelling of the same sound.
  */
 import {
+  accidentalOfSign,
   type Clef,
   type Letter,
-  LETTERS,
-  type PitchedNote,
-  type PrintedSign,
-  accidentalOfSign,
   letterIndex,
+  LETTERS,
   midiOf,
   noteAtStep,
+  pitchClassOf,
   pitchedNote,
+  type PitchedNote,
+  type PrintedSign,
   simpleSpellings,
   staffPosition,
 } from '@clube/theory';
-import { type DrawState, evenly, pickNew } from '../drawing';
+import { type DrawState, evenly, pickNew, placed } from '../drawing';
 import type { KeyboardView, PlaceQuestion } from '../keyboard/questions';
+import { keysOfView, viewFrom } from '../keyboard/windows';
 import { pick, shuffle } from '../random';
 import type { Family } from '../v2/rounds';
+import { isWhiteAltered, nameKey, nameOf, pitchOfName } from './names';
+import { pitchQuestion, spotQuestion } from './pitch-question';
 import type { NoteName, NotePairsQuestion, PitchOption, PitchQuestion } from './questions';
 import {
   BLACK_FLATS,
   BLACK_SHARPS,
-  WHITE_ALTERED,
   findOne,
   hasWindow,
-  isWhiteAltered,
-  keysOfView,
-  nameKey,
-  nameOf,
-  pitchQuestion,
-  placed,
-  spotQuestion,
-  viewFrom,
+  WHITE_ALTERED,
   window8,
   word,
   wordsInOrder,
@@ -306,8 +302,7 @@ export const E4: Family = {
 };
 
 /** The pitch class of a name (0–11), whatever its octave. */
-const pitchClassOfName = (name: NoteName) =>
-  ((midiOf(pitchedNote(name.letter, 4, accidentalOfSign(name.sign) ?? 0)) % 12) + 12) % 12;
+const pitchClassOfName = (name: NoteName) => pitchClassOf(pitchOfName(name).note);
 
 /** True when a name, at its nearest place to the note, has the note's sound. */
 function sameSoundName(note: PitchedNote, name: NoteName): boolean {
@@ -355,7 +350,7 @@ export function blackClassesOf(
 /** The places inside the staff where reading starts (sheet: sol Mi4–Fá5, fá Sol2–Lá3). */
 const INSIDE = { min: 0, max: 8 } as const;
 export type ClefChoice = Clef | 'both';
-const clefFor = (state: DrawState, choice: ClefChoice): Clef =>
+const clefInTurn = (state: DrawState, choice: ClefChoice): Clef =>
   choice === 'both' ? evenly(state, 'P:clef', ['treble', 'bass'] as const) : choice;
 
 /** The signs of a staff card: most often ♯ or ♭, sometimes none, a bequadro now and then. */
@@ -389,7 +384,7 @@ export const p1 = (clefs: ClefChoice): Family => ({
   game: 'lightning',
   options: 4,
   draw: ({ state, want }) => {
-    const clef = clefFor(state, clefs);
+    const clef = clefInTurn(state, clefs);
     const { sign, note } = staffCard(state, clef, 'P1', whiteCase(state));
     const right: NoteName = { letter: note.note.letter, sign };
     // the same place with another sign, and the neighbours with this one: never "Lá" next to "Lá♮"
@@ -428,7 +423,7 @@ export const p2 = (clefs: ClefChoice): Family => ({
   id: 'P2',
   game: 'find',
   draw: ({ state }) => {
-    const clef = clefFor(state, clefs);
+    const clef = clefInTurn(state, clefs);
     const { note } = staffCard(state, clef, 'P2', whiteCase(state));
     const view = READING_VIEW[clef];
     return findOne(state, view, { type: 'staff', note, clefSign: clef }, midiOf(note));
@@ -449,7 +444,7 @@ export const p3 = (clefs: ClefChoice): Family => ({
   game: 'spot',
   options: 4,
   draw: ({ state, want }) => {
-    const clef = clefFor(state, clefs);
+    const clef = clefInTurn(state, clefs);
     const cards = Array.from({ length: 4 }, (_, i) => staffCard(state, clef, 'P3', i === 0 && whiteCase(state)));
     const card = ({ sign, note }: (typeof cards)[number], name: NoteName): PitchOption => ({
       kind: 'card',
@@ -472,7 +467,7 @@ export const p4 = (clefs: ClefChoice): Family => ({
   id: 'P4',
   game: 'place',
   draw: ({ state }): PlaceQuestion => {
-    const clef = clefFor(state, clefs);
+    const clef = clefInTurn(state, clefs);
     const bequadro = evenly(state, 'P4:natural', [false, false, false, true]);
     const { step, note } = staffCard(state, clef, 'P4', !bequadro && whiteCase(state));
     const sign: PrintedSign = bequadro

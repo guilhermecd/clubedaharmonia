@@ -11,10 +11,12 @@
  */
 import type { Clef } from '@clube/theory';
 import { evenly } from '../drawing';
+import { type ScaleId, scaleName } from '../scale/scales';
 import type { Family, FamilyDraw } from '../v2/rounds';
 import type { KeySignatureQuestion } from './questions';
-import { type ScaleId, T9_KEYS, scaleName, signsOf } from './t9-common';
-import { type KeyChoice } from './t9-function';
+import { signsOf } from './signatures';
+import { T9_KEYS } from './t9-common';
+import type { KeyChoice } from './t9-function';
 
 /** The key signature of a question: the one prepared by the level, or each of these in turn. */
 const keyFor = (input: FamilyDraw, id: string, keys: readonly ScaleId[]): ScaleId =>

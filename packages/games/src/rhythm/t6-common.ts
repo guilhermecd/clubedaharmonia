@@ -151,12 +151,6 @@ export function placeInOrder<T>(
   return pool.filter((x) => keep.has(x) || same(x, right));
 }
 
-/** Cards without an order of their own: the right one at `want`, the others shuffled around it. */
-export function placeCard<T>(state: DrawState, right: T, others: readonly T[], want: number): T[] {
-  const rest = shuffle(state.random, others);
-  return [...rest.slice(0, want), right, ...rest.slice(want)];
-}
-
 /** Units of a line. */
 export const unitsOfLine = (notes: readonly RhythmSymbol[]) => notes.reduce((s, x) => s + unitsOf(x), 0);
 

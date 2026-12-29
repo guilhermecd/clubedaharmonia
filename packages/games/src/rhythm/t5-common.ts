@@ -5,16 +5,15 @@
  * of the right one comes from which value is drawn (T5-P06).
  */
 import {
-  FIGURES,
-  FIGURE_UNITS,
   type Figure,
+  FIGURE_UNITS,
+  figureOfUnits,
+  FIGURES,
+  hasStem,
   QUARTER_BEAT,
   type RhythmGroup,
-  figureOfUnits,
-  hasStem,
 } from '@clube/theory';
-import { type DrawState, evenly, pickVaried } from '../drawing';
-import type { ListenOption, ListenQuestion, Sound } from '../listen/questions';
+import { type DrawState, evenly, insertedAt, pickVaried } from '../drawing';
 import { pick, shuffle } from '../random';
 import type { RhythmOption, RhythmPrompt, RhythmQuestion, RhythmSpotCard, RhythmSpotQuestion } from './questions';
 
@@ -83,24 +82,6 @@ export const unitsOption = (value: number): RhythmOption => ({ kind: 'units', va
 export const stemFor = (state: DrawState, figure: Figure, both: boolean): 'up' | 'down' =>
   both && hasStem(figure) ? evenly(state, 'stem', ['up', 'down'] as const) : 'up';
 
-const LISTEN_BASE = { mustHear: true, soundRequired: true, evenTiming: true } as const;
-
-export function listenQuestion(
-  state: DrawState,
-  prompt: ListenQuestion['prompt'],
-  sounds: readonly Sound[],
-  options: readonly ListenOption[],
-  correctIndex: number,
-  more: Partial<ListenQuestion> = {},
-): ListenQuestion {
-  return { kind: 'listen', index: state.index, prompt, sounds, options, correctIndex, ...LISTEN_BASE, ...more };
-}
-
-export const twoSounds: readonly ListenOption[] = [
-  { kind: 'text', value: 'sound1' },
-  { kind: 'text', value: 'sound2' },
-];
-
 /** Ache o erro with names: 4 different figures (or rests), one named after the fifth absent one, its neighbour. */
 export function namedSpot(state: DrawState, want: number, rest: boolean): RhythmSpotQuestion {
   // the absent one and the card wrongly named after it are neighbours (T5-O03)
@@ -112,7 +93,7 @@ export function namedSpot(state: DrawState, want: number, rest: boolean): Rhythm
     state.random,
     FIVE.filter((f) => f !== absent && f !== wrong),
   );
-  const figures = [...others.slice(0, want), wrong, ...others.slice(want)];
+  const figures = insertedAt(want, wrong, others);
   const options: RhythmSpotCard[] = figures.map((figure) => ({
     type: 'named',
     figure,

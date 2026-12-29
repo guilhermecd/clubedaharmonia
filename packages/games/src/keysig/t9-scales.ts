@@ -12,19 +12,19 @@
  *   or added): the steps are read, never the name of the scale;
  * - AC30 (Ache o erro) the run of eight names that does not follow the major pattern.
  */
-import { type Clef, type Letter, type PitchedNote, midiOf, pitchedNote } from '@clube/theory';
+import { type Clef, type Letter, midiOf, pitchedNote, type PitchedNote } from '@clube/theory';
+import { clefInTurn } from '../drawing';
+import { pitchQuestion, spotQuestion } from '../pitch/pitch-question';
 import type { PitchOption } from '../pitch/questions';
-import { pitchQuestion, spotQuestion } from '../pitch/t7-common';
 import { shuffle } from '../random';
 import type { ScaleItem } from '../scale/questions';
-import { SPELLING_BANK } from '../scale/t8-build';
-import { MAJOR_SHAPE } from '../scale/t8-listen';
-import { scaleRun } from '../scale/t8-common';
-import { scaleSequence } from '../scale/t8-order';
+import { scaleSequence, SPELLING_BANK } from '../scale/scale-sequence';
+import { MAJOR_SHAPE, type ScaleId, scaleName, scaleRun } from '../scale/scales';
 import type { Family, FamilyDraw } from '../v2/rounds';
 import type { KeyPairsQuestion } from './questions';
-import { type ScaleId, T9_KEYS, clefFor, keyNames, keyStaff, scaleName, signsOf } from './t9-common';
-import { type KeyChoice } from './t9-function';
+import { keyNames, signsOf } from './signatures';
+import { keyStaff, T9_KEYS } from './t9-common';
+import type { KeyChoice } from './t9-function';
 import { orderSequence } from './t9-signs';
 
 const runKey = (notes: readonly PitchedNote[]) => notes.map((n) => `${n.note.letter}${n.note.accidental}`).join(',');
@@ -95,7 +95,7 @@ export const AC24 = (keyOf: KeyChoice): Family => ({
   draw: (input) => {
     const { state, want } = input;
     const key = keyOf(input);
-    const clef = clefFor(state, 'AC24');
+    const clef = clefInTurn(state, 'AC24');
     const card = (k: ScaleId): PitchOption => ({ kind: 'key', clef, signs: signsOf(k, clef) });
     const options = around(input, card(key), othersOf(input, key).map(card));
     return pitchQuestion(state, 'keyOfScale', { type: 'run', notes: scaleRun(key) }, options, want);
@@ -121,7 +121,7 @@ export const AC26 = (keyOf: KeyChoice): Family => ({
   draw: (input) => {
     const { state, want } = input;
     const key = keyOf(input);
-    const clef = clefFor(state, 'AC26');
+    const clef = clefInTurn(state, 'AC26');
     const option = (k: ScaleId): PitchOption => ({ kind: 'scale', tonic: scaleName(k) });
     const options = around(input, option(key), othersOf(input, key).map(option));
     return pitchQuestion(state, 'scaleOfKey', { type: 'keyStaff', ...keyStaff(clef, key) }, options, want);
@@ -145,7 +145,7 @@ export const AC27: Family = {
       index: state.index,
       ask: 'keyScale',
       left: keys.map((key) => {
-        const clef: Clef = clefFor(state, 'AC27');
+        const clef: Clef = clefInTurn(state, 'AC27');
         return { kind: 'key', clef, signs: signsOf(key, clef) };
       }),
       right: scales.map((key) => ({ kind: 'scale', tonic: scaleName(key) })),
@@ -170,7 +170,7 @@ export const AC28 = (keyOf: KeyChoice): Family => ({
   draw: (input) => {
     const { state } = input;
     const key = keyOf(input);
-    const clef = clefFor(state, 'AC28');
+    const clef = clefInTurn(state, 'AC28');
     const run = scaleRun(key);
     const rights = run.slice(1).map(bankItem);
     return scaleSequence(

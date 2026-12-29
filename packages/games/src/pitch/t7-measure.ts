@@ -10,39 +10,31 @@
  */
 import {
   type Clef,
-  type Figure,
-  LETTERS,
-  type Letter,
-  type MeterNote,
-  type PitchedNote,
-  type PrintedSign,
-  type WrittenNote,
   effectivePitches,
+  type Figure,
+  type Letter,
   letterIndex,
+  LETTERS,
+  type MeterNote,
   midiOf,
   noteAtStep,
   pitchedNote,
+  type PitchedNote,
+  type PrintedSign,
   staffPosition,
   timeSignature,
+  type WrittenNote,
 } from '@clube/theory';
-import { type DrawState, evenly } from '../drawing';
+import { type DrawState, evenly, placed } from '../drawing';
 import type { FindQuestion, KeyboardView } from '../keyboard/questions';
+import { keysOfView, viewFrom } from '../keyboard/windows';
 import { pick, shuffle } from '../random';
 import type { MeterScore } from '../rhythm/meter-questions';
 import type { Family } from '../v2/rounds';
+import { nameKey, nameOf, pitchOfName } from './names';
+import { pitchQuestion, spotQuestion } from './pitch-question';
 import type { NoteName, PitchOption } from './questions';
-import {
-  BLACK_FLATS,
-  BLACK_SHARPS,
-  findOne,
-  keysOfView,
-  nameKey,
-  nameOf,
-  pitchQuestion,
-  placed,
-  spotQuestion,
-  viewFrom,
-} from './t7-common';
+import { BLACK_FLATS, BLACK_SHARPS, findOne } from './t7-common';
 
 /** What the outlined note shows about the rule of the bar. */
 export type MarkKind = 'persist' | 'bar' | 'natural' | 'replace' | 'octave' | 'continuation' | 'attack';
@@ -276,7 +268,7 @@ function soundOptions(state: DrawState, want: number, right: PitchedNote): Pitch
     .map((d): NoteName => ({ letter: LETTERS[(letterIndex(name.letter) + d + 7) % 7]!, sign: 'none' }))
     // never another name of the same sound, of the answer or of another option (Mi♯ and Fá):
     // two names of one sound would let one be ruled out without reading the bar
-    .filter((n) => !sameSound(right, n) && !sameLetter.some((o) => sameSound(spelled(right.octave, o), n)));
+    .filter((n) => !sameSound(right, n) && !sameLetter.some((o) => sameSound(pitchOfName(o, right.octave), n)));
   const others = [...sameLetter, pick(state.random, neighbours)];
   return placed(
     state,
@@ -286,13 +278,8 @@ function soundOptions(state: DrawState, want: number, right: PitchedNote): Pitch
   );
 }
 
-/** A name at an octave, as a pitched note. */
-const spelled = (octave: number, name: NoteName): PitchedNote =>
-  pitchedNote(name.letter, octave, name.sign === 'sharp' ? 1 : name.sign === 'flat' ? -1 : 0);
-
 function sameSound(note: PitchedNote, name: NoteName): boolean {
-  const accidental = name.sign === 'sharp' ? 1 : name.sign === 'flat' ? -1 : 0;
-  return [-1, 0, 1].some((shift) => midiOf(pitchedNote(name.letter, note.octave + shift, accidental)) === midiOf(note));
+  return [-1, 0, 1].some((shift) => midiOf(pitchOfName(name, note.octave + shift)) === midiOf(note));
 }
 
 /**

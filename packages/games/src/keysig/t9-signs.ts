@@ -14,27 +14,29 @@
  */
 import {
   type Clef,
+  conventionalPlace,
   FLAT_ORDER,
   type KeySign,
   type KeySignSymbol,
   type Letter,
-  SHARP_ORDER,
-  conventionalPlace,
   noteAtStep,
   otherClef,
   pitchedNote,
+  SHARP_ORDER,
   staffPosition,
 } from '@clube/theory';
-import { evenly } from '../drawing';
+import { clefInTurn, evenly } from '../drawing';
+import { pitchQuestion, spotQuestion } from '../pitch/pitch-question';
 import type { PitchOption, PitchWord } from '../pitch/questions';
-import { pitchQuestion, spotQuestion } from '../pitch/t7-common';
 import { shuffle } from '../random';
 import type { ScaleItem } from '../scale/questions';
-import { scaleSequence } from '../scale/t8-order';
+import { scaleSequence } from '../scale/scale-sequence';
+import type { ScaleId } from '../scale/scales';
 import type { Family, FamilyDraw } from '../v2/rounds';
 import type { KeyPairsQuestion } from './questions';
-import { type ScaleId, clefFor, keyStaff, signsOf } from './t9-common';
-import { type KeyChoice } from './t9-function';
+import { signsOf } from './signatures';
+import { keyStaff } from './t9-common';
+import type { KeyChoice } from './t9-function';
 
 /** The two key signatures of a sign assessed in T9, of one sign and of two. */
 const KEYS: Readonly<Record<KeySign, readonly [ScaleId, ScaleId]>> = { sharp: ['G', 'D'], flat: ['F', 'Bb'] };
@@ -78,7 +80,7 @@ export const whichSigns = (sign: KeySign, keyOf: KeyChoice): Family => ({
   draw: (input) => {
     const { state, want } = input;
     const key = keyOf(input);
-    const clef = clefFor(state, code(sign, 9));
+    const clef = clefInTurn(state, code(sign, 9));
     const [first, second, third] = ORDER[sign];
     const signs = signsOf(key, clef);
     const right = signs.length === 1 ? [signed(first!, sign)] : [signed(first!, sign), signed(second!, sign)];
@@ -114,7 +116,7 @@ export const signPlace = (sign: KeySign, keyOf: KeyChoice): Family => ({
   draw: (input) => {
     const { state, want } = input;
     const key = keyOf(input);
-    const clef = clefFor(state, code(sign, 10));
+    const clef = clefInTurn(state, code(sign, 10));
     const signs = signsOf(key, clef);
     const which = evenly(
       state,
@@ -151,7 +153,7 @@ export const signCounts = (sign: KeySign): Family => ({
       index: state.index,
       ask: 'keyCount',
       left: keys.map((key) => {
-        const clef = clefFor(state, code(sign, 11));
+        const clef = clefInTurn(state, code(sign, 11));
         return { kind: 'key', clef, signs: signsOf(key, clef) };
       }),
       right: counts.map((value) => ({ kind: 'count', value })),
@@ -174,7 +176,7 @@ export const otherClefKey = (sign: KeySign, keyOf: KeyChoice): Family => ({
   draw: (input) => {
     const { state, want } = input;
     const key = keyOf(input);
-    const clef = clefFor(state, code(sign, 12));
+    const clef = clefInTurn(state, code(sign, 12));
     const target = otherClef(clef);
     const right = signsOf(key, target);
     const copied = signsOf(key, clef);
@@ -306,7 +308,7 @@ export const wrongKey = (sign: KeySign): Family => ({
       visual: { type: 'keyStaff', ...keyStaff(clef, signs) },
       claim: { type: 'none' },
     });
-    const clef = clefFor(state, code(sign, 15));
+    const clef = clefInTurn(state, code(sign, 15));
     const kinds = wrongDrawings(sign, clef);
     const wrong =
       kinds[

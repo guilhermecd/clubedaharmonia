@@ -15,19 +15,15 @@
  * Every sound must be heard to its end with the app's sound on before the answers open
  * (`mustHear`, `soundRequired`): nothing here asks for absolute pitch or for the place of the change.
  */
-import { MAJOR_STEPS_UP, type PitchedNote, midiOf } from '@clube/theory';
-import { type DrawState, evenly } from '../drawing';
+import { midiOf, type PitchedNote } from '@clube/theory';
+import { type DrawState, evenly, insertedAt } from '../drawing';
+import { windowAround } from '../keyboard/windows';
 import type { ListenOption, ListenPrompt, ListenQuestion, Sound } from '../listen/questions';
 import { pick, shuffle } from '../random';
 import type { Family } from '../v2/rounds';
-import { type ScaleId, T8_SCALES, runSound, scaleRun, scaleWindow } from './t8-common';
+import { MAJOR_SCALES, MAJOR_SHAPE, type ScaleId, scaleRun } from './scales';
+import { runSound } from './t8-common';
 import { alteredOf } from './t8-order';
-
-/** The major scale going up, in semitones from the tonic. */
-export const MAJOR_SHAPE: readonly number[] = [
-  0,
-  ...MAJOR_STEPS_UP.map((_, i) => MAJOR_STEPS_UP.slice(0, i + 1).reduce((a, b) => a + b, 0)),
-];
 
 const same = (a: readonly number[], b: readonly number[]) => a.join() === b.join();
 
@@ -169,7 +165,7 @@ export const EM50: Family = {
     const others = major ? pool.slice(0, 2) : [MAJOR_SHAPE, pool[0]!];
     const option = (s: readonly number[]): ListenOption => ({ kind: 'steps', value: stepsOfShape(s) });
     const rest = shuffle(state.random, others.map(option));
-    const options = [...rest.slice(0, want), option(heard), ...rest.slice(want)];
+    const options = insertedAt(want, option(heard), rest);
     return listen(state, 't8WhichSteps', [runSound(keysOf(tonic, heard, 'up'))], options, want);
   },
 };
@@ -190,14 +186,14 @@ export const EM51: Family = {
   game: 'listen',
   options: 2,
   draw: ({ state, want }) => {
-    const scale = evenly(state, 'T8.8:scale', T8_SCALES);
+    const scale = evenly(state, 'T8.8:scale', MAJOR_SCALES);
     const group = groupOfScale(state, scale);
     const keys = group.map(midiOf);
     const at = pick(state.random, [1, 2]);
     const moved = keys.map((k, i) => (i === at ? midiOf(alteredOf(group[i]!, state.random)) : k));
     const ok = moved.every((k, i) => i === 0 || k > moved[i - 1]!);
     const wrong = ok ? moved : keys.map((k, i) => (i === at ? k + (keys[i + 1]! - k > 1 ? 1 : -1) : k));
-    const view = scaleWindow(state, [...keys, ...wrong], 10);
+    const view = windowAround(state, [...keys, ...wrong], 10);
     const option = (lit: readonly number[]): ListenOption => ({ kind: 'keys', value: { ...view, lit } });
     const options = want === 0 ? [option(keys), option(wrong)] : [option(wrong), option(keys)];
     return listen(state, 't8WhichKeys', [runSound([keys[0]!]), runSound(keys)], options, want);
@@ -214,7 +210,7 @@ export const EM52: Family = {
   game: 'listen',
   options: 2,
   draw: ({ state, want }) => {
-    const scale = evenly(state, 'T8.8:scale', T8_SCALES);
+    const scale = evenly(state, 'T8.8:scale', MAJOR_SCALES);
     const group = groupOfScale(state, scale);
     // an inner note with another sign, still going up with no note twice
     const wrongs = [1, 2].flatMap((at) =>
@@ -272,7 +268,7 @@ export const EM55: Family = {
     const tonic = tonicFor(state);
     const direction = evenly(state, 'EM55:way', ['up', 'down'] as const);
     const others = shuffle(state.random, NOT_MAJOR).slice(0, 2);
-    const shapes = [...others.slice(0, want), MAJOR_SHAPE, ...others.slice(want)];
+    const shapes = insertedAt(want, MAJOR_SHAPE, others);
     return listen(
       state,
       't8WhichMajor',

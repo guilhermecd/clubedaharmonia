@@ -2,31 +2,28 @@
  * T8 · Escala maior, v1.1: the code against the sheet (`CONFIGURACAO.yaml`), and every
  * question of many drawn rounds against the rules of music and of the sheet.
  */
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import {
-  MAJOR_STEPS_DOWN,
-  MAJOR_STEPS_UP,
-  type PitchedNote,
   belongsToMajor,
   isBlackKey,
   keyboard,
+  MAJOR_STEPS_DOWN,
+  MAJOR_STEPS_UP,
   majorScale,
   midiOf,
   noteAtStep,
   pitchedNote,
+  type PitchedNote,
   sameNote,
   samePitchedNote,
   stepsOf,
   toScientificPitch,
 } from '@clube/theory';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import {
   AUTHORIZED_STAGES,
-  type TrailAnswer,
-  type TrailQuestion,
-  type V2Question,
   availableStages,
   drawEvidencedRound,
   gradeAnswer,
@@ -35,20 +32,24 @@ import {
   publicQuestion,
   questionSignatures,
   rightAnswerOf,
+  type TrailAnswer,
   trailFor,
+  type TrailQuestion,
+  type V2Question,
 } from '../index';
 import type { FindQuestion, PlaceQuestion } from '../keyboard/questions';
 import { midiOfPitchName } from '../listen/pitch';
 import type { ListenQuestion } from '../listen/questions';
 import type { NoteName, NotePairsQuestion, PitchOption, PitchQuestion } from '../pitch/questions';
 import { T8 } from '../trail/t8';
-import { type ScaleSequenceQuestion, filledRow, gradeScaleSequence, rowPitches, scaleItemKey } from './questions';
-import { SPELLING_BANK } from './t8-build';
-import { T8_ATTACK_SECONDS, T8_NOTE_SECONDS, scaleOfName, scaleRun } from './t8-common';
-import { MAJOR_SHAPE, NOT_MAJOR } from './t8-listen';
-import { T8_FAMILIES, T8_MODALITIES, T8_OBJECTIVE_COMPETENCIES } from './t8-v2';
 import { VARIANT_NAMES } from '../v2';
 import { playedCounts, playedLines } from '../v2/played-recipes';
+import { filledRow, gradeScaleSequence, rowPitches, scaleItemKey, type ScaleSequenceQuestion } from './questions';
+import { SPELLING_BANK } from './scale-sequence';
+import { MAJOR_SHAPE, scaleOfName, scaleRun } from './scales';
+import { T8_ATTACK_SECONDS, T8_NOTE_SECONDS } from './t8-common';
+import { NOT_MAJOR } from './t8-listen';
+import { T8_FAMILIES, T8_MODALITIES, T8_OBJECTIVE_COMPETENCIES } from './t8-v2';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the YAML is read as it is */
 const sheet = parse(

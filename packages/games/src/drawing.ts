@@ -6,8 +6,9 @@
  * - some types have a limit of their own in a round (`limit`);
  * - at most 2 yes-or-no questions in a round (guessing gets half of them right).
  */
-import { type Random, pick, shuffle } from './random';
+import type { Clef } from '@clube/theory';
 import type { TrailQuestion } from './keyboard/questions';
+import { pick, type Random, shuffle } from './random';
 import type { TrailGame } from './trail/types';
 
 export const MAX_TYPE_RUN = 3;
@@ -171,3 +172,21 @@ function shares<T extends QuestionType>(random: Random, groups: readonly (readon
 function endsRun(plan: readonly unknown[], i: number): boolean {
   return i >= MAX_TYPE_RUN && plan.slice(i - MAX_TYPE_RUN, i).every((type) => type === plan[i]);
 }
+
+/** The options with the right one at `want` and the others around it, in the order given. */
+export const insertedAt = <T>(want: number, right: T, others: readonly T[]): T[] => [
+  ...others.slice(0, want),
+  right,
+  ...others.slice(want),
+];
+
+/** Options without an order of their own: the right one at `want`, the others shuffled around it. */
+export const placed = <T>(state: DrawState, want: number, right: T, others: readonly T[]): T[] =>
+  insertedAt(want, right, shuffle(state.random, others));
+
+/** A clef in turn within the round (each family alone keeps its own turn). */
+export const clefInTurn = (state: DrawState, key: string): Clef =>
+  evenly(state, `clef:${key}`, ['treble', 'bass'] as const);
+
+/** A random item. */
+export const one = <T>(state: DrawState, items: readonly T[]): T => pick(state.random, items);

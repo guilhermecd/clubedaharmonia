@@ -3,43 +3,45 @@
  * of many drawn rounds against the rules of music and of the sheet; the sounds checked as the events
  * the player receives (the lesson of EM25: names right, register wrong).
  */
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import {
-  type KeySignSymbol,
+  effectivePitches,
   isConventionalDrawing,
   keySignatureOf,
+  type KeySignSymbol,
   keySymbols,
   midiOf,
-  effectivePitches,
   pitchedNote,
   resolveBars,
 } from '@clube/theory';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import {
-  AUTHORIZED_STAGES,
-  type TrailQuestion,
-  type V2Question,
   answerFits,
+  AUTHORIZED_STAGES,
   drawEvidencedRound,
   gradeAnswer,
   minimumRounds,
   publicQuestion,
   rightAnswerOf,
   rowPitches,
+  type TrailQuestion,
+  type V2Question,
 } from '../index';
-import { drawLevel } from '../v2/rounds';
 import { midiOfPitchName } from '../listen/pitch';
 import type { ListenQuestion, Sound } from '../listen/questions';
 import type { PitchQuestion } from '../pitch/questions';
 import { T9 } from '../trail/t9';
-import { type KeySignatureQuestion, gradeKeySignature } from './questions';
-import { attacksSound, keyNames, passageSound, scoreSounds, signsOf, soundsOfIsolated } from './t9-common';
-import { AC53_OBJECTIVE, contextVariantOf, scoreOf } from './t9-local';
-import { T9_FAMILIES, T9_FAMILY_OBJECTIVES, T9_MODALITIES, T9_OBJECTIVE_DIMENSIONS, T9_V2 } from './t9-v2';
 import { VARIANT_NAMES } from '../v2';
 import { playedCounts, playedLines } from '../v2/played-recipes';
+import { drawLevel } from '../v2/rounds';
+import { gradeKeySignature, type KeySignatureQuestion } from './questions';
+import { scoreOf, scoreSounds } from './score';
+import { keyNames, signsOf } from './signatures';
+import { attacksSound, passageSound, soundsOfIsolated } from './t9-common';
+import { AC53_OBJECTIVE, contextVariantOf } from './t9-local';
+import { T9_FAMILIES, T9_FAMILY_OBJECTIVES, T9_MODALITIES, T9_OBJECTIVE_DIMENSIONS, T9_V2 } from './t9-v2';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the YAML is read as it is */
 const sheet = parse(

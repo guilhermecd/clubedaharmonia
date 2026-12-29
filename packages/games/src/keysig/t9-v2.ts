@@ -15,13 +15,14 @@
  */
 import { type Random, shuffle } from '../random';
 import type { PlannedSlot, RecipeLine } from '../recipe';
+import type { ScaleId } from '../scale/scales';
 import { T9_SHEET } from '../trail/generated/t9';
 import type { SheetLevel, SheetLine } from '../trail/sheet';
 import { familyObjectives, levelsFrom, objectiveDimensions, regularLevel, reviewLevel } from '../v2/from-sheet';
 import { answerRunAtMost, recordedAs } from '../v2/level-rules';
-import type { Family, LevelSpec, Modality, V2Question } from '../v2/rounds';
+import type { Family, LevelSpec, Modality } from '../v2/rounds';
 import { buildKey, completeKey, convertKey } from './t9-build';
-import { type ScaleId, T9_KEYS } from './t9-common';
+import { T9_KEYS } from './t9-common';
 import { AC01, AC02, AC03, AC04, AC05, AC06, AC07, AC08, type KeyChoice, keysIn } from './t9-function';
 import { AC56, AC57, AC59, AC60, AC61, AC62, AC63 } from './t9-listen';
 import { AC46, AC47, AC48, AC49, AC50, AC51, AC52, AC53, AC54, AC55, type ContextOperation } from './t9-local';

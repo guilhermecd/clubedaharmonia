@@ -15,40 +15,28 @@
  */
 import {
   type Clef,
-  type Figure,
-  type Letter,
-  type PitchedNote,
-  type PrintedSign,
   keyAlteration,
+  type Letter,
   noteAtStep,
   otherClef,
   pitchedNote,
-  timeSignature,
+  type PitchedNote,
+  type PrintedSign,
 } from '@clube/theory';
-import { evenly } from '../drawing';
+import { clefInTurn, evenly, one } from '../drawing';
 import type { FindQuestion, TrailQuestion } from '../keyboard/questions';
+import { pitchQuestion } from '../pitch/pitch-question';
 import type { PitchOption, PitchWord } from '../pitch/questions';
-import { pitchQuestion } from '../pitch/t7-common';
 import { type Random, shuffle } from '../random';
 import type { MeterScore } from '../rhythm/meter-questions';
 import type { ScaleItem } from '../scale/questions';
-import { scaleSequence } from '../scale/t8-order';
+import { scaleSequence } from '../scale/scale-sequence';
+import type { ScaleId } from '../scale/scales';
 import type { Family, FamilyDraw } from '../v2/rounds';
-import {
-  type ScaleId,
-  allPlayable,
-  clefFor,
-  keyNames,
-  keyStaff,
-  nameOfPitch,
-  one,
-  placesOn,
-  scoreSounds,
-  signsOf,
-  soundOfNote,
-  writtenAt,
-} from './t9-common';
-import { type KeyChoice, findWritten } from './t9-function';
+import { type ScoreEvent, scoreOf, scoreSounds } from './score';
+import { keyNames } from './signatures';
+import { allPlayable, keyStaff, nameOfPitch, placesOn, soundOfNote, writtenAt } from './t9-common';
+import { findWritten, type KeyChoice } from './t9-function';
 import { nameOptions } from './t9-read';
 
 /** The key signatures with signs: a local sign is about one of their letters or another one. */
@@ -63,33 +51,6 @@ const alterationOf = (key: ScaleId, letter: Letter) => keyAlteration(keyNames(ke
 
 /** The letters a key signature alters, and the others. */
 const alteredLetters = (key: ScaleId) => keyNames(key).map((n) => n.letter);
-
-/** One event of a written stretch: a place, the sign printed, the figure, tied to the next. */
-interface Ev {
-  readonly step: number;
-  readonly sign?: PrintedSign;
-  readonly figure?: Figure;
-  readonly tie?: boolean;
-}
-
-/** A score from bars of events under a key signature (2/4 or 4/4; semínimas unless told). */
-export function scoreOf(
-  clef: Clef,
-  key: ScaleId,
-  beats: 2 | 4,
-  bars: readonly (readonly Ev[])[],
-  more: Partial<MeterScore> = {},
-): MeterScore {
-  const notes = bars.flat().map((e) => ({
-    figure: e.figure ?? ('quarter' as Figure),
-    rest: false,
-    pitch: noteAtStep(e.step, clef),
-    sign: e.sign ?? 'none',
-    ...(e.tie ? { tie: true } : {}),
-  }));
-  const lines = bars.slice(0, -1).reduce<number[]>((acc, bar) => [...acc, (acc.at(-1) ?? 0) + bar.length], []);
-  return { time: timeSignature(beats), clef, key: signsOf(key, clef), notes, bars: lines, end: 'final', ...more };
-}
 
 /** The pitch each note of a score sounds under its key signature. */
 const soundsOf = (score: MeterScore, key: ScaleId): PitchedNote[] =>
@@ -131,7 +92,7 @@ export const AC46 = (keyOf: KeyChoice): Family => ({
     const { state, want } = input;
     for (let tries = 0; tries < 50; tries++) {
       const key = signedKey(input, keyOf);
-      const clef = clefFor(state, 'AC46');
+      const clef = clefInTurn(state, 'AC46');
       const onAltered = evenly(state, 'AC46:altered', [true, true, false]);
       const letters = onAltered
         ? alteredLetters(key)
@@ -156,7 +117,7 @@ export const AC47 = (keyOf: KeyChoice): Family => ({
     const { state } = input;
     for (let tries = 0; tries < 50; tries++) {
       const key = signedKey(input, keyOf);
-      const clef = clefFor(state, 'AC47');
+      const clef = clefInTurn(state, 'AC47');
       const onAltered = evenly(state, 'AC47:altered', [true, false]);
       const letters = onAltered
         ? alteredLetters(key)
@@ -194,7 +155,7 @@ export const AC48 = (keyOf: KeyChoice): Family => ({
     const { state, want } = input;
     for (let tries = 0; tries < 100; tries++) {
       const key = signedKey(input, keyOf);
-      const clef = clefFor(state, 'AC48');
+      const clef = clefInTurn(state, 'AC48');
       const wanted = SIGN_WORDS[want]!;
       // ♮ on a letter the key signature alters; ♯ or ♭ on one it does not (never Mi♯, Fá♭, Si♯, Dó♭)
       const accidental = wanted === 'natural' ? 0 : wanted === 'sharp' ? 1 : -1;
@@ -240,7 +201,7 @@ function sameBar(input: FamilyDraw, key: ScaleId, clef: Clef, rule: BarRule, bea
     };
   const filler = nearPlace(input, clef, step, [step]);
   const at = one(input.state, [2, 3]);
-  const events: Ev[] =
+  const events: ScoreEvent[] =
     at === 2
       ? [
           { step, sign: first },
@@ -265,7 +226,7 @@ export const AC49 = (keyOf: KeyChoice): Family => ({
   draw: (input) => {
     const { state, want } = input;
     const key = signedKey(input, keyOf);
-    const clef = clefFor(state, 'AC49');
+    const clef = clefInTurn(state, 'AC49');
     const rule = evenly(state, 'AC49:rule', ['persist', 'replace'] as const);
     const beats = one(state, [2, 4] as const);
     const { events, at } = sameBar(input, key, clef, rule, beats);
@@ -313,14 +274,14 @@ export const AC50 = (keyOf: KeyChoice): Family => ({
   draw: (input) => {
     const { state } = input;
     const key = signedKey(input, keyOf);
-    const clef = (input.extra as { clef?: Clef } | undefined)?.clef ?? clefFor(state, 'AC50');
+    const clef = (input.extra as { clef?: Clef } | undefined)?.clef ?? clefInTurn(state, 'AC50');
     const letter = one(state, alteredLetters(key));
     const step = placeOf(input, clef, [letter]);
     const own = signOfAcc(alterationOf(key, letter));
     const later = shuffle(state.random, ['none', own, 'none', 'natural'] as PrintedSign[]).slice(0, 2);
     const other = nearPlace(input, clef, step, [step]);
     const otherAt = one(state, [1, 2, 3]);
-    const events: Ev[] = [{ step, sign: 'natural' }];
+    const events: ScoreEvent[] = [{ step, sign: 'natural' }];
     let used = 0;
     for (let i = 1; i < 4; i++) events.push(i === otherAt ? { step: other } : { step, sign: later[used++]! });
     const score = scoreOf(clef, key, 4, [events]);
@@ -343,7 +304,7 @@ export const AC51 = (keyOf: KeyChoice): Family => ({
     const { state, want } = input;
     for (let tries = 0; tries < 50; tries++) {
       const key = signedKey(input, keyOf);
-      const clef = clefFor(state, 'AC51');
+      const clef = clefInTurn(state, 'AC51');
       const letter = one(state, alteredLetters(key));
       const places = shuffle(
         state.random,
@@ -378,7 +339,7 @@ export const AC52 = (keyOf: KeyChoice): Family => ({
   draw: (input) => {
     const { state, want } = input;
     const key = signedKey(input, keyOf);
-    const clef = clefFor(state, 'AC52');
+    const clef = clefInTurn(state, 'AC52');
     const onAltered = evenly(state, 'AC52:altered', [true, true, false]);
     const letters = onAltered
       ? alteredLetters(key)
@@ -387,11 +348,11 @@ export const AC52 = (keyOf: KeyChoice): Family => ({
     const letter = noteAtStep(step, clef).note.letter;
     const sign = changingSign(input, key, letter, 'AC52');
     const fill = () => ({ step: nearPlace(input, clef, step, [step]) });
-    const first: Ev[] = [
+    const first: ScoreEvent[] = [
       { step, sign },
       { step, sign: 'none' },
     ];
-    const second: Ev[] = one(state, [true, false]) ? [{ step }, fill()] : [fill(), { step }];
+    const second: ScoreEvent[] = one(state, [true, false]) ? [{ step }, fill()] : [fill(), { step }];
     const at = 2 + second.findIndex((e) => e.step === step);
     const score = scoreOf(clef, key, 2, [first, second], { marked: at });
     const right = soundsOf(score, key)[at]!;
@@ -433,28 +394,28 @@ function contextStretch(input: FamilyDraw, key: ScaleId, clef: Clef, operation: 
     const step = placeOf(input, clef, [letter]);
     const local: PrintedSign = 'natural';
     const own = signOfAcc(alterationOf(key, letter));
-    const fill = (not: number[] = [step]): Ev => ({ step: nearPlace(input, clef, step, not) });
-    let bars: Ev[][];
+    const fill = (not: number[] = [step]): ScoreEvent => ({ step: nearPlace(input, clef, step, not) });
+    let bars: ScoreEvent[][];
     let wrongAt: number;
     if (operation === 'persist' || operation === 'replace') {
       // one 4/4 bar: the sign first, the same place later (no sign, or the key signature's sign written)
-      const later: Ev = { step, sign: operation === 'persist' ? 'none' : own };
-      const events: Ev[] = [{ step, sign: local }, fill(), fill()];
+      const later: ScoreEvent = { step, sign: operation === 'persist' ? 'none' : own };
+      const events: ScoreEvent[] = [{ step, sign: local }, fill(), fill()];
       events.splice(want, 0, later);
       bars = [events.slice(0, 4)];
       wrongAt = want;
     } else if (operation === 'octave') {
       const others = placesOn(clef).filter((s) => s !== step && noteAtStep(s, clef).note.letter === letter);
       if (others.length === 0) continue;
-      const later: Ev = { step: one(state, others) };
-      const events: Ev[] = [{ step, sign: local }, fill(), fill()];
+      const later: ScoreEvent = { step: one(state, others) };
+      const events: ScoreEvent[] = [{ step, sign: local }, fill(), fill()];
       events.splice(want, 0, later);
       bars = [events.slice(0, 4)];
       wrongAt = want;
     } else {
       // 2/4: the sign in the first bar, the same place after the bar line
       if (want === 1) continue;
-      const second: Ev[] = want === 2 ? [{ step }, fill()] : [fill(), { step }];
+      const second: ScoreEvent[] = want === 2 ? [{ step }, fill()] : [fill(), { step }];
       bars = [[{ step, sign: local }, fill()], second];
       wrongAt = want;
     }
@@ -520,7 +481,7 @@ export const AC53 = (keyOf: KeyChoice, variant?: ContextVariant): Family => ({
   draw: (input) => {
     const { state, want } = input;
     const key = signedKey(input, keyOf);
-    const clef = (input.extra as { clef?: Clef } | undefined)?.clef ?? clefFor(state, 'AC53');
+    const clef = (input.extra as { clef?: Clef } | undefined)?.clef ?? clefInTurn(state, 'AC53');
     let operation = operationOf(input, variant);
     if (operation === 'bar' && want === 1) operation = 'octave';
     // another octave of the letter may not fit on one clef (Si under Fá maior on the treble clef)
@@ -543,7 +504,7 @@ function tiedStretch(input: FamilyDraw, key: ScaleId, clef: Clef) {
   const step = placeOf(input, clef, [letter]);
   const again = evenly(state, 'T9.7:tie:again', ['none', 'none', 'natural'] as const);
   const before = nearPlace(input, clef, step, [step]);
-  const bars: Ev[][] = [
+  const bars: ScoreEvent[][] = [
     [{ step: before }, { step, sign: 'natural', tie: true }],
     [{ step }, { step, sign: again }],
   ];
@@ -559,7 +520,7 @@ export const AC54 = (keyOf: KeyChoice): Family => ({
   draw: (input) => {
     const { state, want } = input;
     const key = signedKey(input, keyOf);
-    const clef = clefFor(state, 'AC54');
+    const clef = clefInTurn(state, 'AC54');
     const { score, sounds } = tiedStretch(input, key, clef);
     const at = evenly(state, 'AC54:at', [2, 3]);
     const right = sounds[at]!;
@@ -594,7 +555,7 @@ export const AC55 = (keyOf: KeyChoice): Family => ({
     const { state, want } = input;
     for (let tries = 0; tries < 50; tries++) {
       const key = signedKey(input, keyOf);
-      const clef = clefFor(state, 'AC55');
+      const clef = clefInTurn(state, 'AC55');
       const { score, sounds, letter } = tiedStretch(input, key, clef);
       const right = sounds[want]!;
       const misread = pitchedNote(letter, right.octave, right.note.accidental === 0 ? alterationOf(key, letter) : 0);

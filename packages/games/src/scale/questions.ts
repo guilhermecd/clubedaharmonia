@@ -9,16 +9,17 @@
  * two cards with the same name are the same answer.
  */
 import {
-  type Clef,
-  type PitchedNote,
-  type WrittenNote,
   belongsToMajor,
+  type Clef,
   midiOf,
   nextInRegister,
   pitchedNote,
+  type PitchedNote,
+  type WrittenNote,
 } from '@clube/theory';
-import type { NoteName, PitchPair } from '../pitch/questions';
 import type { KeyStaff } from '../keysig/questions';
+import { accidentalOfName } from '../pitch/names';
+import type { NoteName, PitchPair } from '../pitch/questions';
 import type { MeterScore } from '../rhythm/meter-questions';
 
 /** What goes in a place: a name (its octave kept for the sound, never shown) or a step (1 ST, 2 T). */
@@ -167,8 +168,6 @@ export function melodyArrives(q: ScaleSequenceQuestion, order: readonly number[]
 
 const goesTheWay = (direction: 'up' | 'down', from: PitchedNote, to: PitchedNote) =>
   direction === 'up' ? midiOf(to) > midiOf(from) : midiOf(to) < midiOf(from);
-
-const accidentalOfName = (name: NoteName): -1 | 0 | 1 => (name.sign === 'sharp' ? 1 : name.sign === 'flat' ? -1 : 0);
 
 /** Empty places right: by the item put there (EM61: by its conditions). */
 export function scaleSequenceRight(q: ScaleSequenceQuestion, order: readonly number[]): number {

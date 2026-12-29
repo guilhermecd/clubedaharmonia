@@ -319,7 +319,7 @@ const inSteps = (note: PitchedNote, clef: Clef, { minStep, maxStep }: Steps) => 
   return step >= minStep && step <= maxStep;
 };
 const otherClef = (clef: Clef): Clef => (clef === 'treble' ? 'bass' : 'treble');
-const clefFor = (state: DrawState, family: string) => evenly<Clef>(state, `clef:${family}`, ['treble', 'bass']);
+const clefInTurn = (state: DrawState, family: string) => evenly<Clef>(state, `clef:${family}`, ['treble', 'bass']);
 
 /** NOM on both clefs: the clef turns evenly, the 17 places of each. */
 const NOM_BOTH: Family = {
@@ -327,7 +327,7 @@ const NOM_BOTH: Family = {
   game: 'lightning',
   options: 4,
   draw: ({ state, want }) => {
-    const clef = clefFor(state, 'NOM');
+    const clef = clefInTurn(state, 'NOM');
     return staffName(state, drawNote(state, notesOn(clef, ALL_17)), clef, want);
   },
 };
@@ -341,7 +341,7 @@ const PAR_N: Family = {
   game: 'pairs',
   draw: ({ state }): PairsQuestion => {
     const samePlace = half(state, 'samePlace');
-    const clefs: readonly Clef[] = ['treble', 'bass', clefFor(state, 'PAR-N')];
+    const clefs: readonly Clef[] = ['treble', 'bass', clefInTurn(state, 'PAR-N')];
     const step = pick(state.random, stepsOf(ALL_17));
     const cards: PairCard[] = [];
     clefs.forEach((clef, i) => {
@@ -414,7 +414,7 @@ const CMP_H: Family = {
   options: 3,
   draw: ({ state, want }): StaffTextQuestion => {
     const right = COMPARED[want]!;
-    const first = clefFor(state, 'CMP-H');
+    const first = clefInTurn(state, 'CMP-H');
     let notes: PitchedNote[];
     if (right === 'same') {
       const note = drawNote(state, ON_BOTH_CLEFS);
@@ -464,7 +464,7 @@ const PN: Family = {
   id: 'PN',
   game: 'place',
   draw: ({ state }) => {
-    const clef = clefFor(state, 'PN');
+    const clef = clefInTurn(state, 'PN');
     const { letter } = drawNote(state, notesOn(clef, { minStep: 0, maxStep: 6 })).note;
     const targets = stepsOf(INSIDE_9).filter((step) => noteAtStep(step, clef).note.letter === letter);
     return placeOn(state, clef, INSIDE_9, { type: 'note', letter }, targets);
@@ -488,7 +488,7 @@ function kp(range: Steps): Family {
     id: 'KP',
     game: 'place',
     draw: ({ state }) => {
-      const clef = clefFor(state, 'KP');
+      const clef = clefInTurn(state, 'KP');
       const keysFrom = (first: PitchedNote) => Array.from({ length: KEY_COUNT }, (_, i) => diatonicShift(first, i));
       const stretches = KEY_STRETCHES[clef]
         .map(parsePitchedNote)
@@ -517,7 +517,7 @@ const PV: Family = {
   id: 'PV',
   game: 'place',
   draw: ({ state }) => {
-    const clef = clefFor(state, 'PV');
+    const clef = clefInTurn(state, 'PV');
     const up = half(state, 'stepUp');
     const note = drawNote(state, notesOn(clef, up ? { minStep: 1, maxStep: 8 } : { minStep: 0, maxStep: 7 }));
     const reference = diatonicShift(note, up ? -1 : 1);
@@ -531,7 +531,7 @@ const PNR: Family = {
   id: 'PNR',
   game: 'place',
   draw: ({ state }) => {
-    const clef = clefFor(state, 'PNR');
+    const clef = clefInTurn(state, 'PNR');
     const side = evenly<Side>(state, 'side', ['above', 'below']);
     const note = drawNote(
       state,
@@ -547,7 +547,7 @@ const TRA: Family = {
   id: 'TRA',
   game: 'place',
   draw: ({ state }) => {
-    const clef = clefFor(state, 'TRA');
+    const clef = clefInTurn(state, 'TRA');
     const reference = drawNote(state, ON_BOTH_CLEFS);
     const { step } = staffPosition(reference, clef);
     return placeOn(state, clef, ALL_17, { type: 'otherClef', reference }, [step]);
@@ -595,7 +595,7 @@ const O11_TOUCH: ReadAndTouch = {
 
 /** The clef, then the stretch (among those with notes of the level), then its notes of the level. */
 function placeToTouch(state: DrawState, level: ReadAndTouch, family: string, enough = 1) {
-  const clef = level.clefs.length === 1 ? level.clefs[0]! : clefFor(state, family);
+  const clef = level.clefs.length === 1 ? level.clefs[0]! : clefInTurn(state, family);
   const pool = level.pool[clef]!;
   const onIt = (s: Stretch) => keysOf(s).filter((key) => inPool(pool, key));
   const stretches = level.stretches[clef]!.filter((s) => onIt(s).length >= enough);

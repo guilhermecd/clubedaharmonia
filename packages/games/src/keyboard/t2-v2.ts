@@ -21,37 +21,37 @@
  * (orientation by the groups of black keys, not knowledge of names): documented here and in the
  * phase record, and not marked with `preparatory`, which qualifies the C08 of T3 only.
  */
-import { T2_SHEET } from '../trail/generated/t2';
-import { type FamilySource, competenciesFrom, levelsInParts, recipeFrom, sheetLevel } from '../v2/from-sheet';
 import {
-  LETTERS,
-  type Letter,
   diatonicShift,
   groupKeys,
   keyboard,
+  type Letter,
+  LETTERS,
   midiOf,
   nextLetter,
   pitchedNote,
   toScientificPitch,
   whiteKeyNote,
 } from '@clube/theory';
+import { type DrawState, evenly, insertedAt } from '../drawing';
 import type { ListenOption, ListenQuestion, Sound } from '../listen/questions';
-import { type DrawState, evenly } from '../drawing';
-import { longestRun } from './rounds';
-import { type Random, pick, randomInt, shuffle } from '../random';
+import { pick, type Random, randomInt, shuffle } from '../random';
 import { balancedPositions } from '../recipe';
+import { T2_SHEET } from '../trail/generated/t2';
+import { competenciesFrom, type FamilySource, levelsInParts, recipeFrom, sheetLevel } from '../v2/from-sheet';
 import { type Family, type LevelSpec, type V2Question, withEvidence } from '../v2/rounds';
 import type {
   FindPrompt,
   FindQuestion,
   KeyAnswer,
   KeyAsk,
-  KeyChoiceQuestion,
   KeyboardView,
+  KeyChoiceQuestion,
   NameQuestion,
   SequenceQuestion,
   TrailQuestion,
 } from './questions';
+import { longestRun } from './rounds';
 
 // ---- competencies
 
@@ -978,7 +978,7 @@ const a1Like = (lengths: readonly number[], shapes: readonly Shape[]): Family =>
         state.random,
         trio.filter((m) => m !== melody),
       );
-      const options = [...others.slice(0, want), melody, ...others.slice(want)];
+      const options = insertedAt(want, melody, others);
       return hearing(state, melody, { prompt: 'whichNames', options: options.map(namesOption), correctIndex: want });
     }
     throw new Error('no melodies for A1');
@@ -1028,7 +1028,7 @@ const A1_O15: Family = {
         state.random,
         trio.filter((m) => m !== melody),
       );
-      const options = [...others.slice(0, want), melody, ...others.slice(want)];
+      const options = insertedAt(want, melody, others);
       return hearing(state, melody, { prompt: 'whichNames', options: options.map(namesOption), correctIndex: want });
     }
     throw new Error('no melodies for A1 of O15');

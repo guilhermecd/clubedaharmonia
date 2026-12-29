@@ -9,20 +9,26 @@ import {
   TRAIL,
   type TrailQuestion,
   drawTrailRound,
+  gradeScaleSequence,
   levelSpec,
+  plannedTrailRound,
+  questionSignatures,
   t11Dimension,
   t11Modality,
 } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { readStoredRound } from '../src/games/stored-question.js';
 import { GamesService } from '../src/games/games.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import {
   answerRound,
+  answerTo,
   api,
   createTestApp,
   joinAsStudent,
   onADayOfTheLatestStage,
+  openPart,
   resetDatabase,
   stageAvailability,
   teacherWithClassroom,
@@ -273,5 +279,100 @@ describe('stage T11 (built: open in homologação, closed in production)', () =>
     expect(await send({ order: [a, b, c] })).toMatchObject({ result: 'correct' });
     expect(await send({ order: [b, a, c] })).toMatchObject({ result: 'correct' });
     expect(await send({ order: [a, a, c] })).toMatchObject({ result: 'partial', isCorrect: false });
+  });
+
+  type Sequence = Extract<TrailQuestion, { kind: 'scaleSequence' }>;
+  const isMotif = (q: TrailQuestion): q is Sequence => q.kind === 'scaleSequence' && q.ask === 'motif';
+  /** Every order of the bank the API accepts as right for a motif. */
+  function rightWays(q: Sequence): number[][] {
+    const places = q.slots.filter((s) => s === null).length;
+    const orders = Array.from({ length: places }).reduce<number[][]>(
+      (all) => all.flatMap((order) => q.bank.map((_, card) => [...order, card])),
+      [[]],
+    );
+    return orders.filter((order) => gradeScaleSequence(q, order) === 'correct');
+  }
+
+  it('every family keeps both signatures from the draw to the round recorded and read back', async () => {
+    homologation();
+    const { classroomId, teacherId } = await teacherWithClassroom(app, 't11-signatures');
+    const user = { id: teacherId, kind: 'teacher' } as never;
+    const families = new Set<string>();
+    const motifs = new Map<string, Sequence>();
+    const differ: string[] = [];
+    for (const [part, level] of LEVELS)
+      for (const variant of part === 'T11.10' ? (['A', 'B', 'C'] as const) : [undefined])
+        for (let seed = 1; seed <= 12; seed++) {
+          const good = variant ? ['A', 'B', 'C'].indexOf(variant) : 0;
+          const fresh = plannedTrailRound(part, level, seed, 0, good);
+          const { sessionId } = await app
+            .get(GamesService)
+            .openTrialRound(user, classroomId, part, level, seed, variant);
+          const { questions } = await prisma.gameSession.findUniqueOrThrow({ where: { id: sessionId } });
+          const read = readStoredRound(questions);
+          if (!read.ok) throw new Error(`${part} N${level}: the recorded round is not read back`);
+          fresh.forEach((q, i) => {
+            const before = questionSignatures(q.question);
+            const raw = (questions as unknown as { question: TrailQuestion }[])[i]!.question;
+            for (const after of [questionSignatures(raw), questionSignatures(read.value[i]!.question)])
+              if (after.arranged !== before.arranged || after.musical !== before.musical)
+                differ.push(`${part} N${level} ${q.evidence!.family}`);
+            families.add(q.evidence!.family);
+            const kept = read.value[i]!.question;
+            if (isMotif(kept)) motifs.set(questionSignatures(kept).musical, kept);
+          });
+        }
+    expect([...new Set(differ)]).toEqual([]);
+    expect(families.size).toBe(48);
+
+    // a motif with many right ways is one question, whichever way is the one recorded
+    const rules = new Set<string>();
+    let manyWays = 0;
+    for (const [signature, motif] of motifs) {
+      rules.add(JSON.stringify(motif.motif));
+      const ways = rightWays(motif);
+      expect(ways.length).toBeGreaterThan(0);
+      if (ways.length > 1) manyWays++;
+      for (const answer of ways) {
+        const other = questionSignatures({ ...motif, answer });
+        expect(other.musical).toBe(signature);
+        expect(other.arranged).toBe(questionSignatures(motif).arranged);
+      }
+    }
+    expect(rules.size).toBe(6);
+    expect(manyWays).toBeGreaterThan(0);
+  }, 120_000);
+
+  it('the memory of the rounds recognises a motif recorded and answered in another right way', async () => {
+    homologation();
+    const { token, classroomId, inviteCode } = await teacherWithClassroom(app, 't11-memory');
+    const lia = await joinAsStudent(app, inviteCode, 'Lia');
+    await openPart(app, token, classroomId, 'T11.9');
+    const drawn: TrailQuestion[][] = [];
+    let otherWay = 0;
+    for (let round = 0; round < 6; round++) {
+      const { body } = await post('/trail/rounds', lia.token, { substage: 'T11.9', cardSeen: true }).expect(200);
+      const session = await prisma.gameSession.findUniqueOrThrow({ where: { id: body.sessionId } });
+      // the round of the API (history read from the database) is the one of the questions as drawn
+      const fresh = plannedTrailRound('T11.9', session.level!, session.seed!, round, 0, drawn.slice(-3).reverse());
+      const read = readStoredRound(session.questions);
+      expect(read.ok && read.value.map((q) => q.question)).toEqual(fresh.map((q) => q.question));
+      for (const [position, { question }] of fresh.entries()) {
+        // the motifs right, in another way than the recorded one; the rest wrong, to stay on the level
+        const other = isMotif(question)
+          ? rightWays(question).find((way) => way.join() !== question.answer.join())
+          : undefined;
+        const sent = await post(`/games/sessions/${body.sessionId}/answers`, lia.token, {
+          position,
+          ...(other ? { order: other } : answerTo(question, isMotif(question))),
+        }).expect(200);
+        expect(sent.body.result === 'correct').toBe(isMotif(question));
+        if (other) otherWay++;
+      }
+      const after = await prisma.gameSession.findUniqueOrThrow({ where: { id: body.sessionId } });
+      expect(after.questions).toEqual(session.questions);
+      drawn.push(fresh.map((q) => q.question));
+    }
+    expect(otherWay).toBeGreaterThan(0);
   });
 });

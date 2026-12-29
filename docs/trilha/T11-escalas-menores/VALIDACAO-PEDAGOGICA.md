@@ -33,4 +33,10 @@ C23.c e d: cobertura de relações e produção não é completa nas cotas-base;
 
 ## Atualização v1.1
 
+V3 (acrescentado em 29/12/2026, T11-I01 e T11-I02):
+
+- **Decorar ou entender:** nos níveis em que as questões mais voltam (T11.5 N1, T11.3 N1, T11.6 N1 e revisão refeita), pedir que o aluno explique a resposta e resolva um item equivalente que ainda não viu.
+- **Transferência da T11.5 N1 para a N2:** depois da N1, só em Lá menor, observar se o aluno eleva o grau 7 em Mi, Si, Ré e Sol sem ajuda, separando quem procura "Sol♯" de quem procura o grau 7. Registrar o acerto na primeira questão de cada tônica nova.
+- Se a repetição estiver levando a decorar, a decisão T11-I01 volta para o Guilherme.
+
 V2: testar as quatro alternativas de EMN20 e as variantes EMN04; V5: medir transferência C22 sem inferir domínio por passagem. CP mantém 42 itens por momento.

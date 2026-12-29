@@ -8,7 +8,7 @@
 |---|---|---|
 | Aprovação pedagógica do proprietário | **Aprovada** (pedido de integração do proprietário em 20/12/2026, nos mesmos termos da T10) | Escopo, 10 partes, 23 níveis e objetivos, 48 famílias, 25 receitas, C23, decisões T11-P01 a T11-P21 e atualizações T11-R01 a T11-R04. |
 | Validação empírica (V1–V5) | **Não iniciada** | Nenhum parecer de César e Renan, teste técnico, sessão com alunos, comparação D11 × híbrido ou retenção. A aprovação não declara eficácia nem aptidão para produção. |
-| Implementação | **Feita** em 29/12/2026, em revisão | Registro em [IMPLEMENTACAO](IMPLEMENTACAO.md). Em 20/12/2026 não havia código, e o `CONFIGURACAO.yaml` é organização local da proposta: não é configuração ativa, API nem esquema `clube-trilha/1`; o adaptador para os consumidores YAML continua pendente. |
+| Implementação | **Feita** em 29/12/2026; aprovada pelo proprietário na revisão do PR #90 (T11-I01 a I06) | Registro em [IMPLEMENTACAO](IMPLEMENTACAO.md). Em 20/12/2026 não havia código, e o `CONFIGURACAO.yaml` é organização local da proposta: não é configuração ativa, API nem esquema `clube-trilha/1`; o adaptador para os consumidores YAML continua pendente. |
 | Ativação | **Não ativada em produção** | Aberta só na homologação e no desenvolvimento. Híbrido inativo (`pilot_active: false`), CP inativo e sem bloqueio (`CP_experimental.active: false`). |
 
 A autoauditoria ([AUDITORIA](AUDITORIA.md)) e a conferência ([CONFERENCIA](CONFERENCIA.md)) do pacote não são parecer independente.

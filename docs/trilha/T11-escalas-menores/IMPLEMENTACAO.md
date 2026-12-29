@@ -1,11 +1,11 @@
 # T11 · Implementação (fase 13)
 
-Registro da implementação da T11 (branch `feat/t11-escalas-menores`, 29/12/2026). A fonte é a [FICHA](FICHA.md) (normativa) e o [CONFIGURACAO.yaml](CONFIGURACAO.yaml) (dados) desta pasta, aprovados pelo Guilherme em 20/12/2026 ([registro](APROVACAO-E-INTEGRACAO.md)). Objetivos, receitas, cotas, progressão e correção são os da ficha; o que ela deixou em aberto está em [Decisões a revisar](#decisões-a-revisar).
+Registro da implementação da T11 (branch `feat/t11-escalas-menores`, 29/12/2026). A fonte é a [FICHA](FICHA.md) (normativa) e o [CONFIGURACAO.yaml](CONFIGURACAO.yaml) (dados) desta pasta, aprovados pelo Guilherme em 20/12/2026 ([registro](APROVACAO-E-INTEGRACAO.md)). Objetivos, receitas, cotas, progressão e correção são os da ficha; o que ela deixou em aberto está em [Decisões](#decisões).
 
 | | Situação |
 |---|---|
 | **Implementação** | completa: 10 partes, 23 níveis e objetivos, 48 famílias, 25 receitas, 23 cartões, 11 figurinhas |
-| **Decisões desta fase** | **propostas**, aguardando a revisão do Guilherme |
+| **Decisões desta fase** | pedagógicas **aprovadas** pelo Guilherme em 29/12/2026 ([T11-I01 a I06](REGISTRO-DE-DECISOES.md#decisões-da-implementação-29122026)); a repetição entre rodadas, provisoriamente, até a V3 |
 | **Disponibilidade** | aberta na homologação e no desenvolvimento (`STAGE_AVAILABILITY=implemented`); fechada em produção (`AUTHORIZED_STAGES` continua T1–T4) |
 | **Validação pedagógica** | V1–V5 não iniciadas ([protocolo](VALIDACAO-PEDAGOGICA.md)); nenhum especialista nem aluno avaliou a T11 |
 | **Fora desta fase** | laboratório (Fá♯ e Dó menor), modelo híbrido, CP da C23, dia 30 |
@@ -23,18 +23,18 @@ Registro da implementação da T11 (branch `feat/t11-escalas-menores`, 29/12/202
 
 **Banco:** nenhuma migração. D11: **34 rodadas boas** no mínimo.
 
-## Decisões a revisar
+## Decisões
 
 Nenhuma muda objetivo, cota ou critério de passagem.
 
-**Pedagógicas (precisam da sua aprovação)**
+**Pedagógicas (aprovadas em 29/12/2026; texto normativo no [registro](REGISTRO-DE-DECISOES.md#decisões-da-implementação-29122026))**
 
-1. **Repetição entre rodadas** nos níveis de conteúdo finito: veja [Diversidade](#diversidade). Recomendo aceitar como fluência até a V3.
-2. **T11.5 N1 tem um conteúdo só** (Sol → Sol♯ em Lá menor, a única tônica da ficha): as dez questões mudam de representação (nomes, pauta, clave, registro, som), não de música.
-3. **Revisão T11.10 com tônica fixa:** a ficha fixa a tônica de cada família nas formas A, B e C. EMN02, EMN07, EMN25 e EMN29 ficam com **uma** questão possível; quem repete a forma depois de uma rodada ruim vê a mesma. É a mesma incompatibilidade com "novo item" registrada na T9 (T9-CS1).
-4. **Cartão com o modelo da ficha:** Lá menor natural (T11.2 N1), Sol → Sol♯ (T11.5 N1) e Lá harmônica (T11.5 N3) estão no cartão porque a ficha os prescreve, e também são perguntados no nível. Na T11.3, ao contrário, Dó maior/Lá menor sai das perguntas EMN10 e EMN11 do N1, por estar no cartão.
-5. **EMN44 (motivo) aceita toda resposta que cumpra as condições,** não só a guardada; três dos seis motivos têm uma solução só.
-6. **EMN32: sinal de precaução é aceito** (♭ que a armadura já dá, depois da barra); sinal errado no lugar certo é `~`.
+1. **Repetição entre rodadas** nos níveis de conteúdo finito: veja [Diversidade](#diversidade). Aceita provisoriamente, sujeita à V3 (T11-I01).
+2. **T11.5 N1 tem um conteúdo só** (Sol → Sol♯ em Lá menor, a única tônica da ficha): as dez questões mudam de representação (nomes, pauta, clave, registro, som), não de música. Mantida (T11-I02); a V3 olha a transferência na T11.5 N2.
+3. **Revisão T11.10 com tônica fixa:** a ficha fixa a tônica de cada família nas formas A, B e C. EMN02, EMN07, EMN25 e EMN29 ficam com **uma** questão possível; quem repete a forma depois de uma rodada ruim vê a mesma. É a mesma incompatibilidade com "novo item" registrada na T9 (T9-CS1). Mantida, com as exceções enumeradas na T11-I03.
+4. **Cartão com o modelo da ficha:** Lá menor natural (T11.2 N1), Sol → Sol♯ (T11.5 N1) e Lá harmônica (T11.5 N3) estão no cartão porque a ficha os prescreve, e também são perguntados no nível. Na T11.3, ao contrário, Dó maior/Lá menor sai das perguntas EMN10 e EMN11 do N1, por estar no cartão. Aceito onde a ficha prevê (T11-I04).
+5. **EMN44 (motivo) aceita toda resposta que cumpra as condições,** não só a guardada; três dos seis motivos têm uma solução só. Aprovado (T11-I05).
+6. **EMN32: sinal de precaução é aceito** (♭ que a armadura já dá, depois da barra); sinal errado no lugar certo é `~`. Aprovado (T11-I06).
 
 **Técnicas**
 
@@ -77,6 +77,12 @@ Os outros sete níveis ficam entre 0,3% e 6,3%. Na revisão, a medição repete 
 
 **Leitura:** são tabelas curtas que a ficha quer de cor (relativas, graus 3, 6 e 7 em cinco tônicas). Mudar cota ou acrescentar tônica só para melhorar o número contraria a ficha. **O risco real é o aluno decorar a resposta em vez de entender;** é o que a V3 precisa olhar, começando por T11.5 N1 e T11.3 N1.
 
+### Assinaturas antes e depois do banco
+
+Conferidas em 29/12/2026 (`apps/api/test/t11.e2e.test.ts`): 300 rodadas gravadas em `game_sessions` (12 de cada nível e de cada forma da revisão) e lidas de volta, com as 48 famílias. As duas assinaturas de cada questão são iguais no sorteio, no registro lido do banco e depois do leitor validado.
+
+No motivo (EMN44), a resposta guardada não entra na assinatura: trocada por qualquer outra resposta que a correção aceita, nos seis motivos, a assinatura é a mesma. Pela API, seis rodadas seguidas de um aluno que responde o motivo de outra forma certa saem iguais ao sorteio com o histórico esperado, e a rodada gravada não muda com a resposta.
+
 ### Correção musical e som
 
 - Cada questão de 1.000 rodadas é resolvida de novo por uma tabela das quinze escalas digitada à mão, sem usar o código do jogo: todas têm uma resposta certa só (nas de opção).
@@ -112,7 +118,7 @@ Outra limitação: a T11 precisou de textos escolhidos por `mode`, porque as fra
 
 ## Pendências
 
-- **Computador 1280×800, T11.7 N1:** na pergunta com pauta e teclado, a borda de baixo do "Pronto" passa alguns pixels da janela (o texto aparece). É o layout comum do Ache no instrumento, que esta fase não mudou.
-- **Revisão do Guilherme:** decisões 1 a 6.
+- **"Pronto" cortado em 1280×800** na pergunta com pauta e teclado (T11.7 N1): correção no componente compartilhado, registrada em [arquitetura.md, seção 6](../../arquitetura.md#pendência-pronto-cortado-em-1280800).
+- **EMN13 na forma C volta depois de três rodadas** (50% na medição): a resposta gira com o número da rodada, e "relativa" e "homônima" têm uma questão cada. Vem do rodízio, não do currículo; fica fora das exceções da T11-I03. Pode melhorar num ajuste futuro do gerador, sem mudar a ficha.
 - **V1–V5** e as pendências do [registro de decisões](REGISTRO-DE-DECISOES.md); calibração do som em aparelhos reais.
 - **Abrir em produção:** acrescentar `T11` a `AUTHORIZED_STAGES`, só com autorização. **Reverter:** tirar a etapa de `STAGES`; não há migração a desfazer.

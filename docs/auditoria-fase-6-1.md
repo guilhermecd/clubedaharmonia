@@ -118,6 +118,7 @@ lento no CI: o passo do `grep` leva menos de 1 s; os testes da T2 ficaram mais r
    até haver motivo.
 7. Atualizações de patch/minor disponíveis (Nest 12.7, Vite 8.4.4, Playwright 1.66.1...); nenhuma
    dependência obsoleta. Atualizar num PR próprio (o Playwright precisa trocar a imagem do CI junto).
+8. **32 exports sem uso nos geradores e contratos das etapas** (prioridade baixa; achados na limpeza do motor, PR #86, e já sem uso antes da Fase 11.1): por exemplo `pickMeter` (T6), `figureKey` (T5), `pickOne`, `signKey` e `soundOfRun` (T8), `keyIdOf` e `namesOfKey` (T9), `pathsOf` (T7), `MAX_LONG` (`drawing.ts`), `PublicKind`. A lista completa sai da busca descrita em [COMPARATIVO-MOTOR-GLOBAL.md](auditorias/repetitividade/COMPARATIVO-MOTOR-GLOBAL.md), seção 6. Tirar num PR próprio, junto de outra mudança na etapa, sem urgência.
 
 ## 6. Preparação para a T5–T12
 

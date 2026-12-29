@@ -6,6 +6,7 @@
 
 import {
   type Clef,
+  type IntervalClass,
   type KeySignSymbol,
   type Letter,
   type PitchedNote,
@@ -37,6 +38,7 @@ import {
   gradeFill,
   gradeRhythmSequence,
 } from '../rhythm/questions';
+import type { IntervalQuestion } from '../interval/questions';
 import type { MeterQuestion, MeterScore } from '../rhythm/meter-questions';
 import { type ScaleSequenceQuestion, gradeScaleSequence, scaleSequenceFits } from '../scale/questions';
 import {
@@ -159,7 +161,29 @@ export type FindPrompt =
    * of the bar decide it, never the place alone. With several notes, every place is graded in order
    * (`gradeKeyStaffRow`).
    */
-  | { readonly type: 'keyStaff'; readonly staff: KeyStaff };
+  | { readonly type: 'keyStaff'; readonly staff: KeyStaff }
+  /** T10 (IN14): "A partir do Lá (tecla acesa), toque 3 semitons abaixo". Any spelling: the key counts. */
+  | {
+      readonly type: 'semitones';
+      readonly from: PitchedNote;
+      readonly value: number;
+      readonly direction: 'up' | 'down';
+    }
+  /**
+   * T10 (IN22, IN43, IN44): "A partir do Mi, toque uma 6ª menor acima". Without a direction, the
+   * perfect unison: the lit key itself.
+   */
+  | {
+      readonly type: 'interval';
+      readonly from: PitchedNote;
+      readonly interval: IntervalClass;
+      readonly direction?: 'up' | 'down';
+    }
+  /**
+   * T10 (IN72): "Começa no Ré (tecla acesa). Ouça e toque a segunda nota": the sound has the two
+   * notes; the key tapped stays silent until the answer (`confirm`).
+   */
+  | { readonly type: 'heard'; readonly from: PitchedNote; readonly sound: Sound };
 
 /** Ache no instrumento: tap a key, a group, or every key with a name. */
 export interface FindQuestion {
@@ -200,6 +224,9 @@ export interface FindQuestion {
    * exact set is ✓, some of it with no wrong key ~, any wrong key ✗.
    */
   readonly multiSelect?: boolean;
+  /** T10 (IN72): heard to its end, with the sound on, before the key is sent. */
+  readonly mustHear?: boolean;
+  readonly soundRequired?: boolean;
 }
 
 /**
@@ -497,7 +524,40 @@ export type PlacePrompt =
    * each moved to its place; only the places are written (the key signature gives the signs), and
    * the answer is the place of each note, in order (`{ steps }`).
    */
-  | { readonly type: 'row'; readonly names: readonly NoteName[] };
+  | { readonly type: 'row'; readonly names: readonly NoteName[] }
+  /**
+   * T10 (IN24, IN33, IN41, IN46, IN47, IN75): "A partir do Fá, escreva uma 3ª menor acima". The start is
+   * the fixed note (`context`); the name and the sign are the answer, never told. IN75 also shows the
+   * scale the note belongs to. Isolated notes: no sign goes from one to the other.
+   */
+  | {
+      readonly type: 'interval';
+      readonly from: PitchedNote;
+      readonly interval: IntervalClass;
+      readonly direction?: 'up' | 'down';
+      readonly scale?: NoteName;
+    }
+  /** T10 (IN12): "A partir do Mi, escreva a 6ª acima, sem alteração": the number alone. */
+  | {
+      readonly type: 'number';
+      readonly from: PitchedNote;
+      readonly number: number;
+      readonly direction: 'up' | 'down';
+    }
+  /** T10 (IN35, IN49): "Dó–Lá: mude a chegada para formar uma 6ª menor": it starts as written (`to`). */
+  | {
+      readonly type: 'change';
+      readonly from: PitchedNote;
+      readonly to: PitchedNote;
+      readonly interval: IntervalClass;
+    }
+  /** T10 (IN54): "Mantenha o Fá e escreva o Dó uma oitava acima": `kept` is the fixed note. */
+  | {
+      readonly type: 'invert';
+      readonly kept: PitchedNote;
+      readonly moved: PitchedNote;
+      readonly direction: 'up' | 'down';
+    };
 
 /** Ponha na pauta: the student moves a note up and down the staff. Places are steps above the bottom line. */
 export interface PlaceQuestion {
@@ -694,7 +754,9 @@ export type TrailQuestion =
   | ScaleSequenceQuestion
   // T9
   | KeySignatureQuestion
-  | KeyPairsQuestion;
+  | KeyPairsQuestion
+  // T10
+  | IntervalQuestion;
 
 /** The kinds of question the app draws and shows (content 2.0). */
 export const QUESTION_KINDS = [
@@ -724,6 +786,7 @@ export const QUESTION_KINDS = [
   'scaleSequence',
   'keySignature',
   'keyPairs',
+  'noteInterval',
 ] as const satisfies readonly TrailQuestion['kind'][];
 
 // every kind of TrailQuestion is in the list
@@ -1168,9 +1231,11 @@ function gradeSpelledPlace(question: PlaceQuestion, answer: TrailAnswer): TrailG
   const asked = spelledTarget(question);
   const step = 'step' in answer ? answer.step : undefined;
   const sign = 'sign' in answer ? answer.sign : undefined;
+  // T10: isolated notes, the fixed one alters nothing after it
+  const inForce = isolatedPlace(prompt) ? undefined : context;
   const pitchAt = (at: number, written: PrintedSign) => {
     // no sign keeps the alteration written before it at the same place in the bar
-    const held = context && context.step === at ? (accidentalOfSign(context.sign) ?? 0) : 0;
+    const held = inForce && inForce.step === at ? (accidentalOfSign(inForce.sign) ?? 0) : 0;
     return midiOf(noteAtStep(at, clefSign)) + (accidentalOfSign(written) ?? held);
   };
   const letterOf = (at: number) => noteAtStep(at, clefSign).note.letter;
@@ -1194,9 +1259,13 @@ function gradeSpelledPlace(question: PlaceQuestion, answer: TrailAnswer): TrailG
   function sameSign(written: PrintedSign): boolean {
     if (written === asked.sign) return true;
     const courtesy = prompt.type !== 'spelled' && asked.sign === 'none' && written === 'natural';
-    return courtesy && !(context && context.step === target);
+    return courtesy && !(inForce && inForce.step === target);
   }
 }
+
+/** T10: the fixed note and the one to write are isolated, never in the same bar: each has its own sign. */
+export const isolatedPlace = (prompt: PlacePrompt): boolean =>
+  prompt.type === 'interval' || prompt.type === 'number' || prompt.type === 'change' || prompt.type === 'invert';
 
 /** The letter and the sign a place with signs asks for: told by the prompt (T7) or secret (T8). */
 function spelledTarget(question: PlaceQuestion): { letter: Letter; sign: PrintedSign } {

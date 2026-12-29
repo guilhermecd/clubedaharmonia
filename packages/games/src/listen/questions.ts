@@ -72,6 +72,11 @@ export const gainOfDb = (db: number): number => 10 ** (db / 20);
 /** What one "Som" button plays. */
 export interface Sound {
   readonly events: readonly SoundEvent[];
+  /**
+   * T10: seconds the whole sound takes on the screen, when it goes on in silence after its last event
+   * (two notes together last as long as two in a row: the length never tells which it is).
+   */
+  readonly length?: number;
 }
 
 /** What the question asks, one text each. */
@@ -206,6 +211,18 @@ export const LISTEN_PROMPTS = [
   't9WhichSign', // [AC61] "Que sinal a nota marcada precisa para soar assim?"
   't9CheckPlay', // [AC62] "A execução seguiu a partitura?"
   't9WhichPlay', // [AC63] "Qual execução segue a partitura?"
+  // T10 (sheet 1.0, families in brackets): piano, 500 ms a note, an attack every 650 ms; distances in
+  // semitones, never a spelling; every sound heard to its end with the sound on before answering
+  't10Presentation', // [IN01] "As duas notas soaram uma depois da outra ou juntas?"
+  't10WhichTimeline', // [IN03] "Qual desenho mostra o que você ouviu?"
+  't10Movement', // [IN04] "Da primeira para a segunda nota, o som subiu, desceu ou ficou igual?"
+  't10Wider', // [IN58, IN64, IN68] "Qual par tem a maior distância?"
+  't10Narrower', // [IN64, IN68] "Qual par tem a menor distância?"
+  't10SameDistance', // [IN59, IN63, IN66] reference first: "Qual tem a mesma distância do modelo?"
+  't10Widest', // [IN60] three sounds: "Qual dos três tem a maior distância?"
+  't10Distance', // [IN61, IN62, IN65, IN67, IN69, IN71] "Quantos semitons há entre as duas notas?"
+  't10WhichDistance', // [IN70] "Qual par tem 3 semitons?" (`semitones`)
+  't10BetweenAttacks', // [IN79] "Qual a distância entre a 2ª e a 3ª nota?" (`between`)
 ] as const;
 export type ListenPrompt = (typeof LISTEN_PROMPTS)[number];
 
@@ -271,6 +288,9 @@ export const TEXT_ANSWERS = [
   'signNatural',
   'signSharp',
   'signFlat',
+  // T10 (IN01): "Melódico: uma depois da outra" and "Harmônico: juntas"
+  'melodic',
+  'harmonic',
 ] as const;
 export type TextAnswer = (typeof TEXT_ANSWERS)[number];
 
@@ -318,7 +338,11 @@ export type ListenOption =
   /** T9 (AC59): a staff with its key signature and the notes written. */
   | { readonly kind: 'keyStaff'; readonly value: KeyStaff }
   /** T9 (AC60): a key signature alone, on the clef of the question's staff. */
-  | { readonly kind: 'keySignature'; readonly value: KeyStaff };
+  | { readonly kind: 'keySignature'; readonly value: KeyStaff }
+  /** T10: a distance ("5 semitons"); never a class, since the ear does not tell the spelling. */
+  | { readonly kind: 'semitones'; readonly value: number }
+  /** T10 (IN03): a still drawing of two notes in time, one after the other or together. No names. */
+  | { readonly kind: 'timeline'; readonly value: 'sequence' | 'together' };
 
 /** Ouça e responda. */
 export interface ListenQuestion {
@@ -400,6 +424,10 @@ export interface ListenQuestion {
   readonly reviewOf?: string;
   /** T1 v2.0 (X2): the right options, in any order (never sent to the screen); `correctIndex` is the first. */
   readonly correctSet?: readonly number[];
+  /** T10 (IN70): the distance asked for, in semitones. */
+  readonly semitones?: number;
+  /** T10 (IN79): the attack (from 1) the distance starts on; it goes to the next one. */
+  readonly between?: number;
   /** T5 (PI): the length asked for, in beats. */
   readonly beats?: number;
   /** T5 (AS, LA): the figure or the line written, to find among the sounds. */

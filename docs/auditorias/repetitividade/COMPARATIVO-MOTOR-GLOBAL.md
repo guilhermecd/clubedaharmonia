@@ -187,3 +187,48 @@ A troca de EM04 por EM05 na T8.10 B e a decisão da T9.9 B são do PR #85; esta 
 - O universo de cada família é o que a amostra encontrou: um limite inferior do real. Questão rara pode não aparecer; nesse caso a repetição fica indeterminada, nunca inevitável.
 - Uma regra da ficha que restringe o sorteio, como o turno das formas do SG na T3.3, aparece como evitável. É por isso que uma exceção precisa da decisão registrada.
 - Os números são de simulação, não de uso real; a sobreposição entre rodadas depende do histórico de cada aluno.
+
+## 8. Encerramento do ciclo de evolução do motor (29/12/2026)
+
+Integrado no PR #86 (merge `e351370`), com o CI verde no SHA final `43385a9`. Na `main`, depois do merge, passam games 1.273, API 591, web 336, theory 141 e i18n 3, além de lint, formatação, tipos e links. Com isso se encerram as Frentes A (PR #82), B (PR #83) e C (PR #84), as correções de consistência (PR #85) e a rodada inteira (PR #86).
+
+**Resolvido:**
+
+- **Dentro da rodada:** na régua da auditoria, a repetição média caiu de 2,78% (antes da Frente A) para 0,22%. Na assinatura do produto, a repetição evitável caiu de 3.860 (com as Frentes A, B e C e o #85) para 141 em 1.860.000 questões, e nenhuma unidade passa de 1%.
+- **Reembaralhamento:** a mesma questão só reembaralhada praticamente sumiu.
+- **Memória entre rodadas:** funciona também na API, com a assinatura estável depois do banco.
+- **Guarda permanente:** cobre sozinha todo nível futuro.
+
+**Limitações aceitas pelo Guilherme:**
+
+- **Repetição evitável:** as 9 unidades que sobram ficam abaixo de 0,7%.
+- **T5.3 N1 e T5.7 N1:** a repetição é curricular (T5-FC2, T5-FC5).
+- **Fluência:** os 11 níveis registrados como fluência.
+- **Sobreposição entre rodadas:** sobe pouco.
+- **Custo de sorteio:** em média, cerca de 0,3 ms a mais.
+
+**Rejeitado:**
+
+- construir Ré a Ré com as notas de Dó maior como variação de Dó maior;
+- T4.1 N1 com REF ×1 · CLV ×3 (T4-FC1);
+- FV ×3 · VC ×4 na T5.3 N1;
+- AC15 e AC22 no lugar de AC13 e AC20 na T9.9 B.
+
+**Depende de validação pedagógica (com professores e alunos, nas validações V1–V5 de cada etapa):**
+
+- **T8.1 N2:** duração e dificuldade da rodada com 1 construção inteira (V3 da T8).
+- **T3.4 N1 e T3.5 N1:** cotas adiadas (T3-FC3).
+- **T9.9 B:** 2 das 10 questões voltam iguais quando a variante é refeita (T9-CS1). Fica decidir entre aceitar ou rever o "resolva um novo item" da ficha.
+- **Fluência:** os 11 níveis aceitos como fluência (T3, T5, T6, T8 e T9; entre eles a T5.3 N1), e a receita mantida da T5.7 N1 (T5-FC5).
+- **Sobreposição alta:** nos níveis com poucas questões, como a T4.1 N1 (60% com a rodada anterior, "crítica" pelo limiar diagnóstico) e a T6.8 N1 (cerca de 80%, piso estrutural).
+
+**A acompanhar em produção:** os números de repetição são de simulação. O tempo de sorteio da T2.7 N3 (p95 de cerca de 30 ms, pior de cerca de 100 ms) e da T5.7 N1 (cerca de 17 ms em média).
+
+**Antes de retomar a T10:**
+
+- **Diretriz de receitas:** avaliar cada receita com os scripts desta pasta antes da aprovação: quantas questões cada família dá, quantas a receita pede, a repetição dentro da rodada e a sobreposição entre rodadas. Família com menos questões do que a cota exige decisão registrada, nunca exceção silenciosa.
+- **Regra mais rigorosa da ficha:** a ficha da T10 pede "não repetir estímulo semântico em rodada". Os níveis dela devem entrar em `STRICTER` com limite 0 no PR que construir a etapa; a guarda já os percorre sozinha.
+- **Geradores novos:** todo estado da rodada fica no `DrawState`. Família em que o lugar da resposta decide o estímulo usa `eachPlaceOnce` ou regra própria de posições (a T5-CS1 mostrou o risco de deixar isso ao balanceamento comum). As regras da ficha sobre posições ficam no gerador, não no acaso.
+- **Som:** vale a diretriz do som conferido contra a música.
+- **Etapas ainda sem validação:** a T6 à T9 continuam fechadas em produção, à espera da validação V1–V5. Construir a T10 sobre elas sem esse retorno é risco de retrabalho, e a decisão de retomar é do Guilherme.
+

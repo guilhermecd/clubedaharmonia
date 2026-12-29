@@ -14,7 +14,7 @@ Diagnóstico de 28/12/2026 sobre quanto as rodadas da T1 à T9 repetem questões
 | [MATRIZ.md](MATRIZ.md) | a matriz completa das 186 unidades, com a memória da Fase 11.2, as cotas da Fase 11.3 e a rodada inteira |
 | [EXEMPLOS.md](EXEMPLOS.md) | rodadas reais sucessivas do diagnóstico, com as repetições marcadas |
 
-**Situação:** Frente A integrada na Fase 11.1 (PR #82) e Frente B na Fase 11.2 (PR #83), ambas encerradas. Frente C decidida e integrada na Fase 11.3 (PR #84) e encerrada; as correções de consistência da T6.8, T8.10 B e T9.9 B foram integradas no PR #85. A rodada inteira e a guarda permanente de diversidade, evolução do motor compartilhado, estão em revisão ([comparativo](COMPARATIVO-MOTOR-GLOBAL.md)).
+**Situação:** Frente A integrada na Fase 11.1 (PR #82) e Frente B na Fase 11.2 (PR #83), ambas encerradas. Frente C decidida e integrada na Fase 11.3 (PR #84) e encerrada; as correções de consistência da T6.8, T8.10 B e T9.9 B foram integradas no PR #85. A rodada inteira e a guarda permanente de diversidade, evolução do motor compartilhado, foram integradas no PR #86, e o ciclo de evolução do motor está encerrado ([comparativo](COMPARATIVO-MOTOR-GLOBAL.md), seção 8).
 
 ## Reproduzir
 

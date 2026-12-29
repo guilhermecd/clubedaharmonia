@@ -23,70 +23,72 @@ Diferença para o protótipo da revisão: o protótipo escolhia entre as rodadas
 
 ## 3. Resultados
 
-Motor real, 186 unidades (todo nível e toda variante de revisão), 1.000 rodadas por unidade em 100 sequências de 10, cada rodada com a memória das 3 anteriores: 1.860.000 questões. A referência é a `main` depois da Fase 11.3 (`2b09d4c`).
+Motor real, 186 unidades (todo nível e toda variante de revisão), 1.000 rodadas por unidade em 100 sequências de 10, cada rodada com a memória das 3 anteriores: 1.860.000 questões. A referência é a `main` com as correções de consistência (PR #85, `a3e1443`), reproduzida no mesmo código com `ROUNDS_TRIED` = 1 e o gerador EQ de antes; cada lado gravou numa pasta própria (`dados/main-a3e1443`, `dados/motor-global-final`).
 
 ### 3.1 Repetição dentro da rodada, pela assinatura do produto
 
-| | Antes (`main`) | Protótipo | Definitivo | Definitivo + T5-CS1 |
-|---|---|---|---|---|
-| Repetições na rodada | 6.790 | 2.387 | 2.390 | 2.190 |
-| Forçadas pelo universo | 2.000 | 2.000 | 2.000 | 2.000 |
-| Evitáveis | 4.790 | 387 | 390 | 190 |
-| Evitáveis: posição / colapso / amostragem | 1.049 / 3.205 / 536 | 109 / 184 / 94 | 108 / 185 / 97 | — |
-| Unidades com alguma evitável | 38 | 12 | 12 | 11 |
-| Unidades com 1% ou mais evitável | 16 | 1 | 1 | 0 |
+| | Antes (`main`) | Depois (rodada inteira + T5-CS1) |
+|---|---|---|
+| Repetições na rodada | 5.860 | 2.141 |
+| Forçadas pelo universo | 2.000 | 2.000 |
+| Evitáveis | 3.860 | 141 |
+| Evitáveis: posição / colapso / amostragem | 1.049 / 2.304 / 507 | 17 / 92 / 32 |
+| Unidades com alguma evitável | 36 | 9 |
+| Unidades com 1% ou mais evitável | 14 | 0 |
 
 As 2.000 forçadas são da T5.3 N1 (FV ×4, 3 figuras) e da T5.7 N1 (AI ×4, 3 figuras ouvidas): uma por rodada em cada, decididas como estão (T5-FC2 e T5-FC5).
 
-As 190 evitáveis que sobram ficam em 11 unidades, todas abaixo de 1%: T9.4 N1 0,68%, T6.8 N1 0,46%, T2.5 N1 0,34%, T3.3 N1 0,11%, T5.3 N3 0,10%, T8.3 N1 0,07%, T3.1 N1 0,05%, T5.8 N1 0,04%, T6.8 N2 0,03%, T3.4 N1 e T9.4 N2 0,01%.
+As 141 evitáveis que sobram ficam em 9 unidades, todas abaixo de 1%: T9.4 N1 0,68%, T2.5 N1 0,34%, T3.3 N1 0,11%, T5.3 N3 0,10%, T8.3 N1 0,07%, T3.1 N1 0,05%, T5.8 N1 0,04%, T3.4 N1 e T9.4 N2 0,01%. As 14 que passavam de 1% antes eram T9.4 N1 5,42%, T2.5 N1 5,01%, T8.3 N1 2,91%, T6.3 N1 2,69%, T5.8 N1 2,45%, T5.3 N3 2,24%, T5.4 N1 2,01%, T3.1 N1 1,85%, T3.5 N1 1,77%, T3.3 N1 1,61%, T5.2 N2 1,45%, T8.3 N2 1,43%, T4.1 N1 1,21% e T6.2 N2 1,17%.
 
-**As três unidades acima de 1% no protótipo** (T5.3 N1, T5.7 N1 e T5.4 N1):
+**As três unidades acima de 1% no protótipo da revisão** (T5.3 N1, T5.7 N1 e T5.4 N1):
 
 - **T5.3 N1 e T5.7 N1:** a primeira classificação, feita lugar a lugar, atribuía parte da repetição a posição e colapso. Julgada por família na rodada inteira, toda ela é forçada pelo universo: a família pede 4 e o currículo do nível tem 3 figuras. É repetição comprovadamente inevitável, com a decisão registrada (T5-FC2 e T5-FC5).
-- **T5.4 N1 (2,0%):** defeito do gerador, não do motor. A ficha (T5-P03) pede uma questão de cada razão (2, 4 e 8) entre as três EQ do O08. O gerador deixava isso ao balanceamento comum das questões de 3 opções, que nas rodadas 5, 7 e 8 (de cada 10) dava a mesma razão duas vezes. A razão 8 só tem uma questão, que saía repetida. Corrigido em commit próprio (T5-CS1, [registro da T5](../../trilha/T5-figuras-e-pausas/REGISTRO-DE-DECISOES.md)); agora 0%.
+- **T5.4 N1 (2,01%):** defeito do gerador, não do motor. A ficha (T5-P03) pede uma questão de cada razão (2, 4 e 8) entre as três EQ do O08. O gerador deixava isso ao balanceamento comum das questões de 3 opções, que nas rodadas 5, 7 e 8 (de cada 10) dava a mesma razão duas vezes. A razão 8 só tem uma questão, que saía repetida. Corrigido em commit próprio (T5-CS1, [registro da T5](../../trilha/T5-figuras-e-pausas/REGISTRO-DE-DECISOES.md)); agora 0%.
+
+**Protótipo × definitivo** (medidos antes do PR #85, contra a `main` `2b09d4c`): 387 e 390 evitáveis, 1 unidade acima de 1% nos dois (a T5.4 N1, antes da T5-CS1). A diferença de desenho (o protótipo escolhia pelo custo total, memória incluída) não muda o resultado; o definitivo não deixa a memória pesar na escolha.
 
 ### 3.2 Régua da auditoria (K3) e sobreposição entre rodadas
 
 | Indicador (média das 186 unidades) | Antes | Depois |
 |---|---|---|
-| Repetição na rodada (K3) % | 0,45 | 0,22 |
-| R1 exata % | 0,20 | 0,11 |
-| R2 embaralhamento % | 0,01 | 0,00 |
+| Repetição na rodada (K3) % | 0,40 | 0,22 |
+| R1 exata % | 0,16 | 0,11 |
+| R2 embaralhamento % | 0,00 | 0,00 |
 | R3 semântica % | 0,24 | 0,11 |
-| Rodadas com alguma repetição % | 3,87 | 1,82 |
-| Sobreposição com a anterior % (mediana) | 12,44 (1,4) | 12,64 (1,4) |
-| Sobreposição com as 3 anteriores % (mediana) | 25,47 (10,5) | 25,57 (10,5) |
-| Unidades com repetição K3 ≥ 5% | 6 | 3 |
+| Rodadas com alguma repetição % | 3,45 | 1,80 |
+| Sobreposição com a anterior % (mediana) | 12,38 (1,2) | 12,53 (1,2) |
+| Sobreposição com as 3 anteriores % (mediana) | 25,42 (10,25) | 25,52 (10,25) |
+| Unidades com repetição K3 ≥ 5% | 5 | 3 |
 | Unidades com repetição K3 ≥ 10% | 2 | 2 |
 
 As 3 unidades com 5% ou mais na régua da auditoria são as T5.3 N1 e T5.7 N1 (forçadas) e a T3.3 N1. Na T3.3 N1 é a régua que conta como iguais formas diferentes do SG, que o produto trata como questões diferentes (0,11% na assinatura do produto).
 
-A sobreposição com a rodada anterior sobe um pouco nos níveis com poucas questões (T6.8 N1 76,4 → 82,3%; T9.4 N1 52,9 → 57,3%; T2.5 N1 41,0 → 45,7%). É o mesmo efeito da Fase 11.1: sem repetir dentro da rodada, cada rodada cobre mais do banco. Pelo limiar diagnóstico, a T4.1 N1 passa de "alta" a "crítica" (sobreposição com a anterior de 58,8% para 60%), e as unidades críticas vão de 9 para 10. As questões distintas por unidade, a participação das famílias e a questão mais sorteada não mudam.
+A sobreposição com a rodada anterior sobe um pouco nos níveis com poucas questões (T9.4 N1 52,9 → 57,3%; T2.5 N1 41,0 → 45,7%; T5.3 N3 30,9 → 34,6%). É o mesmo efeito da Fase 11.1: sem repetir dentro da rodada, cada rodada cobre mais do banco. Pelo limiar diagnóstico, a T4.1 N1 passa de "alta" a "crítica" (sobreposição com a anterior de 58,8% para 60%), e as unidades críticas vão de 9 para 10. As questões distintas por unidade, a participação das famílias e a questão mais sorteada não mudam.
 
 ### 3.3 Identidade, equilíbrio e competências
 
-- **Identidade:** com as mesmas entradas e o mesmo histórico, as 179.581 rodadas que não repetiam nada em si saíram idênticas (186 de 186 unidades). Das 6.419 que repetiam, 4.077 mudaram. Medido com uma cópia congelada do `drawLevel` da `main`, conferida idêntica a ela. Para refazer entre duas versões do código: `identity.ts` (README).
-- **Equilíbrio das respostas:** o maior desvio do lugar da resposta certa por unidade é o mesmo nas 186.
+- **Identidade** (`identity.ts`, cada versão com o seu próprio histórico; numa sequência, a comparação para na primeira rodada que muda): das 172.468 rodadas que não repetiam nada em si, 172.368 saíram idênticas. As 100 que mudaram são todas da T5.4 N1, cujo gerador muda de propósito (T5-CS1); nas outras 185 unidades, nenhuma mudou. Das 3.488 rodadas que repetiam, 1.546 mudaram. Medição anterior, com o mesmo histórico nas duas versões e antes da T5-CS1: as 179.581 rodadas sem repetição saíram idênticas.
+- **Equilíbrio das respostas:** o maior desvio do lugar da resposta certa por unidade é o mesmo em 185 unidades; muda só na T5.4 N1, onde a EQ passa a ter uma resposta em cada lugar.
 - **Competências e cotas:** as receitas não mudam; os testes de cada etapa conferem cotas, competências e modalidades em todos os níveis.
 
 ### 3.4 Tempo do sorteio
 
-186.000 rodadas, com a memória, cada versão medida sozinha com a máquina parada (`bench.ts`):
+186.000 rodadas, com a memória, cada versão medida sozinha (`bench.ts`):
 
-| | Antes | Definitivo |
+| | Antes | Depois |
 |---|---|---|
-| Média | 2,70 ms | 2,85 ms |
-| Pior p95 de uma unidade | 62,8 ms | 63,7 ms |
-| Pior p99 de uma unidade | 95,3 ms | 89,2 ms |
-| Pior rodada | 206 ms (T5.6 N1) | 168 ms (T5.6 N1) |
+| Média | 2,62 ms | 2,93 ms |
+| Pior p95 de uma unidade | 56,8 ms | 66,5 ms |
+| Pior p99 de uma unidade | 76,9 ms | 92,0 ms |
+| Pior rodada | 116 ms (T6.9 N2 B) | 181 ms (T9.8 N2) |
 | Rodadas inteiras sorteadas, média por unidade | 1,08 | 1,15 |
 | Rodadas impossíveis | 0 | 0 |
 
-O maior aumento é onde a repetição é forçada, porque ali as 4 rodadas sempre se sorteiam: T5.7 N1 4,9 → 14,9 ms em média (p95 19,6 ms), T5.3 N1 2,1 → 9,0 ms. T2.7 N3, acompanhada desde a Fase 11.2: p95 27,7 → 29,2 ms, pior 102 → 106 ms. O pico de 223 ms da Fase 11.2 não se repetiu. As medições oscilam entre execuções (o protótipo, medido com a máquina ocupada, deu 2,91 ms de média).
+O maior aumento é onde a repetição é forçada, porque ali as 4 rodadas sempre se sorteiam: T5.7 N1 4,6 → 16,7 ms em média (p95 22,3 ms), T5.3 N1 2,0 → 8,4 ms. T2.7 N3, acompanhada desde a Fase 11.2: p95 27,2 → 30,0 ms, pior 86 → 101 ms. O pico de 223 ms da Fase 11.2 não se repetiu. As medições oscilam entre execuções: numa medição anterior, com a mesma máquina, a média foi 2,70 → 2,85 ms e a pior rodada 206 → 168 ms. O custo é pequeno perto da rede (cerca de 324 ms até a API).
 
 ### 3.5 Unidades que mudaram
 
-As unidades em que algum indicador mudou (38; as outras 148 ficaram iguais). "Evitável" é a assinatura do produto (`causes.ts`); a matriz completa está em [MATRIZ.md](MATRIZ.md).
+As unidades em que algum indicador mudou (36; as outras 150 ficaram iguais). "Evitável" é a assinatura do produto (`causes.ts`); a matriz completa está em [MATRIZ.md](MATRIZ.md).
 
 | Unidade | Evitável (produto) % | Repetição K3 % | Sobrep. anterior % | Sobrep. 3 anteriores % |
 |---|---|---|---|---|
@@ -113,8 +115,6 @@ As unidades em que algum indicador mudou (38; as outras 148 ficaram iguais). "Ev
 | T6.2 N2 | 1.17 → 0 | 1.2 → 0 | 48 → 49.7 | 92.2 → 92.6 |
 | T6.3 N1 | 2.69 → 0 | 2.7 → 0 | 22.9 → 24.6 | 49 → 50.1 |
 | T6.3 N3 | 0.06 → 0 | 0.1 → 0 | 33.2 → 33.2 | 70.1 → 70.2 |
-| T6.8 N1 | 6.98 → 0.46 | 7 → 0.5 | 76.4 → 82.3 | 96.5 → 97.5 |
-| T6.8 N2 | 2.32 → 0.03 | 2.3 → 0 | 30.5 → 34.2 | 89.2 → 89.9 |
 | T6.8 N3 | 0.62 → 0 | 0.6 → 0 | 3.5 → 3.6 | 18 → 18.8 |
 | T7.2 N1 | 0.74 → 0 | 0.7 → 0 | 9.5 → 8.4 | 23.8 → 25.2 |
 | T8.2 N1 | 0.01 → 0 | 0 → 0 | 2.9 → 2.9 | 19 → 19 |
@@ -137,18 +137,18 @@ As unidades em que algum indicador mudou (38; as outras 148 ficaram iguais). "Ev
 - **comprovadamente inevitável:** só com o universo declarado e a decisão que o fixa (`PROVEN_UNIVERSES`: T5.3 N1 → T5-FC2, T5.7 N1 → T5-FC5), e a amostra precisa encontrar exatamente esse universo;
 - **indeterminada:** em qualquer outro caso. Não ter aparecido na amostra nunca basta para chamar de inevitável.
 
-O limite geral é 1% de evitável e 1% de indeterminada. Não afrouxa regra mais rigorosa da ficha (`STRICTER`: a T1 pede "não repetir item idêntico na rodada", limite 0). Não há exceção aceita. A exceção provisória da T3.3 N1 (Fase 11.1) saiu. Com o motor antigo (`ROUNDS_TRIED` = 1) e a T5-CS1 já corrigida, o teste falha em 7 etapas, com 15 unidades acima do limite.
+O limite geral é 1% de evitável e 1% de indeterminada. Não afrouxa regra mais rigorosa da ficha (`STRICTER`: a T1 pede "não repetir item idêntico na rodada", limite 0). Não há exceção aceita. A exceção provisória da T3.3 N1 (Fase 11.1) saiu. Com o motor antigo (`ROUNDS_TRIED` = 1) e a T5-CS1 já corrigida, o teste falha em 7 etapas.
 
 O teste também confere, em todas as unidades, que a mesma entrada com histórico dá a mesma rodada. Na API, `round-engine.e2e.test.ts` abre 8 rodadas da T2.5 N1 pelo banco de teste. Cada rodada gravada é igual ao sorteio do pacote com o histórico que a API leu e é lida de volta pelo leitor validado; houve no máximo 1 repetição em 80 questões, contra cerca de 4 antes. O Desafio do dia, a memória e a rodada interrompida continuam passando nos seus testes de ponta a ponta.
 
 ## 5. T6.8 N1 e o PR #85
 
-Só com o motor global, a T6.8 N1 cai de 6,98% para 0,46% de evitável. A correção do gerador no PR #85 (T6-CS1) garante, por construção, 10 questões distintas e cada compasso nos dois timbres em toda rodada. O motor global não assume essa garantia, por dois motivos:
+Medida antes do PR #85, só com o motor global, a T6.8 N1 caía de 6,98% para 0,46% de evitável. A correção do gerador no PR #85 (T6-CS1, já integrada) garante, por construção, 10 questões distintas e cada compasso nos dois timbres em toda rodada; com ela, a T6.8 N1 fica em 0 nos dois motores. O motor global não substitui essa garantia, por dois motivos:
 
 - ele é uma escolha entre até 4 rodadas: quando as 4 repetem, fica a que menos repete, e a repetição não chega a 0;
 - ele só conhece a repetição de questões, não a regra da ficha de cada compasso nos dois timbres.
 
-Por isso a correção do PR #85 fica. A troca de EM04 por EM05 na T8.10 B e a decisão da T9.9 B ficam no PR #85, fora desta mudança.
+A troca de EM04 por EM05 na T8.10 B e a decisão da T9.9 B são do PR #85; esta mudança não mexe nelas.
 
 ## 6. Limitações
 

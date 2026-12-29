@@ -13,6 +13,7 @@ import {
 } from '@clube/games';
 import { type Clef } from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IntervalClassDto } from './interval.dto.js';
 import { CLEFS, KeySignSymbolDto, KeyStaffDto, SpelledNameDto, oneOfBy } from './parts.dto.js';
 
 const INDEX = { example: 0, description: 'Position in the round, from 0' };
@@ -61,12 +62,22 @@ export class KeyCardFunctionDto {
   @ApiProperty({ enum: ['function'] }) readonly kind: 'function';
   @ApiProperty({ enum: KEY_FUNCTIONS }) readonly value: KeyFunction;
 }
+export class KeyCardIntervalDto {
+  @ApiProperty({ enum: ['interval'] }) readonly kind: 'interval';
+  @ApiProperty({ type: IntervalClassDto, description: 'T10: a class of interval' }) readonly interval: IntervalClassDto;
+}
+export class KeyCardSemitonesDto {
+  @ApiProperty({ enum: ['semitones'] }) readonly kind: 'semitones';
+  @ApiProperty({ example: 5, description: 'T10: a distance' }) readonly value: number;
+}
 export const KEY_CARDS = {
   key: KeyCardKeyDto,
   count: KeyCardCountDto,
   scale: KeyCardScaleDto,
   mark: KeyCardMarkDto,
   function: KeyCardFunctionDto,
+  interval: KeyCardIntervalDto,
+  semitones: KeyCardSemitonesDto,
 } as const;
 export type KeyCardDto = InstanceType<(typeof KEY_CARDS)[keyof typeof KEY_CARDS]>;
 

@@ -49,6 +49,8 @@ export class ScaleSequenceQuestionDto {
   readonly keyStaff?: KeyStaffDto;
   @ApiPropertyOptional({ type: MeterScoreDto, description: 'T9 (AC50): a bar to read' })
   readonly score?: MeterScoreDto;
+  @ApiPropertyOptional({ type: [PitchDto], minItems: 2, maxItems: 2, description: 'T10 (IN08): from one to the other' })
+  readonly pair?: readonly PitchDto[];
 }
 
 /** Every class of T8, for Swagger to document. */

@@ -13,12 +13,13 @@
  */
 import { type IntervalDirection, simpleSpellings } from '@clube/theory';
 import { evenly, half, one, pickNew, placed } from '../drawing';
+import { keysView } from '../keyboard/windows';
 import type { FindQuestion } from '../keyboard/questions';
 import { pianoNote } from '../listen/piano';
 import type { ListenOption, ListenPrompt, ListenQuestion, Sound, SoundEvent, TextAnswer } from '../listen/questions';
 import { shuffle } from '../random';
 import type { FamilyDraw } from '../v2/rounds';
-import { family, keysView, usual } from './t10-common';
+import { family, usual } from './t10-common';
 
 // ---- sound
 

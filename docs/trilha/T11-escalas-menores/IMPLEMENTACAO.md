@@ -118,7 +118,6 @@ Outra limitação: a T11 precisou de textos escolhidos por `mode`, porque as fra
 
 ## Pendências
 
-- **"Pronto" cortado em 1280×800** na pergunta com pauta e teclado (T11.7 N1): correção no componente compartilhado, registrada em [arquitetura.md, seção 6](../../arquitetura.md#pendência-pronto-cortado-em-1280800).
 - **EMN13 na forma C volta depois de três rodadas** (50% na medição): a resposta gira com o número da rodada, e "relativa" e "homônima" têm uma questão cada. Vem do rodízio, não do currículo; fica fora das exceções da T11-I03. Pode melhorar num ajuste futuro do gerador, sem mudar a ficha.
 - **V1–V5** e as pendências do [registro de decisões](REGISTRO-DE-DECISOES.md); calibração do som em aparelhos reais.
 - **Abrir em produção:** acrescentar `T11` a `AUTHORIZED_STAGES`, só com autorização. **Reverter:** tirar a etapa de `STAGES`; não há migração a desfazer.

@@ -5,6 +5,8 @@ import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import { keyCardWords, keyPairsFeedback, keyPairsTitle, keyStaffLabel } from '../game-text/keysig-text';
 import { isIntervalPairs, intervalPairsFeedback } from '../game-text/interval-text';
+import { chordPairsFeedback, contextText, isChordPairs } from '../game-text/chord-text';
+import { ContextLine } from './ChordView';
 import { type QuestionViewProps, resultOf } from './question-view';
 
 /**
@@ -35,19 +37,28 @@ export function KeyPairsView({ question, game, paused, frame }: QuestionViewProp
     result &&
     (isIntervalPairs(question) && matches
       ? intervalPairsFeedback(t, question, matches, (card) => keyCardWords(t, card), result)
-      : keyPairsFeedback(t, question, result));
+      : isChordPairs(question) && matches
+        ? chordPairsFeedback(t, question, matches, (card) => keyCardWords(t, card), result)
+        : keyPairsFeedback(t, question, result));
   return (
     <RoundTemplate
       {...frame}
+      beside={Boolean(question.context)}
       question={keyPairsTitle(t, question)}
-      stimulus={question.staff && <KeyStaffView staff={question.staff} label={keyStaffLabel(t, question.staff)} />}
+      stimulus={
+        question.staff ? (
+          <KeyStaffView staff={question.staff} label={keyStaffLabel(t, question.staff)} />
+        ) : (
+          question.context && <ContextLine>{contextText(t, question.context)}</ContextLine>
+        )
+      }
       tight={Boolean(grade)}
       answers={
         <PairsBoard
           key={current}
           cards={[]}
           names={[]}
-          words={isIntervalPairs(question) || question.ask === 'relatives'}
+          words={isIntervalPairs(question) || isChordPairs(question) || question.ask === 'relatives'}
           drawings={{ cards: drawn(question.left), partners: drawn(question.right) }}
           disabled={game.pending !== undefined || paused}
           matches={matches}

@@ -29,6 +29,7 @@ import type { NotePairsQuestion, PathSequenceQuestion, PitchQuestion } from '../
 import type { ScaleSequenceQuestion } from '../scale/questions';
 import type { KeyPairsQuestion, KeySignatureQuestion } from '../keysig/questions';
 import type { IntervalQuestion } from '../interval/questions';
+import type { ChordQuestion } from '../chord/questions';
 import type {
   FillQuestion,
   RhythmPairsQuestion,
@@ -47,7 +48,7 @@ export type PublicListenQuestion = Omit<ListenQuestion, 'correctIndex' | 'correc
 export type PublicSpotQuestion = Omit<SpotQuestion, 'correctIndex'>;
 export type PublicSameNoteQuestion = Omit<SameNoteQuestion, 'correctIndex'>;
 /** Ponha na pauta. T8: the sign of the right note (`targetSign`) is part of the answer. */
-export type PublicPlaceQuestion = Omit<PlaceQuestion, 'targets' | 'targetSign'>;
+export type PublicPlaceQuestion = Omit<PlaceQuestion, 'targets' | 'targetSign' | 'targetSigns'>;
 export type PublicPairsQuestion = Omit<PairsQuestion, 'matches'>;
 export type PublicKeySequenceQuestion = Omit<KeySequenceQuestion, 'targets'>;
 export type PublicStatementQuestion = Omit<StatementQuestion, 'correctIndex'>;
@@ -69,13 +70,15 @@ export type PublicNotePairsQuestion = Omit<NotePairsQuestion, 'matches'>;
 /** T7.10 · Monte a sequência of a path: the start, the steps and the bank; the order is the answer. */
 export type PublicPathSequenceQuestion = Omit<PathSequenceQuestion, 'answer'>;
 /** T8 · Monte a sequência of names and steps: the places, the given items and the bank; the order is the answer. */
-export type PublicScaleSequenceQuestion = Omit<ScaleSequenceQuestion, 'answer'>;
+export type PublicScaleSequenceQuestion = Omit<ScaleSequenceQuestion, 'answer' | 'partialFromOne'>;
 /** T9 · a key signature to write: the clef, the scale or the source, the given sign; the signs are the answer. */
 export type PublicKeySignatureQuestion = Omit<KeySignatureQuestion, 'answer'>;
 /** T9 · Pares of key signatures, counts, scales and functions. */
 export type PublicKeyPairsQuestion = Omit<KeyPairsQuestion, 'matches'>;
 /** T10 · Relâmpago and Ache o erro about intervals. */
 export type PublicIntervalQuestion = Omit<IntervalQuestion, 'correctIndex'>;
+/** T12 · Relâmpago and Ache o erro about chords. */
+export type PublicChordQuestion = Omit<ChordQuestion, 'correctIndex'>;
 
 /** Monte a sequência on the staff: the notes are read to answer. */
 export interface PublicStaffSequenceQuestion {
@@ -143,7 +146,8 @@ export type PublicQuestion =
   | PublicScaleSequenceQuestion
   | PublicKeySignatureQuestion
   | PublicKeyPairsQuestion
-  | PublicIntervalQuestion;
+  | PublicIntervalQuestion
+  | PublicChordQuestion;
 
 /** The kinds of question, as the device gets them. */
 export type PublicKind = PublicQuestion['kind'];
@@ -158,7 +162,7 @@ export const SECRET_FIELDS = {
   listen: ['correctIndex', 'correctSet'],
   spot: ['correctIndex'],
   sameNote: ['correctIndex'],
-  place: ['targets', 'targetSign'],
+  place: ['targets', 'targetSign', 'targetSigns'],
   pairs: ['matches'],
   sequence: ['answer', 'partialFromOne'],
   keySequence: ['targets'],
@@ -173,10 +177,11 @@ export const SECRET_FIELDS = {
   pitch: ['correctIndex', 'correctSet'],
   notePairs: ['matches'],
   pathSequence: ['answer'],
-  scaleSequence: ['answer'],
+  scaleSequence: ['answer', 'partialFromOne'],
   keySignature: ['answer'],
   keyPairs: ['matches'],
   noteInterval: ['correctIndex'],
+  chord: ['correctIndex'],
 } as const satisfies { readonly [K in TrailQuestion['kind']]: readonly string[] };
 
 /** Drops the named fields (the secrets of the kind). */
@@ -260,5 +265,7 @@ export function publicQuestion(q: TrailQuestion): PublicQuestion {
       return without(q, SECRET_FIELDS.keyPairs);
     case 'noteInterval':
       return without(q, SECRET_FIELDS.noteInterval);
+    case 'chord':
+      return without(q, SECRET_FIELDS.chord);
   }
 }

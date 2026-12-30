@@ -90,6 +90,8 @@ export interface MeterNote extends RhythmSymbol {
    * (T6), the accidental of `pitch` is what is printed.
    */
   readonly sign?: PrintedSign;
+  /** The other notes of a chord struck with `pitch`, the lowest first, each with its own accidental printed. */
+  readonly above?: readonly PitchedNote[];
 }
 
 /** Sixteenths of a line of notes. */

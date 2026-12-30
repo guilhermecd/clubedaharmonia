@@ -15,6 +15,7 @@ import {
   writtenDirection,
 } from '@clube/theory';
 import { evenly, half, one, pickNew, placed } from '../drawing';
+import { keysView } from '../keyboard/windows';
 import { MAJOR_SCALES, type ScaleId, scaleName, scaleRun } from '../scale/scales';
 import type { FamilyDraw } from '../v2/rounds';
 import { classKey, type IntervalClaim, type IntervalOption, type IntervalVisual } from './questions';
@@ -31,7 +32,6 @@ import {
   ENHARMONIC_GROUPS,
   family,
   findPair,
-  keysView,
   lightning,
   namesOrStaff,
   namesVisual,

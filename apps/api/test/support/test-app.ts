@@ -103,6 +103,11 @@ export function answerTo(q: TrailQuestion, right: boolean): TrailAnswer {
     return { keySigns: q.answer.length === 0 ? [{ sign: 'sharp', step: 4 }] : [] };
   }
   if (q.kind === 'keyPairs') return { pairs: right ? q.matches : [...q.matches.slice(1), q.matches[0]!] };
+  // T12 (TR43): the two notes over the root, or the same places with other signs
+  if (q.kind === 'place' && q.prompt.type === 'chord') {
+    const { notes } = rightAnswerOf(q) as Extract<TrailAnswer, { notes: unknown }>;
+    return { notes: right ? notes : notes.map((n) => ({ ...n, sign: n.sign === 'sharp' ? 'flat' : 'sharp' })) };
+  }
   // T9 (AC45): every place, or every place one step off
   if (q.kind === 'place' && q.prompt.type === 'row') {
     return { steps: right ? [...q.targets] : q.targets.map((s) => (s < q.maxStep ? s + 1 : s - 1)) };
@@ -143,7 +148,8 @@ export function answerTo(q: TrailQuestion, right: boolean): TrailAnswer {
     return { keys: q.targets.map(() => q.keyboard.lit.at(-1)!) };
   }
   // T2 v2.0 (R3): every key asked for
-  if (right) return { keys: q.multiSelect ? [...q.targets] : q.targets.slice(0, q.taps) };
+  // T12 (TR54): one key of each note, in any octave
+  if (right) return q.multiSelect ? rightAnswerOf(q) : { keys: q.targets.slice(0, q.taps) };
   // a key that is not an answer: one semitone below the lowest target is never one
   return { keys: Array.from({ length: q.taps }, () => Math.min(...q.targets) - 1) };
 }

@@ -68,6 +68,8 @@ export function AnswerKey({
         compact
           ? 'py-2 text-xl leading-6 md:text-2xl md:leading-7'
           : 'text-[26px] leading-[30px] md:text-[30px] md:leading-[34px]',
+        // long words on a phone keep inside the button with their ✓ or ✗
+        compact && mark && !cornerMark && !children ? 'max-md:gap-1 max-md:px-1 max-md:text-lg' : '',
         STATES[state],
       ].join(' ')}
     >

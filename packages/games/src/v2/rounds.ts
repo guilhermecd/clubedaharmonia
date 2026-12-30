@@ -395,6 +395,7 @@ function needsSound(question: TrailQuestion): TrailQuestion {
   if (question.kind === 'listen' || question.kind === 'soundSequence') return { ...question, soundRequired: true };
   if (question.kind === 'sequence' && 'heard' in question) return { ...question, soundRequired: true };
   if (question.kind === 'rhythmSequence') return { ...question, soundRequired: true };
+  if (question.kind === 'find') return { ...question, mustHear: true, soundRequired: true };
   return question;
 }
 

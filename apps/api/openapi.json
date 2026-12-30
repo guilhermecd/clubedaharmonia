@@ -2390,6 +2390,9 @@
                 "$ref": "#/components/schemas/IntervalQuestionDto"
               },
               {
+                "$ref": "#/components/schemas/ChordQuestionDto"
+              },
+              {
                 "$ref": "#/components/schemas/SequenceQuestionDto"
               }
             ],
@@ -2422,6 +2425,7 @@
                 "keySignature": "#/components/schemas/KeySignatureQuestionDto",
                 "keyPairs": "#/components/schemas/KeyPairsQuestionDto",
                 "noteInterval": "#/components/schemas/IntervalQuestionDto",
+                "chord": "#/components/schemas/ChordQuestionDto",
                 "sequence": "#/components/schemas/SequenceQuestionDto"
               }
             },
@@ -2452,6 +2456,31 @@
         "required": [
           "sign",
           "step"
+        ]
+      },
+      "PlacedNoteDto": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "number",
+            "minimum": -4,
+            "maximum": 12,
+            "example": 3,
+            "description": "Steps above the bottom line (0)"
+          },
+          "sign": {
+            "type": "string",
+            "enum": [
+              "none",
+              "sharp",
+              "flat",
+              "natural"
+            ]
+          }
+        },
+        "required": [
+          "step",
+          "sign"
         ]
       },
       "StoredAnswerDto": {
@@ -2526,6 +2555,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/KeySignSymbolDto"
+            }
+          },
+          "notes": {
+            "description": "T12: the notes of a chord written, in any order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlacedNoteDto"
             }
           }
         }
@@ -2728,6 +2764,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/KeySignAnswerDto"
+            }
+          },
+          "correctNotes": {
+            "description": "T12: the notes of the chord to write, from the lowest",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlacedNoteDto"
             }
           },
           "finished": {
@@ -2980,6 +3023,13 @@
               "$ref": "#/components/schemas/KeySignAnswerDto"
             }
           },
+          "notes": {
+            "description": "T12, Ponha na pauta of a chord: the two notes written above the root, in any order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlacedNoteDto"
+            }
+          },
           "timeMs": {
             "type": "number",
             "minimum": 0,
@@ -3129,6 +3179,9 @@
                   "$ref": "#/components/schemas/IntervalQuestionDto"
                 },
                 {
+                  "$ref": "#/components/schemas/ChordQuestionDto"
+                },
+                {
                   "$ref": "#/components/schemas/SequenceQuestionDto"
                 }
               ],
@@ -3161,6 +3214,7 @@
                   "keySignature": "#/components/schemas/KeySignatureQuestionDto",
                   "keyPairs": "#/components/schemas/KeyPairsQuestionDto",
                   "noteInterval": "#/components/schemas/IntervalQuestionDto",
+                  "chord": "#/components/schemas/ChordQuestionDto",
                   "sequence": "#/components/schemas/SequenceQuestionDto"
                 }
               }
@@ -4258,6 +4312,9 @@
                 "$ref": "#/components/schemas/IntervalQuestionDto"
               },
               {
+                "$ref": "#/components/schemas/ChordQuestionDto"
+              },
+              {
                 "$ref": "#/components/schemas/SequenceQuestionDto"
               }
             ],
@@ -4290,6 +4347,7 @@
                 "keySignature": "#/components/schemas/KeySignatureQuestionDto",
                 "keyPairs": "#/components/schemas/KeyPairsQuestionDto",
                 "noteInterval": "#/components/schemas/IntervalQuestionDto",
+                "chord": "#/components/schemas/ChordQuestionDto",
                 "sequence": "#/components/schemas/SequenceQuestionDto"
               }
             },
@@ -5479,6 +5537,12 @@
                 "$ref": "#/components/schemas/KeyStaffPromptDto"
               },
               {
+                "$ref": "#/components/schemas/ChordPromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/HeardChordPromptDto"
+              },
+              {
                 "$ref": "#/components/schemas/InsidePromptDto"
               }
             ],
@@ -5506,6 +5570,8 @@
                 "scalePath": "#/components/schemas/ScalePathPromptDto",
                 "inScale": "#/components/schemas/InScalePromptDto",
                 "keyStaff": "#/components/schemas/KeyStaffPromptDto",
+                "chord": "#/components/schemas/ChordPromptDto",
+                "heardChord": "#/components/schemas/HeardChordPromptDto",
                 "inside": "#/components/schemas/InsidePromptDto"
               }
             },
@@ -6221,6 +6287,13 @@
               "natural"
             ],
             "description": "T7.6: the sign printed before the note; `pitch` is then only the written place"
+          },
+          "above": {
+            "description": "T12: the other notes of a chord struck with it",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
           }
         },
         "required": [
@@ -6456,6 +6529,40 @@
           "notes"
         ]
       },
+      "HeardChordDto": {
+        "type": "object",
+        "properties": {
+          "root": {
+            "$ref": "#/components/schemas/SpelledNameDto"
+          },
+          "quality": {
+            "type": "string",
+            "enum": [
+              "major",
+              "minor",
+              "dim",
+              "aug"
+            ]
+          },
+          "inversion": {
+            "type": "number",
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "description": "The state asked for"
+          },
+          "bar": {
+            "type": "number",
+            "example": 2,
+            "description": "The bar asked about, from 1"
+          }
+        },
+        "required": [
+          "root"
+        ]
+      },
       "ListenQuestionDto": {
         "type": "object",
         "properties": {
@@ -6617,7 +6724,20 @@
               "minorForm",
               "scaleThereAndBack",
               "nearerToTonic",
-              "fartherFromTonic"
+              "fartherFromTonic",
+              "soundsAndTime",
+              "sameQuality",
+              "whichMinorTriad",
+              "whichLowerFifth",
+              "whichHigherFifth",
+              "triadQuality",
+              "triadThirds",
+              "triadKeys",
+              "whatMoved",
+              "bassPart",
+              "whichInversion",
+              "triadState",
+              "chordOfBar"
             ],
             "description": "What the question asks"
           },
@@ -6700,6 +6820,15 @@
                 },
                 {
                   "$ref": "#/components/schemas/RunOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/AttacksOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/ThirdsOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/SymbolOptionDto"
                 }
               ],
               "discriminator": {
@@ -6727,7 +6856,10 @@
                   "keySignature": "#/components/schemas/KeySignatureOptionDto",
                   "semitones": "#/components/schemas/SemitonesListenOptionDto",
                   "timeline": "#/components/schemas/TimelineOptionDto",
-                  "run": "#/components/schemas/RunOptionDto"
+                  "run": "#/components/schemas/RunOptionDto",
+                  "attacks": "#/components/schemas/AttacksOptionDto",
+                  "thirds": "#/components/schemas/ThirdsOptionDto",
+                  "symbol": "#/components/schemas/SymbolOptionDto"
                 }
               }
             },
@@ -6901,6 +7033,14 @@
             "type": "number",
             "example": 2,
             "description": "T10 (IN79): from this attack (from 1) to the next one"
+          },
+          "chord": {
+            "description": "T12: what is told of the chord heard, never the answer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HeardChordDto"
+              }
+            ]
           }
         },
         "required": [
@@ -7096,6 +7236,9 @@
               },
               {
                 "$ref": "#/components/schemas/InvertPlacePromptDto"
+              },
+              {
+                "$ref": "#/components/schemas/ChordPlacePromptDto"
               }
             ],
             "discriminator": {
@@ -7112,7 +7255,8 @@
                 "interval": "#/components/schemas/IntervalPlacePromptDto",
                 "number": "#/components/schemas/NumberPlacePromptDto",
                 "change": "#/components/schemas/ChangePlacePromptDto",
-                "invert": "#/components/schemas/InvertPlacePromptDto"
+                "invert": "#/components/schemas/InvertPlacePromptDto",
+                "chord": "#/components/schemas/ChordPlacePromptDto"
               }
             },
             "description": "What to write"
@@ -8362,6 +8506,45 @@
           "notes"
         ]
       },
+      "ChordSymbolDto": {
+        "type": "object",
+        "properties": {
+          "root": {
+            "$ref": "#/components/schemas/SpelledNameDto"
+          },
+          "mark": {
+            "type": "string",
+            "enum": [
+              "major",
+              "minor",
+              "flatFifth",
+              "sharpFifth",
+              "maj",
+              "capitalM",
+              "min",
+              "minus",
+              "degree",
+              "dim",
+              "plus",
+              "aug",
+              "aum"
+            ],
+            "description": "How the quality is written after the letter"
+          },
+          "bass": {
+            "description": "After the slash, when it is not the root",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpelledNameDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "root",
+          "mark"
+        ]
+      },
       "ScaleSequenceQuestionDto": {
         "type": "object",
         "properties": {
@@ -8391,7 +8574,12 @@
               "readContext",
               "countNames",
               "thereAndBack",
-              "motif"
+              "motif",
+              "triadLetters",
+              "spellTriad",
+              "changeTriad",
+              "orderInversion",
+              "triadOfScale"
             ],
             "description": "What the question asks"
           },
@@ -8516,6 +8704,30 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PitchDto"
+            }
+          },
+          "chord": {
+            "description": "T12: the symbol of the triad to build",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChordSymbolDto"
+              }
+            ]
+          },
+          "inversion": {
+            "type": "number",
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "description": "T12 (TR50): the state asked for"
+          },
+          "filled": {
+            "description": "T12 (TR40): the bank item each empty place starts with",
+            "type": "array",
+            "items": {
+              "type": "number"
             }
           }
         },
@@ -8646,7 +8858,9 @@
               "keyScale",
               "classDistance",
               "inversions",
-              "relatives"
+              "relatives",
+              "noteLetters",
+              "sameChord"
             ]
           },
           "left": {
@@ -8673,6 +8887,15 @@
                 },
                 {
                   "$ref": "#/components/schemas/KeyCardSemitonesDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeyCardNameDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeyCardLetterDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeyCardSymbolDto"
                 }
               ],
               "discriminator": {
@@ -8684,7 +8907,10 @@
                   "mark": "#/components/schemas/KeyCardMarkDto",
                   "function": "#/components/schemas/KeyCardFunctionDto",
                   "interval": "#/components/schemas/KeyCardIntervalDto",
-                  "semitones": "#/components/schemas/KeyCardSemitonesDto"
+                  "semitones": "#/components/schemas/KeyCardSemitonesDto",
+                  "name": "#/components/schemas/KeyCardNameDto",
+                  "letter": "#/components/schemas/KeyCardLetterDto",
+                  "symbol": "#/components/schemas/KeyCardSymbolDto"
                 }
               }
             }
@@ -8713,6 +8939,15 @@
                 },
                 {
                   "$ref": "#/components/schemas/KeyCardSemitonesDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeyCardNameDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeyCardLetterDto"
+                },
+                {
+                  "$ref": "#/components/schemas/KeyCardSymbolDto"
                 }
               ],
               "discriminator": {
@@ -8724,7 +8959,10 @@
                   "mark": "#/components/schemas/KeyCardMarkDto",
                   "function": "#/components/schemas/KeyCardFunctionDto",
                   "interval": "#/components/schemas/KeyCardIntervalDto",
-                  "semitones": "#/components/schemas/KeyCardSemitonesDto"
+                  "semitones": "#/components/schemas/KeyCardSemitonesDto",
+                  "name": "#/components/schemas/KeyCardNameDto",
+                  "letter": "#/components/schemas/KeyCardLetterDto",
+                  "symbol": "#/components/schemas/KeyCardSymbolDto"
                 }
               }
             }
@@ -8736,6 +8974,14 @@
                 "$ref": "#/components/schemas/KeyStaffDto"
               }
             ]
+          },
+          "context": {
+            "type": "string",
+            "enum": [
+              "threeNotes",
+              "unexplained"
+            ],
+            "description": "What the material says of ° and dim: \"acordes de três notas\", or that it does not explain the symbol"
           }
         },
         "required": [
@@ -8960,6 +9206,229 @@
             "type": "number",
             "example": 7,
             "description": "T11: the degree the interval goes to"
+          },
+          "spot": {
+            "type": "boolean",
+            "description": "Ache o erro: four cards, one wrong"
+          }
+        },
+        "required": [
+          "kind",
+          "index",
+          "ask",
+          "options"
+        ]
+      },
+      "NamedTriadDto": {
+        "type": "object",
+        "properties": {
+          "root": {
+            "$ref": "#/components/schemas/SpelledNameDto"
+          },
+          "quality": {
+            "type": "string",
+            "enum": [
+              "major",
+              "minor",
+              "dim",
+              "aug"
+            ]
+          }
+        },
+        "required": [
+          "root",
+          "quality"
+        ]
+      },
+      "ChordQuestionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "chord"
+            ]
+          },
+          "index": {
+            "type": "number",
+            "example": 0,
+            "description": "Position in the round, from 0"
+          },
+          "ask": {
+            "type": "string",
+            "enum": [
+              "stacksInThirds",
+              "presentation",
+              "markedPart",
+              "noteOfPart",
+              "letterOfNote",
+              "noteOfLetter",
+              "intervals",
+              "notesOfTriad",
+              "notesOfSymbol",
+              "symbolOfNotes",
+              "newThird",
+              "quality",
+              "wrongLabel",
+              "thirdsOfSymbol",
+              "operation",
+              "spellPart",
+              "whatItTells",
+              "wrongReading",
+              "staffOfSymbol",
+              "wrongStaff",
+              "rootOfNotes",
+              "bassOfNotes",
+              "sameState",
+              "state",
+              "bassOfInversion",
+              "qualityInScale",
+              "symbolInScale",
+              "realization",
+              "factOfExcerpt"
+            ],
+            "description": "What the question asks"
+          },
+          "visual": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ChordNamesVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/ChordStaffVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/ChordAttacksVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/ChordSymbolVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/ChordLetterVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/ChordNoteVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/ChordChangeVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/ChordScaleVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/ChordExcerptVisualDto"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "names": "#/components/schemas/ChordNamesVisualDto",
+                "staff": "#/components/schemas/ChordStaffVisualDto",
+                "attacks": "#/components/schemas/ChordAttacksVisualDto",
+                "symbol": "#/components/schemas/ChordSymbolVisualDto",
+                "letter": "#/components/schemas/ChordLetterVisualDto",
+                "note": "#/components/schemas/ChordNoteVisualDto",
+                "change": "#/components/schemas/ChordChangeVisualDto",
+                "scale": "#/components/schemas/ChordScaleVisualDto",
+                "excerpt": "#/components/schemas/ChordExcerptVisualDto"
+              }
+            },
+            "description": "What is shown above the options"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/WordChordOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/NameChordOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/LetterChordOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/SymbolChordOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/NamesChordOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/StaffChordOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/IntervalsChordOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/ThirdsChordOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/ScoreChordOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/FactChordOptionDto"
+                },
+                {
+                  "$ref": "#/components/schemas/CardChordOptionDto"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "word": "#/components/schemas/WordChordOptionDto",
+                  "name": "#/components/schemas/NameChordOptionDto",
+                  "letter": "#/components/schemas/LetterChordOptionDto",
+                  "symbol": "#/components/schemas/SymbolChordOptionDto",
+                  "names": "#/components/schemas/NamesChordOptionDto",
+                  "staff": "#/components/schemas/StaffChordOptionDto",
+                  "intervals": "#/components/schemas/IntervalsChordOptionDto",
+                  "thirds": "#/components/schemas/ThirdsChordOptionDto",
+                  "score": "#/components/schemas/ScoreChordOptionDto",
+                  "fact": "#/components/schemas/FactChordOptionDto",
+                  "card": "#/components/schemas/CardChordOptionDto"
+                }
+              }
+            }
+          },
+          "part": {
+            "type": "string",
+            "enum": [
+              "root",
+              "third",
+              "fifth"
+            ],
+            "description": "The part asked for (TR06, TR42)"
+          },
+          "triad": {
+            "description": "The triad asked for by its name (TR14, TR27, TR33)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NamedTriadDto"
+              }
+            ]
+          },
+          "inversion": {
+            "type": "number",
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "description": "The state asked for (TR51)"
+          },
+          "beats": {
+            "type": "number",
+            "example": 4,
+            "description": "How long the chord lasts, in beats (TR68)"
+          },
+          "context": {
+            "type": "string",
+            "enum": [
+              "threeNotes",
+              "unexplained"
+            ],
+            "description": "What the material says of ° and dim: \"acordes de três notas\", or that it does not explain the symbol"
           },
           "spot": {
             "type": "boolean",
@@ -9841,6 +10310,74 @@
           "staff"
         ]
       },
+      "ChordPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "chord"
+            ],
+            "description": "T12: \"Monte Dm\": the other two keys of the chord"
+          },
+          "symbol": {
+            "$ref": "#/components/schemas/ChordSymbolDto"
+          },
+          "from": {
+            "description": "The name of the lit key: the root, or the bass of the symbol",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchDto"
+              }
+            ]
+          },
+          "anyOctave": {
+            "type": "boolean",
+            "description": "TR54: each of the two notes in any octave shown above the bass"
+          },
+          "context": {
+            "type": "string",
+            "enum": [
+              "threeNotes",
+              "unexplained"
+            ],
+            "description": "What the material says of ° and dim: \"acordes de três notas\", or that it does not explain the symbol"
+          }
+        },
+        "required": [
+          "type",
+          "symbol",
+          "from"
+        ]
+      },
+      "HeardChordPromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "heardChord"
+            ],
+            "description": "T12 (TR58): the root, then the chord: the other two keys"
+          },
+          "from": {
+            "description": "The name of the lit key, the root",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PitchDto"
+              }
+            ]
+          },
+          "sound": {
+            "$ref": "#/components/schemas/SoundDto"
+          }
+        },
+        "required": [
+          "type",
+          "from",
+          "sound"
+        ]
+      },
       "InsideTwoPromptDto": {
         "type": "object",
         "properties": {
@@ -10444,6 +10981,25 @@
           "direction"
         ]
       },
+      "ChordPlacePromptDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "chord"
+            ],
+            "description": "T12: \"Escreva a terça e a quinta\": two notes above the root (`context`), sent in `notes`"
+          },
+          "symbol": {
+            "$ref": "#/components/schemas/ChordSymbolDto"
+          }
+        },
+        "required": [
+          "type",
+          "symbol"
+        ]
+      },
       "TextOptionDto": {
         "type": "object",
         "properties": {
@@ -10510,7 +11066,21 @@
               "modeMinor",
               "formNatural",
               "formHarmonic",
-              "formMelodic"
+              "formMelodic",
+              "partRoot",
+              "partThird",
+              "partFifth",
+              "stateRoot",
+              "stateFirst",
+              "stateSecond",
+              "triadMajor",
+              "triadMinor",
+              "triadDim",
+              "triadAug",
+              "thirdDown",
+              "thirdUp",
+              "fifthDown",
+              "fifthUp"
             ],
             "description": "Words on the button"
           }
@@ -11069,6 +11639,88 @@
             "items": {
               "$ref": "#/components/schemas/PitchDto"
             }
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "AttacksOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "attacks"
+            ],
+            "description": "T12: points in time, without names"
+          },
+          "value": {
+            "example": [
+              0,
+              2,
+              4
+            ],
+            "description": "How high each point is, 0 the lowest",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "together": {
+            "type": "boolean",
+            "description": "They start in the same instant"
+          }
+        },
+        "required": [
+          "kind",
+          "value",
+          "together"
+        ]
+      },
+      "ThirdsOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "thirds"
+            ]
+          },
+          "value": {
+            "example": [
+              4,
+              3
+            ],
+            "description": "T12: two thirds from the root up, in semitones",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "SymbolOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "symbol"
+            ]
+          },
+          "value": {
+            "description": "T12: a chord symbol",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChordSymbolDto"
+              }
+            ]
           }
         },
         "required": [
@@ -13177,6 +13829,75 @@
           "value"
         ]
       },
+      "KeyCardNameDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "name"
+            ]
+          },
+          "name": {
+            "description": "T12: the name of a note",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpelledNameDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ]
+      },
+      "KeyCardLetterDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "letter"
+            ]
+          },
+          "name": {
+            "description": "T12: its letter",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpelledNameDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ]
+      },
+      "KeyCardSymbolDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "symbol"
+            ]
+          },
+          "symbol": {
+            "description": "T12: a chord symbol",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChordSymbolDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "symbol"
+        ]
+      },
       "IntervalNamesVisualDto": {
         "type": "object",
         "properties": {
@@ -13962,6 +14683,691 @@
         },
         "required": [
           "kind",
+          "claim"
+        ]
+      },
+      "ChordNamesVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "names"
+            ],
+            "description": "Names in a row"
+          },
+          "notes": {
+            "description": "From the lowest note to the highest (octaves are never shown)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          },
+          "marked": {
+            "type": "number",
+            "example": 1,
+            "description": "The place of the note asked about, from 0"
+          }
+        },
+        "required": [
+          "type",
+          "notes"
+        ]
+      },
+      "ChordStaffVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "staff"
+            ],
+            "description": "Whole notes in one instant, each with its sign"
+          },
+          "clef": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ]
+          },
+          "notes": {
+            "description": "From the lowest note to the highest (octaves are never shown)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          },
+          "marked": {
+            "type": "number",
+            "example": 1,
+            "description": "The place of the note asked about, from 0"
+          }
+        },
+        "required": [
+          "type",
+          "clef",
+          "notes"
+        ]
+      },
+      "ChordAttacksVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "attacks"
+            ],
+            "description": "Points in time, without names"
+          },
+          "heights": {
+            "example": [
+              0,
+              2,
+              4
+            ],
+            "description": "How high each point is, 0 the lowest",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "together": {
+            "type": "boolean",
+            "description": "They start in the same instant"
+          }
+        },
+        "required": [
+          "type",
+          "heights",
+          "together"
+        ]
+      },
+      "ChordSymbolVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "symbol"
+            ]
+          },
+          "symbol": {
+            "$ref": "#/components/schemas/ChordSymbolDto"
+          }
+        },
+        "required": [
+          "type",
+          "symbol"
+        ]
+      },
+      "ChordLetterVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "letter"
+            ],
+            "description": "A letter with its sign: \"B♭\""
+          },
+          "name": {
+            "$ref": "#/components/schemas/SpelledNameDto"
+          }
+        },
+        "required": [
+          "type",
+          "name"
+        ]
+      },
+      "ChordNoteVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "note"
+            ],
+            "description": "The name of a note: \"Sol\""
+          },
+          "name": {
+            "$ref": "#/components/schemas/SpelledNameDto"
+          }
+        },
+        "required": [
+          "type",
+          "name"
+        ]
+      },
+      "ChordChangeVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "change"
+            ],
+            "description": "A symbol to turn into another"
+          },
+          "from": {
+            "$ref": "#/components/schemas/ChordSymbolDto"
+          },
+          "to": {
+            "$ref": "#/components/schemas/ChordSymbolDto"
+          }
+        },
+        "required": [
+          "type",
+          "from",
+          "to"
+        ]
+      },
+      "ChordScaleVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "scale"
+            ],
+            "description": "A scale going up, some places marked"
+          },
+          "tonic": {
+            "$ref": "#/components/schemas/SpelledNameDto"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "major",
+              "minor",
+              "natural",
+              "harmonic",
+              "melodic"
+            ]
+          },
+          "notes": {
+            "description": "From the lowest note to the highest (octaves are never shown)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          },
+          "marked": {
+            "example": [
+              2,
+              4,
+              6
+            ],
+            "description": "Places from 0",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "tonic",
+          "mode",
+          "notes",
+          "marked"
+        ]
+      },
+      "ChordExcerptVisualDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "excerpt"
+            ],
+            "description": "Symbols of a stretch in a key, one marked"
+          },
+          "tonic": {
+            "$ref": "#/components/schemas/SpelledNameDto"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "major",
+              "minor",
+              "natural",
+              "harmonic",
+              "melodic"
+            ]
+          },
+          "symbols": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChordSymbolDto"
+            }
+          },
+          "marked": {
+            "type": "number",
+            "example": 1,
+            "description": "The place of the note asked about, from 0"
+          }
+        },
+        "required": [
+          "type",
+          "tonic",
+          "mode",
+          "symbols",
+          "marked"
+        ]
+      },
+      "SymbolChordClaimDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "symbol"
+            ]
+          },
+          "symbol": {
+            "$ref": "#/components/schemas/ChordSymbolDto"
+          }
+        },
+        "required": [
+          "type",
+          "symbol"
+        ]
+      },
+      "RootChordClaimDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "rootIs"
+            ],
+            "description": "\"fundamental Dó♯\""
+          },
+          "name": {
+            "$ref": "#/components/schemas/SpelledNameDto"
+          }
+        },
+        "required": [
+          "type",
+          "name"
+        ]
+      },
+      "TriadChordClaimDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "triad"
+            ],
+            "description": "\"Sol aumentado\""
+          },
+          "triad": {
+            "$ref": "#/components/schemas/NamedTriadDto"
+          }
+        },
+        "required": [
+          "type",
+          "triad"
+        ]
+      },
+      "SameAsChordClaimDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "sameAs"
+            ],
+            "description": "\"o mesmo que Dm\""
+          },
+          "symbol": {
+            "$ref": "#/components/schemas/ChordSymbolDto"
+          }
+        },
+        "required": [
+          "type",
+          "symbol"
+        ]
+      },
+      "WordChordOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "word"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "enum": [
+              "root",
+              "third",
+              "fifth",
+              "rootPosition",
+              "firstInversion",
+              "secondInversion",
+              "major",
+              "minor",
+              "dim",
+              "aug",
+              "lowerThird",
+              "raiseThird",
+              "lowerFifth",
+              "raiseFifth",
+              "twoTogether",
+              "twoInARow",
+              "threeTogether",
+              "threeInARow",
+              "isMajor",
+              "isMinor",
+              "isDim",
+              "isAug",
+              "threeOrFour",
+              "alwaysThree",
+              "alwaysFour"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ]
+      },
+      "NameChordOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "name"
+            ]
+          },
+          "name": {
+            "$ref": "#/components/schemas/SpelledNameDto"
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ]
+      },
+      "LetterChordOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "letter"
+            ]
+          },
+          "name": {
+            "$ref": "#/components/schemas/SpelledNameDto"
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ]
+      },
+      "SymbolChordOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "symbol"
+            ]
+          },
+          "symbol": {
+            "$ref": "#/components/schemas/ChordSymbolDto"
+          }
+        },
+        "required": [
+          "kind",
+          "symbol"
+        ]
+      },
+      "NamesChordOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "names"
+            ]
+          },
+          "notes": {
+            "description": "From the lowest note to the highest (octaves are never shown)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "notes"
+        ]
+      },
+      "StaffChordOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "staff"
+            ]
+          },
+          "clef": {
+            "type": "string",
+            "enum": [
+              "treble",
+              "bass"
+            ]
+          },
+          "notes": {
+            "description": "From the lowest note to the highest (octaves are never shown)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PitchDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "clef",
+          "notes"
+        ]
+      },
+      "IntervalsChordOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "intervals"
+            ],
+            "description": "\"3ª maior e 5ª justa\""
+          },
+          "third": {
+            "$ref": "#/components/schemas/IntervalClassDto"
+          },
+          "fifth": {
+            "$ref": "#/components/schemas/IntervalClassDto"
+          }
+        },
+        "required": [
+          "kind",
+          "third",
+          "fifth"
+        ]
+      },
+      "ThirdsChordOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "thirds"
+            ]
+          },
+          "semitones": {
+            "example": [
+              4,
+              3
+            ],
+            "description": "The two thirds from the root up, in semitones",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "semitones"
+        ]
+      },
+      "ScoreChordOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "score"
+            ]
+          },
+          "score": {
+            "$ref": "#/components/schemas/MeterScoreDto"
+          }
+        },
+        "required": [
+          "kind",
+          "score"
+        ]
+      },
+      "FactChordOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "fact"
+            ]
+          },
+          "fact": {
+            "type": "string",
+            "enum": [
+              "rootIs",
+              "tonicIs",
+              "qualityIs",
+              "setsKey"
+            ]
+          },
+          "name": {
+            "$ref": "#/components/schemas/SpelledNameDto"
+          },
+          "quality": {
+            "type": "string",
+            "enum": [
+              "major",
+              "minor",
+              "dim",
+              "aug"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "fact"
+        ]
+      },
+      "CardChordOptionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "card"
+            ]
+          },
+          "visual": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ChordNamesVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/ChordStaffVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/ChordAttacksVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/ChordSymbolVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/ChordLetterVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/ChordNoteVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/ChordChangeVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/ChordScaleVisualDto"
+              },
+              {
+                "$ref": "#/components/schemas/ChordExcerptVisualDto"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "names": "#/components/schemas/ChordNamesVisualDto",
+                "staff": "#/components/schemas/ChordStaffVisualDto",
+                "attacks": "#/components/schemas/ChordAttacksVisualDto",
+                "symbol": "#/components/schemas/ChordSymbolVisualDto",
+                "letter": "#/components/schemas/ChordLetterVisualDto",
+                "note": "#/components/schemas/ChordNoteVisualDto",
+                "change": "#/components/schemas/ChordChangeVisualDto",
+                "scale": "#/components/schemas/ChordScaleVisualDto",
+                "excerpt": "#/components/schemas/ChordExcerptVisualDto"
+              }
+            }
+          },
+          "claim": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SymbolChordClaimDto"
+              },
+              {
+                "$ref": "#/components/schemas/RootChordClaimDto"
+              },
+              {
+                "$ref": "#/components/schemas/TriadChordClaimDto"
+              },
+              {
+                "$ref": "#/components/schemas/SameAsChordClaimDto"
+              }
+            ],
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "symbol": "#/components/schemas/SymbolChordClaimDto",
+                "rootIs": "#/components/schemas/RootChordClaimDto",
+                "triad": "#/components/schemas/TriadChordClaimDto",
+                "sameAs": "#/components/schemas/SameAsChordClaimDto"
+              }
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "visual",
           "claim"
         ]
       },

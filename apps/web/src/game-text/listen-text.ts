@@ -10,6 +10,7 @@ import { leapLabel } from './pitch-text';
 import { heardKeysLabel, heardStepsLabel } from './scale-text';
 import { keyStaffLabel, keyWords } from './keysig-text';
 import { pitchName } from './note-name';
+import { chordListenOption } from './chord-text';
 import { intervalListenOption } from './interval-text';
 import { rhythmOptionLabel } from './rhythm-text';
 import { positionText } from './staff-text';
@@ -108,6 +109,11 @@ export function optionLabel(t: TFunction, option: ListenOption): string {
     // T11: a scale written by its names
     case 'run':
       return option.value.map(pitchName).join(' ');
+    // points in time, two thirds or a symbol
+    case 'attacks':
+    case 'thirds':
+    case 'symbol':
+      return chordListenOption(t, option);
   }
 }
 

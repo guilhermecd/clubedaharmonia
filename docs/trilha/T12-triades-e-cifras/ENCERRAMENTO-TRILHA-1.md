@@ -60,12 +60,23 @@ Exibir ao professor: etapa/versão/modelo, partes concluídas por D11, liberaç�
 | T9 | 9 | 22 | 25 | 63/62 | 24 | 32 | 23 |
 | T10 | 11 | 28 | 28 | 79/79 | 30 | 40 | 29 |
 | T11 | 10 | 23 | 23 | 48/48 | 25 | 34 | 24 |
-| T12 v2 candidata | 11 | 25 | 25 | 73/73 | 27 | 37 | 26 |
+| T12 v2.1 | 11 | 25 | 25 | 73/73 | 27 | 37 | 26 |
 | Projeção | 111 | 252 | 255 | 576/575 | 268 | 375 | 264 |
 
-Base 6b316f5: projeções geradas de CONFIGURACAO.yaml em packages/games/src/trail/generated/t1.ts a t11.ts, confrontadas com YAML. T9 25 objetivos, 22 níveis, AC58 declarada sem receita. Receita = composição regular ou variante A/B/C distinta por configuração, não rodadas. T6 candidata v2.1 implementada em homologação soma +3 níveis/objetivos/receitas/rodadas sobre contagem histórica; T5 conta duas variantes de revisão adicionais. Base histórica 236 + 26 = 262 receitas, não 264 do índice; origem exata de 264 não demonstrada. Atual 241 + 27 = 268. Contagem não aprova T6 nem altera etapas anteriores. C01–C23 oficiais, C24 proposta: 24 competências se integrada. Híbrido inativo.
+Base 6b316f5: projeções geradas de CONFIGURACAO.yaml em packages/games/src/trail/generated/t1.ts a t11.ts, confrontadas com YAML. T9 25 objetivos, 22 níveis, AC58 declarada sem receita. Receita = composição regular ou variante A/B/C distinta por configuração, não rodadas. T6 candidata v2.1 implementada em homologação soma +3 níveis/objetivos/receitas/rodadas sobre contagem histórica; T5 conta duas variantes de revisão adicionais. Base histórica 236 + 26 = 262 receitas, não 264 do índice; origem exata de 264 não demonstrada. Atual 241 + 27 = 268. Contagem não aprova T6 nem altera etapas anteriores. C01–C24 oficiais: 24 competências. Híbrido inativo.
 
 3750 itens mínimos D11 / 2640 híbrido inativo. Não são tempo, eficácia nem domínio certificado.
+
+### Situação consolidada (30/12/2026)
+
+As doze etapas estão construídas. **Construída não quer dizer validada:** a Trilha 1 não está pedagogicamente validada.
+
+| Dimensão | Situação |
+|---|---|
+| Implementação | T1 a T12 concluídas no código: 111 partes, 252 níveis, 255 objetivos, 575 famílias em uso, 268 receitas |
+| Aprovação documental | fichas de T1 a T12 autorizadas para implementação; C01–C24 oficiais na matriz v0.13; a consolidação v2.1 da T6 e a v1.1 da T9 ainda esperam a oficialização |
+| Validação pedagógica (V1–V5) | não iniciada em nenhuma etapa; calibração do som em aparelhos reais também pendente |
+| Autorização para produção | só T1 a T4; T5 a T12 abertas apenas na homologação e no desenvolvimento |
 
 ## 6. Conclusão
 

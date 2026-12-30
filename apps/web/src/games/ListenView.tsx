@@ -16,6 +16,7 @@ import {
   optionLabel,
   staffPlacesLabel,
 } from '../game-text/listen-text';
+import { chordKeysLabel, isChordByEar } from '../game-text/chord-text';
 import { noteName } from '../game-text/note-name';
 import { scoreLabel, meterOptionLabel, timeText } from '../game-text/meter-text';
 import { lineLabel, rhythmOptionLabel } from '../game-text/rhythm-text';
@@ -83,7 +84,9 @@ export function ListenView({ question, game, paused, frame }: QuestionViewProps<
               ? `${t('listen.staffOption', { number: i + 1 })}: ${optionLabel(t, o)}`
               : o.kind === 'staff'
                 ? `${t('listen.staffOption', { number: i + 1 })}: ${question.replayAfterAnswer ? staffPlacesLabel(t, o.value) : optionLabel(t, o)}`
-                : optionLabel(t, o),
+                : o.kind === 'keys' && question.prompt === 'triadKeys'
+                  ? chordKeysLabel(t, o.value.lit, i + 1)
+                  : optionLabel(t, o),
   );
   // a word too long for a third of the screen next to its ✓ or ✗ ("Continuou igual")
   const longWord =
@@ -297,7 +300,10 @@ export function ListenView({ question, game, paused, frame }: QuestionViewProps<
           // T6: marks of the pulse as wide as the screen, so 12 of them stay readable
           kinds.has('names') || kinds.has('run') || wideStaves || longWord || kinds.has('pulses')
             ? 1
-            : question.options.length === 3 && !kinds.has('instrument') && !kinds.has('semitones')
+            : question.options.length === 3 &&
+                !kinds.has('instrument') &&
+                !kinds.has('semitones') &&
+                !kinds.has('symbol')
               ? 3
               : 2
         }
@@ -310,7 +316,10 @@ export function ListenView({ question, game, paused, frame }: QuestionViewProps<
           kinds.has('score') ||
           kinds.has('keyStaff') ||
           kinds.has('keySignature') ||
-          kinds.has('timeline')
+          kinds.has('timeline') ||
+          kinds.has('steps') ||
+          kinds.has('keys') ||
+          kinds.has('attacks')
         }
         renderOption={
           question.options.some(isDrawn)
@@ -342,12 +351,13 @@ export function ListenView({ question, game, paused, frame }: QuestionViewProps<
   return (
     <RoundTemplate
       {...frame}
+      beside={isChordByEar(question.prompt)}
       question={text.title}
       questionHint={text.hint}
       // T3 v2.0 AM/AX after the answer: the two long staves and the feedback, which plays it again
       // T2 v2.0 (T2.7): the melody's keyboard and a longer feedback after the answer
       // T9: a staff with its key signature over the answers is tall before the answer too
-      tight={Boolean((grade && (wideStaves || heardNames)) || question.keyStaff)}
+      tight={Boolean((grade && (wideStaves || heardNames || isChordByEar(question.prompt))) || question.keyStaff)}
       stimulus={stimulus}
       answers={answers}
       answersHint={keyQuestion ? undefined : shortcutsHint(t, question.options.length)}

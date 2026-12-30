@@ -17,7 +17,7 @@ const TRILHA = fileURLToPath(new URL('../../../docs/trilha/', import.meta.url));
 const GENERATED = fileURLToPath(new URL('../src/trail/generated/', import.meta.url));
 
 /** The stages with code (`STAGES`): the others have a sheet that nothing plays yet. */
-export const BUILT = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11'] as const;
+export const BUILT = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12'] as const;
 
 type Data = Record<string, unknown>;
 const isData = (value: unknown): value is Data => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -120,8 +120,11 @@ function rawLevels(stage: string, yaml: Data, parts: readonly Data[]): RawLevel[
 }
 
 /** The competencies written in a sheet ("C08; C02/C06 conforme item"); none for a review. */
-function competenciesOf(data: Data): string[] | undefined {
+function competenciesOf(data: Data, yaml: Data): string[] | undefined {
   const said = firstOf(data, 'competencies', 'competency', 'competence', 'dimension', 'dimensao');
+  // T12: a letter alone, of the one competency the sheet declares ("g" of C24)
+  const own = isData(yaml.competencia_proposta) ? text(yaml.competencia_proposta.id) : undefined;
+  if (own && /^[a-z]$/.test(text(data.dimension) ?? '')) return [`${own}.${text(data.dimension)!}`];
   const all = Array.isArray(said) ? said.join(';') : text(said);
   // "C20.a–f": a range is a review's, and its questions keep the ones of their origins
   if (!all || all.includes('–')) return undefined;
@@ -150,9 +153,10 @@ function levelOf(stage: string, yaml: Data, raw: RawLevel): SheetLevel {
   const reviews = reviewsOf(yaml);
   const details = isData(yaml.details) && isData(yaml.details.review) ? yaml.details.review : {};
   const said =
-    text(firstOf(data, 'objectiveId')) ?? [data.objective, data.id].map(text).find((o) => /^T\d+-O\d+$/.test(o ?? ''));
-  const objective = said ?? id;
-  const competencies = competenciesOf(data);
+    text(firstOf(data, 'objectiveId')) ??
+    [data.objective, data.id].map(text).find((o) => /^(T\d+-)?O\d+$/.test(o ?? ''));
+  const objective = said ? fullId(stage, said) : id;
+  const competencies = competenciesOf(data, yaml);
   const base = { id, objective, ...(competencies ? { competencies } : {}) };
 
   // the objective each line recovers, beside the recipe (T1, T2) or for the whole sheet (T9, CC01)
@@ -211,8 +215,8 @@ function familiesOf(stage: string, yaml: Data, levels: readonly RawLevel[]): Rec
   return Object.fromEntries(
     pairs.map(([id, data]) => {
       const f = data as Data;
-      const competencies = competenciesOf(f);
-      const objective = text(firstOf(f, 'originObjective', 'objetivo'));
+      const competencies = competenciesOf(f, yaml);
+      const objective = text(firstOf(f, 'originObjective', 'objetivo', 'objective'));
       return [
         id,
         {

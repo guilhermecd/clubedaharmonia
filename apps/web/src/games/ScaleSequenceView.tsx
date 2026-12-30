@@ -6,6 +6,7 @@ import { Button } from '../components/atoms';
 import { KeyStaffView, MeterScoreView, Staff, useSequenceBoard } from '../components/molecules';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
+import { chordSequenceFeedback, isChordSequence } from '../game-text/chord-text';
 import { keyStaffLabel } from '../game-text/keysig-text';
 import { scoreLabel } from '../game-text/meter-text';
 import { motifDegrees } from '../game-text/minor-scale-text';
@@ -51,6 +52,7 @@ export function ScaleSequenceView({ question, game, paused, frame }: QuestionVie
     disabled: game.pending !== undefined || paused,
     answer: right?.map((i) => words[i]!),
     rightPlaces,
+    filled: question.filled,
     captions: question.motif && motifDegrees(t, question.motif.places),
     cardsLabel: t(question.ask === 'buildSteps' ? 'scale.sequence.stepsCards' : 'scale.sequence.cards'),
     onReady: (order) => game.answer({ order }),
@@ -59,7 +61,11 @@ export function ScaleSequenceView({ question, game, paused, frame }: QuestionVie
   const result = grade ? resultOf(grade.result) : undefined;
   const rightCount = right && given ? placesRight(question.bank, right, given, rightPlaces) : 0;
   const example = right ? filledRow(question, right).map((item) => scaleItemWord(t, item)) : [];
-  const feedback = result && scaleSequenceFeedback(t, question, result, rightCount, example);
+  const feedback =
+    result &&
+    (isChordSequence(question) && right
+      ? chordSequenceFeedback(t, question, result, rowPitches(question, right))
+      : scaleSequenceFeedback(t, question, result, rightCount, example));
   // after the answer the row sounds, each name in its register: the student's when right, else the right one
   const playRow =
     question.ask === 'buildSteps' || !right
@@ -68,6 +74,7 @@ export function ScaleSequenceView({ question, game, paused, frame }: QuestionVie
   return (
     <RoundTemplate
       {...frame}
+      beside={Boolean(question.spelling) || isChordSequence(question)}
       question={text.title}
       questionHint={grade ? undefined : text.hint}
       // T9: a staff with its key signature over the board is tall before the answer too

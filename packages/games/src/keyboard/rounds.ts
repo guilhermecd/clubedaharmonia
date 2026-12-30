@@ -8,6 +8,7 @@ import type { RhythmOption, RhythmQuestion, RhythmSpotQuestion } from '../rhythm
 import type { MeterOption } from '../rhythm/meter-questions';
 import { type IntervalOption, intervalOptionKey } from '../interval/questions';
 import type { PitchOption } from '../pitch/questions';
+import { chordOptionKey } from '../chord/questions';
 import { type OptionQuestion, type TrailQuestion, hasOptions } from './questions';
 
 /** A part at a level. */
@@ -68,6 +69,7 @@ export function gameOf(question: Pick<TrailQuestion, 'kind'> & { readonly spot?:
     // T7: Relâmpago or Ache o erro, Pares of names, Monte a sequência of a path
     case 'pitch':
     case 'noteInterval':
+    case 'chord':
       return question.spot ? 'spot' : 'lightning';
     case 'notePairs':
       return 'pairs';
@@ -93,7 +95,14 @@ const drawnOptions = (q: OptionQuestion): q is Extract<OptionQuestion, { kind: '
 export function isYesNo(q: TrailQuestion): boolean {
   // T5 has no yes-or-no question (maxYesNo 0)
   if (!hasOptions(q) || drawnOptions(q)) return false;
-  if (q.kind === 'rhythm' || q.kind === 'meter' || q.kind === 'pitch' || q.kind === 'noteInterval') return false;
+  if (
+    q.kind === 'rhythm' ||
+    q.kind === 'meter' ||
+    q.kind === 'pitch' ||
+    q.kind === 'noteInterval' ||
+    q.kind === 'chord'
+  )
+    return false;
   return q.options.some((o) => {
     const value = typeof o === 'string' ? o : o.value;
     return value === 'yes' || value === 'isSame';
@@ -148,6 +157,8 @@ export function questionType(q: TrailQuestion): string {
       return `pitch:${q.ask}`;
     case 'noteInterval':
       return `noteInterval:${q.ask}`;
+    case 'chord':
+      return `chord:${q.ask}`;
     case 'notePairs':
     case 'pathSequence':
       return q.kind;
@@ -202,13 +213,14 @@ export function rightAnswerKey(q: TrailQuestion): string | undefined {
   if (q.kind === 'meter') return meterAnswerKey(q.options[q.correctIndex]!, q.correctIndex);
   if (q.kind === 'pitch') return pitchAnswerKey(q.options[q.correctIndex]!, q.correctIndex);
   if (q.kind === 'noteInterval') return intervalAnswerKey(q.options[q.correctIndex]!, q.correctIndex);
+  if (q.kind === 'chord') return chordOptionKey(q.options[q.correctIndex]!) ?? `option${q.correctIndex}`;
   const option = q.options[q.correctIndex]!;
   if (typeof option === 'string') return option;
   // a drawing changes place: what repeats is the button
   if (['contour', 'names', 'staff', 'run'].includes(option.kind)) return `option${q.correctIndex}`;
   // T6: a drawn diagram or bar changes place; a time signature repeats itself
   if (option.kind === 'pulses' || option.kind === 'score') return `option${q.correctIndex}`;
-  if (option.kind === 'meter') return optionKey(option);
+  if (option.kind === 'meter' || option.kind === 'symbol' || option.kind === 'attacks') return optionKey(option);
   return option.kind === 'instrument' ? optionKey(option) : String(option.value);
 }
 
@@ -230,6 +242,8 @@ export function noteAsked(q: TrailQuestion): string | undefined {
       }
       // T7.10 and T8: several keys; T8 (EM60): any key of a stretch
       if (p.type === 'path' || p.type === 'scalePath' || p.type === 'inScale') return undefined;
+      // T12: the keys of a chord
+      if (p.type === 'chord' || p.type === 'heardChord') return undefined;
       // T9: the pitch a note under a key signature sounds; a row, several
       if (p.type === 'keyStaff') return q.targets.length === 1 ? `key:${q.targets[0]}` : undefined;
       return p.type === 'between' ? whiteKeyNote(q.targets[0]!)!.note.letter : p.letter;
@@ -252,6 +266,8 @@ export function noteAsked(q: TrailQuestion): string | undefined {
       return toScientificPitch(q.notes[q.options[q.correctIndex] === 'note2' ? 1 : 0]!);
     }
     case 'place':
+      // T12: two notes
+      if (q.prompt.type === 'chord') return undefined;
       return toScientificPitch(noteAtStep(q.targets[0]!, q.clefSign ?? 'treble'));
     // T5: the figure asked about, the duration being the subject
     case 'rhythm':
@@ -264,6 +280,7 @@ export function noteAsked(q: TrailQuestion): string | undefined {
     case 'meter':
     case 'pitch':
     case 'noteInterval':
+    case 'chord':
     case 'notePairs':
     case 'pathSequence':
     case 'scaleSequence':

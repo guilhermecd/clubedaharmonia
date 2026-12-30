@@ -24,6 +24,59 @@ export interface WrittenResult {
 /** The glyph of each sign on its button ("Sem sinal" is written). */
 const SIGN_GLYPH: Readonly<Record<PrintedSign, string>> = { none: '', sharp: '♯', flat: '♭', natural: '♮' };
 
+/** ↑ or ↓: the note one place up or down. */
+export function StepButton({ by, disabled, onMove }: { by: 1 | -1; disabled: boolean; onMove: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      aria-label={t(by === 1 ? 'staff.write.up' : 'staff.write.down')}
+      disabled={disabled}
+      // a click does not take the focus: Enter still means "Pronto"
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={onMove}
+      className="flex h-16 min-w-16 flex-1 items-center justify-center rounded-xl border-2 border-primaria bg-fundo text-primaria transition-transform enabled:active:scale-[0.97] disabled:opacity-40"
+    >
+      <Icon name={by === 1 ? 'arrow-up' : 'arrow-down'} size={32} />
+    </button>
+  );
+}
+
+/** The sign of a note, chosen apart from its place: Sem sinal, ♯, ♭ or ♮. */
+export function SignButtons({
+  value,
+  disabled,
+  onChoose,
+}: {
+  value: PrintedSign | undefined;
+  disabled: boolean;
+  onChoose: (sign: PrintedSign) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div role="group" aria-label={t('pitch.write.signs')} className="grid grid-cols-4 gap-2">
+      {PRINTED_SIGNS.map((s) => (
+        <button
+          key={s}
+          type="button"
+          aria-pressed={value === s}
+          aria-label={t(`pitch.words.${s === 'none' ? 'noSign' : s}`)}
+          disabled={disabled}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => onChoose(s)}
+          className={`flex min-h-14 items-center justify-center rounded-xl border-2 px-1 text-lg leading-6 font-extrabold transition-transform enabled:active:scale-[0.97] disabled:opacity-40 ${
+            value === s
+              ? 'border-primaria bg-item-ativo text-texto ring-4 ring-primaria ring-inset'
+              : 'border-borda bg-fundo text-texto'
+          }`}
+        >
+          {s === 'none' ? t('pitch.words.noSign') : <span className="text-3xl leading-8">{SIGN_GLYPH[s]}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /**
  * A staff to write on (Ponha na pauta): ↑ and ↓ move the blue note one place at a time and
  * "Pronto" sends it. On computers the arrow keys and Enter do the same. Silent while it moves;
@@ -131,17 +184,7 @@ export function useStaffWriter({
   }
 
   const arrow = (by: 1 | -1) => (
-    <button
-      type="button"
-      aria-label={t(by === 1 ? 'staff.write.up' : 'staff.write.down')}
-      disabled={!open || (by === 1 ? step >= maxStep : step <= minStep)}
-      // a click does not take the focus: Enter still means "Pronto"
-      onMouseDown={(event) => event.preventDefault()}
-      onClick={() => move(by)}
-      className="flex h-16 min-w-16 flex-1 items-center justify-center rounded-xl border-2 border-primaria bg-fundo text-primaria transition-transform enabled:active:scale-[0.97] disabled:opacity-40"
-    >
-      <Icon name={by === 1 ? 'arrow-up' : 'arrow-down'} size={32} />
-    </button>
+    <StepButton by={by} disabled={!open || (by === 1 ? step >= maxStep : step <= minStep)} onMove={() => move(by)} />
   );
 
   const staff = (
@@ -158,28 +201,7 @@ export function useStaffWriter({
       </p>
     </>
   );
-  const signButtons = signs && !result && (
-    <div role="group" aria-label={t('pitch.write.signs')} className="grid grid-cols-4 gap-2">
-      {PRINTED_SIGNS.map((s) => (
-        <button
-          key={s}
-          type="button"
-          aria-pressed={sign === s}
-          aria-label={t(`pitch.words.${s === 'none' ? 'noSign' : s}`)}
-          disabled={!open}
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={() => setSign(s)}
-          className={`flex min-h-14 items-center justify-center rounded-xl border-2 px-1 text-lg leading-6 font-extrabold transition-transform enabled:active:scale-[0.97] disabled:opacity-40 ${
-            sign === s
-              ? 'border-primaria bg-item-ativo text-texto ring-4 ring-primaria ring-inset'
-              : 'border-borda bg-fundo text-texto'
-          }`}
-        >
-          {s === 'none' ? t('pitch.words.noSign') : <span className="text-3xl leading-8">{SIGN_GLYPH[s]}</span>}
-        </button>
-      ))}
-    </div>
-  );
+  const signButtons = signs && !result && <SignButtons value={sign} disabled={!open} onChoose={setSign} />;
   const controls = !result && (
     <div className="flex flex-col gap-3">
       {signButtons}

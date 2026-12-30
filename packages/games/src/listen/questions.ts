@@ -18,6 +18,7 @@ import type { KeyboardView } from '../keyboard/questions';
 import type { MeterScore, PulseDiagram } from '../rhythm/meter-questions';
 import type { KeyStaff } from '../keysig/questions';
 import type { NoteName } from '../pitch/questions';
+import { type ChordSymbol, chordSymbolKey, type HeardChord } from '../chord/questions';
 
 /** Pitched instruments the app has samples of. */
 export const INSTRUMENTS = ['piano', 'flute', 'guitar', 'violin', 'voice', 'xylophone'] as const;
@@ -236,6 +237,20 @@ export const LISTEN_PROMPTS = [
   'scaleThereAndBack', // [EMN41] "Qual caminho mostra a ida e a volta que você ouviu?" (`scale`)
   'nearerToTonic', // [EMN42] the tonic first: "Em qual a penúltima nota fica mais perto da tônica?" (`scale`)
   'fartherFromTonic', // [EMN42] the same, "mais longe" (`scale`)
+  // T12: chords by ear (families in brackets); a symbol, a root or a state told is in `chord`
+  'soundsAndTime', // [TR01] "Qual desenho mostra o que você ouviu?" (two or three notes, together or not)
+  'sameQuality', // [TR15, TR56] reference first: "Qual acorde tem a mesma qualidade do modelo?"
+  'whichMinorTriad', // [TR19] "Qual dos dois acordes é menor?"
+  'whichLowerFifth', // [TR25] reference first: "Em qual acorde a quinta desceu?"
+  'whichHigherFifth', // [TR31] reference first: "Em qual acorde a quinta subiu?"
+  'triadQuality', // [TR55] "Qual é a qualidade deste acorde?"
+  'triadThirds', // [TR57] "Quais terças formam este acorde?"
+  'triadKeys', // [TR59] "Qual teclado mostra o acorde que você ouviu?"
+  'whatMoved', // [TR60] "O que mudou do primeiro para o segundo acorde?"
+  'bassPart', // [TR61] the root first: "Qual nota do acorde está no baixo?" (`chord`)
+  'whichInversion', // [TR62] the root first: "Qual som está na 2ª inversão?" (`chord`)
+  'triadState', // [TR63] the root first: "Em que estado está o acorde?" (`chord`)
+  'chordOfBar', // [TR67] "Qual é a cifra do 2º compasso?" (`chord`)
 ] as const;
 export type ListenPrompt = (typeof LISTEN_PROMPTS)[number];
 
@@ -311,6 +326,21 @@ export const TEXT_ANSWERS = [
   'formNatural',
   'formHarmonic',
   'formMelodic',
+  // T12: the parts and the states of a triad, its qualities, and what moves from one to another
+  'partRoot',
+  'partThird',
+  'partFifth',
+  'stateRoot',
+  'stateFirst',
+  'stateSecond',
+  'triadMajor',
+  'triadMinor',
+  'triadDim',
+  'triadAug',
+  'thirdDown',
+  'thirdUp',
+  'fifthDown',
+  'fifthUp',
 ] as const;
 export type TextAnswer = (typeof TEXT_ANSWERS)[number];
 
@@ -364,14 +394,20 @@ export type ListenOption =
   /** T10 (IN03): a still drawing of two notes in time, one after the other or together. No names. */
   | { readonly kind: 'timeline'; readonly value: 'sequence' | 'together' }
   /** T11 (EMN37, EMN41): names in a row, each with its sign, in the order heard. */
-  | { readonly kind: 'run'; readonly value: readonly PitchedNote[] };
+  | { readonly kind: 'run'; readonly value: readonly PitchedNote[] }
+  /** T12 (TR01): points in time, how high each one is, together or one by one; no names. */
+  | { readonly kind: 'attacks'; readonly value: readonly number[]; readonly together: boolean }
+  /** T12 (TR57): the two thirds of a chord from the root up, in semitones ("4 + 3"). */
+  | { readonly kind: 'thirds'; readonly value: readonly number[] }
+  /** T12 (TR67): a chord symbol. */
+  | { readonly kind: 'symbol'; readonly value: ChordSymbol };
 
 /** Ouça e responda. */
 export interface ListenQuestion {
   readonly kind: 'listen';
   readonly index: number;
   readonly prompt: ListenPrompt;
-  /** One to three sounds; one sound is a single "Ouvir" button. */
+  /** One to three sounds (four with a reference); one sound is a single "Ouvir" button. */
   readonly sounds: readonly Sound[];
   readonly options: readonly ListenOption[];
   readonly correctIndex: number;
@@ -452,6 +488,8 @@ export interface ListenQuestion {
   readonly semitones?: number;
   /** T10 (IN79): the attack (from 1) the distance starts on; it goes to the next one. */
   readonly between?: number;
+  /** T12: what is told of the chord heard: its root, its quality, the state or the bar asked for. */
+  readonly chord?: HeardChord;
   /** T5 (PI): the length asked for, in beats. */
   readonly beats?: number;
   /** T5 (AS, LA): the figure or the line written, to find among the sounds. */
@@ -485,6 +523,8 @@ export function optionKey(option: ListenOption): string {
     const { signs, notes } = option.value;
     return `${option.kind}:${signs.map((s) => `${s.sign}${s.step}`).join(',')}:${notes.map((n) => `${n.letter}${n.octave}${n.sign}`).join(',')}`;
   }
+  if (option.kind === 'attacks') return `attacks:${option.together ? 'together' : 'row'}:${option.value.join(',')}`;
+  if (option.kind === 'symbol') return `symbol:${chordSymbolKey(option.value)}`;
   // T11: names in a row are their sounds and spellings
   if (option.kind === 'run') return `run:${option.value.map(toScientificPitch).join(',')}`;
   return `${option.kind}:${Array.isArray(option.value) ? option.value.join(',') : String(option.value)}`;

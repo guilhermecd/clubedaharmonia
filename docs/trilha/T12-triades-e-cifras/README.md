@@ -1,8 +1,8 @@
 # T12 — Tríades e cifras
 
-30/12/2026 · autoria 2.1 candidata, não implementada/ativa; V1–V5 pendentes. Base main 42b85ae (PR #91 integrado); metodologia v3.4, matriz oficial v0.12, extensão C24 v0.13 candidata, contrato v1.3. Revisão exclusivamente documental.
+30/12/2026 · autoria 2.1, implementação autorizada e concluída na Fase 14 ([registro](IMPLEMENTACAO.md)); fechada em produção; V1–V5 pendentes. Base main 42b85ae (PR #91 integrado); metodologia v3.4, matriz oficial v0.13 (C24), contrato v1.3. Revisão exclusivamente documental.
 
-11 partes, 25 níveis/objetivos, 73 famílias, 27 receitas (24 regulares + A/B/C), 37 rodadas D11 / 26 híbrido inativo, 370/260 itens mínimos. Sete mecânicas existentes/adaptadas; C24 proposta. 
+11 partes, 25 níveis/objetivos, 73 famílias, 27 receitas (24 regulares + A/B/C), 37 rodadas D11 / 26 híbrido inativo, 370/260 itens mínimos. Sete mecânicas existentes/adaptadas; C24 oficial desde 30/12/2026. 
 
 | Parte | Assunto | Níveis | D11 | Híbrido | Jogos |
 |---|---|---:|---:|---:|---|
@@ -20,6 +20,7 @@
 | Total | | 25 | 37 | 26 | |
 
 ## Documentos
+- [IMPLEMENTACAO.md](IMPLEMENTACAO.md): o que existe, auditoria e pendências da Fase 14
 - [FICHA.md](FICHA.md)
 - [CONFIGURACAO.yaml](CONFIGURACAO.yaml)
 - [FUNDAMENTACAO.md](FUNDAMENTACAO.md)
@@ -33,9 +34,9 @@
 - [ENCERRAMENTO-TRILHA-1.md](ENCERRAMENTO-TRILHA-1.md)
 - [figuras/README.md](figuras/README.md)
 
-A ficha é normativa para regras e gabaritos; YAML para dados estruturados desta candidata. Ver [T11](../T11-escalas-menores/TRANSICAO-T12.md), [metodologia](../../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.4.md), [matriz oficial](../../metodologia/MATRIZ-COMPETENCIAS-T1-T11-v0.12.md), [contrato](../../metodologia/CONTRATO-PEDAGOGICO-DOS-JOGOS-v1.3.md).
+A ficha é normativa para regras e gabaritos; YAML para dados estruturados desta candidata. Ver [T11](../T11-escalas-menores/TRANSICAO-T12.md), [metodologia](../../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.4.md), [matriz oficial](../../metodologia/MATRIZ-COMPETENCIAS-T1-T12-v0.13.md), [contrato](../../metodologia/CONTRATO-PEDAGOGICO-DOS-JOGOS-v1.3.md).
 
 - [Cartões e objetivos do aluno](CARTOES-E-OBJETIVOS-ALUNO.md)
 - [Figurinhas](FIGURINHAS.md)
 
-Autoria 2.1 candidata: T12.7.N3 (O25, TR70–73, uma boa) avalia cifras alternativas após exposição nos cartões T12.3–6; T12.7.N4 (O15, TR43–45, duas boas) encerra a parte com escrita na pauta. Legenda sem resposta, novas regras TR70–73 e requisitos futuros documentados. IDs, receitas em quantidade, rodadas e totais da Trilha 1 inalterados. Não confundir com versão 3.4 da metodologia. Não implementada, V1–V5 pendentes.
+Autoria 2.1 candidata: T12.7.N3 (O25, TR70–73, uma boa) avalia cifras alternativas após exposição nos cartões T12.3–6; T12.7.N4 (O15, TR43–45, duas boas) encerra a parte com escrita na pauta. Legenda sem resposta, novas regras TR70–73 e requisitos futuros documentados. IDs, receitas em quantidade, rodadas e totais da Trilha 1 inalterados. Não confundir com versão 3.4 da metodologia. V1–V5 pendentes.

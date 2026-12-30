@@ -328,13 +328,9 @@ Vale para toda rodada (trilha, tarefa, Treino livre da etapa ou da parte, Revis�
 - Evidência auditiva exige reprodução efetiva do estímulo e condições de resposta previstas na ficha. Falha de áudio ou som desligado não deve ser tratado como evidência auditiva válida. Aceleração do relógio exclusivamente em builds de teste; manter cenários reais de escuta.
 - Novas representações rítmicas, armaduras e respostas construtivas devem ser desenvolvidas quando a etapa exigir, reutilizando componentes e contratos sem antecipar funcionalidades especulativas.
 
-### Pendência: "Pronto" cortado em 1280×800
+### "Pronto" sempre inteiro na tela
 
-Registrada em 29/12/2026 (revisão do PR #90); **não corrigida**.
-
-- **O que acontece:** em computador com janela de 1280×800, na pergunta do Ache no instrumento com pauta e teclado (vista na T11.7 N1, "Toque a nota marcada"), a página fica mais alta que a janela e o botão "Pronto" perde cerca de 11 px embaixo. O texto aparece e o botão funciona, mas é preciso rolar para vê-lo inteiro. A foto é do modo professor, que tem uma linha a mais no topo ("não conta para a turma"); no do aluno, sem essa linha, ainda falta medir.
-- **Onde corrigir:** no compartilhado, `RoundTemplate` (espaços `md:`) e `FindView` (teclado na largura toda, `wideAnswers`), nunca na T11. A mesma disposição serve a outras etapas com pauta e teclado.
-- **Por que os testes não pegaram:** `fits` (`apps/web/e2e/support/trial.ts`) só confere celular. A correção traz junto a conferência do botão inteiro na janela em 1280×800 e a regressão das etapas que usam a disposição.
+O botão que envia a resposta cabe inteiro, sem rolar, em 360×800, 390×844, 844×390 (deitado) e 1280×800. Quem garante é o `RoundTemplate`: com `wideAnswers` (teclado na largura toda) o respiro no computador é menor, e com `beside` a pergunta fica ao lado das respostas no celular deitado. `apps/web/e2e/t12.spec.ts` confere o botão nos quatro tamanhos e, na T11.7 N1, no computador. Tela nova com "Pronto" usa essas opções, nunca espaçamento próprio.
 
 ## 7. Segurança, dados e operação
 

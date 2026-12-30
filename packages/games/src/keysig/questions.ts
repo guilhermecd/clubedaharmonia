@@ -23,6 +23,7 @@ import {
   keyOfSymbols,
   keySymbols,
 } from '@clube/theory';
+import type { ChordSymbol, SymbolContext } from '../chord/questions';
 import type { NoteName } from '../pitch/questions';
 
 /**
@@ -157,7 +158,12 @@ export type KeyCard =
   /** T10 (IN21, IN30, IN56): a class of interval ("4ª justa"). */
   | { readonly kind: 'interval'; readonly interval: IntervalClass }
   /** T10 (IN21, IN30): a distance ("5 semitons"). */
-  | { readonly kind: 'semitones'; readonly value: number };
+  | { readonly kind: 'semitones'; readonly value: number }
+  /** T12 (TR07, TR12): the name of a note, and its letter. */
+  | { readonly kind: 'name'; readonly name: NoteName }
+  | { readonly kind: 'letter'; readonly name: NoteName }
+  /** T12 (TR70): a chord symbol. */
+  | { readonly kind: 'symbol'; readonly symbol: ChordSymbol };
 
 /**
  * What each part of the staff does (AC03): the clef gives the names and pitches of the places; the
@@ -176,6 +182,9 @@ export const KEY_PAIRS_ASKS = [
   'inversions', // [IN56] "Ligue cada intervalo à sua inversão"
   // T11
   'relatives', // [EMN12] "Ligue cada escala maior à sua relativa menor"
+  // T12
+  'noteLetters', // [TR07, TR12] "Ligue cada nota à sua letra"
+  'sameChord', // [TR70] "Ligue cada cifra à forma que o Clube usa"
 ] as const;
 export type KeyPairsAsk = (typeof KEY_PAIRS_ASKS)[number];
 
@@ -192,6 +201,8 @@ export interface KeyPairsQuestion {
   readonly right: readonly KeyCard[];
   /** AC03: the staff the numbers are on (`regions`: clef, key signature and local sign). */
   readonly staff?: KeyStaff;
+  /** TR70: what the material says of the symbols on the cards. */
+  readonly context?: SymbolContext;
   /** For each card on the left, the position of its partner on the right. Secret until the answer. */
   readonly matches: readonly number[];
 }

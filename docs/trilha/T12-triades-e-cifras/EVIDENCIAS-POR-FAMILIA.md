@@ -1,6 +1,6 @@
 # T12 — Evidências por família
 
-Mapa condicional: C24 é proposta. Modalidade descreve o requisito real; áudio exige escuta integral prévia, produção gráfica não se confunde com reconhecimento. Crédito complementar só se operação indispensável; não registrar C17/C22 porque uma tríade contém intervalos. Revisão registra O24 e objetivo/nível de origem; um item uma contagem. Ajuda reveladora e falha não geram evidência independente.
+Mapa condicional: C24 é oficial (matriz v0.13). Modalidade descreve o requisito real; áudio exige escuta integral prévia, produção gráfica não se confunde com reconhecimento. Crédito complementar só se operação indispensável; não registrar C17/C22 porque uma tríade contém intervalos. Revisão registra O24 e objetivo/nível de origem; um item uma contagem. Ajuda reveladora e falha não geram evidência independente.
 
 | Família | Origem / objetivo | Dimensão / modalidade | Evidência e limite | Complementares condicionais |
 |---|---|---|---|---|

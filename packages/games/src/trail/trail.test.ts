@@ -46,7 +46,7 @@ describe('trail sheets as data', () => {
 
   it('finds a part by its code', () => {
     expect(findSubstage('T2.3')).toMatchObject({ stage: { id: 'T2' }, index: 2 });
-    expect(findSubstage('T12.1')).toBeUndefined();
+    expect(findSubstage('T13.1')).toBeUndefined();
   });
 });
 

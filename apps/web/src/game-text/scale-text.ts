@@ -23,6 +23,7 @@ import { isKeysigSequence, keysigSequenceText } from './keysig-text';
 import { minorPlaceReason, minorPlaceTitle, minorSequenceRule, minorSequenceTitle } from './minor-scale-text';
 import { pitchName, spelledName } from './note-name';
 import { scaleName, scaleNames } from './scale-name';
+import { chordSequenceText, isChordSequence } from './chord-text';
 import { isIntervalSequence, intervalSequenceFeedback, intervalSequenceText } from './interval-text';
 
 type Translate = (key: string, values?: Record<string, unknown>) => string;
@@ -444,6 +445,7 @@ export const scaleItemWord = (t: TFunction, item: ScaleItem): string =>
 export function scaleSequenceText(t: TFunction, q: PublicScaleSequenceQuestion): { title: string; hint: string } {
   if (isKeysigSequence(q)) return keysigSequenceText(t, q);
   if (isIntervalSequence(q)) return intervalSequenceText(t, q);
+  if (isChordSequence(q)) return chordSequenceText(t, q);
   const f = tr(t);
   const tonic = q.scale ? spelledName(q.scale) : '';
   const title =

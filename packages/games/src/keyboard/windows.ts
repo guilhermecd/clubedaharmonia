@@ -63,6 +63,14 @@ export function windowAround(state: DrawState, keys: readonly number[], maxWhite
   return view;
 }
 
+/** A keyboard with these keys, never showing the answer by its edges; the first one lit when told. */
+export function keysView(state: DrawState, keys: readonly number[], lit: readonly number[] = []): KeyboardView {
+  const view = windowAround(state, keys);
+  const first = midiOf(view.first);
+  const holdsC4 = first <= 60 && first + Math.round((view.whiteKeys * 12) / 7) > 60;
+  return { ...view, lit, ...(holdsC4 ? { reference: 60 } : { minimap: true }) };
+}
+
 /** The natural note of a white key. */
 function whiteNote(midi: number): PitchedNote {
   const names: Readonly<Record<number, Letter>> = { 0: 'C', 2: 'D', 4: 'E', 5: 'F', 7: 'G', 9: 'A', 11: 'B' };

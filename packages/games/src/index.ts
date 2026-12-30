@@ -17,6 +17,7 @@ export * from './pitch';
 export * from './scale';
 export * from './keysig';
 export * from './interval';
+export * from './chord';
 export * from './modes';
 export * from './recipe';
 export * from './v2';

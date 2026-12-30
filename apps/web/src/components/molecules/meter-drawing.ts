@@ -1,5 +1,5 @@
 import type { MeterScore, NoteName } from '@clube/games';
-import { type MeterNote, beatBeams, hasStem } from '@clube/theory';
+import { type MeterNote, beatBeams, hasStem, signOfAccidental } from '@clube/theory';
 import { type HeaderPlaces, drawHeader, headerWidth, placeHeader } from './key-drawing';
 import { FIGURE_CODE, SIGN_CODE } from './staff-drawing';
 
@@ -29,7 +29,10 @@ const TOP_LINE = 40;
 /** Top shown, in VexFlow units: room for the stems up, the clef and the outline of a pair. */
 const VIEW_TOP = 12;
 /** Height shown: the staff and the stems down; a row of numbered places under it when there is one. */
-export const meterHeight = (score: MeterScore): number => (score.slots || score.labels ? 106 : 88);
+export const meterHeight = (score: MeterScore): number =>
+  score.slots || score.labels ? 106 : hasChords(score) ? 100 : 88;
+/** A chord reaches further from the staff than a melody: its lowest note keeps its ledger lines. */
+const hasChords = (score: MeterScore) => score.notes.some((n) => n.above);
 const GAP = 10;
 const BOTTOM_LINE = TOP_LINE + 4 * GAP;
 
@@ -55,6 +58,7 @@ export function meterWidth(score: MeterScore): number {
     PER_NOTE * Math.max(notes, score.fullRest ? 3 : 1) +
     PER_DOT * dots +
     PER_SIGN * score.notes.filter((n) => n.sign && n.sign !== 'none').length +
+    PER_SIGN * score.notes.flatMap((n) => n.above ?? []).filter((n) => n.note.accidental !== 0).length +
     PER_BAR * score.bars.length
   );
 }
@@ -71,6 +75,12 @@ const keyOf = (n: MeterNote, staff: boolean) =>
     : staff && n.pitch
       ? `${n.pitch.note.letter.toLowerCase()}/${n.pitch.octave}`
       : 'b/4';
+
+/** The keys of an attack, from the lowest: one note, or the notes of a chord. */
+const keysOf = (n: MeterNote, staff: boolean): string[] => [
+  keyOf(n, staff),
+  ...(staff ? (n.above ?? []) : []).map((p) => `${p.note.letter.toLowerCase()}/${p.octave}`),
+];
 
 const SVG = 'http://www.w3.org/2000/svg';
 function add(svg: SVGSVGElement, tag: string, attributes: Record<string, string | number>, text?: string) {
@@ -130,7 +140,7 @@ export async function drawMeter(container: HTMLElement, drawing: MeterDrawing): 
   const staff = Boolean(score.clef);
   const made = score.notes.map((n) => {
     const note = new StaveNote({
-      keys: [keyOf(n, staff)],
+      keys: keysOf(n, staff),
       duration: `${FIGURE_CODE[n.figure]}${n.rest ? 'r' : ''}`,
       clef: score.clef ?? 'treble',
       // a rhythm line keeps every stem up; on the staff the stem follows the height
@@ -141,6 +151,11 @@ export async function drawMeter(container: HTMLElement, drawing: MeterDrawing): 
     if (n.dotted) Dot.buildAndAttach([note], { all: true });
     // T7.6: the sign as printed (the sound comes from the bar, never from the drawing)
     if (staff && n.sign && SIGN_CODE[n.sign]) note.addModifier(new Accidental(SIGN_CODE[n.sign]), 0);
+    if (staff)
+      n.above?.forEach((p, i) => {
+        const code = SIGN_CODE[signOfAccidental(p.note.accidental)];
+        if (code) note.addModifier(new Accidental(code), i + 1);
+      });
     note.setStyle({ fillStyle: color, strokeStyle: color });
     note.setLedgerLineStyle({ fillStyle: color, strokeStyle: color, lineWidth: 1.6 });
     return note;

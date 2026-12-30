@@ -30,6 +30,7 @@ export function useSequenceBoard({
   wrap,
   rightPlaces,
   captions,
+  filled,
 }: {
   /** The words on the cards, shuffled. */
   cards: readonly string[];
@@ -67,6 +68,11 @@ export function useSequenceBoard({
   rightPlaces?: readonly boolean[] | undefined;
   /** T11: a few words over each empty place, in order (the degrees it may hold). */
   captions?: readonly string[] | undefined;
+  /**
+   * The card each place starts with: a row to change, not to fill. As it comes it is never the answer,
+   * so "Pronto" waits for a change.
+   */
+  filled?: readonly number[] | undefined;
 }): {
   places: ReactNode;
   cards: ReactNode;
@@ -82,7 +88,7 @@ export function useSequenceBoard({
   const { t } = useTranslation();
   // the card in each place
   const [put, setPut] = useState<readonly (number | undefined)[]>(() =>
-    Array.from({ length: places }, () => undefined),
+    Array.from({ length: places }, (_, i) => filled?.[i]),
   );
   const locked = disabled || Boolean(answer);
   const order = put.filter((card) => card !== undefined);
@@ -183,6 +189,10 @@ export function useSequenceBoard({
     </ol>
   );
 
+  const canChoose = !locked && next >= 0;
+  const untouched = filled !== undefined && filled.every((card, i) => put[i] === card);
+  const full = !locked && order.length === places && !untouched;
+
   const controls = !answer && (
     <div className="flex flex-col gap-3">
       <div
@@ -212,13 +222,11 @@ export function useSequenceBoard({
           );
         })}
       </div>
-      <Button fullWidth disabled={locked || order.length < places} onClick={() => onReady(order)}>
+      <Button fullWidth disabled={!full} onClick={() => onReady(order)}>
         {t('sequence.ready')}
       </Button>
     </div>
   );
-  const canChoose = !locked && next >= 0;
-  const full = !locked && order.length === places;
   return {
     places: row,
     cards: controls,

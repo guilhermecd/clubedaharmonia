@@ -12,6 +12,7 @@ import {
   belongsToMajor,
   type Clef,
   degreeNoteOf,
+  type Inversion,
   midiOf,
   nearestPitchedNote,
   nextInRegister,
@@ -22,6 +23,7 @@ import {
   type ScaleMode,
   type WrittenNote,
 } from '@clube/theory';
+import type { ChordSymbol } from '../chord/questions';
 import type { KeyStaff } from '../keysig/questions';
 import { accidentalOfName, pitchOfName } from '../pitch/names';
 import type { NoteName, PitchPair } from '../pitch/questions';
@@ -49,8 +51,23 @@ export const SCALE_SEQUENCE_ASKS = [
   // T11 (`mode` says the form of `scale` in every ask)
   'thereAndBack', // [EMN29] "Complete a ida e a volta": up to the note of `turnsAt`, then down
   'motif', // [EMN44] "Complete o motivo com os graus pedidos" (`motif`): every right way is accepted
+  // T12: the names of a triad from the bass up (`chord`: the symbol, when told)
+  'triadLetters', // [TR05] "Complete a terça e a quinta deste acorde", names without signs
+  'spellTriad', // [TR22, TR28, TR34] "Complete as notas de Em"
+  'changeTriad', // [TR40] "Mude o que for preciso para chegar a Cm(♭5)" (`filled`)
+  'orderInversion', // [TR50] "Ponha as notas de C na 2ª inversão" (`inversion`)
+  'triadOfScale', // [TR64] "Monte a tríade que começa no Ré" (`scale`, `mode`)
 ] as const;
 export type ScaleSequenceAsk = (typeof SCALE_SEQUENCE_ASKS)[number];
+
+/** The asks whose places are the notes of a triad, from the bass up. */
+export const TRIAD_ASKS: readonly ScaleSequenceAsk[] = [
+  'triadLetters',
+  'spellTriad',
+  'changeTriad',
+  'orderInversion',
+  'triadOfScale',
+];
 
 /**
  * T11 (EMN44): what each empty place of a motif may hold, in degrees of its scale (1 to 7; 8 is the
@@ -101,6 +118,13 @@ export interface ScaleSequenceQuestion {
   readonly score?: MeterScore;
   /** T10 (IN08): the two notes whose names are counted; the first is the given place. */
   readonly pair?: PitchPair;
+  /** T12: the symbol of the triad to build, and the state asked for. */
+  readonly chord?: ChordSymbol;
+  readonly inversion?: Inversion;
+  /** T12 (TR40): the bank item each place to fill starts with; any of them may be changed or kept. */
+  readonly filled?: readonly number[];
+  /** T12 (TR50): ~ with one place right (three cards never have only two in place). Secret. */
+  readonly partialFromOne?: boolean;
   /** One right bank item for each empty place, in order (EM61: one of the right melodies). Secret. */
   readonly answer: readonly number[];
 }
@@ -126,11 +150,12 @@ export function filledRow(q: Pick<ScaleSequenceQuestion, 'slots' | 'bank'>, orde
  * sounds Sol4 … Si4 Dó5 … Sol5 and never jumps back an octave. A row read from a staff (T9: AC40,
  * AC50) sounds each name in the octave written on the staff at its place, since one card of the
  * reusable bank serves the same name in any register (Sol2 and Sol3); its alteration stays the
- * card's. The other rows sound the octaves their cards were drawn with.
+ * card's. The names of a triad (T12) go up from the first one, each the nearest above. The other
+ * rows sound the octaves their cards were drawn with.
  */
 export function rowPitches(
   q: Pick<ScaleSequenceQuestion, 'slots' | 'bank' | 'direction' | 'spelling' | 'keyStaff' | 'score'> &
-    Partial<Pick<ScaleSequenceQuestion, 'scale' | 'mode' | 'turnsAt' | 'motif'>>,
+    Partial<Pick<ScaleSequenceQuestion, 'ask' | 'scale' | 'mode' | 'turnsAt' | 'motif'>>,
   order: readonly number[],
 ): PitchedNote[] {
   const names = filledRow(q, order).flatMap((item) => (item.kind === 'name' ? [item.note] : []));
@@ -142,7 +167,7 @@ export function rowPitches(
         : name,
     );
   }
-  if (!q.spelling) return names;
+  if (!q.spelling && !(q.ask && TRIAD_ASKS.includes(q.ask))) return names;
   if (q.motif) return motifPitches(q, names);
   const pitches: PitchedNote[] = [];
   names.forEach((name, i) => {
@@ -276,7 +301,7 @@ export function gradeScaleSequence(q: ScaleSequenceQuestion, order: readonly num
   const right = scaleSequenceRight(q, order);
   const places = emptyPlaces(q);
   const whole = right === places && (q.ask !== 'melody' || melodyArrives(q, order));
-  return whole ? 'correct' : right >= Math.ceil(places / 2) ? 'partial' : 'wrong';
+  return whole ? 'correct' : right >= (q.partialFromOne ? 1 : Math.ceil(places / 2)) ? 'partial' : 'wrong';
 }
 
 /** True when the answer has an item of the bank for each empty place (each card once unless reusable). */

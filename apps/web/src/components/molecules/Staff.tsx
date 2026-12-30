@@ -36,6 +36,8 @@ export interface StaffNote {
   sign?: PrintedSign | undefined;
   /** T11: a bar line after it. */
   barAfter?: boolean | undefined;
+  /** The note asked about, with an outline around its head. */
+  outlined?: boolean | undefined;
 }
 
 const TONE_COLOR: Record<NoteTone, string> = {
@@ -151,7 +153,17 @@ export function Staff({
   // with stems, the same height in every question
   const stems = notes.some((n) => n.stem !== undefined);
   const key = JSON.stringify([
-    notes.map((n) => [toScientificPitch(n.note), n.tone, n.label, n.stem, n.oldStem, n.figure, n.sign, n.barAfter]),
+    notes.map((n) => [
+      toScientificPitch(n.note),
+      n.tone,
+      n.label,
+      n.stem,
+      n.oldStem,
+      n.figure,
+      n.sign,
+      n.barAfter,
+      n.outlined,
+    ]),
     clef,
     option,
     wide,
@@ -173,7 +185,7 @@ export function Staff({
     let cancelled = false;
     const target = document.createElement('div');
     drawStaff(target, {
-      notes: notes.map(({ note, tone = 'plain', label: text, stem, oldStem, figure, sign, barAfter }) => ({
+      notes: notes.map(({ note, tone = 'plain', label: text, stem, oldStem, figure, sign, barAfter, outlined }) => ({
         note,
         color: option ? 'currentColor' : cssColor(TONE_COLOR[tone]),
         label: text,
@@ -182,10 +194,12 @@ export function Staff({
         figure,
         sign,
         barAfter,
+        outlined,
         ...(tone === 'faded' ? { opacity: FADED } : tone === 'gap' ? { opacity: 0 } : {}),
       })),
       clef,
       lineColor: option ? 'currentColor' : cssColor('--cor-pauta'),
+      outlineColor: option ? 'currentColor' : cssColor('--cor-destaque'),
       width,
       screenWidth: container.clientWidth,
       numbers,

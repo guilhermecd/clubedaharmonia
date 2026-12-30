@@ -63,6 +63,20 @@ export async function giveAnswer(page: Page, question: TrailQuestion, answer: Tr
       for (let i = 0; i < Math.abs(moves); i++) await arrow.click();
     }
     if (answer.keySigns.length > 0) await answers.getByRole('button', { name: ptBR.keysig.write.ready }).click();
+  } else if ('notes' in answer && question.kind === 'place') {
+    // T12 (TR43): each note over the root: its sign, then up from the lowest place, past the other note
+    const others: number[] = [];
+    for (const [i, { step, sign }] of answer.notes.entries()) {
+      await answers.getByRole('button', { name: ptBR.chord.write.note.replace('{{number}}', String(i + 1)) }).click();
+      await answers
+        .getByRole('button', { name: ptBR.pitch.words[sign === 'none' ? 'noSign' : sign], exact: true })
+        .click();
+      const passed = others.filter((o) => o < step).length;
+      const up = answers.getByRole('button', { name: ptBR.staff.write.up });
+      for (let at = question.minStep; at <= step - passed; at++) await up.click();
+      others.push(step);
+    }
+    await answers.getByRole('button', { name: ptBR.staff.write.ready }).click();
   } else if ('steps' in answer && question.kind === 'place') {
     // T9 (AC45): each note of the row moved from where the last one was put, then "Pronto"
     let at = question.start;
@@ -80,7 +94,13 @@ export async function giveAnswer(page: Page, question: TrailQuestion, answer: Tr
     await answers.getByRole('button', { name: ptBR.sequence.ready }).click();
   } else if ('order' in answer && question.kind === 'scaleSequence' && question.spelling) {
     // T8 (EM25): the sign, then the name, for each place; then "Pronto"
-    for (const item of answer.order) {
+    // T12 (TR40): a row already filled: first the notes that change go out of their places
+    const { filled } = question;
+    const changed = answer.order.flatMap((item, i) => (item === filled?.[i] ? [] : [i]));
+    const row = page.getByRole('list', { name: ptBR.sequence.places }).getByRole('listitem');
+    const empty = question.slots.flatMap((slot, i) => (slot === null ? [i] : []));
+    if (filled) for (const i of changed) await row.nth(empty[i]!).getByRole('button').click();
+    for (const item of changed.map((i) => answer.order[i]!)) {
       const card = question.bank[item]!;
       if (card.kind !== 'name') throw new Error('EM25 has names');
       const { letter, accidental } = card.note.note;

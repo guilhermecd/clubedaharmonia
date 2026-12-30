@@ -158,8 +158,11 @@ export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
       );
       return `${staffOf(q)}:${toScientificPitch(q.notes[missed]!)}`;
     }
-    case 'staff':
     case 'place':
+      // T12: a chord written
+      if (q.prompt.type === 'chord') return 'place:chord';
+      return `${staffOf(q)}:${noteAsked(q)}`;
+    case 'staff':
     case 'spot':
       return `${staffOf(q)}:${noteAsked(q)}`;
     // the note of a sameNote is on the treble clef, or on `clefSign` (T4 v2.0)
@@ -186,6 +189,8 @@ export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
     // T10: what is asked about the interval (its part and level make the Revisão subject)
     case 'noteInterval':
       return `noteInterval:${q.ask}`;
+    case 'chord':
+      return `chord:${q.ask}`;
     case 'notePairs':
     case 'pathSequence':
       return q.kind;
@@ -231,7 +236,10 @@ export function questionTarget(q: TrailQuestion, answer?: TrailAnswer): string {
         p.type === 'interval' ||
         p.type === 'heard' ||
         // T11: a degree of a scale
-        p.type === 'scaleDegree'
+        p.type === 'scaleDegree' ||
+        // T12: a chord built or heard
+        p.type === 'chord' ||
+        p.type === 'heardChord'
       ) {
         return `find:${p.type}`;
       }

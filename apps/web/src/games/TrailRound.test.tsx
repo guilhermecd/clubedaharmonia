@@ -1431,3 +1431,371 @@ describe('T11 · the minor scales sent to the audio', () => {
     );
   });
 });
+
+/*
+ * T12 · Tríades e cifras: what reaches the audio in each kind of screen, for a right, a partly right and a
+ * wrong answer, against the semitones written here by hand, never against the screen's own code.
+ */
+describe('T12 · the chords sent to the audio', () => {
+  beforeEach(() => {
+    session.set({ accessToken: 'token', user: student as never });
+    localStorage.setItem('clube.volumeChecked', '1');
+    settings.change({ soundOn: true });
+    sounds.playSound.mockClear();
+    sounds.isSoundOn.mockImplementation(() => true);
+    vi.mocked(playKey).mockClear();
+    vi.mocked(playNote).mockClear();
+  });
+  const evidenced = (part: string, level: number, seed: number) =>
+    drawEvidencedRound(part, level, seed).map((q) => q.question);
+  /** What one call to the player plays: for each attack, in order, the keys that start together. */
+  const attacksOf = (sound: unknown) => {
+    const attacks = new Map<number, number[]>();
+    for (const e of (sound as { events: { pitch: string; at: number }[] }).events)
+      attacks.set(e.at, [...(attacks.get(e.at) ?? []), midiOf(parsePitchedNote(e.pitch))]);
+    return [...attacks].sort(([a], [b]) => a - b).map(([, keys]) => keys.sort((a, b) => a - b));
+  };
+  const calls = () => sounds.playSound.mock.calls.map(([sound]) => attacksOf(sound));
+  /** Leaves time for a sound that should not come. */
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
+
+  /** Semitones from the root to the third and to the fifth. */
+  const SHAPE: Record<string, readonly [number, number]> = {
+    major: [4, 7],
+    minor: [3, 7],
+    flatFifth: [3, 6],
+    degree: [3, 6],
+    dim: [3, 6],
+    sharpFifth: [4, 8],
+    plus: [4, 8],
+    aug: [4, 8],
+    aum: [4, 8],
+  };
+  const over = (root: number, mark: string) => SHAPE[mark]!.map((s) => root + s) as [number, number];
+  const sorted = (...keys: number[]) => keys.sort((a, b) => a - b);
+
+  type Find = Extract<TrailQuestion, { kind: 'find' }>;
+  const listenAgain = async (user: ReturnType<typeof userEvent.setup>) => {
+    sounds.playSound.mockClear();
+    const feedback = screen.getByRole('status');
+    await user.click(within(feedback).getByRole('button', { name: ptBR.round.listenNote }));
+    await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalled());
+    return calls();
+  };
+  const tapKeys = async (user: ReturnType<typeof userEvent.setup>, keys: readonly number[]) => {
+    for (const k of keys) await user.click(document.querySelector(`button[data-midi="${k}"]`)!);
+  };
+  /** Two keys of the keyboard that are neither lit nor right. */
+  const wrongKeys = (q: Find) =>
+    [...document.querySelectorAll('button[data-midi]')]
+      .map((b) => Number(b.getAttribute('data-midi')))
+      .filter((k) => k > q.keyboard.lit.at(-1)! && !q.targets.includes(k));
+
+  it.each([
+    ['T12.3', 2, 'major'],
+    ['T12.4', 2, 'minor'],
+    ['T12.5', 2, 'dim'],
+    ['T12.6', 2, 'aug'],
+    ['T12.7', 3, 'a symbol of another material'],
+  ] as const)(
+    'Monte o acorde, %s level %i (%s): silent keys, then the attempt and the right chord, each at once',
+    async (part, level, _name) => {
+      for (const given of ['right', 'one alone', 'one and a wrong one', 'both wrong', 'one too many'] as const) {
+        const { questions } = serve(part, level, (q) => q.kind === 'find' && q.prompt.type === 'chord', evidenced);
+        const q = questions[0] as Find;
+        if (q.prompt.type !== 'chord') throw new Error('chord');
+        const root = midiOf(q.prompt.from);
+        const [third, fifth] = over(root, q.prompt.symbol.mark);
+        const user = userEvent.setup();
+        sounds.playSound.mockClear();
+        renderAt(`/student/trail/part/${part}/play`);
+        await screen.findByRole('region', { name: ptBR.round.answersRegion });
+        const [w1, w2] = wrongKeys(q) as [number, number];
+        const [keys, result] = {
+          right: [[fifth, third], 'correct'],
+          'one alone': [[third], 'partial'],
+          'one and a wrong one': [[third, w1], 'partial'],
+          'both wrong': [[w1, w2], 'wrong'],
+          'one too many': [[third, fifth, w1], 'wrong'],
+        }[given] as [number[], string];
+        await tapKeys(user, keys);
+        await settle();
+        expect(sounds.playSound, given).not.toHaveBeenCalled();
+        await user.click(screen.getByRole('button', { name: ptBR.sequence.ready }));
+        expect(await screen.findByRole('status'), given).toHaveAttribute('data-result', result);
+        const right = [[root, third, fifth]];
+        const expected = given === 'right' ? [right] : [[sorted(root, ...keys)], right];
+        await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(expected.length));
+        await settle();
+        expect(calls(), given).toEqual(expected);
+        expect(await listenAgain(user), given).toEqual([right]);
+        expect(playKey).not.toHaveBeenCalled();
+        cleanup();
+      }
+    },
+    20_000,
+  );
+
+  it('TR54, any octave over the bass: the notes sound where they were tapped, the bass the lowest', async () => {
+    for (const given of ['right', 'one and a wrong one', 'both wrong'] as const) {
+      const { questions } = serve(
+        'T12.8',
+        3,
+        // a note with two keys on the keyboard
+        (q) => q.kind === 'find' && q.prompt.type === 'chord' && Boolean(q.prompt.anyOctave) && q.targets.length > 2,
+        evidenced,
+      );
+      const q = questions[0] as Find;
+      if (q.prompt.type !== 'chord') throw new Error('chord');
+      const bass = midiOf(q.prompt.from);
+      const { root, mark } = q.prompt.symbol;
+      const rootKey = midiOf(pitchedNote(root.letter, 4, { none: 0, natural: 0, sharp: 1, flat: -1 }[root.sign] as 0));
+      const classes = [rootKey, ...over(rootKey, mark)].map((k) => k % 12).filter((c) => c !== bass % 12);
+      const user = userEvent.setup();
+      sounds.playSound.mockClear();
+      renderAt('/student/trail/part/T12.8/play');
+      await screen.findByRole('region', { name: ptBR.round.answersRegion });
+      const board = [...document.querySelectorAll('button[data-midi]')].map((b) => Number(b.getAttribute('data-midi')));
+      // the highest key of each: never the ones the answer would show by itself
+      const [one, two] = classes.map((c) => Math.max(...board.filter((k) => k % 12 === c))) as [number, number];
+      const lowestTwo = Math.min(...board.filter((k) => k > bass && k % 12 === two % 12));
+      const lowestOne = Math.min(...board.filter((k) => k > bass && k % 12 === one % 12));
+      const [w1, w2] = wrongKeys(q) as [number, number];
+      const [keys, result, shown] = {
+        right: [[one, two], 'correct', [bass, one, two]],
+        'one and a wrong one': [[one, w1], 'partial', [bass, one, lowestTwo]],
+        'both wrong': [[w1, w2], 'wrong', [bass, lowestOne, lowestTwo]],
+      }[given] as [number[], string, number[]];
+      await tapKeys(user, keys);
+      await user.click(screen.getByRole('button', { name: ptBR.sequence.ready }));
+      expect(await screen.findByRole('status'), given).toHaveAttribute('data-result', result);
+      const right = [sorted(...shown)];
+      const expected = given === 'right' ? [right] : [[sorted(bass, ...keys)], right];
+      await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(expected.length));
+      await settle();
+      expect(calls(), given).toEqual(expected);
+      cleanup();
+    }
+  }, 20_000);
+
+  it('TR58, by ear: the root and then the chord; silent keys; then the attempt and the right chord', async () => {
+    for (const given of ['right', 'one and a wrong one', 'both wrong'] as const) {
+      const { questions } = serve('T12.9', 2, (q) => q.kind === 'find' && q.prompt.type === 'heardChord', evidenced);
+      const q = questions[0] as Find;
+      const root = q.keyboard.lit.at(-1)!;
+      const user = userEvent.setup();
+      sounds.playSound.mockClear();
+      renderAt('/student/trail/part/T12.9/play');
+      await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(1), { timeout: 3000 });
+      const [first, ...chord] = calls()[0]!;
+      expect(first).toEqual([root]);
+      const [low, third, fifth] = chord.flat() as [number, number, number];
+      expect(low).toBe(root);
+      expect(Object.values(SHAPE)).toContainEqual([third - root, fifth - root]);
+      await vi.waitFor(() => expect(screen.queryByText(ptBR.listen.hearToTheEnd)).toBeNull());
+      sounds.playSound.mockClear();
+      const [w1, w2] = wrongKeys(q) as [number, number];
+      const [keys, result] = {
+        right: [[third, fifth], 'correct'],
+        'one and a wrong one': [[fifth, w1], 'partial'],
+        'both wrong': [[w1, w2], 'wrong'],
+      }[given] as [number[], string];
+      await tapKeys(user, keys);
+      await settle();
+      expect(sounds.playSound).not.toHaveBeenCalled();
+      await user.click(screen.getByRole('button', { name: ptBR.sequence.ready }));
+      expect(await screen.findByRole('status'), given).toHaveAttribute('data-result', result);
+      const right = [[root, third, fifth]];
+      const expected = given === 'right' ? [right] : [[sorted(root, ...keys)], right];
+      await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(expected.length));
+      await settle();
+      expect(calls(), given).toEqual(expected);
+      cleanup();
+    }
+  }, 20_000);
+
+  it.each(['treble', 'bass'] as const)(
+    'Ponha na pauta (TR43, %s): silent until "Pronto", then the right chord at once, whatever was written',
+    async (clef) => {
+      for (const given of ['right', 'one wrong sign', 'both wrong'] as const) {
+        const { questions } = serve(
+          'T12.7',
+          4,
+          (q) => q.kind === 'place' && q.prompt.type === 'chord' && (q.clefSign ?? 'treble') === clef,
+          evidenced,
+        );
+        const q = questions[0] as PlaceQuestion;
+        if (q.prompt.type !== 'chord') throw new Error('chord');
+        const ALTER = { none: 0, natural: 0, sharp: 1, flat: -1 } as const;
+        const root = midiOf(noteAtStep(q.context!.step, clef)) + ALTER[q.context!.sign];
+        const answer = rightAnswerOf(q);
+        if (!('notes' in answer)) throw new Error('notes');
+        const other = (sign: string) => (sign === 'sharp' ? 'flat' : 'sharp');
+        const notes = answer.notes.map((n, i) =>
+          given === 'right' || (given === 'one wrong sign' && i === 0) ? n : { ...n, sign: other(n.sign) as 'sharp' },
+        );
+        const user = userEvent.setup();
+        sounds.playSound.mockClear();
+        renderAt('/student/trail/part/T12.7/play');
+        await screen.findByRole('region', { name: ptBR.round.answersRegion });
+        for (const [i, { step, sign }] of notes.entries()) {
+          await user.click(
+            screen.getByRole('button', { name: ptBR.chord.write.note.replace('{{number}}', String(i + 1)) }),
+          );
+          const word = ptBR.pitch.words[sign === 'none' ? 'noSign' : sign];
+          await user.click(screen.getByRole('button', { name: new RegExp(`^${word}$`) }));
+          const passed = notes.slice(0, i).filter((n) => n.step < step).length;
+          for (let at = q.minStep; at <= step - passed; at++)
+            await user.click(screen.getByRole('button', { name: ptBR.staff.write.up }));
+        }
+        expect(sounds.playSound).not.toHaveBeenCalled();
+        await user.click(screen.getByRole('button', { name: ptBR.staff.write.ready }));
+        const result = { right: 'correct', 'one wrong sign': 'partial', 'both wrong': 'wrong' }[given];
+        expect(await screen.findByRole('status'), given).toHaveAttribute('data-result', result);
+        await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(1));
+        await settle();
+        const right = [[[root, ...over(root, q.prompt.symbol.mark)]]];
+        expect(calls(), given).toEqual(right);
+        expect(await listenAgain(user), given).toEqual(right);
+        cleanup();
+      }
+    },
+    20_000,
+  );
+
+  type Chord = Extract<TrailQuestion, { kind: 'chord' }>;
+  /** Opens the round, answers the first question and says what its feedback offers to hear. */
+  const answerOption = async (part: string, index: number) => {
+    const user = userEvent.setup();
+    sounds.playSound.mockClear();
+    renderAt(`/student/trail/part/${part}/play`);
+    const region = await screen.findByRole('region', { name: ptBR.round.answersRegion });
+    await settle();
+    expect(sounds.playSound).not.toHaveBeenCalled();
+    await user.click(within(region).getAllByRole('button')[index]!);
+    await confirmIfAsked(user);
+    const feedback = await screen.findByRole('status');
+    return { user, feedback };
+  };
+
+  it('Relâmpago on a staff (TR48, TR49): nothing before the answer; right or wrong, the written notes at once', async () => {
+    for (const right of [true, false]) {
+      const { questions } = serve('T12.8', 1, (q) => q.kind === 'chord' && q.visual?.type === 'staff', evidenced);
+      const q = questions[0] as Chord;
+      if (q.visual?.type !== 'staff') throw new Error('staff');
+      const written = sorted(...q.visual.notes.map((n) => midiOf(n)));
+      const { user, feedback } = await answerOption('T12.8', right ? q.correctIndex : q.correctIndex === 0 ? 1 : 0);
+      expect(feedback).toHaveAttribute('data-result', right ? 'correct' : 'wrong');
+      expect(await listenAgain(user)).toEqual([[written]]);
+      cleanup();
+    }
+  });
+
+  it('TR71: the symbol explained sounds; the one nobody explained offers no sound at all', async () => {
+    for (const context of ['threeNotes', 'unexplained'] as const) {
+      const { questions } = serve(
+        'T12.7',
+        3,
+        (q) =>
+          q.kind === 'chord' &&
+          q.context === context &&
+          q.visual?.type === 'symbol' &&
+          ['dim', 'degree'].includes(q.visual.symbol.mark),
+        evidenced,
+      );
+      const q = questions[0] as Chord;
+      const { user, feedback } = await answerOption('T12.7', q.correctIndex === 0 ? 1 : 0);
+      if (context === 'unexplained') {
+        expect(within(feedback).queryByRole('button', { name: ptBR.round.listenNote })).toBeNull();
+        await settle();
+        expect(sounds.playSound).not.toHaveBeenCalled();
+      } else {
+        const [[keys]] = (await listenAgain(user)) as [[number[]]];
+        expect([keys[1]! - keys[0]!, keys[2]! - keys[0]!]).toEqual(SHAPE.dim);
+      }
+      cleanup();
+    }
+  });
+
+  it.each([
+    ['T12.5', 2, 'spellTriad'],
+    ['T12.7', 2, 'changeTriad'],
+  ] as const)(
+    'Monte a sequência, %s level %i (%s): the right chord, one note at a time, upwards',
+    async (part, level, ask) => {
+      for (const given of ['correct', 'partial', 'wrong'] as const) {
+        const { questions } = serve(part, level, (q) => q.kind === 'scaleSequence' && q.ask === ask, evidenced);
+        const q = questions[0] as Extract<TrailQuestion, { kind: 'scaleSequence' }>;
+        // the row sent, found by the grade: all right, one of the two, none
+        const bank = q.bank.map((_, i) => i);
+        const order = bank
+          .flatMap((a) => bank.map((b) => [a, b]))
+          .find((o) => o.every((x, i) => x !== q.filled?.[i]) && gradeAnswer(q, { order: o }).result === given);
+        // a triad that changes by one note keeps the other: that right answer leaves it where it is
+        const row = order ?? [...q.answer];
+        sounds.playSound.mockClear();
+        renderAt(`/student/trail/part/${part}/play`);
+        if (q.filled) {
+          const user = userEvent.setup();
+          const places = await screen.findByRole('list', { name: ptBR.sequence.places });
+          const empty = q.slots.flatMap((slot, i) => (slot === null ? [i] : []));
+          for (const [i, item] of row.entries())
+            if (item !== q.filled[i])
+              await user.click(within(within(places).getAllByRole('listitem')[empty[i]!]!).getByRole('button'));
+        }
+        const changed = row.filter((item, i) => item !== q.filled?.[i]);
+        expect(await spell(q, changed)).toHaveAttribute('data-result', given);
+        const heard = calls();
+        expect(heard).toHaveLength(1);
+        expect(heard[0]!.every((attack) => attack.length === 1)).toBe(true);
+        const [root, third, fifth] = heard[0]!.flat() as [number, number, number];
+        const { letter, sign } = q.chord!.root;
+        expect(root % 12).toBe(
+          midiOf(pitchedNote(letter, 4, { none: 0, natural: 0, sharp: 1, flat: -1 }[sign] as 0)) % 12,
+        );
+        expect([third, fifth]).toEqual(over(root, q.chord!.mark));
+        cleanup();
+      }
+    },
+    20_000,
+  );
+
+  it.each([
+    ['T12.9', 1, 'triadQuality'],
+    ['T12.9', 3, 'triadState'],
+    ['T12.9', 3, 'whichInversion'],
+    ['T12.10', 2, 'chordOfBar'],
+  ] as const)(
+    'Ouça e responda, %s level %i (%s): the sounds of the question; after a mistake, the same ones again',
+    async (part, level, prompt) => {
+      const { questions } = serve(part, level, (q) => q.kind === 'listen' && q.prompt === prompt, evidenced);
+      const q = questions[0] as Extract<TrailQuestion, { kind: 'listen' }>;
+      const user = userEvent.setup();
+      renderAt(`/student/trail/part/${part}/play`);
+      const stored = q.sounds.map(attacksOf);
+      await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(stored.length), SOUNDS_PLAYED);
+      expect(calls()).toEqual(stored);
+      // every chord heard is a triad of the table, in one of its three states
+      const states = Object.values(SHAPE).flatMap(([t, f]) => [
+        [t, f],
+        [f - t, 12 - t],
+        [12 - f, 12 - f + t],
+      ]);
+      for (const chord of stored.flat().filter((attack) => attack.length === 3))
+        expect(states).toContainEqual([chord[1]! - chord[0]!, chord[2]! - chord[0]!]);
+      await vi.waitFor(() => expect(screen.queryByText(ptBR.listen.hearToTheEnd)).toBeNull(), SOUNDS_PLAYED);
+      const region = screen.getByRole('region', { name: ptBR.round.answersRegion });
+      const wrong = q.correctIndex === 0 ? 1 : 0;
+      await user.click(within(region).getAllByRole('button')[wrong]!);
+      await confirmIfAsked(user);
+      expect(await screen.findByRole('status')).toHaveAttribute('data-result', 'wrong');
+      sounds.playSound.mockClear();
+      await user.click(
+        within(screen.getByRole('status')).getAllByRole('button', { name: new RegExp(`^${ptBR.round.listen}`) })[0]!,
+      );
+      await vi.waitFor(() => expect(sounds.playSound).toHaveBeenCalledTimes(stored.length), SOUNDS_PLAYED);
+      expect(calls()).toEqual(stored);
+    },
+    20_000,
+  );
+});

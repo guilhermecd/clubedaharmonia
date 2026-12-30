@@ -2,6 +2,7 @@ import {
   type TrailAnswer,
   type TrailGrade,
   type TrailQuestion,
+  chordKeysRight,
   keySequenceCounts,
   pathStepsRightOf,
   missedCard,
@@ -9,6 +10,7 @@ import {
   missedNote,
   optionSetRight,
   soundSequenceRight,
+  writtenNotesRight,
 } from '@clube/games';
 import { type PitchedNote, accidentalOfSign, noteAtStep, pitchedNote, totalUnits } from '@clube/theory';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -33,8 +35,10 @@ export function trailAnswer({
   optionIndexes,
   steps,
   keySigns,
+  notes,
 }: SubmitAnswerDto): TrailAnswer | undefined {
   if (keySigns !== undefined) return { keySigns: keySigns.map(({ sign, step }) => ({ sign, step })) };
+  if (notes !== undefined) return { notes: notes.map(({ step, sign }) => ({ step, sign })) };
   if (steps !== undefined) return { steps };
   if (order !== undefined) return { order };
   if (optionIndexes !== undefined) return { optionIndexes };
@@ -62,6 +66,7 @@ export function answerResult(grade: TrailGrade, finished: boolean, correctCount:
     ...(grade.correctIndexes ? { correctIndexes: [...grade.correctIndexes] } : {}),
     ...(grade.correctSign ? { correctSign: grade.correctSign } : {}),
     ...(grade.correctSigns ? { correctSigns: grade.correctSigns.map((s) => ({ ...s })) } : {}),
+    ...(grade.correctNotes ? { correctNotes: grade.correctNotes.map((n) => ({ ...n })) } : {}),
     finished,
     correctCount,
   };
@@ -83,6 +88,7 @@ export function answerHelp(question: TrailQuestion): string {
       ? `send order: ${places} item(s) of the bank, by position, any of them many times`
       : `send order: ${places} item(s) of the bank, by position, each one once`;
   }
+  if (question.kind === 'find' && question.multiSelect) return 'send keys: every key selected, each once';
   if (question.kind === 'find') return `send keys: ${question.taps} key(s)`;
   if (question.kind === 'keySignature')
     return 'send keySigns: the signs written after the given one, in order (sign and step); [] for an empty key signature';
@@ -90,6 +96,8 @@ export function answerHelp(question: TrailQuestion): string {
   if (question.kind === 'place' && question.prompt.type === 'row')
     return `send steps: ${question.targets.length} place(s), from ${question.minStep} to ${question.maxStep}, in order`;
   if (question.kind === 'pitch' && question.correctSet) return 'send optionIndexes: one or more different options';
+  if (question.kind === 'place' && question.prompt.type === 'chord')
+    return `send notes: ${question.targets.length} different places (from ${question.minStep} to ${question.maxStep}), each with its sign`;
   if (question.kind === 'place' && question.signs)
     return `send step (from ${question.minStep} to ${question.maxStep}) and sign: none, sharp, flat or natural`;
   if (question.kind === 'place') return `send step: from ${question.minStep} to ${question.maxStep}`;
@@ -117,6 +125,8 @@ export function answerHelp(question: TrailQuestion): string {
 /** The note a question asks to read or to write on the staff, if it does. With several notes, the first one missed. */
 function noteRead(q: TrailQuestion, answer: TrailAnswer): PitchedNote | undefined {
   if (q.kind === 'staff' || q.kind === 'sameNote') return q.note;
+  // T12: a chord is not one note read
+  if (q.kind === 'place' && q.prompt.type === 'chord') return undefined;
   if (q.kind === 'place' && q.prompt.type === 'spelled') {
     // T7 (P4): the note asked for, with its sign
     const at = noteAtStep(q.targets[0]!, q.clefSign ?? 'treble');
@@ -236,6 +246,10 @@ export function componentsOf(question: TrailQuestion, answer: TrailAnswer) {
       },
     };
   }
+  // T12 (TR43): the notes with their exact place and sign, out of two
+  if (question.kind === 'place' && question.prompt.type === 'chord' && 'notes' in answer) {
+    return { components: { right: writtenNotesRight(question, answer.notes), total: question.targets.length } };
+  }
   // T7 (P4) and T8 (EM40, EM46): the place and the sign, apart
   if (question.kind === 'place' && question.signs && 'step' in answer) {
     const sign = question.prompt.type === 'spelled' ? question.prompt.sign : question.targetSign;
@@ -268,6 +282,11 @@ export function componentsOf(question: TrailQuestion, answer: TrailAnswer) {
   if (question.kind === 'sequence' && 'reusableCards' in question && question.reusableCards && 'names' in answer) {
     const right = question.answer.filter((name, i) => answer.names[i] === name).length;
     return { components: { right, total: question.answer.length } };
+  }
+  // T12 (TR54): the notes of the chord found, whatever their octave, and the keys that are not of it
+  if (question.kind === 'find' && question.prompt.type === 'chord' && question.prompt.anyOctave && 'keys' in answer) {
+    const { right, total } = chordKeysRight(question.targets, answer.keys);
+    return { components: { right, missed: total - right, wrong: answer.keys.length - right, total } };
   }
   // T2 v2.0 (R3): the keys right, the ones missed and the wrong ones, apart (never more score)
   if (question.kind === 'find' && question.multiSelect && 'keys' in answer) {

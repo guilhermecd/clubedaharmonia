@@ -1,5 +1,6 @@
 import type { ListenOption, ListenPrompt, ListenQuestion } from '@clube/games';
 import type { TFunction } from 'i18next';
+import { type ChordByEarPrompt, chordListenLine, chordListenText, isChordByEar } from './chord-text';
 import { intervalListenLine, intervalListenText } from './interval-text';
 import { keysigListenText } from './keysig-text';
 import { type ScaleByEarPrompt, isScaleByEar, minorListenLine, minorListenText } from './minor-scale-text';
@@ -64,14 +65,18 @@ const SUBJECTS = {
   t10: { text: intervalListenText, line: lineOf(intervalListenLine), wrong: 'interval.feedback' },
   // whole scales and their forms: these prompts are named by the subject (`isScaleByEar`)
   scales: { text: minorListenText, line: minorListenLine, wrong: 'interval.feedback' },
+  // chords and their qualities, states and symbols (`isChordByEar`)
+  chords: { text: chordListenText, line: chordListenLine, wrong: 'interval.feedback' },
 } as const satisfies Record<string, HeardSubject>;
 
 /** The prompts of these subjects. */
 export type SubjectPrompt =
-  | Extract<ListenPrompt, `${Exclude<keyof typeof SUBJECTS, 't10' | 'scales'>}${string}` | `t10${string}`>
-  | ScaleByEarPrompt;
+  | Extract<ListenPrompt, `${Exclude<keyof typeof SUBJECTS, 't10' | 'scales' | 'chords'>}${string}` | `t10${string}`>
+  | ScaleByEarPrompt
+  | ChordByEarPrompt;
 
-const keyOf = (prompt: ListenPrompt) => (isScaleByEar(prompt) ? 'scales' : /^t\d+(?=[A-Z])/.exec(prompt)?.[0]);
+const keyOf = (prompt: ListenPrompt) =>
+  isScaleByEar(prompt) ? 'scales' : isChordByEar(prompt) ? 'chords' : /^t\d+(?=[A-Z])/.exec(prompt)?.[0];
 
 /** True when one of the subjects says the words of the question. */
 export const hasSubject = (prompt: ListenPrompt): prompt is SubjectPrompt => (keyOf(prompt) ?? '') in SUBJECTS;

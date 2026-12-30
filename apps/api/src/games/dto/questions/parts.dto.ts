@@ -16,6 +16,8 @@ import {
 } from '@clube/games';
 import {
   type Accidental,
+  CHORD_MARKS,
+  type ChordMark,
   type Clef,
   FIGURES,
   type Figure,
@@ -53,6 +55,15 @@ export class SpelledNameDto {
   @ApiProperty({ enum: LETTERS }) readonly letter: Letter;
   @ApiProperty({ enum: PRINTED_SIGNS, description: 'The sign printed after the letter: none, ♯, ♭ or ♮' })
   readonly sign: PrintedSign;
+}
+
+/** T12: a chord symbol as it is written ("C♯m", "C/E"): the root, the mark of the quality and the bass. */
+export class ChordSymbolDto {
+  @ApiProperty({ type: SpelledNameDto }) readonly root: SpelledNameDto;
+  @ApiProperty({ enum: CHORD_MARKS, description: 'How the quality is written after the letter' })
+  readonly mark: ChordMark;
+  @ApiPropertyOptional({ type: SpelledNameDto, description: 'After the slash, when it is not the root' })
+  readonly bass?: SpelledNameDto;
 }
 
 /** A note as it is written on a staff: its place (letter and octave) and the sign printed before it. */
@@ -227,6 +238,8 @@ export class MeterNoteDto {
     description: 'T7.6: the sign printed before the note; `pitch` is then only the written place',
   })
   readonly sign?: PrintedSign;
+  @ApiPropertyOptional({ type: [PitchDto], description: 'T12: the other notes of a chord struck with it' })
+  readonly above?: readonly PitchDto[];
 }
 
 /** A written stretch: notes, bar lines, the time signature and what the question points at. */
@@ -379,6 +392,22 @@ export class RunOptionDto {
   readonly value: readonly PitchDto[];
 }
 
+export class AttacksOptionDto {
+  @ApiProperty({ enum: ['attacks'], description: 'T12: points in time, without names' }) readonly kind: 'attacks';
+  @ApiProperty({ type: [Number], example: [0, 2, 4], description: 'How high each point is, 0 the lowest' })
+  readonly value: readonly number[];
+  @ApiProperty({ description: 'They start in the same instant' }) readonly together: boolean;
+}
+export class ThirdsOptionDto {
+  @ApiProperty({ enum: ['thirds'] }) readonly kind: 'thirds';
+  @ApiProperty({ type: [Number], example: [4, 3], description: 'T12: two thirds from the root up, in semitones' })
+  readonly value: readonly number[];
+}
+export class SymbolOptionDto {
+  @ApiProperty({ enum: ['symbol'] }) readonly kind: 'symbol';
+  @ApiProperty({ type: ChordSymbolDto, description: 'T12: a chord symbol' }) readonly value: ChordSymbolDto;
+}
+
 export const LISTEN_OPTIONS = {
   text: TextOptionDto,
   arrow: ArrowOptionDto,
@@ -403,6 +432,9 @@ export const LISTEN_OPTIONS = {
   semitones: SemitonesListenOptionDto,
   timeline: TimelineOptionDto,
   run: RunOptionDto,
+  attacks: AttacksOptionDto,
+  thirds: ThirdsOptionDto,
+  symbol: SymbolOptionDto,
 } as const;
 export type ListenOptionDto = InstanceType<(typeof LISTEN_OPTIONS)[keyof typeof LISTEN_OPTIONS]>;
 

@@ -1224,7 +1224,9 @@ function gradeAnyOctave(targets: readonly number[], keys: readonly number[]): Tr
   const extra = keys.some((k) => !targets.includes(k)) || chosen.some((n) => n > 1);
   const right = chosen.filter((n) => n === 1).length;
   const result = extra || right === 0 ? 'wrong' : right === notes.length ? 'correct' : 'partial';
-  return { result, correctKeys: result === 'correct' ? keys : oneOfEach(targets) };
+  // a note right in any octave stays where it was tapped; the lowest key stands for one that is missing
+  const correctKeys = notes.map((octaves) => keys.find((k) => octaves.includes(k)) ?? octaves[0]!);
+  return { result, correctKeys: result === 'correct' ? keys : correctKeys };
 }
 
 /** The keys of a chord with its notes in any octave, as the answer counts them: each note once. */

@@ -1,6 +1,7 @@
 import type { PublicQuestion } from '@clube/games';
 import type { ComponentType } from 'react';
 import { ChangesView } from './ChangesView';
+import { ChordView } from './ChordView';
 import { FillView } from './FillView';
 import { FindView } from './FindView';
 import { IntervalView } from './IntervalView';
@@ -86,6 +87,8 @@ const SCREENS: { [K in Kind]: QuestionScreen<K> } = {
   keyPairs: { view: KeyPairsView },
   // T10 · Intervalos (Relâmpago and Ache o erro)
   noteInterval: { view: IntervalView },
+  // Tríades e cifras (Relâmpago and Ache o erro)
+  chord: { view: ChordView },
 };
 
 /** The screen of the question being asked. */

@@ -310,7 +310,8 @@ export function ListenView({ question, game, paused, frame }: QuestionViewProps<
           kinds.has('score') ||
           kinds.has('keyStaff') ||
           kinds.has('keySignature') ||
-          kinds.has('timeline')
+          kinds.has('timeline') ||
+          kinds.has('attacks')
         }
         renderOption={
           question.options.some(isDrawn)

@@ -14,6 +14,7 @@ import { letterName } from './keyboard-text';
 import { writeSpelledTitle } from './pitch-text';
 import { keysigPlaceTitle } from './keysig-text';
 import { intervalPlaceTitle } from './interval-text';
+import { chordPlaceTitle } from './chord-text';
 import { scalePlaceTitle } from './scale-text';
 import { staffNoteName } from './staff-text';
 
@@ -57,6 +58,8 @@ export function writeQuestionText(t: TFunction, prompt: Place['prompt']): string
     case 'change':
     case 'invert':
       return intervalPlaceTitle(t, prompt);
+    case 'chord':
+      return chordPlaceTitle(t, prompt.symbol);
   }
 }
 

@@ -11,12 +11,23 @@ import { fillTitle, rhythmOptionWords, rhythmQuestionText, rhythmSpotTitle } fro
 import { findPromptText, keyName, letterName, nameQuestionText, noteToTap } from './keyboard-text';
 import { reportNoteLabel } from './report-text';
 import { noteOfStaffText, touchNames } from './staff-game-text';
+import {
+  chordFindText,
+  chordOptionText,
+  chordPlaceTitle,
+  chordQuestionText,
+  isChordFind,
+  isDrawnChord,
+} from './chord-text';
 import { levelText, substageTitle } from './trail-text';
 import { intervalOptionText, intervalQuestionText, isDrawnInterval } from './interval-text';
 
 /** An error that can only be asked again with the sound on (Ouça e responda). */
 export const needsSound = (item: ReviewItemDto): boolean =>
-  item.question.kind === 'listen' || item.question.kind === 'soundSequence' || item.question.kind === 'rhythmSequence';
+  item.question.kind === 'listen' ||
+  item.question.kind === 'soundSequence' ||
+  item.question.kind === 'rhythmSequence' ||
+  (item.question.kind === 'find' && 'sound' in item.question.prompt);
 
 /** One error of the Revisão in words: the part, the subject and the last answer. */
 export interface ReviewItemText {
@@ -95,6 +106,22 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
     return { label: `${item.stage} · ${levelName}`, origin, subject: title, lastAnswer: missed };
   }
   const label = `${item.stage} · ${title}`;
+
+  // a chord on the keys or on the staff: one key or one note alone says nothing of it
+  if (q.kind === 'find' && isChordFind(q.prompt))
+    return {
+      label,
+      origin,
+      subject: chordFindText(t, q.prompt).title,
+      lastAnswer: t('modes.review.missed', { count: item.misses }),
+    };
+  if (q.kind === 'place' && q.prompt.type === 'chord')
+    return {
+      label,
+      origin,
+      subject: chordPlaceTitle(t, q.prompt.symbol),
+      lastAnswer: t('modes.review.missed', { count: item.misses }),
+    };
 
   if (q.kind === 'find') {
     const p = q.prompt;
@@ -224,6 +251,23 @@ export function reviewItemText(t: TFunction, item: ReviewItemDto, forTeacher = f
       return !option || i === undefined || isDrawnInterval(option) ? '' : intervalOptionText(t, option, i);
     };
     const title = intervalQuestionText(t, q).title;
+    const rightWords = words(item.rightAnswer.optionIndex);
+    const chosen = words(item.lastAnswer.optionIndex);
+    return {
+      label,
+      origin,
+      subject: rightWords || title,
+      ...(rightWords ? { context: title } : {}),
+      lastAnswer: chosen ? tr(`${said}.youChose`, { answer: chosen }) + times : missed,
+    };
+  }
+  // a chord: the question itself; an answer in words is said, a card or a staff is not
+  if (q.kind === 'chord') {
+    const words = (i: number | undefined) => {
+      const option = i === undefined ? undefined : q.options[i];
+      return !option || i === undefined || isDrawnChord(option) ? '' : chordOptionText(t, option, i);
+    };
+    const title = chordQuestionText(t, q).title;
     const rightWords = words(item.rightAnswer.optionIndex);
     const chosen = words(item.lastAnswer.optionIndex);
     return {

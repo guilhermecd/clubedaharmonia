@@ -193,6 +193,20 @@ const T11_SYMBOL: Piece[] = [
   ...head(T11_STAFF, 77, 3),
 ];
 
+/** T12: Dó Mi Sol, one over the other on the treble staff, the root in the accent color. */
+const T12_STAFF = staff(12, 24, 76, 11);
+const T12_SYMBOL: Piece[] = [
+  lines(T12_STAFF),
+  clef(T12_STAFF, 'gClef'),
+  ...[-2, 0, 2].flatMap((position) => head(T12_STAFF, 56, position, position === -2, 'noteheadWhole')),
+];
+
+/** T12: a triad on the keys from Dó, and an arc from its root to the note that tells its quality. */
+function triadOnKeys(lit: readonly (number | `b${number}`)[], told: number | `b${number}`): Piece[] {
+  const board = keys(10, 40, 80, 48, 7, lit);
+  return [board, hop(keyCenter(board, 0), keyCenter(board, told), 34, 11, true)];
+}
+
 /** T8: eight noteheads in a row of steps, going up or down; the two tonics in the accent color. */
 const scaleStairs = (direction: 'up' | 'down'): Piece[] =>
   Array.from({ length: 8 }, (_, i) =>
@@ -863,6 +877,61 @@ export const STAGE_STICKERS: Partial<Record<StageId, StageStickers>> = {
         ...head(S, 76, 6),
       ],
       10: review(T11_SYMBOL),
+    },
+  },
+  T12: {
+    shape: 'hexagon',
+    symbol: T12_SYMBOL,
+    parts: {
+      // Acorde, tríade e componentes: three notes one over the other
+      1: [
+        glyph('noteheadWhole', 32, 78, 20),
+        glyph('noteheadWhole', 32, 54, 20),
+        glyph('noteheadWhole', 32, 30, 20, true),
+      ],
+      // Letras e primeiras cifras: the letters of Lá, Si and Dó
+      2: [
+        { type: 'text', x: 22, y: 62, text: 'A', size: 34 },
+        { type: 'text', x: 50, y: 62, text: 'B', size: 34, accent: true },
+        { type: 'text', x: 78, y: 62, text: 'C', size: 34 },
+      ],
+      // Tríades maiores: Dó–Mi, four semitones, under Sol
+      3: triadOnKeys([0, 2, 4], 2),
+      // Tríades menores: Dó–Mi♭, three semitones
+      4: triadOnKeys([0, 'b1', 4], 'b1'),
+      // Tríades diminutas: the fifth comes down to Sol♭
+      5: triadOnKeys([0, 'b1', 'b3'], 'b3'),
+      // Tríades aumentadas: the fifth goes up to Sol♯
+      6: triadOnKeys([0, 2, 'b4'], 'b4'),
+      // Quatro qualidades, várias formas: the same chord on the staff, on the keys and as a symbol
+      7: [
+        lines(staff(8, 14, 50, 7)),
+        ...[0, 2, 4].flatMap((p) => head(staff(8, 14, 50, 7), 28, p, false, 'noteheadWhole')),
+        { type: 'text', x: 78, y: 38, text: 'Em', size: 24, accent: true },
+        keys(16, 56, 68, 34, 7, [2, 4, 6]),
+      ],
+      // Fundamental, baixo e inversões: the three states, the root in the accent color
+      8: [
+        lines(S),
+        ...[
+          [0, 2, 4],
+          [2, 4, 7],
+          [4, 7, 9],
+        ].flatMap((chord, i) => chord.flatMap((p) => head(S, 16 + i * 26, p - 1, p % 7 === 0, 'noteheadWhole'))),
+      ],
+      // Escute e reconstrua: three sounds at once
+      9: [wave(12, 24, 76, 8, 4, 3.5), wave(12, 50, 76, 8, 3, 3.5, true), wave(12, 76, 76, 8, 2, 3.5)],
+      // Tríades nas escalas e na música: one note of the scale yes, the next one no
+      10: Array.from({ length: 7 }, (_, i) =>
+        glyph(
+          i % 2 === 0 && i < 5 ? 'noteheadBlack' : 'noteheadHalf',
+          8 + i * 12,
+          82 - i * 10,
+          10,
+          i % 2 === 0 && i < 5,
+        ),
+      ),
+      11: review(T12_SYMBOL),
     },
   },
 };

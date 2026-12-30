@@ -1,2 +1,11 @@
 export * from './questions';
-export { arpeggioSound, blockSound, chordSound, type ChordShape } from './sounds';
+export {
+  afterRoot,
+  arpeggioSound,
+  barsSound,
+  blockSound,
+  chordSound,
+  heldSound,
+  noteSound,
+  type ChordShape,
+} from './sounds';

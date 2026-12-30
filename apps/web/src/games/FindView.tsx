@@ -1,7 +1,7 @@
 import { midiOf, simpleSpellings, whiteKeyNote } from '@clube/theory';
 import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type Sound, attacksSound, inARow, pathSound } from '@clube/games';
+import { type Sound, attacksSound, blockSound, inARow, pathSound } from '@clube/games';
 import { playKey } from '../audio/piano';
 import { playSound, stopSounds } from '../audio/sounds';
 import {
@@ -26,6 +26,8 @@ import { isPitchFind, pitchFindFeedback, pitchFindText, visualLabel } from '../g
 import { isScaleFind, scaleFindFeedback, scaleFindText } from '../game-text/scale-text';
 import { isKeysigFind, keyStaffLabel, keysigFindFeedback, keysigFindText } from '../game-text/keysig-text';
 import { isIntervalFind } from '../game-text/interval-text';
+import { chordFindFeedback, chordFindText, contextText, isChordFind } from '../game-text/chord-text';
+import { ContextLine } from './ChordView';
 import { useHeardSounds } from './heard-sounds';
 import { type QuestionViewProps, highlightNote, resultOf } from './question-view';
 
@@ -46,6 +48,15 @@ async function playPairs(pairs: string, alive: () => boolean = () => true) {
   for (const pair of pairs.split(';')) {
     if (!alive()) return;
     await playSound(inARow(pair.split(',').map(Number))).catch(() => undefined);
+  }
+}
+
+/** Chords one after the other, each with its notes at once ("60,64,67;60,63,67"), while `alive`. */
+async function playChords(chords: string, alive: () => boolean = () => true) {
+  await stopSounds().catch(() => undefined);
+  for (const chord of chords.split(';')) {
+    if (!alive()) return;
+    await playSound(blockSound(chord.split(',').map(Number))).catch(() => undefined);
   }
 }
 
@@ -70,10 +81,14 @@ const DOT_LINE = {
  */
 export function FindView(props: QuestionViewProps<'find'>) {
   const { prompt } = props.question;
-  return prompt.type === 'heard' ? <HeardFindView {...props} sound={prompt.sound} /> : <FindQuestionView {...props} />;
+  return prompt.type === 'heard' || prompt.type === 'heardChord' ? (
+    <HeardFindView {...props} sound={prompt.sound} />
+  ) : (
+    <FindQuestionView {...props} />
+  );
 }
 
-/** T10 (IN72): two notes to hear, then the second one on the keys: they open once the sound is heard to its end. */
+/** Notes to hear, then the ones not told on the keys (T10: the second of two; a chord: the two over its root): they open once the sound is heard to its end. */
 function HeardFindView({ sound, ...props }: QuestionViewProps<'find'> & { sound: Sound }) {
   // the same list while the question is the same: a new one plays on its own
   const sounds = useMemo(() => [sound], [sound]);
@@ -118,18 +133,23 @@ function FindQuestionView({
   // T9 (AC41): the notes of a staff tapped in order, one key each; "Apagar" and "Pronto" as a path
   const row = question.prompt.type === 'keyStaff' && question.taps > 1;
   const start = question.keyboard.lit.at(-1);
+  // the root (or the bass) of a chord stays lit and is never one of the keys chosen
+  const chord = isChordFind(question.prompt) ? question.prompt : undefined;
   const prompt = isPitchFind(question.prompt)
     ? pitchFindText(t, question.prompt, question.keyboard.lit)
     : isScaleFind(question.prompt)
       ? scaleFindText(t, question.prompt, question.keyboard.lit)
       : isKeysigFind(question.prompt)
         ? keysigFindText(t, question.prompt)
-        : findPromptText(t, question.prompt, multi ? 0 : question.taps);
+        : chord
+          ? chordFindText(t, chord)
+          : findPromptText(t, question.prompt, multi ? 0 : question.taps);
   const confirm = Boolean(question.confirm) && !row;
   const fromStart = isIntervalFind(question.prompt);
   const reference = question.keyboard.reference;
   const tap = (midi: number) => {
     if (multi) {
+      if (chord && midi === start) return;
       if (grade || game.pending !== undefined) return;
       const keys = tapped.includes(midi) ? tapped.filter((k) => k !== midi) : [...tapped, midi];
       setTaps({ question: current, keys });
@@ -156,7 +176,9 @@ function FindQuestionView({
   // T3 v2.0: the right key sounds once the answer is sent
   const rightKey = confirm && grade ? grade.result.correctKeys?.[0] : undefined;
   useEffect(() => {
-    if (rightKey !== undefined && !fromStart) void playKey(rightKey);
+    if (rightKey !== undefined && !fromStart && !chord) void playKey(rightKey);
+    // `chord` changes only with the question
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rightKey, fromStart, current]);
   // T10: the two notes from the start: the ones given first when they were wrong, then the right ones
   const heardPairs =
@@ -171,6 +193,20 @@ function FindQuestionView({
       alive = false;
     };
   }, [heardPairs, current]);
+  // a chord: the one given, when it was wrong, then the right one, each with its root
+  const rightChord = chord && grade ? [start!, ...(grade.result.correctKeys ?? [])].join(',') : undefined;
+  const heardChords =
+    rightChord && wrong && answeredKeys.length > 0
+      ? `${[start!, ...answeredKeys].join(',')};${rightChord}`
+      : rightChord;
+  useEffect(() => {
+    if (heardChords === undefined) return;
+    let alive = true;
+    void playChords(heardChords, () => alive);
+    return () => {
+      alive = false;
+    };
+  }, [heardChords, current]);
   // T7.10 and T8: after the answer, the right path sounds from its start (FICHA: "tocar caminho correto")
   // T9 (AC41): the notes of the row as the questions play them; "row:" marks them in the key
   const rightPath =
@@ -208,36 +244,38 @@ function FindQuestionView({
         }));
   const feedbackText =
     grade &&
-    (isPitchFind(question.prompt)
-      ? pitchFindFeedback(
-          t,
-          question.prompt,
-          resultOf(grade.result),
-          answeredKeys,
-          start,
-          grade.result.correctKeys ?? [],
-        )
-      : isKeysigFind(question.prompt)
-        ? keysigFindFeedback(t, question.prompt, resultOf(grade.result), answeredKeys, grade.result.correctKeys ?? [])
-        : isScaleFind(question.prompt)
-          ? scaleFindFeedback(
-              t,
-              question.prompt,
-              resultOf(grade.result),
-              answeredKeys,
-              start,
-              grade.result.correctKeys ?? [],
-            )
-          : findFeedback(
-              t,
-              question.prompt,
-              answeredKeys,
-              resultOf(grade.result),
-              grade.result.correctKeys ?? [],
-              readsWithClefs(part) ? clef : undefined,
-              Boolean(question.naturalOnly),
-              multi,
-            ));
+    (chord
+      ? chordFindFeedback(t, chord, resultOf(grade.result), answeredKeys, start, grade.result.correctKeys ?? [])
+      : isPitchFind(question.prompt)
+        ? pitchFindFeedback(
+            t,
+            question.prompt,
+            resultOf(grade.result),
+            answeredKeys,
+            start,
+            grade.result.correctKeys ?? [],
+          )
+        : isKeysigFind(question.prompt)
+          ? keysigFindFeedback(t, question.prompt, resultOf(grade.result), answeredKeys, grade.result.correctKeys ?? [])
+          : isScaleFind(question.prompt)
+            ? scaleFindFeedback(
+                t,
+                question.prompt,
+                resultOf(grade.result),
+                answeredKeys,
+                start,
+                grade.result.correctKeys ?? [],
+              )
+            : findFeedback(
+                t,
+                question.prompt,
+                answeredKeys,
+                resultOf(grade.result),
+                grade.result.correctKeys ?? [],
+                readsWithClefs(part) ? clef : undefined,
+                Boolean(question.naturalOnly),
+                multi,
+              ));
   return (
     <RoundTemplate
       {...frame}
@@ -245,6 +283,8 @@ function FindQuestionView({
       stimulus={
         listening ? (
           !grade && listening.panel
+        ) : chord ? (
+          chord.type === 'chord' && chord.context && <ContextLine>{contextText(t, chord.context)}</ContextLine>
         ) : question.prompt.type === 'keyStaff' ? (
           <KeyStaffView staff={question.prompt.staff} label={keyStaffLabel(t, question.prompt.staff)} />
         ) : question.prompt.type === 'measure' ? (
@@ -287,7 +327,7 @@ function FindQuestionView({
             ? `${prompt.hint ?? ''} ${t('keysig.find.rowDone', { done: tapped.length, total: question.taps })}`
             : question.taps > 1 && !grade && tapped.length > 0
               ? t('find.tapsLeft', { count: left })
-              : confirm && !grade
+              : confirm && !grade && !chord
                 ? t('find.confirmHint')
                 : question.groupArea && !grade
                   ? t('find.hintGroupArea')
@@ -376,11 +416,13 @@ function FindQuestionView({
             title={feedbackText!.title}
             line={feedbackText!.line}
             onListen={() =>
-              rightPath !== undefined
-                ? playPath(rightPath)
-                : fromStart && rightKey !== undefined
-                  ? void playPairs(`${start!},${rightKey}`)
-                  : void playKey(grade.result.correctKeys?.[0] ?? answeredKeys[0]!)
+              rightChord !== undefined
+                ? void playChords(rightChord)
+                : rightPath !== undefined
+                  ? playPath(rightPath)
+                  : fromStart && rightKey !== undefined
+                    ? void playPairs(`${start!},${rightKey}`)
+                    : void playKey(grade.result.correctKeys?.[0] ?? answeredKeys[0]!)
             }
             onContinue={game.next}
           />

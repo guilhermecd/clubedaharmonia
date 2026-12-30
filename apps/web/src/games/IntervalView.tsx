@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { playSound, stopSounds } from '../audio/sounds';
 import { Icon } from '../components/atoms';
-import { AnswerGrid, MeterScoreView, PianoKeyboard, Staff } from '../components/molecules';
+import { AnswerGrid, MeterScoreView, PianoKeyboard, Staff, WordCard } from '../components/molecules';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
 import {
@@ -143,20 +143,6 @@ function DrawnOption({
   );
 }
 
-/** A card with one big line of words: two names, a class, a distance. */
-function Big({ children, label, note }: { children: ReactNode; label: string; note?: string }) {
-  return (
-    <div
-      role="img"
-      aria-label={label}
-      className="flex flex-col items-center gap-1 rounded-2xl bg-superficie px-4 py-4 text-3xl leading-9 font-extrabold md:rounded-3xl"
-    >
-      <span>{children}</span>
-      {note && <span className="text-lg leading-7 font-bold">{note}</span>}
-    </div>
-  );
-}
-
 /** What a question (or a card) shows. */
 export function IntervalDrawing({ visual, small = false }: { visual: IntervalVisual; small?: boolean }): ReactNode {
   const { t } = useTranslation();
@@ -166,7 +152,7 @@ export function IntervalDrawing({ visual, small = false }: { visual: IntervalVis
       return small ? (
         <span className="text-xl leading-7 font-extrabold">{pairArrow(visual.pair)}</span>
       ) : (
-        <Big label={label}>{pairArrow(visual.pair)}</Big>
+        <WordCard label={label}>{pairArrow(visual.pair)}</WordCard>
       );
     case 'staff':
       return (
@@ -213,28 +199,28 @@ export function IntervalDrawing({ visual, small = false }: { visual: IntervalVis
         <MeterScoreView score={visual.score} label={label} />
       );
     case 'class':
-      return <Big label={label}>{className(t, visual.interval)}</Big>;
+      return <WordCard label={label}>{className(t, visual.interval)}</WordCard>;
     case 'number':
-      return <Big label={label}>{t('interval.number', { number: visual.value })}</Big>;
+      return <WordCard label={label}>{t('interval.number', { number: visual.value })}</WordCard>;
     case 'semitones':
-      return <Big label={label}>{semitonesText(t, visual.value)}</Big>;
+      return <WordCard label={label}>{semitonesText(t, visual.value)}</WordCard>;
     case 'order':
       return (
-        <Big label={label} note={`${className(t, visual.interval)} ${t(`interval.ways.${visual.direction}`)}`}>
+        <WordCard label={label} note={`${className(t, visual.interval)} ${t(`interval.ways.${visual.direction}`)}`}>
           {pitchName(visual.from)}
-        </Big>
+        </WordCard>
       );
     case 'change':
       return (
-        <Big label={label} note={t(visual.semitones > 0 ? 'interval.shown.change_1' : 'interval.shown.change_-1')}>
+        <WordCard label={label} note={t(visual.semitones > 0 ? 'interval.shown.change_1' : 'interval.shown.change_-1')}>
           {pairArrow(visual.pair)}
-        </Big>
+        </WordCard>
       );
     case 'respell':
       return (
-        <Big label={label} note={t('interval.shown.respell', { interval: className(t, visual.interval) })}>
+        <WordCard label={label} note={t('interval.shown.respell', { interval: className(t, visual.interval) })}>
           {pairArrow(visual.pair)}
-        </Big>
+        </WordCard>
       );
   }
 }

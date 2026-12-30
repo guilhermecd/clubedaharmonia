@@ -36,8 +36,11 @@ import { visualLabel } from '../../game-text/pitch-text';
 import { useListen } from '../../settings/sound-notice';
 import { Button, Icon } from '../atoms';
 import { MeterScoreView, PianoKeyboard, Staff } from '../molecules';
+import { chordVisualLabel } from '../../game-text/chord-text';
+import { scoreLabel } from '../../game-text/meter-text';
 import { intervalVisualLabel } from '../../game-text/interval-text';
 import { type CardPair, T10_DRAWN } from './interval-cards';
+import { type CardChord, T12_DRAWN } from './chord-cards';
 import { T11_DRAWN } from './minor-scale-cards';
 
 /** A keyboard of 8 white keys from a note, with keys lit (no names on the keys). */
@@ -129,6 +132,8 @@ export interface CardDrawing {
   keyStaves?: KeyStaff[];
   /** T10: two notes on one staff, in a row or together. */
   pairs?: CardPair[];
+  /** Chords, each on a staff of its own. */
+  chords?: CardChord[];
   sound?: () => Sound;
 }
 
@@ -307,6 +312,18 @@ export const DRAWN: Readonly<Record<string, CardDrawing>> = {
       [2],
     ),
   ),
+  // T12 · Tríades e cifras: chords on a staff, on the keys, in bars or only heard
+  ...T12_DRAWN,
+  'T12.2.N2': {
+    staff: {
+      clef: 'treble',
+      notes: [
+        { place: 'B4', sign: 'flat' },
+        { place: 'F4', sign: 'sharp' },
+      ],
+    },
+    sound: () => pathSound([70, 66]),
+  },
   // T11 · Escalas menores: runs on the keys or heard; on a staff, under the key signature of the relative major
   ...T11_DRAWN,
   'T11.4.N1': { keyStaves: [keyStaff('F', 'treble'), keyStaff('F', 'bass')] },
@@ -329,7 +346,7 @@ const objectivesOf = (substage: string) =>
   Array.from({ length: levelsOf(substage) }, (_, i) => levelSpec(substage, i + 1)?.objective ?? '');
 
 /**
- * T7 to T11 · the cards of a part: one per level, each with a short text, a solved example, its drawing
+ * T7 to T12 · the cards of a part: one per level, each with a short text, a solved example, its drawing
  * and, for the cards about sounds, the example to hear. Nothing to answer, nothing scored.
  */
 export function PitchCardExample({ substage }: { substage: string }) {
@@ -403,6 +420,19 @@ function ObjectiveCard({ objective }: { objective: string }) {
           })}
         </div>
       )}
+      {drawn?.chords && (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] justify-items-center gap-2">
+          {drawn.chords.map((chord, i) => (
+            <Staff
+              key={i}
+              together
+              clef={chord.clef}
+              label={chordVisualLabel(t, { type: 'staff', ...chord })}
+              notes={chord.notes.map((note) => ({ note }))}
+            />
+          ))}
+        </div>
+      )}
       {drawn?.keyStaves?.map((staff, i) => (
         <Staff
           key={i}
@@ -412,9 +442,7 @@ function ObjectiveCard({ objective }: { objective: string }) {
           notes={staff.notes.map((n) => ({ note: pitchedNote(n.letter, n.octave), sign: n.sign }))}
         />
       ))}
-      {drawn?.score && (
-        <MeterScoreView score={drawn.score} label={visualLabel(t, { type: 'measure', score: drawn.score })} />
-      )}
+      {drawn?.score && <MeterScoreView score={drawn.score} label={scoreLabel(t, drawn.score)} />}
       <p className="text-lg leading-7">
         <strong>{t('pitch.cards.exampleLabel')}:</strong> {text('example')}
       </p>

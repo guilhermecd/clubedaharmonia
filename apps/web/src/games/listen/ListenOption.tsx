@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '../../components/atoms';
 import { noteName } from '../../game-text/note-name';
 import {
+  AttacksDrawing,
   BarsDrawing,
   KeyStaffView,
   PianoKeyboard,
@@ -33,6 +34,7 @@ const DRAWN = new Set<Option['kind']>([
   'keyStaff',
   'keySignature',
   'timeline',
+  'attacks',
 ]);
 
 /** True for an answer drawn inside its button (`ListenOption`); the others show their label. */
@@ -153,6 +155,18 @@ export function ListenOption({
             <rect key={`${x}-${y}`} x={x} y={y} width={44} height={12} rx={6} />
           ))}
         </svg>
+        <span className="flex items-center gap-1 text-lg leading-6">
+          {right && <Icon name="check" size={20} />}
+          {chosenWrong && <Icon name="cross" size={20} />}
+          {index + 1}
+        </span>
+      </span>
+    );
+  }
+  if (o.kind === 'attacks') {
+    return (
+      <span className="flex w-full flex-col items-center gap-1" aria-hidden="true">
+        <AttacksDrawing heights={o.value} together={o.together} />
         <span className="flex items-center gap-1 text-lg leading-6">
           {right && <Icon name="check" size={20} />}
           {chosenWrong && <Icon name="cross" size={20} />}

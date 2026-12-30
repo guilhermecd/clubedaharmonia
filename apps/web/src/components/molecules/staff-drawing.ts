@@ -35,6 +35,8 @@ export interface DrawnNote {
   sign?: PrintedSign | undefined;
   /** T11: a bar line after this note. */
   barAfter?: boolean | undefined;
+  /** An outline around the head: the note a question is about, told without another color or size. */
+  outlined?: boolean | undefined;
 }
 
 /** VexFlow's code of each printed sign (none: no glyph). */
@@ -68,6 +70,8 @@ export interface StaffDrawing {
   clef: Clef | null;
   /** Color of the lines and the clef. */
   lineColor: string;
+  /** Color of the outline around a note (`outlined`). */
+  outlineColor?: string | undefined;
   /** Width in VexFlow units: the card (180) or a small answer (150). */
   width: number;
   /** Width on the screen, in px: keeps the text at 16px or more on a small card. */
@@ -86,7 +90,7 @@ export interface StaffDrawing {
   time?: TimeSignature | undefined;
   /** T9 (AC01, AC03): numbers under parts of the header and under the sign of the first note. */
   regions?: StaffRegions | undefined;
-  /** T10: the notes (plain, without stems) drawn as one attack, one over the other. */
+  /** The notes (without stems) drawn as one attack, one over the other: two of an interval, three of a chord. */
   together?: boolean | undefined;
 }
 
@@ -220,19 +224,23 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
     sign !== undefined
       ? SIGN_CODE[sign]
       : ({ '-2': 'bb', '-1': 'b', '1': '#', '2': '##' }[String(note.note.accidental)] ?? '');
-  /** T10: notes of one attack: VexFlow wants them from the lowest up, and puts a 2nd side by side. */
-  const chordOf = (notes: readonly DrawnNote[]) => {
-    const sorted = [...notes].sort((a, b) => diatonicIndex(a.note) - diatonicIndex(b.note));
+  // notes of one attack: VexFlow wants them from the lowest up, and puts a 2nd side by side
+  const together = Boolean(drawing.together) && drawing.notes.length > 1;
+  const sorted = [...drawing.notes].sort((a, b) => diatonicIndex(a.note) - diatonicIndex(b.note));
+  const chordOf = () => {
     const chord = new StaveNote({
       keys: sorted.map(({ note }) => `${note.note.letter.toLowerCase()}/${note.octave}`),
       duration: 'w',
       clef: drawing.clef ?? 'treble',
     });
     sorted.forEach((n, i) => {
-      if (signOf(n)) chord.addModifier(new Accidental(signOf(n)), i);
+      if (!signOf(n)) return;
+      const accidental = new Accidental(signOf(n));
+      accidental.setStyle({ fillStyle: n.color, strokeStyle: n.color });
+      chord.addModifier(accidental, i);
     });
-    const color = sorted[0]!.color;
-    chord.setStyle({ fillStyle: color, strokeStyle: color });
+    // each note in its own color: the one being moved, the wrong one of a chord
+    sorted.forEach((n, i) => chord.setKeyStyle(i, { fillStyle: n.color, strokeStyle: n.color }));
     chord.setLedgerLineStyle({ fillStyle: lineColor, strokeStyle: lineColor, lineWidth: 1.6 });
     return chord;
   };
@@ -261,8 +269,7 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
     staveNote.setLedgerLineStyle({ fillStyle: lineColor, strokeStyle: lineColor, lineWidth: 1.6 });
     return staveNote;
   };
-  const staveNotes =
-    drawing.together && drawing.notes.length > 1 ? [chordOf(drawing.notes)] : drawing.notes.map(single);
+  const staveNotes = together ? [chordOf()] : drawing.notes.map(single);
   if (drawing.notes.some((n) => n.barAfter)) {
     const tickables = staveNotes.flatMap((n, i) =>
       drawing.notes[i]?.barAfter ? [n, new BarNote(BarlineType.SINGLE)] : [n],
@@ -285,8 +292,25 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
   const groups = [...svg.querySelectorAll<SVGGElement>('.vf-stavenote')];
   drawing.notes.forEach((drawn, i) => {
     const { opacity, label, stem, oldStem, color } = drawn;
-    const staveNote = staveNotes[i]!;
-    const group = groups[i];
+    // in a chord every note has the same attack, and its own head
+    const staveNote = staveNotes[together ? 0 : i]!;
+    const group = groups[together ? 0 : i];
+    if (drawn.outlined) {
+      const head = staveNote.noteHeads[together ? sorted.indexOf(drawn) : 0]!;
+      const ring = document.createElementNS(SVG, 'ellipse');
+      const attributes = {
+        class: 'note-outline',
+        cx: head.getAbsoluteX() + head.getWidth() / 2,
+        cy: staveNote.getYs()[together ? sorted.indexOf(drawn) : 0]!,
+        rx: 13,
+        ry: 8,
+        fill: 'none',
+        stroke: drawing.outlineColor ?? color,
+        'stroke-width': 2,
+      };
+      for (const [name, value] of Object.entries(attributes)) ring.setAttribute(name, String(value));
+      svg.append(ring);
+    }
     if (stem !== undefined && group && !nativeStem(drawn)) {
       // our own stem: VexFlow has no stem on the wrong side
       group.querySelector('.vf-stem')?.remove();
@@ -298,7 +322,7 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
       if (oldStem) addStem(group, oldStem, head, color, true);
       if (stem) addStem(group, stem, head, color, false);
     }
-    if (opacity !== undefined) group?.setAttribute('opacity', String(opacity));
+    if (opacity !== undefined && !together) group?.setAttribute('opacity', String(opacity));
     if (label) {
       const x = staveNote.getAbsoluteX() + staveNote.getGlyphWidth() / 2;
       addText(svg, textSize, label, x, BOTTOM_LINE + (stems ? STEM_MARGIN + 6 : TEXT_BELOW[String(tall)]!), lineColor);

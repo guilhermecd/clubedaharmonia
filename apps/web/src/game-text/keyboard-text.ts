@@ -14,6 +14,7 @@ import { pitchFindFeedback, pitchFindText } from './pitch-text';
 import { scaleFindFeedback, scaleFindText } from './scale-text';
 import { keysigFindFeedback, keysigFindText } from './keysig-text';
 import { degreeFindFeedback, degreeFindText } from './minor-scale-text';
+import { chordFindFeedback, chordFindText } from './chord-text';
 import { intervalFindFeedback, intervalFindText } from './interval-text';
 import { staffTouchFeedback, touchNames } from './staff-game-text';
 
@@ -112,6 +113,9 @@ export function findPromptText(t: TFunction, prompt: FindPrompt, taps: number): 
     // T11: a degree of a scale, from its lit tonic
     case 'scaleDegree':
       return degreeFindText(t, prompt);
+    case 'chord':
+    case 'heardChord':
+      return chordFindText(t, prompt);
   }
 }
 
@@ -301,6 +305,9 @@ function promptFeedback(
       return intervalFindFeedback(t, prompt, result, correctKeys[0]!);
     case 'scaleDegree':
       return degreeFindFeedback(t, prompt, result);
+    case 'chord':
+    case 'heardChord':
+      return chordFindFeedback(t, prompt, result, tapped, midiOf(prompt.from), correctKeys);
   }
 }
 

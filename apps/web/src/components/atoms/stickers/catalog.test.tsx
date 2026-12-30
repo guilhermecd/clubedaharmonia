@@ -35,7 +35,7 @@ describe('the sticker catalog (Fase 9.2)', () => {
       <>
         <Stamp code="T2.3" size={96} label="parte" />
         <Stamp tier="stage" code="T2" size={96} label="etapa" />
-        <Stamp code="T12.4" size={96} label="futura" />
+        <Stamp code="T13.4" size={96} label="futura" />
       </>,
     );
     const [part, stage, future] = [...container.querySelectorAll('svg')];
@@ -44,7 +44,7 @@ describe('the sticker catalog (Fase 9.2)', () => {
     // the code on its plate, at 16px or more at 96px wide (20 in a 120 box)
     expect(part!.querySelector('text')).toHaveTextContent('T2.3');
     expect(Number(part!.querySelector('text')!.getAttribute('font-size'))).toBeGreaterThanOrEqual(20);
-    expect(future!.textContent).toContain('T12.4');
+    expect(future!.textContent).toContain('T13.4');
     // the colors are tokens, never loose codes
     expect(container.innerHTML).not.toMatch(/#[0-9a-f]{3,6}\b/i);
   });

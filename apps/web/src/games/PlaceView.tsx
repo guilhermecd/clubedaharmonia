@@ -32,6 +32,7 @@ import {
   intervalPlaceFeedback,
 } from '../game-text/interval-text';
 import { playSound, stopSounds } from '../audio/sounds';
+import { ChordPlaceView } from './ChordPlaceView';
 import { type QuestionViewProps, highlightNote, resultOf } from './question-view';
 
 /** Ponha na pauta: the student moves a note on the staff. The right note sounds after "Pronto". */
@@ -55,7 +56,9 @@ function startSignOf(prompt: IntervalPlacePrompt): PrintedSign | undefined {
 
 export function PlaceView(props: QuestionViewProps<'place'>) {
   // the place of the note starts again at every question; T9 (AC45): a row of notes to write
-  if (props.question.prompt.type === 'row') return <RowPlaceView key={props.game.current} {...props} />;
+  const { prompt } = props.question;
+  if (prompt.type === 'chord') return <ChordPlaceView key={props.game.current} {...props} symbol={prompt.symbol} />;
+  if (prompt.type === 'row') return <RowPlaceView key={props.game.current} {...props} />;
   return <PlaceQuestionView key={props.game.current} {...props} />;
 }
 

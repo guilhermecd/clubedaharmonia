@@ -34,6 +34,7 @@ import type { TFunction } from 'i18next';
 import { minorKeyLine, relativesLine } from './minor-scale-text';
 import { noteName, pitchName, spelledName } from './note-name';
 import { scaleName } from './scale-name';
+import { chordPairsTitle, isChordPairs, letterText, symbolText } from './chord-text';
 import { className, isIntervalPairs, semitonesText } from './interval-text';
 
 type Translate = (key: string, values?: Record<string, unknown>) => string;
@@ -277,11 +278,20 @@ export function keyCardWords(t: TFunction, card: KeyCard): string {
       return className(t, card.interval);
     case 'semitones':
       return semitonesText(t, card.value);
+    // a note, a letter or a symbol
+    case 'name':
+      return spelledName(card.name);
+    case 'letter':
+      return letterText(card.name);
+    case 'symbol':
+      return symbolText(card.symbol);
   }
 }
 
 export const keyPairsTitle = (t: TFunction, q: Pick<PublicKeyPairsQuestion, 'ask'>): string =>
-  tr(t)(isIntervalPairs(q) ? `interval.pairs.${q.ask}` : `keysig.pairs.${q.ask}`);
+  isChordPairs(q)
+    ? chordPairsTitle(t, q)
+    : tr(t)(isIntervalPairs(q) ? `interval.pairs.${q.ask}` : `keysig.pairs.${q.ask}`);
 
 export function keyPairsFeedback(
   t: TFunction,

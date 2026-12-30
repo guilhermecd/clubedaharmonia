@@ -14,6 +14,7 @@ import { noteName } from '../game-text/note-name';
 import { isPitchFind, pitchOptionText } from '../game-text/pitch-text';
 import { isKeysigFind } from '../game-text/keysig-text';
 import { intervalOptionText, isDrawnInterval, isIntervalFind, isIntervalPlace } from '../game-text/interval-text';
+import { chordOptionText, isChordFind, isChordSequence, isDrawnChord } from '../game-text/chord-text';
 import { nearestStep } from '../game-text/write-text';
 
 /** An answer already graded by the API. */
@@ -67,6 +68,23 @@ export function roundMistakes(
         { right: intervalOptionText(t, right, rightAt), chosen: intervalOptionText(t, chosen, chosenAt), subject },
       ];
     }
+    // a word, a name, a letter or a symbol says what was missed; cards, staves and bars do not
+    if (q.kind === 'chord') {
+      const rightAt = g.result.correctIndex ?? -1;
+      const chosenAt = 'optionIndex' in g.answer ? g.answer.optionIndex : -1;
+      const right = q.options[rightAt];
+      const chosen = q.options[chosenAt];
+      const subject = part ? substageTitle(t, part) : gameName(t, q.spot ? 'spot' : 'lightning');
+      if (!right || !chosen || isDrawnChord(right)) return [{ right: '', chosen: '', subject }];
+      return [{ right: chordOptionText(t, right, rightAt), chosen: chordOptionText(t, chosen, chosenAt), subject }];
+    }
+    // two notes over a root, tapped or written, and a row of them: grouped by part
+    if (q.kind === 'scaleSequence' && isChordSequence(q)) {
+      return [{ right: '', chosen: '', subject: part ? substageTitle(t, part) : gameName(t, 'sequence') }];
+    }
+    if ((q.kind === 'find' && isChordFind(q.prompt)) || (q.kind === 'place' && q.prompt.type === 'chord')) {
+      return [{ right: '', chosen: '', subject: part ? substageTitle(t, part) : gameName(t, q.kind) }];
+    }
     if ((q.kind === 'find' && isIntervalFind(q.prompt)) || (q.kind === 'place' && isIntervalPlace(q.prompt))) {
       return [{ right: '', chosen: '', subject: part ? substageTitle(t, part) : gameName(t, q.kind) }];
     }
@@ -112,7 +130,12 @@ export function roundMistakes(
       if (right?.kind === 'pulses' || right?.kind === 'score') return [{ right: '', chosen: '', subject }];
       // T9: a staff or a key signature heard says nothing in words either
       // (T10: nor two notes in a row or together)
-      if (right?.kind === 'keyStaff' || right?.kind === 'keySignature' || right?.kind === 'timeline')
+      if (
+        right?.kind === 'keyStaff' ||
+        right?.kind === 'keySignature' ||
+        right?.kind === 'timeline' ||
+        right?.kind === 'attacks'
+      )
         return [{ right: '', chosen: '', subject }];
       return right && chosen ? [{ right: optionLabel(t, right), chosen: optionLabel(t, chosen), subject }] : [];
     }

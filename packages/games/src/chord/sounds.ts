@@ -56,3 +56,9 @@ export const barsSound = (bars: readonly (readonly number[])[]): Sound => {
     length: bars.length * 2 * half,
   };
 };
+
+/** A chord struck once and held for so many beats, as a bar writes it. */
+export const heldSound = (keys: readonly number[], beats: number): Sound => ({
+  events: keys.map((k) => pianoNote(k, 0, beats * BEAT_SECONDS - NOTE_GAP)),
+  length: beats * BEAT_SECONDS,
+});

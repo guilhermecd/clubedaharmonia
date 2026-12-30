@@ -3,7 +3,8 @@ import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type Sound, attacksSound, blockSound, inARow, pathSound } from '@clube/games';
 import { playKey } from '../audio/piano';
-import { playSound, stopSounds } from '../audio/sounds';
+import { playInARow } from '../audio/play-in-a-row';
+import { playSound } from '../audio/sounds';
 import {
   MeterScoreView,
   KeyboardMinimap,
@@ -36,29 +37,17 @@ function playPath(keys: string) {
   const row = keys.startsWith('row:');
   const midis = keys.replace('row:', '').split(',').map(Number);
   const sound = row ? attacksSound(midis.map((m) => simpleSpellings(m)[0]!)) : pathSound(midis);
-  void stopSounds()
-    .catch(() => undefined)
-    .then(() => playSound(sound))
-    .catch(() => undefined);
+  void playSound(sound).catch(() => undefined);
 }
 
-/** T10: pairs of notes in a row, one pair after the other ("60,64;60,63"), while `alive`. */
-async function playPairs(pairs: string, alive: () => boolean = () => true) {
-  await stopSounds().catch(() => undefined);
-  for (const pair of pairs.split(';')) {
-    if (!alive()) return;
-    await playSound(inARow(pair.split(',').map(Number))).catch(() => undefined);
-  }
-}
+/** The keys written in a list ("60,64;60,63"), one group per sound. */
+const groupsOf = (list: string) => list.split(';').map((group) => group.split(',').map(Number));
 
-/** Chords one after the other, each with its notes at once ("60,64,67;60,63,67"), while `alive`. */
-async function playChords(chords: string, alive: () => boolean = () => true) {
-  await stopSounds().catch(() => undefined);
-  for (const chord of chords.split(';')) {
-    if (!alive()) return;
-    await playSound(blockSound(chord.split(',').map(Number))).catch(() => undefined);
-  }
-}
+/** T10: pairs of notes in a row, one pair after the other ("60,64;60,63"). */
+const playPairs = (pairs: string) => playInARow(groupsOf(pairs).map(inARow));
+
+/** Chords one after the other, each with its notes at once ("60,64,67;60,63,67"). */
+const playChords = (chords: string) => playInARow(groupsOf(chords).map(blockSound));
 
 /** What is said over the 15 keys: what the dot is, or which way to drag to find it. */
 const MIDDLE_C_LINE = {
@@ -186,12 +175,7 @@ function FindQuestionView({
       ? [...(wrong ? [[start!, answeredKeys[0]!]] : []), [start!, rightKey]].map((p) => p.join(',')).join(';')
       : undefined;
   useEffect(() => {
-    if (heardPairs === undefined) return;
-    let alive = true;
-    void playPairs(heardPairs, () => alive);
-    return () => {
-      alive = false;
-    };
+    if (heardPairs !== undefined) void playPairs(heardPairs);
   }, [heardPairs, current]);
   // a chord: the one given, when it was wrong, then the right one, each with its root
   const rightChord = chord && grade ? [start!, ...(grade.result.correctKeys ?? [])].join(',') : undefined;
@@ -200,12 +184,7 @@ function FindQuestionView({
       ? `${[start!, ...answeredKeys].join(',')};${rightChord}`
       : rightChord;
   useEffect(() => {
-    if (heardChords === undefined) return;
-    let alive = true;
-    void playChords(heardChords, () => alive);
-    return () => {
-      alive = false;
-    };
+    if (heardChords !== undefined) void playChords(heardChords);
   }, [heardChords, current]);
   // T7.10 and T8: after the answer, the right path sounds from its start (FICHA: "tocar caminho correto")
   // T9 (AC41): the notes of the row as the questions play them; "row:" marks them in the key

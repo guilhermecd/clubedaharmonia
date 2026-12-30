@@ -2,7 +2,7 @@ import { type ChordSymbol, blockSound, writtenNotesRight } from '@clube/games';
 import { type PitchedNote, type PrintedSign, midiOf, noteAtStep } from '@clube/theory';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { playSound, stopSounds } from '../audio/sounds';
+import { playSound } from '../audio/sounds';
 import { Button } from '../components/atoms';
 import { SignButtons, Staff, type StaffNote, StepButton } from '../components/molecules';
 import { Feedback } from '../components/organisms';
@@ -90,10 +90,7 @@ export function ChordPlaceView({
   const keys = right && [root, ...right].map((n) => soundingKey(noteAtStep(n.step, clef), n.sign)).join(',');
   const playRight = useCallback(() => {
     if (!keys) return;
-    void stopSounds()
-      .catch(() => undefined)
-      .then(() => playSound(blockSound(keys.split(',').map(Number))))
-      .catch(() => undefined);
+    void playSound(blockSound(keys.split(',').map(Number))).catch(() => undefined);
   }, [keys]);
   useEffect(() => playRight(), [playRight, current]);
 

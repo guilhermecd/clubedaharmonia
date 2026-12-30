@@ -31,7 +31,7 @@ import {
   isIntervalPlace,
   intervalPlaceFeedback,
 } from '../game-text/interval-text';
-import { playSound, stopSounds } from '../audio/sounds';
+import { playSound } from '../audio/sounds';
 import { ChordPlaceView } from './ChordPlaceView';
 import { type QuestionViewProps, highlightNote, resultOf } from './question-view';
 
@@ -111,10 +111,7 @@ function PlaceQuestionView({ question, game, paused, frame }: QuestionViewProps<
       return;
     }
     const pair = inARow([midiOf(fixedNote(t10)), midiOf(rightNote)]);
-    void stopSounds()
-      .catch(() => undefined)
-      .then(() => playSound(pair))
-      .catch(() => undefined);
+    void playSound(pair).catch(() => undefined);
   };
 
   useEffect(() => {

@@ -2,7 +2,7 @@ import { CARD_GROUP, type RhythmCard, cardsLine, measuresSound, notesSound, rhyt
 import { type MeterNote, QUARTER_BEAT, measureUnits, notesUnits } from '@clube/theory';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { playSound, stopSounds } from '../audio/sounds';
+import { playSound } from '../audio/sounds';
 import { Button } from '../components/atoms';
 import { MeterScoreView, RhythmLine, SoundButtons, useSequenceBoard } from '../components/molecules';
 import { Feedback } from '../components/organisms';
@@ -76,7 +76,7 @@ export function RhythmSequenceView({ question, game, paused, frame }: QuestionVi
       : units === measureUnits(time)
         ? measuresSound(notes, time)
         : notesSound(notes, Math.max(time.beats, Math.ceil(units / QUARTER_BEAT)));
-    void stopSounds().then(() => playSound(sound));
+    void playSound(sound).catch(() => undefined);
   };
   return (
     <RoundTemplate

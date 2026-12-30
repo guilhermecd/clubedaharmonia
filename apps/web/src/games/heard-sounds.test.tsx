@@ -12,7 +12,8 @@ const sounds = vi.hoisted(() => ({
   ),
   playSound: vi.fn(async (_sound: unknown) => {}),
   preloadSounds: vi.fn(async () => {}),
-  stopSounds: vi.fn(async () => {}),
+  stopSounds: vi.fn(),
+  holdSounds: vi.fn(),
 }));
 vi.mock('../audio/sounds', () => sounds);
 
@@ -121,6 +122,21 @@ describe('useHeardSounds · each sound heard counts (Fase 7.1: the answers stuck
     await tap(result, 1, 200);
     await tap(result, 0, 3000);
     expect(result.current.waiting).toBe(true);
+    await tap(result, 1, 3000);
+    expect(result.current.waiting).toBe(false);
+  });
+
+  it('a sound cut from outside (the round paused) does not count, and the next of the row waits for a tap', async () => {
+    sounds.playSound.mockClear();
+    sounds.playSound.mockResolvedValueOnce(false as never);
+    const result = render();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
+    expect(sounds.playSound).toHaveBeenCalledTimes(1);
+    expect(result.current.playing).toBeUndefined();
+    expect(result.current.waiting).toBe(true);
+    await tap(result, 0, 3000);
     await tap(result, 1, 3000);
     expect(result.current.waiting).toBe(false);
   });

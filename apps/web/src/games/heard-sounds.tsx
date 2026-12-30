@@ -65,7 +65,6 @@ export function useHeardSounds(
   const play = async (indexes: readonly number[], light = false) => {
     const token = ++playToken.current;
     setFailedSounds(undefined);
-    await stopSounds().catch(() => undefined);
     let failed = false;
     for (const [n, i] of indexes.entries()) {
       if (n > 0) await new Promise((r) => window.setTimeout(r, soundMs(SOUND_GAP * 1000)));
@@ -76,11 +75,20 @@ export function useHeardSounds(
       const soundOnAtStart = !soundRequired || isSoundOn();
       const started = performance.now();
       let ok = true;
-      await playSound(sounds[i]!, light ? (e) => token === playToken.current && setLitEvent(e) : undefined).catch(
-        () => {
-          ok = false;
-        },
-      );
+      const ended = await playSound(
+        sounds[i]!,
+        light ? (e) => token === playToken.current && setLitEvent(e) : undefined,
+      ).catch(() => {
+        ok = false;
+      });
+      // cut from outside (the round paused, a key tapped): not heard to its end, and the rest waits for a tap
+      if (ended === false) {
+        if (token === playToken.current) {
+          setPlaying(undefined);
+          setLitEvent(undefined);
+        }
+        return;
+      }
       const left = soundMs(slot * 1000) - (performance.now() - started);
       if (left > 0) await new Promise((r) => window.setTimeout(r, left));
       // cut short by another tap: not heard to its end
@@ -113,7 +121,7 @@ export function useHeardSounds(
       token.current++;
       setPlaying(undefined);
       setLitEvent(undefined);
-      void stopSounds().catch(() => undefined);
+      stopSounds();
     };
     // play once per question
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -123,7 +131,7 @@ export function useHeardSounds(
     playToken.current++;
     setPlaying(undefined);
     setLitEvent(undefined);
-    void stopSounds().catch(() => undefined);
+    stopSounds();
   };
   const waiting = Boolean((mustHear && !heard) || silenced);
   const soundLine = silenced ? (

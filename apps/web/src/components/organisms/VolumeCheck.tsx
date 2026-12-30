@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { playSound } from '../../audio/sounds';
+import { useSoundLifecycle } from '../../audio/useSoundLifecycle';
 import { Button, Heading } from '../atoms';
 import { SoundButtons } from '../molecules';
 
@@ -14,13 +15,17 @@ const PIANO_CHORD = {
  */
 export function VolumeCheck({ onHeard }: { onHeard: () => void }) {
   const { t } = useTranslation();
+  useSoundLifecycle('volume');
   const [playing, setPlaying] = useState(false);
   const [notHeard, setNotHeard] = useState(false);
   const play = () => {
     setPlaying(true);
     void playSound(PIANO_CHORD)
       .catch(() => undefined)
-      .finally(() => setPlaying(false));
+      .then((ended) => {
+        // cut by a second tap: still playing
+        if (ended !== false) setPlaying(false);
+      });
   };
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-6 py-10">

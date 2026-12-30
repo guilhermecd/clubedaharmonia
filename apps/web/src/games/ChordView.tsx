@@ -1,7 +1,7 @@
 import type { ChordOption, ChordVisual } from '@clube/games';
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { playSound, stopSounds } from '../audio/sounds';
+import { playSound } from '../audio/sounds';
 import { Icon } from '../components/atoms';
 import { AnswerGrid, AttacksDrawing, MeterScoreView, Staff, WordCard } from '../components/molecules';
 import { Feedback } from '../components/organisms';
@@ -43,10 +43,7 @@ export function ChordView({ question, game, paused, frame }: QuestionViewProps<'
   const heard = rightIndex === undefined ? undefined : soundOfChord(question, rightIndex);
   const listen = () => {
     if (!heard) return;
-    void stopSounds()
-      .catch(() => undefined)
-      .then(() => playSound(heard))
-      .catch(() => undefined);
+    void playSound(heard).catch(() => undefined);
   };
   const result = grade?.result.isCorrect ? 'correct' : 'wrong';
   return (

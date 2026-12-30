@@ -147,6 +147,16 @@ em silêncio, até recarregar a página. Por isso todo toque retoma o contexto d
 interrompido é trocado por um novo no toque seguinte; o que era do contexto antigo (samplers) se
 recarrega por `onContextReplaced`. Depois que a página sai da tela (tela bloqueada, outro app), o primeiro toque na volta também troca o contexto: o iOS pode dizer `running` sem que nada saia.
 
+### O som vive enquanto a questão vive (diretriz permanente, 30/12/2026)
+
+**O ciclo de vida do áudio acompanha o da questão.** Ao avançar, para na hora todo som da questão anterior: o que toca, as notas agendadas, os temporizadores (acender teclas) e o que ainda carregava. O mesmo ao pausar (diálogo de saída aberto), sair ou concluir a rodada. Repetir um som troca o anterior. O aluno nunca espera o retorno sonoro para avançar. As notas de um acorde ou intervalo harmônico são um som só e continuam simultâneas.
+
+- **Cada reprodução é dona do que usa** (`apps/web/src/audio/playback.ts`): saída, notas e temporizadores próprios. Cortar uma cala tudo o que é dela e não encosta na seguinte. As gravações são carregadas uma vez e compartilhadas. Não usar um `Sampler` comum nem `releaseAll()`: o Tone.js esquece a nota assim que `triggerAttackRelease` a agenda, e nada a para depois (causa do defeito de 30/12/2026).
+- **Um som por vez:** `playSound` toma o lugar do que tocava; a tela não precisa parar antes. Tecla tocada (`playKey`, `playNote`) interrompe o som e a mesma tecla, mas as outras teclas continuam soando, como num piano. `stopSounds` é síncrono.
+- **`playSound` devolve `false` quando foi cortado.** Quem toca vários em seguida para ali (`playInARow`), e som cortado nunca conta como ouvido: a escuta obrigatória continua valendo.
+- **Num lugar só:** `useSoundLifecycle` (`apps/web/src/audio/useSoundLifecycle.ts`), na rodada (`TrailRound`), nos cartões e na conferência do volume. Mecânica nova não faz nada; tela nova com som fora da rodada usa o mesmo hook.
+- **Testes:** `sound-lifecycle.test.ts` (sequência, melodia, acorde, sons em seguida, cliques rápidos, carregamento atrasado, pausa) e `e2e/sound-lifecycle.spec.ts`, que mede no navegador o que chega à saída de som.
+
 ### Som conferido contra a música (diretriz permanente, 28/12/2026)
 
 **Toda atividade que reproduz som tem teste que confere a correspondência entre o estímulo musical, o gabarito e as alturas efetivamente encaminhadas ao sistema de áudio.** O teste compara os eventos que chegam ao player (`playSound`, `playNote`, `playKey`, `playStaffNotes`) com o resultado musical esperado, calculado pela regra de `packages/theory` a partir do que o aluno vê (pauta, armadura, acidentes, oitava) ou escrito à mão, nunca a partir do próprio código que monta o som. Conforme a atividade, confere:

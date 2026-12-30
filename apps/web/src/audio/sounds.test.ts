@@ -23,12 +23,14 @@ vi.mock('tone', () => {
   }
   class Gain extends Node {
     gain = {
+      linearRampTo: () => {},
       setValueAtTime: () => {},
       exponentialRampToValueAtTime: (value: number) => synth.ramps.push(value),
     };
     constructor(value: number) {
       super();
-      synth.gains.push(value);
+      // 1: the output of the playback itself
+      if (value !== 1) synth.gains.push(value);
     }
   }
   class Synth extends Node {
@@ -48,15 +50,15 @@ vi.mock('tone', () => {
     start: tone.start,
     getContext: () => ({ state: 'running', resume: () => Promise.resolve() }),
     now: () => 0,
-    Sampler: class {
+    immediate: () => 0,
+    ToneAudioBuffers: class {
       constructor(options: { onload: () => void }) {
         tone.samplers();
         queueMicrotask(options.onload);
       }
-      toDestination() {
-        return this;
-      }
-      releaseAll() {}
+      get = () => ({});
+    },
+    Sampler: class extends Node {
       triggerAttackRelease = tone.notes;
     },
   };

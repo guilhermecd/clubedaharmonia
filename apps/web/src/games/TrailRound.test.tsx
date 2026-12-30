@@ -38,7 +38,8 @@ const sounds = vi.hoisted(() => ({
   soundLength: vi.fn(() => 0),
   playSound: vi.fn(async (_sound: unknown, _onEvent?: (event: number) => void) => {}),
   preloadSounds: vi.fn(async () => {}),
-  stopSounds: vi.fn(async () => {}),
+  stopSounds: vi.fn(),
+  holdSounds: vi.fn(),
 }));
 vi.mock('../audio/sounds', () => sounds);
 vi.mock('../components/molecules/staff-drawing', () => ({ drawStaff: vi.fn(async () => {}), staffHeight: () => 84 }));

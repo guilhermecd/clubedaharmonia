@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { type AnswerResultDto, type RoundStateDto, roundState, submitAnswer } from '../api/generated';
 import { preloadPiano } from '../audio/piano';
+import { useSoundLifecycle } from '../audio/useSoundLifecycle';
 import { Alert, Button, Heading } from '../components/atoms';
 import { RoundBar, SendStatus } from '../components/molecules';
 import { ExitDialog } from '../components/organisms';
@@ -78,6 +79,8 @@ export function TrailRound({
     canStartOver,
   });
   const { round, question, current } = game;
+  // every game, every way out: the next question, the end, leaving, and the exit dialog open
+  useSoundLifecycle(`${round?.sessionId ?? ''}:${current}:${game.finished || game.closed}`, exitOpen);
 
   const exit = () => {
     if (game.graded.length === 0) void navigate(exitTo);

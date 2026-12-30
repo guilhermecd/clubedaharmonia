@@ -14,7 +14,7 @@
 - [T10 — Intervalos](T10-intervalos/README.md) — especificação aprovada pelo proprietário (20/12/2026) e implementada (Fase 12, em revisão): aberta na homologação, sem autorização para produção; V1–V5 pendentes. [Implementação](T10-intervalos/IMPLEMENTACAO.md); [registro de aprovação](T10-intervalos/APROVACAO-E-INTEGRACAO.md).
 - [T11 — Escalas menores](T11-escalas-menores/README.md) — especificação aprovada pelo proprietário (20/12/2026) e implementada (Fase 13, aprovada no PR #90): aberta na homologação, sem autorização para produção; V1–V5 pendentes. [Implementação](T11-escalas-menores/IMPLEMENTACAO.md); [registro de aprovação](T11-escalas-menores/APROVACAO-E-INTEGRACAO.md).
 
-- [T12 — Tríades e cifras](T12-triades-e-cifras/README.md) — Especificação pedagógica candidata, não implementada/ativa; V1–V5 pendentes. [Encerramento da Trilha 1](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md).
+- [T12 — Tríades e cifras](T12-triades-e-cifras/README.md) — Especificação pedagógica v2.0 candidata, não implementada/ativa; V1–V5 pendentes. [Encerramento da Trilha 1](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md).
 
 T1–T4 têm v2.0 oficial na pasta principal; T5–T7 também usam a pasta principal para a especificação documental vigente, com estados de implementação distintos. Histórico no Git.
 
@@ -38,11 +38,11 @@ Totais atuais projetados: 90 partes, 201 níveis, 204 objetivos, 211 receitas, 2
 
 ## Estado documental T1–T11
 
-Totais atuais projetados: 100 partes, 224 níveis, 227 objetivos, 236 receitas, 23 competências, 335 rodadas D11 e 235 no híbrido experimental inativo. Histórico T1–T10: 90 partes, 201 níveis, 204 objetivos, 211 receitas, 22 competências, 301/211 rodadas. [Matriz v0.12](../metodologia/MATRIZ-COMPETENCIAS-T1-T11-v0.12.md). Próxima autoria: T12, com a [transição T11–T12](T11-escalas-menores/TRANSICAO-T12.md). Não implica implementação ou ativação.
+Totais históricos desta integração T1–T11: 100 partes, 224 níveis, 227 objetivos, 236 receitas, 23 competências, 335 rodadas D11 e 235 no híbrido experimental inativo. Histórico T1–T10: 90 partes, 201 níveis, 204 objetivos, 211 receitas, 22 competências, 301/211 rodadas. [Matriz v0.12](../metodologia/MATRIZ-COMPETENCIAS-T1-T11-v0.12.md). Próxima autoria: T12, com a [transição T11–T12](T11-escalas-menores/TRANSICAO-T12.md). Não implica implementação ou ativação.
 
 ## Estado documental T1–T12 (proposta de integração)
 
-Totais projetados: 111 partes, 248 níveis, 251 objetivos, 264 receitas, 24 competências (C24 candidata), 371 rodadas D11 e 260 no híbrido experimental inativo. [Matriz v0.13, extensão da v0.12](../metodologia/MATRIZ-COMPETENCIAS-T1-T12-v0.13.md). [Decisões locais](T12-triades-e-cifras/REGISTRO-DE-DECISOES.md) e [encerramento](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md). V1–V5 pendentes; não implica implementação, ativação, certificação ou alteração de etapas anteriores.
+Totais históricos da candidata T12 v1.0 (contagem de receitas então divergente): 111 partes, 248 níveis, 251 objetivos, 264 receitas, 24 competências (C24 candidata), 371 rodadas D11 e 260 no híbrido experimental inativo. [Matriz v0.13, extensão da v0.12](../metodologia/MATRIZ-COMPETENCIAS-T1-T12-v0.13.md). [Decisões locais](T12-triades-e-cifras/REGISTRO-DE-DECISOES.md) e [encerramento](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md). V1–V5 pendentes; não implica implementação, ativação, certificação ou alteração de etapas anteriores.
  
 A T5 v2.0 possui fonte documental consolidada na pasta principal; as duas variantes adicionais de revisão não alteram os totais de níveis ou rodadas.
 

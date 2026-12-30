@@ -37,4 +37,6 @@
 | T12.11.N1/B | TR01×1, TR09×1, TR14×1, TR24×1, TR27×1, TR33×1, TR71×1, TR54×1, TR58×1, TR66×1 | TR01 TR09 TR14 TR24 TR27 TR33 TR71 TR54 TR58 TR66 |
 | T12.11.N1/C | TR01×1, TR10×1, TR16×1, TR23×1, TR29×1, TR35×1, TR40×1, TR48×1, TR61×1, TR68×1 | TR01 TR10 TR16 TR23 TR29 TR35 TR40 TR48 TR61 TR68 |
 
-Não executados: parser YAML independente (CI remoto), enumeração integral de catálogo, gabaritos/distratores, cotas por posição e jogo longo, sementes, diversidade real, renderização, áudio, acessibilidade e consumidor futuro. T12 fora de BUILT. Conferência anterior preservada no Git, não automaticamente testes desta versão. V1–V5 pendentes.
+Não executados: parser YAML independente (CI remoto), enumeração integral de registros/inversões e de gabaritos/distratores, cotas por posição e jogo longo, sementes, diversidade real, renderização, áudio, acessibilidade e consumidor futuro. T12 fora de BUILT. Conferência anterior preservada no Git, não automaticamente testes desta versão. V1–V5 pendentes.
+
+Complemento: conferidos por cálculo independente dos nomes, acidentes e classes de altura os 34 acordes do catálogo (raiz, nomes-base de terça/quinta, vetores 0/3/6, 0/3/7, 0/4/7, 0/4/8 e terças empilhadas). Nenhum erro encontrado nesse recorte. Não é teste de áudio ou de todos os registros. Corrigida quebra de linha da geração TR54 no YAML; alinhado escopo obrigatório de O25 e dimensão g.

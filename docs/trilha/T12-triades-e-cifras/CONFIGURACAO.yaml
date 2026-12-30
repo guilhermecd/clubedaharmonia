@@ -28,7 +28,7 @@ competencia_proposta:
     d: Tríades menores
     e: Tríades diminutas
     f: Tríades aumentadas
-    g: As quatro qualidades em diferentes representações
+    g: As quatro qualidades em diferentes representações e leitura contextual de cifras
     h: Fundamental, baixo e inversões
     i: Escuta e reconstrução
     j: Tríades, escalas e música
@@ -1973,7 +1973,7 @@ families:
     objective: O18
     dimension: h
     prompt: Monte a tríade com baixo indicado
-    generation: Janela de até 15 brancas, escolher três alturas distintas, baixo exato marcado como referência não
+    generation: Janela de até 15 brancas, escolher duas alturas distintas acima do baixo, marcado como referência não
       selecionada; duas notas superiores podem estar em qualquer oitava visível; pedido declara liberdade.
     answer: Conjunto de classes e baixo, sem extras ✓; uma superior correta sem extra ~
     reference: C/E, Mi4 fixo → Sol4 e Dó5 ou Dó5 e Sol5 se disponíveis

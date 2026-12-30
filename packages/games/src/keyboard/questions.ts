@@ -1177,7 +1177,8 @@ export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): Trail
     const result = tapped === target ? 'correct' : samePitchClass(tapped, target!) ? 'partial' : 'wrong';
     return { result, correctKeys: question.targets };
   }
-  if (question.prompt.type === 'chord' && question.prompt.anyOctave) return gradeAnyOctave(question.targets, keys);
+  if (question.prompt.type === 'chord' || question.prompt.type === 'heardChord')
+    return gradeChordKeys(question.targets, keys);
   const targets = new Set(question.targets);
   if (question.multiSelect) {
     // R3: any wrong key ✗; the whole set ✓; some of it and nothing wrong ~
@@ -1215,15 +1216,13 @@ function byPitchClass(keys: readonly number[]): number[][] {
 const oneOfEach = (targets: readonly number[]): number[] => byPitchClass(targets).map((keys) => keys[0]!);
 
 /**
- * A chord with its notes in any octave (TR54): ✓ one key of each note and nothing more; ~ one of the
- * notes and nothing more; ✗ a key outside the chord or the same note twice.
+ * The two notes over the lit key of a chord: ✓ both; ~ one of them, alone or with a wrong key; ✗ none,
+ * or more keys than asked. In any octave (TR54), any key of a note is right, and the same note twice counts once.
  */
-function gradeAnyOctave(targets: readonly number[], keys: readonly number[]): TrailGrade {
+function gradeChordKeys(targets: readonly number[], keys: readonly number[]): TrailGrade {
   const notes = byPitchClass(targets);
-  const chosen = notes.map((octaves) => keys.filter((k) => octaves.includes(k)).length);
-  const extra = keys.some((k) => !targets.includes(k)) || chosen.some((n) => n > 1);
-  const right = chosen.filter((n) => n === 1).length;
-  const result = extra || right === 0 ? 'wrong' : right === notes.length ? 'correct' : 'partial';
+  const { right, total } = chordKeysRight(targets, keys);
+  const result = keys.length > total || right === 0 ? 'wrong' : right === total ? 'correct' : 'partial';
   // a note right in any octave stays where it was tapped; the lowest key stands for one that is missing
   const correctKeys = notes.map((octaves) => keys.find((k) => octaves.includes(k)) ?? octaves[0]!);
   return { result, correctKeys: result === 'correct' ? keys : correctKeys };

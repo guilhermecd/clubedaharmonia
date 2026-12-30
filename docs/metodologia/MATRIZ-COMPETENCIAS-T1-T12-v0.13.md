@@ -1,6 +1,6 @@
 # Matriz de competências T1–T12 — extensão v0.13 candidata
 
-30/12/2026 (revisão 2.1 candidata da extensão de 20/12). Documento incremental: a [matriz T1–T11 v0.12](MATRIZ-COMPETENCIAS-T1-T11-v0.12.md) permanece normativa e integralmente preservada para C01–C23. Esta extensão não altera os seus estados, evidências, requisitos, objetivos, CP ou registros históricos. C24 é candidata até integração pelo proprietário; não implementada/ativa; V1–V5 pendentes. Base main 42b85aece929a1ddfc28e91104ef632b6a675923 (PR #91 integrado).
+30/12/2026 (revisão 2.1 candidata da extensão de 20/12). Documento incremental: a [matriz T1–T11 v0.12](MATRIZ-COMPETENCIAS-T1-T11-v0.12.md) permanece normativa e integralmente preservada para C01–C23. Esta extensão não altera os seus estados, evidências, requisitos, objetivos, CP ou registros históricos. C24 é candidata até integração pelo proprietário; a T12 está implementada desde a Fase 14 ([registro](../trilha/T12-triades-e-cifras/IMPLEMENTACAO.md)), fechada em produção; V1–V5 pendentes. Base main 42b85aece929a1ddfc28e91104ef632b6a675923 (PR #91 integrado).
 
 ## C24 — Estruturar, representar, reconhecer e aplicar tríades e cifras
 

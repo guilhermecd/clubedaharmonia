@@ -575,13 +575,14 @@ describe('T12 · what is built', () => {
     }
   });
 
-  it('grades the keys: two right ✓, one alone ~, none or a wrong one ✗, in any order', () => {
+  it('grades the keys: two right ✓, one ~ (alone or with a wrong one), none or a third key ✗, in any order', () => {
     for (const { q } of finds.slice(0, 300)) {
       if (q.prompt.type === 'chord' && q.prompt.anyOctave) continue;
       const [a, b] = q.targets as [number, number];
       const result = (...keys: number[]) => gradeAnswer(q, { keys }).result;
       expect([result(a, b), result(b, a), result(a), result(b)]).toEqual(['correct', 'correct', 'partial', 'partial']);
-      expect([result(a + 1), result(a, b, b + 1), result(a, b + 1)]).toEqual(['wrong', 'wrong', 'wrong']);
+      expect([result(a, b + 1), result(b + 1, a)]).toEqual(['partial', 'partial']);
+      expect([result(a + 1), result(a, b, b + 1), result(a + 1, b + 1)]).toEqual(['wrong', 'wrong', 'wrong']);
     }
   });
 

@@ -255,13 +255,14 @@ describe('stage T12 (built: open in homologação, closed in production)', () =>
     return { question, send };
   }
 
-  it('a chord on the keys: two right in any order, one alone ~, one wrong ✗, and the lit root is not an answer', async () => {
+  it('a chord on the keys: two right in any order, one right ~, none or three ✗, and the lit root is not an answer', async () => {
     type Find = Extract<TrailQuestion, { kind: 'find' }>;
     const { question, send } = await sender('t12-find', ['T12.3', 2], (q): q is Find => q.kind === 'find');
     const [a, b] = question.targets as [number, number];
     expect(await send({ keys: [b, a] })).toMatchObject({ result: 'correct', isCorrect: true });
     expect(await send({ keys: [a] })).toMatchObject({ result: 'partial', isCorrect: false });
-    expect(await send({ keys: [a, b + 1] })).toMatchObject({ result: 'wrong', isCorrect: false });
+    expect(await send({ keys: [a, b + 1] })).toMatchObject({ result: 'partial', isCorrect: false });
+    expect(await send({ keys: [a, b, b + 1] })).toMatchObject({ result: 'wrong', isCorrect: false });
   });
 
   it('a chord on the staff: the third and the fifth in any order, and the same key by another name is wrong', async () => {

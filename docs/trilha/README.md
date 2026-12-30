@@ -14,13 +14,13 @@
 - [T10 — Intervalos](T10-intervalos/README.md) — especificação aprovada pelo proprietário (20/12/2026) e implementada (Fase 12, em revisão): aberta na homologação, sem autorização para produção; V1–V5 pendentes. [Implementação](T10-intervalos/IMPLEMENTACAO.md); [registro de aprovação](T10-intervalos/APROVACAO-E-INTEGRACAO.md).
 - [T11 — Escalas menores](T11-escalas-menores/README.md) — especificação aprovada pelo proprietário (20/12/2026) e implementada (Fase 13, aprovada no PR #90): aberta na homologação, sem autorização para produção; V1–V5 pendentes. [Implementação](T11-escalas-menores/IMPLEMENTACAO.md); [registro de aprovação](T11-escalas-menores/APROVACAO-E-INTEGRACAO.md).
 
-- [T12 — Tríades e cifras](T12-triades-e-cifras/README.md) — Especificação pedagógica v2.1 candidata, não implementada/ativa; V1–V5 pendentes. [Encerramento da Trilha 1](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md).
+- [T12 — Tríades e cifras](T12-triades-e-cifras/README.md) — especificação v2.1 autorizada e implementada (Fase 14, em revisão): aberta na homologação, sem autorização para produção; V1–V5 pendentes. [Implementação](T12-triades-e-cifras/IMPLEMENTACAO.md). [Encerramento da Trilha 1](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md).
 
 T1–T4 têm v2.0 oficial na pasta principal; T5–T7 também usam a pasta principal para a especificação documental vigente, com estados de implementação distintos. Histórico no Git.
 
 ## Configuração
 
-Cada etapa tem `FICHA.md` para a especificação pedagógica e `CONFIGURACAO.yaml` como fonte canônica dos dados estruturados. Da T1 à T11, o código não repete esses dados: `pnpm sheets` gera `packages/games/src/trail/generated/tN.ts` a partir do YAML, e `generated.test.ts` falha se o arquivo estiver desatualizado. **Mudou o YAML, rode `pnpm sheets` e envie os dois juntos.** Veja [Etapas plug and play](../arquitetura.md#etapas-plug-and-play-diretriz-permanente-29122026). A [migração](MIGRACAO-TESTES-YAML.md) das fichas antigas foi concluída em 17/12/2026.
+Cada etapa tem `FICHA.md` para a especificação pedagógica e `CONFIGURACAO.yaml` como fonte canônica dos dados estruturados. Da T1 à T12, o código não repete esses dados: `pnpm sheets` gera `packages/games/src/trail/generated/tN.ts` a partir do YAML, e `generated.test.ts` falha se o arquivo estiver desatualizado. **Mudou o YAML, rode `pnpm sheets` e envie os dois juntos.** Veja [Etapas plug and play](../arquitetura.md#etapas-plug-and-play-diretriz-permanente-29122026). A [migração](MIGRACAO-TESTES-YAML.md) das fichas antigas foi concluída em 17/12/2026.
 
 **Objetivos para o aluno** ("Nesta etapa você vai treinar", "Nesta parte você vai treinar"): os textos ficam em `packages/i18n` (`trail.goals`) e os objetivos oficiais que cada texto resume, em `packages/games/src/trail/goals.ts` (`GOAL_SOURCES`). O teste `goals.test.ts` confere que toda etapa construída tem de 2 a 4 itens, toda parte jogável tem a sua frase e todo ID citado existe no `CONFIGURACAO.yaml` da etapa (nunca no Markdown: mudança só em documentação não roda os testes do app). Etapa nova traz os seus textos no PR que a constrói.
 
@@ -40,7 +40,7 @@ Totais atuais projetados: 90 partes, 201 níveis, 204 objetivos, 211 receitas, 2
 
 Totais históricos desta integração T1–T11: 100 partes, 224 níveis, 227 objetivos, 236 receitas, 23 competências, 335 rodadas D11 e 235 no híbrido experimental inativo. Histórico T1–T10: 90 partes, 201 níveis, 204 objetivos, 211 receitas, 22 competências, 301/211 rodadas. [Matriz v0.12](../metodologia/MATRIZ-COMPETENCIAS-T1-T11-v0.12.md). Próxima autoria: T12, com a [transição T11–T12](T11-escalas-menores/TRANSICAO-T12.md). Não implica implementação ou ativação.
 
-## Estado documental T1–T12 (proposta de integração)
+## Estado documental T1–T12 (histórico da candidata v1.0, substituído pela recontagem abaixo)
 
 Totais históricos da candidata T12 v1.0 (contagem de receitas então divergente): 111 partes, 248 níveis, 251 objetivos, 264 receitas, 24 competências (C24 candidata), 371 rodadas D11 e 260 no híbrido experimental inativo. [Matriz v0.13, extensão da v0.12](../metodologia/MATRIZ-COMPETENCIAS-T1-T12-v0.13.md). [Decisões locais](T12-triades-e-cifras/REGISTRO-DE-DECISOES.md) e [encerramento](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md). V1–V5 pendentes; não implica implementação, ativação, certificação ou alteração de etapas anteriores.
  
@@ -49,7 +49,7 @@ A T5 v2.0 possui fonte documental consolidada na pasta principal; as duas varian
 
 T6 candidata v2.1 propõe +3 níveis/objetivos/receitas/rodadas D11 e híbrido em relação à v2.0. Não atualizar totais oficiais antes de aprovação. Implementada na fase 8 ([registro](T6-compasso-simples/IMPLEMENTACAO.md)), o que não equivale a aprovação. [T6](T6-compasso-simples/README.md).
 
-## Recontagem de referência — 29/12/2026, confirmada na T12 v2.1 candidata
+## Recontagem de referência — 29/12/2026, confirmada na T12 v2.1 implementada
 
 | Etapa | Partes | Níveis | Objetivos | Famílias declaradas/usadas | Receitas | D11 | Híbrido |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -64,10 +64,12 @@ T6 candidata v2.1 propõe +3 níveis/objetivos/receitas/rodadas D11 e híbrido e
 | T9 | 9 | 22 | 25 | 63/62 | 24 | 32 | 23 |
 | T10 | 11 | 28 | 28 | 79/79 | 30 | 40 | 29 |
 | T11 | 10 | 23 | 23 | 48/48 | 25 | 34 | 24 |
-| T12 v2.1 candidata | 11 | 25 | 25 | 73/73 | 27 | 37 | 26 |
+| T12 v2.1 | 11 | 25 | 25 | 73/73 | 27 | 37 | 26 |
 | Projeção | 111 | 252 | 255 | 576/575 | 268 | 375 | 264 |
 
 Base 6b316f5: projeções geradas de CONFIGURACAO.yaml em packages/games/src/trail/generated/t1.ts a t11.ts, confrontadas com YAML. T9 25 objetivos, 22 níveis, AC58 declarada sem receita. Receita = composição regular ou variante A/B/C distinta por configuração, não rodadas. T6 candidata v2.1 implementada em homologação soma +3 níveis/objetivos/receitas/rodadas sobre contagem histórica; T5 conta duas variantes de revisão adicionais. Base histórica 236 + 26 = 262 receitas, não 264 do índice; origem exata de 264 não demonstrada. Atual 241 + 27 = 268. Contagem não aprova T6 nem altera etapas anteriores. C01–C23 oficiais, C24 proposta: 24 competências se integrada. Híbrido inativo.
+
+**Implementação, aprovação, validação e produção** são coisas diferentes: veja a [situação consolidada da Trilha 1](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md#situação-consolidada-30122026).
 
 [Especificação T12](T12-triades-e-cifras/FICHA.md) e [encerramento](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md). Quadros anteriores históricos, não totais da base atual. Nenhuma alteração de YAML T1–11.
 

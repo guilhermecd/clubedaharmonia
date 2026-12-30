@@ -74,6 +74,7 @@ export function ScaleSequenceView({ question, game, paused, frame }: QuestionVie
   return (
     <RoundTemplate
       {...frame}
+      beside={Boolean(question.spelling) || isChordSequence(question)}
       question={text.title}
       questionHint={grade ? undefined : text.hint}
       // T9: a staff with its key signature over the board is tall before the answer too

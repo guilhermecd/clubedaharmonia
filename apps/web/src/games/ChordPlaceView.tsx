@@ -3,7 +3,7 @@ import { type PitchedNote, type PrintedSign, midiOf, noteAtStep } from '@clube/t
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { playSound, stopSounds } from '../audio/sounds';
-import { Button, Icon } from '../components/atoms';
+import { Button } from '../components/atoms';
 import { SignButtons, Staff, type StaffNote, StepButton } from '../components/molecules';
 import { Feedback } from '../components/organisms';
 import { RoundTemplate } from '../components/templates';
@@ -163,6 +163,7 @@ export function ChordPlaceView({
   return (
     <RoundTemplate
       {...frame}
+      beside
       question={chordPlaceTitle(t, symbol)}
       questionHint={grade ? undefined : t('chord.write.hint')}
       stimulus={staff}
@@ -229,7 +230,7 @@ export function ChordPlaceView({
 
 const soundingKey = (place: PitchedNote, sign: PrintedSign): number => midiOf(place) + ACCIDENTAL[sign];
 
-/** A staff with what it is under it, and ✓ or nothing: the color never says it alone. */
+/** A staff with what it is under it: the color never says it alone. */
 function Written({ caption, children }: { caption: string | undefined; children: React.ReactNode }) {
   if (!caption) return children;
   return (

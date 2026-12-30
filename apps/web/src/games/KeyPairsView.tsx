@@ -43,6 +43,7 @@ export function KeyPairsView({ question, game, paused, frame }: QuestionViewProp
   return (
     <RoundTemplate
       {...frame}
+      beside={Boolean(question.context)}
       question={keyPairsTitle(t, question)}
       stimulus={
         question.staff ? (

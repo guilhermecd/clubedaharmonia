@@ -52,6 +52,7 @@ export function ChordView({ question, game, paused, frame }: QuestionViewProps<'
   return (
     <RoundTemplate
       {...frame}
+      beside
       question={text.title}
       questionHint={grade ? undefined : text.hint}
       stimulus={

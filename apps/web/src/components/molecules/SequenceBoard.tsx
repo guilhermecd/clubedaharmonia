@@ -189,6 +189,10 @@ export function useSequenceBoard({
     </ol>
   );
 
+  const canChoose = !locked && next >= 0;
+  const untouched = filled !== undefined && filled.every((card, i) => put[i] === card);
+  const full = !locked && order.length === places && !untouched;
+
   const controls = !answer && (
     <div className="flex flex-col gap-3">
       <div
@@ -218,14 +222,11 @@ export function useSequenceBoard({
           );
         })}
       </div>
-      <Button fullWidth disabled={locked || order.length < places} onClick={() => onReady(order)}>
+      <Button fullWidth disabled={!full} onClick={() => onReady(order)}>
         {t('sequence.ready')}
       </Button>
     </div>
   );
-  const canChoose = !locked && next >= 0;
-  const untouched = filled !== undefined && filled.every((card, i) => put[i] === card);
-  const full = !locked && order.length === places && !untouched;
   return {
     places: row,
     cards: controls,

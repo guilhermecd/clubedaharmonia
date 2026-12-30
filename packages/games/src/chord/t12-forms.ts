@@ -18,6 +18,7 @@ import {
   type TriadPart,
   type TriadQuality,
   triadSemitones,
+  type PitchedNote,
 } from '@clube/theory';
 import { evenly, leastUsed, one, pickNew } from '../drawing';
 import type { PlaceQuestion } from '../keyboard/questions';
@@ -480,20 +481,22 @@ export const TR45 = (pool: Pool): Family =>
       const fits = (t: Triad) =>
         mistake === 'pitch' ? siblings(t).length > 0 : [1, 2].some((at) => respelledAt(listed(t), at).length > 0);
       const triads = fourTriads(state, pool, nextTriad(state, 'TR45', pool.filter(fits)));
+      /** What the wrong card may show for a triad written right: still on the staff, like the others. */
+      const mistaken = (t: Triad, right: readonly PitchedNote[]) =>
+        (mistake === 'pitch'
+          ? [1, 2]
+              .flatMap((at) => alteredBy(right, at))
+              .filter((notes) =>
+                siblings(t).some((s) => notes.every((n, k) => sameNote(n.note, partOf(s, TRIAD_PARTS[k]!)))),
+              )
+          : [1, 2].flatMap((at) => respelledAt(right, at))
+        ).filter((notes) => notes.every((n) => onStaff(n, clef)));
       const cards = triads.map((t, i) => {
-        const right = written(state, clef, t);
-        const mistaken =
-          mistake === 'pitch'
-            ? [1, 2]
-                .flatMap((at) => alteredBy(right, at))
-                .filter((notes) =>
-                  siblings(t).some((s) => notes.every((n, k) => sameNote(n.note, partOf(s, TRIAD_PARTS[k]!)))),
-                )
-            : [1, 2].flatMap((at) => respelledAt(right, at));
-        const notes =
-          i === 0
-            ? pickNew(state, mistaken, (m) => `TR45:${triadKey(t)}:${m.map((n) => n.note.letter).join('')}`)
-            : right;
+        const wrong = i === 0;
+        const right = written(state, clef, t, 0, 'closed', (notes) => !wrong || mistaken(t, notes).length > 0);
+        const notes = wrong
+          ? pickNew(state, mistaken(t, right), (m) => `TR45:${triadKey(t)}:${m.map((n) => n.note.letter).join('')}`)
+          : right;
         return card({ type: 'staff', clef, notes }, { type: 'symbol', symbol: canonical(t) });
       });
       return spot(input, 'wrongStaff', cards[0]!, cards.slice(1));

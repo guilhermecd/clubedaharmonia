@@ -132,10 +132,30 @@ export function wrongAnswer(question: TrailQuestion, answer: TrailAnswer): Trail
   // the same cards one place over: never all in place (a melody never repeats one note only)
   if ('names' in answer && question.kind === 'sequence') return { names: [...answer.names.slice(1), answer.names[0]!] };
   if ('pairs' in answer) return { pairs: [...answer.pairs.slice(1), answer.pairs[0]!] };
+  if ('notes' in answer)
+    return { notes: answer.notes.map((n) => ({ ...n, sign: n.sign === 'sharp' ? 'flat' : 'sharp' })) };
+  if ('order' in answer && question.kind === 'scaleSequence') {
+    const { filled } = question;
+    // a row to change: another card than the right one and than the one it starts with
+    if (filled)
+      return {
+        order: answer.order.map((card, i) => question.bank.findIndex((_, c) => c !== card && c !== filled[i])),
+      };
+    return { order: [...answer.order.slice(1), answer.order[0]!] };
+  }
   if ('step' in answer && question.kind === 'place')
     return { step: answer.step + 1 <= question.maxStep ? answer.step + 1 : answer.step - 1 };
-  if ('keys' in answer && (question.kind === 'find' || question.kind === 'keySequence'))
-    return { keys: answer.keys.map((key) => nextWhite(question.keyboard, key)) };
+  if ('keys' in answer && (question.kind === 'find' || question.kind === 'keySequence')) {
+    const { first, whiteKeys, lit } = question.keyboard;
+    const near = answer.keys.map((key) => nextWhite(question.keyboard, key));
+    if (question.kind === 'keySequence' || !question.multiSelect || new Set(near).size === near.length)
+      return { keys: near };
+    // keys chosen together: a key tapped twice is not chosen
+    const free = Array.from({ length: whiteKeys }, (_, i) => midiOf(diatonicShift(first, i))).filter(
+      (key) => !question.targets.includes(key) && !lit.includes(key),
+    );
+    return { keys: free.slice(0, answer.keys.length) };
+  }
   return answer;
 }
 

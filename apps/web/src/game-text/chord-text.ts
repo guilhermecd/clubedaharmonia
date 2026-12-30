@@ -440,6 +440,12 @@ export function chordFindFeedback(
   return { title, line: `${some}${extra}${line}` };
 }
 
+/** A drawn keyboard among others, for who does not see it: how far its lit keys are from its root. */
+export function chordKeysLabel(t: TFunction, lit: readonly number[], number: number): string {
+  const [root, third, fifth] = lit as [number, number, number];
+  return tr(t)('chord.find.litKeys', { number, third: third - root, fifth: fifth - root });
+}
+
 // ---- Ponha na pauta
 
 export const chordPlaceTitle = (t: TFunction, symbol: ChordSymbol): string =>

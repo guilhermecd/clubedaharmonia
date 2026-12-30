@@ -113,17 +113,18 @@ export function onStaff(note: PitchedNote, clef: Clef): boolean {
   return diatonicIndex(note) >= diatonicIndex(low) && diatonicIndex(note) <= diatonicIndex(high);
 }
 
-/** A triad on a clef, in one of the octaves where all of it can be written. */
+/** A triad on a clef, in one of the octaves where all of it (and what is drawn from it) can be written. */
 export function written(
   state: DrawState,
   clef: Clef,
   triad: Triad,
   inversion: Inversion = 0,
   spacing: Spacing = 'closed',
+  usable: (notes: PitchedNote[]) => boolean = () => true,
 ): PitchedNote[] {
   const fitting = [1, 2, 3, 4, 5]
     .map((octave) => layOut(triad, inversion, octave, spacing))
-    .filter((notes) => notes.every((n) => onStaff(n, clef)));
+    .filter((notes) => notes.every((n) => onStaff(n, clef)) && usable(notes));
   if (fitting.length === 0) throw new Error(`${triadKey(triad)} does not fit the ${clef} clef`);
   return one(state, fitting);
 }

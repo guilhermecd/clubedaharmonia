@@ -94,7 +94,7 @@ function HeardFindView({ sound, ...props }: QuestionViewProps<'find'> & { sound:
   const sounds = useMemo(() => [sound], [sound]);
   const { playing, play, stop, waiting, soundLine } = useHeardSounds(sounds, props.question);
   const panel = (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 deitado:gap-1 deitado:[&>div]:flex-row deitado:[&>div]:justify-center">
       <SoundButtons count={1} playing={playing} onPlay={(i) => void play([i])} />
       {soundLine}
     </div>
@@ -279,6 +279,7 @@ function FindQuestionView({
   return (
     <RoundTemplate
       {...frame}
+      beside={Boolean(listening || chord)}
       question={'letter' in question.prompt ? highlightNote(prompt.title, question.prompt.letter) : prompt.title}
       stimulus={
         listening ? (

@@ -34,6 +34,7 @@ const STRICTER: Readonly<Record<string, { readonly limit: number; readonly sheet
   T1: { limit: 0, sheet: 'T1 FICHA, Regras de variedade: "não repetir item idêntico na rodada"' },
   T10: { limit: 0, sheet: 'T10 CONFIGURACAO.yaml, generation: noDuplicateSemanticStimulus' },
   T11: { limit: 0, sheet: 'T11 FICHA.md, receitas: não repetir assinatura musical e operação na rodada' },
+  T12: { limit: 0, sheet: 'T12 FICHA.md, generation: rejeitar duplicatas semânticas e assinatura repetida' },
 };
 
 /**

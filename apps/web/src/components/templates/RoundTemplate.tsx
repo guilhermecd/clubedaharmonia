@@ -29,6 +29,7 @@ export function RoundTemplate({
   dialog,
   wideAnswers = false,
   tight = false,
+  beside = false,
 }: {
   bar: ReactNode;
   /** Small line above the stage tag: how this round is played ("Modo professor..."). */
@@ -58,8 +59,15 @@ export function RoundTemplate({
    * Si5 shows the note asked above the staff, the key tapped below it and 3 lines of feedback).
    */
   tight?: boolean;
+  /**
+   * On a phone on its side, what is asked and the answers go side by side, so "Pronto" is in sight
+   * (with `wideAnswers`, the stimulus goes beside the question, over the keyboard).
+   */
+  beside?: boolean;
 }) {
   const { t } = useTranslation();
+  const columns = beside && !wideAnswers;
+  const stimulusBeside = beside && wideAnswers;
   const mainRef = useRef<HTMLElement>(null);
   const hasFeedback = Boolean(feedback);
   // the band of the sending (when it says something) takes room like the feedback: the answers stay in sight
@@ -75,11 +83,16 @@ export function RoundTemplate({
       </header>
       <main
         ref={mainRef}
-        className="mx-auto flex min-h-0 w-full max-w-[1040px] flex-1 flex-col overflow-y-auto px-4 md:flex-row md:flex-wrap md:content-center md:items-center md:gap-10 md:overflow-visible md:px-6 md:py-10"
+        className={`relative mx-auto flex min-h-0 w-full max-w-[1040px] flex-1 flex-col overflow-y-auto px-4 md:flex-row md:flex-wrap md:content-center md:items-center md:overflow-visible md:px-6 ${
+          // a question, a drawing, a wide keyboard and "Pronto" in the 800px of a laptop
+          wideAnswers ? 'md:gap-6 md:py-5' : 'md:gap-10 md:py-10'
+        } ${columns ? 'deitado:flex-row deitado:gap-4' : ''}`}
       >
         <section
           aria-label={t('round.questionRegion')}
-          className={`flex min-w-0 flex-col gap-2 md:flex-[1_1_380px] md:gap-4 md:pt-0 ${note ? 'pt-1' : 'pt-5'} deitado:pt-1`}
+          className={`flex min-w-0 flex-col gap-2 md:flex-[1_1_380px] md:gap-4 md:pt-0 ${note ? 'pt-1' : 'pt-5'} deitado:pt-1 ${columns ? 'deitado:flex-1 deitado:basis-0' : ''} ${
+            stimulusBeside ? 'deitado:grid deitado:grid-cols-2 deitado:content-start deitado:gap-x-4' : ''
+          }`}
         >
           {note && (
             <p
@@ -97,13 +110,21 @@ export function RoundTemplate({
             {question}
           </h1>
           {questionHint && <p className="text-base leading-6 text-texto-secundario md:text-lg">{questionHint}</p>}
-          {stimulus && <div className="mt-3 md:mt-0">{stimulus}</div>}
+          {stimulus && (
+            <div
+              className={`mt-3 md:mt-0 ${stimulusBeside ? 'deitado:col-start-2 deitado:row-span-2 deitado:row-start-1 deitado:mt-0' : ''}`}
+            >
+              {stimulus}
+            </div>
+          )}
         </section>
-        <div className={`flex-1 md:hidden ${tight ? 'min-h-2' : 'min-h-4'} deitado:min-h-1`} />
+        <div
+          className={`flex-1 md:hidden ${tight ? 'min-h-2' : 'min-h-4'} deitado:min-h-1 ${columns ? 'deitado:hidden' : ''}`}
+        />
         <section
           aria-label={t('round.answersRegion')}
           aria-busy={busy || undefined}
-          className={`flex min-w-0 flex-col gap-3 pb-4 md:pb-0 ${wideAnswers ? 'md:basis-full' : 'md:flex-[1_1_320px]'}`}
+          className={`flex min-w-0 flex-col gap-3 pb-4 md:pb-0 ${wideAnswers ? 'md:basis-full' : 'md:flex-[1_1_320px]'} ${columns ? 'deitado:flex-1 deitado:basis-0 deitado:pt-1' : ''}`}
         >
           {answers}
           {answersHint && <p className="hidden text-base text-texto-secundario md:block">{answersHint}</p>}

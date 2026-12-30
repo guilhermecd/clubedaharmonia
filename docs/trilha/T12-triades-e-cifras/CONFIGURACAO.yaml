@@ -1,16 +1,16 @@
 stage: T12
 title: Tríades e cifras
-version: '1.0'
-base_main_commit: a5efb05bd03ee4a119e6f0b91533c57b89ea64c7
-base_main_tree: c4dc4ab761ca073d1fe123d885a012018adbfd23
+version: '2.0'
+base_main_commit: 6b316f501e5b183c51037d442593307ef717a0ff
+base_main_tree: b09526f23e9af6af9275a884cecd8570751aaac9
 status: pedagogical_specification_proposed_not_active
 parts: 11
-levels: 24
-objectives: 24
-minimumRounds: 36
-minimumRoundsPilot: 25
-minimumQuestions: 360
-minimumQuestionsPilot: 250
+levels: 25
+objectives: 25
+minimumRounds: 37
+minimumRoundsPilot: 26
+minimumQuestions: 370
+minimumQuestionsPilot: 260
 games:
 - find
 - lightning
@@ -1418,19 +1418,18 @@ families:
     reference: Fá♯, Si♭, Dó♯ ↔ C♯, F♯, B♭ → F♯,B♭,C♯
     feedback: A letra mantém o nome-base.
   TR13:
-    id: TR13
-    game: lightning
-    modality: visual
+    id: "TR13"
+    game: "lightning"
+    modality: "visual"
     arity: 4
-    level: T12.3.N1
-    objective: O05
-    dimension: c
-    prompt: Qual par de intervalos desde a fundamental forma a maior?
-    generation: Raiz dada, opções 3M/5J, 3m/5J, 3m/5d, 3M/5A; ensinar neste nível só alvo maior, demais como pares
-      sem rótulo.
-    answer: 3M/5J
-    reference: 'Dó: 3M/5J / 3m/5J / 3M/5A / 3m/5d → 3M/5J'
-    feedback: A terça maior e a quinta justa formam a tríade maior.
+    level: "T12.3.N1"
+    objective: "O05"
+    dimension: "c"
+    prompt: "Quais são os intervalos da fundamental às outras duas notas?"
+    generation: "Mostrar tríade escrita em estado fundamental, sem rótulo; alternar maior e menor. Na receita regular pelo menos dois do alvo e um contraste; quatro pares distintos 3M/5J, 3m/5J, 3m/5d, 3M/5A. Variar raízes; excluir modelo resolvido do cartão. Não aplicar cota à revisão isolada."
+    answer: "Par exato conforme notas; sem parcial."
+    reference: "Ré–Fá–Lá → 3m/5J entre os quatro pares."
+    feedback: "Ré–Fá = três ST; Ré–Lá = sete ST."
   TR14:
     id: TR14
     game: lightning
@@ -1528,18 +1527,18 @@ families:
     reference: Fá–Lá–Dó → Lá♭ / Sol♯ / Lá♯ / Dó♭ → Lá♭
     feedback: Abaixe Lá um semitom, mantendo o nome-base.
   TR21:
-    id: TR21
-    game: lightning
-    modality: visual
+    id: "TR21"
+    game: "lightning"
+    modality: "visual"
     arity: 4
-    level: T12.4.N1
-    objective: O07
-    dimension: d
-    prompt: Qual par de intervalos desde a raiz define a menor?
-    generation: Raiz sorteada e notas da menor escritas; opções de terça e quinta, sem confundir terças empilhadas.
-    answer: 3m/5J
-    reference: 'Ré–Fá–Lá: 3m/5J, 3M/5J, 3m/5d, 3M/5A → 3m/5J'
-    feedback: Terça menor e quinta justa.
+    level: "T12.4.N1"
+    objective: "O07"
+    dimension: "d"
+    prompt: "Quais são os intervalos da fundamental às outras duas notas?"
+    generation: "Mostrar tríade escrita em estado fundamental, sem rótulo; alternar menor e maior. Na receita regular pelo menos dois do alvo e um contraste; quatro pares distintos 3M/5J, 3m/5J, 3m/5d, 3M/5A. Variar raízes; excluir modelo resolvido do cartão. Não aplicar cota à revisão isolada."
+    answer: "Par exato conforme notas; sem parcial."
+    reference: "Mi–Sol♯–Si → 3M/5J entre os quatro pares."
+    feedback: "A terça muda; a quinta justa permanece."
   TR22:
     id: TR22
     game: sequence
@@ -1594,19 +1593,18 @@ families:
     reference: Ref Ré4 Fá4 Lá4; testes Ré4 Fá4 Lá♭4 e Ré4 Fá4 Lá4 → Som 1
     feedback: A quinta do primeiro é um ST menor.
   TR26:
-    id: TR26
-    game: lightning
-    modality: visual
+    id: "TR26"
+    game: "lightning"
+    modality: "visual"
     arity: 4
-    level: T12.5.N1
-    objective: O09
-    dimension: e
-    prompt: Qual estrutura define a tríade diminuta?
-    generation: Raiz sorteada e notas da diminuta escritas; escolher entre quatro pares desde raiz; 3m/5d, 3m/5J,
-      3M/5J, 3M/5A.
-    answer: 3m/5d
-    reference: 'Si–Ré–Fá: 3m/5d / 3m/5J / 3M/5J / 3M/5A → primeira'
-    feedback: Duas terças menores totalizam seis ST.
+    level: "T12.5.N1"
+    objective: "O09"
+    dimension: "e"
+    prompt: "Quais são os intervalos da fundamental às outras duas notas?"
+    generation: "Mostrar tríade escrita em estado fundamental, sem rótulo; alternar diminuta e menor. Na receita regular pelo menos dois do alvo e um contraste; quatro pares distintos 3M/5J, 3m/5J, 3m/5d, 3M/5A. Variar raízes; excluir modelo resolvido do cartão. Não aplicar cota à revisão isolada."
+    answer: "Par exato conforme notas; sem parcial."
+    reference: "Ré–Fá–Lá♭ → 3m/5d entre os quatro pares."
+    feedback: "A quinta tem seis ST; a terça é menor."
   TR27:
     id: TR27
     game: lightning
@@ -1673,18 +1671,18 @@ families:
     reference: Ref Fá4 Lá4 Dó5; testes Fá4 Lá4 Dó♯5 e Fá4 Lá4 Dó5 → Som 1
     feedback: A quinta subiu um ST.
   TR32:
-    id: TR32
-    game: lightning
-    modality: visual
+    id: "TR32"
+    game: "lightning"
+    modality: "visual"
     arity: 4
-    level: T12.6.N1
-    objective: O11
-    dimension: f
-    prompt: Qual estrutura define a tríade aumentada?
-    generation: Raiz sorteada e notas da aumentada escritas; quatro pares desde raiz, distinguir 3M/5A de 3M/5J.
-    answer: 3M/5A
-    reference: 'Dó–Mi–Sol♯: 3M/5J / 3M/5A / 3m/5J / 3m/5d → segunda'
-    feedback: Duas terças maiores somam oito ST.
+    level: "T12.6.N1"
+    objective: "O11"
+    dimension: "f"
+    prompt: "Quais são os intervalos da fundamental às outras duas notas?"
+    generation: "Mostrar tríade escrita em estado fundamental, sem rótulo; alternar aumentada e maior. Na receita regular pelo menos dois do alvo e um contraste; quatro pares distintos 3M/5J, 3m/5J, 3m/5d, 3M/5A. Variar raízes; excluir modelo resolvido do cartão. Não aplicar cota à revisão isolada."
+    answer: "Par exato conforme notas; sem parcial."
+    reference: "Fá–Lá–Dó♯ → 3M/5A entre os quatro pares."
+    feedback: "A quinta tem oito ST; a terça é maior."
   TR33:
     id: TR33
     game: lightning
@@ -2071,7 +2069,7 @@ families:
     objective: O21
     dimension: i
     prompt: Com a fundamental de referência, qual componente está no baixo?
-    generation: Dar som e nome da raiz, qualidade já fornecida, tocar acorde invertido, incluir quatro qualidades
+    generation: Dar som e nome da raiz, qualidade já fornecida, tocar estado fundamental, primeira ou segunda inversão, incluir quatro qualidades
       apenas se raiz explicitamente fornecida; variar baixo e registro.
     answer: Fundamental/terça/quinta por classe grave relativa
     reference: Referência Dó4 e C; áudio Mi4 Sol4 Dó5 → terça
@@ -2187,6 +2185,58 @@ families:
     answer: Única afirmação factual
     reference: 'Em Dó maior aparece Am: raiz Lá / tônica Lá / Am torna música menor / Am é tríade maior → raiz Lá'
     feedback: Um acorde pode ter raiz diferente da tônica.
+  TR70:
+    id: "TR70"
+    game: "pairs"
+    modality: "visual"
+    arity: 0
+    level: "T12.7.N4"
+    objective: "O25"
+    dimension: "g"
+    prompt: "Associe cada cifra alternativa à forma do Clube"
+    generation: "Legenda de três notas: °/dim = diminuta, +/aum = aumentada. Três pares bijetivos, raízes distintas e duas qualidades presentes; catálogo elegível; ordem independente; sem equivalências duplicadas."
+    answer: "3 pares ✓; 1 ~; 0 ✗ (2 impossíveis em permutação completa)."
+    reference: "Ddim, F+, A° ↔ Dm(♭5), F(♯5), Am(♭5), com legenda."
+    feedback: "A escrita do símbolo muda, não as notas quando a legenda é essa."
+  TR71:
+    id: "TR71"
+    game: "lightning"
+    modality: "visual"
+    arity: 4
+    level: "T12.7.N4"
+    objective: "O25"
+    dimension: "g"
+    prompt: "Qual interpretação é sustentada pelo contexto?"
+    generation: "Alternar legenda de três notas e ausência explícita de legenda em °/dim; quatro opções sem equivalências. Sem legenda perguntar se é possível garantir três notas, nunca exigir composição de tétrade. Na receita B usar ausência de legenda; na regular pelo menos um caso com e um sem legenda."
+    answer: "Leitura canônica exata com legenda; sem legenda não é possível garantir apenas três notas. Sem parcial."
+    reference: "C° sem legenda → não dá para garantir só três notas; distratores: sempre maior, sempre três notas, sempre aumentado."
+    feedback: "Confira a convenção do material ou as notas realizadas."
+  TR72:
+    id: "TR72"
+    game: "spot"
+    modality: "visual"
+    arity: 4
+    level: "T12.7.N4"
+    objective: "O25"
+    dimension: "g"
+    prompt: "Qual cartão interpreta incorretamente a cifra?"
+    generation: "Quatro cartões com legenda expressa; exatamente um erro de raiz, acidente, qualidade ou equivalência; três interpretações corretas distintas. Alternar posição e tipo do erro; C♯ não equivale a C(♯5). Não exigir tríade fora do catálogo."
+    answer: "Único cartão incorreto; sem parcial."
+    reference: "C♯: raiz Dó♯; C(♯5): raiz Dó, quinta aumentada; G+: aumentada de Sol; Ddim: maior de Ré → último."
+    feedback: "Acidente junto à letra altera a raiz; o da quinta modifica um componente."
+  TR73:
+    id: "TR73"
+    game: "find"
+    modality: "producao"
+    arity: 0
+    level: "T12.7.N4"
+    objective: "O25"
+    dimension: "g"
+    prompt: "Monte a tríade da cifra alternativa conforme a legenda"
+    generation: "Legenda explícita de três notas, cifra e raiz fixa; duas teclas móveis distintas acima da raiz a menos de uma oitava; catálogo elegível, alternar diminuta/aumentada; sem som-gabarito nem grafia exigida."
+    answer: "Duas alturas corretas ✓; uma correta sem extra ~; nenhuma ou extra ✗; ordem livre."
+    reference: "E+ com legenda aumentada, Mi4 fixo → Sol♯4 e Si♯4 (tecla Dó5)."
+    feedback: "Mi aumentado tem terça maior e quinta aumentada; Si♯ e Dó soam na mesma tecla."
 reviewOrigins:
   A:
     TR01: T12.1.N1
@@ -2206,7 +2256,7 @@ reviewOrigins:
     TR24: T12.4.N2
     TR27: T12.5.N1
     TR33: T12.6.N1
-    TR39: T12.7.N1
+    TR71: T12.7.N4
     TR54: T12.8.N3
     TR58: T12.9.N2
     TR66: T12.10.N1
@@ -2241,6 +2291,9 @@ audio:
   soundRequired: true
   full_listen_before_confirm: true
   replay: livre
+  comparison_window_ms: 1400
+  block_tail_silence_ms: 500
+  require_pitch_check: true
   parameters_calibrated: false
   root_reference_for_inversion: true
   no_ear_spelling: true
@@ -2624,6 +2677,22 @@ substages:
       TR43: 4
       TR44: 3
       TR45: 3
+    good_rounds_D11: 1
+    good_rounds_pilot: 1
+  - id: T12.7.N4
+    objective: O25
+    description: Interpretar cifras alternativas com contexto e construir tríades equivalentes
+    condition: Legenda quando necessária; reconhecer indeterminação sem contexto e distinguir acidente da raiz de alteração da quinta.
+    families:
+    - TR70
+    - TR71
+    - TR72
+    - TR73
+    recipe:
+      TR70: 3
+      TR71: 3
+      TR72: 2
+      TR73: 2
     good_rounds_D11: 2
     good_rounds_pilot: 1
 - id: T12.8
@@ -2790,7 +2859,7 @@ substages:
         TR24: 1
         TR27: 1
         TR33: 1
-        TR39: 1
+        TR71: 1
         TR54: 1
         TR58: 1
         TR66: 1
@@ -2821,6 +2890,8 @@ constraints:
   - 3
   - 3
   max_long_per_game: 4
+  regular_family_count_exceptions:
+    T12.7.N4: [3, 3, 2, 2]
   review_exact_origins: 10
   review_exact_auditory: 2
   no_double_accidentals: true

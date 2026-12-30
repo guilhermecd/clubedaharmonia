@@ -25,3 +25,18 @@ Não é parecer independente, validação de professores/alunos ou teste do app.
 ## Limites residuais e prontidão
 
 A ficha contém operações e gabaritos por família e exemplos de referência, mas não gerador executável ou banco exaustivo. Alguns exemplos de seleção gráfica descrevem as mutações em vez de materializar quatro partituras: especificação suficiente para autoria do gerador, não aprovação de seus estímulos concretos. A inspeção do repositório foi seletiva, não leitura integral de todas as versões históricas, dos PRs e da matriz; Fase 6 não tinha documento próprio disponível. Não há ensaio de áudio, acessibilidade, dispositivos, pilotos ou licença de amostras. As figuras são originais esquemáticas; não são renderização de um motor musical real. C24, catálogo, inclusão de quatro qualidades e inversões, parâmetros, 69 famílias, laboratório e encerramento opcional são decisões autônomas registradas. Conclusão da autoria não equivale a certificação de prontidão para ativar. Revisor deve resolver V1 e V2 antes de implementar. A documentação candidata não altera versões em produção.
+
+## Auditoria 2.0
+
+| Famílias | Risco / decisão | Pendência |
+|---|---|---|
+| TR01–06 | Simultaneidade não determina qualidade; componente por grafia. | Pistas de ataque/áudio em V2. |
+| TR07–12 | Letras finitas; enarmonia não substitui grafia. | Medir repetição real. |
+| TR13–36 | Quatro partes graduadas mantidas; intervalos com contrastes, não resposta fixa. | Gerador e cotas. |
+| TR37–45 | Síntese por intervalos e representações; TR39 quatro vetores, TR41 poucas operações. | Não contar reordenação como novidade. |
+| TR46–54 | Raiz, baixo e disposição independentes; duas notas móveis. | Enumerar soluções elegíveis. |
+| TR55–63 | Escuta com referência; simetria da aumentada; todos estados. | Ganho, pistas, alturas, replays. |
+| TR64–69 | Graus alternados, sem antecipar função. | Catálogo, ritmo e acidentes. |
+| TR70–73 | Variantes contextuais e quatro jogos existentes. | Legendas, bijeção, distratores. |
+
+Distribuir variantes nas quatro qualidades anteciparia convenções; nova parte fragmentaria a síntese e deslocaria IDs. N4 preserva dependências. Uma questão conta uma vez. Auditoria estrutural em CONFERENCIA; sem checkout, execução local de pnpm sheets, renderizador, áudio, interface ou pipeline. Revisão independente por especialistas e testes reais V1–V5 pendentes.

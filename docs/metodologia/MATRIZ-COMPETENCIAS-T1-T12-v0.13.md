@@ -36,3 +36,7 @@ CP local experimental: dois momentos de 44 itens válidos, pelo menos 36 integra
 | Rodadas híbrido inativo | 235 | 25 | 260 |
 
 [Encerramento e transição da Trilha 1](../trilha/T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md). Não são medidas de eficácia, tempo real ou implementação.
+
+## Atualização candidata — 29/12/2026
+
+C24.g inclui leitura contextual de cifras alternativas (O25/T12.7.N4, TR70–73; revisão B/TR71). C01–C23 e matriz oficial v0.12 intactos. CP 44 itens inativo; O25 sondagem complementar sem gate. Projeção: 111 partes, 252 níveis, 255 objetivos, 268 receitas, 576/575 famílias, 375 D11, 264 híbrido inativo, 24 competências se C24 integrada. Quadro anterior histórico da v1.0. [Recontagem](../trilha/T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md). V1–V5 pendentes.

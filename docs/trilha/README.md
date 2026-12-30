@@ -48,3 +48,25 @@ A T5 v2.0 possui fonte documental consolidada na pasta principal; as duas varian
 
 
 T6 candidata v2.1 propõe +3 níveis/objetivos/receitas/rodadas D11 e híbrido em relação à v2.0. Não atualizar totais oficiais antes de aprovação. Implementada na fase 8 ([registro](T6-compasso-simples/IMPLEMENTACAO.md)), o que não equivale a aprovação. [T6](T6-compasso-simples/README.md).
+
+## Recontagem de referência — 29/12/2026, T12 v2.0 candidata
+
+| Etapa | Partes | Níveis | Objetivos | Famílias declaradas/usadas | Receitas | D11 | Híbrido |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| T1 | 7 | 22 | 22 | 39/39 | 22 | 30 | 23 |
+| T2 | 8 | 18 | 18 | 25/25 | 18 | 27 | 19 |
+| T3 | 8 | 16 | 16 | 27/27 | 16 | 25 | 17 |
+| T4 | 9 | 14 | 14 | 23/23 | 14 | 24 | 15 |
+| T5 | 8 | 19 | 19 | 34/34 | 21 | 28 | 20 |
+| T6 | 9 | 20 | 20 | 46/46 | 22 | 30 | 21 |
+| T7 | 11 | 23 | 23 | 58/58 | 25 | 35 | 24 |
+| T8 | 10 | 22 | 22 | 61/61 | 24 | 33 | 23 |
+| T9 | 9 | 22 | 25 | 63/62 | 24 | 32 | 23 |
+| T10 | 11 | 28 | 28 | 79/79 | 30 | 40 | 29 |
+| T11 | 10 | 23 | 23 | 48/48 | 25 | 34 | 24 |
+| T12 v2 candidata | 11 | 25 | 25 | 73/73 | 27 | 37 | 26 |
+| Projeção | 111 | 252 | 255 | 576/575 | 268 | 375 | 264 |
+
+Base 6b316f5: projeções geradas de CONFIGURACAO.yaml em packages/games/src/trail/generated/t1.ts a t11.ts, confrontadas com YAML. T9 25 objetivos, 22 níveis, AC58 declarada sem receita. Receita = composição regular ou variante A/B/C distinta por configuração, não rodadas. T6 candidata v2.1 implementada em homologação soma +3 níveis/objetivos/receitas/rodadas sobre contagem histórica; T5 conta duas variantes de revisão adicionais. Base histórica 236 + 26 = 262 receitas, não 264 do índice; origem exata de 264 não demonstrada. Atual 241 + 27 = 268. Contagem não aprova T6 nem altera etapas anteriores. C01–C23 oficiais, C24 proposta: 24 competências se integrada. Híbrido inativo.
+
+[Especificação T12](T12-triades-e-cifras/FICHA.md) e [encerramento](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md). Quadros anteriores históricos, não totais da base atual. Nenhuma alteração de YAML T1–11.

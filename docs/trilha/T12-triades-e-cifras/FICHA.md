@@ -1,8 +1,8 @@
 # T12 · Tríades e cifras
 
-30/12/2026 · autoria 2.1, implementação autorizada e concluída na Fase 14 ([registro](IMPLEMENTACAO.md)); fechada em produção; V1–V5 pendentes. Base main 42b85ae (PR #91 integrado); metodologia v3.4, matriz oficial v0.12, extensão C24 v0.13 candidata, contrato v1.3. Revisão exclusivamente documental.
+30/12/2026 · autoria 2.1, implementação autorizada e concluída na Fase 14 ([registro](IMPLEMENTACAO.md)); fechada em produção; V1–V5 pendentes. Base main 42b85ae (PR #91 integrado); metodologia v3.4, matriz oficial v0.13 (C24), contrato v1.3. Revisão exclusivamente documental.
 
-11 partes, 25 níveis/objetivos, 73 famílias, 27 receitas (24 regulares + A/B/C), 37 rodadas D11 / 26 híbrido inativo, 370/260 itens mínimos. Sete mecânicas existentes/adaptadas; C24 proposta. 
+11 partes, 25 níveis/objetivos, 73 famílias, 27 receitas (24 regulares + A/B/C), 37 rodadas D11 / 26 híbrido inativo, 370/260 itens mínimos. Sete mecânicas existentes/adaptadas; C24 oficial desde 30/12/2026. 
 
 | Parte | Assunto | Níveis | D11 | Híbrido | Jogos |
 |---|---|---:|---:|---:|---|

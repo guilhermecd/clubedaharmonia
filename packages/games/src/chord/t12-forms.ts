@@ -337,6 +337,7 @@ const SIGNED_ROOTS = ['C#', 'F#', 'Bb', 'Eb'] as const;
 /**
  * TR72: four symbols and what each one is: the root of a letter with its sign, two triads by their
  * names and one equality. The wrong one misses the sign, the root, the quality or the equality.
+ * Never M, which would be read as the m of a minor card beside it: TR70 is the one that asks it.
  */
 export const TR72 = (pool: Pool, solved: SolvedSymbols): Family =>
   family(

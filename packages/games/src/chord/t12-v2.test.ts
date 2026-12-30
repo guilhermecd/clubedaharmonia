@@ -512,6 +512,13 @@ describe('T12 · symbols and what the material says of them', () => {
     }
   });
 
+  it('M is asked in TR70 (never beside a minor chord) and never shown in TR72, where maj stands for the major', () => {
+    const marksOf = (id: string) => new Set(ofFamily(id).flatMap((q) => marksIn(q)));
+    expect(marksOf('TR70')).toContain('capitalM');
+    expect(marksOf('TR72')).toContain('maj');
+    expect(marksOf('TR72')).not.toContain('capitalM');
+  });
+
   it('TR71: the three cases once in each regular round; B and C under the same words, "pode ser" always there', () => {
     const caseOf = (q: ChordQuestion) =>
       q.context === 'threeNotes' ? 'told' : OPEN.includes(marksIn(q.visual)[0]!) ? 'untold' : 'plain';

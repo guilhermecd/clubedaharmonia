@@ -14,7 +14,7 @@
 - [T10 — Intervalos](T10-intervalos/README.md) — especificação aprovada pelo proprietário (20/12/2026) e implementada (Fase 12, em revisão): aberta na homologação, sem autorização para produção; V1–V5 pendentes. [Implementação](T10-intervalos/IMPLEMENTACAO.md); [registro de aprovação](T10-intervalos/APROVACAO-E-INTEGRACAO.md).
 - [T11 — Escalas menores](T11-escalas-menores/README.md) — especificação aprovada pelo proprietário (20/12/2026) e implementada (Fase 13, aprovada no PR #90): aberta na homologação, sem autorização para produção; V1–V5 pendentes. [Implementação](T11-escalas-menores/IMPLEMENTACAO.md); [registro de aprovação](T11-escalas-menores/APROVACAO-E-INTEGRACAO.md).
 
-- [T12 — Tríades e cifras](T12-triades-e-cifras/README.md) — especificação v2.1 autorizada e implementada (Fase 14, em revisão): aberta na homologação, sem autorização para produção; V1–V5 pendentes. [Implementação](T12-triades-e-cifras/IMPLEMENTACAO.md). [Encerramento da Trilha 1](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md).
+- [T12 — Tríades e cifras](T12-triades-e-cifras/README.md) — especificação v2.1 autorizada e implementada (Fase 14, decisões aprovadas em 30/12/2026, PR #93): aberta na homologação, sem autorização para produção; V1–V5 pendentes. [Implementação](T12-triades-e-cifras/IMPLEMENTACAO.md). [Encerramento da Trilha 1](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md).
 
 T1–T4 têm v2.0 oficial na pasta principal; T5–T7 também usam a pasta principal para a especificação documental vigente, com estados de implementação distintos. Histórico no Git.
 
@@ -67,7 +67,7 @@ T6 candidata v2.1 propõe +3 níveis/objetivos/receitas/rodadas D11 e híbrido e
 | T12 v2.1 | 11 | 25 | 25 | 73/73 | 27 | 37 | 26 |
 | Projeção | 111 | 252 | 255 | 576/575 | 268 | 375 | 264 |
 
-Base 6b316f5: projeções geradas de CONFIGURACAO.yaml em packages/games/src/trail/generated/t1.ts a t11.ts, confrontadas com YAML. T9 25 objetivos, 22 níveis, AC58 declarada sem receita. Receita = composição regular ou variante A/B/C distinta por configuração, não rodadas. T6 candidata v2.1 implementada em homologação soma +3 níveis/objetivos/receitas/rodadas sobre contagem histórica; T5 conta duas variantes de revisão adicionais. Base histórica 236 + 26 = 262 receitas, não 264 do índice; origem exata de 264 não demonstrada. Atual 241 + 27 = 268. Contagem não aprova T6 nem altera etapas anteriores. C01–C23 oficiais, C24 proposta: 24 competências se integrada. Híbrido inativo.
+Base 6b316f5: projeções geradas de CONFIGURACAO.yaml em packages/games/src/trail/generated/t1.ts a t11.ts, confrontadas com YAML. T9 25 objetivos, 22 níveis, AC58 declarada sem receita. Receita = composição regular ou variante A/B/C distinta por configuração, não rodadas. T6 candidata v2.1 implementada em homologação soma +3 níveis/objetivos/receitas/rodadas sobre contagem histórica; T5 conta duas variantes de revisão adicionais. Base histórica 236 + 26 = 262 receitas, não 264 do índice; origem exata de 264 não demonstrada. Atual 241 + 27 = 268. Contagem não aprova T6 nem altera etapas anteriores. C01–C24 oficiais: 24 competências. Híbrido inativo.
 
 **Implementação, aprovação, validação e produção** são coisas diferentes: veja a [situação consolidada da Trilha 1](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md#situação-consolidada-30122026).
 

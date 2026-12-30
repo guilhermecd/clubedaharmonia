@@ -68,13 +68,13 @@ Autoria 2.1 candidata, exclusivamente documental. 11 partes, 25 níveis/objetivo
 
 ## Decisões da implementação (30/12/2026)
 
-Tomadas na Fase 14 ([registro](IMPLEMENTACAO.md)); nenhuma muda objetivo, família, cota ou critério de passagem. **Aguardam a revisão do Guilherme.**
+Tomadas na Fase 14 ([registro](IMPLEMENTACAO.md)); nenhuma muda objetivo, família, cota ou critério de passagem. **Aprovadas pelo Guilherme em 30/12/2026**, na revisão do PR #93; não equivale a validação pedagógica (V1–V5 pendentes).
 
 | ID | Decisão | Justificativa / impacto |
 |---|---|---|
 | T12-I01 | Em "Monte o acorde", uma tecla certa vale `~`, sozinha ou com uma errada; três teclas ou nenhuma certa, `✗`. Na TR54, a mesma nota em duas oitavas conta uma vez. | Lê junto a seção Mecânicas ("uma correta e uma errada ~, nenhuma/extra ✗") e as famílias ("uma correta sem extra ~"): extra é tecla a mais que as duas pedidas. |
 | T12-I02 | O modelo resolvido do cartão fica fora das perguntas: Mi por nomes na T12.7.N1 e Ré4 na T12.9.N1. | A ficha manda excluir o modelo; é recorte do catálogo, sem mudar cota. |
-| T12-I03 | TR70 e TR72 mostram `maj`, nunca `M`, quando há uma menor na mesma pergunta. | `CM` e `Cm` lado a lado mediriam a visão da letra, não a cifra. `M` continua nas outras. |
+| T12-I03 | A TR70 pergunta o `M`, mas nunca no mesmo quadro de uma menor (ali, `maj`). A TR72 nunca mostra `M`: a maior de outro material aparece sempre como `maj`. | `CM` e `Cm` lado a lado mediriam a visão da letra, não a cifra. Na TR70 é a regra da ficha; na TR72, em que os quatro cartões costumam trazer uma menor, vale sempre. O `M` é avaliado só na TR70 (O25). |
 | T12-I04 | A TR59 usa só fundamentais em teclas brancas. | Quatro teclados pequenos em 360 px; a diferença a ouvir está na terça e na quinta. |
 | T12-I05 | A revisão exclui só o modelo do cartão da revisão (Fá maior), não os das partes. | Cumpre a cota de cada família sem repetir dentro da rodada. |
 | T12-I06 | Na TR43, `♮` escrito em nota natural é aceito. | Sem armadura, é redundante, não errado; mesma leitura do sinal de precaução da T11-I06. |
@@ -82,3 +82,12 @@ Tomadas na Fase 14 ([registro](IMPLEMENTACAO.md)); nenhuma muda objetivo, famíl
 | T12-I08 | O "Pronto" da TR40 só abre quando alguma nota muda e a linha está cheia. | A linha chega preenchida; enviar sem mexer seria sempre erro por engano. |
 | T12-I09 | O objetivo resumido da etapa cita as letras e cifras (T12.2) junto com as qualidades. | Limite de 2 a 4 frases por etapa; a parte tem a sua frase própria. |
 | T12-I10 | Celular deitado: pergunta ao lado das respostas; computador com teclado largo: menos respiro. No componente compartilhado. | "Pronto" inteiro na tela nos quatro tamanhos; resolve também a pendência da T11.7 N1. |
+
+### Aprovações do proprietário (30/12/2026, revisão do PR #93)
+
+| Assunto | Decisão | O que não muda |
+|---|---|---|
+| T12-I01 a I10 | Aprovadas. O texto da I03 foi corrigido na mesma revisão para descrever o que a TR72 faz; o comportamento não mudou. | Objetivos, cotas, D11/D17 |
+| C24 | Oficial na [matriz v0.13](../../metodologia/MATRIZ-COMPETENCIAS-T1-T12-v0.13.md), como a 24ª competência, dimensões `a` a `j` (T12-D09 e R10). | CP da C24 experimental e inativo, sem bloqueio; híbrido inativo |
+
+V1–V5 continuam pendentes e a T12 continua fechada em produção. As menções a "C24 proposta" ou "candidata" nos textos de autoria desta pasta, e a chave `competencia_proposta` do YAML, são históricas.

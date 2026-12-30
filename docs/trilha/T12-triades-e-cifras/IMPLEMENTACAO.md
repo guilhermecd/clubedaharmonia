@@ -5,8 +5,8 @@ Registro da implementação da T12 (branch `feat/t12-triades-e-cifras`, 30/12/20
 | | Situação |
 |---|---|
 | **Implementação** | completa: 11 partes, 25 níveis e objetivos, 73 famílias, 27 receitas, 12 figurinhas (11 de bronze e a prata) |
-| **Aprovação documental** | autoria 2.1 revisada, integrada e autorizada para implementação; C24 segue como extensão candidata da matriz até o Guilherme a tornar oficial |
-| **Decisões desta fase** | [T12-I01 a I10](REGISTRO-DE-DECISOES.md#decisões-da-implementação-30122026), aguardam a revisão do Guilherme |
+| **Aprovação documental** | autoria 2.1 revisada, integrada e autorizada para implementação; C24 oficial na matriz v0.13 desde 30/12/2026 |
+| **Decisões desta fase** | [T12-I01 a I10](REGISTRO-DE-DECISOES.md#decisões-da-implementação-30122026), aprovadas pelo Guilherme em 30/12/2026 |
 | **Validação pedagógica** | V1–V5 não iniciadas ([protocolo](VALIDACAO-PEDAGOGICA.md)); nenhum especialista nem aluno avaliou a T12 |
 | **Autorização para produção** | não há: aberta na homologação e no desenvolvimento, fechada em produção (`AUTHORIZED_STAGES` continua T1–T4) |
 | **Fora desta fase** | laboratório, figurinha de ouro, modelo híbrido, CP da C24, dia 30, conteúdo da Trilha 2 |
@@ -58,7 +58,18 @@ Os outros onze níveis e as três formas da revisão ficam abaixo de 1%.
 ### Correção musical e som
 
 - As 34 tríades foram digitadas à mão no teste, sem usar o código do jogo; cada questão de rodadas de todos os níveis e formas é resolvida de novo por essa tabela.
-- As alturas, a simultaneidade e a duração enviadas ao player são comparadas com a tabela, nos jogos e nos cartões.
+- As alturas, a simultaneidade e a duração dos sons das questões e dos cartões são comparadas com a tabela.
+- **Chamadas ao player, tela por tela** (`TrailRound.test.tsx`, "T12 · the chords sent to the audio"): o que cada tela manda tocar com resposta certa, parcial e errada, contra semitons escritos à mão.
+
+| Tela | Antes do "Pronto" | Depois da resposta |
+|---|---|---|
+| Monte o acorde (teclado) | teclas em silêncio; na TR58, só o som da pergunta | certa: o acorde; parcial ou errada: a tentativa e depois o certo |
+| Escreva na pauta (TR43), nas duas claves | silêncio | o acorde certo, qualquer que seja a resposta |
+| Relâmpago e Ache o erro | silêncio | só no botão de ouvir: as notas escritas; `°` e `dim` sem explicação não oferecem som |
+| Monte a sequência | silêncio | só no botão de ouvir: o acorde certo, nota por nota |
+| Ouça e responda | os sons da pergunta | no botão de ouvir: os mesmos sons |
+
+  Relâmpago, Ache o erro e Ouça e responda não têm resposta parcial. Os Pares não tocam som.
 - Nenhuma questão pede a fundamental ou a inversão de uma aumentada só pelo som: quando a pergunta depende disso, a fundamental é dita e tocada antes.
 - `°` e `dim` só valem como três notas com a legenda da ficha. Sem ela, a resposta é "não dá para saber", e o app não toca o símbolo, para não inventar um acorde.
 - **O som foi validado só por software.** Ganho por acorde, clareza das inversões e volume em aparelho real esperam a V2.
@@ -84,7 +95,6 @@ A T12 foi feita sem esperar a validação das anteriores. Se mudarem, ela é rev
 
 ## Pendências
 
-- **Decisões T12-I01 a I10** e oficialização da C24, com o Guilherme.
 - **V1–V5** e as pendências do [registro de decisões](REGISTRO-DE-DECISOES.md); calibração do som em aparelhos reais.
 - **Celular deitado:** em "Ache o erro" com quatro pautas (TR45), o número dos cartões de baixo passa 21 px do fim da tela; é preciso rolar um pouco. Não há "Pronto" nessa pergunta.
 - **Abrir em produção:** acrescentar `T12` a `AUTHORIZED_STAGES`, só com autorização e com as anteriores abertas. **Reverter:** tirar a etapa de `STAGES`; não há migração a desfazer.

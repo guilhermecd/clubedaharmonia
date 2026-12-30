@@ -3,9 +3,9 @@
  * is made of. Each class has the shape of its type in `@clube/games` (contract.check.ts).
  */
 import { MOTIF_ORDERS, type MotifRule, SCALE_SEQUENCE_ASKS, type ScaleSequenceAsk } from '@clube/games';
-import { type Clef, SCALE_MODES, type ScaleMode } from '@clube/theory';
+import { type Clef, type Inversion, INVERSIONS, SCALE_MODES, type ScaleMode } from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { CLEFS, KeyStaffDto, MeterScoreDto, PitchDto, UP_DOWN, oneOfBy } from './parts.dto.js';
+import { ChordSymbolDto, CLEFS, KeyStaffDto, MeterScoreDto, PitchDto, UP_DOWN, oneOfBy } from './parts.dto.js';
 import { SpelledNameDto, WrittenNoteDto } from './pitch.dto.js';
 
 export class NameScaleItemDto {
@@ -72,6 +72,12 @@ export class ScaleSequenceQuestionDto {
   readonly score?: MeterScoreDto;
   @ApiPropertyOptional({ type: [PitchDto], minItems: 2, maxItems: 2, description: 'T10 (IN08): from one to the other' })
   readonly pair?: readonly PitchDto[];
+  @ApiPropertyOptional({ type: ChordSymbolDto, description: 'T12: the symbol of the triad to build' })
+  readonly chord?: ChordSymbolDto;
+  @ApiPropertyOptional({ enum: INVERSIONS, type: Number, description: 'T12 (TR50): the state asked for' })
+  readonly inversion?: Inversion;
+  @ApiPropertyOptional({ type: [Number], description: 'T12 (TR40): the bank item each empty place starts with' })
+  readonly filled?: readonly number[];
 }
 
 /** Every class of T8, for Swagger to document. */

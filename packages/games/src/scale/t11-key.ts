@@ -21,7 +21,7 @@ import {
   staffPosition,
   diatonicShift,
 } from '@clube/theory';
-import { evenly, insertedAt, one } from '../drawing';
+import { evenly, insertedAt, leastUsed, one } from '../drawing';
 import type { FindQuestion, PlaceQuestion } from '../keyboard/questions';
 import type { KeySignatureQuestion } from '../keysig/questions';
 import { engraveBars, scoreOf } from '../keysig/score';
@@ -36,7 +36,7 @@ import type { MeterScore } from '../rhythm/meter-questions';
 import type { Family, FamilyDraw } from '../v2/rounds';
 import { MINOR_SCALES, type MinorId, minorName, minorTonic, relativeOf, runOn, upperStretch } from './minor-scales';
 import type { ScaleId } from './scales';
-import { clefFor, family, leastUsed, tonicFor, type Tonics } from './t11-common';
+import { clefFor, family, tonicFor, type Tonics } from './t11-common';
 import { semitoneOff } from './t11-structure';
 
 /** The key signature of a minor scale, by its names. */

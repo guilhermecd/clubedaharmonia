@@ -25,8 +25,6 @@ import {
   writtenDirection,
 } from '@clube/theory';
 import { clefInTurn, type DrawState, evenly, pickNew, placed } from '../drawing';
-import type { KeyboardView } from '../keyboard/questions';
-import { windowAround } from '../keyboard/windows';
 import { shuffle } from '../random';
 import { eachPlaceOnce } from '../recipe';
 import type { Family, FamilyDraw } from '../v2/rounds';
@@ -277,14 +275,6 @@ export const valuesAt = (want: number, low: number, high: number, size = 4): num
 };
 
 // ---- keyboards and the staff
-
-/** A keyboard with these keys, never showing the answer by its edges; the first one lit when told. */
-export function keysView(state: DrawState, keys: readonly number[], lit: readonly number[] = []): KeyboardView {
-  const view = windowAround(state, keys);
-  const first = midiOf(view.first);
-  const holdsC4 = first <= 60 && first + Math.round((view.whiteKeys * 12) / 7) > 60;
-  return { ...view, lit, ...(holdsC4 ? { reference: 60 } : { minimap: true }) };
-}
 
 /** The step of a note on a clef. */
 export const stepOn = (note: PitchedNote, clef: Clef): number => staffPosition(note, clef).step;

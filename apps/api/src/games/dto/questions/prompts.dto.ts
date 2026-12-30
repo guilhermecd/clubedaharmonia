@@ -12,7 +12,9 @@ import {
   type ScaleMode,
 } from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { type SymbolContext } from '@clube/games';
 import {
+  ChordSymbolDto,
   CLEFS,
   KeyStaffDto,
   KeyboardDto,
@@ -23,6 +25,7 @@ import {
   oneOfBy,
   ref,
 } from './parts.dto.js';
+import { SYMBOL_CONTEXT } from './chord.dto.js';
 import { IntervalClassDto } from './interval.dto.js';
 import { SpelledNameDto, WrittenNoteDto } from './pitch.dto.js';
 
@@ -184,6 +187,22 @@ export class ScaleDegreePromptDto {
   @ApiProperty({ enum: SCALE_MODES }) readonly mode: ScaleMode;
   @ApiProperty({ example: 3, description: '8 is the upper tonic' }) readonly degree: number;
 }
+export class ChordPromptDto {
+  @ApiProperty({ enum: ['chord'], description: 'T12: "Monte Dm": the other two keys of the chord' })
+  readonly type: 'chord';
+  @ApiProperty({ type: ChordSymbolDto }) readonly symbol: ChordSymbolDto;
+  @ApiProperty({ type: PitchDto, description: 'The name of the lit key: the root, or the bass of the symbol' })
+  readonly from: PitchDto;
+  @ApiPropertyOptional({ description: 'TR54: each of the two notes in any octave shown above the bass' })
+  readonly anyOctave?: boolean;
+  @ApiPropertyOptional(SYMBOL_CONTEXT) readonly context?: SymbolContext;
+}
+export class HeardChordPromptDto {
+  @ApiProperty({ enum: ['heardChord'], description: 'T12 (TR58): the root, then the chord: the other two keys' })
+  readonly type: 'heardChord';
+  @ApiProperty({ type: PitchDto, description: 'The name of the lit key, the root' }) readonly from: PitchDto;
+  @ApiProperty({ type: SoundDto }) readonly sound: SoundDto;
+}
 export const FIND_PROMPTS = {
   group: GroupPromptDto,
   neighbor: NeighborPromptDto,
@@ -206,6 +225,8 @@ export const FIND_PROMPTS = {
   scalePath: ScalePathPromptDto,
   inScale: InScalePromptDto,
   keyStaff: KeyStaffPromptDto,
+  chord: ChordPromptDto,
+  heardChord: HeardChordPromptDto,
 } as const;
 export type FindPromptDto =
   InstanceType<(typeof FIND_PROMPTS)[keyof typeof FIND_PROMPTS]> | InsideTwoPromptDto | InsideThreePromptDto;
@@ -342,6 +363,14 @@ export class InvertPlacePromptDto {
   @ApiProperty({ type: PitchDto, description: 'The note to write an octave away' }) readonly moved: PitchDto;
   @ApiProperty({ enum: UP_DOWN }) readonly direction: 'up' | 'down';
 }
+export class ChordPlacePromptDto {
+  @ApiProperty({
+    enum: ['chord'],
+    description: 'T12: "Escreva a terça e a quinta": two notes above the root (`context`), sent in `notes`',
+  })
+  readonly type: 'chord';
+  @ApiProperty({ type: ChordSymbolDto }) readonly symbol: ChordSymbolDto;
+}
 export const PLACE_PROMPTS = {
   note: NotePlacePromptDto,
   key: KeyPlacePromptDto,
@@ -355,5 +384,6 @@ export const PLACE_PROMPTS = {
   number: NumberPlacePromptDto,
   change: ChangePlacePromptDto,
   invert: InvertPlacePromptDto,
+  chord: ChordPlacePromptDto,
 } as const;
 export type PlacePromptDto = InstanceType<(typeof PLACE_PROMPTS)[keyof typeof PLACE_PROMPTS]>;

@@ -190,3 +190,27 @@ export const clefInTurn = (state: DrawState, key: string): Clef =>
 
 /** A random item. */
 export const one = <T>(state: DrawState, items: readonly T[]): T => pick(state.random, items);
+
+/** How many times something came in the round, and one more. */
+const timesUsed = (state: DrawState, key: string) => state.turns.get(key) ?? 0;
+const useAgain = (state: DrawState, key: string) => state.turns.set(key, timesUsed(state, key) + 1);
+
+/** One of the values used least by the family in the round and, among them, least by the round. */
+export function leastUsed<T extends string | number>(
+  state: DrawState,
+  family: string,
+  what: string,
+  values: readonly T[],
+): T {
+  const own = (v: T) => timesUsed(state, `least:${family}:${what}:${v}`);
+  const all = (v: T) => timesUsed(state, `least:${what}:${v}`);
+  const cost = (v: T) => own(v) * 100 + all(v);
+  const least = Math.min(...values.map(cost));
+  const value = one(
+    state,
+    values.filter((v) => cost(v) === least),
+  );
+  useAgain(state, `least:${family}:${what}:${value}`);
+  useAgain(state, `least:${what}:${value}`);
+  return value;
+}

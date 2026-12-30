@@ -43,6 +43,8 @@ const STIMULUS = [
   'prompt',
   'gapNames',
   'heard',
+  'triad',
+  'chord',
 ];
 
 const SOUND_LABEL = /^sound(\d)$/;
@@ -200,6 +202,12 @@ function musicalOf(question: TrailQuestion, arranged: Plain): Plain {
     delete o.start;
     delete o.minStep;
     delete o.maxStep;
+  }
+  if (question.kind === 'find' && question.prompt.type === 'chord') {
+    // "Monte Dm" is the same chord to build in any stretch of the keyboard
+    delete o.keyboard;
+    delete o.targets;
+    o.prompt = withoutOctaves(question.prompt);
   }
   if (question.kind === 'scaleSequence') {
     if (hasManyAnswers(question)) delete o.answer;

@@ -223,6 +223,33 @@ export const GOAL_SOURCES = {
   'trail.goals.parts.T11.8': ['T11.8.N1', 'T11.8.N2', 'T11.8.N3'],
   'trail.goals.parts.T11.9': ['T11.9.N1', 'T11.9.N2'],
   'trail.goals.parts.T11.10': ['T11.10.N1'],
+  // T12 (v2.1): objectives by part and level
+  'trail.goals.stages.T12.1': [
+    'T12.1.N1',
+    'T12.1.N2',
+    'T12.3.N1',
+    'T12.3.N2',
+    'T12.4.N1',
+    'T12.4.N2',
+    'T12.5.N1',
+    'T12.5.N2',
+    'T12.6.N1',
+    'T12.6.N2',
+  ],
+  'trail.goals.stages.T12.2': ['T12.2.N1', 'T12.2.N2', 'T12.7.N1', 'T12.7.N2', 'T12.7.N3', 'T12.7.N4'],
+  'trail.goals.stages.T12.3': ['T12.8.N1', 'T12.8.N2', 'T12.8.N3', 'T12.9.N1', 'T12.9.N2', 'T12.9.N3'],
+  'trail.goals.stages.T12.4': ['T12.10.N1', 'T12.10.N2', 'T12.11.N1'],
+  'trail.goals.parts.T12.1': ['T12.1.N1', 'T12.1.N2'],
+  'trail.goals.parts.T12.2': ['T12.2.N1', 'T12.2.N2'],
+  'trail.goals.parts.T12.3': ['T12.3.N1', 'T12.3.N2'],
+  'trail.goals.parts.T12.4': ['T12.4.N1', 'T12.4.N2'],
+  'trail.goals.parts.T12.5': ['T12.5.N1', 'T12.5.N2'],
+  'trail.goals.parts.T12.6': ['T12.6.N1', 'T12.6.N2'],
+  'trail.goals.parts.T12.7': ['T12.7.N1', 'T12.7.N2', 'T12.7.N3', 'T12.7.N4'],
+  'trail.goals.parts.T12.8': ['T12.8.N1', 'T12.8.N2', 'T12.8.N3'],
+  'trail.goals.parts.T12.9': ['T12.9.N1', 'T12.9.N2', 'T12.9.N3'],
+  'trail.goals.parts.T12.10': ['T12.10.N1', 'T12.10.N2'],
+  'trail.goals.parts.T12.11': ['T12.11.N1'],
 } as const satisfies Readonly<Record<string, readonly ObjectiveId[]>>;
 
 /** A translation key of a goal: `trail.goals.stages.T3.2` or `trail.goals.parts.T3.5`. */

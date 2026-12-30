@@ -10,11 +10,13 @@ import {
   type KeyFunction,
   type KeyPairsAsk,
   type KeySignatureAsk,
+  type SymbolContext,
 } from '@clube/games';
 import { type Clef, SCALE_MODES, type ScaleMode } from '@clube/theory';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { SYMBOL_CONTEXT } from './chord.dto.js';
 import { IntervalClassDto } from './interval.dto.js';
-import { CLEFS, KeySignSymbolDto, KeyStaffDto, SpelledNameDto, oneOfBy } from './parts.dto.js';
+import { ChordSymbolDto, CLEFS, KeySignSymbolDto, KeyStaffDto, SpelledNameDto, oneOfBy } from './parts.dto.js';
 
 const INDEX = { example: 0, description: 'Position in the round, from 0' };
 
@@ -74,6 +76,18 @@ export class KeyCardSemitonesDto {
   @ApiProperty({ enum: ['semitones'] }) readonly kind: 'semitones';
   @ApiProperty({ example: 5, description: 'T10: a distance' }) readonly value: number;
 }
+export class KeyCardNameDto {
+  @ApiProperty({ enum: ['name'] }) readonly kind: 'name';
+  @ApiProperty({ type: SpelledNameDto, description: 'T12: the name of a note' }) readonly name: SpelledNameDto;
+}
+export class KeyCardLetterDto {
+  @ApiProperty({ enum: ['letter'] }) readonly kind: 'letter';
+  @ApiProperty({ type: SpelledNameDto, description: 'T12: its letter' }) readonly name: SpelledNameDto;
+}
+export class KeyCardSymbolDto {
+  @ApiProperty({ enum: ['symbol'] }) readonly kind: 'symbol';
+  @ApiProperty({ type: ChordSymbolDto, description: 'T12: a chord symbol' }) readonly symbol: ChordSymbolDto;
+}
 export const KEY_CARDS = {
   key: KeyCardKeyDto,
   count: KeyCardCountDto,
@@ -82,6 +96,9 @@ export const KEY_CARDS = {
   function: KeyCardFunctionDto,
   interval: KeyCardIntervalDto,
   semitones: KeyCardSemitonesDto,
+  name: KeyCardNameDto,
+  letter: KeyCardLetterDto,
+  symbol: KeyCardSymbolDto,
 } as const;
 export type KeyCardDto = InstanceType<(typeof KEY_CARDS)[keyof typeof KEY_CARDS]>;
 
@@ -94,6 +111,7 @@ export class KeyPairsQuestionDto {
   @ApiProperty({ type: 'array', items: oneOfBy('kind', KEY_CARDS) }) readonly right: readonly KeyCardDto[];
   @ApiPropertyOptional({ type: KeyStaffDto, description: 'AC03: the staff the numbers are on' })
   readonly staff?: KeyStaffDto;
+  @ApiPropertyOptional(SYMBOL_CONTEXT) readonly context?: SymbolContext;
 }
 
 /** Every class of T9, for Swagger to document. */

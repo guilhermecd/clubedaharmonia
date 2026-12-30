@@ -8,6 +8,7 @@
  * Imported from `@clube/games/stored` (only the API), so the app does not carry zod.
  */
 import {
+  CHORD_MARKS,
   FIGURES,
   INTERVAL_QUALITIES,
   LETTERS,
@@ -15,6 +16,8 @@ import {
   METER_UNITS,
   PRINTED_SIGNS,
   SCALE_MODES,
+  TRIAD_PARTS,
+  TRIAD_QUALITIES,
 } from '@clube/theory';
 import { z } from 'zod';
 import {
@@ -37,6 +40,7 @@ import { MODALITIES } from '../v2/rounds';
 import { PITCH_ASKS, PITCH_WORDS } from '../pitch/questions';
 import { MOTIF_ORDERS, SCALE_SEQUENCE_ASKS } from '../scale/questions';
 import { INTERVAL_ASKS, INTERVAL_WORDS } from '../interval/questions';
+import { CHORD_ASKS, CHORD_FACTS, CHORD_WORDS, SYMBOL_CONTEXTS } from '../chord/questions';
 import { KEY_FUNCTIONS, KEY_PAIRS_ASKS, KEY_SIGNATURE_ASKS } from '../keysig/questions';
 
 const optional = <T extends z.ZodType>(schema: T) => schema.exactOptional();
@@ -94,6 +98,24 @@ const intervalClass = z.object({ number: int, quality: z.enum(INTERVAL_QUALITIES
 // T11: the mode of a scale (absent: major)
 const scaleMode = z.enum(SCALE_MODES);
 
+// T12: a chord symbol as written, a triad by its name, what is told of a chord heard
+const chordSymbol = z.object({
+  root: z.lazy(() => noteName),
+  mark: z.enum(CHORD_MARKS),
+  bass: optional(z.lazy(() => noteName)),
+});
+const triadQuality = z.enum(TRIAD_QUALITIES);
+const triadPart = z.enum(TRIAD_PARTS);
+const inversion = z.union([z.literal(0), z.literal(1), z.literal(2)]);
+const symbolContext = z.enum(SYMBOL_CONTEXTS);
+const namedTriad = z.object({ root: z.lazy(() => noteName), quality: triadQuality });
+const heardChord = z.object({
+  root: z.lazy(() => noteName),
+  quality: optional(triadQuality),
+  inversion: optional(inversion),
+  bar: optional(int),
+});
+
 const findPrompt = z.union([
   z.object({ type: z.literal('group'), size: z.union([z.literal(2), z.literal(3)]) }),
   z.object({
@@ -142,6 +164,15 @@ const findPrompt = z.union([
   z.object({ type: z.literal('heard'), from: pitched, sound }),
   // T11
   z.object({ type: z.literal('scaleDegree'), scale: z.lazy(() => noteName), mode: scaleMode, degree: int }),
+  // T12
+  z.object({
+    type: z.literal('chord'),
+    symbol: chordSymbol,
+    from: pitched,
+    anyOctave: optional(z.boolean()),
+    context: optional(symbolContext),
+  }),
+  z.object({ type: z.literal('heardChord'), from: pitched, sound }),
 ]);
 
 const nameStimulus = z.union([
@@ -190,6 +221,8 @@ const placePrompt = z.union([
   z.object({ type: z.literal('number'), from: pitched, number: int, direction: upDown }),
   z.object({ type: z.literal('change'), from: pitched, to: pitched, interval: intervalClass }),
   z.object({ type: z.literal('invert'), kept: pitched, moved: pitched, direction: upDown }),
+  // T12
+  z.object({ type: z.literal('chord'), symbol: chordSymbol }),
 ]);
 
 // T5: durations
@@ -209,6 +242,7 @@ const meterNote = z.object({
   tie: optional(z.boolean()),
   pitch: optional(pitched),
   sign: optional(printedSign),
+  above: optional(z.array(pitched)),
 });
 const meterScore = z.object({
   time: optional(timeSignature),
@@ -282,6 +316,10 @@ const listenOption = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('timeline'), value: z.enum(['sequence', 'together']) }),
   // T11
   z.object({ kind: z.literal('run'), value: z.array(pitched) }),
+  // T12
+  z.object({ kind: z.literal('attacks'), value: z.array(int), together: z.boolean() }),
+  z.object({ kind: z.literal('thirds'), value: z.array(int) }),
+  z.object({ kind: z.literal('symbol'), value: chordSymbol }),
 ]);
 
 // T7
@@ -351,6 +389,10 @@ const keyCard = z.discriminatedUnion('kind', [
   // T10
   z.object({ kind: z.literal('interval'), interval: intervalClass }),
   z.object({ kind: z.literal('semitones'), value: int }),
+  // T12
+  z.object({ kind: z.literal('name'), name: noteName }),
+  z.object({ kind: z.literal('letter'), name: noteName }),
+  z.object({ kind: z.literal('symbol'), symbol: chordSymbol }),
 ]);
 
 // T10
@@ -394,6 +436,55 @@ const intervalOption = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('name'), name: noteName }),
   z.object({ kind: z.literal('pair'), pair: pitchPair, clef: optional(clef) }),
   z.object({ kind: z.literal('card'), visual: optional(intervalVisual), claim: intervalClaim }),
+]);
+
+// T12
+const chordVisual = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('names'), notes: z.array(pitched), marked: optional(int) }),
+  z.object({ type: z.literal('staff'), clef, notes: z.array(pitched), marked: optional(int) }),
+  z.object({ type: z.literal('attacks'), heights: z.array(int), together: z.boolean() }),
+  z.object({ type: z.literal('symbol'), symbol: chordSymbol }),
+  z.object({ type: z.literal('letter'), name: noteName }),
+  z.object({ type: z.literal('note'), name: noteName }),
+  z.object({ type: z.literal('change'), from: chordSymbol, to: chordSymbol }),
+  z.object({
+    type: z.literal('scale'),
+    tonic: noteName,
+    mode: scaleMode,
+    notes: z.array(pitched),
+    marked: z.array(int),
+  }),
+  z.object({
+    type: z.literal('excerpt'),
+    tonic: noteName,
+    mode: scaleMode,
+    symbols: z.array(chordSymbol),
+    marked: int,
+  }),
+]);
+const chordClaim = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('symbol'), symbol: chordSymbol }),
+  z.object({ type: z.literal('rootIs'), name: noteName }),
+  z.object({ type: z.literal('triad'), triad: namedTriad }),
+  z.object({ type: z.literal('sameAs'), symbol: chordSymbol }),
+]);
+const chordOption = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('word'), value: z.enum(CHORD_WORDS) }),
+  z.object({ kind: z.literal('name'), name: noteName }),
+  z.object({ kind: z.literal('letter'), name: noteName }),
+  z.object({ kind: z.literal('symbol'), symbol: chordSymbol }),
+  z.object({ kind: z.literal('names'), notes: z.array(pitched) }),
+  z.object({ kind: z.literal('staff'), clef, notes: z.array(pitched) }),
+  z.object({ kind: z.literal('intervals'), third: intervalClass, fifth: intervalClass }),
+  z.object({ kind: z.literal('thirds'), semitones: z.array(int) }),
+  z.object({ kind: z.literal('score'), score: meterScore }),
+  z.object({
+    kind: z.literal('fact'),
+    fact: z.enum(CHORD_FACTS),
+    name: optional(noteName),
+    quality: optional(triadQuality),
+  }),
+  z.object({ kind: z.literal('card'), visual: chordVisual, claim: chordClaim }),
 ]);
 
 // T8
@@ -556,6 +647,7 @@ const byKind = z.discriminatedUnion('kind', [
     keyStaff: optional(keyStaff),
     semitones: optional(int),
     between: optional(int),
+    chord: optional(heardChord),
   }),
   z.object({
     kind: z.literal('spot'),
@@ -584,6 +676,7 @@ const byKind = z.discriminatedUnion('kind', [
     signs: flag,
     context: optional(z.object({ step: int, sign: printedSign, bar: flag })),
     targetSign: optional(printedSign),
+    targetSigns: optional(z.array(printedSign)),
     key: optional(z.array(keySignSymbol)),
     exact: flag,
   }),
@@ -726,6 +819,10 @@ const byKind = z.discriminatedUnion('kind', [
     keyStaff: optional(keyStaff),
     score: optional(meterScore),
     pair: optional(pitchPair),
+    chord: optional(chordSymbol),
+    inversion: optional(inversion),
+    filled: optional(z.array(int)),
+    partialFromOne: flag,
     answer: z.array(int),
   }),
   // T9
@@ -747,6 +844,7 @@ const byKind = z.discriminatedUnion('kind', [
     left: z.array(keyCard),
     right: z.array(keyCard),
     staff: optional(keyStaff),
+    context: optional(symbolContext),
     matches: z.array(int),
   }),
   // T10
@@ -761,6 +859,21 @@ const byKind = z.discriminatedUnion('kind', [
     interval: optional(intervalClass),
     degree: optional(int),
     toDegree: optional(int),
+    spot: flag,
+  }),
+  // T12
+  z.object({
+    kind: z.literal('chord'),
+    index: int,
+    ask: z.enum(CHORD_ASKS),
+    visual: optional(chordVisual),
+    options: z.array(chordOption),
+    correctIndex: int,
+    part: optional(triadPart),
+    triad: optional(namedTriad),
+    inversion: optional(inversion),
+    beats: optional(int),
+    context: optional(symbolContext),
     spot: flag,
   }),
 ]);
@@ -798,6 +911,8 @@ const trailAnswer = z.union([
   // T9
   z.object({ steps: z.array(int) }),
   z.object({ keySigns: z.array(keySignSymbol) }),
+  // T12
+  z.object({ notes: z.array(z.object({ step: int, sign: printedSign })) }),
 ]);
 export const trailAnswerSchema = trailAnswer;
 

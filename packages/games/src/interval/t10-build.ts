@@ -27,6 +27,7 @@ import {
   writtenDirection,
 } from '@clube/theory';
 import { evenly, half, one, pickNew, placed } from '../drawing';
+import { keysView } from '../keyboard/windows';
 import type { FindPrompt, FindQuestion, PlacePrompt, PlaceQuestion } from '../keyboard/questions';
 import type { KeyCard, KeyPairsAsk, KeyPairsQuestion } from '../keysig/questions';
 import { nameKey, nameOf } from '../pitch/names';
@@ -48,7 +49,6 @@ import {
   drawPair,
   family,
   findPair,
-  keysView,
   lightning,
   namesVisual,
   natural,

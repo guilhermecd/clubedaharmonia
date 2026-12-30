@@ -38,6 +38,17 @@ export class KeySignAnswerDto {
   step: number;
 }
 
+/** T12: one note written on the staff: its place and its sign. */
+export class PlacedNoteDto {
+  @ApiProperty({ minimum: -4, maximum: 12, example: 3, description: 'Steps above the bottom line (0)' })
+  @IsInt()
+  @Min(-4)
+  @Max(12)
+  step: number;
+
+  @ApiProperty({ enum: PRINTED_SIGNS }) @IsIn(PRINTED_SIGNS) sign: PrintedSign;
+}
+
 export class SubmitAnswerDto {
   @ApiProperty({ minimum: 0, maximum: 9, example: 0, description: 'Question being answered, from 0, in order' })
   @IsInt()
@@ -181,6 +192,18 @@ export class SubmitAnswerDto {
   @Type(() => KeySignAnswerDto)
   keySigns?: KeySignAnswerDto[];
 
+  @ApiPropertyOptional({
+    type: [PlacedNoteDto],
+    description: 'T12, Ponha na pauta of a chord: the two notes written above the root, in any order',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(2)
+  @ArrayMaxSize(2)
+  @ValidateNested({ each: true })
+  @Type(() => PlacedNoteDto)
+  notes?: PlacedNoteDto[];
+
   @ApiProperty({ required: false, minimum: 0, example: 2400, description: 'Time to answer, in milliseconds' })
   @IsOptional()
   @IsInt()
@@ -239,6 +262,9 @@ export class AnswerResultDto {
     description: 'T9: the whole key signature, by the convention taught (the given sign included)',
   })
   correctSigns?: KeySignAnswerDto[];
+
+  @ApiPropertyOptional({ type: [PlacedNoteDto], description: 'T12: the notes of the chord to write, from the lowest' })
+  correctNotes?: PlacedNoteDto[];
 
   @ApiProperty({ description: 'True after the last answer: the round is closed' })
   finished: boolean;

@@ -15,8 +15,10 @@ import { T9_V2 } from '../keysig/t9-v2';
 export { T10_FAMILY_OBJECTIVES, t10Modality, T10_LEVEL_OBJECTIVES, T10_OBJECTIVE_DIMENSIONS } from '../interval/t10-v2';
 import { T10_V2 } from '../interval/t10-v2';
 import { T11_V2 } from '../scale/t11-v2';
+import { T12_V2 } from '../chord/t12-v2';
 import { type LevelSpec, type RecentRounds, type V2Question, drawLevel, evidenceOf } from './rounds';
 
+export { t12Dimension, t12Modality, T12_LEVEL_DIMENSIONS } from '../chord/t12-v2';
 export { t11Dimension, t11Modality, T11_LEVEL_DIMENSIONS } from '../scale/t11-v2';
 
 export * from './rounds';
@@ -44,6 +46,7 @@ const LEVELS: Readonly<Record<string, readonly LevelSpec[]>> = {
   ...T9_V2,
   ...T10_V2,
   ...T11_V2,
+  ...T12_V2,
 };
 
 /** The level of a part (from 1), or undefined while it is not built. */

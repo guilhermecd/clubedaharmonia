@@ -61,6 +61,7 @@ import {
 import { NotePairsQuestionDto, PathSequenceQuestionDto, PitchQuestionDto } from './pitch.dto.js';
 import { ScaleSequenceQuestionDto } from './scale.dto.js';
 import { IntervalQuestionDto } from './interval.dto.js';
+import { ChordQuestionDto, HeardChordDto } from './chord.dto.js';
 import { KeyPairsQuestionDto, KeySignatureQuestionDto } from './keysig.dto.js';
 
 const INDEX = { example: 0, description: 'Position in the round, from 0' };
@@ -211,6 +212,8 @@ export class ListenQuestionDto {
   @ApiPropertyOptional({ example: 3, description: 'T10 (IN70): the distance asked for' }) readonly semitones?: number;
   @ApiPropertyOptional({ example: 2, description: 'T10 (IN79): from this attack (from 1) to the next one' })
   readonly between?: number;
+  @ApiPropertyOptional({ type: HeardChordDto, description: 'T12: what is told of the chord heard, never the answer' })
+  readonly chord?: HeardChordDto;
 }
 
 /** Ache o erro: 4 cards, one with the wrong name. */
@@ -381,6 +384,7 @@ export const QUESTION_DTOS = {
   keySignature: KeySignatureQuestionDto,
   keyPairs: KeyPairsQuestionDto,
   noteInterval: IntervalQuestionDto,
+  chord: ChordQuestionDto,
 } as const;
 
 /** A question as the device gets it. */

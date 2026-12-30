@@ -7,36 +7,12 @@
  * - The register heard moves from question to question, never inside a comparison.
  */
 import { type Clef, midiOf, type PitchedNote } from '@clube/theory';
-import { type DrawState, evenly, one } from '../drawing';
+import { evenly, leastUsed } from '../drawing';
 import type { Family, FamilyDraw } from '../v2/rounds';
 import { MINOR_SCALES, type MinorId } from './minor-scales';
 
 /** The minor scales a family draws from. */
 export type Tonics = readonly MinorId[];
-
-/** How many times something came in the round, and one more. */
-const count = (state: DrawState, key: string) => state.turns.get(key) ?? 0;
-const add = (state: DrawState, key: string) => state.turns.set(key, count(state, key) + 1);
-
-/** One of the values used least by the family in the round and, among them, least by the round. */
-export function leastUsed<T extends string | number>(
-  state: DrawState,
-  family: string,
-  what: string,
-  values: readonly T[],
-): T {
-  const own = (v: T) => count(state, `T11:${family}:${what}:${v}`);
-  const all = (v: T) => count(state, `T11:${what}:${v}`);
-  const cost = (v: T) => own(v) * 100 + all(v);
-  const least = Math.min(...values.map(cost));
-  const value = one(
-    state,
-    values.filter((v) => cost(v) === least),
-  );
-  add(state, `T11:${family}:${what}:${value}`);
-  add(state, `T11:${what}:${value}`);
-  return value;
-}
 
 /** The tonic of a question. */
 export const tonicFor = ({ state }: FamilyDraw, family: string, tonics: Tonics = MINOR_SCALES): MinorId =>

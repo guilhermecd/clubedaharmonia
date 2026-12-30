@@ -43,6 +43,7 @@ import {
   gradeRhythmSequence,
 } from '../rhythm/questions';
 import type { IntervalQuestion } from '../interval/questions';
+import type { ChordQuestion, ChordSymbol, PlacedNote, SymbolContext } from '../chord/questions';
 import type { MeterQuestion, MeterScore } from '../rhythm/meter-questions';
 import { type ScaleSequenceQuestion, gradeScaleSequence, scaleSequenceFits } from '../scale/questions';
 import {
@@ -199,7 +200,22 @@ export type FindPrompt =
    * T11 (EMN46): "Toque o grau 3 de Mi menor (tecla acesa: o grau 1)"; degree 8 is the upper tonic.
    * One exact key: the lit key fixes the register.
    */
-  | { readonly type: 'scaleDegree'; readonly scale: NoteName; readonly mode: ScaleMode; readonly degree: number };
+  | { readonly type: 'scaleDegree'; readonly scale: NoteName; readonly mode: ScaleMode; readonly degree: number }
+  /**
+   * Monte o acorde (TR16, TR24, TR30, TR36, TR73): "Monte Dm": the root is the lit key, never chosen; the
+   * other notes are selected in any order, in the first octave above it. The keys count, never a
+   * spelling. `anyOctave` (TR54): the lit key is the bass of the symbol, and each of the other notes may
+   * be in any octave shown above it.
+   */
+  | {
+      readonly type: 'chord';
+      readonly symbol: ChordSymbol;
+      readonly from: PitchedNote;
+      readonly anyOctave?: boolean;
+      readonly context?: SymbolContext;
+    }
+  /** TR58: a chord heard from its lit root: select the other two keys, silent until the answer. */
+  | { readonly type: 'heardChord'; readonly from: PitchedNote; readonly sound: Sound };
 
 /** Ache no instrumento: tap a key, a group, or every key with a name. */
 export interface FindQuestion {
@@ -580,7 +596,12 @@ export type PlacePrompt =
       readonly kept: PitchedNote;
       readonly moved: PitchedNote;
       readonly direction: 'up' | 'down';
-    };
+    }
+  /**
+   * TR43: "Escreva a terça e a quinta de D(♯5)": the root is the fixed note (`context`) and the other two are
+   * written on the same column, each with its place and its sign; the answer is `{ notes }`.
+   */
+  | { readonly type: 'chord'; readonly symbol: ChordSymbol };
 
 /** Ponha na pauta: the student moves a note up and down the staff. Places are steps above the bottom line. */
 export interface PlaceQuestion {
@@ -618,6 +639,8 @@ export interface PlaceQuestion {
    * T11 (EMN32), with `signs`: the note may need a sign of its own against it.
    */
   readonly key?: readonly KeySignSymbol[];
+  /** The signs of several notes written together, one for each of `targets`. Secret until the answer. */
+  readonly targetSigns?: readonly PrintedSign[];
   /** T9 (AC44): only the exact place is right (the same letter in another octave is ✗, not ~). */
   readonly exact?: boolean;
 }
@@ -781,7 +804,9 @@ export type TrailQuestion =
   | KeySignatureQuestion
   | KeyPairsQuestion
   // T10
-  | IntervalQuestion;
+  | IntervalQuestion
+  // T12
+  | ChordQuestion;
 
 /** The kinds of question the app draws and shows (content 2.0). */
 export const QUESTION_KINDS = [
@@ -812,6 +837,7 @@ export const QUESTION_KINDS = [
   'keySignature',
   'keyPairs',
   'noteInterval',
+  'chord',
 ] as const satisfies readonly TrailQuestion['kind'][];
 
 // every kind of TrailQuestion is in the list
@@ -889,7 +915,9 @@ export type TrailAnswer =
   /** T9 (AC45): the place of each note written, in order. */
   | { readonly steps: readonly number[] }
   /** T9 (AC31–AC36): the signs written, in order, after the given one (none: an empty key signature). */
-  | { readonly keySigns: readonly KeySignSymbol[] };
+  | { readonly keySigns: readonly KeySignSymbol[] }
+  /** The notes written together on one column, in any order (`place` of a chord). */
+  | { readonly notes: readonly PlacedNote[] };
 
 /** ✓ right, ~ part of it (some of the keys, the name in another octave, some pairs), ✗ wrong. */
 export type GradeResult = 'correct' | 'partial' | 'wrong';
@@ -918,6 +946,8 @@ export interface TrailGrade {
   readonly correctIndexes?: readonly number[];
   /** T9 (AC31–AC36): the key signature written by the convention, the given sign included. */
   readonly correctSigns?: readonly KeySignSymbol[];
+  /** The notes of a chord to write, from the lowest. */
+  readonly correctNotes?: readonly PlacedNote[];
 }
 
 /** True when the answer has the shape the question expects. */
@@ -954,6 +984,15 @@ export function answerFits(question: TrailQuestion, answer: TrailAnswer): boolea
       'steps' in answer &&
       answer.steps.length === question.targets.length &&
       answer.steps.every((s) => Number.isInteger(s) && s >= minStep && s <= maxStep)
+    );
+  }
+  if (question.kind === 'place' && question.prompt.type === 'chord') {
+    const { minStep, maxStep, targets } = question;
+    return (
+      'notes' in answer &&
+      answer.notes.length === targets.length &&
+      new Set(answer.notes.map((n) => n.step)).size === targets.length &&
+      answer.notes.every(({ step }) => Number.isInteger(step) && step >= minStep && step <= maxStep)
     );
   }
   if (question.kind === 'keySignature') return 'keySigns' in answer && keySignatureFits(answer.keySigns);
@@ -1042,6 +1081,9 @@ export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): Trail
   if (question.kind === 'keySignature') {
     const result = gradeKeySignature(question, 'keySigns' in answer ? answer.keySigns : []);
     return { result, correctSigns: question.answer };
+  }
+  if (question.kind === 'place' && question.prompt.type === 'chord') {
+    return gradeWrittenChord(question, 'notes' in answer ? answer.notes : []);
   }
   if (question.kind === 'place') {
     if (question.signs) return gradeSpelledPlace(question, answer);
@@ -1135,6 +1177,7 @@ export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): Trail
     const result = tapped === target ? 'correct' : samePitchClass(tapped, target!) ? 'partial' : 'wrong';
     return { result, correctKeys: question.targets };
   }
+  if (question.prompt.type === 'chord' && question.prompt.anyOctave) return gradeAnyOctave(question.targets, keys);
   const targets = new Set(question.targets);
   if (question.multiSelect) {
     // R3: any wrong key ✗; the whole set ✓; some of it and nothing wrong ~
@@ -1159,6 +1202,35 @@ export function gradeAnswer(question: TrailQuestion, answer: TrailAnswer): Trail
   }
   const result = right.size === targets.size ? 'correct' : right.size > 0 ? 'partial' : 'wrong';
   return { result, correctKeys: question.targets };
+}
+
+/** The keys of each pitch class, the lowest first. */
+function byPitchClass(keys: readonly number[]): number[][] {
+  const classes = new Map<number, number[]>();
+  for (const key of [...keys].sort((a, b) => a - b)) classes.set(key % 12, [...(classes.get(key % 12) ?? []), key]);
+  return [...classes.values()];
+}
+
+/** One key for each note of a chord whose notes may be in any octave: the lowest of each. */
+const oneOfEach = (targets: readonly number[]): number[] => byPitchClass(targets).map((keys) => keys[0]!);
+
+/**
+ * A chord with its notes in any octave (TR54): ✓ one key of each note and nothing more; ~ one of the
+ * notes and nothing more; ✗ a key outside the chord or the same note twice.
+ */
+function gradeAnyOctave(targets: readonly number[], keys: readonly number[]): TrailGrade {
+  const notes = byPitchClass(targets);
+  const chosen = notes.map((octaves) => keys.filter((k) => octaves.includes(k)).length);
+  const extra = keys.some((k) => !targets.includes(k)) || chosen.some((n) => n > 1);
+  const right = chosen.filter((n) => n === 1).length;
+  const result = extra || right === 0 ? 'wrong' : right === notes.length ? 'correct' : 'partial';
+  return { result, correctKeys: result === 'correct' ? keys : oneOfEach(targets) };
+}
+
+/** The keys of a chord with its notes in any octave, as the answer counts them: each note once. */
+export function chordKeysRight(targets: readonly number[], keys: readonly number[]): { right: number; total: number } {
+  const notes = byPitchClass(targets);
+  return { right: notes.filter((octaves) => keys.some((k) => octaves.includes(k))).length, total: notes.length };
 }
 
 /** T1 v2.0 (soundSequence): the places with the right card or arrow. */
@@ -1203,7 +1275,11 @@ export function keySequenceCounts(
 
 /** The right answer of a question; on a keyboard, every right key, and on the staff the lowest right place. */
 export function rightAnswerOf(question: TrailQuestion): TrailAnswer {
+  if (question.kind === 'find' && question.prompt.type === 'chord' && question.prompt.anyOctave) {
+    return { keys: oneOfEach(question.targets) };
+  }
   if (question.kind === 'find' || question.kind === 'keySequence') return { keys: question.targets };
+  if (question.kind === 'place' && question.prompt.type === 'chord') return { notes: writtenTargets(question) };
   if (question.kind === 'place' && question.prompt.type === 'row') return { steps: question.targets };
   if (question.kind === 'keySignature') return { keySigns: question.answer.slice(question.given?.length ?? 0) };
   if (question.kind === 'keyPairs') return { pairs: question.matches };
@@ -1287,6 +1363,40 @@ function gradeSpelledPlace(question: PlaceQuestion, answer: TrailAnswer): TrailG
     const courtesy = prompt.type !== 'spelled' && asked.sign === 'none' && written === 'natural';
     return courtesy && !(inForce && inForce.step === target);
   }
+}
+
+/** The notes to write of a chord, from the lowest. */
+function writtenTargets({ targets, targetSigns }: PlaceQuestion): PlacedNote[] {
+  if (targetSigns?.length !== targets.length) throw new Error('a chord to write has a sign for each note');
+  return targets.map((step, i) => ({ step, sign: targetSigns[i]! }));
+}
+
+const accidentalWritten = (n: PlacedNote) => accidentalOfSign(n.sign) ?? 0;
+
+/** The notes of a chord written with their exact place and sign, whichever was written first. */
+export function writtenNotesRight(question: PlaceQuestion, notes: readonly PlacedNote[]): number {
+  return writtenTargets(question).filter((t) =>
+    notes.some((n) => n.step === t.step && accidentalWritten(n) === accidentalWritten(t)),
+  ).length;
+}
+
+/**
+ * The notes of a chord written on one column (TR43), whichever was written first: ✓ every place and
+ * sign (a ♮ on a natural is a sign of courtesy); ~ one of them exact, or every pitch right with another
+ * spelling; ✗ the rest. Isolated notes: the sign of one never alters another.
+ */
+function gradeWrittenChord(question: PlaceQuestion, notes: readonly PlacedNote[]): TrailGrade {
+  const { clefSign = 'treble' } = question;
+  const correctNotes = writtenTargets(question);
+  const keys = (list: readonly PlacedNote[]) =>
+    list
+      .map((n) => midiOf(noteAtStep(n.step, clefSign)) + accidentalWritten(n))
+      .sort((a, b) => a - b)
+      .join();
+  const exact = writtenNotesRight(question, notes);
+  const result =
+    exact === correctNotes.length ? 'correct' : exact > 0 || keys(notes) === keys(correctNotes) ? 'partial' : 'wrong';
+  return { result, correctNotes };
 }
 
 /**

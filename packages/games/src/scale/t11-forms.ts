@@ -12,7 +12,7 @@
  * EMN23 (by ear) is in `t11-listen.ts`.
  */
 import { type Clef, midiOf, type PitchedNote, simpleSpellings } from '@clube/theory';
-import { evenly, one, placed } from '../drawing';
+import { evenly, leastUsed, one, placed } from '../drawing';
 import type { IntervalOption, IntervalQuestion } from '../interval/questions';
 import { signsOf } from '../keysig/signatures';
 import { nameOf } from '../pitch/names';
@@ -22,7 +22,7 @@ import { shuffle } from '../random';
 import type { FamilyDraw } from '../v2/rounds';
 import { MINOR_SCALES, type MinorId, minorName, relativeOf, runOn, upperStretch } from './minor-scales';
 import { bankItem, scaleSequence, SPELLING_BANK } from './scale-sequence';
-import { family, leastUsed, tonicFor, type Tonics, wayFor } from './t11-common';
+import { family, tonicFor, type Tonics, wayFor } from './t11-common';
 import { spellWhole } from './t11-structure';
 
 const nameOption = (p: PitchedNote): PitchOption => ({ kind: 'name', name: nameOf(p) });

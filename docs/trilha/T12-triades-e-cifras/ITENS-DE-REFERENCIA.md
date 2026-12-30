@@ -46,9 +46,9 @@ Exemplos originais por família, não banco estático ou prova validada. Onde op
 | TR40 / T12.7.N2 | producao | Dó–Mi–Sol para diminuta → Dó–Mi♭–Sol♭ | Duas grafias finais ✓; uma correta ~ | Abaixe terça e quinta um ST. |
 | TR41 / T12.7.N2 | visual | Am para Am(♭5): abaixar terça / elevar terça / abaixar quinta / elevar quinta → abaixar quinta | Operação única | A terça continua menor. |
 | TR42 / T12.7.N2 | visual | Dó aumentado: Sol♯ / Lá♭ / Sol / Lá → Sol♯ | Grafia exata | Lá♭ tem o mesmo som, mas não é a quinta escrita. |
-| TR43 / T12.7.N3 | producao | Clave de fá Ré3, D(♯5) → Fá♯3 e Lá♯3 | Duas posições e alterações ✓; uma nota exata ou ambas alturas com grafia errada ~; restantes ✗ | A terça é Fá♯ e a quinta é Lá♯. |
-| TR44 / T12.7.N3 | visual | Cm em sol: Dó4–Mi♭4–Sol4 entre três variações de terça/quinta → correta | Pauta exata | A terça deve ser Mi♭. |
-| TR45 / T12.7.N3 | visual | C correto, Dm correto, F(♯5) com Ré♭ no lugar de Dó♯, G correto → F(♯5) | Único erro | Ré♭ não ocupa a quinta escrita de Fá. |
+| TR43 / T12.7.N4 | producao | Clave de fá Ré3, D(♯5) → Fá♯3 e Lá♯3 | Duas posições e alterações ✓; uma nota exata ou ambas alturas com grafia errada ~; restantes ✗ | A terça é Fá♯ e a quinta é Lá♯. |
+| TR44 / T12.7.N4 | visual | Cm em sol: Dó4–Mi♭4–Sol4 entre três variações de terça/quinta → correta | Pauta exata | A terça deve ser Mi♭. |
+| TR45 / T12.7.N4 | visual | C correto, Dm correto, F(♯5) com Ré♭ no lugar de Dó♯, G correto → F(♯5) | Único erro | Ré♭ não ocupa a quinta escrita de Fá. |
 | TR46 / T12.8.N1 | visual | Mi4–Sol4–Dó5 → Mi / Sol / Dó / Lá → Dó | Raiz nominal | Reorganizando por terças, Dó–Mi–Sol. |
 | TR47 / T12.8.N1 | visual | Sol3–Dó4–Mi4 → Dó / Mi / Sol → Sol | Nota mais grave real | Sol é a nota mais grave; não é a fundamental. |
 | TR48 / T12.8.N1 | visual | Dó4 Mi4 Sol4 → Dó4 Sol4 Mi5 / Mi4 Sol4 Dó5 / Dó4 Mi♭4 Sol4 → primeira | Ordem com mesmo conjunto e baixo | Dó continua no baixo e a qualidade não muda. |
@@ -73,7 +73,7 @@ Exemplos originais por família, não banco estático ou prova validada. Onde op
 | TR67 / T12.10.N2 | auditiva | Compasso 1 C (Dó4 Mi4 Sol4); compasso 2 Am (Lá3 Dó4 Mi4), raiz Lá; A/Am/Am(♭5) → Am | Cifra da qualidade ouvida no alvo | No segundo compasso, a terça de Lá é menor. |
 | TR68 / T12.10.N2 | visual | C/E por 4 tempos em 4/4 → Mi4 Sol4 Dó5 em semibreves entre opções com Dó no baixo, Cm/E♭ e mínimas + pausa → primeira | Notas, baixo quando indicado e duração exatos | Mi está no baixo e a semibreve ocupa quatro tempos. |
 | TR69 / T12.10.N2 | visual | Em Dó maior aparece Am: raiz Lá / tônica Lá / Am torna música menor / Am é tríade maior → raiz Lá | Única afirmação factual | Um acorde pode ter raiz diferente da tônica. |
-| TR70 / T12.7.N4 | visual | Ddim, F+, A° ↔ Dm(♭5), F(♯5), Am(♭5), com legenda. | 3 pares ✓; 1 ~; 0 ✗ (2 impossíveis em permutação completa). | A escrita do símbolo muda, não as notas quando a legenda é essa. |
-| TR71 / T12.7.N4 | visual | C° sem legenda → não dá para garantir só três notas; distratores: sempre maior, sempre três notas, sempre aumentado. | Leitura canônica exata com legenda; sem legenda não é possível garantir apenas três notas. Sem parcial. | Confira a convenção do material ou as notas realizadas. |
-| TR72 / T12.7.N4 | visual | C♯: raiz Dó♯; C(♯5): raiz Dó, quinta aumentada; G+: aumentada de Sol; Ddim: maior de Ré → último. | Único cartão incorreto; sem parcial. | Acidente junto à letra altera a raiz; o da quinta modifica um componente. |
-| TR73 / T12.7.N4 | producao | E+ com legenda aumentada, Mi4 fixo → Sol♯4 e Si♯4 (tecla Dó5). | Duas alturas corretas ✓; uma correta sem extra ~; nenhuma ou extra ✗; ordem livre. | Mi aumentado tem terça maior e quinta aumentada; Si♯ e Dó soam na mesma tecla. |
+| TR70 / T12.7.N3 | visual | D−, D°, Daug ↔ Dm, Dm(♭5), D(♯5), com a legenda “Neste material, ° e dim indicam acordes de três notas.” | 3 pares ✓; 1 ~; 0 ✗. | A letra é a mesma; o sinal depois dela mostra a qualidade. |
+| TR71 / T12.7.N3 | visual | C° sem legenda, com o aviso “O material não explica este símbolo” → pode ser a tríade ou um acorde de quatro notas / é sempre a tríade diminuta / é sempre um acorde de quatro notas / é Dó menor → primeira. | Única alternativa correta; sem parcial. | Alguns materiais usam ° para três notas; outros, para quatro. (Nos casos A e C, o feedback explica a cifra mostrada.) |
+| TR72 / T12.7.N3 | visual | C♯: fundamental Dó♯ / C(♯5): Dó aumentado / Gaug: Sol aumentado / Dmin: Ré maior → último. | Único cartão incorreto; sem parcial. | min indica terça menor: Dmin é Ré menor. |
+| TR73 / T12.7.N3 | producao | E+, Mi4 fixo → Sol♯4 e Si♯4 (tecla do Dó5). | Duas alturas corretas ✓; uma correta sem extra ~; nenhuma ou com extra ✗; ordem livre. | Mi aumentado tem terça maior e quinta aumentada. |

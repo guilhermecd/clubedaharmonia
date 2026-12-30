@@ -14,7 +14,7 @@
 - [T10 — Intervalos](T10-intervalos/README.md) — especificação aprovada pelo proprietário (20/12/2026) e implementada (Fase 12, em revisão): aberta na homologação, sem autorização para produção; V1–V5 pendentes. [Implementação](T10-intervalos/IMPLEMENTACAO.md); [registro de aprovação](T10-intervalos/APROVACAO-E-INTEGRACAO.md).
 - [T11 — Escalas menores](T11-escalas-menores/README.md) — especificação aprovada pelo proprietário (20/12/2026) e implementada (Fase 13, aprovada no PR #90): aberta na homologação, sem autorização para produção; V1–V5 pendentes. [Implementação](T11-escalas-menores/IMPLEMENTACAO.md); [registro de aprovação](T11-escalas-menores/APROVACAO-E-INTEGRACAO.md).
 
-- [T12 — Tríades e cifras](T12-triades-e-cifras/README.md) — Especificação pedagógica v2.0 candidata, não implementada/ativa; V1–V5 pendentes. [Encerramento da Trilha 1](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md).
+- [T12 — Tríades e cifras](T12-triades-e-cifras/README.md) — Especificação pedagógica v2.1 candidata, não implementada/ativa; V1–V5 pendentes. [Encerramento da Trilha 1](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md).
 
 T1–T4 têm v2.0 oficial na pasta principal; T5–T7 também usam a pasta principal para a especificação documental vigente, com estados de implementação distintos. Histórico no Git.
 
@@ -49,7 +49,7 @@ A T5 v2.0 possui fonte documental consolidada na pasta principal; as duas varian
 
 T6 candidata v2.1 propõe +3 níveis/objetivos/receitas/rodadas D11 e híbrido em relação à v2.0. Não atualizar totais oficiais antes de aprovação. Implementada na fase 8 ([registro](T6-compasso-simples/IMPLEMENTACAO.md)), o que não equivale a aprovação. [T6](T6-compasso-simples/README.md).
 
-## Recontagem de referência — 29/12/2026, T12 v2.0 candidata
+## Recontagem de referência — 29/12/2026, confirmada na T12 v2.1 candidata
 
 | Etapa | Partes | Níveis | Objetivos | Famílias declaradas/usadas | Receitas | D11 | Híbrido |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -64,9 +64,11 @@ T6 candidata v2.1 propõe +3 níveis/objetivos/receitas/rodadas D11 e híbrido e
 | T9 | 9 | 22 | 25 | 63/62 | 24 | 32 | 23 |
 | T10 | 11 | 28 | 28 | 79/79 | 30 | 40 | 29 |
 | T11 | 10 | 23 | 23 | 48/48 | 25 | 34 | 24 |
-| T12 v2 candidata | 11 | 25 | 25 | 73/73 | 27 | 37 | 26 |
+| T12 v2.1 candidata | 11 | 25 | 25 | 73/73 | 27 | 37 | 26 |
 | Projeção | 111 | 252 | 255 | 576/575 | 268 | 375 | 264 |
 
 Base 6b316f5: projeções geradas de CONFIGURACAO.yaml em packages/games/src/trail/generated/t1.ts a t11.ts, confrontadas com YAML. T9 25 objetivos, 22 níveis, AC58 declarada sem receita. Receita = composição regular ou variante A/B/C distinta por configuração, não rodadas. T6 candidata v2.1 implementada em homologação soma +3 níveis/objetivos/receitas/rodadas sobre contagem histórica; T5 conta duas variantes de revisão adicionais. Base histórica 236 + 26 = 262 receitas, não 264 do índice; origem exata de 264 não demonstrada. Atual 241 + 27 = 268. Contagem não aprova T6 nem altera etapas anteriores. C01–C23 oficiais, C24 proposta: 24 competências se integrada. Híbrido inativo.
 
 [Especificação T12](T12-triades-e-cifras/FICHA.md) e [encerramento](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md). Quadros anteriores históricos, não totais da base atual. Nenhuma alteração de YAML T1–11.
+
+Revisão documental T12 2.1 (30/12/2026, base main `42b85ae`, PR #91 integrado): O25 passa a T12.7.N3 e O15 a T12.7.N4; exposição de variantes nos cartões T12.3–6, avaliação a partir de N3. Todos os totais do quadro permanecem inalterados. Nenhuma alteração de outras etapas ou ativação.

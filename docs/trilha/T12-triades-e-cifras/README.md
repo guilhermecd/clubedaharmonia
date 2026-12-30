@@ -1,6 +1,6 @@
 # T12 — Tríades e cifras
 
-29/12/2026 · autoria 2.0 candidata, não implementada/ativa; V1–V5 pendentes. Base main 6b316f5 (PR #90 integrado); metodologia v3.4, matriz oficial v0.12, extensão C24 v0.13 candidata, contrato v1.3. Revisão exclusivamente documental.
+30/12/2026 · autoria 2.1 candidata, não implementada/ativa; V1–V5 pendentes. Base main 42b85ae (PR #91 integrado); metodologia v3.4, matriz oficial v0.12, extensão C24 v0.13 candidata, contrato v1.3. Revisão exclusivamente documental.
 
 11 partes, 25 níveis/objetivos, 73 famílias, 27 receitas (24 regulares + A/B/C), 37 rodadas D11 / 26 híbrido inativo, 370/260 itens mínimos. Sete mecânicas existentes/adaptadas; C24 proposta. 
 
@@ -38,4 +38,4 @@ A ficha é normativa para regras e gabaritos; YAML para dados estruturados desta
 - [Cartões e objetivos do aluno](CARTOES-E-OBJETIVOS-ALUNO.md)
 - [Figurinhas](FIGURINHAS.md)
 
-Autoria 2.0 por mudança de objetivo obrigatório, nível, receita, revisão e evidências. Não confundir com versão 3.4 da metodologia. IDs anteriores preservados; O25/TR70–73 adicionados. Não implementada, V1–V5 pendentes.
+Autoria 2.1 candidata: T12.7.N3 (O25, TR70–73, uma boa) avalia cifras alternativas após exposição nos cartões T12.3–6; T12.7.N4 (O15, TR43–45, duas boas) encerra a parte com escrita na pauta. Legenda sem resposta, novas regras TR70–73 e requisitos futuros documentados. IDs, receitas em quantidade, rodadas e totais da Trilha 1 inalterados. Não confundir com versão 3.4 da metodologia. Não implementada, V1–V5 pendentes.

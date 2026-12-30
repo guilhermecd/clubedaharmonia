@@ -1,6 +1,6 @@
 # T12 — Objetivos de aprendizagem
 
-29/12/2026 · autoria 2.0 candidata, não implementada/ativa; V1–V5 pendentes. Base main 6b316f5 (PR #90 integrado); metodologia v3.4, matriz oficial v0.12, extensão C24 v0.13 candidata, contrato v1.3. Revisão exclusivamente documental.
+30/12/2026 · autoria 2.1 candidata, não implementada/ativa; V1–V5 pendentes. Base main 42b85ae (PR #91 integrado); metodologia v3.4, matriz oficial v0.12, extensão C24 v0.13 candidata, contrato v1.3. Revisão exclusivamente documental.
 
 Objetivo = operação, condição e evidência; não confundir família com objetivo nem item. Todos os níveis obedecem D11/D17.
 
@@ -20,8 +20,8 @@ Objetivo = operação, condição e evidência; não confundir família com obje
 | O12 / T12.6.N2 | Construir e cifrar tríades aumentadas. Traduzir símbolo e grafia; reconhecer limite enarmônico. | T10.6–7, T12.3 | TR34, TR35, TR36 | 8/10 ✓; 2 boa(s). Recuperar pela relação explícita: Ré♯ é a quinta aumentada de Sol. |
 | O13 / T12.7.N1 | Classificar quatro qualidades sem depender da raiz. Alternar raízes, grafias e formatos; reparar erro de qualidade. | T12.3–6, T3/4, T7/T10 | TR37, TR38, TR39 | 8/10 ✓; 1 boa(s). Recuperar pela relação explícita: Terça menor e quinta diminuta. |
 | O14 / T12.7.N2 | Transformar uma tríade mantendo a fundamental. Corrigir terça e/ou quinta; diferenciar mudança de qualidade de grafia enarmônica. | T12.3–6, T3/4, T7/T10 | TR40, TR41, TR42 | 8/10 ✓; 1 boa(s). Recuperar pela relação explícita: Abaixe terça e quinta um ST. |
-| O15 / T12.7.N3 | Produzir tríades em pauta nas duas claves. Escrever notas simultâneas com acidente correto em estado fundamental fechado, sem armadura. | T12.3–6, T3/4, T7/T10 | TR43, TR44, TR45 | 8/10 ✓; 1 boa(s). Recuperar pela relação explícita: A terça é Fá♯ e a quinta é Lá♯. |
-| O25 / T12.7.N4 | Interpretar equivalências com legenda, distinguir acidente da raiz e quinta, reconhecer indeterminação de °/dim sem legenda e produzir duas alturas móveis. | T12.2–7.N3 | TR70, TR71, TR72, TR73 | 8/10 ✓; 2 boas. Recuperar pela legenda e contraste de estruturas. |
+| O25 / T12.7.N3 | Reconhecer variantes das quatro qualidades, interpretar °/dim pelo contexto, distinguir acidente da raiz de alteração da quinta e construir tríades equivalentes. | T12.2 a T12.7.N2 | TR70, TR71, TR72, TR73 | 8/10 ✓; 1 boa. Recuperar por contraste de estruturas e contexto do símbolo, sem revelar qualidade na legenda. |
+| O15 / T12.7.N4 | Produzir tríades em pauta nas duas claves. Escrever notas simultâneas com acidente correto em estado fundamental fechado, sem armadura. | T12.3–6, T3/4, T7/T10 | TR43, TR44, TR45 | 8/10 ✓; 2 boa(s). Recuperar pela relação explícita: A terça é Fá♯ e a quinta é Lá♯. |
 | O16 / T12.8.N1 | Identificar baixo e fundamental de tríades em diferentes disposições. Reconstruir ordem tertiana a partir de grafia; não pressupor nota mais grave como raiz. | T12.7, T10.8 apenas como contraste | TR46, TR47, TR48 | 8/10 ✓; 1 boa(s). Recuperar pela relação explícita: Reorganizando por terças, Dó–Mi–Sol. |
 | O17 / T12.8.N2 | Classificar e construir inversões em estado fechado. Distinguir 0/1/2; especificar baixo e ordem quando solicitada. | T12.7, T10.8 apenas como contraste | TR49, TR50, TR51 | 8/10 ✓; 1 boa(s). Recuperar pela relação explícita: Fá é a terça de Ré. |
 | O18 / T12.8.N3 | Interpretar cifras com baixo indicado e distinguir disposição. Ler e escrever barra para baixo que integra tríade; reconhecer limite de cifra sem oitava. | T12.7, T10.8 apenas como contraste | TR52, TR53, TR54 | 8/10 ✓; 2 boa(s). Recuperar pela relação explícita: C é Dó maior e E é o baixo Mi. |

@@ -1,6 +1,6 @@
 # T12 · Tríades e cifras
 
-29/12/2026 · autoria 2.0 candidata, não implementada/ativa; V1–V5 pendentes. Base main 6b316f5 (PR #90 integrado); metodologia v3.4, matriz oficial v0.12, extensão C24 v0.13 candidata, contrato v1.3. Revisão exclusivamente documental.
+30/12/2026 · autoria 2.1 candidata, não implementada/ativa; V1–V5 pendentes. Base main 42b85ae (PR #91 integrado); metodologia v3.4, matriz oficial v0.12, extensão C24 v0.13 candidata, contrato v1.3. Revisão exclusivamente documental.
 
 11 partes, 25 níveis/objetivos, 73 famílias, 27 receitas (24 regulares + A/B/C), 37 rodadas D11 / 26 híbrido inativo, 370/260 itens mínimos. Sete mecânicas existentes/adaptadas; C24 proposta. 
 
@@ -21,7 +21,7 @@
 
 ## Escopo, dependências e regras musicais
 
-Domínio obrigatório: conceito de tríade tertiana (três classes de altura, mesmo com possíveis duplicações em música real), quatro qualidades, grafia e construção em teclado e pauta, cifras (incluindo leitura contextual de variantes de três notas), estado fundamental e duas inversões, baixo indicado, escuta relativa e aplicação elementar. Exposição: outras organizações de acordes, disposição aberta, duplicação (não avaliada como construção), outras variantes de cifra além das quatro avaliadas em O25 e simetria da aumentada; identificação auditiva com referência. Futuro: campo harmônico completo, graus romanos, função, progressão/cadências, tétrades, sus, acordes com notas acrescentadas, baixos não pertencentes, vozes múltiplas, dobramentos avaliados, condução de vozes, acidentes duplos, transposição formal e modalismo. Não exigir instrumento físico, canto ou resposta cronometrada. A idade não restringe conteúdo.
+Domínio obrigatório: conceito de tríade tertiana (três classes de altura, mesmo com possíveis duplicações em música real), quatro qualidades, grafia e construção em teclado e pauta, cifras (incluindo leitura contextual de variantes de três notas), estado fundamental e duas inversões, baixo indicado, escuta relativa e aplicação elementar. Exposição: outras organizações de acordes, disposição aberta, duplicação (não avaliada como construção), outras variantes de cifra além das avaliadas em O25 (maj/M, min/−, °/dim, +/aug/aum) e simetria da aumentada; identificação auditiva com referência. Futuro: campo harmônico completo, graus romanos, função, progressão/cadências, tétrades, sus, acordes com notas acrescentadas, baixos não pertencentes, vozes múltiplas, dobramentos avaliados, condução de vozes, acidentes duplos, transposição formal e modalismo. Não exigir instrumento físico, canto ou resposta cronometrada. A idade não restringe conteúdo.
 
 T7 C17–19: distância, acidente, enarmonia; T8 C20: graus/tônica/maior; T9 C21: armadura e sinais locais (não inferir tonalidade isolada); T10 C22.a–f/h/i: simultaneidade, número, qualidade, 3M/3m, 5J/5A/5d, produção e escuta; T11 C23.a/e/f: menor natural/harmônica/melódica, graus 1/3/5 invariantes da tônica. T10.8 inversão intervalar não prova inversão de acorde. T2–4 teclado/claves e registro; T5–6 duração e compasso. Oferecer 1–3 itens de recuperação: Dó–Mi♭ vs Dó–Ré♯ (T7/T10), quinta de Ré com 6/7/8 ST (T10), seleção 1/3/5 de Lá menor (T11). Se falhar, exemplo guiado e novo item; sem gate novo.
 
@@ -36,7 +36,7 @@ T7 C17–19: distância, acidente, enarmonia; T8 C20: graus/tônica/maior; T9 C2
 | Diminuta | 3m/5d = 3/6 | 3+3 | Cm(♭5) | Dó–Mi♭–Sol♭ |
 | Aumentada | 3M/5A = 4/8 | 4+4 | C(♯5) | Dó–Mi–Sol♯ |
 
-Política: letra maiúscula A–G; acidente da fundamental imediatamente depois; `m` minúsculo para menor; ausência de sufixo para maior; `m(♭5)` para tríade diminuta e `(♯5)` para aumentada. ASCII `b/#` aceitos em entrada textual quando normalizados para ♭/♯; não alterar grafia enarmônica. `dim`, `°`, `+`, `aug`, `aum`, `M`, `maj` e `-` são variantes encontradas em práticas diversas, não canônicas na etapa. `°`/`dim` podem indicar acorde de sétima diminuta em convenções brasileiras, portanto não oferecer como equivalentes inequívocos sem legenda explícita. `m7(♭5)` é outra estrutura (quatro classes) e não aceita. `C7`, `Cmaj7` ficam para depois. Não ensinar M/maj como sufixo obrigatório; não interpretar maiúscula da raiz como qualidade. Barra indica baixo: C/E = Dó maior com Mi no baixo, C/G segunda; C/C redundante, aceitar só se pergunta explicitamente permite baixo da raiz; produção canônica usa C. A cifra não fixa oitava, ordem superior, ritmo, duplicações, instrumento. No exercício, baixo da tríade apenas; não declarar que toda cifra com barra é inversão em música real.
+Política: letra maiúscula A–G; acidente da fundamental imediatamente depois; `m` minúsculo para menor; ausência de sufixo para maior; `m(♭5)` para tríade diminuta e `(♯5)` para aumentada. ASCII `b/#` aceitos em entrada textual quando normalizados para ♭/♯; não alterar grafia enarmônica. `dim`, `°`, `+`, `aug`, `aum`, `M`, `maj`, `min` e `−` são variantes encontradas em práticas diversas, não canônicas na etapa. `°`/`dim` podem indicar acorde de sétima diminuta em convenções brasileiras, portanto não oferecer como equivalentes inequívocos sem legenda explícita. `m7(♭5)` é outra estrutura (quatro classes) e não aceita. `C7`, `Cmaj7` ficam para depois. As variantes são exposição nos cartões de T12.3–6 e avaliadas somente a partir de T12.7.N3 (O25); C, Cm, Cm(♭5) e C(♯5) continuam a escrita padrão do Clube. Não ensinar M/maj como sufixo obrigatório; não interpretar maiúscula da raiz como qualidade. Barra indica baixo: C/E = Dó maior com Mi no baixo, C/G segunda; C/C redundante, aceitar só se pergunta explicitamente permite baixo da raiz; produção canônica usa C. A cifra não fixa oitava, ordem superior, ritmo, duplicações, instrumento. No exercício, baixo da tríade apenas; não declarar que toda cifra com barra é inversão em música real.
 
 ![Estruturas](figuras/01-estruturas.svg)
 ![Inversões](figuras/02-inversoes.svg)
@@ -98,7 +98,7 @@ Registros: C4=MIDI60 interno; pauta sol Lá3–Dó6, fá Dó2–Mi4, até duas s
 Piano inicial, três vozes sem clipping. Bloco: ataque simultâneo, 900ms; arpejo: 400ms por nota, ataques 0/500/1000ms, fim 1400ms; intervalo entre estímulos 700ms. Igualar janela total dentro de cada comparação, preencher silêncio se preciso; comparar arpejos com arpejos e blocos com blocos quando qualidade é alvo; apresentação é diferença relevante somente quando explicitamente avaliada. Controlar envelope, nível percebido (não simplesmente mesmo ganho por nota), duração, ritmo, número de ataques, timbre, faixa de registro, direção, posição do alvo, presença de referência e ruído. Usar todos os quatro tipos nos mesmos estratos de raiz e registro em classificação; rejeitar confusão por extremos de altura, timbre exclusivo ou posição. Variar timbre entre itens após piano, violão/xilofone somente se sustentação e audibilidade validadas. Comparações homônimas têm mesma raiz, mesma forma e registro; comparação por qualidade entre raízes usa referência diferente e testes com raiz comum. Para inversões, raiz sonora e qualidade explícitas; variar baixo MIDI entre exemplos, não ensinar a regra “mais grave = estado fundamental”. Referência não dá o gabarito do baixo. Na aumentada jamais pedir raiz/inversão isolada sem referência; verificar classes de baixo em relação à raiz dada. Não atribuir grafia por áudio; não mostrar nomes-alvo, tecla iluminada, animação sincronizada, forma de onda, duração distinta, rótulo ou posição reveladora. A reprodução completa deve habilitar confirmação; replay livre e interrupção ao avançar; registrar reprodução real, falha, ajuda, momento, modalidade. Se som desligado/indisponível, não pontuar erro ou ouvido; substituir ou rodada inconclusiva. Não usar músicas ou gravações protegidas; áudio gerado de notas originais. Tempos e faixa são hipóteses, não medições nem mudança dos parâmetros T10/T11.
 
 ## Progressão e receitas
-D11: 10 válidos independentes, ≥8 ✓, ~ não pontua, 1 boa por nível, 2 acumuladas no último regular, 3 na revisão A/B/C. D17: falha repete receita com estímulos novos e não apaga boas; abandono/invalidação não avança. Híbrido experimental: uma boa por nível regular, A/B na revisão, inativo. Nunca bloquear por CP, revisão espaçada ou laboratório. Rodada regular 3 famílias em cotas 4/3/3 (exceção T12.7.N4: quatro famílias 3/3/2/2); ordem sorteada, máximo 3 iguais consecutivas. Não usar Sim/Não. Cotas de jogos longos até 3 por jogo, principal até 4; declarar principal o jogo da primeira família com 4, quando houver; nenhum outro longo excede 3. Revisão com dez famílias distintas (exceção), uma por origem, duas escutas e produção; não transplantar cotas do nível de origem. Balancear seleção simples por aridade piso/teto, excedentes rotativos entre rodadas, preservando ordem semântica; se impossível, regenerar ou registrar exceção previamente aprovada, não relaxar silenciosamente. Em múltiplos áudios igualar posição de gabarito por conjunto de aridade. Invalidação: equivalente inédito mesmo objetivo e modalidade; se não disponível, rodada inconclusiva sem penalização. Registre primeira resposta independente, versão, origem, família, competência e dimensão, modalidade, componentes, ajuda, validade, timestamp, intervalo, resultado. Uma questão conta uma vez.
+D11: 10 válidos independentes, ≥8 ✓, ~ não pontua, 1 boa por nível, 2 acumuladas no último regular, 3 na revisão A/B/C. D17: falha repete receita com estímulos novos e não apaga boas; abandono/invalidação não avança. Híbrido experimental: uma boa por nível regular, A/B na revisão, inativo. Nunca bloquear por CP, revisão espaçada ou laboratório. Rodada regular 3 famílias em cotas 4/3/3 (exceção T12.7.N3: quatro famílias 3/3/2/2); ordem sorteada, máximo 3 iguais consecutivas. Não usar Sim/Não. Cotas de jogos longos até 3 por jogo, principal até 4; declarar principal o jogo da primeira família com 4, quando houver; nenhum outro longo excede 3. Revisão com dez famílias distintas (exceção), uma por origem, duas escutas e produção; não transplantar cotas do nível de origem. Balancear seleção simples por aridade piso/teto, excedentes rotativos entre rodadas, preservando ordem semântica; se impossível, regenerar ou registrar exceção previamente aprovada, não relaxar silenciosamente. Em múltiplos áudios igualar posição de gabarito por conjunto de aridade. Invalidação: equivalente inédito mesmo objetivo e modalidade; se não disponível, rodada inconclusiva sem penalização. Registre primeira resposta independente, versão, origem, família, competência e dimensão, modalidade, componentes, ajuda, validade, timestamp, intervalo, resultado. Uma questão conta uma vez.
 
 ## Partes, níveis e famílias (especificação normativa)
 
@@ -166,7 +166,7 @@ Receita: TR10×4, TR11×3, TR12×3.
 
 Pré-requisito: T10.5/7, T8, T12.1–2. Dimensão C24.c.
 
-Cartão: Dó–Mi–Sol: 3M e 3m empilhadas, 3M e 5J desde Dó. Na cifra, C já significa Dó maior. Ouça e compare a terça.
+Cartão: Dó–Mi–Sol: 3M e 3m empilhadas, 3M e 5J desde Dó. Na cifra, C já significa Dó maior. Ouça e compare a terça. Você também pode encontrar Fmaj ou FM. É o mesmo Fá maior.
 
 #### T12.3.N1 · O05 — Reconhecer a estrutura da tríade maior
 
@@ -196,7 +196,7 @@ Receita: TR16×4, TR17×3, TR18×3.
 
 Pré-requisito: T11, T10.5, T12.3. Dimensão C24.d.
 
-Cartão: Dó–Mi♭–Sol: 3m+3M, desde a fundamental 3m/5J. Cm é Dó menor. Comparar com C: só a terça muda.
+Cartão: Dó–Mi♭–Sol: 3m+3M, desde a fundamental 3m/5J. Cm é Dó menor. Comparar com C: só a terça muda. Você também pode encontrar Gmin ou G−. É o mesmo Sol menor.
 
 #### T12.4.N1 · O07 — Classificar e discriminar maior e menor de mesma fundamental
 
@@ -226,7 +226,7 @@ Receita: TR22×4, TR23×3, TR24×3.
 
 Pré-requisito: T10.6–7, T12.4. Dimensão C24.e.
 
-Cartão: Si–Ré–Fá: duas terças menores, quinta diminuta. Bm(♭5) representa só estas três notas. Não confundir com acorde de sétima diminuta, que será estudado depois.
+Cartão: Si–Ré–Fá: duas terças menores, quinta diminuta. Bm(♭5) representa só estas três notas. Não confundir com acorde de sétima diminuta, que será estudado depois. E° e Edim podem indicar este acorde ou outro, de quatro notas. Confira o material ou pergunte ao professor.
 
 #### T12.5.N1 · O09 — Identificar e ouvir a diferença entre menor e diminuta
 
@@ -256,7 +256,7 @@ Receita: TR28×4, TR29×3, TR30×3.
 
 Pré-requisito: T10.6–7, T12.3. Dimensão C24.f.
 
-Cartão: Dó–Mi–Sol♯: duas terças maiores e quinta aumentada. C(♯5) indica maior com quinta elevada. No som, três terças maiores completam a oitava; sem grafia ou referência não determine a fundamental.
+Cartão: Dó–Mi–Sol♯: duas terças maiores e quinta aumentada. C(♯5) indica maior com quinta elevada. No som, três terças maiores completam a oitava; sem grafia ou referência não determine a fundamental. Você também pode encontrar Daug, Daum ou D+. É o mesmo Ré aumentado.
 
 #### T12.6.N1 · O11 — Reconhecer a aumentada e o contraste com maior
 
@@ -286,7 +286,7 @@ Receita: TR34×4, TR35×3, TR36×3.
 
 Pré-requisito: T12.3–6, T3/4, T7/T10. Dimensão C24.g.
 
-Cartão: Tabela 1–3–5, terças consecutivas e distâncias. Uma tecla pode representar duas grafias; a pauta e o nome distinguem. Transformar muda altura, não necessariamente o nome-base.
+Cartão: Tabela 1–3–5, terças consecutivas e distâncias. Uma tecla pode representar duas grafias; a pauta e o nome distinguem. Transformar muda altura, não necessariamente o nome-base. Gmin = Gm; Gaug = G(♯5). G° só garante três notas quando o material explica. C♯ não é C(♯5).
 
 #### T12.7.N1 · O13 — Classificar quatro qualidades sem depender da raiz
 
@@ -312,9 +312,21 @@ Receita: TR40×4, TR41×3, TR42×3.
 
 **TR42 · lightning · visual** — Qual grafia corresponde à estrutura, mesmo som no teclado?. Pares enarmônicos da nota alterada e outros distractores; a raiz e a qualidade determinam o nome-base. Resposta: Grafia exata. Exemplo: Dó aumentado: Sol♯ / Lá♭ / Sol / Lá → Sol♯. Feedback: Lá♭ tem o mesmo som, mas não é a quinta escrita.
 
-#### T12.7.N3 · O15 — Produzir tríades em pauta nas duas claves
+#### T12.7.N3 · O25 — Cifras alternativas e contexto
 
-Condição e dificuldade nova: Escrever notas simultâneas com acidente correto em estado fundamental fechado, sem armadura. D11: 1 boa; piloto: 1.
+Pré-requisito: T12.2 a T12.7.N2. D11: 1 boa; híbrido: 1. C24.g. Reconhecer variantes das quatro qualidades, interpretar °/dim pelo contexto, distinguir acidente da raiz de alteração da quinta e construir tríades equivalentes. Manter C, Cm, Cm(♭5), C(♯5) na produção textual. A única legenda avaliativa de TR70–73 é “Neste material, ° e dim indicam acordes de três notas.”; aparece somente quando houver ° ou dim, exceto no caso B de TR71. Os casos B e C de TR71 trazem o mesmo aviso “O material não explica este símbolo”, para que o aviso não entregue a resposta. Não dar legenda para min, −, maj, M, aug, aum ou +; não traduzir a qualidade na legenda. Sem explicação, °/dim pode ser a tríade ou um acorde de quatro notas, cuja composição não é avaliada. Teclado por alturas. Receita TR70×3, TR71×3, TR72×2, TR73×2.
+
+**TR70 · pairs · visual** — Associe cada cifra alternativa à forma do Clube. Três pares bijetivos com a mesma fundamental e três qualidades diferentes, para que a letra não revele a resposta. Variantes: maior maj/M; menor min/−; diminuta °/dim; aumentada +/aug/aum. Usar somente acordes do catálogo: Si não tem aumentada e Mi♭ não tem diminuta. Não usar M no mesmo quadro que tenha a menor; nesse caso, usar maj. Nunca duas variantes da mesma qualidade no quadro. Variar fundamental e trio de qualidades entre as três questões da rodada; embaralhar os lados independentemente. A única legenda é “Neste material, ° e dim indicam acordes de três notas.”, exibida somente se houver ° ou dim. As demais variantes não recebem legenda. Resposta: 3 pares ✓; 1 ~; 0 ✗. Exemplo: D−, D°, Daug ↔ Dm, Dm(♭5), D(♯5), com a legenda “Neste material, ° e dim indicam acordes de três notas.”. Feedback: A letra é a mesma; o sinal depois dela mostra a qualidade.
+
+**TR71 · lightning · visual** — O que dá para afirmar sobre esta cifra? Na receita regular, uma questão de cada caso, em ordem sorteada: A) ° ou dim com a única legenda “Neste material, ° e dim indicam acordes de três notas.” → é a tríade diminuta; B) ° ou dim sem legenda, com o aviso “O material não explica este símbolo” → pode ser a tríade ou um acorde de quatro notas; C) min, −, aug ou + sem legenda, com o aviso “O material não explica este símbolo” → é a menor ou a aumentada, conforme a cifra. Não usar maj/M no caso C. Sempre quatro alternativas, com uma única correta; “Pode ser a tríade ou um acorde de quatro notas” aparece nos três casos. No caso B, incluir “É sempre a tríade diminuta” e “É sempre um acorde de quatro notas”. Não pedir as notas do acorde de quatro notas. Na revisão B, sortear um dos três casos; não fixar o caso B. Resposta: Única alternativa correta; sem parcial. Exemplo: C° sem legenda, com o aviso “O material não explica este símbolo” → pode ser a tríade ou um acorde de quatro notas / é sempre a tríade diminuta / é sempre um acorde de quatro notas / é Dó menor → primeira. Feedback: Alguns materiais usam ° para três notas; outros, para quatro. (Nos casos A e C, o feedback explica a cifra mostrada.)
+
+**TR72 · spot · visual** — Qual cartão interpreta incorretamente a cifra? Quatro cartões com cifra e interpretação; exatamente um errado, por raiz, acidente, qualidade ou equivalência. Usar variantes das quatro qualidades. Variar posição e tipo do erro. C♯ aparece só para leitura da raiz. Usar acordes do catálogo nas tarefas de qualidade; a leitura isolada de raiz não exige formar acorde. A única legenda “Neste material, ° e dim indicam acordes de três notas.” aparece apenas se houver ° ou dim; demais variantes sem legenda. Resposta: Único cartão incorreto; sem parcial. Exemplo: C♯: fundamental Dó♯ / C(♯5): Dó aumentado / Gaug: Sol aumentado / Dmin: Ré maior → último. Feedback: min indica terça menor: Dmin é Ré menor.
+
+**TR73 · find · producao** — Monte a tríade desta cifra. Em cada rodada, uma diminuta (° ou dim, com a única legenda “Neste material, ° e dim indicam acordes de três notas.”) e uma aumentada (+, aug ou aum, sem legenda). Raiz fixa; duas teclas distintas acima dela, a menos de uma oitava; catálogo elegível; sem som-gabarito nem grafia exigida. Resposta: Duas alturas corretas ✓; uma correta sem extra ~; nenhuma ou com extra ✗; ordem livre. Exemplo: E+, Mi4 fixo → Sol♯4 e Si♯4 (tecla do Dó5). Feedback: Mi aumentado tem terça maior e quinta aumentada.
+
+#### T12.7.N4 · O15 — Produzir tríades em pauta nas duas claves
+
+Condição e dificuldade nova: Escrever notas simultâneas com acidente correto em estado fundamental fechado, sem armadura. D11: 2 boas; piloto: 1.
 
 Receita: TR43×4, TR44×3, TR45×3.
 
@@ -323,18 +335,6 @@ Receita: TR43×4, TR44×3, TR45×3.
 **TR44 · lightning · visual** — Qual pauta representa a cifra?. Quatro acordes grafados na mesma clave e região; só um corresponde integralmente; variar qualidade e raiz. Resposta: Pauta exata. Exemplo: Cm em sol: Dó4–Mi♭4–Sol4 entre três variações de terça/quinta → correta. Feedback: A terça deve ser Mi♭.
 
 **TR45 · spot · visual** — Qual cartão tem grafia incorreta em relação à cifra?. Quatro pautas legíveis, todas uma nota alterada quando necessário, único erro nominal ou sonoro. Resposta: Único erro. Exemplo: C correto, Dm correto, F(♯5) com Ré♭ no lugar de Dó♯, G correto → F(♯5). Feedback: Ré♭ não ocupa a quinta escrita de Fá.
-
-#### T12.7.N4 · O25 — Cifras alternativas e contexto
-
-Pré-requisitos: T12.2–7.N3. D11: 2 boas; híbrido: 1. C24.g. Interpretar equivalência sob convenção explícita, detectar ausência de informação e realizar tríade sem depender do símbolo canônico. Manter C, Cm, Cm(♭5), C(♯5) na produção textual. Reconhecer °/dim quando o material define três notas, +/aum quando definidos como aumentada. Sem indicação, °/dim não garante três notas; não antecipar tétrades. Teclado por alturas. Receita TR70×3, TR71×3, TR72×2, TR73×2.
-
-**TR70 · pairs · visual** — Associe cada cifra alternativa à forma do Clube. Legenda de três notas: °/dim = diminuta, +/aum = aumentada. Três pares bijetivos, raízes distintas e duas qualidades presentes; catálogo elegível; ordem independente; sem equivalências duplicadas. Resposta: 3 pares ✓; 1 ~; 0 ✗ (2 impossíveis em permutação completa). Exemplo: Ddim, F+, A° ↔ Dm(♭5), F(♯5), Am(♭5), com legenda. Feedback: A escrita do símbolo muda, não as notas quando a legenda é essa.
-
-**TR71 · lightning · visual** — Qual interpretação é sustentada pelo contexto?. Alternar legenda de três notas e ausência explícita de legenda em °/dim; quatro opções sem equivalências. Sem legenda perguntar se é possível garantir três notas, nunca exigir composição de tétrade. Na receita B usar ausência de legenda; na regular pelo menos um caso com e um sem legenda. Resposta: Leitura canônica exata com legenda; sem legenda não é possível garantir apenas três notas. Sem parcial. Exemplo: C° sem legenda → não dá para garantir só três notas; distratores: sempre maior, sempre três notas, sempre aumentado. Feedback: Confira a convenção do material ou as notas realizadas.
-
-**TR72 · spot · visual** — Qual cartão interpreta incorretamente a cifra?. Quatro cartões com legenda expressa; exatamente um erro de raiz, acidente, qualidade ou equivalência; três interpretações corretas distintas. Alternar posição e tipo do erro; C♯ não equivale a C(♯5). Não exigir tríade fora do catálogo. Resposta: Único cartão incorreto; sem parcial. Exemplo: C♯: raiz Dó♯; C(♯5): raiz Dó, quinta aumentada; G+: aumentada de Sol; Ddim: maior de Ré → último. Feedback: Acidente junto à letra altera a raiz; o da quinta modifica um componente.
-
-**TR73 · find · producao** — Monte a tríade da cifra alternativa conforme a legenda. Legenda explícita de três notas, cifra e raiz fixa; duas teclas móveis distintas acima da raiz a menos de uma oitava; catálogo elegível, alternar diminuta/aumentada; sem som-gabarito nem grafia exigida. Resposta: Duas alturas corretas ✓; uma correta sem extra ~; nenhuma ou extra ✗; ordem livre. Exemplo: E+ com legenda aumentada, Mi4 fixo → Sol♯4 e Si♯4 (tecla Dó5). Feedback: Mi aumentado tem terça maior e quinta aumentada; Si♯ e Dó soam na mesma tecla.
 
 ### T12.8 — Fundamental, baixo e inversões
 
@@ -455,7 +455,7 @@ Receita: TR67×4, TR68×3, TR69×3.
 10 origens, duas escutas indispensáveis e pelo menos uma produção por receita; sem novo conteúdo. Rodadas A/B/C, ordem sorteada. Retomar origem em erro, não gerar domínio novo automaticamente.
 
 - A: TR01 (T12.1.N1), TR08 (T12.2.N1), TR13 (T12.3.N1), TR20 (T12.4.N1), TR28 (T12.5.N2), TR32 (T12.6.N1), TR37 (T12.7.N1), TR46 (T12.8.N1), TR55 (T12.9.N1), TR65 (T12.10.N1)
-- B: TR01 (T12.1.N1), TR09 (T12.2.N1), TR14 (T12.3.N1), TR24 (T12.4.N2), TR27 (T12.5.N1), TR33 (T12.6.N1), TR71 (T12.7.N4), TR54 (T12.8.N3), TR58 (T12.9.N2), TR66 (T12.10.N1)
+- B: TR01 (T12.1.N1), TR09 (T12.2.N1), TR14 (T12.3.N1), TR24 (T12.4.N2), TR27 (T12.5.N1), TR33 (T12.6.N1), TR71 (T12.7.N3), TR54 (T12.8.N3), TR58 (T12.9.N2), TR66 (T12.10.N1)
 - C: TR01 (T12.1.N1), TR10 (T12.2.N2), TR16 (T12.3.N2), TR23 (T12.4.N2), TR29 (T12.5.N2), TR35 (T12.6.N2), TR40 (T12.7.N2), TR48 (T12.8.N1), TR61 (T12.9.N3), TR68 (T12.10.N2)
 
 ## Laboratório de Acordes (proposta conceitual local, não bloqueio)
@@ -466,9 +466,9 @@ Reutilizar componentes do Laboratório de Escalas aprovado e das variantes exist
 
 Revisão opcional em dias 0/1/3/7/14: 1–3 itens, alternar reconhecimento, construção, escuta e contexto; registrar intervalo real, prática intermediária e ajuda; sem dívida. Dia 30 somente autorização específica. CP experimental: dois momentos prospectivos de 44 itens, ≥36/44 e ≥5/6 da dimensão i de escuta em cada, cobertura essencial correta; outros itens auditivos registrados sem compensação visual de i. Amostra em [validação](VALIDACAO-PEDAGOGICA.md), não gate nem certificação cruzada. Transferir para novas raízes, registros, claves, inversões, timbres calibrados e fragmentos originais equivalentes; distinguir aplicação inédita e recuperação após intervalo. Encerramento da Trilha 1 em [documento próprio](ENCERRAMENTO-TRILHA-1.md), sem nova etapa ou requisito de desbloqueio.
 
-## Requisitos da revisão 2.0
+## Requisitos da revisão 2.1
 
-N3 de T12.7 exige uma boa; N4 duas. Revisão B usa TR71 em vez de TR39; A/C preservadas. Cotas de contraste TR13/21/26/32 só nas receitas regulares. Não repetir assinatura semântica quando houver alternativas; variar posição de opções não cria problema novo. Memória das três últimas rodadas é preferência, não garantia em universo finito. Excluir exemplo resolvido do cartão dos itens independentes do nível; não excluir toda sua raiz/qualidade. Em universos finitos (letras, vetores, componentes) medir repetição em V3, não multiplicar artificialmente itens.
+T12.7.N3 (O25, cifras alternativas) exige uma boa; T12.7.N4 (O15, escrita na pauta), duas. Revisão B mantém TR71, agora com origem N3 e sorteio entre casos A, B e C; A/C preservadas. Cotas de contraste TR13/21/26/32 só nas receitas regulares. Não repetir assinatura semântica quando houver alternativas; variar posição de opções não cria problema novo. Memória das três últimas rodadas é preferência, não garantia em universo finito. Excluir exemplo resolvido do cartão dos itens independentes do nível; não excluir toda sua raiz/qualidade. Em universos finitos (letras, vetores, componentes) medir repetição em V3, não multiplicar artificialmente itens.
 
 Áudio: comparação antes de classificação autônoma; referência audível quando necessária; janela comparável de 1400 ms (bloco de 900 + 500 silêncio; arpejo 400 ms por nota, ataques a cada 500 ms); 700 ms entre estímulos. Calibrar nível percebido e duração; parâmetros candidatos. Faixa MIDI 48–79 para todas notas avaliativas; selecionar disposição elegível, não alterar gabarito. Testar alturas reais inclusive acidentes em teclas brancas. Replay sem custo, sem ouvido absoluto, emoções obrigatórias ou evidência independente de feedback.
 
@@ -477,3 +477,12 @@ TR54: baixo fixo fora da seleção; duas notas superiores, aceitar qualquer disp
 Plug and play: FICHA normativa, YAML fonte de dados. T12 fora de BUILT; não gerar TypeScript nem modificar código nesta entrega. Na implementação integrar configuração gerada e contratos vigentes; estender find para conjunto de notas e place para pauta multi-nota apenas se necessário, capacidades compartilhadas, não componentes específicos por ID. Preservar persistência de rodada, reenvio seguro, interrupção, feedback, acessibilidade e regras de disponibilidade. Treino livre/desafio diário seguem motor existente. Testar 360/390 px, 844×390 e 1280×800 com Pronto visível e alcançável; retestar T7–11 sem mudar conteúdo.
 
 [Cartões e objetivos para o aluno](CARTOES-E-OBJETIVOS-ALUNO.md) e [figurinhas](FIGURINHAS.md). Híbrido, CP, laboratório e recuperação espaçada experimentais/inativos, não gates. [Encerramento](ENCERRAMENTO-TRILHA-1.md) sem novo exame ou liberação automática de outra trilha.
+
+### Requisitos específicos para a implementação futura (sem programar nesta revisão)
+
+- Escrita padrão: a tríade diminuta deve ser exibida como `m(♭5)` e a aumentada como `(♯5)`. Atualmente `chord-symbols.ts` escreve ° e +; na futura implementação, selecionar a representação canônica da T12 sem mudar silenciosamente a convenção de outros jogos. As variantes de TR70–73 são estímulos intencionais, não o padrão de produção.
+- Sortear pelo catálogo de 34 acordes desta ficha e do YAML, não pelo filtro `hasUsualSpelling`, que barra E(♯5) e A(♯5). Não alterar esse filtro, pois o jogo Acordei depende dele.
+- Guardar na questão a cifra efetivamente exibida e a legenda (inclusive ausência; guardar o aviso nos casos B e C de TR71). Em TR70–73, elas compõem a identidade semântica usada na memória entre rodadas: a convenção e o caso alteram a interpretação. Nas demais famílias, mudar somente a escrita da cifra não cria uma questão nova. Em Pares e Ache o erro preservar as cifras de cada cartão e a legenda do quadro.
+- Guardar o baixo indicado separadamente da fundamental. Não inferir fundamental da nota grave nem confundir ausência de barra com uma nova grafia.
+
+A fundamentação bibliográfica registra escolhas de autoria anteriores; para o escopo obrigatório e a legenda avaliativa, esta revisão 2.1 é a proposta normativa. Nenhuma alteração de código, contrato ativo, filtro, BUILT ou ativação está autorizada por esta documentação.

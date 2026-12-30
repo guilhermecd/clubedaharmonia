@@ -1,8 +1,8 @@
 stage: T12
 title: Tríades e cifras
-version: '2.0'
-base_main_commit: 6b316f501e5b183c51037d442593307ef717a0ff
-base_main_tree: b09526f23e9af6af9275a884cecd8570751aaac9
+version: '2.1'
+base_main_commit: 42b85aece929a1ddfc28e91104ef632b6a675923
+base_main_tree: 36b0b92058c5698370cfcf6138349e1686e2765b
 status: pedagogical_specification_proposed_not_active
 parts: 11
 levels: 25
@@ -1819,7 +1819,7 @@ families:
     game: place
     modality: producao
     arity: 0
-    level: T12.7.N3
+    level: T12.7.N4
     objective: O15
     dimension: g
     prompt: Escreva a terça e a quinta acima da fundamental na pauta
@@ -1833,7 +1833,7 @@ families:
     game: lightning
     modality: visual
     arity: 4
-    level: T12.7.N3
+    level: T12.7.N4
     objective: O15
     dimension: g
     prompt: Qual pauta representa a cifra?
@@ -1847,7 +1847,7 @@ families:
     game: spot
     modality: visual
     arity: 4
-    level: T12.7.N3
+    level: T12.7.N4
     objective: O15
     dimension: g
     prompt: Qual cartão tem grafia incorreta em relação à cifra?
@@ -2190,53 +2190,53 @@ families:
     game: "pairs"
     modality: "visual"
     arity: 0
-    level: "T12.7.N4"
+    level: "T12.7.N3"
     objective: "O25"
     dimension: "g"
-    prompt: "Associe cada cifra alternativa à forma do Clube"
-    generation: "Legenda de três notas: °/dim = diminuta, +/aum = aumentada. Três pares bijetivos, raízes distintas e duas qualidades presentes; catálogo elegível; ordem independente; sem equivalências duplicadas."
-    answer: "3 pares ✓; 1 ~; 0 ✗ (2 impossíveis em permutação completa)."
-    reference: "Ddim, F+, A° ↔ Dm(♭5), F(♯5), Am(♭5), com legenda."
-    feedback: "A escrita do símbolo muda, não as notas quando a legenda é essa."
+    prompt: "Associe cada cifra alternativa à forma do Clube."
+    generation: "Três pares bijetivos com a mesma fundamental e três qualidades diferentes, para que a letra não revele a resposta. Variantes: maior maj/M; menor min/−; diminuta °/dim; aumentada +/aug/aum. Usar somente acordes do catálogo: Si não tem aumentada e Mi♭ não tem diminuta. Não usar M no mesmo quadro que tenha a menor; nesse caso, usar maj. Nunca duas variantes da mesma qualidade no quadro. Variar fundamental e trio de qualidades entre as três questões da rodada; embaralhar os lados independentemente. A única legenda é “Neste material, ° e dim indicam acordes de três notas.”, exibida somente se houver ° ou dim. As demais variantes não recebem legenda."
+    answer: "3 pares ✓; 1 ~; 0 ✗."
+    reference: "D−, D°, Daug ↔ Dm, Dm(♭5), D(♯5), com a legenda “Neste material, ° e dim indicam acordes de três notas.”"
+    feedback: "A letra é a mesma; o sinal depois dela mostra a qualidade."
   TR71:
     id: "TR71"
     game: "lightning"
     modality: "visual"
     arity: 4
-    level: "T12.7.N4"
+    level: "T12.7.N3"
     objective: "O25"
     dimension: "g"
-    prompt: "Qual interpretação é sustentada pelo contexto?"
-    generation: "Alternar legenda de três notas e ausência explícita de legenda em °/dim; quatro opções sem equivalências. Sem legenda perguntar se é possível garantir três notas, nunca exigir composição de tétrade. Na receita B usar ausência de legenda; na regular pelo menos um caso com e um sem legenda."
-    answer: "Leitura canônica exata com legenda; sem legenda não é possível garantir apenas três notas. Sem parcial."
-    reference: "C° sem legenda → não dá para garantir só três notas; distratores: sempre maior, sempre três notas, sempre aumentado."
-    feedback: "Confira a convenção do material ou as notas realizadas."
+    prompt: "O que dá para afirmar sobre esta cifra?"
+    generation: "Na receita regular, uma questão de cada caso, em ordem sorteada: A) ° ou dim com a única legenda “Neste material, ° e dim indicam acordes de três notas.” → é a tríade diminuta; B) ° ou dim sem legenda, com o aviso “O material não explica este símbolo” → pode ser a tríade ou um acorde de quatro notas; C) min, −, aug ou + sem legenda, com o aviso “O material não explica este símbolo” → é a menor ou a aumentada, conforme a cifra. Não usar maj/M no caso C. Sempre quatro alternativas, com uma única correta; “Pode ser a tríade ou um acorde de quatro notas” aparece nos três casos. No caso B, incluir “É sempre a tríade diminuta” e “É sempre um acorde de quatro notas”. Não pedir as notas do acorde de quatro notas. Na revisão B, sortear um dos três casos; não fixar o caso B."
+    answer: "Única alternativa correta; sem parcial."
+    reference: "C° sem legenda, com o aviso “O material não explica este símbolo” → pode ser a tríade ou um acorde de quatro notas / é sempre a tríade diminuta / é sempre um acorde de quatro notas / é Dó menor → primeira."
+    feedback: "Alguns materiais usam ° para três notas; outros, para quatro. (Nos casos A e C, o feedback explica a cifra mostrada.)"
   TR72:
     id: "TR72"
     game: "spot"
     modality: "visual"
     arity: 4
-    level: "T12.7.N4"
+    level: "T12.7.N3"
     objective: "O25"
     dimension: "g"
     prompt: "Qual cartão interpreta incorretamente a cifra?"
-    generation: "Quatro cartões com legenda expressa; exatamente um erro de raiz, acidente, qualidade ou equivalência; três interpretações corretas distintas. Alternar posição e tipo do erro; C♯ não equivale a C(♯5). Não exigir tríade fora do catálogo."
+    generation: "Quatro cartões com cifra e interpretação; exatamente um errado, por raiz, acidente, qualidade ou equivalência. Usar variantes das quatro qualidades. Variar posição e tipo do erro. C♯ aparece só para leitura da raiz. Usar acordes do catálogo nas tarefas de qualidade; a leitura isolada de raiz não exige formar acorde. A única legenda “Neste material, ° e dim indicam acordes de três notas.” aparece apenas se houver ° ou dim; demais variantes sem legenda."
     answer: "Único cartão incorreto; sem parcial."
-    reference: "C♯: raiz Dó♯; C(♯5): raiz Dó, quinta aumentada; G+: aumentada de Sol; Ddim: maior de Ré → último."
-    feedback: "Acidente junto à letra altera a raiz; o da quinta modifica um componente."
+    reference: "C♯: fundamental Dó♯ / C(♯5): Dó aumentado / Gaug: Sol aumentado / Dmin: Ré maior → último."
+    feedback: "min indica terça menor: Dmin é Ré menor."
   TR73:
     id: "TR73"
     game: "find"
     modality: "producao"
     arity: 0
-    level: "T12.7.N4"
+    level: "T12.7.N3"
     objective: "O25"
     dimension: "g"
-    prompt: "Monte a tríade da cifra alternativa conforme a legenda"
-    generation: "Legenda explícita de três notas, cifra e raiz fixa; duas teclas móveis distintas acima da raiz a menos de uma oitava; catálogo elegível, alternar diminuta/aumentada; sem som-gabarito nem grafia exigida."
-    answer: "Duas alturas corretas ✓; uma correta sem extra ~; nenhuma ou extra ✗; ordem livre."
-    reference: "E+ com legenda aumentada, Mi4 fixo → Sol♯4 e Si♯4 (tecla Dó5)."
-    feedback: "Mi aumentado tem terça maior e quinta aumentada; Si♯ e Dó soam na mesma tecla."
+    prompt: "Monte a tríade desta cifra."
+    generation: "Em cada rodada, uma diminuta (° ou dim, com a única legenda “Neste material, ° e dim indicam acordes de três notas.”) e uma aumentada (+, aug ou aum, sem legenda). Raiz fixa; duas teclas distintas acima dela, a menos de uma oitava; catálogo elegível; sem som-gabarito nem grafia exigida."
+    answer: "Duas alturas corretas ✓; uma correta sem extra ~; nenhuma ou com extra ✗; ordem livre."
+    reference: "E+, Mi4 fixo → Sol♯4 e Si♯4 (tecla do Dó5)."
+    feedback: "Mi aumentado tem terça maior e quinta aumentada."
 reviewOrigins:
   A:
     TR01: T12.1.N1
@@ -2256,7 +2256,7 @@ reviewOrigins:
     TR24: T12.4.N2
     TR27: T12.5.N1
     TR33: T12.6.N1
-    TR71: T12.7.N4
+    TR71: T12.7.N3
     TR54: T12.8.N3
     TR58: T12.9.N2
     TR66: T12.10.N1
@@ -2496,7 +2496,7 @@ substages:
   title: Tríades maiores
   dimension: c
   prerequisite: T10.5/7, T8, T12.1–2
-  card: 'Dó–Mi–Sol: 3M e 3m empilhadas, 3M e 5J desde Dó. Na cifra, C já significa Dó maior. Ouça e compare a terça.'
+  card: "Dó–Mi–Sol: 3M e 3m empilhadas, 3M e 5J desde Dó. Na cifra, C já significa Dó maior. Ouça e compare a terça. Você também pode encontrar Fmaj ou FM. É o mesmo Fá maior."
   levels:
   - id: T12.3.N1
     objective: O05
@@ -2530,7 +2530,7 @@ substages:
   title: Tríades menores
   dimension: d
   prerequisite: T11, T10.5, T12.3
-  card: 'Dó–Mi♭–Sol: 3m+3M, desde a fundamental 3m/5J. Cm é Dó menor. Comparar com C: só a terça muda.'
+  card: "Dó–Mi♭–Sol: 3m+3M, desde a fundamental 3m/5J. Cm é Dó menor. Comparar com C: só a terça muda. Você também pode encontrar Gmin ou G−. É o mesmo Sol menor."
   levels:
   - id: T12.4.N1
     objective: O07
@@ -2564,8 +2564,7 @@ substages:
   title: Tríades diminutas
   dimension: e
   prerequisite: T10.6–7, T12.4
-  card: 'Si–Ré–Fá: duas terças menores, quinta diminuta. Bm(♭5) representa só estas três notas. Não confundir com
-    acorde de sétima diminuta, que será estudado depois.'
+  card: "Si–Ré–Fá: duas terças menores, quinta diminuta. Bm(♭5) representa só estas três notas. Não confundir com acorde de sétima diminuta, que será estudado depois. E° e Edim podem indicar este acorde ou outro, de quatro notas. Confira o material ou pergunte ao professor."
   levels:
   - id: T12.5.N1
     objective: O09
@@ -2599,8 +2598,7 @@ substages:
   title: Tríades aumentadas
   dimension: f
   prerequisite: T10.6–7, T12.3
-  card: 'Dó–Mi–Sol♯: duas terças maiores e quinta aumentada. C(♯5) indica maior com quinta elevada. No som, três
-    terças maiores completam a oitava; sem grafia ou referência não determine a fundamental.'
+  card: "Dó–Mi–Sol♯: duas terças maiores e quinta aumentada. C(♯5) indica maior com quinta elevada. No som, três terças maiores completam a oitava; sem grafia ou referência não determine a fundamental. Você também pode encontrar Daug, Daum ou D+. É o mesmo Ré aumentado."
   levels:
   - id: T12.6.N1
     objective: O11
@@ -2634,8 +2632,7 @@ substages:
   title: As quatro qualidades em diferentes representações
   dimension: g
   prerequisite: T12.3–6, T3/4, T7/T10
-  card: Tabela 1–3–5, terças consecutivas e distâncias. Uma tecla pode representar duas grafias; a pauta e o nome
-    distinguem. Transformar muda altura, não necessariamente o nome-base.
+  card: "Tabela 1–3–5, terças consecutivas e distâncias. Uma tecla pode representar duas grafias; a pauta e o nome distinguem. Transformar muda altura, não necessariamente o nome-base. Gmin = Gm; Gaug = G(♯5). G° só garante três notas quando o material explica. C♯ não é C(♯5)."
   levels:
   - id: T12.7.N1
     objective: O13
@@ -2666,6 +2663,23 @@ substages:
     good_rounds_D11: 1
     good_rounds_pilot: 1
   - id: T12.7.N3
+    objective: O25
+    description: Interpretar cifras alternativas com contexto e construir tríades equivalentes
+    prerequisite: T12.2 a T12.7.N2
+    condition: Reconhecer variantes das quatro qualidades, interpretar °/dim pelo contexto, distinguir acidente da raiz de alteração da quinta e construir tríades equivalentes.
+    families:
+    - TR70
+    - TR71
+    - TR72
+    - TR73
+    recipe:
+      TR70: 3
+      TR71: 3
+      TR72: 2
+      TR73: 2
+    good_rounds_D11: 1
+    good_rounds_pilot: 1
+  - id: T12.7.N4
     objective: O15
     description: Produzir tríades em pauta nas duas claves
     condition: Escrever notas simultâneas com acidente correto em estado fundamental fechado, sem armadura.
@@ -2677,22 +2691,6 @@ substages:
       TR43: 4
       TR44: 3
       TR45: 3
-    good_rounds_D11: 1
-    good_rounds_pilot: 1
-  - id: T12.7.N4
-    objective: O25
-    description: Interpretar cifras alternativas com contexto e construir tríades equivalentes
-    condition: Legenda quando necessária; reconhecer indeterminação sem contexto e distinguir acidente da raiz de alteração da quinta.
-    families:
-    - TR70
-    - TR71
-    - TR72
-    - TR73
-    recipe:
-      TR70: 3
-      TR71: 3
-      TR72: 2
-      TR73: 2
     good_rounds_D11: 2
     good_rounds_pilot: 1
 - id: T12.8
@@ -2891,7 +2889,7 @@ constraints:
   - 3
   max_long_per_game: 4
   regular_family_count_exceptions:
-    T12.7.N4: [3, 3, 2, 2]
+    T12.7.N3: [3, 3, 2, 2]
   review_exact_origins: 10
   review_exact_auditory: 2
   no_double_accidentals: true

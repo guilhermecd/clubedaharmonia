@@ -1,6 +1,6 @@
 # Matriz de competências T1–T12 — extensão v0.13 candidata
 
-29/12/2026 (revisão da extensão de 20/12). Documento incremental: a [matriz T1–T11 v0.12](MATRIZ-COMPETENCIAS-T1-T11-v0.12.md) permanece normativa e integralmente preservada para C01–C23. Esta extensão não altera os seus estados, evidências, requisitos, objetivos, CP ou registros históricos. C24 é candidata até integração pelo proprietário; não implementada/ativa; V1–V5 pendentes. Base main 6b316f501e5b183c51037d442593307ef717a0ff.
+30/12/2026 (revisão 2.1 candidata da extensão de 20/12). Documento incremental: a [matriz T1–T11 v0.12](MATRIZ-COMPETENCIAS-T1-T11-v0.12.md) permanece normativa e integralmente preservada para C01–C23. Esta extensão não altera os seus estados, evidências, requisitos, objetivos, CP ou registros históricos. C24 é candidata até integração pelo proprietário; não implementada/ativa; V1–V5 pendentes. Base main 42b85aece929a1ddfc28e91104ef632b6a675923 (PR #91 integrado).
 
 ## C24 — Estruturar, representar, reconhecer e aplicar tríades e cifras
 
@@ -37,6 +37,6 @@ CP local experimental: dois momentos de 44 itens válidos, pelo menos 36 integra
 
 [Encerramento e transição da Trilha 1](../trilha/T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md). Não são medidas de eficácia, tempo real ou implementação.
 
-## Atualização candidata — 29/12/2026
+## Atualização candidata 2.1 — 30/12/2026
 
-C24.g inclui leitura contextual de cifras alternativas (O25/T12.7.N4, TR70–73; revisão B/TR71). C01–C23 e matriz oficial v0.12 intactos. CP 44 itens inativo; O25 sondagem complementar sem gate. Projeção: 111 partes, 252 níveis, 255 objetivos, 268 receitas, 576/575 famílias, 375 D11, 264 híbrido inativo, 24 competências se C24 integrada. Quadro anterior histórico da v1.0. [Recontagem](../trilha/T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md). V1–V5 pendentes.
+C24.g inclui leitura contextual de cifras alternativas (O25/T12.7.N3, TR70–73; revisão B/TR71 com sorteio entre três casos) e escrita de tríades na pauta (O15/T12.7.N4, TR43–45). Variantes nos cartões T12.3–6 são exposição; avaliação começa em N3. Totais inalterados. C01–C23 e matriz oficial v0.12 intactos. CP 44 itens inativo; O25 sondagem complementar sem gate. Projeção: 111 partes, 252 níveis, 255 objetivos, 268 receitas, 576/575 famílias, 375 D11, 264 híbrido inativo, 24 competências se C24 integrada. Quadro anterior histórico da v1.0. [Recontagem](../trilha/T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md). V1–V5 pendentes.

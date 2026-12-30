@@ -26,7 +26,7 @@ Não é parecer independente, validação de professores/alunos ou teste do app.
 
 A ficha contém operações e gabaritos por família e exemplos de referência, mas não gerador executável ou banco exaustivo. Alguns exemplos de seleção gráfica descrevem as mutações em vez de materializar quatro partituras: especificação suficiente para autoria do gerador, não aprovação de seus estímulos concretos. A inspeção do repositório foi seletiva, não leitura integral de todas as versões históricas, dos PRs e da matriz; Fase 6 não tinha documento próprio disponível. Não há ensaio de áudio, acessibilidade, dispositivos, pilotos ou licença de amostras. As figuras são originais esquemáticas; não são renderização de um motor musical real. C24, catálogo, inclusão de quatro qualidades e inversões, parâmetros, 69 famílias, laboratório e encerramento opcional são decisões autônomas registradas. Conclusão da autoria não equivale a certificação de prontidão para ativar. Revisor deve resolver V1 e V2 antes de implementar. A documentação candidata não altera versões em produção.
 
-## Auditoria 2.0
+## Auditoria da candidata 2.1 (continuidade da revisão 2.0)
 
 | Famílias | Risco / decisão | Pendência |
 |---|---|---|
@@ -37,6 +37,10 @@ A ficha contém operações e gabaritos por família e exemplos de referência, 
 | TR46–54 | Raiz, baixo e disposição independentes; duas notas móveis. | Enumerar soluções elegíveis. |
 | TR55–63 | Escuta com referência; simetria da aumentada; todos estados. | Ganho, pistas, alturas, replays. |
 | TR64–69 | Graus alternados, sem antecipar função. | Catálogo, ritmo e acidentes. |
-| TR70–73 | Variantes contextuais e quatro jogos existentes. | Legendas, bijeção, distratores. |
+| TR70–73 | Variantes contextuais e quatro jogos existentes em T12.7.N3 (O25). Mesma fundamental em Pares; legenda sem resposta; três casos de ambiguidade/leitura; exposição antes da avaliação. | Legenda clara, M/m, variantes reais, bijeção, distratores, cotas por caso e qualidade. |
 
-Distribuir variantes nas quatro qualidades anteciparia convenções; nova parte fragmentaria a síntese e deslocaria IDs. N4 preserva dependências. Uma questão conta uma vez. Auditoria estrutural em CONFERENCIA; sem checkout, execução local de pnpm sheets, renderizador, áudio, interface ou pipeline. Revisão independente por especialistas e testes reais V1–V5 pendentes.
+Expor variantes nos cartões das quatro qualidades não antecipa sua avaliação; esta começa na síntese T12.7.N3 (O25). A escrita na pauta (O15) encerra a parte em T12.7.N4, com duas boas por ser central. Nova parte fragmentaria a síntese e deslocaria IDs. Uma questão conta uma vez. Auditoria estrutural em CONFERENCIA; sem checkout, execução local de pnpm sheets, renderizador, áudio, interface ou pipeline. Revisão independente por especialistas e testes reais V1–V5 pendentes.
+
+### Pontos de controle 2.1
+
+TR70 não permite resolver pela letra da fundamental nem duplicar qualidade; TR71 mantém a alternativa de ambiguidade nos três casos para não entregar a resposta pela sua mera presença; TR72 exige interpretação realmente incorreta; TR73 alterna diminuta e aumentada com/sem legenda. V2 deverá verificar que a identidade persistida inclui cifra exibida/legenda nas quatro famílias e não cria novidade artificial nas demais. Preservar o filtro de grafia do Acordei; catálogo T12 não depende dele. Baixo indicado é separado da fundamental. A revisão é somente documental; nenhum teste de gerador, UI ou aluno foi realizado.

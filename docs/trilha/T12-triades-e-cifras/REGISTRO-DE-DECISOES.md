@@ -50,3 +50,18 @@
 | T12-R12 | Encerramento sem novo exame | Próxima trilha exige autoria e aprovação próprias. |
 
 Aguardar revisão do proprietário; V1–V5 pendentes, sem código, ativação, merge ou deploy.
+
+## Revisão 2.1 candidata — 30/12/2026 (orientações do proprietário)
+
+Base main `42b85aece929a1ddfc28e91104ef632b6a675923` (PR #91 integrado). Histórico T12-R01–R12 preservado; decisões abaixo substituem os trechos correspondentes, sem alterar totais nem ativação.
+
+| ID | Decisão | Justificativa / impacto |
+|---|---|---|
+| T12-R13 | Inverter N3 e N4 da T12.7: N3/O25/TR70–73, uma boa; N4/O15/TR43–45, duas boas; híbrido uma em ambos. | Substitui parte de T12-R03 e T12-R05 (posição de O25 e associação das rodadas ao conteúdo); escrita na pauta é central. IDs e totais preservados; origem de TR71 na revisão B e exceção 3/3/2/2 passam a N3. |
+| T12-R14 | Legenda única “Neste material, ° e dim indicam acordes de três notas.” apenas com °/dim, exceto TR71.B. | Não entregar a qualidade; mesmo aviso “O material não explica este símbolo” nos casos B e C de TR71, para não entregar a resposta; demais variantes sem legenda. Refina T12-R03/R04. |
+| T12-R15 | Reespecificar TR70–73 conforme ficha e YAML: mesma raiz/três qualidades, três casos TR71 (revisão B sorteada), erro único e duas construções por rodada. | Evitar pistas, reconhecer ambiguidade sem ensinar tétrades; substitui a geração anterior de T12-R03 e a condição de revisão de T12-R05. |
+| T12-R16 | Expor maj/M, min/−, °/dim, +/aug/aum nos cartões T12.3–6; avaliação somente em N3/O25. | Preparação gradual; padrão C, Cm, Cm(♭5), C(♯5) preservado. |
+| T12-R17 | Registrar requisitos futuros: escrita canônica, catálogo de 34 independente de hasUsualSpelling, preservar filtro do Acordei, persistir cifra/legenda em TR70–73 e baixo separado da raiz. | Compatibilidade e diversidade reais; nenhum código autorizado. |
+| T12-R18 | Ampliar V1 com César/Renan (clareza da legenda para 8–11 anos, confusão M/m, variantes encontradas pelos alunos). | Validação não realizada; V1–V5 continuam pendentes. |
+
+Autoria 2.1 candidata, exclusivamente documental. 11 partes, 25 níveis/objetivos, 73 famílias, 27 receitas, 37/26 rodadas, 370/260 itens; totais transversais inalterados. Sem merge, código, BUILT, deploy, migração ou ativação.

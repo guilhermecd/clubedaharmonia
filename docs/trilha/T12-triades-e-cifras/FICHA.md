@@ -166,7 +166,7 @@ Receita: TR10×4, TR11×3, TR12×3.
 
 Pré-requisito: T10.5/7, T8, T12.1–2. Dimensão C24.c.
 
-Cartão: Dó–Mi–Sol: 3M e 3m empilhadas, 3M e 5J desde Dó. Na cifra, C já significa Dó maior. Ouça e compare a terça. Você também pode encontrar Fmaj ou FM. É o mesmo Fá maior. Apenas exposição; a avaliação de variantes começa na T12.7.N3.
+Cartão: Dó–Mi–Sol: 3M e 3m empilhadas, 3M e 5J desde Dó. Na cifra, C já significa Dó maior. Ouça e compare a terça. Você também pode encontrar Fmaj ou FM. É o mesmo Fá maior.
 
 #### T12.3.N1 · O05 — Reconhecer a estrutura da tríade maior
 
@@ -196,7 +196,7 @@ Receita: TR16×4, TR17×3, TR18×3.
 
 Pré-requisito: T11, T10.5, T12.3. Dimensão C24.d.
 
-Cartão: Dó–Mi♭–Sol: 3m+3M, desde a fundamental 3m/5J. Cm é Dó menor. Comparar com C: só a terça muda. Você também pode encontrar Gmin ou G−. É o mesmo Sol menor. Apenas exposição; a avaliação de variantes começa na T12.7.N3.
+Cartão: Dó–Mi♭–Sol: 3m+3M, desde a fundamental 3m/5J. Cm é Dó menor. Comparar com C: só a terça muda. Você também pode encontrar Gmin ou G−. É o mesmo Sol menor.
 
 #### T12.4.N1 · O07 — Classificar e discriminar maior e menor de mesma fundamental
 
@@ -226,7 +226,7 @@ Receita: TR22×4, TR23×3, TR24×3.
 
 Pré-requisito: T10.6–7, T12.4. Dimensão C24.e.
 
-Cartão: Si–Ré–Fá: duas terças menores, quinta diminuta. Bm(♭5) representa só estas três notas. Não confundir com acorde de sétima diminuta, que será estudado depois. E° e Edim podem indicar este acorde ou outro, de quatro notas. Confira o material ou pergunte ao professor. Apenas exposição; a avaliação de variantes começa na T12.7.N3.
+Cartão: Si–Ré–Fá: duas terças menores, quinta diminuta. Bm(♭5) representa só estas três notas. Não confundir com acorde de sétima diminuta, que será estudado depois. E° e Edim podem indicar este acorde ou outro, de quatro notas. Confira o material ou pergunte ao professor.
 
 #### T12.5.N1 · O09 — Identificar e ouvir a diferença entre menor e diminuta
 
@@ -256,7 +256,7 @@ Receita: TR28×4, TR29×3, TR30×3.
 
 Pré-requisito: T10.6–7, T12.3. Dimensão C24.f.
 
-Cartão: Dó–Mi–Sol♯: duas terças maiores e quinta aumentada. C(♯5) indica maior com quinta elevada. No som, três terças maiores completam a oitava; sem grafia ou referência não determine a fundamental. Você também pode encontrar Daug, Daum ou D+. É o mesmo Ré aumentado. Apenas exposição; a avaliação de variantes começa na T12.7.N3.
+Cartão: Dó–Mi–Sol♯: duas terças maiores e quinta aumentada. C(♯5) indica maior com quinta elevada. No som, três terças maiores completam a oitava; sem grafia ou referência não determine a fundamental. Você também pode encontrar Daug, Daum ou D+. É o mesmo Ré aumentado.
 
 #### T12.6.N1 · O11 — Reconhecer a aumentada e o contraste com maior
 
@@ -314,11 +314,11 @@ Receita: TR40×4, TR41×3, TR42×3.
 
 #### T12.7.N3 · O25 — Cifras alternativas e contexto
 
-Pré-requisito: T12.2 a T12.7.N2. D11: 1 boa; híbrido: 1. C24.g. Reconhecer variantes das quatro qualidades, interpretar °/dim pelo contexto, distinguir acidente da raiz de alteração da quinta e construir tríades equivalentes. Manter C, Cm, Cm(♭5), C(♯5) na produção textual. A única legenda avaliativa de TR70–73 é “Neste material, ° e dim indicam acordes de três notas.”; aparece somente quando houver ° ou dim, exceto no caso B de TR71, que traz o aviso “O material não explica este símbolo”. Não dar legenda para min, −, maj, M, aug, aum ou +; não traduzir a qualidade na legenda. Sem explicação, °/dim pode ser a tríade ou um acorde de quatro notas, cuja composição não é avaliada. Teclado por alturas. Receita TR70×3, TR71×3, TR72×2, TR73×2.
+Pré-requisito: T12.2 a T12.7.N2. D11: 1 boa; híbrido: 1. C24.g. Reconhecer variantes das quatro qualidades, interpretar °/dim pelo contexto, distinguir acidente da raiz de alteração da quinta e construir tríades equivalentes. Manter C, Cm, Cm(♭5), C(♯5) na produção textual. A única legenda avaliativa de TR70–73 é “Neste material, ° e dim indicam acordes de três notas.”; aparece somente quando houver ° ou dim, exceto no caso B de TR71. Os casos B e C de TR71 trazem o mesmo aviso “O material não explica este símbolo”, para que o aviso não entregue a resposta. Não dar legenda para min, −, maj, M, aug, aum ou +; não traduzir a qualidade na legenda. Sem explicação, °/dim pode ser a tríade ou um acorde de quatro notas, cuja composição não é avaliada. Teclado por alturas. Receita TR70×3, TR71×3, TR72×2, TR73×2.
 
 **TR70 · pairs · visual** — Associe cada cifra alternativa à forma do Clube. Três pares bijetivos com a mesma fundamental e três qualidades diferentes, para que a letra não revele a resposta. Variantes: maior maj/M; menor min/−; diminuta °/dim; aumentada +/aug/aum. Usar somente acordes do catálogo: Si não tem aumentada e Mi♭ não tem diminuta. Não usar M no mesmo quadro que tenha a menor; nesse caso, usar maj. Nunca duas variantes da mesma qualidade no quadro. Variar fundamental e trio de qualidades entre as três questões da rodada; embaralhar os lados independentemente. A única legenda é “Neste material, ° e dim indicam acordes de três notas.”, exibida somente se houver ° ou dim. As demais variantes não recebem legenda. Resposta: 3 pares ✓; 1 ~; 0 ✗. Exemplo: D−, D°, Daug ↔ Dm, Dm(♭5), D(♯5), com a legenda “Neste material, ° e dim indicam acordes de três notas.”. Feedback: A letra é a mesma; o sinal depois dela mostra a qualidade.
 
-**TR71 · lightning · visual** — O que dá para afirmar sobre esta cifra? Na receita regular, uma questão de cada caso, em ordem sorteada: A) ° ou dim com a única legenda “Neste material, ° e dim indicam acordes de três notas.” → é a tríade diminuta; B) ° ou dim sem legenda, com o aviso “O material não explica este símbolo” → pode ser a tríade ou um acorde de quatro notas; C) min, −, aug ou + sem legenda → é a menor ou a aumentada, conforme a cifra. Não usar maj/M no caso C. Sempre quatro alternativas, com uma única correta; “Pode ser a tríade ou um acorde de quatro notas” aparece nos três casos. No caso B, incluir “É sempre a tríade diminuta” e “É sempre um acorde de quatro notas”. Não pedir as notas do acorde de quatro notas. Na revisão B, sortear um dos três casos; não fixar o caso B. Resposta: Única alternativa correta; sem parcial. Exemplo: C° sem legenda, com o aviso “O material não explica este símbolo” → pode ser a tríade ou um acorde de quatro notas / é sempre a tríade diminuta / é sempre um acorde de quatro notas / é Dó menor → primeira. Feedback: Alguns materiais usam ° para três notas; outros, para quatro. (Nos casos A e C, o feedback explica a cifra mostrada.)
+**TR71 · lightning · visual** — O que dá para afirmar sobre esta cifra? Na receita regular, uma questão de cada caso, em ordem sorteada: A) ° ou dim com a única legenda “Neste material, ° e dim indicam acordes de três notas.” → é a tríade diminuta; B) ° ou dim sem legenda, com o aviso “O material não explica este símbolo” → pode ser a tríade ou um acorde de quatro notas; C) min, −, aug ou + sem legenda, com o aviso “O material não explica este símbolo” → é a menor ou a aumentada, conforme a cifra. Não usar maj/M no caso C. Sempre quatro alternativas, com uma única correta; “Pode ser a tríade ou um acorde de quatro notas” aparece nos três casos. No caso B, incluir “É sempre a tríade diminuta” e “É sempre um acorde de quatro notas”. Não pedir as notas do acorde de quatro notas. Na revisão B, sortear um dos três casos; não fixar o caso B. Resposta: Única alternativa correta; sem parcial. Exemplo: C° sem legenda, com o aviso “O material não explica este símbolo” → pode ser a tríade ou um acorde de quatro notas / é sempre a tríade diminuta / é sempre um acorde de quatro notas / é Dó menor → primeira. Feedback: Alguns materiais usam ° para três notas; outros, para quatro. (Nos casos A e C, o feedback explica a cifra mostrada.)
 
 **TR72 · spot · visual** — Qual cartão interpreta incorretamente a cifra? Quatro cartões com cifra e interpretação; exatamente um errado, por raiz, acidente, qualidade ou equivalência. Usar variantes das quatro qualidades. Variar posição e tipo do erro. C♯ aparece só para leitura da raiz. Usar acordes do catálogo nas tarefas de qualidade; a leitura isolada de raiz não exige formar acorde. A única legenda “Neste material, ° e dim indicam acordes de três notas.” aparece apenas se houver ° ou dim; demais variantes sem legenda. Resposta: Único cartão incorreto; sem parcial. Exemplo: C♯: fundamental Dó♯ / C(♯5): Dó aumentado / Gaug: Sol aumentado / Dmin: Ré maior → último. Feedback: min indica terça menor: Dmin é Ré menor.
 
@@ -482,7 +482,7 @@ Plug and play: FICHA normativa, YAML fonte de dados. T12 fora de BUILT; não ger
 
 - Escrita padrão: a tríade diminuta deve ser exibida como `m(♭5)` e a aumentada como `(♯5)`. Atualmente `chord-symbols.ts` escreve ° e +; na futura implementação, selecionar a representação canônica da T12 sem mudar silenciosamente a convenção de outros jogos. As variantes de TR70–73 são estímulos intencionais, não o padrão de produção.
 - Sortear pelo catálogo de 34 acordes desta ficha e do YAML, não pelo filtro `hasUsualSpelling`, que barra E(♯5) e A(♯5). Não alterar esse filtro, pois o jogo Acordei depende dele.
-- Guardar na questão a cifra efetivamente exibida e a legenda (inclusive ausência; guardar o aviso de TR71.B quando aplicável). Em TR70–73, elas compõem a identidade semântica usada na memória entre rodadas: a convenção e o caso alteram a interpretação. Nas demais famílias, mudar somente a escrita da cifra não cria uma questão nova. Em Pares e Ache o erro preservar as cifras de cada cartão e a legenda do quadro.
+- Guardar na questão a cifra efetivamente exibida e a legenda (inclusive ausência; guardar o aviso nos casos B e C de TR71). Em TR70–73, elas compõem a identidade semântica usada na memória entre rodadas: a convenção e o caso alteram a interpretação. Nas demais famílias, mudar somente a escrita da cifra não cria uma questão nova. Em Pares e Ache o erro preservar as cifras de cada cartão e a legenda do quadro.
 - Guardar o baixo indicado separadamente da fundamental. Não inferir fundamental da nota grave nem confundir ausência de barra com uma nova grafia.
 
 A fundamentação bibliográfica registra escolhas de autoria anteriores; para o escopo obrigatório e a legenda avaliativa, esta revisão 2.1 é a proposta normativa. Nenhuma alteração de código, contrato ativo, filtro, BUILT ou ativação está autorizada por esta documentação.

@@ -58,7 +58,7 @@ Base main `42b85aece929a1ddfc28e91104ef632b6a675923` (PR #91 integrado). Histór
 | ID | Decisão | Justificativa / impacto |
 |---|---|---|
 | T12-R13 | Inverter N3 e N4 da T12.7: N3/O25/TR70–73, uma boa; N4/O15/TR43–45, duas boas; híbrido uma em ambos. | Substitui parte de T12-R03 e T12-R05 (posição de O25 e associação das rodadas ao conteúdo); escrita na pauta é central. IDs e totais preservados; origem de TR71 na revisão B e exceção 3/3/2/2 passam a N3. |
-| T12-R14 | Legenda única “Neste material, ° e dim indicam acordes de três notas.” apenas com °/dim, exceto TR71.B. | Não entregar a qualidade; aviso “O material não explica este símbolo” apenas no caso B, demais variantes sem legenda. Refina T12-R03/R04. |
+| T12-R14 | Legenda única “Neste material, ° e dim indicam acordes de três notas.” apenas com °/dim, exceto TR71.B. | Não entregar a qualidade; mesmo aviso “O material não explica este símbolo” nos casos B e C de TR71, para não entregar a resposta; demais variantes sem legenda. Refina T12-R03/R04. |
 | T12-R15 | Reespecificar TR70–73 conforme ficha e YAML: mesma raiz/três qualidades, três casos TR71 (revisão B sorteada), erro único e duas construções por rodada. | Evitar pistas, reconhecer ambiguidade sem ensinar tétrades; substitui a geração anterior de T12-R03 e a condição de revisão de T12-R05. |
 | T12-R16 | Expor maj/M, min/−, °/dim, +/aug/aum nos cartões T12.3–6; avaliação somente em N3/O25. | Preparação gradual; padrão C, Cm, Cm(♭5), C(♯5) preservado. |
 | T12-R17 | Registrar requisitos futuros: escrita canônica, catálogo de 34 independente de hasUsualSpelling, preservar filtro do Acordei, persistir cifra/legenda em TR70–73 e baixo separado da raiz. | Compatibilidade e diversidade reais; nenhum código autorizado. |

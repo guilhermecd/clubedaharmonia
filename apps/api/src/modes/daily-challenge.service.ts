@@ -4,6 +4,7 @@ import {
   TRAIL_RULES,
   challengeSeed,
   drawDailyChallenge,
+  firstOpenPart,
   planDailyChallenge,
   saoPauloDate,
 } from '@clube/games';
@@ -172,7 +173,7 @@ export class DailyChallengeService {
   /**
    * What each student of the class has: the parts open to them (`openParts`: their own and the ones
    * released to the class), with the level reached. A student who has not played yet has the first
-   * part of the trail.
+   * part of the trail (nothing when no stage is open here).
    */
   private async classReach(classroomsId: string): Promise<Map<string, PartReach>[]> {
     const students = await this.enrollments.studentIds(classroomsId);
@@ -180,7 +181,7 @@ export class DailyChallengeService {
       this.progressRows.partRowsOf(classroomsId, students),
       this.releases.releasedParts(classroomsId),
     ]);
-    const first = this.catalog.trail()[0]!.substages.find((s) => s.assetsReady)!;
+    const first = firstOpenPart(this.catalog.trail())?.substage;
     return students.map((studentId) => {
       const own = rows.filter((r) => r.studentId === studentId);
       const reach = new Map(
@@ -189,7 +190,7 @@ export class DailyChallengeService {
           { level: r.level, done: r.completedAt !== null },
         ]),
       );
-      if (!own.some(isOwn) && !reach.has(first.id)) reach.set(first.id, { level: 1, done: false });
+      if (first && !own.some(isOwn) && !reach.has(first.id)) reach.set(first.id, { level: 1, done: false });
       return reach;
     });
   }

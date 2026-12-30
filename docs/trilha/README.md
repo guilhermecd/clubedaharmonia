@@ -1,22 +1,31 @@
 # Trilha 1 — Teoria elementar
 
-- [T1-o-som](T1-o-som/README.md) — v2.0 oficial desde a fase 6 (20/12/2026); V1–V5 e calibração auditiva pendentes.
-- [T2-notas-no-teclado](T2-notas-no-teclado/README.md) — v2.0 oficial desde a fase 6 (20/12/2026); V1–V5 pendentes.
-- [T3-pauta-e-clave-de-sol](T3-pauta-e-clave-de-sol/README.md) — v2.0 oficial desde a fase 6 (20/12/2026); V1–V5 pendentes.
-- [T4-clave-de-fa-e-linhas-suplementares](T4-clave-de-fa-e-linhas-suplementares/README.md) — v2.0 oficial desde a fase 6 (20/12/2026); V1–V5 pendentes.
-- [T5-figuras-e-pausas](T5-figuras-e-pausas/README.md) — v2.0 implementada: aberta na homologação, fechada em produção (não autorizada); V1–V5 pendentes.
-- [T6-compasso-simples](T6-compasso-simples/README.md) — candidata v2.1 implementada: aberta na homologação, fechada em produção (não autorizada); V1–V5 pendentes.
+## Situação por etapa
 
-- [T7 — Tom e semitom](T7-tom-e-semitom/README.md) — v2.0 implementada: aberta na homologação, fechada em produção (não autorizada); V1–V5 pendentes.
+Situação em 30/12/2026. Os termos estão definidos na [arquitetura](../arquitetura.md#etapas-abertas-por-ambiente): implementação, aprovação documental, validação pedagógica e autorização para produção são coisas diferentes.
 
-- [T8 — Escala maior](T8-escala-maior/README.md) — v1.1 aprovada para implementação e implementada (Fase 10; T8-R02, R03 e R05 aprovadas em 27/12/2026): aberta na homologação, sem autorização para produção; V1–V5 pendentes. [Implementação](T8-escala-maior/IMPLEMENTACAO.md).
-- [T9 — Armaduras de clave](T9-armaduras-de-clave/README.md) — base v1.0 aprovada, consolidação v1.1 candidata, implementada (Fase 11): aberta na homologação, sem autorização para produção; V1–V5 pendentes. [Implementação](T9-armaduras-de-clave/IMPLEMENTACAO.md).
-- [T10 — Intervalos](T10-intervalos/README.md) — especificação aprovada pelo proprietário (20/12/2026) e implementada (Fase 12, em revisão): aberta na homologação, sem autorização para produção; V1–V5 pendentes. [Implementação](T10-intervalos/IMPLEMENTACAO.md); [registro de aprovação](T10-intervalos/APROVACAO-E-INTEGRACAO.md).
-- [T11 — Escalas menores](T11-escalas-menores/README.md) — especificação aprovada pelo proprietário (20/12/2026) e implementada (Fase 13, aprovada no PR #90): aberta na homologação, sem autorização para produção; V1–V5 pendentes. [Implementação](T11-escalas-menores/IMPLEMENTACAO.md); [registro de aprovação](T11-escalas-menores/APROVACAO-E-INTEGRACAO.md).
+| Etapa | Aprovação documental | Implementação |
+|---|---|---|
+| [T1 · O som](T1-o-som/README.md) | v2.0 aprovada (17/12/2026) | integrada ([fase 6](../implementacao-v2/fase-6-ativacao.md), PR #47) |
+| [T2 · Notas no teclado](T2-notas-no-teclado/README.md) | v2.0 aprovada (17/12/2026) | integrada (fase 6, PR #47) |
+| [T3 · Pauta e clave de sol](T3-pauta-e-clave-de-sol/README.md) | v2.0 aprovada (17/12/2026) | integrada (fase 6, PR #47) |
+| [T4 · Clave de fá e linhas suplementares](T4-clave-de-fa-e-linhas-suplementares/README.md) | v2.0 aprovada (17/12/2026) | integrada (fase 6, PR #47) |
+| [T5 · Figuras e pausas](T5-figuras-e-pausas/README.md) | v2.0 aprovada (18/12/2026) | integrada ([fase 7](T5-figuras-e-pausas/IMPLEMENTACAO.md), PRs #55 e #60) |
+| [T6 · Compasso simples](T6-compasso-simples/README.md) | v2.0 aprovada (18/12/2026); a **v2.1 implementada é candidata**, a oficializar | integrada ([fase 8](T6-compasso-simples/IMPLEMENTACAO.md), PR #72) |
+| [T7 · Tom e semitom](T7-tom-e-semitom/README.md) | v2.0 aprovada (18/12/2026) | integrada ([fase 9](T7-tom-e-semitom/IMPLEMENTACAO.md), PR #74) |
+| [T8 · Escala maior](T8-escala-maior/README.md) | v1.1 aprovada para implementação (27/12/2026) | integrada ([fase 10](T8-escala-maior/IMPLEMENTACAO.md), PR #80) |
+| [T9 · Armaduras de clave](T9-armaduras-de-clave/README.md) | v1.0 aprovada; a **consolidação v1.1 implementada é candidata**, a oficializar | integrada ([fase 11](T9-armaduras-de-clave/IMPLEMENTACAO.md), PR #81) |
+| [T10 · Intervalos](T10-intervalos/README.md) | aprovada ([20/12/2026](T10-intervalos/APROVACAO-E-INTEGRACAO.md)); decisões da fase 12 ainda propostas | integrada ([fase 12](T10-intervalos/IMPLEMENTACAO.md), PR #88) |
+| [T11 · Escalas menores](T11-escalas-menores/README.md) | aprovada ([20/12/2026](T11-escalas-menores/APROVACAO-E-INTEGRACAO.md)) | integrada ([fase 13](T11-escalas-menores/IMPLEMENTACAO.md), PR #90) |
+| [T12 · Tríades e cifras](T12-triades-e-cifras/README.md) | v2.1 autorizada para implementação; decisões da fase aprovadas (30/12/2026) | integrada ([fase 14](T12-triades-e-cifras/IMPLEMENTACAO.md), PR #93) |
 
-- [T12 — Tríades e cifras](T12-triades-e-cifras/README.md) — especificação v2.1 autorizada e implementada (Fase 14, decisões aprovadas em 30/12/2026, PR #93): aberta na homologação, sem autorização para produção; V1–V5 pendentes. [Implementação](T12-triades-e-cifras/IMPLEMENTACAO.md). [Encerramento da Trilha 1](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md).
+Vale para as doze etapas:
 
-T1–T4 têm v2.0 oficial na pasta principal; T5–T7 também usam a pasta principal para a especificação documental vigente, com estados de implementação distintos. Histórico no Git.
+- **Validação pedagógica:** nenhuma etapa foi validada; V1–V5 e a calibração do som em aparelhos reais estão pendentes.
+- **Autorização para produção:** nenhuma etapa autorizada (`AUTHORIZED_STAGES` vazia).
+- **Ambiente publicado:** só a homologação, com as doze etapas abertas. A produção ainda não foi publicada.
+
+[Encerramento da Trilha 1](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md). A especificação vigente de cada etapa fica na pasta dela; o histórico, no Git.
 
 ## Configuração
 
@@ -69,7 +78,7 @@ T6 candidata v2.1 propõe +3 níveis/objetivos/receitas/rodadas D11 e híbrido e
 
 Base 6b316f5: projeções geradas de CONFIGURACAO.yaml em packages/games/src/trail/generated/t1.ts a t11.ts, confrontadas com YAML. T9 25 objetivos, 22 níveis, AC58 declarada sem receita. Receita = composição regular ou variante A/B/C distinta por configuração, não rodadas. T6 candidata v2.1 implementada em homologação soma +3 níveis/objetivos/receitas/rodadas sobre contagem histórica; T5 conta duas variantes de revisão adicionais. Base histórica 236 + 26 = 262 receitas, não 264 do índice; origem exata de 264 não demonstrada. Atual 241 + 27 = 268. Contagem não aprova T6 nem altera etapas anteriores. C01–C24 oficiais: 24 competências. Híbrido inativo.
 
-**Implementação, aprovação, validação e produção** são coisas diferentes: veja a [situação consolidada da Trilha 1](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md#situação-consolidada-30122026).
+
 
 [Especificação T12](T12-triades-e-cifras/FICHA.md) e [encerramento](T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md). Quadros anteriores históricos, não totais da base atual. Nenhuma alteração de YAML T1–11.
 

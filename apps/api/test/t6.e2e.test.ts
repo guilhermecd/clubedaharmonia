@@ -1,7 +1,7 @@
 import {
   T5,
   T6,
-  TRAIL,
+  STAGES,
   T6_OBJECTIVE_COMPETENCIES,
   type TrailQuestion,
   drawTrailRound,
@@ -58,7 +58,7 @@ describe('stage T6 (built: open in homologação, closed in production)', () => 
   async function classAtT6(prefix: string) {
     const teacher = await teacherWithClassroom(app, prefix);
     const student = await joinAsStudent(app, teacher.inviteCode, 'Lia');
-    const done = [...TRAIL.slice(0, 4), T5].flatMap((stage) =>
+    const done = [...STAGES.slice(0, 4), T5].flatMap((stage) =>
       stage.substages.map((s) => ({
         studentId: student.studentId,
         classroomsId: teacher.classroomId,

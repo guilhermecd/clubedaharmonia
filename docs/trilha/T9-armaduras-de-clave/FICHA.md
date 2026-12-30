@@ -1,5 +1,7 @@
 # Ficha pedagógica
 
+> **Situação atual (30/12/2026):** etapa implementada e aberta na homologação; V1–V5 pendentes; não autorizada para produção ([quadro por etapa](../README.md#situação-por-etapa)). O que o texto abaixo diz sobre implantação, ativação ou produção é da data em que a ficha foi escrita.
+
 > Documentação pedagógica aprovada para integração; etapa não implementada, não ativa e com validação V1–V5 pendente.
 
 Público 8–15, prioridade 8–11. Pré-requisitos T1–T8. C21: função, convenções, correspondência, produção, interpretação e percepção.

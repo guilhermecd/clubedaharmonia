@@ -1,6 +1,6 @@
 # T4 — Clave de fá e linhas suplementares
 
-**Situação:** versão 2.0 oficial desde a Fase 6 (20/12/2026). Especificação aprovada em 17/12/2026 (20 decisões). 9 partes, 14 níveis; 24 rodadas mínimas pela D11 e 15 no modelo híbrido experimental. A D03 está resolvida: o ensino formal das hastes passou para a T5; a T4.8 2.0 é Ouça nas duas claves. D11 vigente; o modelo híbrido segue experimental, só por turma e com autorização. Validações humanas (V1–V5 com professores e alunos) e calibração auditiva em aparelhos reais **pendentes**.
+**Situação:** v2.0 é a versão vigente e implementada desde a Fase 6 (20/12/2026); aberta na homologação, não autorizada para produção ([quadro por etapa](../README.md#situação-por-etapa)). Especificação aprovada em 17/12/2026 (20 decisões). 9 partes, 14 níveis; 24 rodadas mínimas pela D11 e 15 no modelo híbrido experimental. A D03 está resolvida: o ensino formal das hastes passou para a T5; a T4.8 2.0 é Ouça nas duas claves. D11 vigente; o modelo híbrido segue experimental, só por turma e com autorização. Validações humanas (V1–V5 com professores e alunos) e calibração auditiva em aparelhos reais **pendentes**.
 
 - [Ficha](FICHA.md)
 - [Configuração estruturada (YAML)](CONFIGURACAO.yaml)

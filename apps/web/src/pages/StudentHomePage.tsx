@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useDailyChallenge, useGetTrail, useSummary } from '../api/generated';
+import { nothingOpen } from '../api/open-trail';
 import { useAuth } from '../auth/AuthProvider';
 import { Alert, Heading, LoadingText } from '../components/atoms';
 import { DayDots, PathCard, SoundCredits } from '../components/molecules';
@@ -33,7 +34,13 @@ export function StudentHomePage() {
       {week && <DayDots days={week.days} label={week.label} count={week.count} initials={week.initials} />}
       {trail.isPending && <LoadingText />}
       {trail.isError && <Alert>{t('trail.loadError')}</Alert>}
-      {trail.data && <TrailHomeCard current={trail.data.current} assignment={trail.data.assignment} />}
+      {trail.data && (
+        <TrailHomeCard
+          current={trail.data.current}
+          assignment={trail.data.assignment}
+          noneOpen={nothingOpen(trail.data.stages)}
+        />
+      )}
       <Heading level={2} size="section">
         {t('modes.home.otherPaths')}
       </Heading>

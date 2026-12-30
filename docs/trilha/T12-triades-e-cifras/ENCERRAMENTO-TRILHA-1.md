@@ -76,7 +76,8 @@ As doze etapas estão construídas. **Construída não quer dizer validada:** a 
 | Implementação | T1 a T12 concluídas no código: 111 partes, 252 níveis, 255 objetivos, 575 famílias em uso, 268 receitas |
 | Aprovação documental | fichas de T1 a T12 autorizadas para implementação; C01–C24 oficiais na matriz v0.13; a consolidação v2.1 da T6 e a v1.1 da T9 ainda esperam a oficialização |
 | Validação pedagógica (V1–V5) | não iniciada em nenhuma etapa; calibração do som em aparelhos reais também pendente |
-| Autorização para produção | só T1 a T4; T5 a T12 abertas apenas na homologação e no desenvolvimento |
+| Autorização para produção | nenhuma etapa autorizada (`AUTHORIZED_STAGES` vazia, decisão de 30/12/2026) |
+| Ambiente publicado | só a homologação, com T1 a T12 abertas; a produção ainda não foi publicada |
 
 ## 6. Conclusão
 

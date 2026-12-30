@@ -4,6 +4,7 @@ import {
   CONTENT_VERSION,
   type Substage,
   applyRound,
+  firstOpenPart,
   readySubstages,
   roundsNeededOnLastLevel,
 } from '@clube/games';
@@ -316,11 +317,13 @@ export class TrailService {
     }
   }
 
-  /** Every student starts with the first ready part of T1 open. */
+  /** Every student starts with the first part of the trail open; with no stage open here, with nothing. */
   private async ensureStarted(studentId: string, classroomsId: string): Promise<void> {
-    const start = this.catalog.trail()[0]!;
-    const first = readySubstages(start)[0]!;
-    await this.progressRows.addIfAbsent([{ studentId, classroomsId, stage: start.id, substage: first.id }]);
+    const first = firstOpenPart(this.catalog.trail());
+    if (!first) return;
+    await this.progressRows.addIfAbsent([
+      { studentId, classroomsId, stage: first.stage.id, substage: first.substage.id },
+    ]);
   }
 
   /**

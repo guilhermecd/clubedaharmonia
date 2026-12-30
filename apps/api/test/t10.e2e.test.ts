@@ -5,7 +5,7 @@ import {
   T8,
   T9,
   T10,
-  TRAIL,
+  STAGES,
   T10_FAMILY_OBJECTIVES,
   T10_LEVEL_OBJECTIVES,
   T10_OBJECTIVE_DIMENSIONS,
@@ -64,7 +64,7 @@ describe('stage T10 (built: open in homologação, closed in production)', () =>
   async function classAtT10(prefix: string) {
     const teacher = await teacherWithClassroom(app, prefix);
     const student = await joinAsStudent(app, teacher.inviteCode, 'Lia');
-    const done = [...TRAIL.slice(0, 4), T5, T6, T7, T8, T9].flatMap((stage) =>
+    const done = [...STAGES.slice(0, 4), T5, T6, T7, T8, T9].flatMap((stage) =>
       stage.substages.map((s) => ({
         studentId: student.studentId,
         classroomsId: teacher.classroomId,

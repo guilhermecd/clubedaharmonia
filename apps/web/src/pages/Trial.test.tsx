@@ -1,4 +1,4 @@
-import { TRAIL, drawTrailRound, publicQuestion } from '@clube/games';
+import { drawTrailRound, publicQuestion } from '@clube/games';
 import { ptBR } from '@clube/i18n';
 import { formatNote } from '@clube/theory';
 import { screen, within } from '@testing-library/react';
@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { session } from '../auth/session';
 import { levelText } from '../game-text/trail-text';
 import i18n from '../i18n';
-import { AVAILABILITY, fakeApiRoutes, renderAt, teacherUser } from '../testing/render';
+import { AVAILABILITY, OPEN_TRAIL, fakeApiRoutes, renderAt, teacherUser } from '../testing/render';
 
 vi.mock('../audio/piano', () => ({
   playNote: vi.fn(async () => {}),
@@ -48,7 +48,7 @@ const grade = (body: unknown): [number, unknown] => {
 const name = (i: number, option: number) =>
   formatNote({ letter: questions[i]!.options[option]!, accidental: 0 }, { naming: 'solfege' });
 const PLAY = `/teacher/classrooms/${CLASS}/try/T3.5/play?level=2`;
-const stages = TRAIL.map((stage) => ({
+const stages = OPEN_TRAIL.map((stage) => ({
   stage: stage.id,
   doneCount: 0,
   inProgressCount: 0,
@@ -71,7 +71,7 @@ describe('the teacher tries the trail', () => {
   beforeEach(() => session.set({ accessToken: 'token', user: teacherUser }));
 
   it('every level of every part says what it asks', () => {
-    for (const part of TRAIL.flatMap((s) => s.substages)) {
+    for (const part of OPEN_TRAIL.flatMap((s) => s.substages)) {
       for (let level = 1; level <= part.levels; level++) {
         expect(levelText(i18n.t, part.id, level), `${part.id} level ${level}`).toEqual(expect.any(String));
       }

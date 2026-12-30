@@ -1,17 +1,16 @@
-import { TRAIL } from '@clube/games';
 import { ptBR } from '@clube/i18n';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { session } from '../auth/session';
-import { AVAILABILITY, fakeApiRoutes, renderAt, teacherUser } from '../testing/render';
+import { AVAILABILITY, OPEN_TRAIL, fakeApiRoutes, renderAt, teacherUser } from '../testing/render';
 
 const CLASS = 'c1';
 const T = ptBR.teaching.trail;
 const PATH = `/teacher/classrooms/${CLASS}/trail`;
 const RELEASE = `PUT /classrooms/${CLASS}/trail/released`;
 const counts = { doneCount: 5, inProgressCount: 1, notStartedCount: 0 };
-const partsOf = (stage: string) => TRAIL.find((s) => s.id === stage)!.substages.map((p) => p.id);
+const partsOf = (stage: string) => OPEN_TRAIL.find((s) => s.id === stage)!.substages.map((p) => p.id);
 const allParts = ['T1', 'T2', 'T3', 'T4'].flatMap(partsOf);
 
 /** An API that remembers what is released, like the real one. */
@@ -22,7 +21,7 @@ function fakeTrail(initial: string[], answer?: () => [number, unknown]) {
     [`GET /classrooms/${CLASS}/trail`]: () => [
       200,
       {
-        stages: TRAIL.map((s) => ({
+        stages: OPEN_TRAIL.map((s) => ({
           stage: s.id,
           ...counts,
           parts: s.substages.map((p) => ({

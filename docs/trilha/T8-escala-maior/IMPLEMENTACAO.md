@@ -6,7 +6,7 @@ Registro da implementação da T8 (branch `feat/t8-escala-maior`). A fonte é a 
 |---|---|
 | **Aprovação documental** | v1.0 aprovada (52 decisões); v1.1 aprovada para implementação em 27/12/2026, com T8-R02, R03 e R05 aprovadas e as decisões técnicas abaixo aprovadas ([registro](REGISTRO-DE-DECISOES.md#aprovações-de-27122026-fase-10-pr-80)) |
 | **Implementação** | completa nesta fase: tudo o que a v1.1 pede, abaixo |
-| **Disponibilidade** | aberta na homologação e no desenvolvimento (`STAGE_AVAILABILITY=implemented`); fechada em produção (fora de `AUTHORIZED_STAGES`) |
+| **Disponibilidade** | aberta na homologação e no desenvolvimento (`STAGE_AVAILABILITY=implemented`); não autorizada para produção, ambiente ainda não publicado (`AUTHORIZED_STAGES` vazia desde 30/12/2026) |
 | **Validação pedagógica** | V1–V5 pendentes ([protocolo](VALIDACAO-PEDAGOGICA.md)); nenhum especialista nem aluno avaliou a T8 |
 
 ## O que existe
@@ -160,7 +160,7 @@ Nenhuma migração. A T8 usa as tabelas e os valores de `evidence_modality` que 
 - **T8.10 B depois da T8-CS1:** a EM05 (completar 1 a 3 notas) ocupa o lugar da EM04 (montar a escala inteira). Mesma origem, competência e modalidade; o item é menor. Conferir na V3 se a variante B continua com a dificuldade esperada para a revisão.
 - **Teclado longo no celular em pé:** de 9 a 15 teclas, conforme a largura, o teclado rola de lado (o app pede para virar o celular). Aprovado provisoriamente; a usabilidade em celulares reais e com crianças é da V3.
 - **Verificações já feitas são técnicas:** testes automáticos, telas em 360, 390/412 e 1280 px no navegador de teste e conferência musical do código. Nenhuma substitui V1–V5.
-- **Abrir a T8 em produção:** acrescentar `T8` a `AUTHORIZED_STAGES` (`packages/games/src/trail/stages.ts`), só com autorização e depois das validações. Reverter a T8 inteira antes disso é tirar a etapa de `STAGES` (volta ao "em breve") e reverter este PR; nenhuma migração a desfazer.
+- **Autorizar a T8 para produção:** acrescentar `T8` a `AUTHORIZED_STAGES` (`packages/games/src/trail/stages.ts`), só com autorização e depois das validações. Reverter a T8 inteira antes disso é tirar a etapa de `STAGES` (volta ao "em breve") e reverter este PR; nenhuma migração a desfazer.
 - **Treino livre cumulativo (melhoria transversal aprovada, não implementada):** a etapa por jogo sorteia só no nível alcançado de cada parte; deve passar a incluir os níveis anteriores e, na parte concluída, todos. Comportamento anterior à T8, mantido neste PR. Registro e o que avaliar: [arquitetura](../../arquitetura.md#parte-concluída-encerrada-na-trilha-aberta-para-treino).
 - **Transversais que seguem abertas:** revisão espaçada, relatórios por competência, validação da gamificação com alunos, Laboratório de Escalas.
 - **Fora desta fase, como manda a ficha:** modelo híbrido, CP experimental, recuperação espaçada, tônica perceptiva e 7→1 guiados, tetracordes e o Laboratório de Escalas (T8-R07), que continua sem autorização de implementação.

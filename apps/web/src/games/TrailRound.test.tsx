@@ -8,7 +8,6 @@ import {
   hasOptions,
   publicQuestion,
   rightAnswerOf,
-  TRAIL,
 } from '@clube/games';
 import { ptBR } from '@clube/i18n';
 import {
@@ -27,7 +26,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { session } from '../auth/session';
 import { settings } from '../settings/settings';
-import { fakeApiRoutes, renderAt } from '../testing/render';
+import { OPEN_TRAIL, fakeApiRoutes, renderAt } from '../testing/render';
 
 vi.mock('../audio/piano', () => ({
   playNote: vi.fn(async () => {}),
@@ -706,7 +705,7 @@ describe('v2.0: what the 1.0 screens also tested', () => {
   });
 
   it('every listening question of the 2.0 has its words: no text key, before or after the answer', async () => {
-    const parts = TRAIL.flatMap((stage) => stage.substages)
+    const parts = OPEN_TRAIL.flatMap((stage) => stage.substages)
       .filter((p) => ['T1', 'T2', 'T3', 'T4'].includes(p.id.split('.')[0]!))
       .flatMap((p) => Array.from({ length: p.levels }, (_, i) => [p.id, i + 1] as const));
     const prompts = new Map<string, readonly [string, number]>();

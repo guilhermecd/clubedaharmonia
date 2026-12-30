@@ -1,6 +1,6 @@
 # T1 — O som
 
-**Situação:** versão 2.0 oficial desde a Fase 6 (20/12/2026). Especificação aprovada em 17/12/2026 (T1-D01–D11 e T1-P01–P09; REV-01–07). 7 partes, 22 níveis; 30 rodadas mínimas pela D11 e 23 no modelo híbrido experimental. D11 vigente; o modelo híbrido segue experimental, só por turma e com autorização. Validações humanas (V1–V5 com professores e alunos) e calibração auditiva em aparelhos reais **pendentes**.
+**Situação:** v2.0 é a versão vigente e implementada desde a Fase 6 (20/12/2026); aberta na homologação, não autorizada para produção ([quadro por etapa](../README.md#situação-por-etapa)). Especificação aprovada em 17/12/2026 (T1-D01–D11 e T1-P01–P09; REV-01–07). 7 partes, 22 níveis; 30 rodadas mínimas pela D11 e 23 no modelo híbrido experimental. D11 vigente; o modelo híbrido segue experimental, só por turma e com autorização. Validações humanas (V1–V5 com professores e alunos) e calibração auditiva em aparelhos reais **pendentes**.
 
 - [Ficha](FICHA.md)
 - [Configuração estruturada (YAML)](CONFIGURACAO.yaml)

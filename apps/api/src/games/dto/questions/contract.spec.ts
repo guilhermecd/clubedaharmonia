@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   type PlannedQuestion,
-  TRAIL,
+  STAGES,
   drawEvidencedRound,
   evidenceOf,
   findSubstage,
@@ -45,8 +45,9 @@ const resolve = (ref: string): Schema => {
 /** The problems of a value against a schema of the document (empty: it fits). */
 function problems(value: unknown, schema: Schema, path: string): string[] {
   if (schema.$ref) return problems(value, resolve(schema.$ref), path);
+  if (value === null && schema.nullable) return [];
   if (schema.allOf) return schema.allOf.flatMap((part) => problems(value, part, path));
-  if (value === null) return schema.nullable ? [] : [`${path}: null`];
+  if (value === null) return [`${path}: null`];
   if (schema.oneOf) {
     if (schema.discriminator) {
       const key = (value as Record<string, unknown>)[schema.discriminator.propertyName];
@@ -85,7 +86,7 @@ function problems(value: unknown, schema: Schema, path: string): string[] {
 }
 
 /** 20 rounds of every level of the trail, as the API keeps them. */
-const LEVELS = TRAIL.flatMap((stage) => stage.substages).flatMap((s) =>
+const LEVELS = STAGES.flatMap((stage) => stage.substages).flatMap((s) =>
   Array.from({ length: s.levels }, (_, i) => [s.id, i + 1] as const),
 );
 const planned = (substage: string, level: number): PlannedQuestion[] =>

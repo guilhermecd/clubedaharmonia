@@ -41,6 +41,7 @@ export function PracticePage() {
         <p className="text-lg leading-7 text-texto-secundario">{t('modes.practice.intro')}</p>
       </div>
       {options.isError && <Alert>{t('modes.practice.loadError')}</Alert>}
+      {options.data && !stage && <p className="text-lg leading-7 text-texto-secundario">{t('modes.practice.none')}</p>}
       {stage && (
         <>
           <section aria-labelledby="subject" className="flex flex-col gap-3">

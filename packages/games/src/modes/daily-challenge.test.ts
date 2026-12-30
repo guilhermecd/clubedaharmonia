@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { TRAIL } from '../trail/stages';
 import { levelSpec, levelsOf } from '../v2';
 import { HOMOLOGATION_TRAIL, classAt, dayAfter, partsOf, scenarios, simulate, varietyOf } from './challenge-simulation';
 import {
@@ -10,29 +9,30 @@ import {
   drawDailyChallenge,
   planDailyChallenge,
 } from './daily-challenge';
+import { TRAIL_T1_T4 } from '../testing/partial-trail';
 
 const CLASS = '11111111-1111-4111-8111-111111111111';
 const DAY = '2027-01-05';
 
 describe('Desafio do dia: what the class may be asked', () => {
   it('only parts open to every student, never the review of a stage; a class with no one has T1.1', () => {
-    const reach = classAt(TRAIL, [
+    const reach = classAt(TRAIL_T1_T4, [
       { done: ['T1.1', 'T1.2', 'T1.3'], playing: ['T1.4', 1] },
       { done: ['T1.1'], playing: ['T1.2', 3] },
     ]);
-    expect(challengeParts(TRAIL, reach).map((p) => p.id)).toEqual(['T1.1', 'T1.2']);
-    expect(challengeParts(TRAIL, []).map((p) => p.id)).toEqual(['T1.1']);
-    const done = classAt(TRAIL, [{ done: partsOf(TRAIL, 'T1', 'T2') }]);
-    expect(challengeParts(TRAIL, done).map((p) => p.id)).not.toContain('T2.8');
+    expect(challengeParts(TRAIL_T1_T4, reach).map((p) => p.id)).toEqual(['T1.1', 'T1.2']);
+    expect(challengeParts(TRAIL_T1_T4, []).map((p) => p.id)).toEqual(['T1.1']);
+    const done = classAt(TRAIL_T1_T4, [{ done: partsOf(TRAIL_T1_T4, 'T1', 'T2') }]);
+    expect(challengeParts(TRAIL_T1_T4, done).map((p) => p.id)).not.toContain('T2.8');
   });
 
   it('the levels every student has passed, the last ones; level 1 while someone has not passed it', () => {
-    const reach = classAt(TRAIL, [{ done: ['T1.2'] }, { done: [], playing: ['T1.2', 4] }]);
+    const reach = classAt(TRAIL_T1_T4, [{ done: ['T1.2'] }, { done: [], playing: ['T1.2', 4] }]);
     // passed by all: 1 to 3 → the last two
     expect(challengeLevels('T1.2', reach)).toEqual([2, 3]);
     expect(CHALLENGE_LEVELS).toBe(2);
-    expect(challengeLevels('T1.2', classAt(TRAIL, [{ done: [], playing: ['T1.2', 1] }]))).toEqual([1]);
-    expect(challengeLevels('T1.2', classAt(TRAIL, [{ done: ['T1.2'] }]))).toEqual([
+    expect(challengeLevels('T1.2', classAt(TRAIL_T1_T4, [{ done: [], playing: ['T1.2', 1] }]))).toEqual([1]);
+    expect(challengeLevels('T1.2', classAt(TRAIL_T1_T4, [{ done: ['T1.2'] }]))).toEqual([
       levelsOf('T1.2') - 1,
       levelsOf('T1.2'),
     ]);
@@ -56,11 +56,13 @@ describe('Desafio do dia: what the class may be asked', () => {
 
   it('taking turns with earlier stages, each group still goes through all of its parts (an even count too)', () => {
     // 4 parts of T2 open to all (an even count: every other day must not halve them), T1 behind
-    const reach = classAt(TRAIL, [{ done: [...partsOf(TRAIL, 'T1'), 'T2.1', 'T2.2', 'T2.3'], playing: ['T2.4', 1] }]);
+    const reach = classAt(TRAIL_T1_T4, [
+      { done: [...partsOf(TRAIL_T1_T4, 'T1'), 'T2.1', 'T2.2', 'T2.3'], playing: ['T2.4', 1] },
+    ]);
     const asked = new Map<string, string>();
     const plans = Array.from({ length: 28 }, (_, d) => {
       const date = dayAfter(DAY, d);
-      const plan = planDailyChallenge(TRAIL, reach, CLASS, date, asked)!;
+      const plan = planDailyChallenge(TRAIL_T1_T4, reach, CLASS, date, asked)!;
       asked.set(plan.substage, date);
       return plan;
     });
@@ -91,18 +93,22 @@ describe('Desafio do dia: what the class may be asked', () => {
   });
 
   it('the same class and day always give the same challenge; another class, another order', () => {
-    const reach = classAt(TRAIL, [{ done: partsOf(TRAIL, 'T1', 'T2', 'T3', 'T4') }]);
-    const a = planDailyChallenge(TRAIL, reach, CLASS, DAY)!;
-    expect(planDailyChallenge(TRAIL, reach, CLASS, DAY)).toEqual(a);
+    const reach = classAt(TRAIL_T1_T4, [{ done: partsOf(TRAIL_T1_T4, 'T1', 'T2', 'T3', 'T4') }]);
+    const a = planDailyChallenge(TRAIL_T1_T4, reach, CLASS, DAY)!;
+    expect(planDailyChallenge(TRAIL_T1_T4, reach, CLASS, DAY)).toEqual(a);
     expect(drawDailyChallenge(a, CLASS, DAY)).toEqual(drawDailyChallenge(a, CLASS, DAY));
     const days = (id: string) =>
-      Array.from({ length: 10 }, (_, d) => planDailyChallenge(TRAIL, reach, id, dayAfter(DAY, d))!.substage);
+      Array.from({ length: 10 }, (_, d) => planDailyChallenge(TRAIL_T1_T4, reach, id, dayAfter(DAY, d))!.substage);
     expect(days(CLASS)).not.toEqual(days('22222222-2222-4222-8222-222222222222'));
   });
 
   it('days take turns between the latest stage of the class and the earlier ones', () => {
-    const reach = classAt(TRAIL, [{ done: [...partsOf(TRAIL, 'T1'), 'T2.1', 'T2.2'], playing: ['T2.3', 1] }]);
-    const stages = Array.from({ length: 20 }, (_, d) => planDailyChallenge(TRAIL, reach, CLASS, dayAfter(DAY, d))!);
+    const reach = classAt(TRAIL_T1_T4, [
+      { done: [...partsOf(TRAIL_T1_T4, 'T1'), 'T2.1', 'T2.2'], playing: ['T2.3', 1] },
+    ]);
+    const stages = Array.from({ length: 20 }, (_, d) =>
+      planDailyChallenge(TRAIL_T1_T4, reach, CLASS, dayAfter(DAY, d))!,
+    );
     expect(stages.filter((p) => p.stage === 'T2').length).toBe(10);
     expect(stages.filter((p) => p.stage === 'T1').length).toBe(10);
     for (const [i, plan] of stages.entries()) {
@@ -131,9 +137,9 @@ describe('Desafio do dia: the questions', () => {
   });
 
   it('production asks T1 to T4 only; homologação also T5, once the class has it', () => {
-    const done = partsOf(TRAIL, 'T1', 'T2', 'T3', 'T4');
+    const done = partsOf(TRAIL_T1_T4, 'T1', 'T2', 'T3', 'T4');
     for (let d = 0; d < 60; d++) {
-      const plan = planDailyChallenge(TRAIL, classAt(TRAIL, [{ done }]), CLASS, dayAfter(DAY, d))!;
+      const plan = planDailyChallenge(TRAIL_T1_T4, classAt(TRAIL_T1_T4, [{ done }]), CLASS, dayAfter(DAY, d))!;
       expect(plan.stage).toMatch(/^T[1-4]$/);
     }
     const t5 = [...partsOf(HOMOLOGATION_TRAIL, 'T1', 'T2', 'T3', 'T4'), 'T5.1', 'T5.2'];

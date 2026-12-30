@@ -1,5 +1,7 @@
 # T11 · Escalas menores
 
+> **Situação atual (30/12/2026):** etapa implementada e aberta na homologação; V1–V5 pendentes; não autorizada para produção ([quadro por etapa](../README.md#situação-por-etapa)). O que o texto abaixo diz sobre implantação, ativação ou produção é da data em que a ficha foi escrita.
+
 > Proposta documental v1.1, 20/12/2026; aguardando aprovação do proprietário. Não implementada, não ativa; V1–V5 pendentes. Base main confirmada `472e788ba39fea88eab6e9f5e05ec1dcc8c66123` (árvore `d58b865c02e76dba39307de32638a082deff347a`). T10 aprovada e integrada; C22 oficial. Compatibilização curricular realizada nesta revisão.
 
 Fase 1, bloco C. A etapa ensina a organização das escalas menores, não uma regra de que músicas menores são tristes. O aluno compara, constrói, escreve, escuta e aplica natural, harmônica e melódica clássica, relacionando a armadura às relativas e reconhecendo os graus variáveis. A escala é um modelo ordenado; tonalidade é organização musical contextual. A T11 não exige que uma música menor permaneça em uma única forma escalar.

@@ -8,7 +8,7 @@ Quatro coisas diferentes, que não se confundem:
 |---|---|
 | **Aprovação documental** | v2.0 aprovada, consolidada em 21/12/2026 |
 | **Implementação** | completa nesta fase (tudo o que a especificação aprovada pede, abaixo) |
-| **Disponibilidade** | aberta a alunos e turmas na homologação; fechada em produção (fora de `AUTHORIZED_STAGES`) |
+| **Disponibilidade** | aberta a alunos e turmas na homologação; não autorizada para produção, ambiente ainda não publicado (`AUTHORIZED_STAGES` vazia desde 30/12/2026) |
 | **Validação pedagógica** | V1–V5 pendentes ([protocolo](VALIDACAO-PEDAGOGICA.md)); nenhum especialista nem aluno avaliou a T7 |
 
 ## O que existe
@@ -107,7 +107,7 @@ Dois sons de piano, um depois do outro, com a mesma duração e a mesma intensid
 | Implementado | As 11 partes, 23 níveis, 58 famílias, 25 receitas, 23 cartões, `pitch_path` e o carimbo; integração com trilha, Treino livre (por etapa e por parte), Revisão, Desafio do dia, tarefas, relatórios, liberação, experimentação e rodada interrompida |
 | Experimental, inativo | Piloto híbrido (24 rodadas), CP experimental, feedback enxuto, integração com o Laboratório de Escalas (T7-CON05) |
 | Pendente de validação | V1–V5; calibração do som (550/180/450 ms) em celulares reais (V3); limiares das parciais na prática com alunos |
-| Não autorizado em produção | A T7 inteira (fora de `AUTHORIZED_STAGES`) |
+| Não autorizado para produção | A T7 inteira (fora de `AUTHORIZED_STAGES`) |
 
 ### Laboratório de Escalas
 
@@ -135,5 +135,5 @@ Nenhuma migração. A T7 usa as tabelas e os valores de `evidence_modality` que 
 
 - **Validação pedagógica V1–V5** ([protocolo](VALIDACAO-PEDAGOGICA.md)): nenhuma etapa feita. Nenhum especialista nem aluno avaliou a T7.
 - **Calibração do som (parâmetros propostos):** 550/180/450 ms, testados só em computador. Conferir em celulares reais (V3).
-- **Abrir a T7 em produção:** acrescentar `T7` a `AUTHORIZED_STAGES` (`packages/games/src/trail/stages.ts`), só com autorização e depois das validações.
+- **Autorizar a T7 para produção:** acrescentar `T7` a `AUTHORIZED_STAGES` (`packages/games/src/trail/stages.ts`), só com autorização e depois das validações.
 - **Piloto híbrido, CP experimental e Laboratório de Escalas:** fora desta fase, como manda a ficha.

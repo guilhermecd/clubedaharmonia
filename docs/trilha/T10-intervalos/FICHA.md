@@ -1,5 +1,7 @@
 # T10 · Intervalos — ficha pedagógica
 
+> **Situação atual (30/12/2026):** etapa implementada e aberta na homologação; V1–V5 pendentes; não autorizada para produção ([quadro por etapa](../README.md#situação-por-etapa)). O que o texto abaixo diz sobre implantação, ativação ou produção é da data em que a ficha foi escrita.
+
 Fase 1 · Bloco C · candidata em 19/12/2026. Base oficial `443c2310998d7cdc359195def3d736318d27c6dd`. Documentação não aprovada, não implementada nem ativa. D19 em aberto; diretriz atual autoriza reconsiderar escopo e idade, não modificar etapas anteriores. 
 
 | Parte | Níveis | D11 | Híbrido inativo |

@@ -1,12 +1,14 @@
 import 'reflect-metadata';
 import {
   type StageAvailability,
+  type StageId,
   type TrailAnswer,
   type TrailQuestion,
   fillExample,
   hasOptions,
   rightAnswerOf,
   scaleItemKey,
+  trailFor,
 } from '@clube/games';
 import { belongsToMajor } from '@clube/theory';
 import type { INestApplication } from '@nestjs/common';
@@ -17,9 +19,22 @@ import { vi } from 'vitest';
 import { AppModule } from '../../src/app.module.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 import { setupApp } from '../../src/setup-app.js';
+import { AUTHORIZED_LIST } from '../../src/trail/stage-catalog.js';
 
-export async function createTestApp(): Promise<INestApplication> {
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+/**
+ * The stages these tests authorize: a partial opening, fixed here so that the tests never depend on
+ * what the owner authorized for production (`AUTHORIZED_STAGES`). `availability.e2e.test.ts` tries
+ * the real list, none, others, and every stage as in homologação.
+ */
+export const OPEN_STAGES: readonly StageId[] = ['T1', 'T2', 'T3', 'T4'];
+export const OPEN_TRAIL = trailFor(OPEN_STAGES);
+
+/** The API as it runs, with the policy of `.env.test` (`authorized`) opening `authorized`. */
+export async function createTestApp(authorized: readonly StageId[] = OPEN_STAGES): Promise<INestApplication> {
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+    .overrideProvider(AUTHORIZED_LIST)
+    .useValue(authorized)
+    .compile();
   const app = moduleRef.createNestApplication();
   setupApp(app);
   await app.init();
@@ -232,7 +247,7 @@ export async function openRoundOfV1(
 
 /**
  * The stages open in this test, as the API configuration would set them (`STAGE_AVAILABILITY`):
- * the tests run with production's (`authorized`, in `.env.test`); `implemented` is homologação's.
+ * the tests run with `authorized` (`.env.test`) opening `OPEN_STAGES`; `implemented` is homologação's.
  * Undone by `vi.restoreAllMocks()`.
  */
 export function stageAvailability(app: INestApplication, policy: StageAvailability): void {

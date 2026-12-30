@@ -2,7 +2,7 @@ import { type Stage, type Substage, minimumRounds, readySubstages } from '@clube
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
-import { useOpenTrail } from '../api/open-trail';
+import { taskStages, useOpenTrail } from '../api/open-trail';
 import { ButtonLink, LoadingText, Pill } from '../components/atoms';
 import { type Column, DataTable, TrailPanel } from '../components/organisms';
 import { TeacherTemplate } from '../components/templates';
@@ -88,6 +88,9 @@ export function TrailsPage() {
   return (
     <TeacherTemplate title={t('trails.title')} subtitle={t('trails.subtitle')}>
       {!openTrail && <LoadingText />}
+      {openTrail && taskStages(openTrail).length === 0 && (
+        <p className="max-w-prose text-base leading-6">{t('trails.noneOpen')}</p>
+      )}
       {openTrail &&
         trailsOf(openTrail).map((trail) => (
           <TrailPanel

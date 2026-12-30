@@ -10,7 +10,7 @@ Registro da implementação da T9 (branch `feat/t9-armaduras-de-clave`). A fonte
 | **Propostas pedagógicas candidatas** | nenhuma adotada; ampliação para 3–7 sinais, CP novo, círculo interativo e Laboratório de Escalas continuam sem autorização |
 | **Implementação** | completa: tudo o que a v1.1 pede, abaixo; o som da AC40, AC43 e AC44 corrigido na revisão de 28/12/2026 ([abaixo](#revisão-de-28122026-o-som)) |
 | **Experimental, inativo** | AC58, modelo híbrido (23 rodadas), CP experimental e recuperação espaçada experimental: só como dado, sem sorteio nem bloqueio |
-| **Disponibilidade** | aberta na homologação e no desenvolvimento (`STAGE_AVAILABILITY=implemented`); fechada em produção (`AUTHORIZED_STAGES` continua T1–T4, sem mudança) |
+| **Disponibilidade** | aberta na homologação e no desenvolvimento (`STAGE_AVAILABILITY=implemented`); não autorizada para produção, ambiente ainda não publicado (`AUTHORIZED_STAGES` vazia desde 30/12/2026) |
 | **Validação pedagógica** | V1–V5 pendentes ([protocolo](VALIDACAO-PEDAGOGICA.md)); nenhum especialista nem aluno avaliou a T9 |
 
 ## O que existe
@@ -142,7 +142,7 @@ Registradas, sem implementação nesta fase:
 - **Construção de armadura com crianças:** tempo e carga cognitiva da Regra P em telas pequenas (V3).
 - **Modo compacto no celular** (decisão 12) e **crescimento da pauta** (decisão 13): aprovados provisoriamente; validar com alunos e em aparelhos reais.
 - **Gamificação:** as figurinhas da T9 seguem a v1, cuja validação com alunos está pendente ([V1.md](../../metodologia/gamificacao/V1.md)).
-- **Abrir a T9 em produção:** acrescentar `T9` a `AUTHORIZED_STAGES` (`packages/games/src/trail/stages.ts`), só com autorização e depois das validações. Reverter a T9 antes disso é tirar a etapa de `STAGES` (volta ao "em breve") e reverter este PR; nenhuma migração a desfazer.
+- **Autorizar a T9 para produção:** acrescentar `T9` a `AUTHORIZED_STAGES` (`packages/games/src/trail/stages.ts`), só com autorização e depois das validações. Reverter a T9 antes disso é tirar a etapa de `STAGES` (volta ao "em breve") e reverter este PR; nenhuma migração a desfazer.
 - **Fora desta fase, como manda a ficha e a autorização:** AC58, modelo híbrido, CP experimental, recuperação espaçada experimental, revisão espaçada transversal, relatórios por competência, Treino livre cumulativo (aprovado como melhoria futura, PR próprio), círculo das quintas interativo, armaduras de 3–7 sinais como ampliação formal, Laboratório de Escalas (conceito aprovado, sem implementação autorizada) e T10–T12.
 
 ### Dívida técnica: testes do navegador que estouram o tempo sob carga (não impeditiva)

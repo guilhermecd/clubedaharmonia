@@ -1,5 +1,7 @@
 # T1 · O som — ficha revisada v2.0
 
+> **Situação atual (30/12/2026):** etapa implementada e aberta na homologação; V1–V5 pendentes; não autorizada para produção ([quadro por etapa](../README.md#situação-por-etapa)). O que o texto abaixo diz sobre implantação, ativação ou produção é da data em que a ficha foi escrita.
+
 Fase 1 (teoria elementar) · Bloco A (som e notas) · 17/12/2026. **Especificação consolidada após aprovação de Guilherme; não implantada, validação sonora, técnica e pedagógica pendente.** Base: REV-01–07, T1-D01–11 e T1-P01–09. Não substitui a ficha em produção automaticamente.
 
 A T1 desenvolve escuta consciente antes de nomes de notas e pauta. O aluno explora, compara, classifica, representa e integra altura, duração, intensidade e timbre. Sons com e sem altura claramente definida podem integrar a música. A pulsação é apenas descoberta guiada; nomes de notas (T2), pauta (T3), figuras e pulso formal (T5), tom/semitom (T7) e intervalos (T10) não são cobrados. Sem canto avaliado, cronômetro, execução rítmica medida ou gravações de músicas.

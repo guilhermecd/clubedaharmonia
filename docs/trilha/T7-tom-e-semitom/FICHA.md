@@ -1,5 +1,7 @@
 # T7 · Tom e semitom
 
+> **Situação atual (30/12/2026):** etapa implementada e aberta na homologação; V1–V5 pendentes; não autorizada para produção ([quadro por etapa](../README.md#situação-por-etapa)). O que o texto abaixo diz sobre implantação, ativação ou produção é da data em que a ficha foi escrita.
+
 Fase 1 (teoria elementar) · Bloco C (altura) · sétima etapa da trilha.  
 Ficha v2.0 aprovada em 18/12/2026, consolidada documentalmente em 21/12/2026. Sem nova versão de conteúdo, IDs ou receitas. Histórico no Git; V1–V5 e Fase 9 pendentes. Metodologia v3.4, matriz v0.12, contrato v1.3.
 

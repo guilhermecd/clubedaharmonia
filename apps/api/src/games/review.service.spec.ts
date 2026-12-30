@@ -1,4 +1,4 @@
-import { AUTHORIZED_STAGES, type TrailQuestion } from '@clube/games';
+import type { TrailQuestion } from '@clube/games';
 import { describe, expect, it } from 'vitest';
 import type { ReviewItem } from '../generated/prisma/client.js';
 import type { ReviewItemsRepository, ReviewKey } from '../repositories/review-items.repository.js';
@@ -67,7 +67,7 @@ function setup() {
     review: new ReviewService(
       items as unknown as ReviewItemsRepository,
       {
-        available: () => [...AUTHORIZED_STAGES],
+        available: () => ['T1', 'T2', 'T3', 'T4'],
       } as unknown as StageCatalog,
     ),
   };

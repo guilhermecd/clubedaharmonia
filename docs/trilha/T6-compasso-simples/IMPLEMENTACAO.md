@@ -78,7 +78,7 @@ São 80 BPM, com 2 cliques neutros de preparação, os pulsos com os acentos da 
 | Opcional, não implementado | Melodia na T6.8.N2 (T6-I02) |
 | Experimental, inativo | Piloto híbrido (21 rodadas), CP experimental, feedback enxuto, Laboratório de Ritmo |
 | Pendente de validação | V1–V5; calibração do som em celulares reais; C14.e na F5 (T6-I01) |
-| Não autorizado em produção | A T6 inteira (fora de `AUTHORIZED_STAGES`) |
+| Não autorizado para produção | A T6 inteira (fora de `AUTHORIZED_STAGES`) |
 
 ### Som: o que o app garante e o que não garante
 
@@ -109,5 +109,5 @@ Nenhuma migração. A T6 usa as tabelas e os valores de `evidence_modality` que 
 - **Calibração do som (parâmetros provisórios):** 80 BPM, acentos de 0,4, 0,7 e 1, timbres e marca final foram testados só em computador. Conferir em celulares reais, antes de abrir a T6 em produção (V3), se o meio-forte se distingue do forte num alto-falante pequeno ("acento secundário claramente mais fraco que o principal", ficha); se não se distinguir, o item é inválido, e não um erro do aluno (veja as limitações do som).
 - **C14.e na F5** (T6-I01): decisão pedagógica.
 - **T6.8 N1 entre rodadas** (T6-CS1): as 10 questões da rodada agora são distintas, mas o nível tem 12 possíveis, então duas rodadas seguidas compartilham ao menos 8 (80% medidos). Baixar isso exige variar timbre ou andamento ([análise](../../auditorias/repetitividade/DECISOES-PEDAGOGICAS.md#51-t68-n1-manter-variar-o-andamento-ou-variar-o-timbre)): decisão pedagógica, com medição na V3.
-- **Abrir a T6 em produção:** acrescentar `T6` a `AUTHORIZED_STAGES` (`packages/games/src/trail/stages.ts`), só com autorização e depois das validações.
+- **Autorizar a T6 para produção:** acrescentar `T6` a `AUTHORIZED_STAGES` (`packages/games/src/trail/stages.ts`), só com autorização e depois das validações.
 - **Piloto híbrido, CP experimental e Laboratório de Ritmo:** fora desta fase, como manda a ficha.

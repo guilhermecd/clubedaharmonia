@@ -251,9 +251,31 @@ As cotas das receitas não mudam (Frente C, [decisões pedagógicas](auditorias/
 
 ### Etapas abertas por ambiente
 
+**Vocabulário (diretriz permanente).** São cinco coisas diferentes, e uma nunca implica a outra. A situação de cada etapa fica no [índice da trilha](trilha/README.md#situação-por-etapa).
+
+| Termo | Quer dizer | Onde se registra |
+|---|---|---|
+| **Ambiente publicado** | existe um site no ar com a API e o banco dele | [publicar.md](publicar.md) |
+| **Implementação** | a etapa está construída no código | `STAGES` e o `IMPLEMENTACAO.md` da etapa |
+| **Aprovação documental** | o Guilherme aprovou a especificação, ou autorizou implementá-la | registro de decisões da etapa |
+| **Validação pedagógica** | V1–V5 feitas com professores e alunos; nem teste automatizado nem aprovação documental a substituem | protocolo de validação da etapa |
+| **Autorização para produção** | decisão expressa do Guilherme de abrir a etapa a alunos reais | `AUTHORIZED_STAGES` |
+
+Não escrever "em produção", "ativa" ou "oficial" para dizer uma dessas cinco coisas: usar o termo da tabela. "Oficial" só vale para a versão vigente de um documento.
+
+**Política por ambiente (decidida em 30/12/2026).**
+
+| Ambiente | Publicado | `STAGE_AVAILABILITY` | Etapas abertas |
+|---|---|---|---|
+| Desenvolvimento | na máquina de quem desenvolve | `implemented` | todas as implementadas |
+| Homologação | sim, `teste.clubedaharmonia.com.br` | `implemented` | todas as implementadas (hoje T1 a T12) |
+| Produção | **ainda não** | `authorized` (o padrão) | **nenhuma**, até decisão expressa |
+
 - **O código traz as etapas construídas** (`STAGES` em `packages/games/src/trail/stages.ts`).
-- **A produção abre só as autorizadas pelo dono** (`AUTHORIZED_STAGES`). Autorizar uma etapa é acrescentá-la a essa lista, num PR próprio.
-- **Quem escolhe a política é a configuração da API,** nunca o cliente: `STAGE_AVAILABILITY` = `authorized` (padrão, produção) ou `implemented` (homologação e desenvolvimento, todas as construídas).
+- **A produção, quando existir, abrirá só as autorizadas pelo dono** (`AUTHORIZED_STAGES`, hoje vazia). Autorizar uma etapa é acrescentá-la a essa lista, num PR próprio.
+- **Quem escolhe a política é a configuração da API,** nunca o cliente: `STAGE_AVAILABILITY` = `authorized` ou `implemented`.
+- **Nenhuma etapa aberta é um estado válido:** o aluno começa na primeira parte aberta (`firstOpenPart`) ou em nenhuma. As telas dizem que as etapas ainda não abriram, a API recusa a rodada com 404 ou 409, e nada é gravado no progresso.
+- **Os testes nunca dependem de `AUTHORIZED_STAGES`:** usam uma lista própria (`createTestApp`, `OPEN_STAGES`, `TRAIL_T1_T4`). `availability.e2e.test.ts` confere nenhuma etapa, algumas e todas.
 - **Uma etapa não aberta é "em breve"** (`trailFor`), sem partes. Assim nada dela pode ser liberado, passado como tarefa, jogado ou entrar em relatório, sem exceção por etapa.
 - **A API lê a trilha só pelo `StageCatalog`** (`apps/api/src/trail/stage-catalog.ts`); o ESLint barra o acesso direto ao catálogo de `@clube/games`.
 - **O front mostra o que a API diz** (`GET /trail/availability`, `useOpenTrail`); `findSubstage` sem trilha serve só para o conteúdo (título, jogo, níveis).
@@ -263,8 +285,8 @@ As cotas das receitas não mudam (Frente C, [decisões pedagógicas](auditorias/
   - Uma rodada dela começada antes não aceita mais respostas (409) e conta como abandonada.
   - Se o Desafio do dia estava numa parte dela, o desafio passa a vir de uma etapa aberta; as tentativas já feitas ficam.
   - Uma rodada interrompida dela não é oferecida para continuar (fica "encerrada").
-- **Um fluxo só por etapa:** na homologação, a etapa funciona como as autorizadas, sem modo paralelo.
-- **Aberta na homologação não é aprovada:** as validações pedagógicas seguem registradas na ficha da etapa.
+- **Um fluxo só por etapa:** a etapa funciona igual em qualquer ambiente onde está aberta, sem modo paralelo.
+- **Aberta na homologação não é validada nem autorizada para produção.**
 
 ### Rodada interrompida: continuar de onde parou (Fase 7.1)
 

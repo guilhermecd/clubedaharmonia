@@ -1,6 +1,6 @@
 # T3 — Pauta e clave de sol
 
-**Situação:** versão 2.0 oficial desde a Fase 6 (20/12/2026). Especificação aprovada em 17/12/2026 (18 decisões). 8 partes, 16 níveis; 25 rodadas mínimas pela D11 e 17 no modelo híbrido experimental. D11 vigente; o modelo híbrido segue experimental, só por turma e com autorização. Validações humanas (V1–V5 com professores e alunos) e calibração auditiva em aparelhos reais **pendentes**.
+**Situação:** v2.0 é a versão vigente e implementada desde a Fase 6 (20/12/2026); aberta na homologação, não autorizada para produção ([quadro por etapa](../README.md#situação-por-etapa)). Especificação aprovada em 17/12/2026 (18 decisões). 8 partes, 16 níveis; 25 rodadas mínimas pela D11 e 17 no modelo híbrido experimental. D11 vigente; o modelo híbrido segue experimental, só por turma e com autorização. Validações humanas (V1–V5 com professores e alunos) e calibração auditiva em aparelhos reais **pendentes**.
 
 - [Ficha](FICHA.md)
 - [Configuração estruturada (YAML)](CONFIGURACAO.yaml)

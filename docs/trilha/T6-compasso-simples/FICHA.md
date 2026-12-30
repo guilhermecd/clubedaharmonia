@@ -1,5 +1,7 @@
 # T6 · Compasso simples — candidata v2.1
 
+> **Situação atual (30/12/2026):** etapa implementada e aberta na homologação; V1–V5 pendentes; não autorizada para produção ([quadro por etapa](../README.md#situação-por-etapa)). O que o texto abaixo diz sobre implantação, ativação ou produção é da data em que a ficha foi escrita.
+
 Fase 1 (teoria elementar) · Bloco B (duração) · sexta etapa da trilha.  
 Ficha consolidada candidata v2.1, 20/12/2026; base v2.0 aprovada em 18/12. [Histórico aprovado](https://github.com/guilhermecd/clubedaharmonia/tree/89852b0805978bf788da076716678987d1c35b72/docs/trilha/T6-compasso-simples/revisao-v2.0/). Ampliações de autoria para revisão; não implementada nem ativa; V1–V5 pendentes.
 

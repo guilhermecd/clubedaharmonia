@@ -1,6 +1,6 @@
 # T5 · Implementação (fase 7)
 
-Registro da implementação da T5 v2.0 (branch `feat/t5-figuras-e-pausas`). A fonte é a [FICHA](FICHA.md) e o [CONFIGURACAO.yaml](CONFIGURACAO.yaml) vigentes; nada pedagógico foi mudado para caber no código. **A T5 está em pré-visualização:** só o professor a experimenta (`PREVIEW_PARTS`); não abre para alunos, não entra em tarefa, liberação, Desafio do dia nem Treino livre.
+Registro da implementação da T5 v2.0 (branch `feat/t5-figuras-e-pausas`). A fonte é a [FICHA](FICHA.md) e o [CONFIGURACAO.yaml](CONFIGURACAO.yaml) vigentes; nada pedagógico foi mudado para caber no código. **Situação atual:** integrada (PR #55) e aberta na homologação em todos os fluxos desde o PR #60, que substituiu a pré-visualização só para o professor; não autorizada para produção; V1–V5 pendentes.
 
 ## O que existe
 
@@ -78,7 +78,7 @@ Uma migração: `apps/api/prisma/migrations/20261221120000_answer_modality_const
 - **CP experimental:** não implementada (nem como bloqueio, nem como diagnóstico); fica para depois da validação.
 - **Calibração do som:** 80 BPM, respiro, envelope e volume do clique foram escolhidos e testados só em computador; falta conferir em celulares reais (latência, alto-falante pequeno, se a semicolcheia com 141 ms soa clara), como pede a V3.
 - **Tamanho das figuras:** nas montagens (T5.6 e T5.7), lugares e cartões do banco passaram a 80 px e as peças a 72 px (eram 56 e 52); cabem 6 lugares em 360 px. Nos Pares e nas opções escritas de ouvido continuam em 52 px. Observar a leitura na V3.
-- **Abrir a T5 em produção:** acrescentar `T5` a `AUTHORIZED_STAGES` (`packages/games/src/trail/stages.ts`), só com autorização e depois das validações.
+- **Autorizar a T5 para produção:** acrescentar `T5` a `AUTHORIZED_STAGES` (`packages/games/src/trail/stages.ts`), só com autorização e depois das validações.
 
 ## T6
 

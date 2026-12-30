@@ -23,7 +23,8 @@ vi.mock('../audio/sounds', () => ({
   soundLength: vi.fn(() => 0),
   playSound: vi.fn(async () => {}),
   preloadSounds: vi.fn(async () => {}),
-  stopSounds: vi.fn(async () => {}),
+  stopSounds: vi.fn(),
+  holdSounds: vi.fn(),
 }));
 vi.mock('../components/molecules/staff-drawing', () => ({ drawStaff: vi.fn(async () => {}), staffHeight: () => 84 }));
 

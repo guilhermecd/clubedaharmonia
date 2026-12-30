@@ -23,9 +23,9 @@ export function useCardSound(notes: readonly PitchedNote[] | undefined, step = 0
       pitch: toScientificPitch(n),
       instrument: 'piano' as const,
     }));
-    await stopSounds().catch(() => undefined);
-    await playSound({ events }, setSounding).catch(() => undefined);
-    setSounding(undefined);
+    const ended = await playSound({ events }, setSounding).catch(() => undefined);
+    // cut by another playback, which lights its own notes
+    if (ended !== false) setSounding(undefined);
   }, [notes, step]);
 
   useEffect(() => {
@@ -34,7 +34,7 @@ export function useCardSound(notes: readonly PitchedNote[] | undefined, step = 0
     const timer = activated ? window.setTimeout(() => void play(), 400) : undefined;
     return () => {
       window.clearTimeout(timer);
-      void stopSounds().catch(() => undefined);
+      stopSounds();
     };
   }, [play]);
 

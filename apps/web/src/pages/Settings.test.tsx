@@ -10,7 +10,8 @@ vi.mock('../audio/sounds', () => ({
   isSoundOn: () => settings.get().soundOn,
   playSound: vi.fn(async () => {}),
   preloadSounds: vi.fn(async () => {}),
-  stopSounds: vi.fn(async () => {}),
+  stopSounds: vi.fn(),
+  holdSounds: vi.fn(),
   loadInstrument: vi.fn(async () => ({})),
 }));
 

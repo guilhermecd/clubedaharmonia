@@ -14,7 +14,8 @@ vi.mock('../audio/piano', () => ({
 vi.mock('../audio/sounds', () => ({
   playSound: vi.fn(async () => {}),
   preloadSounds: vi.fn(async () => {}),
-  stopSounds: vi.fn(async () => {}),
+  stopSounds: vi.fn(),
+  holdSounds: vi.fn(),
 }));
 
 const student = { id: 's1', kind: 'student', name: null, nickname: 'Lia', email: null };

@@ -17,7 +17,6 @@ export function useStaffPlayer(afterMistake: readonly PitchedNote[], question: n
   const playToken = useRef(0);
   const playStaffNotes = async (notes: readonly PitchedNote[]) => {
     const token = ++playToken.current;
-    await stopSounds().catch(() => undefined);
     const events = notes.map((n, i) => ({
       at: i * COUNT_STEP,
       duration: COUNT_STEP * 0.95,
@@ -37,7 +36,7 @@ export function useStaffPlayer(afterMistake: readonly PitchedNote[], question: n
       window.clearTimeout(timer);
       token.current++;
       setLitEvent(undefined);
-      void stopSounds().catch(() => undefined);
+      stopSounds();
     };
     // once per mistake
     // eslint-disable-next-line react-hooks/exhaustive-deps

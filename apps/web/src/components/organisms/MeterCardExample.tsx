@@ -10,7 +10,7 @@ import {
 } from '@clube/games';
 import { type MeterNote, timeSignature } from '@clube/theory';
 import { useTranslation } from 'react-i18next';
-import { playSound, stopSounds } from '../../audio/sounds';
+import { playSound } from '../../audio/sounds';
 import { pulsesLabel, scoreLabel } from '../../game-text/meter-text';
 import { useListen } from '../../settings/sound-notice';
 import { Button, Icon } from '../atoms';
@@ -123,7 +123,6 @@ function ObjectiveCard({ objective }: { objective: string }) {
   const drawn = DRAWN[objective];
   const play = async () => {
     if (!drawn?.sound) return;
-    await stopSounds().catch(() => undefined);
     await playSound(drawn.sound()).catch(() => undefined);
   };
   return (

@@ -2,7 +2,7 @@ import { type IntervalOption, type IntervalVisual, inARow, together } from '@clu
 import { type PitchedNote, midiOf } from '@clube/theory';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { playSound, stopSounds } from '../audio/sounds';
+import { playSound } from '../audio/sounds';
 import { Icon } from '../components/atoms';
 import { AnswerGrid, MeterScoreView, PianoKeyboard, Staff, WordCard } from '../components/molecules';
 import { Feedback } from '../components/organisms';
@@ -57,10 +57,7 @@ export function IntervalView({ question, game, paused, frame }: QuestionViewProp
     (right?.kind === 'card' ? soundOfVisual(right.visual) : undefined);
   const listen = () => {
     if (!heard) return;
-    void stopSounds()
-      .catch(() => undefined)
-      .then(() => playSound(heard))
-      .catch(() => undefined);
+    void playSound(heard).catch(() => undefined);
   };
   return (
     <RoundTemplate

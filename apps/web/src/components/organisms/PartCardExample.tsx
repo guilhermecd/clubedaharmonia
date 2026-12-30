@@ -4,6 +4,7 @@ import { letterName } from '../../game-text/keyboard-text';
 import { type ComponentType, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { playSound } from '../../audio/sounds';
+import { useSoundLifecycle } from '../../audio/useSoundLifecycle';
 import { useListen } from '../../settings/sound-notice';
 import { Icon } from '../atoms';
 import { PianoKeyboard } from '../molecules';
@@ -115,7 +116,10 @@ function CardSounds({ substage }: { substage: string }) {
               setPlaying(i);
               void playSound(s.sound)
                 .catch(() => undefined)
-                .finally(() => setPlaying(undefined));
+                .then((ended) => {
+                  // cut by another button: that one is lit now
+                  if (ended !== false) setPlaying(undefined);
+                });
             })
           }
           className={[
@@ -179,6 +183,7 @@ const STAGE_EXAMPLES: Readonly<Record<string, ComponentType<{ substage: string }
 
 /** What there is to see or hear on the example card of a part: the same for the student and the teacher. */
 export function PartCardExample({ substage }: { substage: string }) {
+  useSoundLifecycle(substage);
   if (substage === 'T2.3') return <KeyboardNamesExample from="F3" label="keyboardNames" />;
   if (substage === 'T2.5') return <KeyboardNamesExample from="E3" label="keyboardOrder" />;
   if (substage === 'T2.6') return <KeyboardNamesExample from="C4" label="keyboardOctave" octave />;

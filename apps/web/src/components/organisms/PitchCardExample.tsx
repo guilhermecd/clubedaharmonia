@@ -29,7 +29,7 @@ import {
   timeSignature,
 } from '@clube/theory';
 import { useTranslation } from 'react-i18next';
-import { playSound, stopSounds } from '../../audio/sounds';
+import { playSound } from '../../audio/sounds';
 import { noteName } from '../../game-text/note-name';
 import { keyStaffLabel } from '../../game-text/keysig-text';
 import { visualLabel } from '../../game-text/pitch-text';
@@ -368,7 +368,6 @@ function ObjectiveCard({ objective }: { objective: string }) {
   const drawn = DRAWN[objective];
   const play = async () => {
     if (!drawn?.sound) return;
-    await stopSounds().catch(() => undefined);
     await playSound(drawn.sound()).catch(() => undefined);
   };
   return (

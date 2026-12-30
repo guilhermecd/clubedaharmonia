@@ -1,7 +1,7 @@
 import { levelSpec, levelsOf, rhythmSound } from '@clube/games';
 import { type RhythmGroup, parsePitchedNote } from '@clube/theory';
 import { useTranslation } from 'react-i18next';
-import { playSound, stopSounds } from '../../audio/sounds';
+import { playInARow } from '../../audio/play-in-a-row';
 import { lineLabel } from '../../game-text/rhythm-text';
 import { useListen } from '../../settings/sound-notice';
 import { Button, Icon } from '../atoms';
@@ -72,8 +72,7 @@ function ObjectiveCard({ objective }: { objective: string }) {
   const lines = drawn?.lines ?? [];
   // the lines one after the other, each after its count-in
   const play = async () => {
-    await stopSounds().catch(() => undefined);
-    for (const line of lines) await playSound(rhythmSound(line, 4)).catch(() => undefined);
+    await playInARow(lines.map((line) => rhythmSound(line, 4)));
   };
   return (
     <section className="flex flex-col gap-2 rounded-2xl border-2 border-borda p-4" aria-label={text('title')}>

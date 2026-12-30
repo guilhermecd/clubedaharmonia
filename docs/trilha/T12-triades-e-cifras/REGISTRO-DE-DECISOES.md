@@ -31,3 +31,22 @@
 | T12-P06 | Laboratório compartilhado: implementação, UX, permissões/persistência, acesso e licenças | V2/V3 proprietário |
 | T12-P07 | Fechamento curricular, índices, C24, revisão de T11 e D19 somente documental; sincronizar base atualizada | Integração documental |
 | T12-P08 | Fase 6 de validação integrada/migração ainda aguardava na documentação consultada; não presumir concluída | Equipe técnica |
+
+## Revisão 2.0 — decisões autônomas candidatas
+
+| ID | Decisão | Justificativa |
+|---|---|---|
+| T12-R01 | Autoria 2.0 | Objetivo obrigatório novo, não errata nem versão metodológica. |
+| T12-R02 | 11 partes e IDs preservados | Variantes na síntese, não parte isolada. |
+| T12-R03 | N4/O25/TR70–73 | Leitura contextual depois das quatro qualidades. |
+| T12-R04 | Cifras canônicas mantidas | Divergência Guest/Chediak sem antecipar tétrades. |
+| T12-R05 | N3 uma boa, N4 duas, B/TR71 | D11 preservado, 37/26 rodadas. |
+| T12-R06 | TR13/21/26/32 com contrastes | Evitar resposta fixa independente do estímulo. |
+| T12-R07 | TR54 duas móveis, TR61 todos estados | Eliminar conflito de seleção e viés. |
+| T12-R08 | Diversidade real e janela sonora | Lições T7–11; validar empiricamente. |
+| T12-R09 | Cartões e figurinhas | Reuso; ouro/laboratório inativos. |
+| T12-R10 | C24.g ampliada, CP mantido | Sondagem O25 não bloqueante. |
+| T12-R11 | Recontagem transversal | Explicitar T6 candidata e variantes T5. |
+| T12-R12 | Encerramento sem novo exame | Próxima trilha exige autoria e aprovação próprias. |
+
+Aguardar revisão do proprietário; V1–V5 pendentes, sem código, ativação, merge ou deploy.

@@ -29,3 +29,14 @@
 ## Metodologia interna oficial e limites
 
 Base: [metodologia v3.4](../../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.4.md), [contrato v1.3](../../metodologia/CONTRATO-PEDAGOGICO-DOS-JOGOS-v1.3.md), [matriz v0.12](../../metodologia/MATRIZ-COMPETENCIAS-T1-T11-v0.12.md), [registro v3.4](../../validacao/REGISTRO-DE-DECISOES-v3.4.md), [plano v1.4](../../validacao/PLANO-VALIDACAO-T1-T9-v1.4.md), [estudo D18](../../referencias/D18-PESQUISA-PEDAGOGICA-EXTERNA-v1.0.md). D18 é referência de governança já integrada, não nova revisão de seus 23 trabalhos nesta autoria. D11/D17, aprendizagem progressiva, recuperação opcional e validade de modalidade vêm da metodologia. Parâmetros de áudio, CP local, catálogo e duração são hipóteses de projeto, não resultados bibliográficos ou empíricos. Nenhuma fonte externa substituiu os livros fornecidos. A leitura foi seletiva, não integral; digitalizações e contraste baixo limitam verificação de detalhes de algumas páginas, especialmente Ramires Harmonia. Revisão independente V1 necessária.
+
+## Leitura direta complementar — 29/12/2026
+
+| Fonte | Conteúdo observado e relação com a proposta |
+|---|---|
+| Ian Guest, Harmonia: Método Prático v.1, p.27–28 (PDF 24–25) | Quatro estruturas, posições e símbolos °/dim, +/aum. Fundamenta equivalência sob convenção definida. |
+| Almir Chediak, Dicionário de acordes cifrados, p.27 (PDF 28); Harmonia e Improvisação I, p.79–80 | Ressalva de °/dim frequentemente associado à sétima diminuta; estruturas e quinta alterada. Convergência estrutural e divergência de convenção; O25 distingue símbolo de estrutura, não antecipa tétrades. |
+| Marisa Ramires e Sérgio Figueiredo, Exercícios de teoria, p.131 (PDF 133); Marisa Ramires, Harmonia, p.1 (PDF 11) | Terças sobrepostas e quatro qualidades; construção por graus da escala. Apoia contraste e ponte para vocabulário harmônico. |
+| Bohumil Med, Teoria da música 4ª ed., p.270–271 (PDF 136) | Acorde e intervalos em contexto tonal; delimitar tríade por terças, sem universalizar definição a todas tradições. |
+
+Os demais levantamentos acima são registros de 20/12, não nova leitura integral. Jogos, cotas e ordem de aprendizagem são decisões do Clube. Sem reprodução de livros ou material protegido.

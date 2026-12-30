@@ -4,10 +4,10 @@ Não executada. Plano local conforme V1–V5 v1.4 e D18; sem ativação, migraç
 
 | Fase | Procedimento | Critério e registro |
 |---|---|---|
-| V1 | César e Renan revisam independentemente as 69 famílias, exemplos, grafias, cifras, quatro qualidades, inversões e transição. Escala 1–4 de precisão, clareza, relevância, risco de pistas e aplicação; registrar dissensos. | Nenhum erro conceitual/gabarito ambíguo não resolvido; pareceres e decisão explícita. |
+| V1 | César e Renan revisam independentemente as 73 famílias, exemplos, grafias, cifras, quatro qualidades, inversões e transição. Escala 1–4 de precisão, clareza, relevância, risco de pistas e aplicação; registrar dissensos. | Nenhum erro conceitual/gabarito ambíguo não resolvido; pareceres e decisão explícita. |
 | V2 | Enumerar catálogo × estados × claves, gabaritos e todas as soluções de construção; seeds/propriedades de receitas, balanço, cobertura, ausência de pistas; renderizador, teclado, pauta multi-nota, reprodução completa, interrupção, falha, acessibilidade, licenças, registros e versão. | Zero falha crítica conhecida; logs, seeds, dispositivos e parâmetros; medir áudio em celular/fones, nível percebido, clipping, latência, sustentação; simular estratégias sem escuta com distribuição de classes/registro/timbre/posição e comparar com acaso por aridade. Verificar compatibilidade com esquema clube-trilha/1 sem converter YAML ativo. |
 | V3 | 6–10 estudantes de experiências variadas, não restringir currículo por idade; observar cartões, letra, diminuta/aumentada, grafia, baixo, construção e escuta; pensar em voz alta somente fora de avaliação. | Registrar tempo, ajuda, replays, erros, fadiga, abandono, acessibilidade, estratégias. Amostra exploratória, não eficácia. |
-| V4 | 24–40 se disponíveis, D11 36 vs híbrido 25, conteúdo e feedback comuns, alocação equilibrada por experiência/turma/professor; pré/pós independente comum e itens inéditos. | Definir margem de perda aceitável, estimando, protocolo e tratamento de perdas antes da coleta. Não confundir não significância com não inferioridade. |
+| V4 | 24–40 se disponíveis, D11 37 vs híbrido 26, conteúdo e feedback comuns, alocação equilibrada por experiência/turma/professor; pré/pós independente comum e itens inéditos. | Definir margem de perda aceitável, estimando, protocolo e tratamento de perdas antes da coleta. Não confundir não significância com não inferioridade. |
 | V5 | Transferência em estímulos novos e retenção dias 7/14; registrar intervalo, exposições intermediárias e modalidades; dia 30 só com autorização. | Relatar incerteza, lacunas e decisão explícita de manter/revisar; não bloquear progresso por CP. |
 
 Consentimento adequado, assentimento de menores quando pertinente, dados minimizados/pseudonimizados, sem nomes/imagens no GitHub, prazo de retenção acordado. Sem diagnóstico de audição ou musicalidade global.
@@ -30,3 +30,7 @@ Dois momentos de 44 válidos independentes predefinidos; mínimo 36/44 e 5/6 da 
 | j | TR64, TR65, TR66, TR67 | TR68, TR69, TR64, TR65 |
 
 Revisão espaçada 0/1/3/7/14 opcional; 1–3 itens por recuperação, sem dívida, usar estímulos inéditos. Não equiparar liberação docente ou laboratório a domínio. V1–V5 pendentes.
+
+### Complementos 2.0
+
+V1: revisar TR70–73, presença/ausência de legenda, unicidade de distratores, C♯ versus C(♯5), contraste nas famílias intervalares revisadas. V2: comprovar cotas, diversidade semântica, TR54 duas móveis, TR61 três estados, assinatura de cartão excluída, altura real do áudio, nível percebido, clipping, 360/390 px, paisagem e desktop, persistência e ajuda. V3: observar leitura contextual, repetição real, fadiga, cartões e figurinhas. V4–V5: CP original 44 itens inativo; sondagem O25 complementar sem mudar denominador/limiar. Todas pendentes.

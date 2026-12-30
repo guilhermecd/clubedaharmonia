@@ -45,6 +45,28 @@ Exibir ao professor: etapa/versão/modelo, partes concluídas por D11, liberaç�
 - Harmonia funcional: distinguir qualidade, grau e função contextual; cadências, preparação/resolução, dominantes, substituições e condução de vozes somente após vocabulário suficiente. Um acorde de mesma qualidade pode assumir funções diferentes.
 - Modalismo: centro modal, notas características, relação com acordes e práticas modais; não presumir que uma armadura identifica modo. Referências Guest v2/v3 e Chediak são continuidade, não currículo integral já aprovado.
 
-## 5. Totais documentais projetados após T12
+## 5. Totais projetados
 
-111 partes, 248 níveis, 251 objetivos, 262 receitas, 24 competências se C24 integrada, 371 rodadas D11 (3710 itens mínimos), 260 híbridas (2600) inativas. Base T1–T11: 100/224/227/236/23/335/235; acréscimo T12: 11/24/24/26/1/36/25. Não somar famílias de etapas anteriores sem inventário completo. Não confundir estes totais com tempo de estudo, experiência do aluno ou eficácia. Conferência local e V1–V5 separados; Fase 6 não é autorizada por este documento. Encerramento oficial depende de revisão do proprietário e integração do PR documental.
+| Etapa | Partes | Níveis | Objetivos | Famílias declaradas/usadas | Receitas | D11 | Híbrido |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| T1 | 7 | 22 | 22 | 39/39 | 22 | 30 | 23 |
+| T2 | 8 | 18 | 18 | 25/25 | 18 | 27 | 19 |
+| T3 | 8 | 16 | 16 | 27/27 | 16 | 25 | 17 |
+| T4 | 9 | 14 | 14 | 23/23 | 14 | 24 | 15 |
+| T5 | 8 | 19 | 19 | 34/34 | 21 | 28 | 20 |
+| T6 | 9 | 20 | 20 | 46/46 | 22 | 30 | 21 |
+| T7 | 11 | 23 | 23 | 58/58 | 25 | 35 | 24 |
+| T8 | 10 | 22 | 22 | 61/61 | 24 | 33 | 23 |
+| T9 | 9 | 22 | 25 | 63/62 | 24 | 32 | 23 |
+| T10 | 11 | 28 | 28 | 79/79 | 30 | 40 | 29 |
+| T11 | 10 | 23 | 23 | 48/48 | 25 | 34 | 24 |
+| T12 v2 candidata | 11 | 25 | 25 | 73/73 | 27 | 37 | 26 |
+| Projeção | 111 | 252 | 255 | 576/575 | 268 | 375 | 264 |
+
+Base 6b316f5: projeções geradas de CONFIGURACAO.yaml em packages/games/src/trail/generated/t1.ts a t11.ts, confrontadas com YAML. T9 25 objetivos, 22 níveis, AC58 declarada sem receita. Receita = composição regular ou variante A/B/C distinta por configuração, não rodadas. T6 candidata v2.1 implementada em homologação soma +3 níveis/objetivos/receitas/rodadas sobre contagem histórica; T5 conta duas variantes de revisão adicionais. Base histórica 236 + 26 = 262 receitas, não 264 do índice; origem exata de 264 não demonstrada. Atual 241 + 27 = 268. Contagem não aprova T6 nem altera etapas anteriores. C01–C23 oficiais, C24 proposta: 24 competências se integrada. Híbrido inativo.
+
+3750 itens mínimos D11 / 2640 híbrido inativo. Não são tempo, eficácia nem domínio certificado.
+
+## 6. Conclusão
+
+Três boas acumuladas A/B/C encerram progressão pelo motor vigente; sem CP, prova ou laboratório obrigatórios. Apresentar síntese e retomada sem dívida; prata conforme regra atual, ouro apenas referência. Mensagem proposta: Você concluiu a Trilha 1 de Teoria Elementar! Continue praticando. Não abrir próxima trilha automaticamente. Diagnóstico opcional e autoria própria de vocabulário harmônico: ampliar catálogo, campos harmônicos, graus romanos, tétrades e cifras em contexto. Funções e modalismo depois de definição e aprovação. Sem ativação.

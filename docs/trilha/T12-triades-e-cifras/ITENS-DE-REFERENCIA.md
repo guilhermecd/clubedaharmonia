@@ -16,7 +16,7 @@ Exemplos originais por família, não banco estático ou prova validada. Onde op
 | TR10 / T12.2.N2 | visual | B♭ → Si / Si♭ / Lá♯ / Si♯ → Si♭ | Grafia nominal exata | B♭ é Si bemol, não Lá sustenido. |
 | TR11 / T12.2.N2 | visual | Mi♭4 em sol → E♭ / D♯ / E / E♯ → E♭ | Símbolo de raiz exato | A letra de Mi é E; o bemol permanece. |
 | TR12 / T12.2.N2 | visual | Fá♯, Si♭, Dó♯ ↔ C♯, F♯, B♭ → F♯,B♭,C♯ | 3 ✓, 1 ~, 0 ✗ | A letra mantém o nome-base. |
-| TR13 / T12.3.N1 | visual | Dó: 3M/5J / 3m/5J / 3M/5A / 3m/5d → 3M/5J | 3M/5J | A terça maior e a quinta justa formam a tríade maior. |
+| TR13 / T12.3.N1 | visual | Ré–Fá–Lá → 3m/5J entre os quatro pares. | Par exato conforme notas; sem parcial. | Ré–Fá = três ST; Ré–Lá = sete ST. |
 | TR14 / T12.3.N1 | visual | Ré–Fá♯–Lá / Ré–Fá–Lá / Ré–Fá♯–Lá♯ / Ré–Sol♭–Lá → Ré–Fá♯–Lá | Grafia e estrutura exatas | A terça de Ré é Fá♯, quatro ST acima. |
 | TR15 / T12.3.N1 | auditiva | Ref Fá4 Lá4 Dó5; testes Ré4 Fá4 Lá4 e Ré4 Fá♯4 Lá4 → Som 2 | Áudio maior | O segundo tem a mesma estrutura da referência maior. |
 | TR16 / T12.3.N2 | producao | Sol3 fixo, G → Si3, Ré4 | Conjunto exato de duas alturas; uma correta sem extra ~ | Quatro e sete ST a partir de Sol. |
@@ -24,18 +24,18 @@ Exemplos originais por família, não banco estático ou prova validada. Onde op
 | TR18 / T12.3.N2 | visual | B♭ → Si♭–Ré–Fá / Si–Ré–Fá / Si♭–Ré♭–Fá / Si♭–Ré–Fá♯ → primeira | Lista 1–3–5 exata | A fundamental é Si♭; Ré é a terça maior. |
 | TR19 / T12.4.N1 | auditiva | Lá3 Dó♯4 Mi4 e Lá3 Dó4 Mi4 → Som 2 | Som menor | A terça do segundo é menor. |
 | TR20 / T12.4.N1 | visual | Fá–Lá–Dó → Lá♭ / Sol♯ / Lá♯ / Dó♭ → Lá♭ | Terça um ST abaixo, mesmo nome-base | Abaixe Lá um semitom, mantendo o nome-base. |
-| TR21 / T12.4.N1 | visual | Ré–Fá–Lá: 3m/5J, 3M/5J, 3m/5d, 3M/5A → 3m/5J | 3m/5J | Terça menor e quinta justa. |
+| TR21 / T12.4.N1 | visual | Mi–Sol♯–Si → 3M/5J entre os quatro pares. | Par exato conforme notas; sem parcial. | A terça muda; a quinta justa permanece. |
 | TR22 / T12.4.N2 | producao | Em → Mi, Sol, Si | Duas grafias certas ✓; uma ~; nenhuma ✗ | E é Mi; m indica terça menor. |
 | TR23 / T12.4.N2 | visual | Si–Ré–Fá♯ → B / Bm / Dm / F♯m → Bm | Cifra menor canônica | Si é B; a terça Ré é menor. |
 | TR24 / T12.4.N2 | producao | Dm, Ré4 fixo → Fá4 e Lá4 | Duas alturas ✓; uma correta sem extra ~ | Fá está três ST acima de Ré. |
 | TR25 / T12.5.N1 | auditiva | Ref Ré4 Fá4 Lá4; testes Ré4 Fá4 Lá♭4 e Ré4 Fá4 Lá4 → Som 1 | Som diminuto | A quinta do primeiro é um ST menor. |
-| TR26 / T12.5.N1 | visual | Si–Ré–Fá: 3m/5d / 3m/5J / 3M/5J / 3M/5A → primeira | 3m/5d | Duas terças menores totalizam seis ST. |
+| TR26 / T12.5.N1 | visual | Ré–Fá–Lá♭ → 3m/5d entre os quatro pares. | Par exato conforme notas; sem parcial. | A quinta tem seis ST; a terça é menor. |
 | TR27 / T12.5.N1 | visual | Dó–Mi♭–Sol♭ / Dó–Mi♭–Fá♯ / Dó–Mi♭–Sol / Dó–Mi–Sol♭ → primeira | Grafia tertiana e 3/6 ST | Quinta de Dó precisa do nome Sol, aqui bemol. |
 | TR28 / T12.5.N2 | producao | Am(♭5) → Lá, Dó, Mi♭ | Grafias de terça e quinta ✓; uma ~ | A quinta de Lá é Mi♭, seis ST acima. |
 | TR29 / T12.5.N2 | visual | Ré–Fá–Lá♭ → Dm / Dm(♭5) / D / Fm(♭5) → Dm(♭5) | Cifra canônica | Ré menor com quinta abaixada. |
 | TR30 / T12.5.N2 | producao | Bm(♭5), Si3 → Ré4, Fá4 | Conjunto exato ✓; uma correta ~ | A partir de Si, três e seis ST. |
 | TR31 / T12.6.N1 | auditiva | Ref Fá4 Lá4 Dó5; testes Fá4 Lá4 Dó♯5 e Fá4 Lá4 Dó5 → Som 1 | Som aumentado | A quinta subiu um ST. |
-| TR32 / T12.6.N1 | visual | Dó–Mi–Sol♯: 3M/5J / 3M/5A / 3m/5J / 3m/5d → segunda | 3M/5A | Duas terças maiores somam oito ST. |
+| TR32 / T12.6.N1 | visual | Fá–Lá–Dó♯ → 3M/5A entre os quatro pares. | Par exato conforme notas; sem parcial. | A quinta tem oito ST; a terça é maior. |
 | TR33 / T12.6.N1 | visual | Fá–Lá–Dó♯ / Fá–Lá–Ré♭ / Fá–Lá–Dó / Fá–Lá♭–Dó♯ → primeira | Lista 1,3,5 correta | A quinta de Fá se escreve Dó♯, não Ré♭. |
 | TR34 / T12.6.N2 | producao | G(♯5) → Sol, Si, Ré♯ | 2 exatas ✓; 1 ~ | Ré♯ é a quinta aumentada de Sol. |
 | TR35 / T12.6.N2 | visual | Mi–Sol♯–Si♯ → E / Em / E(♯5) / G(♯5) → E(♯5) | Cifra canônica aumentada | A quinta é Si♯, oito ST acima. |
@@ -73,3 +73,7 @@ Exemplos originais por família, não banco estático ou prova validada. Onde op
 | TR67 / T12.10.N2 | auditiva | Compasso 1 C (Dó4 Mi4 Sol4); compasso 2 Am (Lá3 Dó4 Mi4), raiz Lá; A/Am/Am(♭5) → Am | Cifra da qualidade ouvida no alvo | No segundo compasso, a terça de Lá é menor. |
 | TR68 / T12.10.N2 | visual | C/E por 4 tempos em 4/4 → Mi4 Sol4 Dó5 em semibreves entre opções com Dó no baixo, Cm/E♭ e mínimas + pausa → primeira | Notas, baixo quando indicado e duração exatos | Mi está no baixo e a semibreve ocupa quatro tempos. |
 | TR69 / T12.10.N2 | visual | Em Dó maior aparece Am: raiz Lá / tônica Lá / Am torna música menor / Am é tríade maior → raiz Lá | Única afirmação factual | Um acorde pode ter raiz diferente da tônica. |
+| TR70 / T12.7.N4 | visual | Ddim, F+, A° ↔ Dm(♭5), F(♯5), Am(♭5), com legenda. | 3 pares ✓; 1 ~; 0 ✗ (2 impossíveis em permutação completa). | A escrita do símbolo muda, não as notas quando a legenda é essa. |
+| TR71 / T12.7.N4 | visual | C° sem legenda → não dá para garantir só três notas; distratores: sempre maior, sempre três notas, sempre aumentado. | Leitura canônica exata com legenda; sem legenda não é possível garantir apenas três notas. Sem parcial. | Confira a convenção do material ou as notas realizadas. |
+| TR72 / T12.7.N4 | visual | C♯: raiz Dó♯; C(♯5): raiz Dó, quinta aumentada; G+: aumentada de Sol; Ddim: maior de Ré → último. | Único cartão incorreto; sem parcial. | Acidente junto à letra altera a raiz; o da quinta modifica um componente. |
+| TR73 / T12.7.N4 | producao | E+ com legenda aumentada, Mi4 fixo → Sol♯4 e Si♯4 (tecla Dó5). | Duas alturas corretas ✓; uma correta sem extra ~; nenhuma ou extra ✗; ordem livre. | Mi aumentado tem terça maior e quinta aumentada; Si♯ e Dó soam na mesma tecla. |

@@ -1,6 +1,6 @@
 # Matriz de competências T1–T12 — extensão v0.13 candidata
 
-20/12/2026. Documento incremental: a [matriz T1–T11 v0.12](MATRIZ-COMPETENCIAS-T1-T11-v0.12.md) permanece normativa e integralmente preservada para C01–C23. Esta extensão não altera os seus estados, evidências, requisitos, objetivos, CP ou registros históricos. C24 é candidata até integração pelo proprietário; não implementada/ativa; V1–V5 pendentes. Base main a5efb05bd03ee4a119e6f0b91533c57b89ea64c7.
+29/12/2026 (revisão da extensão de 20/12). Documento incremental: a [matriz T1–T11 v0.12](MATRIZ-COMPETENCIAS-T1-T11-v0.12.md) permanece normativa e integralmente preservada para C01–C23. Esta extensão não altera os seus estados, evidências, requisitos, objetivos, CP ou registros históricos. C24 é candidata até integração pelo proprietário; não implementada/ativa; V1–V5 pendentes. Base main 6b316f501e5b183c51037d442593307ef717a0ff.
 
 ## C24 — Estruturar, representar, reconhecer e aplicar tríades e cifras
 
@@ -14,7 +14,7 @@ Ao final, o aluno identifica componentes e qualidades de tríades tertianas, for
 | d | Formar/classificar tríades menores | T12.4 |
 | e | Formar/classificar tríades diminutas | T12.5 |
 | f | Formar/classificar tríades aumentadas | T12.6 |
-| g | Traduzir cifras, teclado, grafia e pauta | T12.7 |
+| g | Traduzir cifras, teclado, grafia e pauta; interpretar variantes em contexto (O25) | T12.7 |
 | h | Identificar fundamental, baixo e inversões, construir realizações | T12.8 |
 | i | Discriminar, classificar e reconstruir por escuta com referência quando necessária | T12.9 |
 | j | Extrair tríades de escala fornecida, aplicar em trecho musical delimitado | T12.10 |
@@ -23,7 +23,7 @@ Ao final, o aluno identifica componentes e qualidades de tríades tertianas, for
 
 CP local experimental: dois momentos de 44 itens válidos, pelo menos 36 integrais por momento, dimensão i seis itens com ao menos cinco integrais em cada momento; cobertura e lacunas conforme [plano V1–V5](../trilha/T12-triades-e-cifras/VALIDACAO-PEDAGOGICA.md). Não constitui gate. Retenção e transferência separadas de passagem, ajuda reveladora ou liberação manual. Nenhuma migração.
 
-## Totais documentais após integração proposta
+## Totais históricos da candidata 1.0 (superados pela recontagem abaixo)
 
 | Indicador | T1–T11 | T12 | Projeção T1–T12 |
 |---|---:|---:|---:|
@@ -36,3 +36,7 @@ CP local experimental: dois momentos de 44 itens válidos, pelo menos 36 integra
 | Rodadas híbrido inativo | 235 | 25 | 260 |
 
 [Encerramento e transição da Trilha 1](../trilha/T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md). Não são medidas de eficácia, tempo real ou implementação.
+
+## Atualização candidata — 29/12/2026
+
+C24.g inclui leitura contextual de cifras alternativas (O25/T12.7.N4, TR70–73; revisão B/TR71). C01–C23 e matriz oficial v0.12 intactos. CP 44 itens inativo; O25 sondagem complementar sem gate. Projeção: 111 partes, 252 níveis, 255 objetivos, 268 receitas, 576/575 famílias, 375 D11, 264 híbrido inativo, 24 competências se C24 integrada. Quadro anterior histórico da v1.0. [Recontagem](../trilha/T12-triades-e-cifras/ENCERRAMENTO-TRILHA-1.md). V1–V5 pendentes.

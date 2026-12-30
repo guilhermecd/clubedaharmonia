@@ -11,8 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { session } from '../auth/session';
 import { ANSWER_TIMEOUT_MS, CHECKING_AFTER_MS, STILL_CHECKING_AFTER_MS } from '../hooks/useRound';
 import { pendingAnswers } from '../hooks/pending-answers';
-import { AVAILABILITY, RESUMABLE, renderAt } from '../testing/render';
-import { AUTHORIZED_STAGES } from '@clube/games';
+import { AVAILABILITY, OPEN_STAGES, RESUMABLE, renderAt } from '../testing/render';
 
 vi.mock('../audio/piano', () => ({
   playNote: vi.fn(async () => {}),
@@ -64,7 +63,7 @@ function slowApi(substage: string, questions: readonly TrailQuestion[]) {
   };
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
     const path = `${init?.method ?? 'GET'} ${new URL(url).pathname}`;
-    if (path === AVAILABILITY) return json(200, { stages: [...AUTHORIZED_STAGES] });
+    if (path === AVAILABILITY) return json(200, { stages: [...OPEN_STAGES] });
     if (path.startsWith(RESUMABLE)) return json(200, { round: null });
     if (path === 'POST /trail/rounds')
       return json(200, {

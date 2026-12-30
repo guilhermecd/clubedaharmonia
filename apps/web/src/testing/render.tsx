@@ -1,4 +1,4 @@
-import { AUTHORIZED_STAGES } from '@clube/games';
+import { trailFor } from '@clube/games';
 import { vi } from 'vitest';
 import { render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -28,17 +28,22 @@ export function fakeApi(status: number, body: unknown) {
 /** A fake answer: fixed, or computed from the request body. */
 type FakeRoute = [number, unknown] | ((body: unknown) => [number, unknown]);
 
-/** The stages open, as the API of production answers (a test may answer otherwise). */
+/**
+ * The stages open unless a test answers otherwise: a partial opening, fixed here so that the tests
+ * never depend on what is authorized for production.
+ */
+export const OPEN_STAGES = ['T1', 'T2', 'T3', 'T4'] as const;
+export const OPEN_TRAIL = trailFor(OPEN_STAGES);
 export const AVAILABILITY = 'GET /trail/availability';
-const PRODUCTION_STAGES: FakeRoute = [200, { stages: [...AUTHORIZED_STAGES] }];
+const SOME_STAGES: FakeRoute = [200, { stages: [...OPEN_STAGES] }];
 /** The interrupted round of a flow: none, unless a test answers otherwise. */
 export const RESUMABLE = 'GET /games/sessions/resumable';
 const NO_ROUND_TO_RESUME: FakeRoute = [200, { round: null }];
-const DEFAULTS: Record<string, FakeRoute> = { [AVAILABILITY]: PRODUCTION_STAGES, [RESUMABLE]: NO_ROUND_TO_RESUME };
+const DEFAULTS: Record<string, FakeRoute> = { [AVAILABILITY]: SOME_STAGES, [RESUMABLE]: NO_ROUND_TO_RESUME };
 
 /**
  * Fake API answering by "METHOD /path" (path without the base URL). Unknown routes answer 404;
- * the stages open answer as in production unless `routes` has `AVAILABILITY`, and there is no
+ * `OPEN_STAGES` are open unless `routes` has `AVAILABILITY`, and there is no
  * round to take up again unless `routes` has `RESUMABLE`.
  */
 export function fakeApiRoutes(routes: Record<string, FakeRoute>) {

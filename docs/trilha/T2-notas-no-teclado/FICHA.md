@@ -1,5 +1,7 @@
 # T2 · Notas no teclado — v2.0
 
+> **Situação atual (30/12/2026):** etapa implementada e aberta na homologação; V1–V5 pendentes; não autorizada para produção ([quadro por etapa](../README.md#situação-por-etapa)). O que o texto abaixo diz sobre implantação, ativação ou produção é da data em que a ficha foi escrita.
+
 17/12/2026 · **Consolidada documentalmente; validação de áudio, gerador, interface, professores e alunos pendente.** Aprovações T2-D01–D12 e T2-P01–P05. Substitui a especificação T2 v1 apenas como versão documental aprovada; não implica implantação. T1 v2.0 preservada.
 
 ## 1. Finalidade e escopo

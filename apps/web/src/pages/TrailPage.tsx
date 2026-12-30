@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useGetTrail } from '../api/generated';
+import { nothingOpen } from '../api/open-trail';
 import { Alert, LoadingText, ProgressBar, TextLink } from '../components/atoms';
 import { StageMap } from '../components/organisms';
 import { StudentTemplate } from '../components/templates';
@@ -33,7 +34,9 @@ export function TrailPage() {
         </TextLink>
       </p>
       {trail.data && <StageMap stages={stages} />}
-      <p className="text-base leading-6 text-texto-secundario">{t('trail.mapHint')}</p>
+      <p className="text-base leading-6 text-texto-secundario">
+        {t(trail.data && nothingOpen(stages) ? 'trail.noneOpen' : 'trail.mapHint')}
+      </p>
     </StudentTemplate>
   );
 }

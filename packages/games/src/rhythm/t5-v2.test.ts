@@ -24,7 +24,6 @@ import {
   AUTHORIZED_STAGES,
   availableStages,
   trailFor,
-  TRAIL,
   type TrailQuestion,
   T5_OBJECTIVE_COMPETENCIES,
   type V2Question,
@@ -139,8 +138,8 @@ describe('T5 follows its sheet', () => {
     // production: "em breve", with no part to release, assign, play or report
     expect(AUTHORIZED_STAGES).not.toContain('T5');
     expect(availableStages('authorized')).not.toContain('T5');
-    expect(TRAIL.find((s) => s.id === 'T5')?.substages).toEqual([]);
-    expect(findSubstage('T5.1', TRAIL)).toBeUndefined();
+    expect(trailFor(availableStages('authorized')).find((s) => s.id === 'T5')?.substages).toEqual([]);
+    expect(findSubstage('T5.1', trailFor(availableStages('authorized')))).toBeUndefined();
     // the pedagogical state does not change with it
     expect(sheet.active).toBe(false);
     expect(sheet.rules.pilot.deployed).toBe(false);

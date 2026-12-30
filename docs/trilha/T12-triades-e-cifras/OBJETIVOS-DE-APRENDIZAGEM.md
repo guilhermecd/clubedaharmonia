@@ -1,6 +1,6 @@
 # T12 — Objetivos de aprendizagem
 
-30/12/2026 · autoria 2.1, implementação autorizada e concluída na Fase 14 ([registro](IMPLEMENTACAO.md)); fechada em produção; V1–V5 pendentes. Base main 42b85ae (PR #91 integrado); metodologia v3.4, matriz oficial v0.13 (C24), contrato v1.3. Revisão exclusivamente documental.
+30/12/2026 · autoria 2.1, implementação autorizada e concluída na Fase 14 ([registro](IMPLEMENTACAO.md)); não autorizada para produção; V1–V5 pendentes. Base main 42b85ae (PR #91 integrado); metodologia v3.4, matriz oficial v0.13 (C24), contrato v1.3. Revisão exclusivamente documental.
 
 Objetivo = operação, condição e evidência; não confundir família com objetivo nem item. Todos os níveis obedecem D11/D17.
 

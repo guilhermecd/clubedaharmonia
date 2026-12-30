@@ -20,7 +20,9 @@ export function TrailPanel({
   const { t } = useTranslation();
   const id = useId();
   const [open, setOpen] = useState(trail.number === 1);
-  const inUse = trail.stages.length > 0;
+  const hasStages = trail.stages.length > 0;
+  // in use only with a stage open in this environment
+  const inUse = trail.stages.some((stage) => stage.substages.length > 0);
   return (
     <section aria-labelledby={id} className="flex flex-col gap-2">
       <Card padding="none">
@@ -50,7 +52,8 @@ export function TrailPanel({
           </h2>
         </div>
       </Card>
-      {open && (inUse ? children : <p className="px-4 py-2 text-base text-texto-secundario">{t('trails.noStages')}</p>)}
+      {open &&
+        (hasStages ? children : <p className="px-4 py-2 text-base text-texto-secundario">{t('trails.noStages')}</p>)}
     </section>
   );
 }

@@ -21,6 +21,8 @@ export function StagePage() {
   const substages = detail.data?.substages ?? [];
   const done = substages.filter((s) => s.state === 'done').length;
   const started = done > 0;
+  // a stage not open here has no part: "em breve", reached only by its address
+  const built = substages.length > 0;
   const goals = <GoalList boxed title={t('trail.goals.stageTitle')} items={stageGoals(t, stage)} />;
 
   return (
@@ -30,7 +32,7 @@ export function StagePage() {
     >
       <div className="flex flex-col gap-1.5">
         <h1 className="text-[30px] leading-9 font-extrabold tracking-tight">{stageTitle(t, stage)}</h1>
-        {detail.data && (
+        {built && (
           <>
             <p className="text-base leading-6 text-texto-secundario">
               {t('trail.partsDone', { done, total: substages.length })}
@@ -40,10 +42,11 @@ export function StagePage() {
         )}
       </div>
       {/* before the first part is done, the goals open the stage; after that "Continuar" comes first */}
-      {detail.data && !started && goals}
+      {built && !started && goals}
+      {detail.data && !built && <p className="text-lg leading-7 text-texto-secundario">{t('trail.stageComingSoon')}</p>}
       {detail.isPending && <LoadingText />}
       {detail.isError && <Alert>{t('trail.loadError')}</Alert>}
-      {detail.data && (
+      {built && (
         <SubstageList
           substages={substages}
           onContinue={(s) => void navigate(partStartPath(s))}
@@ -52,7 +55,7 @@ export function StagePage() {
       )}
       {detail.data && started && goals}
       {/* once, at the end of the stage screen, never on each round's result */}
-      {detail.data && <SoundCredits />}
+      {built && <SoundCredits />}
     </StudentTemplate>
   );
 }

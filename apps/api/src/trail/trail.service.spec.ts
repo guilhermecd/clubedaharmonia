@@ -1,4 +1,4 @@
-import { CONTENT_VERSION, TRAIL, findSubstage } from '@clube/games';
+import { CONTENT_VERSION, STAGES, findSubstage } from '@clube/games';
 import { ConflictException } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
 import type { StageProgress } from '../generated/prisma/client.js';
@@ -46,7 +46,11 @@ function setup(row: Partial<StageProgress>, conflicts = 0) {
     {} as never,
     { countFinishedInStage: async () => 1 } as never,
     {} as never,
-    { trail: () => TRAIL, findSubstage: (id: string) => findSubstage(id, TRAIL), nextStage: () => undefined } as never,
+    {
+      trail: () => STAGES,
+      findSubstage: (id: string) => findSubstage(id, STAGES),
+      nextStage: () => undefined,
+    } as never,
   );
   const finish = (correctCount: number, contentVersion = CONTENT_VERSION) =>
     service.applyFinishedRound({

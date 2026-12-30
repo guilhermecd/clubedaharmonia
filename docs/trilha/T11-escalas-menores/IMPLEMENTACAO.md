@@ -6,7 +6,7 @@ Registro da implementação da T11 (branch `feat/t11-escalas-menores`, 29/12/202
 |---|---|
 | **Implementação** | completa: 10 partes, 23 níveis e objetivos, 48 famílias, 25 receitas, 23 cartões, 11 figurinhas |
 | **Decisões desta fase** | pedagógicas **aprovadas** pelo Guilherme em 29/12/2026 ([T11-I01 a I06](REGISTRO-DE-DECISOES.md#decisões-da-implementação-29122026)); a repetição entre rodadas, provisoriamente, até a V3 |
-| **Disponibilidade** | aberta na homologação e no desenvolvimento (`STAGE_AVAILABILITY=implemented`); fechada em produção (`AUTHORIZED_STAGES` continua T1–T4) |
+| **Disponibilidade** | aberta na homologação e no desenvolvimento (`STAGE_AVAILABILITY=implemented`); não autorizada para produção, ambiente ainda não publicado (`AUTHORIZED_STAGES` vazia desde 30/12/2026) |
 | **Validação pedagógica** | V1–V5 não iniciadas ([protocolo](VALIDACAO-PEDAGOGICA.md)); nenhum especialista nem aluno avaliou a T11 |
 | **Fora desta fase** | laboratório (Fá♯ e Dó menor), modelo híbrido, CP da C23, dia 30 |
 
@@ -120,4 +120,4 @@ Outra limitação: a T11 precisou de textos escolhidos por `mode`, porque as fra
 
 - **EMN13 na forma C volta depois de três rodadas** (50% na medição): a resposta gira com o número da rodada, e "relativa" e "homônima" têm uma questão cada. Vem do rodízio, não do currículo; fica fora das exceções da T11-I03. Pode melhorar num ajuste futuro do gerador, sem mudar a ficha.
 - **V1–V5** e as pendências do [registro de decisões](REGISTRO-DE-DECISOES.md); calibração do som em aparelhos reais.
-- **Abrir em produção:** acrescentar `T11` a `AUTHORIZED_STAGES`, só com autorização. **Reverter:** tirar a etapa de `STAGES`; não há migração a desfazer.
+- **Autorizar para produção:** acrescentar `T11` a `AUTHORIZED_STAGES`, só com autorização. **Reverter:** tirar a etapa de `STAGES`; não há migração a desfazer.

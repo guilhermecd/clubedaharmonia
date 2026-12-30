@@ -1,6 +1,6 @@
 # T2 — Notas no teclado
 
-**Situação:** versão 2.0 oficial desde a Fase 6 (20/12/2026). Especificação aprovada em 17/12/2026 (T2-D01–D12 e T2-P01–P05). 8 partes, 18 níveis, 18 objetivos, 4 jogos; 27 rodadas mínimas pela D11 e 19 no modelo híbrido experimental. D11 vigente; o modelo híbrido segue experimental, só por turma e com autorização. Validações humanas (V1–V5 com professores e alunos) e calibração auditiva em aparelhos reais **pendentes**.
+**Situação:** v2.0 é a versão vigente e implementada desde a Fase 6 (20/12/2026); aberta na homologação, não autorizada para produção ([quadro por etapa](../README.md#situação-por-etapa)). Especificação aprovada em 17/12/2026 (T2-D01–D12 e T2-P01–P05). 8 partes, 18 níveis, 18 objetivos, 4 jogos; 27 rodadas mínimas pela D11 e 19 no modelo híbrido experimental. D11 vigente; o modelo híbrido segue experimental, só por turma e com autorização. Validações humanas (V1–V5 com professores e alunos) e calibração auditiva em aparelhos reais **pendentes**.
 
 - [Ficha](FICHA.md)
 - [Configuração estruturada (YAML)](CONFIGURACAO.yaml)

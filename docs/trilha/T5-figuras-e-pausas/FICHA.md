@@ -1,5 +1,7 @@
 # T5 — Figuras e pausas · v2.0
 
+> **Situação atual (30/12/2026):** etapa implementada e aberta na homologação; V1–V5 pendentes; não autorizada para produção ([quadro por etapa](../README.md#situação-por-etapa)). O que o texto abaixo diz sobre implantação, ativação ou produção é da data em que a ficha foi escrita.
+
 Aprovada documentalmente em 18/12/2026; consolidada para revisão em 20/12/2026. Aprovadas T5-D01–D15 e T5-P01–P07. Validação e implantação pendentes. Fonte estruturada: [CONFIGURACAO.yaml](CONFIGURACAO.yaml). Revisão experimental, não substitui configuração ativa. O histórico original da T5 permanece no Git; T6 não foi alterada.
 
 ## Finalidade e escopo

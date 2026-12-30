@@ -21,13 +21,12 @@ const DATABASE_ONLY_IN_REPOSITORIES = [
 
 /**
  * Which stages are open depends on the environment (`StageCatalog`, `STAGE_AVAILABILITY`): the API
- * reads the trail only from it, never the trail of `packages/games` (production's, or every built one).
+ * reads the trail only from it, never the lists of `packages/games` (the authorized stages, or every built one).
  */
 const TRAIL_ONLY_IN_CATALOG = [
   {
     name: '@clube/games',
     importNames: [
-      'TRAIL',
       'STAGES',
       'AUTHORIZED_STAGES',
       'availableStages',

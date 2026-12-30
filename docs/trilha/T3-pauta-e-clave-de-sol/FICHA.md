@@ -1,5 +1,7 @@
 # T3 — Pauta e clave de sol · v2.0
 
+> **Situação atual (30/12/2026):** etapa implementada e aberta na homologação; V1–V5 pendentes; não autorizada para produção ([quadro por etapa](../README.md#situação-por-etapa)). O que o texto abaixo diz sobre implantação, ativação ou produção é da data em que a ficha foi escrita.
+
 17/12/2026 · Especificação pedagógica aprovada (T3-D01–D13 e T3-P01–P05). Validação e implementação pendentes. Preserva T3.1–T3.8 e todos os níveis. A configuração de referência desta versão está em [CONFIGURACAO.yaml](CONFIGURACAO.yaml); não duplicar o YAML na ficha. Esta versão não substitui automaticamente o YAML ativo da aplicação.
 
 ## 1. Finalidade e escopo

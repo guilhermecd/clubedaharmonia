@@ -13,7 +13,6 @@ import {
   type KeyboardView,
   type TrailQuestion,
   STAGES,
-  TRAIL,
   answerFits,
   drawEvidencedRound,
   drawMixedRound,
@@ -34,11 +33,12 @@ import {
   rightAnswerOf,
 } from './index';
 import { questionSignatures } from './v2/signature';
+import { TRAIL_T1_T4 } from './testing/partial-trail';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
 const ROUNDS = 200;
-const LEVELS = TRAIL.flatMap((stage) => stage.substages).flatMap((s) =>
+const LEVELS = TRAIL_T1_T4.flatMap((stage) => stage.substages).flatMap((s) =>
   Array.from({ length: s.levels }, (_, i) => [s.id, i + 1] as const),
 );
 const drawn = new Map<string, TrailQuestion[][]>();
@@ -56,7 +56,7 @@ function rounds(substage: string, level: number): TrailQuestion[][] {
 describe('every part and level of the trail', () => {
   it('T1 to T4 have every level built, and T5 on are "em breve"', () => {
     for (const [substage, level] of LEVELS) expect(levelSpec(substage, level), `${substage}:${level}`).toBeDefined();
-    expect(TRAIL.slice(4).every((stage) => stage.substages.length === 0)).toBe(true);
+    expect(TRAIL_T1_T4.slice(4).every((stage) => stage.substages.length === 0)).toBe(true);
   });
 
   it.each(LEVELS)('%s level %i: 10 questions, no answer 4 times in a row, no note 3 times', (substage, level) => {
@@ -81,7 +81,7 @@ describe('every part and level of the trail', () => {
   });
 
   it.each(LEVELS)('%s level %i: the games of its families are the games of its part', (substage, level) => {
-    const part = TRAIL.flatMap((stage) => stage.substages).find((s) => s.id === substage)!;
+    const part = TRAIL_T1_T4.flatMap((stage) => stage.substages).find((s) => s.id === substage)!;
     const games = new Set([part.game, ...(part.extraGames ?? [])]);
     for (const line of levelSpec(substage, level)!.recipe) {
       if (part.game !== 'mixed') expect(games.has(line.family.game), `${line.id} in ${substage}`).toBe(true);

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { gradeAnswer } from '../keyboard/questions';
 import { noteAsked } from '../keyboard/rounds';
 import { drawTrailRound } from '../v2';
-import { TRAIL } from '../trail';
 import {
   drawMixedRound,
   challengeSeed,
@@ -13,13 +12,22 @@ import {
   drawReviewRound,
   saoPauloDate,
 } from './modes';
+import { TRAIL_T1_T4 } from '../testing/partial-trail';
 
 describe('Treino livre', () => {
   it('lists the games each stage has', () => {
-    expect(practiceGamesOf('T2', TRAIL)).toEqual(['find', 'lightning', 'listen', 'sequence']);
-    expect(practiceGamesOf('T3', TRAIL)).toEqual(['find', 'lightning', 'listen', 'place', 'sequence']);
-    expect(practiceGamesOf('T4', TRAIL)).toEqual(['find', 'lightning', 'listen', 'spot', 'pairs', 'place', 'sequence']);
-    expect(practiceGamesOf('T9', TRAIL)).toEqual([]);
+    expect(practiceGamesOf('T2', TRAIL_T1_T4)).toEqual(['find', 'lightning', 'listen', 'sequence']);
+    expect(practiceGamesOf('T3', TRAIL_T1_T4)).toEqual(['find', 'lightning', 'listen', 'place', 'sequence']);
+    expect(practiceGamesOf('T4', TRAIL_T1_T4)).toEqual([
+      'find',
+      'lightning',
+      'listen',
+      'spot',
+      'pairs',
+      'place',
+      'sequence',
+    ]);
+    expect(practiceGamesOf('T9', TRAIL_T1_T4)).toEqual([]);
   });
 
   it('draws 10 questions from the parts, the same for the same seed, numbered in order', () => {

@@ -21,8 +21,11 @@ export function NewAssignmentPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user } = useAuth();
-  const [stage, setStage] = useState<TaskStage>('T2');
+  const [chosen, setChosen] = useState<TaskStage>();
   const trail = useOpenTrail();
+  const stages = trail && taskStages(trail);
+  // starts on T2, the first stage with notes, or on the first one open here
+  const stage = chosen ?? (stages && !stages.includes('T2') ? stages[0] : undefined) ?? 'T2';
   const [preview, setPreview] = useState<{ substages: string[]; dueDate: string } | null>(null);
   const draft = useGetAssignmentDraft(classroomId, { stage });
   const backTo = `/teacher/classrooms/${classroomId}`;
@@ -42,16 +45,17 @@ export function NewAssignmentPage() {
   return (
     <TeacherTemplate title={t('teaching.task.title')}>
       {draft.isError && <Alert>{t('classroom.notFound')}</Alert>}
-      {draft.data && trail && (
+      {draft.data && stages?.length === 0 && <p className="max-w-prose text-base leading-6">{t('trails.noneOpen')}</p>}
+      {draft.data && stages && stages.length > 0 && (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,65ch)_minmax(0,45ch)]">
           <AssignmentForm
-            stages={taskStages(trail)}
+            stages={stages}
             // a new stage starts a new form: its parts come checked again
             key={draft.data.stage}
             draft={draft.data}
             stage={stage}
             onStageChange={(next) => {
-              setStage(next);
+              setChosen(next);
               setPreview(null);
             }}
             onChange={setPreview}

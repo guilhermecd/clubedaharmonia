@@ -1,4 +1,4 @@
-import type { Stage } from '@clube/games';
+import { type Stage, firstOpenPart } from '@clube/games';
 import { Injectable } from '@nestjs/common';
 import { type PartRow, openParts } from '../common/open-parts.js';
 import { type EnrolledStudent, EnrollmentsRepository } from '../repositories/enrollments.repository.js';
@@ -41,12 +41,12 @@ export class ClassProgressService {
 }
 
 /**
- * A student who never opened the trail has no rows yet: the first part of T1 is open for them
- * all the same (the student's own screen creates it on the first visit).
+ * A student who never opened the trail has no rows yet: the first part of the trail is open for
+ * them all the same (the student's own screen creates it on the first visit). None with no stage open.
  */
 export function rowsWithStart(trail: readonly Stage[], rows: ProgressRow[]): ProgressRow[] {
-  const first = trail[0]!.substages.find((s) => s.assetsReady)!;
-  if (rows.some((r) => r.substage === first.id)) return rows;
+  const first = firstOpenPart(trail)?.substage;
+  if (!first || rows.some((r) => r.substage === first.id)) return rows;
   return [
     ...rows,
     {

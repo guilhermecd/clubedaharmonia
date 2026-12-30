@@ -14,7 +14,7 @@ import { Alert, Icon, LoadingText } from '../components/atoms';
 import { type Notice, UndoNotice } from '../components/molecules';
 import { ClassTrailLegend, ClassTrailTable, ReleaseTable, type ReleaseTarget } from '../components/organisms';
 import { TeacherTemplate } from '../components/templates';
-import { useOpenTrail } from '../api/open-trail';
+import { taskStages, useOpenTrail } from '../api/open-trail';
 import { trailsOf } from '../game-text/trails';
 
 /** The trail with these parts released or closed, before the API answers. */
@@ -127,6 +127,9 @@ export function ClassTrailPage() {
       {(trail.isPending || !openTrail) && <LoadingText />}
       {trail.data && openTrail && (
         <>
+          {taskStages(openTrail).length === 0 && (
+            <p className="max-w-prose text-base leading-6">{t('trails.noneOpen')}</p>
+          )}
           {trailsOf(openTrail).map((tr) => (
             <ReleaseTable
               key={tr.number}

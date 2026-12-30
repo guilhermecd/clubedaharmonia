@@ -27,24 +27,28 @@ const comingSoon = (id: StageId, block: Stage['block']): Stage => ({ id, block, 
 export const STAGES: readonly Stage[] = [T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12];
 
 /**
- * The stages authorized for production by the owner: the only ones open there. Opening one more
- * in production is adding it here (built is not authorized: T5 is built and waits for V1–V5).
+ * The stages authorized for production by the owner: none until an express decision (30/12/2026;
+ * there is no production published yet). Authorizing one is adding it here, in a PR of its own.
+ * Built, approved on paper and validated with teachers are other things (`docs/arquitetura.md`).
  */
-export const AUTHORIZED_STAGES: readonly StageId[] = ['T1', 'T2', 'T3', 'T4'];
+export const AUTHORIZED_STAGES: readonly StageId[] = [];
 
 /**
  * Which stages an environment opens, chosen by the API's configuration (`STAGE_AVAILABILITY`):
- * `authorized`, production: only `AUTHORIZED_STAGES`; `implemented`, homologação and
+ * `authorized`, for production: only `AUTHORIZED_STAGES`; `implemented`, homologação and
  * development: every stage with a part built, working like the others in every flow (trail,
  * release, tasks, Treino livre, Desafio do dia, reports). Open in homologação is not approved.
  */
 export const STAGE_AVAILABILITIES = ['authorized', 'implemented'] as const;
 export type StageAvailability = (typeof STAGE_AVAILABILITIES)[number];
 
-/** The stages open under a policy, in trail order. */
-export function availableStages(policy: StageAvailability): StageId[] {
+/** The stages open under a policy, in trail order; may be none. `authorized`: another list, for the tests. */
+export function availableStages(
+  policy: StageAvailability,
+  authorized: readonly StageId[] = AUTHORIZED_STAGES,
+): StageId[] {
   return STAGES.filter((stage) =>
-    policy === 'implemented' ? stage.substages.length > 0 : AUTHORIZED_STAGES.includes(stage.id),
+    policy === 'implemented' ? stage.substages.length > 0 : authorized.includes(stage.id),
   ).map((stage) => stage.id);
 }
 
@@ -57,9 +61,6 @@ export function trailFor(open: Iterable<StageId>): readonly Stage[] {
   const ids = new Set(open);
   return STAGES.map((stage) => (ids.has(stage.id) ? stage : comingSoon(stage.id, stage.block)));
 }
-
-/** The trail of production (`AUTHORIZED_STAGES` open), for what has no environment: tests, scripts. */
-export const TRAIL: readonly Stage[] = trailFor(AUTHORIZED_STAGES);
 
 /** The stage with this code in a trail, or undefined. */
 export function findStage(id: string, trail: readonly Stage[]): Stage | undefined {
@@ -106,6 +107,15 @@ export function minimumRounds(substage: PartShape, model: ProgressionModel = 'd1
 /** Parts that count for finishing the stage (those whose sounds are ready). */
 export function readySubstages(stage: Stage): Substage[] {
   return stage.substages.filter((s) => s.assetsReady);
+}
+
+/** Where every student starts: the first ready part of the first open stage. Undefined when no stage is open. */
+export function firstOpenPart(trail: readonly Stage[]): { stage: Stage; substage: Substage } | undefined {
+  for (const stage of trail) {
+    const substage = readySubstages(stage)[0];
+    if (substage) return { stage, substage };
+  }
+  return undefined;
 }
 
 /** How long a set of parts takes, for a teacher's assignment: from the sheets' levels. */

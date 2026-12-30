@@ -8,7 +8,7 @@ Registro da implementação da T12 (branch `feat/t12-triades-e-cifras`, 30/12/20
 | **Aprovação documental** | autoria 2.1 revisada, integrada e autorizada para implementação; C24 oficial na matriz v0.13 desde 30/12/2026 |
 | **Decisões desta fase** | [T12-I01 a I10](REGISTRO-DE-DECISOES.md#decisões-da-implementação-30122026), aprovadas pelo Guilherme em 30/12/2026 |
 | **Validação pedagógica** | V1–V5 não iniciadas ([protocolo](VALIDACAO-PEDAGOGICA.md)); nenhum especialista nem aluno avaliou a T12 |
-| **Autorização para produção** | não há: aberta na homologação e no desenvolvimento, fechada em produção (`AUTHORIZED_STAGES` continua T1–T4) |
+| **Autorização para produção** | não há; aberta na homologação e no desenvolvimento, não autorizada para produção, ambiente ainda não publicado (`AUTHORIZED_STAGES` vazia desde 30/12/2026) |
 | **Fora desta fase** | laboratório, figurinha de ouro, modelo híbrido, CP da C24, dia 30, conteúdo da Trilha 2 |
 
 ## O que existe
@@ -97,4 +97,4 @@ A T12 foi feita sem esperar a validação das anteriores. Se mudarem, ela é rev
 
 - **V1–V5** e as pendências do [registro de decisões](REGISTRO-DE-DECISOES.md); calibração do som em aparelhos reais.
 - **Celular deitado:** em "Ache o erro" com quatro pautas (TR45), o número dos cartões de baixo passa 21 px do fim da tela; é preciso rolar um pouco. Não há "Pronto" nessa pergunta.
-- **Abrir em produção:** acrescentar `T12` a `AUTHORIZED_STAGES`, só com autorização e com as anteriores abertas. **Reverter:** tirar a etapa de `STAGES`; não há migração a desfazer.
+- **Autorizar para produção:** acrescentar `T12` a `AUTHORIZED_STAGES`, só com autorização e com as anteriores abertas. **Reverter:** tirar a etapa de `STAGES`; não há migração a desfazer.

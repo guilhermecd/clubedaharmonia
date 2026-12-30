@@ -90,4 +90,4 @@ Tomadas na Fase 14 ([registro](IMPLEMENTACAO.md)); nenhuma muda objetivo, famíl
 | T12-I01 a I10 | Aprovadas. O texto da I03 foi corrigido na mesma revisão para descrever o que a TR72 faz; o comportamento não mudou. | Objetivos, cotas, D11/D17 |
 | C24 | Oficial na [matriz v0.13](../../metodologia/MATRIZ-COMPETENCIAS-T1-T12-v0.13.md), como a 24ª competência, dimensões `a` a `j` (T12-D09 e R10). | CP da C24 experimental e inativo, sem bloqueio; híbrido inativo |
 
-V1–V5 continuam pendentes e a T12 continua fechada em produção. As menções a "C24 proposta" ou "candidata" nos textos de autoria desta pasta, e a chave `competencia_proposta` do YAML, são históricas.
+V1–V5 continuam pendentes e a T12 continua sem autorização para produção. As menções a "C24 proposta" ou "candidata" nos textos de autoria desta pasta, e a chave `competencia_proposta` do YAML, são históricas.

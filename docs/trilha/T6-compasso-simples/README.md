@@ -1,6 +1,6 @@
 # T6 — Compasso simples
 
-20/12/2026 · candidata v2.1 consolidada a partir da [v2.0 aprovada](https://github.com/guilhermecd/clubedaharmonia/tree/89852b0805978bf788da076716678987d1c35b72/docs/trilha/T6-compasso-simples/revisao-v2.0/). Implementada (fase 8, [IMPLEMENTACAO.md](IMPLEMENTACAO.md)): aberta na homologação, fechada em produção. 9 partes,20 níveis/objetivos,46 famílias,22 receitas,5 jogos,30 rodadas D11/21 híbrido candidato inativo, V1–V5 pendentes.
+20/12/2026 · candidata v2.1 consolidada a partir da [v2.0 aprovada](https://github.com/guilhermecd/clubedaharmonia/tree/89852b0805978bf788da076716678987d1c35b72/docs/trilha/T6-compasso-simples/revisao-v2.0/). Implementada (fase 8, [IMPLEMENTACAO.md](IMPLEMENTACAO.md)): aberta na homologação, não autorizada para produção. 9 partes,20 níveis/objetivos,46 famílias,22 receitas,5 jogos,30 rodadas D11/21 híbrido candidato inativo, V1–V5 pendentes.
 
 | Parte | Níveis | D11 | Híbrido |
 |---|---:|---:|---:|

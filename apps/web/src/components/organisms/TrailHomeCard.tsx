@@ -17,13 +17,18 @@ import { stageTitle, substageTitle } from '../../game-text/trail-text';
 export function TrailHomeCard({
   current,
   assignment = null,
+  noneOpen = false,
 }: {
   current: TrailPositionDto | null;
   assignment?: StudentAssignmentDto | null | undefined;
+  /** No stage is open in this environment: nothing to continue, and the trail is not "all done". */
+  noneOpen?: boolean;
 }) {
   const { t } = useTranslation();
+  // a task of a stage closed here has nothing to be played
+  const task = noneOpen ? null : assignment;
   const today = saoPauloDate(new Date());
-  const teacher = teacherWithTitle(t, assignment?.teacherName ?? '');
+  const teacher = teacherWithTitle(t, task?.teacherName ?? '');
   return (
     <section
       aria-labelledby="trail-card-title"
@@ -34,12 +39,12 @@ export function TrailHomeCard({
         <span className="flex flex-1 flex-col">
           <span className="flex flex-wrap items-center gap-2 text-xl leading-7 font-bold">
             <h2 id="trail-card-title">{t('trail.trailCardTitle')}</h2>
-            {assignment && <Pill tone="task">{t('teaching.pill')}</Pill>}
+            {task && <Pill tone="task">{t('teaching.pill')}</Pill>}
           </span>
           <span className="text-base leading-6 text-texto-secundario">
             {current
               ? t('trail.stageCode', { stage: current.stage, title: stageTitle(t, current.stage) })
-              : t('trail.allDone')}
+              : t(noneOpen ? 'trail.noneOpen' : 'trail.allDone')}
           </span>
         </span>
       </span>
@@ -55,15 +60,15 @@ export function TrailHomeCard({
           />
         </span>
       )}
-      {assignment && (
+      {task && (
         <span className="flex flex-col text-base leading-6">
           <span className="font-semibold text-destaque-texto">
-            {assignment.dueDate === today
+            {task.dueDate === today
               ? t('teaching.teacherAskedToday', { teacher })
-              : t('teaching.teacherAsked', { teacher, day: dueDayText(assignment.dueDate, today) })}
+              : t('teaching.teacherAsked', { teacher, day: dueDayText(task.dueDate, today) })}
           </span>
           <span className="text-texto-secundario">
-            {t('teaching.taskParts', { done: assignment.doneCount, total: assignment.substages.length })}
+            {t('teaching.taskParts', { done: task.doneCount, total: task.substages.length })}
           </span>
         </span>
       )}

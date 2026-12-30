@@ -1,11 +1,12 @@
 import { publicQuestion } from '../contracts/public-question';
 import { hasOptions } from '../keyboard/questions';
 import type { PlannedQuestion } from '../keyboard/rounds';
-import { STAGES, TRAIL, trailFor } from '../trail/stages';
+import { STAGES, trailFor } from '../trail/stages';
 import type { Stage, StageId } from '../trail/types';
 import { levelsOf } from '../v2';
 import { type StudentReach, drawDailyChallenge, planDailyChallenge } from './daily-challenge';
 import { questionTarget } from './modes';
+import { TRAIL_T1_T4 } from '../testing/partial-trail';
 
 /*
  * Simulation of the Desafio do dia over many days (Fase 7.1, bloco B): classes at different points
@@ -148,7 +149,7 @@ export interface ClassScenario {
 
 /** Classes at different points of the trail, one moving on during the days. */
 export function scenarios(): ClassScenario[] {
-  const T = TRAIL;
+  const T = TRAIL_T1_T4;
   const H = HOMOLOGATION_TRAIL;
   const t2 = partsOf(T, 'T2').filter((p) => p !== 'T2.8');
   return [

@@ -1,12 +1,14 @@
 # Publicar a homologação (DigitalOcean + Supabase)
 
+**A homologação é o único ambiente publicado.** A produção ainda não foi publicada, e nenhuma etapa está autorizada para ela ([etapas por ambiente](arquitetura.md#etapas-abertas-por-ambiente)).
+
 Um endereço só: o site em `/` e a API em `/api`. O arquivo `.do/app.yaml` descreve tudo, menos os dois segredos, que são preenchidos no painel. **Nunca cole senha ou endereço do banco no chat, no código ou no git.**
 
 Cada merge na `main` publica uma versão nova. As migrações rodam sozinhas antes de a API ligar; se uma falhar, a versão anterior continua no ar.
 
 ## 1. Levar o código para a `main`
 
-Abra o Pull Request da `trilha` para a `main`, espere o CI ficar verde e faça o merge.
+Abra o Pull Request da sua branch para a `main`, espere o CI ficar verde e faça o merge.
 
 ## 2. Supabase
 
@@ -34,8 +36,8 @@ A região é escolhida na criação do app. O banco está no Oregon, então a AP
 Depois disso, **não cole o `app.yaml` inteiro de novo**: os textos de exemplo apagariam os segredos. Para mudar algo, edite só a linha no painel e repita a mudança no arquivo.
 
 **Etapas abertas por ambiente** (a API decide; o site só mostra o que ela diz): no componente **api**, a variável `STAGE_AVAILABILITY`, em Run time.
-- **Homologação:** `implemented`. Toda etapa construída (hoje T1 a T5) funciona como as outras em todos os fluxos: trilha, liberação, tarefas, Treino livre, Desafio do dia, Revisão e relatórios.
-- **Produção:** `authorized`, que também é o valor quando a variável falta. Com `implemented` num site que não é o da homologação, a API se recusa a subir e a versão anterior continua no ar. Só abrem as etapas autorizadas pelo dono, listadas em `AUTHORIZED_STAGES` (`packages/games/src/trail/stages.ts`).
+- **Homologação:** `implemented`. Toda etapa construída (hoje T1 a T12) funciona como as outras em todos os fluxos: trilha, liberação, tarefas, Treino livre, Desafio do dia, Revisão e relatórios.
+- **Produção (quando existir):** `authorized`, que também é o valor quando a variável falta. Com `implemented` num site que não é o da homologação, a API se recusa a subir e a versão anterior continua no ar. Só abrem as etapas autorizadas pelo dono, listadas em `AUTHORIZED_STAGES` (`packages/games/src/trail/stages.ts`), hoje nenhuma.
 - O componente **web** não tem variável para isso. Se existirem `PREVIEW_PARTS` (api) ou `VITE_PREVIEW_PARTS` (web), de uma versão anterior, apague as duas.
 
 ## 4. Conferir
@@ -44,9 +46,9 @@ Depois disso, **não cole o `app.yaml` inteiro de novo**: os textos de exemplo a
 2. O endereço do app abre a tela de entrada, e recarregar uma página interna não dá erro 404.
 3. Criar conta de professor, escola e turma; abrir uma etapa; entrar como aluno pelo celular, fora do Wi-Fi de casa; jogar uma rodada com som.
 
-## 5. Domínio (opcional)
+## 5. Domínio
 
-Em **Settings › Domains**, adicione `teste.` + o domínio do projeto e crie, onde o domínio foi registrado, o registro CNAME que o painel mostrar.
+O endereço da homologação é `https://teste.clubedaharmonia.com.br`; a API só abre todas as etapas nele. Para refazer: em **Settings › Domains**, adicione `teste.` + o domínio do projeto e crie, onde o domínio foi registrado, o registro CNAME que o painel mostrar.
 
 ## Se der errado
 
@@ -63,8 +65,8 @@ Em **Settings › Domains**, adicione `teste.` + o domínio do projeto e crie, o
 - **Só professores convidados, sem alunos reais.** Antes de crianças usarem: política de privacidade, consentimento dos responsáveis e a questão dos dados guardados fora do Brasil (LGPD).
 - Não existe "esqueci minha senha".
 - Confirme no plano do Supabase se há cópia de segurança; até lá, trate os dados daqui como descartáveis.
-- O Swagger abre só aqui na homologação, em `https://teste.clubedaharmonia.com.br/api/docs` (JSON em `/api/docs-json`; o "Try it out" chama pela própria `/api`). A API reconhece a homologação pelo `WEB_ORIGIN`; em produção, com outro site, o Swagger fica fechado.
-- Com `NODE_ENV=production` (aqui e em produção), as tentativas de entrar são limitadas: 300 a cada 15 minutos por endereço de internet (uma escola inteira usa o mesmo) e 20 contas novas de professor.
+- O Swagger abre só aqui na homologação, em `https://teste.clubedaharmonia.com.br/api/docs` (JSON em `/api/docs-json`; o "Try it out" chama pela própria `/api`). A API reconhece a homologação pelo `WEB_ORIGIN`; numa futura produção, com outro site, o Swagger fica fechado.
+- Com `NODE_ENV=production` (aqui e numa futura produção), as tentativas de entrar são limitadas: 300 a cada 15 minutos por endereço de internet (uma escola inteira usa o mesmo) e 20 contas novas de professor.
 - A conexão com o banco é sempre criptografada. Para também conferir a identidade do servidor, baixe o certificado em **Database › Settings › SSL** e cole o texto em `DATABASE_CA_CERT`.
 
 ## Medido na imagem, com 512 MB e 1 processador

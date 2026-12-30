@@ -26,4 +26,4 @@
 - [IMPLEMENTACAO.md](IMPLEMENTACAO.md)
 - [Figuras](figuras/README.md)
 
-[Metodologia v3.4](../../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.4.md) · [Matriz v0.12](../../metodologia/MATRIZ-COMPETENCIAS-T1-T11-v0.12.md) · [Contrato v1.3](../../metodologia/CONTRATO-PEDAGOGICO-DOS-JOGOS-v1.3.md) · [Validação](../../validacao/PLANO-VALIDACAO-T1-T9-v1.4.md) · [Laboratório](../../metodologia/LABORATORIO-DE-ESCALAS.md). Fonte única conforme PR #54. Histórico no Git; ficha normativa para questões, YAML para dados estruturados. Sem migração; fechada em produção.
+[Metodologia v3.4](../../metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.4.md) · [Matriz v0.12](../../metodologia/MATRIZ-COMPETENCIAS-T1-T11-v0.12.md) · [Contrato v1.3](../../metodologia/CONTRATO-PEDAGOGICO-DOS-JOGOS-v1.3.md) · [Validação](../../validacao/PLANO-VALIDACAO-T1-T9-v1.4.md) · [Laboratório](../../metodologia/LABORATORIO-DE-ESCALAS.md). Fonte única conforme PR #54. Histórico no Git; ficha normativa para questões, YAML para dados estruturados. Sem migração; não autorizada para produção.

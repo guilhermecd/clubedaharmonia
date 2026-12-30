@@ -1,5 +1,6 @@
 import type { PlannedQuestion } from '../keyboard/rounds';
 import { seededRandom, shuffle } from '../random';
+import { firstOpenPart } from '../trail/stages';
 import type { Stage, Substage } from '../trail/types';
 import { isPlayableLevel, isPlayableSubstage, levelsOf, plannedTrailRound } from '../v2';
 import { challengeSeed, drawMixedRound, seedFromText } from './modes';
@@ -30,9 +31,11 @@ export interface ChallengePlan {
 /** The most levels a challenge asks at once: the last ones every student has passed. */
 export const CHALLENGE_LEVELS = 2;
 
-/** A new student has the first part of the trail open, at level 1. */
-const newStudent = (trail: readonly Stage[]): StudentReach =>
-  new Map([[trail[0]!.substages[0]!.id, { level: 1, done: false }]]);
+/** A new student has the first open part of the trail, at level 1 (nothing when no stage is open). */
+const newStudent = (trail: readonly Stage[]): StudentReach => {
+  const first = firstOpenPart(trail);
+  return new Map(first ? [[first.substage.id, { level: 1, done: false }]] : []);
+};
 
 /** The parts a challenge may ask: playable, not the review of a stage, and open to every student. */
 export function challengeParts(trail: readonly Stage[], students: readonly StudentReach[]): Substage[] {

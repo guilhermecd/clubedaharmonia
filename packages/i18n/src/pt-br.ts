@@ -389,6 +389,9 @@ export const ptBR = {
       modal: 'Modalismo',
     },
     inUse: 'Em uso',
+    /** No stage open in this environment yet (the teacher's screens). */
+    noneOpen:
+      'Nenhuma etapa está aberta por enquanto. Quando abrirem, você poderá liberar, experimentar e passar tarefas.',
     ready: 'Pronta',
     comingSoon: 'Em breve',
     stages_one: '{{count}} etapa',
@@ -1033,6 +1036,9 @@ export const ptBR = {
     openedByTeacherShort: 'aberta pelo professor',
     blockLabel: 'Bloco {{block}} · {{name}}',
     allDone: 'Tudo o que já existe está feito!',
+    stageComingSoon: 'Esta etapa ainda não abriu.',
+    /** No stage open in this environment yet. */
+    noneOpen: 'As etapas ainda não foram abertas. Quando abrirem, elas aparecem aqui.',
     noCard: 'Esta parte não tem cartão de exemplo.',
     phaseBar: 'Etapas concluídas na fase 1',
     stageBar: 'Partes feitas na etapa',
@@ -2488,6 +2494,7 @@ export const ptBR = {
       play: 'Jogar 10 perguntas',
       playAgain: 'Jogar de novo',
       back: 'Voltar ao treino',
+      none: 'Ainda não há nada para treinar. O treino aparece aqui quando a primeira etapa abrir.',
       loadError: 'Não foi possível abrir o treino.',
     },
     review: {

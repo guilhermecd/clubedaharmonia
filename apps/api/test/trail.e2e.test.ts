@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
-import { TRAIL, findStage, findSubstage } from '@clube/games';
+import { findStage, findSubstage } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import {
+  OPEN_TRAIL,
   answerRound,
   api,
   createTestApp,
@@ -103,7 +104,7 @@ describe('trail', () => {
     expect(grade.trail).toMatchObject({ outcome: 'repeat', level: 1, goodRounds: 0, roundsNeeded: 2, passScore: 8 });
     // the parts before the review, done: the last level of the review is left
     await app.get(PrismaService).stageProgress.createMany({
-      data: findStage('T3', TRAIL)!
+      data: findStage('T3', OPEN_TRAIL)!
         .substages.slice(1)
         .map((s) => ({
           studentId: lia.studentId,

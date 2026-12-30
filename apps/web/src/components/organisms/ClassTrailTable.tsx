@@ -1,6 +1,7 @@
 import { STAGE_IDS } from '@clube/games';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { nothingOpen } from '../../api/open-trail';
 import type { ClassTrailStudentDto } from '../../api/generated';
 import { Button, Card } from '../atoms';
 import { TrailCell, type TrailCellState } from '../molecules';
@@ -126,7 +127,9 @@ export function ClassTrailTable({
                       {t('teaching.trail.openNext')}
                     </Button>
                   ) : (
-                    <span className="text-sm text-texto-secundario">{t('teaching.trail.nothingToOpen')}</span>
+                    <span className="text-sm text-texto-secundario">
+                      {t(nothingOpen(st.stages) ? 'teaching.trail.comingSoon' : 'teaching.trail.nothingToOpen')}
+                    </span>
                   )}
                 </td>
               </tr>

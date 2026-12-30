@@ -19,7 +19,6 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import {
   AUTHORIZED_STAGES,
-  TRAIL,
   type TrailQuestion,
   type V2Question,
   availableStages,
@@ -153,8 +152,8 @@ describe('T6 follows its sheet', () => {
     expect(trailFor(availableStages('implemented')).find((s) => s.id === 'T6')).toBe(T6);
     expect(AUTHORIZED_STAGES).not.toContain('T6');
     expect(availableStages('authorized')).not.toContain('T6');
-    expect(TRAIL.find((s) => s.id === 'T6')?.substages).toEqual([]);
-    expect(findSubstage('T6.1', TRAIL)).toBeUndefined();
+    expect(trailFor(availableStages('authorized')).find((s) => s.id === 'T6')?.substages).toEqual([]);
+    expect(findSubstage('T6.1', trailFor(availableStages('authorized')))).toBeUndefined();
     // the pedagogical state does not change with it: the pilot and the experiments stay off
     expect(sheet.active).toBe(false);
     expect(sheet.rules.pilot.deployed).toBe(false);

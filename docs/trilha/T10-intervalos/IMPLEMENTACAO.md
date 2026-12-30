@@ -6,7 +6,7 @@ Registro da implementação da T10 (branch `feat/t10-intervalos`, 29/12/2026). A
 |---|---|
 | **Implementação** | completa: as 79 famílias, os 28 níveis e as 30 receitas |
 | **Decisões desta fase** | **propostas**, aguardando a revisão do Guilherme |
-| **Disponibilidade** | aberta na homologação e no desenvolvimento (`STAGE_AVAILABILITY=implemented`); fechada em produção (`AUTHORIZED_STAGES` continua T1–T4) |
+| **Disponibilidade** | aberta na homologação e no desenvolvimento (`STAGE_AVAILABILITY=implemented`); não autorizada para produção, ambiente ainda não publicado (`AUTHORIZED_STAGES` vazia desde 30/12/2026) |
 | **Validação pedagógica** | V1–V5 pendentes ([protocolo](VALIDACAO-PEDAGOGICA.md)); nenhum especialista nem aluno avaliou a T10 |
 | **Fora desta fase** | Laboratório de Intervalos, modelo híbrido (29 rodadas), CP da C22, outros timbres, intervalos compostos |
 
@@ -125,4 +125,4 @@ A T10 foi feita sem esperar a validação das etapas anteriores, com autorizaç�
 - **Revisão do Guilherme:** as decisões 1 a 12 e a repetição entre rodadas da T10.4 N1 e da T10.5 N2.
 - **V1–V5** e as pendências T10-P02 a P10 do [registro de decisões](REGISTRO-DE-DECISOES.md). Esta fase entrega o gerador, as cotas e a notação que a T10-P03 e a T10-P09 pedem para conferir; as duas continuam abertas até a V2.
 - **Calibração do som em aparelhos reais** (500/650/700 ms e os 3 dB do par harmônico).
-- **Abrir em produção:** acrescentar `T10` a `AUTHORIZED_STAGES`, só com autorização e depois das validações. **Reverter:** tirar a etapa de `STAGES`; não há migração a desfazer.
+- **Autorizar para produção:** acrescentar `T10` a `AUTHORIZED_STAGES`, só com autorização e depois das validações. **Reverter:** tirar a etapa de `STAGES`; não há migração a desfazer.

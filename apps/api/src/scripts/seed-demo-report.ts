@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import {
   type TrailQuestion,
-  TRAIL,
+  STAGES,
   drawDailyChallenge,
   planDailyChallenge,
   challengeSeed,
@@ -261,7 +261,7 @@ try {
   const today = saoPauloDate(now);
   const seed = challengeSeed(classroom.id, today);
   // a class that has only begun: T1.1, as every student has it
-  const plan = planDailyChallenge(TRAIL, [], classroom.id, today)!;
+  const plan = planDailyChallenge(STAGES, [], classroom.id, today)!;
   const { substage } = plan;
   const questions = drawDailyChallenge(plan, classroom.id, today);
   for (const [nickname, correct] of [

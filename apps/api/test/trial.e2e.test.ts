@@ -1,8 +1,9 @@
-import { TRAIL, saoPauloDate } from '@clube/games';
+import { saoPauloDate } from '@clube/games';
 import type { INestApplication } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import {
+  OPEN_TRAIL,
   answerRound,
   api,
   createTestApp,
@@ -58,7 +59,7 @@ describe('the teacher tries the trail', () => {
 
   it('opens every ready part, at every level, though nothing is open to the class', async () => {
     const { token, classroomId } = await teacherWithClassroom(app, 'x1');
-    const parts = TRAIL.flatMap((s) => s.substages).filter((s) => s.assetsReady);
+    const parts = OPEN_TRAIL.flatMap((s) => s.substages).filter((s) => s.assetsReady);
     expect(parts).toHaveLength(32);
     for (const part of parts) {
       for (let level = 1; level <= part.levels; level++) {

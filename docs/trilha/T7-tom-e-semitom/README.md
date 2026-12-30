@@ -1,6 +1,6 @@
 # T7 — Tom e semitom
 
-v2.0 aprovada 18/12/2026; consolidação documental 21/12/2026, base 891cc4c75d25b4a150fe57fca0e03fc820326df8. **11 partes, 23 níveis/objetivos, 58 famílias, 25 receitas, 7 mecânicas e pitch_path.** D11 35 rodadas/350 itens; piloto 24/240 inativo. Implementada (fase 9, [IMPLEMENTACAO.md](IMPLEMENTACAO.md)): aberta na homologação, fechada em produção; V1–V5 pendentes.
+v2.0 aprovada 18/12/2026; consolidação documental 21/12/2026, base 891cc4c75d25b4a150fe57fca0e03fc820326df8. **11 partes, 23 níveis/objetivos, 58 famílias, 25 receitas, 7 mecânicas e pitch_path.** D11 35 rodadas/350 itens; piloto 24/240 inativo. Implementada (fase 9, [IMPLEMENTACAO.md](IMPLEMENTACAO.md)): aberta na homologação, não autorizada para produção; V1–V5 pendentes.
 
 - [Ficha](FICHA.md) · [YAML](CONFIGURACAO.yaml) · [Implementação](IMPLEMENTACAO.md)
 - [Fundamentação](FUNDAMENTACAO.md) · [Objetivos](OBJETIVOS-DE-APRENDIZAGEM.md)

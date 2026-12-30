@@ -1,5 +1,7 @@
 # T4 · Clave de fá e linhas suplementares — v2.0
 
+> **Situação atual (30/12/2026):** etapa implementada e aberta na homologação; V1–V5 pendentes; não autorizada para produção ([quadro por etapa](../README.md#situação-por-etapa)). O que o texto abaixo diz sobre implantação, ativação ou produção é da data em que a ficha foi escrita.
+
 **Estado:** especificação pedagógica aprovada (T4-D01–D14, T4-P01–P06, 17/12/2026); validação e implementação pendentes. Não substitui a configuração ativa. Fonte estruturada: [CONFIGURACAO.yaml](CONFIGURACAO.yaml); decisões: [REGISTRO-DE-DECISOES.md](REGISTRO-DE-DECISOES.md); conferência: [CONFERENCIA.md](CONFERENCIA.md).
 
 ## 1. Finalidade e escopo

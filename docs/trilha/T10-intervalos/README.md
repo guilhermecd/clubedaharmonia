@@ -1,6 +1,6 @@
 # T10 — Intervalos
 
-> **Estado atual (29/12/2026):** especificação pedagógica **aprovada pelo proprietário** (20/12/2026, [registro](APROVACAO-E-INTEGRACAO.md)); **implementada na Fase 12**, em revisão ([IMPLEMENTACAO](IMPLEMENTACAO.md)); aberta na homologação, fechada em produção; validação V1–V5 não iniciada. O texto abaixo é o aprovado, com o estado histórico de 19/12/2026.
+> **Estado atual (29/12/2026):** especificação pedagógica **aprovada pelo proprietário** (20/12/2026, [registro](APROVACAO-E-INTEGRACAO.md)); **implementada na Fase 12**, integrada no PR #88 ([IMPLEMENTACAO](IMPLEMENTACAO.md)); aberta na homologação, não autorizada para produção; validação V1–V5 não iniciada. O texto abaixo é o aprovado, com o estado histórico de 19/12/2026.
 
 19/12/2026 · especificação candidata para revisão do proprietário. Não aprovada, implementada, ativada ou validada. Base oficial `main` em `443c2310998d7cdc359195def3d736318d27c6dd`. Metodologia v3.4, contrato v1.3, matriz v0.10, T7 v2.0, T8 e T9. Nova diretriz do proprietário: idade não restringe currículo; não modifica retroativamente etapas.
 

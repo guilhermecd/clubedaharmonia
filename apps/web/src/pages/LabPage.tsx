@@ -34,7 +34,8 @@ export function LabPage() {
 
   const shared = { names, onNames: setNames };
   const content = (
-    <>
+    // on a computer, two columns for the tabs and for what `LabFrame` draws; on a phone it is not there
+    <div className="contents lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-x-10 lg:gap-y-5">
       <SegmentedControl
         label={t('lab.tabs.label')}
         value={tab}
@@ -45,12 +46,12 @@ export function LabPage() {
       />
       {tab === 'keyboard' && <KeyboardTab state={keyboard} onState={setKeyboard} {...shared} />}
       {tab !== 'keyboard' && (
-        <div className="font-note-names">
+        <div className="contents font-note-names">
           {tab === 'scales' && <ScalesTab state={scales} onState={setScales} {...shared} />}
           {tab === 'intervals' && <IntervalsTab state={intervals} onState={setIntervals} {...shared} />}
         </div>
       )}
-    </>
+    </div>
   );
   if (user?.kind === 'teacher') return <TeacherTemplate title={t('lab.title')}>{content}</TeacherTemplate>;
   return (

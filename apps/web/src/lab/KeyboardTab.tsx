@@ -88,6 +88,7 @@ export function KeyboardTab({ state, onState, names, onNames }: LabTabProps<Keyb
           view={{ first: FIRST, whiteKeys: WHITE_KEYS, labels: names, lit: [] }}
           fit
           short
+          lowOnWide
           marks={chosen}
           keyInfo={dots}
           sounding={sounding}

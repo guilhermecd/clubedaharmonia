@@ -99,6 +99,7 @@ export function PianoKeyboard({
   keyName,
   narrowestKey = MIN_WHITE,
   follow = false,
+  lowOnWide = false,
 }: {
   view: KeyboardViewProps;
   /** T7 (T6): an arrow under the keys, from the start of a way to its arrival, over the real keys. */
@@ -154,6 +155,8 @@ export function PianoKeyboard({
   narrowestKey?: number;
   /** While it scrolls, the keyboard goes by itself to the key sounding. */
   follow?: boolean;
+  /** On a computer, as low as `short` is on a phone: what is under or over it stays on the screen. */
+  lowOnWide?: boolean;
 }) {
   const { t } = useTranslation();
   const keys = useMemo(() => keyboard(view.first, view.whiteKeys), [view.first, view.whiteKeys]);
@@ -311,7 +314,7 @@ export function PianoKeyboard({
             </div>
           )}
           <div
-            className={`relative mx-auto flex ${mini ? 'h-[64px] md:h-[96px]' : `${short ? 'h-[160px]' : 'h-[196px]'} deitado:h-[128px] md:h-[220px]`}`}
+            className={`relative mx-auto flex ${mini ? 'h-[64px] md:h-[96px]' : `${short ? 'h-[160px]' : 'h-[196px]'} deitado:h-[128px] md:h-[220px]${lowOnWide ? ' lg:h-[160px]' : ''}`}`}
             style={{ minWidth: fit ? 0 : n * narrowestKey, maxWidth: n * MAX_WHITE }}
           >
             {whites.map((key, i) => {

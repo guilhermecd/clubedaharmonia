@@ -114,4 +114,19 @@ describe('PianoKeyboard: the bigger area of each group of black keys (T2 v2.0)',
       unmount();
     }
   });
+
+  it('is lower on a computer only when asked', () => {
+    for (const lowOnWide of [false, true]) {
+      const { container, unmount } = render(
+        <PianoKeyboard
+          view={{ first: FOLLOWED, whiteKeys: 8, labels: false, lit: [] }}
+          short
+          lowOnWide={lowOnWide}
+          noteName={(p) => p.note.letter}
+        />,
+      );
+      expect(container.querySelector('.lg\\:h-\\[160px\\]') !== null).toBe(lowOnWide);
+      unmount();
+    }
+  });
 });

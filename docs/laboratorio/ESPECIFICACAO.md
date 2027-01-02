@@ -51,6 +51,14 @@ Antes de começar, leia `CLAUDE.md`, `docs/arquitetura.md` e `docs/metodologia/L
 9. **Motivo de uma opção indisponível é um código tipado**, nunca uma frase. As palavras ficam em `packages/i18n`.
 10. **Produção:** nada abre sozinho. Sem a variável de build, não há cartão, item de menu nem rota.
 
+### Decisões da entrega 2A (01/01/2027)
+
+- **Barra de abas só na 2B:** com uma aba só, não há o que trocar.
+- **Teclado limitado a 512px no computador** (64px por tecla), como nas etapas.
+- **Em 360px, as teclas brancas têm 40px, sem rolagem lateral.**
+- **`/lab` sem aba abre o Teclado.** Sem a variável, `/lab` é um endereço desconhecido, como qualquer `/lab/...`.
+- As opções de `Staff` e `PianoKeyboard` que só a 2B e a 3 usam ficam nas peças, com teste, e não aparecem na tela da 2A.
+
 ### Decisões da avaliação (01/01/2027)
 
 O que foi acrescentado ou corrigido nesta especificação antes da entrega 1:
@@ -247,10 +255,10 @@ São dois PRs:
 - **2A:** rota e moldura, trava de produção, aba Teclado, ampliações de `Staff` e `PianoKeyboard` e as 4 notas agudas do piano.
 - **2B:** abas Escalas e Intervalos. Antes dela, o César e o Renan veem os graus em romano.
 
-**Trava de produção (2A):** variável de build do site, desligada por padrão e ligada no desenvolvimento e na homologação.
+**Trava de produção (2A):** variável de build do site, desligada por padrão e ligada no desenvolvimento e na homologação. É a `VITE_LAB_ENABLED`, e só o valor `true` liga. Onde ela é definida: [`docs/arquitetura.md`](../arquitetura.md), seção 2.
 
 ### Onde fica
-- Rota `/lab/:tab`, com `keyboard`, `scales`, `intervals` e `chords`. Aba desconhecida leva a `keyboard`. Só aparecem as abas já entregues; a de Acordes vem na entrega 3.
+- Rota `/lab/:tab`, com `keyboard`, `scales`, `intervals` e `chords`. Aba desconhecida leva a `keyboard`. Só aparecem as abas já entregues; a de Acordes vem na entrega 3. `/lab` abre o Teclado. A barra de abas entra na 2B.
 - **Aluno:** cartão "Laboratório musical" no Início, em "Outros caminhos", com `PathCard`.
 - **Professor:** item "Laboratório" no menu (`teacher-nav.ts`), útil para projetar na aula.
 - Trocar de aba não apaga o que foi montado nas outras. Recarregar a página pode apagar: não grave nada.
@@ -268,6 +276,11 @@ São dois PRs:
 ### Teclado
 Marca até 6 teclas. Opções: teclas pretas com ♯ ou ♭; "Comece de um jeito" (Juntinhas, Um acorde, Espalhadas); ouvir juntas ou uma a uma.
 
+- Teclado de Dó4 a Dó5. A 7ª tecla só toca.
+- **Bequadro na pauta:** com Ré♭ e Ré marcados, o Ré leva ♮, porque o sinal vale até o fim do compasso.
+- Com mais de três notas juntas, cada uma soa mais baixo, para o conjunto não distorcer.
+- Tecla preta não mostra nome: em 360px ela tem uns 23px, e "Dó♯" em 16px não cabe. O nome aparece na pauta e para leitor de tela.
+
 ### Escalas
 - **Maior e menores** (4) e **Modos gregos** (7).
 - Tons e semitons entre as notas: T, ST e T+ST.
@@ -282,7 +295,7 @@ Marca até 6 teclas. Opções: teclas pretas com ♯ ou ♭; "Comece de um jeito
 - Tocar no intervalo não toca o som; quem toca são os botões de ouvir.
 
 ### Sons
-O piano do app vai até Dó6, e uma 15ª pode chegar a Dó7. Inclua Ré♯6, Fá♯6, Lá6 e Dó7 do Salamander, que já é a fonte usada e creditada.
+O piano do app vai até Dó6, e uma 15ª pode chegar a Dó7. Ré♯6, Fá♯6, Lá6 e Dó7 do Salamander entraram na 2A **só para o Laboratório**, pela opção `highPiano` de `playSound` e `playTap`. A trilha continua com o piano até Dó6: teclados da T9 à T11 chegam a Mi6, e com os arquivos novos essas teclas mudariam de timbre. A 2B liga a opção onde uma nota passar de Dó6.
 
 ---
 
@@ -297,6 +310,8 @@ Quatro passos: **Base**, **Tensões**, **Baixo** e **Prontos**.
 - **Número em cada passo** com a quantidade marcada. O Baixo só conta fora da fundamental; Prontos não tem número.
 - Opção que não combina fica desabilitada.
 - Os textos de explicação estão no protótipo (`hintOf`). Leve para `packages/i18n`.
+- **Ouvir no celular os acordes com baixo perto de Si2** antes de abrir o PR: o alto-falante pequeno pode não reproduzir bem essa região.
+- **Graus longos na tecla preta** (♯11, ♭13): conferir em 360px, onde ela tem uns 23px.
 
 ---
 
@@ -340,7 +355,7 @@ Cada item precisa de protótipo aprovado antes.
 
 ## Critérios para aceitar cada entrega
 - `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` e `pnpm test:e2e` passando.
-- Nenhum texto do aluno abaixo de 16px e área de toque de 48px ou mais. As teclas do piano são a única exceção (44px as brancas, menos as pretas).
+- Nenhum texto do aluno abaixo de 16px e área de toque de 48px ou mais. As teclas do piano são a única exceção (em 360px, as brancas têm 40px e as pretas, menos).
 - Textos em `packages/i18n`; cores pelos nomes de `cores.css`.
 - Nenhuma etapa da trilha alterada.
 - As verificações da seção 4 que se aplicam à entrega.

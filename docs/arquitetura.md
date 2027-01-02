@@ -144,6 +144,17 @@ Lugar livre, sem pergunta, nota nem progresso ([especificação](laboratorio/ESP
 
 Eles não mudam o que a trilha usa: `formatChordSymbol`, `written-interval.ts` e `minor-scale.ts` continuam iguais. A cifra do Laboratório difere da de `formatChordSymbol` em três acordes (tabela na especificação).
 
+**Tela** (`apps/web/src/lab/`): `LabFrame` é a moldura comum (resultado, teclado, ouvir, opções, Limpar), e cada aba tem a sua tela e o seu estado em funções puras (`KeyboardTab`, `keyboard-state.ts`). `Staff` (`room`, `row`, `bare`, `upperLabel`), `PianoKeyboard` (`keyInfo`, `sounding`, `keyName`) e o áudio (`highPiano`) só mudam por opção nova. Dois testes comparam as peças sem essas opções com o que a `main` desenhava antes: `PianoKeyboard.reference.test.tsx` e `staff-drawing.spec.ts`. Uma mudança proposital nessas peças pede regravar a referência no mesmo PR.
+
+**Trava de produção:** `VITE_LAB_ENABLED`, lida só em `lab/enabled.ts` na hora do build. Só o valor `true` liga; sem ela, o site não tem cartão, item de menu nem rota, e a tela fica fora dos arquivos (passo "No Laboratório without its variable" do CI). Os textos do `packages/i18n` continuam no arquivo, sem nada que leve a eles.
+
+| Onde | Como |
+|---|---|
+| Desenvolvimento | `apps/web/.env.development` (no git, sem segredo) |
+| Testes do navegador | `apps/web/playwright.config.ts` |
+| Homologação | `.do/app.yaml` e o painel da DigitalOcean, em Build time |
+| Produção | não se define |
+
 ## 3. Áudio: relógio do som
 
 `apps/web/src/audio/sound-clock.ts`. As esperas do som (fim de um som, intervalo, repetir) passam por

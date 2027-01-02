@@ -65,7 +65,7 @@ O nome **`check`** é o mesmo do job único antigo. Se a proteção da `main` ex
 
 Compartilhar o build entre elas não foi feito, por dois motivos:
 
-- O front usado no navegador é construído com outro endereço da API (`VITE_API_URL=http://localhost:3100`), então não é o mesmo arquivo do `verify`.
+- O front usado no navegador é construído com outro endereço da API (`VITE_API_URL=http://localhost:3100`), com o atalho do som (`VITE_TEST_SOUND_CLOCK`) e com o Laboratório (`VITE_LAB_ENABLED`), então não é o mesmo arquivo do `verify`. O do `verify` sai sem essas variáveis, e dois passos conferem que ele não tem nem o atalho nem a tela do Laboratório.
 - Esperar o `verify` para baixar o build atrasaria as partes. O build leva menos de 1 minuto.
 
 ## Tempos

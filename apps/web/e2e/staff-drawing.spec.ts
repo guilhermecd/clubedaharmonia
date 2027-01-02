@@ -163,6 +163,37 @@ for (const clef of ['treble', 'bass'] as const) {
   });
 }
 
+/** Where a rest hangs or sits: the same lines in both clefs, whatever their notes. Steps over the bottom line. */
+test('every rest is on its line, in the treble clef and in the bass clef', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await ready(page);
+  const places = async (clef: 'treble' | 'bass') => {
+    await page.evaluate((c) => window.showRests(c), clef);
+    await expect(page.locator('[data-rest] svg')).toHaveCount(6);
+    return page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('[data-rest]')].map((bar) => {
+        // VexFlow writes a glyph at the height of its line: the five lines are the first paths of the staff
+        const lines = [...bar.querySelectorAll('.vf-stave path')].map((p) => (p as SVGPathElement).getBBox().y);
+        const [top, next] = [...new Set(lines.map(Math.round))].sort((a, b) => a - b);
+        const rest = [...bar.querySelectorAll('.vf-stavenote')].at(-1)!.querySelector('.vf-notehead text')!;
+        const bottom = top! + 4 * (next! - top!);
+        return [bar.dataset.rest, Math.round((2 * (bottom - Number(rest.getAttribute('y')))) / (next! - top!))];
+      }),
+    );
+  };
+  // the semibreve hangs from the 4th line; the others are at the middle one
+  const right = [
+    ['whole', 6],
+    ['half', 4],
+    ['quarter', 4],
+    ['eighth', 4],
+    ['sixteenth', 4],
+    ['full', 6],
+  ];
+  expect.soft(await places('treble'), 'treble').toEqual(right);
+  expect.soft(await places('bass'), 'bass').toEqual(right);
+});
+
 /**
  * The staves of T1 to T12 stay as they were before the Laboratório: what is shown and where each clef,
  * sign and head is, recorded from `main` at 90ad0ca (notes | view | places). VexFlow measures its font

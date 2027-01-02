@@ -135,6 +135,24 @@ function showBars(clef: Clef, sign: PrintedSign, staves: number[][]) {
   );
 }
 
+const FIGURES = ['whole', 'half', 'quarter', 'eighth', 'sixteenth'] as const;
+
+/** Draws one bar for each rest: after a note, and the rest of a whole bar. */
+function showRests(clef: Clef) {
+  const note = { figure: 'quarter', rest: false, pitch: noteAtStep(4, clef), sign: 'none' } as const;
+  const bars = [
+    ...FIGURES.map((figure) => ({ name: figure, notes: [note, { figure, rest: true }] })),
+    { name: 'full', notes: [{ figure: 'whole' as const, rest: true }], fullRest: true },
+  ];
+  newPage().render(
+    bars.map(({ name, ...bar }) => (
+      <div key={name} data-rest={name}>
+        <MeterScoreView option size="card" score={{ clef, bars: [], end: 'final', ...bar }} label="" />
+      </div>
+    )),
+  );
+}
+
 /** An empty page, with its drawings far enough apart to see what goes out of each one. */
 function newPage() {
   const root = document.createElement('div');
@@ -147,7 +165,9 @@ declare global {
   interface Window {
     showStaves: typeof show;
     showBars: typeof showBars;
+    showRests: typeof showRests;
   }
 }
 window.showStaves = show;
 window.showBars = showBars;
+window.showRests = showRests;

@@ -24,3 +24,4 @@ export * from './minor-scale';
 export * from './triads';
 export * from './spelled-above';
 export * from './wide-interval';
+export * from './scale-spelling';

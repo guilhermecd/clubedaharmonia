@@ -1,7 +1,7 @@
 import type { MeterScore, NoteName } from '@clube/games';
-import { type MeterNote, beatBeams, hasStem, signOfAccidental } from '@clube/theory';
+import { type MeterNote, beatBeams, hasStem, signOfAccidental, staffPosition } from '@clube/theory';
 import { type HeaderPlaces, drawHeader, headerWidth, placeHeader } from './key-drawing';
-import { FIGURE_CODE, SIGN_CODE } from './staff-drawing';
+import { type DrawingView, FIGURE_CODE, type PlacedSign, SIGN_CODE, withSigns } from './staff-drawing';
 
 /**
  * T6 · How a written stretch is drawn (sheet T6, "Representação"): a rhythm line (one line, five
@@ -31,6 +31,17 @@ const VIEW_TOP = 12;
 /** Height shown: the staff and the stems down; a row of numbered places under it when there is one. */
 export const meterHeight = (score: MeterScore): number =>
   score.slots || score.labels ? 106 : hasChords(score) ? 100 : 88;
+/** The signs printed before the notes, each at its place. */
+function signsOf({ clef, notes }: MeterScore): PlacedSign[] {
+  if (!clef) return [];
+  return notes.flatMap(({ pitch, sign = 'none', above = [] }) => [
+    ...(pitch ? [{ step: staffPosition(pitch, clef).step, sign }] : []),
+    ...above.map((p) => ({ step: staffPosition(p, clef).step, sign: signOfAccidental(p.note.accidental) })),
+  ]);
+}
+/** The part shown: the height above, and more only when a sign would be cut. */
+export const meterView = (score: MeterScore): DrawingView =>
+  withSigns({ top: VIEW_TOP, height: meterHeight(score) }, signsOf(score));
 /** A chord reaches further from the staff than a melody: its lowest note keeps its ledger lines. */
 const hasChords = (score: MeterScore) => score.notes.some((n) => n.above);
 const GAP = 10;
@@ -114,8 +125,8 @@ export async function drawMeter(container: HTMLElement, drawing: MeterDrawing): 
   const { score, color, markColor, width, barAt } = drawing;
   container.replaceChildren();
   const renderer = new Renderer(container as HTMLDivElement, Renderer.Backends.SVG);
-  const height = meterHeight(score);
-  renderer.resize(width, height + VIEW_TOP + 8);
+  const view = meterView(score);
+  renderer.resize(width, view.top + view.height + 8);
   const context = renderer.getContext();
   context.setFillStyle(color);
   context.setStrokeStyle(color);
@@ -271,7 +282,7 @@ export async function drawMeter(container: HTMLElement, drawing: MeterDrawing): 
     if (name) add(svg, 'text', { ...font, x, y: BOTTOM_LINE + 24 }, drawing.nameOf(name));
   });
 
-  svg.setAttribute('viewBox', `0 ${VIEW_TOP} ${width} ${height}`);
+  svg.setAttribute('viewBox', `0 ${view.top} ${width} ${view.height}`);
   svg.removeAttribute('width');
   svg.removeAttribute('height');
   svg.setAttribute('aria-hidden', 'true');

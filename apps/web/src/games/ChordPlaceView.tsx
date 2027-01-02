@@ -108,6 +108,7 @@ export function ChordPlaceView({
             <Staff
               together
               tall
+              signsBetween={question}
               clef={clef}
               label={label}
               notes={[
@@ -121,6 +122,7 @@ export function ChordPlaceView({
           <Staff
             together
             tall
+            signsBetween={question}
             clef={clef}
             label={label}
             notes={[
@@ -135,6 +137,7 @@ export function ChordPlaceView({
         <Staff
           together
           tall
+          signsBetween={question}
           clef={clef}
           label={label}
           notes={[

@@ -14,7 +14,10 @@ vi.mock('../audio/piano', () => ({
   playKey: vi.fn(async () => {}),
   preloadPiano: vi.fn(),
 }));
-vi.mock('../components/molecules/staff-drawing', () => ({ drawStaff: vi.fn(async () => {}), staffHeight: () => 84 }));
+vi.mock('../components/molecules/staff-drawing', async (original) => ({
+  ...(await original<object>()),
+  drawStaff: vi.fn(async () => {}),
+}));
 
 const CLASS = 'c1';
 const SESSION = '11111111-1111-4111-8111-111111111111';

@@ -26,7 +26,10 @@ vi.mock('../audio/sounds', () => ({
   stopSounds: vi.fn(),
   holdSounds: vi.fn(),
 }));
-vi.mock('../components/molecules/staff-drawing', () => ({ drawStaff: vi.fn(async () => {}), staffHeight: () => 84 }));
+vi.mock('../components/molecules/staff-drawing', async (original) => ({
+  ...(await original<object>()),
+  drawStaff: vi.fn(async () => {}),
+}));
 
 const student = { id: 's1', kind: 'student', name: null, nickname: 'Lia', email: null };
 const SESSION = '55555555-5555-4555-8555-555555555555';

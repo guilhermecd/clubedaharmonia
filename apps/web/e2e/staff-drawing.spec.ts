@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { type Locator, type Page, expect, test } from '@playwright/test';
 import { build } from 'vite';
-import { LAB_CASES, STAFF_CASES } from './support/staff-cases';
+import { LAB_CASES, OUTER, OUTER_CHORDS, SIGNS, SIGN_CASES, SIGN_PHOTOS, STAFF_CASES } from './support/staff-cases';
 import type { StaffCase } from './support/staff-page';
 import reference from './support/staff-reference.json' with { type: 'json' };
 
@@ -67,13 +67,14 @@ const airAroundHeads = (svg: Locator) =>
 
 /** Two photos of each staff take long: in parts, so none nears the time limit on a busy computer. */
 const PART = 7;
-const PARTS = (['treble', 'bass'] as const).flatMap((clef) =>
-  Array.from({ length: Math.ceil(STAFF_CASES.length / PART) }, (_, i) => ({
+const PARTS = (['treble', 'bass'] as const).flatMap((clef) => [
+  ...Array.from({ length: Math.ceil(STAFF_CASES.length / PART) }, (_, i) => ({
     name: `${clef}, part ${i + 1}`,
     clef,
     cases: STAFF_CASES.slice(i * PART, (i + 1) * PART),
   })),
-);
+  { name: `${clef}, signs`, clef, cases: SIGN_PHOTOS },
+]);
 
 for (const { name, clef, cases } of [
   ...PARTS,
@@ -104,6 +105,61 @@ for (const { name, clef, cases } of [
       }
     }
     expect(cut).toEqual([]);
+  });
+}
+
+/**
+ * What of each drawing goes past the part shown, in units of the drawing: every head and sign, measured
+ * as the music font draws it (`getBBox` gives the line of text, not the glyph). Empty when all is shown.
+ */
+const glyphsCut = (page: Page) =>
+  page.evaluate(async () => {
+    await document.fonts.load('40px Bravura');
+    const canvas = document.createElement('canvas').getContext('2d')!;
+    const MEASURED_AT = 2000;
+    // the drawing shows one pixel past each edge
+    const EDGE_PX = 1;
+    const cut: string[] = [];
+    for (const drawn of document.querySelectorAll('[data-steps]')) {
+      const svg = drawn.querySelector('svg')!;
+      const { y: top, width, height } = svg.viewBox.baseVal;
+      const pixelsPerUnit = svg.getBoundingClientRect().width / width;
+      const glyphs = [...svg.querySelectorAll('.vf-stavenote text')];
+      if (glyphs.length < 2) cut.push(`${drawn.getAttribute('data-steps')}: no sign drawn`);
+      for (const glyph of glyphs) {
+        // measured far bigger than it is drawn: Linux rounds the box of a glyph to whole pixels
+        canvas.font = `${MEASURED_AT}px Bravura`;
+        const box = canvas.measureText(glyph.textContent!);
+        const scale = parseFloat(getComputedStyle(glyph).fontSize) / MEASURED_AT;
+        const up = box.actualBoundingBoxAscent * scale;
+        const down = box.actualBoundingBoxDescent * scale;
+        const y = Number(glyph.getAttribute('y'));
+        const past = Math.max(top - (y - up), y + down - (top + height));
+        if (past * pixelsPerUnit > EDGE_PX) cut.push(`${drawn.getAttribute('data-steps')}: ${past.toFixed(2)}`);
+      }
+    }
+    return cut;
+  });
+
+for (const clef of ['treble', 'bass'] as const) {
+  test(`no staff cuts a sign (♯ ♭ ♮) over or under it: ${clef}`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop');
+    await ready(page);
+    for (const staffCase of SIGN_CASES) {
+      await draw(page, clef, staffCase);
+      expect.soft(await glyphsCut(page), staffCase.name).toEqual([]);
+    }
+  });
+
+  test(`no written bar cuts a sign (♯ ♭ ♮) over or under it: ${clef}`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop');
+    await ready(page);
+    for (const sign of SIGNS) {
+      const staves = [...OUTER, ...OUTER_CHORDS];
+      await page.evaluate(([c, s, all]) => window.showBars(c, s, all), [clef, sign, staves] as const);
+      await expect(page.locator('[data-steps] svg')).toHaveCount(staves.length);
+      expect.soft(await glyphsCut(page), sign).toEqual([]);
+    }
   });
 }
 

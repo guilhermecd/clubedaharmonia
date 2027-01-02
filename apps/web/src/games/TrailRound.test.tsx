@@ -42,7 +42,10 @@ const sounds = vi.hoisted(() => ({
   holdSounds: vi.fn(),
 }));
 vi.mock('../audio/sounds', () => sounds);
-vi.mock('../components/molecules/staff-drawing', () => ({ drawStaff: vi.fn(async () => {}), staffHeight: () => 84 }));
+vi.mock('../components/molecules/staff-drawing', async (original) => ({
+  ...(await original<object>()),
+  drawStaff: vi.fn(async () => {}),
+}));
 
 const student = { id: 's1', kind: 'student', name: null, nickname: 'Lia', email: null };
 const SESSION = '33333333-3333-4333-8333-333333333333';

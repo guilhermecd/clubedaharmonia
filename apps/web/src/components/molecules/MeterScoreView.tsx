@@ -2,7 +2,7 @@ import type { MeterScore } from '@clube/games';
 import { useEffect, useRef } from 'react';
 import { spelledName } from '../../game-text/note-name';
 import { useIsDark } from '../../settings/useSettings';
-import { drawMeter, meterHeight, meterWidth } from './meter-drawing';
+import { drawMeter, meterHeight, meterView, meterWidth } from './meter-drawing';
 
 /** Height on the screen, in px, by where it is drawn (the question, an answer button, a small piece). */
 const HEIGHT = { card: 130, option: 84, piece: 64 } as const;
@@ -35,7 +35,8 @@ export function MeterScoreView({
   const ref = useRef<HTMLDivElement>(null);
   const dark = useIsDark();
   const width = meterWidth(score);
-  const height = meterHeight(score);
+  // a sign past the staff makes the drawing taller, never the notes smaller
+  const scale = HEIGHT[size] / meterHeight(score);
   const key = JSON.stringify([score, option, size, dark, barAt]);
 
   useEffect(() => {
@@ -68,7 +69,7 @@ export function MeterScoreView({
       role="img"
       aria-label={label}
       data-notes={score.notes.length}
-      style={{ aspectRatio: `${width} / ${height}`, width: `${(HEIGHT[size] * width) / height}px` }}
+      style={{ aspectRatio: `${width} / ${meterView(score).height}`, width: `${scale * width}px` }}
       className="max-w-full shrink"
     />
   );

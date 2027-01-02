@@ -87,6 +87,8 @@ export interface StaffDrawing {
   outlineColor?: string | undefined;
   /** Width in VexFlow units: the card (180) or a small answer (150). */
   width: number;
+  /** The part shown: `staffView`, or `roomView` with a room chosen by the screen. */
+  view: DrawingView;
   /** Width on the screen, in px: keeps the text at 16px or more on a small card. */
   screenWidth?: number;
   /** A line shown in another color: 1 to 5, from the bottom. */
@@ -115,6 +117,30 @@ export interface StaffRegions {
   key?: number | undefined;
   time?: number | undefined;
   local?: number | undefined;
+}
+
+/** A sign before a note, at its place on the staff: steps above the bottom line. */
+export interface PlacedSign {
+  step: number;
+  sign: PrintedSign;
+}
+
+/**
+ * How far a sign goes over and under the middle of its note, in units: a head only goes 5. Measured on
+ * the glyphs of Bravura, on Windows and on Linux. The ♯ goes 0.4 further, inside the pixel shown past
+ * each edge (`EDGE_PX`).
+ */
+const SIGN_REACH: Readonly<Record<PrintedSign, { up: number; down: number }>> = {
+  none: { up: 0, down: 0 },
+  sharp: { up: 14, down: 14 },
+  flat: { up: 18, down: 7.5 },
+  natural: { up: 14, down: 14 },
+};
+
+/** The part of a drawing that is shown, from its top down. */
+export interface DrawingView {
+  top: number;
+  height: number;
 }
 
 /** Units between staff lines, and where the top and the bottom line are drawn. */
@@ -147,15 +173,53 @@ const TEXT_BELOW: Readonly<Record<string, number>> = { false: 32, true: 44, belo
 const NUMBERED_MARGIN = 8;
 
 /**
- * Height shown, in units: with words under the staff it is taller. No clef and no note may be
- * cut (`e2e/staff-drawing.spec.ts` checks every size and place).
+ * The same view, grown only as far as these signs need: one that already shows them whole stays as it
+ * is. The scale never changes, only the height.
  */
-export function staffHeight(
-  withText: boolean,
-  numbers?: StaffNumbers,
-  tall: TallStaff = false,
+export function withSigns({ top, height }: DrawingView, signs: readonly PlacedSign[]): DrawingView {
+  const ends = signs
+    .filter(({ sign }) => sign !== 'none')
+    .map(({ step, sign }) => {
+      const y = BOTTOM_LINE - (step * GAP) / 2;
+      return { top: y - SIGN_REACH[sign].up, bottom: y + SIGN_REACH[sign].down };
+    });
+  const first = Math.min(top, ...ends.map((end) => end.top));
+  return { top: first, height: Math.max(top + height, ...ends.map((end) => end.bottom)) - first };
+}
+
+/**
+ * The part of a staff that is shown: with words under it, it is taller. No clef, no note and no sign
+ * may be cut (`e2e/staff-drawing.spec.ts` checks every size and place).
+ */
+export function staffView({
+  withText,
+  numbers,
+  tall = false,
   stems = false,
-  clef: Clef | null = null,
+  clef = null,
+  signs = [],
+}: {
+  withText: boolean;
+  numbers?: StaffNumbers | undefined;
+  tall?: TallStaff | undefined;
+  stems?: boolean | undefined;
+  clef?: Clef | null;
+  signs?: readonly PlacedSign[];
+}): DrawingView {
+  let top = VIEW_TOP;
+  if (numbers) top = TOP_LINE - NUMBERED_MARGIN;
+  else if (stems) top = TOP_LINE - STEM_MARGIN;
+  else if (tall) top = tall === true ? TALL_VIEW_TOP : ONE_SIDE_TOP[tall];
+  return withSigns({ top, height: staffHeight(withText, numbers, tall, stems, clef) }, signs);
+}
+
+/** Height shown for the heads and the clef, in units. */
+function staffHeight(
+  withText: boolean,
+  numbers: StaffNumbers | undefined,
+  tall: TallStaff,
+  stems: boolean,
+  clef: Clef | null,
 ): number {
   if (stems) return 4 * GAP + 2 * STEM_MARGIN + (withText ? 12 : 0);
   if (numbers) return 4 * GAP + 2 * NUMBERED_MARGIN;
@@ -234,12 +298,12 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
     await import('vexflow/bravura');
   await document.fonts?.load('30px Bravura');
 
-  const { width, lineColor, numbers, tall = false, stems = false } = drawing;
-  const withText = drawing.notes.some((n) => n.label) || Boolean(drawing.regions);
+  const { width, lineColor, numbers, tall = false, view } = drawing;
+  const stems = Boolean(drawing.stems);
   const room = drawing.room && roomView(drawing.room);
   container.replaceChildren();
   const renderer = new Renderer(container as HTMLDivElement, Renderer.Backends.SVG);
-  renderer.resize(width, VIEW_TOP + staffHeight(withText, undefined, tall, stems, drawing.clef));
+  renderer.resize(width, view.top + view.height);
   const context = renderer.getContext();
   context.setFillStyle(lineColor);
   context.setStrokeStyle(lineColor);
@@ -394,12 +458,7 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
     }
   }
 
-  let top = VIEW_TOP;
-  if (numbers) top = TOP_LINE - NUMBERED_MARGIN;
-  else if (stems) top = TOP_LINE - STEM_MARGIN;
-  else if (tall) top = tall === true ? TALL_VIEW_TOP : ONE_SIDE_TOP[tall];
-  const height = room?.height ?? staffHeight(withText, numbers, tall, stems, drawing.clef);
-  svg.setAttribute('viewBox', `0 ${room?.top ?? top} ${width} ${height}`);
+  svg.setAttribute('viewBox', `0 ${view.top} ${width} ${view.height}`);
   svg.removeAttribute('width');
   svg.removeAttribute('height');
   svg.setAttribute('aria-hidden', 'true');

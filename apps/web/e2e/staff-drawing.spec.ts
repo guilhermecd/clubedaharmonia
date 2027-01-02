@@ -116,18 +116,26 @@ const glyphsCut = (page: Page) =>
   page.evaluate(async () => {
     await document.fonts.load('40px Bravura');
     const canvas = document.createElement('canvas').getContext('2d')!;
+    const MEASURED_AT = 2000;
+    // the drawing shows one pixel past each edge
+    const EDGE_PX = 1;
     const cut: string[] = [];
     for (const drawn of document.querySelectorAll('[data-steps]')) {
       const svg = drawn.querySelector('svg')!;
-      const { y: top, height } = svg.viewBox.baseVal;
+      const { y: top, width, height } = svg.viewBox.baseVal;
+      const pixelsPerUnit = svg.getBoundingClientRect().width / width;
       const glyphs = [...svg.querySelectorAll('.vf-stavenote text')];
       if (glyphs.length < 2) cut.push(`${drawn.getAttribute('data-steps')}: no sign drawn`);
       for (const glyph of glyphs) {
-        canvas.font = `${getComputedStyle(glyph).fontSize} Bravura`;
-        const { actualBoundingBoxAscent: up, actualBoundingBoxDescent: down } = canvas.measureText(glyph.textContent!);
+        // measured far bigger than it is drawn: Linux rounds the box of a glyph to whole pixels
+        canvas.font = `${MEASURED_AT}px Bravura`;
+        const box = canvas.measureText(glyph.textContent!);
+        const scale = parseFloat(getComputedStyle(glyph).fontSize) / MEASURED_AT;
+        const up = box.actualBoundingBoxAscent * scale;
+        const down = box.actualBoundingBoxDescent * scale;
         const y = Number(glyph.getAttribute('y'));
         const past = Math.max(top - (y - up), y + down - (top + height));
-        if (past > 0) cut.push(`${drawn.getAttribute('data-steps')}: ${past.toFixed(1)}`);
+        if (past * pixelsPerUnit > EDGE_PX) cut.push(`${drawn.getAttribute('data-steps')}: ${past.toFixed(2)}`);
       }
     }
     return cut;

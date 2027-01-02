@@ -125,11 +125,15 @@ export interface PlacedSign {
   sign: PrintedSign;
 }
 
-/** How far a sign goes over and under the middle of its note, in units: a head only goes 5. */
+/**
+ * How far a sign goes over and under the middle of its note, in units: a head only goes 5. Measured on
+ * the glyphs of Bravura, on Windows and on Linux. The ♯ goes 0.4 further, inside the pixel shown past
+ * each edge (`EDGE_PX`).
+ */
 const SIGN_REACH: Readonly<Record<PrintedSign, { up: number; down: number }>> = {
   none: { up: 0, down: 0 },
   sharp: { up: 14, down: 14 },
-  flat: { up: 18, down: 7 },
+  flat: { up: 18, down: 7.5 },
   natural: { up: 14, down: 14 },
 };
 

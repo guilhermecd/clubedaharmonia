@@ -1,5 +1,14 @@
 import type { MeterScore, NoteName } from '@clube/games';
-import { type MeterNote, beatBeams, hasStem, signOfAccidental, staffPosition } from '@clube/theory';
+import {
+  type Clef,
+  type MeterNote,
+  type PitchedNote,
+  beatBeams,
+  hasStem,
+  noteAtStep,
+  signOfAccidental,
+  staffPosition,
+} from '@clube/theory';
 import { type HeaderPlaces, drawHeader, headerWidth, placeHeader } from './key-drawing';
 import { type DrawingView, FIGURE_CODE, type PlacedSign, SIGN_CODE, withSigns } from './staff-drawing';
 
@@ -78,19 +87,23 @@ export function meterWidth(score: MeterScore): number {
 const needsLines = (score: MeterScore) =>
   Boolean(score.clef) || score.notes.some((n) => n.rest && (n.figure === 'whole' || n.figure === 'half'));
 
-const keyOf = (n: MeterNote, staff: boolean) =>
+/** VexFlow's name of a place: letter and octave. */
+const keyAt = (p: PitchedNote) => `${p.note.letter.toLowerCase()}/${p.octave}`;
+/** The middle line, and the 4th one, where a semibreve rest hangs: the same lines in every clef. */
+const MIDDLE_LINE = 4;
+const FOURTH_LINE = 6;
+
+const keyOf = (n: MeterNote, clef: Clef | undefined) =>
   n.rest
-    ? n.figure === 'whole'
-      ? 'd/5'
-      : 'b/4'
-    : staff && n.pitch
-      ? `${n.pitch.note.letter.toLowerCase()}/${n.pitch.octave}`
+    ? keyAt(noteAtStep(n.figure === 'whole' ? FOURTH_LINE : MIDDLE_LINE, clef ?? 'treble'))
+    : clef && n.pitch
+      ? keyAt(n.pitch)
       : 'b/4';
 
 /** The keys of an attack, from the lowest: one note, or the notes of a chord. */
-const keysOf = (n: MeterNote, staff: boolean): string[] => [
-  keyOf(n, staff),
-  ...(staff ? (n.above ?? []) : []).map((p) => `${p.note.letter.toLowerCase()}/${p.octave}`),
+const keysOf = (n: MeterNote, clef: Clef | undefined): string[] => [
+  keyOf(n, clef),
+  ...(clef ? (n.above ?? []) : []).map(keyAt),
 ];
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -151,7 +164,7 @@ export async function drawMeter(container: HTMLElement, drawing: MeterDrawing): 
   const staff = Boolean(score.clef);
   const made = score.notes.map((n) => {
     const note = new StaveNote({
-      keys: keysOf(n, staff),
+      keys: keysOf(n, score.clef),
       duration: `${FIGURE_CODE[n.figure]}${n.rest ? 'r' : ''}`,
       clef: score.clef ?? 'treble',
       // a rhythm line keeps every stem up; on the staff the stem follows the height

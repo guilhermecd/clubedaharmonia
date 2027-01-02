@@ -7,6 +7,46 @@ import { PianoKeyboard } from './PianoKeyboard';
 
 const view = { first: parsePitchedNote('E4'), whiteKeys: 8, labels: false, lit: [] };
 
+describe('PianoKeyboard: what the Laboratório adds', () => {
+  const lab = { view: { ...view, first: parsePitchedNote('C4') }, noteName: () => '', onTap: () => undefined };
+  const key = (midi: number) => document.querySelector(`button[data-midi="${midi}"]`)!;
+
+  it('a dot or degrees inside white and black keys, two on a key that is two notes', () => {
+    render(
+      <PianoKeyboard
+        {...lab}
+        keyInfo={{
+          60: { kind: 'degrees', degrees: ['1', '2'] },
+          61: { kind: 'dot' },
+          63: { kind: 'degrees', degrees: ['♭3'], outlined: true },
+        }}
+      />,
+    );
+    expect([...key(60).querySelectorAll('[data-key-degrees] > span')].map((s) => s.textContent)).toEqual(['1', '2']);
+    expect(key(61).querySelector('[data-key-dot]')).toBeInTheDocument();
+    expect(key(63)).toHaveTextContent('♭3');
+    expect(key(63)).toHaveClass('ring-destaque');
+    expect(key(60)).not.toHaveClass('ring-destaque');
+    expect(key(62)).toBeEmptyDOMElement();
+  });
+
+  it('a key sounding is lit over its mark, which stays told', () => {
+    const marks = { 60: 'chosen', 62: 'chosen' } as const;
+    const { rerender } = render(<PianoKeyboard {...lab} marks={marks} sounding={[60]} />);
+    expect(key(60)).toHaveClass('bg-destaque');
+    expect(key(60)).toHaveAttribute('aria-pressed', 'true');
+    expect(key(62)).not.toHaveClass('bg-destaque');
+    rerender(<PianoKeyboard {...lab} marks={marks} sounding={[]} />);
+    expect(key(60)).not.toHaveClass('bg-destaque');
+  });
+
+  it('names every key for screen readers, black ones too', () => {
+    render(<PianoKeyboard {...lab} keyName={(midi) => `tecla ${midi}`} />);
+    expect(screen.getByRole('button', { name: 'tecla 60' })).toBe(key(60));
+    expect(screen.getByRole('button', { name: 'tecla 61' })).toBe(key(61));
+  });
+});
+
 describe('PianoKeyboard: the bigger area of each group of black keys (T2 v2.0)', () => {
   it('one area above each whole group, none telling the answer; a tap is the group', async () => {
     const onTap = vi.fn();

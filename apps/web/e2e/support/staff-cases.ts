@@ -72,3 +72,54 @@ export const STAFF_CASES: StaffCase[] = [
     staves: [[], [LOWEST], [HIGHEST]],
   },
 ];
+
+/** From one step to another, both ends in. */
+const steps = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+/** On the treble clef: Si2, the lowest bass of the Laboratório, and Dó7, its highest note: 5 ledger lines each. */
+const SI_2 = -10;
+const DO_7 = 19;
+/** The options of the Laboratório, on the treble clef only. 286px: inside the card of a 360px phone. */
+export const LAB_CASES: StaffCase[] = [
+  {
+    name: 'row of the Teclado',
+    width: 286,
+    row: true,
+    bare: true,
+    room: { above: 0, below: 1, textLines: 1 },
+    staves: [[], [-2], [-2, -1, 0, 1, 2, 5], steps(-2, 3)],
+  },
+  {
+    name: 'row of 8, degrees over names',
+    width: 286,
+    row: true,
+    bare: true,
+    room: { above: 5, below: 1, textLines: 2 },
+    staves: [steps(-2, 5), steps(DO_7 - 7, DO_7)],
+  },
+  {
+    name: 'row of 8 with sharps',
+    width: 286,
+    row: true,
+    bare: true,
+    sharps: true,
+    room: { above: 2, below: 1, textLines: 2 },
+    staves: [steps(-2, 5), steps(6, 13)],
+  },
+  {
+    name: 'row of 8 on a computer',
+    width: 580,
+    row: true,
+    bare: true,
+    sharps: true,
+    room: { above: 5, below: 1, textLines: 2 },
+    staves: [steps(-2, 5)],
+  },
+  {
+    name: 'chord of 8',
+    width: 150,
+    bare: true,
+    together: true,
+    room: { above: 5, below: 5, textLines: 0 },
+    staves: [[-2, 0, 2, 4, 6, 8, 10, 12], steps(0, 7), [SI_2, 0, 2, 4, 6, 8, 10, DO_7]],
+  },
+];

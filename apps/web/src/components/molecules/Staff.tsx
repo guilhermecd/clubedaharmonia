@@ -12,7 +12,15 @@ import {
 import { useEffect, useRef } from 'react';
 import { useIsDark } from '../../settings/useSettings';
 import { headerWidth } from './key-drawing';
-import { type StaffNumbers, type StaffRegions, type TallStaff, drawStaff, staffHeight } from './staff-drawing';
+import {
+  type StaffNumbers,
+  type StaffRegions,
+  type StaffRoom,
+  type TallStaff,
+  drawStaff,
+  roomView,
+  staffHeight,
+} from './staff-drawing';
 
 /**
  * How a note shows: `plain` as the lines; `correct` green (the right answer); `lit` orange,
@@ -38,6 +46,8 @@ export interface StaffNote {
   barAfter?: boolean | undefined;
   /** The note asked about, with an outline around its head. */
   outlined?: boolean | undefined;
+  /** With `room`: a second line of text, above the label. */
+  upperLabel?: string | undefined;
 }
 
 const TONE_COLOR: Record<NoteTone, string> = {
@@ -65,6 +75,8 @@ const ONE_NOTE_WIDTH = 110;
 const CLEF_WIDTH = 60;
 /** Narrower, so the lines stand further apart: 18px or more (`--pauta-espaco`) on a 360px phone. */
 const NUMBERED_WIDTH = 130;
+/** A row of up to 8 notes, each with its name under it. */
+const ROW_WIDTH = 318;
 
 /** The room notes past the 1st ledger line need: on the side where they are, or on both. */
 function roomFor(notes: readonly StaffNote[], clef: Clef | null, keySigns: readonly KeySignSymbol[] = []): TallStaff {
@@ -100,6 +112,9 @@ export function Staff({
   regions,
   compact = false,
   together = false,
+  room,
+  row = false,
+  bare = false,
 }: {
   notes: readonly StaffNote[];
   /** null: no clef yet (T3.1). */
@@ -128,6 +143,12 @@ export function Staff({
   compact?: boolean;
   /** T10: the notes sound at the same time: one over the other, on the same place of the line. */
   together?: boolean | undefined;
+  /** Ledger lines and lines of text to leave room for, whatever the notes (the Laboratório). */
+  room?: StaffRoom | undefined;
+  /** A longer staff, for a row of up to 8 notes with their names. */
+  row?: boolean;
+  /** Without the card around it: the screen has its own. */
+  bare?: boolean;
 }) {
   const tall = alwaysTall || roomFor(notes, clef, keySigns);
   const ref = useRef<HTMLDivElement>(null);
@@ -143,7 +164,9 @@ export function Staff({
           ? wide
             ? WIDE_OPTION_WIDTH
             : OPTION_WIDTH
-          : CARD_WIDTH;
+          : row
+            ? ROW_WIDTH
+            : CARD_WIDTH;
   // T9: the header takes its room after the clef, so the notes keep theirs
   const width =
     keySigns || time
@@ -163,6 +186,7 @@ export function Staff({
       n.sign,
       n.barAfter,
       n.outlined,
+      n.upperLabel,
     ]),
     clef,
     option,
@@ -177,6 +201,8 @@ export function Staff({
     time,
     regions,
     together,
+    room,
+    row,
   ]);
 
   useEffect(() => {
@@ -185,18 +211,21 @@ export function Staff({
     let cancelled = false;
     const target = document.createElement('div');
     drawStaff(target, {
-      notes: notes.map(({ note, tone = 'plain', label: text, stem, oldStem, figure, sign, barAfter, outlined }) => ({
-        note,
-        color: option ? 'currentColor' : cssColor(TONE_COLOR[tone]),
-        label: text,
-        stem,
-        oldStem,
-        figure,
-        sign,
-        barAfter,
-        outlined,
-        ...(tone === 'faded' ? { opacity: FADED } : tone === 'gap' ? { opacity: 0 } : {}),
-      })),
+      notes: notes.map(
+        ({ note, tone = 'plain', label: text, stem, oldStem, figure, sign, barAfter, outlined, upperLabel }) => ({
+          note,
+          color: option ? 'currentColor' : cssColor(TONE_COLOR[tone]),
+          label: text,
+          stem,
+          oldStem,
+          figure,
+          sign,
+          barAfter,
+          outlined,
+          upperLabel,
+          ...(tone === 'faded' ? { opacity: FADED } : tone === 'gap' ? { opacity: 0 } : {}),
+        }),
+      ),
       clef,
       lineColor: option ? 'currentColor' : cssColor('--cor-pauta'),
       outlineColor: option ? 'currentColor' : cssColor('--cor-destaque'),
@@ -213,6 +242,7 @@ export function Staff({
       time,
       regions,
       together,
+      room,
       litLine: litLine === undefined ? undefined : { number: litLine, color: cssColor('--cor-destaque') },
     })
       .then(() => {
@@ -226,12 +256,13 @@ export function Staff({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
+  const height = room ? roomView(room).height : staffHeight(withText, numbers, tall, stems, clef);
   const drawing = (
     <div
       ref={ref}
       role="img"
       aria-label={label}
-      style={{ aspectRatio: `${width} / ${staffHeight(withText, numbers, tall, stems, clef)}` }}
+      style={{ aspectRatio: `${width} / ${height}` }}
       className={
         clefOnly
           ? 'w-[84px]'
@@ -241,11 +272,13 @@ export function Staff({
               : 'w-full max-w-[210px]'
             : compact
               ? 'w-full max-w-[220px] md:max-w-[300px]'
-              : `w-full max-w-[324px] ${numbers ? '' : 'md:max-w-[420px]'}`
+              : row
+                ? 'w-full max-w-[580px]'
+                : `w-full max-w-[324px] ${numbers ? '' : 'md:max-w-[420px]'}`
       }
     />
   );
-  if (option) return drawing;
+  if (option || bare) return drawing;
   return (
     <div className="flex justify-center rounded-2xl bg-superficie px-4 py-2 md:rounded-3xl md:px-6 md:py-4">
       {drawing}

@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { type Locator, type Page, expect, test } from '@playwright/test';
 import { build } from 'vite';
-import { STAFF_CASES } from './support/staff-cases';
+import { LAB_CASES, STAFF_CASES } from './support/staff-cases';
 import type { StaffCase } from './support/staff-page';
 import reference from './support/staff-reference.json' with { type: 'json' };
 
@@ -68,6 +68,7 @@ const airAroundHeads = (svg: Locator) =>
 for (const [name, clef, cases] of [
   ['treble', 'treble', STAFF_CASES],
   ['bass', 'bass', STAFF_CASES],
+  ['the Laboratório', 'treble', LAB_CASES],
 ] as const) {
   test(`no staff cuts its clef or a note: ${name}`, async ({ page }, info) => {
     // the size of each staff is in the cases, not in the screen
@@ -129,6 +130,38 @@ test('without the options of the Laboratório, every staff is the one recorded',
         const moved = Math.max(...now.map((n, j) => Math.abs(n - before[j]!)));
         expect(moved, `${clef}, ${staffCase.name}: ${recorded[i]}`).toBeLessThan(0.5);
       });
+    }
+  }
+});
+
+test('the names and the degrees under a row of 8 notes: 16px or more, and none touches another', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await ready(page);
+  for (const staffCase of LAB_CASES.filter(({ row }) => row)) {
+    for (const svg of await (await draw(page, 'treble', staffCase)).locator('svg').all()) {
+      const words = await svg.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const scale = box.width / (el as SVGSVGElement).viewBox.baseVal.width;
+        return [...el.querySelectorAll('text[font-weight="700"]')].map((text) => {
+          const { left, right, bottom } = text.getBoundingClientRect();
+          const size = Number(text.getAttribute('font-size')) * scale;
+          return {
+            left: left - box.left,
+            right: box.right - right,
+            end: right - box.left,
+            size,
+            line: Math.round(bottom),
+          };
+        });
+      });
+      for (const word of words) {
+        expect(word.size).toBeGreaterThanOrEqual(15.99);
+        expect(Math.min(word.left, word.right), staffCase.name).toBeGreaterThanOrEqual(0);
+        const after = words.filter((w) => w.line === word.line && w.left > word.left);
+        for (const next of after) expect(next.left - word.end, staffCase.name).toBeGreaterThan(0);
+      }
     }
   }
 });

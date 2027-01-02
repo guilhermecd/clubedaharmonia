@@ -64,6 +64,7 @@ Antes de começar, leia `CLAUDE.md`, `docs/arquitetura.md` e `docs/metodologia/L
 - **Nove teclas brancas em 360px cabem sem rolagem**, com grau e nome com sinal em 16px. A tecla fica com 35,5px, e o nome mais largo das escalas, Sol×, tem 33px. Um teste percorre as 165 escalas de grafia usual e todos os intervalos.
 - **Intervalos com 10 teclas brancas ou mais** usam teclas de 44px e rolagem lateral no celular. Com "Uma a uma", o teclado acompanha a nota que soa.
 - **Sinais com a mesma largura em todo aparelho:** a Manrope não tem ♯, ♭ nem ♮, e a fonte de cada sistema os desenha com 7 a 16px. As abas Escalas e Intervalos usam uma fonte pequena só com esses sinais, tirados da Bravura (`apps/web/src/assets/fonts`). A trilha não a usa.
+- **Bequadro no uníssono aumentado:** saindo de nota com bemol (Ré♭ até Ré), a segunda nota leva ♮, pela mesma regra da aba Teclado (`writtenInOneBar`). São 7 casos, um por nome de nota.
 - **Uma função só para os graus** (`degreeText`): romano na pauta, número na tecla.
 - **Trocar de aba e voltar mantém a comparação do modo**, com "Voltar para Ré dórico". Qualquer outra escolha na aba desfaz a comparação.
 - **T+ST fica uma linha abaixo de T e ST**, porque não cabe entre dois nomes em 360px. O espaço dessa linha fica sempre reservado, para a tela não pular.

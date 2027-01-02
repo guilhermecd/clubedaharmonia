@@ -13,6 +13,7 @@ import {
   notesOf,
 } from './intervals-state';
 import { keysFor } from './key-view';
+import { writtenInOneBar } from './written-notes';
 
 const NOTES: Note[] = LETTERS.flatMap((letter) => ([-1, 0, 1] as const).map((accidental) => ({ letter, accidental })));
 const SHORT = { perfect: 'J', major: 'M', minor: 'm', augmented: 'A', diminished: 'd' };
@@ -52,6 +53,18 @@ describe('the state of the tab Intervalos', () => {
         expect(Math.min(...steps)).toBeGreaterThanOrEqual(-2);
       }
     }
+  });
+
+  it('on the staff, a bequadro only in the augmented uníssono from a note with a bemol: 7 cases', () => {
+    const withSign = WIDE_INTERVALS.flatMap((interval) =>
+      NOTES.filter((n) => canStartFrom(n, interval)).flatMap((from) => {
+        const [departure, arrival] = writtenInOneBar(notesOf({ from, interval, list: 'main' }));
+        expect(departure!.sign).toBeUndefined();
+        if (!arrival!.sign) return [];
+        return [`${interval.number}${SHORT[interval.quality]} ${from.letter}${from.accidental} ${arrival!.sign}`];
+      }),
+    );
+    expect(withSign.sort()).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((letter) => `1A ${letter}-1 natural`));
   });
 
   it('the keyboard: up to the octave at most 9 white keys, past it at most 16, both notes on it', () => {

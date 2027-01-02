@@ -31,6 +31,7 @@ import { keysFor } from './key-view';
 import type { LabTabProps } from './lab-tab';
 import { oneByOneSound, togetherSound } from './sounds';
 import { useLabPlayer } from './useLabPlayer';
+import { writtenInOneBar } from './written-notes';
 
 /** White keys all in view on a phone: every interval up to the octave. */
 const MOST_IN_VIEW = 9;
@@ -95,7 +96,10 @@ export function IntervalsTab({ state, onState, names, onNames }: LabTabProps<Int
               narrow
               room={{ above: ledgerLinesAbove(state), below: 1, textLines: 0 }}
               label={t('lab.keyboard.staff', { notes: [spoken(DEPARTURE), spoken(ARRIVAL)].join(', ') })}
-              notes={notes.map((note, i) => ({ note, tone: sounding.includes(i) ? 'lit' : 'plain' }))}
+              notes={writtenInOneBar(notes).map((written, i) => ({
+                ...written,
+                tone: sounding.includes(i) ? 'lit' : 'plain',
+              }))}
             />
           </div>
           <NoteList

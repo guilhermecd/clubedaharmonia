@@ -234,6 +234,15 @@ test.describe('the Laboratório', () => {
       await expect(page.locator('[data-midi="60"] [data-key-degrees] span')).toHaveText(['1', '2']);
       expect(await problems(page)).toEqual([]);
       await shoot(page, `${at}-intervalos-2d`);
+
+      // Ré♭ and Ré share their place: the second one needs its bequadro (Bravura, U+E261)
+      await page.getByRole('button', { name: /^Uníssono aumentado/ }).click();
+      await press(page, 'Ré');
+      await press(page, '♭ Bemol');
+      await drawn(page, 'Ré♭, Ré');
+      await expect(page.locator('[data-lab-frame] svg text', { hasText: '\uE261' })).toHaveCount(1);
+      await shoot(page, `${at}-intervalos-1A`);
+      await press(page, '♮ Bequadro');
       await choose(page, 'Compostos');
       await press(page, 'Si');
       await press(page, '15ª justa, Si');

@@ -1,4 +1,5 @@
-import { type PitchedNote, type PrintedSign, isBlackKey, simpleSpellings } from '@clube/theory';
+import { type PitchedNote, isBlackKey, simpleSpellings } from '@clube/theory';
+import { type WrittenNote, writtenInOneBar } from './written-notes';
 
 /** What is chosen in the tab Teclado: the keys marked, from the lowest, and how the black ones are written. */
 export interface KeyboardState {
@@ -42,19 +43,6 @@ export function noteOfKey(midi: number, blackKeys: KeyboardState['blackKeys']): 
   return simpleSpellings(midi).find((p) => p.note.accidental === accidental)!;
 }
 
-/**
- * The notes marked, as the staff writes them. In one bar a sign holds for the next notes on the same
- * line or space: after Ré♭, Ré needs its bequadro.
- */
-export function writtenNotes({ keys, blackKeys }: KeyboardState): { note: PitchedNote; sign?: PrintedSign }[] {
-  const notes = keys.map((midi) => noteOfKey(midi, blackKeys));
-  return notes.map((note, i) => {
-    const before = notes
-      .slice(0, i)
-      .filter((other) => samePlace(other, note))
-      .at(-1);
-    return note.note.accidental === 0 && before && before.note.accidental !== 0 ? { note, sign: 'natural' } : { note };
-  });
-}
-
-const samePlace = (a: PitchedNote, b: PitchedNote) => a.note.letter === b.note.letter && a.octave === b.octave;
+/** The notes marked, as the staff writes them. */
+export const writtenNotes = ({ keys, blackKeys }: KeyboardState): WrittenNote[] =>
+  writtenInOneBar(keys.map((midi) => noteOfKey(midi, blackKeys)));

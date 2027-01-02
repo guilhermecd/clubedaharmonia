@@ -129,6 +129,21 @@ atoms → molecules → organisms → templates → pages
 - As telas recebem a pergunta como o cliente gerado a entrega, que é o `PublicQuestion` de
   `@clube/games`; não há conversão nem valor padrão escondido.
 
+### Laboratório musical (em construção, 01/01/2027)
+
+Lugar livre, sem pergunta, nota nem progresso ([especificação](laboratorio/ESPECIFICACAO.md)). **O cálculo fica no navegador**, exceção à regra de calcular na API: não há sorteio, correção, pontuação nem registro, e nada do que o aluno faz ali vira resultado oficial. As regras ficam em `packages/theory`, com testes, e a tela só as usa. A exceção não vale para jogo nenhum.
+
+| Módulo (`packages/theory/src`) | Responsabilidade |
+|---|---|
+| `spelled-above.ts` | a nota acima de outra, com oitava e até dois sinais |
+| `built-chord.ts` | acorde por partes: o que combina, por que uma opção fica indisponível (código tipado), notas |
+| `built-chord-symbol.ts` | cifra do Laboratório e as partes do nome |
+| `chord-voicing.ts` | notas do grave ao agudo para cada baixo, oitava, papel do baixo |
+| `wide-interval.ts` | os 42 intervalos, da 1ª à 15ª |
+| `scale-spelling.ts` | as 8 notas da escala, grafia menos usual e equivalente, modos |
+
+Eles não mudam o que a trilha usa: `formatChordSymbol`, `written-interval.ts` e `minor-scale.ts` continuam iguais. A cifra do Laboratório difere da de `formatChordSymbol` em três acordes (tabela na especificação).
+
 ## 3. Áudio: relógio do som
 
 `apps/web/src/audio/sound-clock.ts`. As esperas do som (fim de um som, intervalo, repetir) passam por
@@ -397,6 +412,7 @@ Este documento concentra as regras permanentes; o CLAUDE.md é o resumo operacio
 | Som conferido contra a música: teste das alturas enviadas ao player em toda atividade com som | Consolidada (28/12/2026) | Seção 3 deste documento; origem nos defeitos da EM25 e da T9 ([T9](trilha/T9-armaduras-de-clave/IMPLEMENTACAO.md#revisão-de-28122026-o-som)) |
 | Diversidade das questões: receita nova avaliada quanto à diversidade antes da aprovação; assinatura, resposta por valor, posição sem reposição, candidatas por lugar e rodada inteira no motor; guarda permanente em todo nível e variante | Consolidada (Fase 11.1, PR #82; rodada inteira e guarda permanente, PR #86) | Seção 4 deste documento; [auditoria de repetitividade](auditorias/repetitividade/README.md) |
 | Etapas plug and play: configuração antes de código, `CONFIGURACAO.yaml` como fonte única com TypeScript gerado, comportamento pelas características da pergunta | Em revisão (29/12/2026) | Seção 4 deste documento |
+| Laboratório musical: cálculo no navegador, com as regras em `packages/theory` | Aprovada (01/01/2027) | Seção 2 deste documento; [especificação](laboratorio/ESPECIFICACAO.md) |
 | Memória das 3 últimas rodadas do nível na Trilha: preferência, não proibição; a rodada depende do histórico, a correção da cópia gravada | Consolidada (Fase 11.2, PR #83; ressalvas no comparativo, seção 6) | Seção 4 deste documento; [comparativo](auditorias/repetitividade/COMPARATIVO-FASE-11-2.md) |
 
 Pendências não são autorizações de implementação: observabilidade dos registros inválidos, formato histórico de answers.question, avisos de dependências de desenvolvimento e conferência de homologação permanecem no registro da Fase 6.2. As necessidades específicas da T5 à T12 devem ser confirmadas nas fichas vigentes, não inferidas exclusivamente da auditoria histórica.

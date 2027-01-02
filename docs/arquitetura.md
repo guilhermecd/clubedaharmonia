@@ -129,7 +129,7 @@ atoms → molecules → organisms → templates → pages
 - As telas recebem a pergunta como o cliente gerado a entrega, que é o `PublicQuestion` de
   `@clube/games`; não há conversão nem valor padrão escondido.
 
-### Laboratório musical (em construção, 01/01/2027)
+### Laboratório musical (em construção)
 
 Lugar livre, sem pergunta, nota nem progresso ([especificação](laboratorio/ESPECIFICACAO.md)). **O cálculo fica no navegador**, exceção à regra de calcular na API: não há sorteio, correção, pontuação nem registro, e nada do que o aluno faz ali vira resultado oficial. As regras ficam em `packages/theory`, com testes, e a tela só as usa. A exceção não vale para jogo nenhum.
 
@@ -144,7 +144,7 @@ Lugar livre, sem pergunta, nota nem progresso ([especificação](laboratorio/ESP
 
 Eles não mudam o que a trilha usa: `formatChordSymbol`, `written-interval.ts` e `minor-scale.ts` continuam iguais. A cifra do Laboratório difere da de `formatChordSymbol` em três acordes (tabela na especificação).
 
-**Tela** (`apps/web/src/lab/`): `LabFrame` é a moldura comum (resultado, teclado, ouvir, opções, Limpar), e cada aba tem a sua tela e o seu estado em funções puras (`KeyboardTab`, `keyboard-state.ts`). `Staff` (`room`, `row`, `bare`, `upperLabel`), `PianoKeyboard` (`keyInfo`, `sounding`, `keyName`) e o áudio (`highPiano`) só mudam por opção nova. Dois testes comparam as peças sem essas opções com o que a `main` desenhava antes: `PianoKeyboard.reference.test.tsx` e `staff-drawing.spec.ts`. Uma mudança proposital nessas peças pede regravar a referência no mesmo PR.
+**Tela** (`apps/web/src/lab/`): `LabFrame` é a moldura comum (resultado, teclado, ouvir, opções, Limpar), e cada aba tem a sua tela e o seu estado em funções puras (`KeyboardTab`, `ScalesTab`, `IntervalsTab` e os `*-state.ts`). `LabPage` guarda o estado das três, para trocar de aba não apagar nada; `useLabPlayer` toca por todas, e as frases ficam em `game-text/lab-text.ts`. `Staff` (`room`, `row`, `bare`, `upperLabel`, `between`, `framed`, `narrow`), `PianoKeyboard` (`keyInfo`, `sounding`, `keyName`, `narrowestKey`, `follow`), `SegmentedControl` (`fitText`), `OptionButton` (`detail`, `label`, `muted`, `disabled`) e o áudio (`highPiano`) só mudam por opção nova. A classe `font-note-names` dá a ♯, ♭ e ♮ a mesma largura em todo aparelho, só nas abas Escalas e Intervalos. Dois testes comparam as peças sem essas opções com o que a `main` desenhava antes: `PianoKeyboard.reference.test.tsx` e `staff-drawing.spec.ts`. Uma mudança proposital nessas peças pede regravar a referência no mesmo PR.
 
 **Trava de produção:** `VITE_LAB_ENABLED`, lida só em `lab/enabled.ts` na hora do build. Só o valor `true` liga; sem ela, o site não tem cartão, item de menu nem rota, e a tela fica fora dos arquivos (passo "No Laboratório without its variable" do CI). Os textos do `packages/i18n` continuam no arquivo, sem nada que leve a eles.
 

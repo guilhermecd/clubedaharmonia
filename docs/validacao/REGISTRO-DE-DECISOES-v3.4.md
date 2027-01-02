@@ -160,8 +160,7 @@ Guilherme aprovou o protótipo e a [especificação do Laboratório musical](../
 - **Substituído em 01/01/2027:** catálogo por etapa, lista reduzida de tônicas e adiamento dos acidentes dobrados ([conceito de 18/12/2026](../metodologia/LABORATORIO-DE-ESCALAS.md)); e a liberação gradual do Laboratório prevista nas fichas da [T9](../trilha/T9-armaduras-de-clave/FICHA.md) e da [T12](../trilha/T12-triades-e-cifras/FICHA.md). Tudo fica aberto a todos os usuários, desde a T1. O conteúdo pedagógico das fichas não muda.
 - **Continua valendo:** opcional, sem nota, sem progresso e sem evidência de domínio.
 - **Exceções só do Laboratório:** cifra em letras e acidentes dobrados antes da etapa que os ensina; graus da escala em romano na pauta; C° para o acorde de quatro notas.
-- **Pendências para o César e o Renan:**
-  - "Dó diminuto" é o acorde de quatro notas no Laboratório e a tríade na T12;
-  - graus em romano sem ♭ (a 3ª nota da escala menor é III, não ♭III), antes da entrega 2B.
+- **Decidido em 02/01/2027:** o César e o Renan escolheram os graus em romano na pauta, só a posição na escala, sem ♭ (a 3ª nota da escala menor é III, não ♭III). Nas teclas, os graus continuam em arábico. Vale só no Laboratório.
+- **Pendência para o César e o Renan:** "Dó diminuto" é o acorde de quatro notas no Laboratório e a tríade na T12.
 
 Não é validação pedagógica nem autorização para produção.

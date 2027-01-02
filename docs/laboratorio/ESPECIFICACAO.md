@@ -42,7 +42,7 @@ Antes de começar, leia `CLAUDE.md`, `docs/arquitetura.md` e `docs/metodologia/L
 
 1. **Tudo aberto para todos os usuários, desde a T1.** As telas "Aluno na T8" e "Aluno na T12" do protótipo, com cadeados, **não serão feitas**. Esta decisão (Guilherme, 01/01/2027) substitui o catálogo por etapa do documento de 18/12/2026.
 2. **Abre na aba Teclado.** As outras abas são Escalas, Intervalos e Acordes, nessa ordem.
-3. **Graus em romano** embaixo da pauta, acima do nome das notas, só na aba Escalas do Laboratório; **nas teclas, em arábico.** O romano indica só a posição na escala, sem ♭: a 3ª nota da escala menor é III, e não ♭III como na análise harmônica. O César e o Renan veem isso antes da entrega 2B. A regra do projeto (arábico para escalas) continua valendo na trilha.
+3. **Graus em romano** embaixo da pauta, acima do nome das notas, só na aba Escalas do Laboratório; **nas teclas, em arábico.** O romano indica só a posição na escala, sem ♭: a 3ª nota da escala menor é III, e não ♭III como na análise harmônica. Escolha do César e do Renan, registrada em 02/01/2027. A regra do projeto (arábico para escalas) continua valendo na trilha.
 4. **Dobrado sustenido escrito `×`** no nome da nota (Fá×), porque "Fá♯♯" não cabe embaixo da pauta. Dobrado bemol continua `♭♭`. Vale só no Laboratório.
 5. **Notas em Dó-Ré-Mi; cifra em letras.**
 6. **Diminuto: duas convenções, as duas corretas.** Na teoria tradicional, a tríade 1 ♭3 ♭5 se chama "tríade diminuta", e muitos livros a cifram como C° ou Cdim. Na música popular brasileira, "Dó diminuto" e C° costumam indicar o acorde de quatro notas, 1 ♭3 ♭5 ♭♭7. O Laboratório usa C° para o de quatro notas e Cm(♭5) para a tríade, e explica isso na tela. **A T12 fica como está.** Não altere os textos dela. Ela diz "Lá diminuto" para a tríade; a diferença é pendência para o César e o Renan.
@@ -58,6 +58,16 @@ Antes de começar, leia `CLAUDE.md`, `docs/arquitetura.md` e `docs/metodologia/L
 - **Em 360px, as teclas brancas têm 40px, sem rolagem lateral.**
 - **`/lab` sem aba abre o Teclado.** Sem a variável, `/lab` é um endereço desconhecido, como qualquer `/lab/...`.
 - As opções de `Staff` e `PianoKeyboard` que só a 2B e a 3 usam ficam nas peças, com teste, e não aparecem na tela da 2A.
+
+### Decisões da entrega 2B (02/01/2027)
+
+- **Nove teclas brancas em 360px cabem sem rolagem**, com grau e nome com sinal em 16px. A tecla fica com 35,5px, e o nome mais largo das escalas, Sol×, tem 33px. Um teste percorre as 165 escalas de grafia usual e todos os intervalos.
+- **Intervalos com 10 teclas brancas ou mais** usam teclas de 44px e rolagem lateral no celular. Com "Uma a uma", o teclado acompanha a nota que soa.
+- **Sinais com a mesma largura em todo aparelho:** a Manrope não tem ♯, ♭ nem ♮, e a fonte de cada sistema os desenha com 7 a 16px. As abas Escalas e Intervalos usam uma fonte pequena só com esses sinais, tirados da Bravura (`apps/web/src/assets/fonts`). A trilha não a usa.
+- **Uma função só para os graus** (`degreeText`): romano na pauta, número na tecla.
+- **Trocar de aba e voltar mantém a comparação do modo**, com "Voltar para Ré dórico". Qualquer outra escolha na aba desfaz a comparação.
+- **T+ST fica uma linha abaixo de T e ST**, porque não cabe entre dois nomes em 360px. O espaço dessa linha fica sempre reservado, para a tela não pular.
+- **Os sete botões de nome têm uns 40px de largura em 360px** (48px de altura): sete botões de 48px não cabem na linha.
 
 ### Decisões da avaliação (01/01/2027)
 
@@ -253,12 +263,12 @@ Escala com acidente dobrado **não é errada**. O código e os textos usam "graf
 
 São dois PRs:
 - **2A:** rota e moldura, trava de produção, aba Teclado, ampliações de `Staff` e `PianoKeyboard` e as 4 notas agudas do piano.
-- **2B:** abas Escalas e Intervalos. Antes dela, o César e o Renan veem os graus em romano.
+- **2B:** barra de abas, Escalas e Intervalos.
 
 **Trava de produção (2A):** variável de build do site, desligada por padrão e ligada no desenvolvimento e na homologação. É a `VITE_LAB_ENABLED`, e só o valor `true` liga. Onde ela é definida: [`docs/arquitetura.md`](../arquitetura.md), seção 2.
 
 ### Onde fica
-- Rota `/lab/:tab`, com `keyboard`, `scales`, `intervals` e `chords`. Aba desconhecida leva a `keyboard`. Só aparecem as abas já entregues; a de Acordes vem na entrega 3. `/lab` abre o Teclado. A barra de abas entra na 2B.
+- Rota `/lab/:tab`, com `keyboard`, `scales`, `intervals` e `chords`. Aba desconhecida leva a `keyboard`. Só aparecem as abas já entregues; a de Acordes vem na entrega 3. `/lab` abre o Teclado. A barra de abas entrou na 2B.
 - **Aluno:** cartão "Laboratório musical" no Início, em "Outros caminhos", com `PathCard`.
 - **Professor:** item "Laboratório" no menu (`teacher-nav.ts`), útil para projetar na aula.
 - Trocar de aba não apaga o que foi montado nas outras. Recarregar a página pode apagar: não grave nada.
@@ -269,7 +279,7 @@ São dois PRs:
   - `Staff`: 8 notas em linha, com grau e nome embaixo, e acordes de até 8 notas juntas;
   - `Staff`, por opção nova: espaço para mais linhas suplementares (Dó7 pede 5; hoje cabem 2);
   - `PianoKeyboard`: número do grau na tecla e contorno na nota característica.
-- **Abas:** largura conforme o texto, legíveis em 360px, sem diminuir a letra. O `SegmentedControl` de hoje tem colunas iguais.
+- **Abas:** largura conforme o texto, legíveis em 360px, sem diminuir a letra. É a opção `fitText` do `SegmentedControl`.
 - **Novas:** seletor de nota (7 nomes + ♯ ♮ ♭) e botão de opção com segunda linha.
 - Sair da aba ou da tela para o som na hora.
 
@@ -295,7 +305,7 @@ Marca até 6 teclas. Opções: teclas pretas com ♯ ou ♭; "Comece de um jeito
 - Tocar no intervalo não toca o som; quem toca são os botões de ouvir.
 
 ### Sons
-O piano do app vai até Dó6, e uma 15ª pode chegar a Dó7. Ré♯6, Fá♯6, Lá6 e Dó7 do Salamander entraram na 2A **só para o Laboratório**, pela opção `highPiano` de `playSound` e `playTap`. A trilha continua com o piano até Dó6: teclados da T9 à T11 chegam a Mi6, e com os arquivos novos essas teclas mudariam de timbre. A 2B liga a opção onde uma nota passar de Dó6.
+O piano do app vai até Dó6, e uma 15ª pode chegar a Dó7. Ré♯6, Fá♯6, Lá6 e Dó7 do Salamander entraram na 2A **só para o Laboratório**, pela opção `highPiano` de `playSound` e `playTap`. A trilha continua com o piano até Dó6: teclados da T9 à T11 chegam a Mi6, e com os arquivos novos essas teclas mudariam de timbre. A opção só liga no som que passa de Dó6.
 
 ---
 

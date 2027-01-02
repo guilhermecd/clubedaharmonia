@@ -1,11 +1,11 @@
 import { parsePitchedNote } from '@clube/theory';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { playKey, preloadPiano } from '../audio/piano';
-import { playSound, stopSounds } from '../audio/sounds';
+import { stopSounds } from '../audio/sounds';
 import { useSoundLifecycle } from '../audio/useSoundLifecycle';
 import { OptionButton } from '../components/atoms';
-import { CheckboxField, type KeyInfo, PianoKeyboard, SegmentedControl, Staff } from '../components/molecules';
+import { type KeyInfo, PianoKeyboard, SegmentedControl, Staff } from '../components/molecules';
 import { noteName } from '../game-text/note-name';
 import { LabFrame } from './LabFrame';
 import {
@@ -21,7 +21,9 @@ import {
   toggleKey,
   writtenNotes,
 } from './keyboard-state';
+import type { LabTabProps } from './lab-tab';
 import { oneByOneSound, togetherSound } from './sounds';
+import { useLabPlayer } from './useLabPlayer';
 
 /** Dó4 to Dó5: eight white keys, all in view on a phone. */
 const FIRST = parsePitchedNote('C4');
@@ -32,39 +34,25 @@ const ROOM = { above: 0, below: 1, textLines: 1 } as const;
 const START_KEYS = Object.keys(STARTS) as Start[];
 
 /** Teclado: mark up to six keys, see them on the staff and listen. No combination is wrong. */
-export function KeyboardTab() {
+export function KeyboardTab({ state, onState, names, onNames }: LabTabProps<KeyboardState>) {
   const { t } = useTranslation();
-  const [state, setState] = useState<KeyboardState>(CLEAN);
-  const [names, setNames] = useState(true);
-  const [sounding, setSounding] = useState<readonly number[]>([]);
-  const playing = useRef(0);
+  const { sounding, listen, stopListening } = useLabPlayer<number>();
   useSoundLifecycle('lab-keyboard');
   useEffect(preloadPiano, []);
 
   const notes = writtenNotes(state);
   const nameOf = (midi: number) => noteName(noteOfKey(midi, state.blackKeys).note);
 
-  const listen = async (together: boolean) => {
-    const { keys } = state;
-    const mine = ++playing.current;
-    await playSound(together ? togetherSound(keys) : oneByOneSound(keys), (i) =>
-      setSounding(together ? keys : [keys[i]!]),
-    ).catch((error: unknown) => console.warn('Lab sound failed', error));
-    // another "Ouvir" took its place: it lights its own keys
-    if (mine !== playing.current) return;
-    playing.current = 0;
-    setSounding([]);
-  };
+  const { keys } = state;
   /** Another set of notes: what was sounding is no longer on the screen. */
   const change = (next: KeyboardState) => {
     stopSounds();
-    setState(next);
+    onState(next);
   };
   const tap = (midi: number) => {
-    // the keys tapped before ring on, as on a piano; what "Ouvir" was playing stops
-    if (playing.current) stopSounds();
+    stopListening();
     void playKey(midi);
-    setState((now) => toggleKey(now, midi));
+    onState(toggleKey(state, midi));
   };
 
   const dots = Object.fromEntries(state.keys.map((midi): [number, KeyInfo] => [midi, { kind: 'dot' }]));
@@ -109,8 +97,10 @@ export function KeyboardTab() {
         />
       }
       canListen={state.keys.length > 0}
-      onTogether={() => void listen(true)}
-      onOneByOne={() => void listen(false)}
+      listen={[
+        { label: t('lab.together'), onClick: () => void listen(togetherSound(keys), () => keys) },
+        { label: t('lab.oneByOne'), onClick: () => void listen(oneByOneSound(keys), (i) => [keys[i]!]) },
+      ]}
       canClear={!isClean(state)}
       onClear={() => change(CLEAN)}
       options={[
@@ -120,7 +110,7 @@ export function KeyboardTab() {
             <SegmentedControl
               label={t('lab.keyboard.blackKeys')}
               value={state.blackKeys}
-              onChange={(blackKeys) => setState({ ...state, blackKeys })}
+              onChange={(blackKeys) => onState({ ...state, blackKeys })}
               options={[
                 { value: 'sharp', label: t('lab.keyboard.sharp') },
                 { value: 'flat', label: t('lab.keyboard.flat') },
@@ -144,12 +134,9 @@ export function KeyboardTab() {
             </div>
           ),
         },
-        {
-          content: (
-            <CheckboxField label={t('lab.keyboard.showNames')} checked={names} onChange={() => setNames(!names)} />
-          ),
-        },
       ]}
+      names={names}
+      onNames={onNames}
       hint={t('lab.keyboard.hint')}
     />
   );

@@ -28,7 +28,7 @@ identidade-visual/   marca, cores e tamanhos (tokens)
 
 ## Créditos
 
-- **Som de piano:** [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3), de Alexander Holm, licença [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/). Uma nota a cada 3 semitons, de Dó3 a Dó6, em `apps/web/public/audio/piano`.
+- **Som de piano:** [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3), de Alexander Holm, licença [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/). Uma nota a cada 3 semitons, de Dó2 a Dó7 (acima de Dó6, só no Laboratório), em `apps/web/public/audio/piano`.
 - **Flauta, violino, violão e xilofone:** [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments), de Nicholaus Brosowsky, amostras em CC-BY 3.0.
 - **Voz:** [vocobox human-voice-dataset](https://github.com/vocobox/human-voice-dataset), licença MIT (aviso em `apps/web/public/audio/CREDITS.md`).
 - **Barulhos (palmas, reco-reco, chocalho, mar, catraca, tambor e bumbo):** [VCSL](https://github.com/sgossner/VCSL), CC0.

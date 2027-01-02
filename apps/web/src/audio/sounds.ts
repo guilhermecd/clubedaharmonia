@@ -9,7 +9,7 @@ import { soundMs } from './sound-clock';
 /**
  * The sounds of the app, kept in public/audio (see the README for the credits):
  * - piano: Salamander Grand Piano (Alexander Holm, CC-BY 3.0), one note every 3 semitones
- *   from Dó3 to Dó6, one force layer (forte and fraco are the volume);
+ *   from Dó2 to Dó6 (to Dó7 in the Laboratório), one force layer (forte and fraco are the volume);
  * - flute, violin, guitar, xylophone: tonejs-instruments (Nicholaus Brosowsky, CC-BY 3.0);
  * - voice: vocobox human-voice-dataset (MIT), a male singer from Ré3 to Si3;
  * - noises: VCSL (CC0);
@@ -42,6 +42,11 @@ const SAMPLES: Readonly<Record<Instrument, Readonly<Record<string, string>>>> = 
   xylophone: { G4: 'G4.mp3', C5: 'C5.mp3', G5: 'G5.mp3', C6: 'C6.mp3' },
   voice: { D3: 'D3.mp3', E3: 'E3.mp3', F3: 'F3.mp3', G3: 'G3.mp3', A3: 'A3.mp3', B3: 'B3.mp3' },
 };
+/**
+ * The piano above Dó6, only for the Laboratório (up to Dó7). The trail keeps the sound it has: some of
+ * its keyboards reach Mi6, and with these files those keys would sound different and load more.
+ */
+const HIGH_PIANO = { 'D#6': 'Ds6.mp3', 'F#6': 'Fs6.mp3', A6: 'A6.mp3', C7: 'C7.mp3' };
 /** How long a note keeps sounding after it is let go. */
 const RELEASE: Readonly<Record<Instrument, number>> = {
   piano: 1,
@@ -55,7 +60,8 @@ const NOISE_FILES: readonly Noise[] = ['claps', 'guiro', 'shaker', 'ocean', 'rat
 
 const base = `${import.meta.env.BASE_URL}audio/`;
 /** The files of each instrument and of the noises, loaded once and shared by every playback. */
-const files = new Map<Instrument | 'noise', Promise<ToneAudioBuffers>>();
+type FileSet = Instrument | 'noise' | 'highPiano';
+const files = new Map<FileSet, Promise<ToneAudioBuffers>>();
 
 /**
  * The sound of the Configurações. Everything that sounds in the app goes through this folder
@@ -69,7 +75,11 @@ settings.subscribe(() => {
 });
 
 /** Downloads files once; a failure is forgotten, so the next sound tries again. */
-function loadFiles(name: Instrument | 'noise', urls: Readonly<Record<string, string>>): Promise<ToneAudioBuffers> {
+function loadFiles(
+  name: FileSet,
+  urls: Readonly<Record<string, string>>,
+  folder: string = name,
+): Promise<ToneAudioBuffers> {
   let loading = files.get(name);
   if (!loading) {
     loading = loadTone().then(
@@ -77,7 +87,7 @@ function loadFiles(name: Instrument | 'noise', urls: Readonly<Record<string, str
         new Promise<ToneAudioBuffers>((resolve, reject) => {
           const buffers: ToneAudioBuffers = new Tone.ToneAudioBuffers({
             urls,
-            baseUrl: `${base}${name}/`,
+            baseUrl: `${base}${folder}/`,
             onload: () => resolve(buffers),
             onerror: reject,
           });
@@ -171,12 +181,18 @@ export function holdSounds(on: boolean): void {
 }
 
 /** The voice of an instrument for one playback: the shared files, an output of its own. */
-async function voiceOf(Tone: typeof ToneLib, instrument: Instrument, playback: Playback) {
-  const buffers = await loadInstrument(instrument);
+async function voiceOf(Tone: typeof ToneLib, instrument: Instrument, playback: Playback, highPiano = false) {
+  const [buffers, high] = await Promise.all([
+    loadInstrument(instrument),
+    highPiano && instrument === 'piano' ? loadFiles('highPiano', HIGH_PIANO, 'piano') : undefined,
+  ]);
   return () =>
     playback.own(
       new Tone.Sampler({
-        urls: Object.fromEntries(Object.keys(SAMPLES[instrument]).map((note) => [note, buffers.get(note)])),
+        urls: Object.fromEntries([
+          ...Object.keys(SAMPLES[instrument]).map((note) => [note, buffers.get(note)]),
+          ...(high ? Object.keys(HIGH_PIANO).map((note) => [note, high.get(note)]) : []),
+        ]),
         release: RELEASE[instrument],
       }).connect(playback.outputOf(Tone)),
     );
@@ -213,6 +229,11 @@ function playSynth(Tone: typeof ToneLib, playback: Playback, e: SoundEvent, time
   playback.own(synth);
 }
 
+export interface SoundOptions {
+  /** The piano recorded up to Dó7, for notes above Dó6 (the Laboratório). */
+  highPiano?: boolean;
+}
+
 /**
  * Plays a sound now, in place of whatever was playing. `onEvent(i)` runs when its i-th note starts
  * (to light keys). Resolves when the sound ends: true, or false at once when it was cut
@@ -220,13 +241,17 @@ function playSynth(Tone: typeof ToneLib, playback: Playback, e: SoundEvent, time
  * tap (browsers block sound before that). With the sound off, the notes still light up at the same
  * pace, in silence.
  */
-export async function playSound(played: Sound, onEvent?: (index: number) => void): Promise<boolean> {
+export async function playSound(
+  played: Sound,
+  onEvent?: (index: number) => void,
+  options: SoundOptions = {},
+): Promise<boolean> {
   if (held) return false;
   stopSounds();
   const playback = newPlayback();
   sound = playback;
   try {
-    if (isSoundOn()) await schedule(played, playback);
+    if (isSoundOn()) await schedule(played, playback, options);
   } catch (error) {
     // a sound nobody waits for any more did not fail
     if (playback.cut) return false;
@@ -246,12 +271,14 @@ export async function playSound(played: Sound, onEvent?: (index: number) => void
 const LONGEST_ECHO = Math.max(...Object.values(RELEASE)) + 0.5;
 
 /** Hands every note to Tone.js, to sound from now on. */
-async function schedule(played: Sound, playback: Playback): Promise<void> {
+async function schedule(played: Sound, playback: Playback, { highPiano }: SoundOptions): Promise<void> {
   const Tone = await loadTone();
   // the context did not start (iOS): this sound plays in silence, the next tap tries again
   if (playback.cut || !(await startAudio())) return;
   const instruments = [...new Set(played.events.flatMap((e) => (e.instrument && e.pitch ? [e.instrument] : [])))];
-  const loaded = await Promise.all(instruments.map(async (i) => [i, await voiceOf(Tone, i, playback)] as const));
+  const loaded = await Promise.all(
+    instruments.map(async (i) => [i, await voiceOf(Tone, i, playback, highPiano)] as const),
+  );
   const noises = played.events.some((e) => e.noise) ? await loadNoises() : undefined;
   // cut or turned off while it loaded; from here on nothing waits, so all of it is scheduled or nothing
   if (playback.cut || !isSoundOn()) return;
@@ -274,7 +301,7 @@ async function schedule(played: Sound, playback: Playback): Promise<void> {
  * A key tapped on the piano. It takes the place of the sound playing and of the same key tapped
  * before; other keys tapped just before ring on, as on a piano.
  */
-export async function playTap(pitch: string, seconds: number): Promise<void> {
+export async function playTap(pitch: string, seconds: number, { highPiano }: SoundOptions = {}): Promise<void> {
   if (held || !isSoundOn()) return;
   sound?.stop();
   taps.get(pitch)?.stop();
@@ -283,7 +310,7 @@ export async function playTap(pitch: string, seconds: number): Promise<void> {
   try {
     const Tone = await loadTone();
     if (!playback.cut && (await startAudio())) {
-      const voice = await voiceOf(Tone, 'piano', playback);
+      const voice = await voiceOf(Tone, 'piano', playback, highPiano);
       if (playback.cut) return;
       if (isSoundOn()) voice().triggerAttackRelease(pitch, seconds);
     }

@@ -9,17 +9,20 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
   label,
+  fitText = false,
 }: {
   options: readonly SegmentedOption<T>[];
   value: T;
   onChange: (value: T) => void;
   label: string;
+  /** Each option as wide as its text asks, and not all the same: longer names fit on a phone. */
+  fitText?: boolean;
 }) {
   return (
     <div
       role="radiogroup"
       aria-label={label}
-      className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-superficie p-1"
+      className={`${fitText ? 'flex' : 'grid auto-cols-fr grid-flow-col'} gap-1 rounded-xl bg-superficie p-1`}
     >
       {options.map((option) => {
         const selected = option.value === value;
@@ -31,7 +34,8 @@ export function SegmentedControl<T extends string>({
             aria-checked={selected}
             onClick={() => onChange(option.value)}
             className={[
-              'min-h-12 rounded-lg px-2 text-base font-semibold transition-colors',
+              'min-h-12 rounded-lg text-base font-semibold transition-colors',
+              fitText ? 'flex-auto px-1 whitespace-nowrap' : 'px-2',
               selected ? 'bg-superficie-elevada text-texto shadow-sm' : 'text-texto-secundario hover:text-texto',
             ].join(' ')}
           >

@@ -14,6 +14,7 @@ import { useEffect, useRef } from 'react';
 import { useIsDark } from '../../settings/useSettings';
 import { headerWidth } from './key-drawing';
 import {
+  type BetweenNotes,
   type PlacedSign,
   type StaffNumbers,
   type StaffRegions,
@@ -50,6 +51,8 @@ export interface StaffNote {
   outlined?: boolean | undefined;
   /** With `room`: a second line of text, above the label. */
   upperLabel?: string | undefined;
+  /** With `room`: a frame around its lines of text. */
+  framed?: boolean | undefined;
 }
 
 const TONE_COLOR: Record<NoteTone, string> = {
@@ -79,6 +82,8 @@ const CLEF_WIDTH = 60;
 const NUMBERED_WIDTH = 130;
 /** A row of up to 8 notes, each with its name under it. */
 const ROW_WIDTH = 318;
+/** Two notes side by side in less than half of a phone. */
+const NARROW_WIDTH = 138;
 
 /** The room notes past the 1st ledger line need: on the side where they are, or on both. */
 function roomFor(notes: readonly StaffNote[], clef: Clef | null, keySigns: readonly KeySignSymbol[] = []): TallStaff {
@@ -137,6 +142,8 @@ export function Staff({
   together = false,
   room,
   row = false,
+  narrow = false,
+  between,
   bare = false,
 }: {
   notes: readonly StaffNote[];
@@ -175,6 +182,10 @@ export function Staff({
   room?: StaffRoom | undefined;
   /** A longer staff, for a row of up to 8 notes with their names. */
   row?: boolean;
+  /** A short staff for two notes, next to something else. */
+  narrow?: boolean;
+  /** Words between each note and the next, with `room.between`. */
+  between?: readonly BetweenNotes[] | undefined;
   /** Without the card around it: the screen has its own. */
   bare?: boolean;
 }) {
@@ -194,7 +205,9 @@ export function Staff({
             : OPTION_WIDTH
           : row
             ? ROW_WIDTH
-            : CARD_WIDTH;
+            : narrow
+              ? NARROW_WIDTH
+              : CARD_WIDTH;
   // T9: the header takes its room after the clef, so the notes keep theirs
   const width =
     keySigns || time
@@ -218,6 +231,7 @@ export function Staff({
       n.barAfter,
       n.outlined,
       n.upperLabel,
+      n.framed,
     ]),
     clef,
     option,
@@ -234,6 +248,8 @@ export function Staff({
     together,
     room,
     row,
+    narrow,
+    between,
     view.top,
     view.height,
   ]);
@@ -245,7 +261,19 @@ export function Staff({
     const target = document.createElement('div');
     drawStaff(target, {
       notes: notes.map(
-        ({ note, tone = 'plain', label: text, stem, oldStem, figure, sign, barAfter, outlined, upperLabel }) => ({
+        ({
+          note,
+          tone = 'plain',
+          label: text,
+          stem,
+          oldStem,
+          figure,
+          sign,
+          barAfter,
+          outlined,
+          upperLabel,
+          framed,
+        }) => ({
           note,
           color: option ? 'currentColor' : cssColor(TONE_COLOR[tone]),
           label: text,
@@ -256,6 +284,7 @@ export function Staff({
           barAfter,
           outlined,
           upperLabel,
+          framed,
           ...(tone === 'faded' ? { opacity: FADED } : tone === 'gap' ? { opacity: 0 } : {}),
         }),
       ),
@@ -277,6 +306,9 @@ export function Staff({
       regions,
       together,
       room,
+      between,
+      betweenColor: cssColor('--cor-texto-secundario'),
+      textFont: getComputedStyle(container).fontFamily,
       litLine: litLine === undefined ? undefined : { number: litLine, color: cssColor('--cor-destaque') },
     })
       .then(() => {

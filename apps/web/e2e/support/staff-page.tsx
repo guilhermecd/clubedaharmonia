@@ -35,6 +35,10 @@ export interface StaffCase {
   /** Laboratório: room set by the screen, a long row, no card, and under each note its name (and its degree). */
   room?: StaffRoom;
   row?: boolean;
+  /** Two notes side by side, in a short staff. */
+  narrow?: boolean;
+  /** A word between each note and the next. */
+  between?: boolean;
   bare?: boolean;
   /** Every note with this sign before it. */
   sign?: PrintedSign;
@@ -51,7 +55,24 @@ const signed = (step: number, clef: Clef, sign: PrintedSign = 'none') => {
 /** Draws every staff of a case, one under the other, far enough apart to see what goes out of each one. */
 function show(
   clef: Clef,
-  { width, option, oneNote, tall, labels, stem, keySigns, compact, together, room, row, bare, sign, staves }: StaffCase,
+  {
+    width,
+    option,
+    oneNote,
+    tall,
+    labels,
+    stem,
+    keySigns,
+    compact,
+    together,
+    room,
+    row,
+    narrow,
+    between,
+    bare,
+    sign,
+    staves,
+  }: StaffCase,
 ) {
   const written = (step: number, i: number) => {
     const note = signed(step, clef, sign);
@@ -77,6 +98,10 @@ function show(
           {...(together ? { together } : {})}
           {...(room ? { room } : {})}
           {...(row ? { row } : {})}
+          {...(narrow ? { narrow } : {})}
+          {...(between
+            ? { between: steps.slice(1).map((_, i) => ({ text: i === 5 ? 'T+ST' : 'ST', low: i === 5 })) }
+            : {})}
           {...(bare ? { bare } : {})}
         />
       </div>

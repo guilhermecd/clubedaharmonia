@@ -39,6 +39,14 @@ export interface DrawnNote {
   outlined?: boolean | undefined;
   /** A second line of text, above the label (the degree of a note, over its name). Only with `room`. */
   upperLabel?: string | undefined;
+  /** A frame around its lines of text: the note that tells a mode apart. Only with `room`. */
+  framed?: boolean | undefined;
+}
+
+/** A word between two notes ("T", "ST"): `low` goes one line down, where a longer one fits. */
+export interface BetweenNotes {
+  text: string;
+  low?: boolean;
 }
 
 /** VexFlow's code of each printed sign (none: no glyph). */
@@ -70,6 +78,8 @@ export interface StaffRoom {
   above: number;
   below: number;
   textLines: 0 | 1 | 2;
+  /** Two more lines, for what is written between the notes. */
+  between?: boolean;
 }
 
 /** Which sides of the staff have room for 2 ledger lines. */
@@ -109,6 +119,11 @@ export interface StaffDrawing {
   together?: boolean | undefined;
   /** Room chosen by the screen, in place of `tall`. */
   room?: StaffRoom | undefined;
+  /** Words between each note and the next. Only with `room.between`. */
+  between?: readonly BetweenNotes[] | undefined;
+  betweenColor?: string | undefined;
+  /** Font of the words; absent: the one of the page. */
+  textFont?: string | undefined;
 }
 
 /** T9: the numbers under the parts of a staff (the clef, the key signature, the time signature, a local sign). */
@@ -229,18 +244,25 @@ function staffHeight(
   return (withText ? 100 : 84) + (tall === true ? VIEW_TOP - TALL_VIEW_TOP + TALL_EXTRA : 0);
 }
 
+/** In a row of notes at the same distance: from the clef to the sign of the first one. */
+const CLEF_TO_SIGN = 8;
 /** From the last ledger line to the far side of a ♯, ♭ or ♮ before a note on the space past it, taller than its head. */
 const PAST_LEDGER = GAP / 2 + 18;
 /** With `room`: the height of a line of text, for letters of 16px on a 360px phone. */
 const TEXT_LINE = 20;
 
 /** The part of the drawing a staff with `room` shows, and where its lines of text go (the last one first). */
-export function roomView({ above, below, textLines }: StaffRoom): { top: number; height: number; textY: number[] } {
+export function roomView({ above, below, textLines, between = false }: StaffRoom): DrawingView & {
+  textY: number[];
+  betweenY: number[];
+} {
   const top = Math.min(VIEW_TOP, TOP_LINE - above * GAP - PAST_LEDGER);
   // the treble clef goes under the staff as far as the view of a plain staff
   const end = Math.max(VIEW_TOP + 84, BOTTOM_LINE + below * GAP + PAST_LEDGER);
   const textY = Array.from({ length: textLines }, (_, i) => end + (textLines - i) * TEXT_LINE - 5);
-  return { top, height: end + textLines * TEXT_LINE - top, textY };
+  const lines = textLines + (between ? 2 : 0);
+  const betweenY = between ? [1, 2].map((i) => end + (textLines + i) * TEXT_LINE - 5) : [];
+  return { top, height: end + lines * TEXT_LINE - top, textY, betweenY };
 }
 
 /** A stem, from the middle of the head, over or under it. */
@@ -271,7 +293,7 @@ function addStem(
 
 const SVG = 'http://www.w3.org/2000/svg';
 
-function addText(svg: SVGElement, size: number, text: string, x: number, y: number, color: string) {
+function addText(svg: SVGElement, font: string, size: number, text: string, x: number, y: number, color: string) {
   const el = document.createElementNS(SVG, 'text');
   el.textContent = text;
   const attributes = {
@@ -285,8 +307,26 @@ function addText(svg: SVGElement, size: number, text: string, x: number, y: numb
   };
   for (const [name, value] of Object.entries(attributes)) el.setAttribute(name, String(value));
   // VexFlow sets the music font on the whole drawing: the words use the font of the app
-  el.style.fontFamily = getComputedStyle(document.body).fontFamily;
+  el.style.fontFamily = font;
   svg.append(el);
+}
+
+/** A frame around the lines of text of a note, as wide as its place in the row. */
+function addFrame(svg: SVGElement, middle: number, width: number, top: number, baseline: number, color: string) {
+  const frame = document.createElementNS(SVG, 'rect');
+  const attributes = {
+    class: 'note-frame',
+    x: middle - width / 2 - 1,
+    y: top,
+    width: width + 2,
+    height: baseline - top + 5,
+    rx: 5,
+    fill: 'none',
+    stroke: color,
+    'stroke-width': 2,
+  };
+  for (const [name, value] of Object.entries(attributes)) frame.setAttribute(name, String(value));
+  svg.append(frame);
 }
 
 /**
@@ -373,6 +413,19 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
     const voice = new Voice().setMode(Voice.Mode.SOFT).addTickables(tickables);
     new Formatter().joinVoices([voice]).formatToStave([voice], stave);
     voice.draw(context, stave);
+  } else if (drawing.between) {
+    // notes at the same distance, whatever their signs: the names and the words between them need it
+    const voice = new Voice().setMode(Voice.Mode.SOFT).addTickables(staveNotes);
+    new Formatter().joinVoices([voice]).formatToStave([voice], stave);
+    const start = stave.getNoteStartX() + CLEF_TO_SIGN;
+    const place = (width - start) / staveNotes.length;
+    staveNotes.forEach((n, i) => {
+      const middle = start + place * (i + 0.5);
+      n.setStave(stave);
+      const tick = n.checkTickContext();
+      tick.setX(tick.getX() + middle - (n.getAbsoluteX() + n.getGlyphWidth() / 2));
+    });
+    voice.draw(context, stave);
   } else if (staveNotes.length > 0) Formatter.FormatAndDraw(context, stave, staveNotes);
 
   const svg = container.querySelector('svg');
@@ -382,6 +435,7 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
   const minSize = drawing.screenWidth ? (MIN_TEXT_PX * width) / drawing.screenWidth : 0;
   // the numbers stay at 16px, so they never touch each other
   const textSize = numbers ? minSize || TEXT_SIZE : Math.max(TEXT_SIZE, minSize);
+  const textFont = drawing.textFont ?? getComputedStyle(document.body).fontFamily;
   // the middle of the text on the line
   const middle = textSize * 0.36;
   // not `getSVGElement()`: it only finds drawings already on the page
@@ -422,10 +476,31 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
     if (label) {
       const x = staveNote.getAbsoluteX() + staveNote.getGlyphWidth() / 2;
       const y = room?.textY[0] ?? BOTTOM_LINE + (stems ? STEM_MARGIN + 6 : TEXT_BELOW[String(tall)]!);
-      addText(svg, textSize, label, x, y, lineColor);
-      if (upperLabel && room?.textY[1]) addText(svg, textSize, upperLabel, x, room.textY[1], lineColor);
+      addText(svg, textFont, textSize, label, x, y, lineColor);
+      if (upperLabel && room?.textY[1]) addText(svg, textFont, textSize, upperLabel, x, room.textY[1], lineColor);
     }
   });
+  const middles = staveNotes.map((n) => n.getAbsoluteX() + n.getGlyphWidth() / 2);
+  if (room && !together) {
+    drawing.notes.forEach((drawn, i) => {
+      if (!drawn.framed) return;
+      const gap = Math.min(...middles.slice(1).map((x, k) => x - middles[k]!));
+      addFrame(
+        svg,
+        middles[i]!,
+        gap,
+        room.textY.at(-1)! - textSize,
+        room.textY[0]!,
+        drawing.outlineColor ?? drawn.color,
+      );
+    });
+    drawing.between?.forEach(({ text, low }, i) => {
+      const y = room.betweenY[low ? 1 : 0];
+      const [before, after] = [middles[i], middles[i + 1]];
+      if (y === undefined || before === undefined || after === undefined) return;
+      addText(svg, textFont, textSize, text, (before + after) / 2, y, drawing.betweenColor ?? lineColor);
+    });
+  }
   if (header && drawing.regions) {
     const { clef, key, time, local } = drawing.regions;
     const y = BOTTOM_LINE + TEXT_BELOW[String(tall)]!;
@@ -438,7 +513,8 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
       [time, header.time + 12],
       [local, firstNote ? firstNote.getAbsoluteX() - 6 : header.time],
     ];
-    for (const [number, x] of at) if (number !== undefined) addText(svg, textSize, String(number), x, y, lineColor);
+    for (const [number, x] of at)
+      if (number !== undefined) addText(svg, textFont, textSize, String(number), x, y, lineColor);
   }
   if (drawing.litLine) {
     const line = document.createElementNS(SVG, 'line');
@@ -454,7 +530,7 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
     for (let n = 1; n <= (lines ? 5 : 4); n++) {
       // VexFlow counts the lines from the top, from 0; a space is half way to the next line
       const y = stave.getYForLine(lines ? 5 - n : 4.5 - n);
-      addText(svg, textSize, String(n), x, y + middle, lineColor);
+      addText(svg, textFont, textSize, String(n), x, y + middle, lineColor);
     }
   }
 

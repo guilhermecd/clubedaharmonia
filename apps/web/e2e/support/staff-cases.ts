@@ -139,6 +139,42 @@ export const LAB_CASES: StaffCase[] = [
     room: { above: 5, below: 1, textLines: 2 },
     staves: [steps(-2, 5)],
   },
+  ...(['sharp', 'flat'] as const).map((sign): StaffCase => ({
+    name: `row of the Escalas, ${sign}`,
+    width: 302,
+    row: true,
+    between: true,
+    bare: true,
+    sign,
+    room: { above: 1, below: 1, textLines: 2, between: true },
+    staves: [steps(-2, 5), steps(4, 11)],
+  })),
+  ...(['sharp', 'flat'] as const).flatMap((sign): StaffCase[] => [
+    {
+      name: `two notes of the Intervalos up to the octave, ${sign}`,
+      width: 115,
+      narrow: true,
+      bare: true,
+      sign,
+      room: { above: 1, below: 1, textLines: 0 },
+      staves: [
+        [-2, -2],
+        [4, 11],
+      ],
+    },
+    {
+      name: `two notes of the Intervalos past the octave, ${sign}`,
+      width: 115,
+      narrow: true,
+      bare: true,
+      sign,
+      room: { above: 5, below: 1, textLines: 0 },
+      staves: [
+        [-2, 6],
+        [4, 18],
+      ],
+    },
+  ]),
   {
     name: 'chord of 8',
     width: 150,

@@ -119,6 +119,8 @@ const LOWEST_NOTE_END = 4;
 /** A stem is 3 and a half spaces long; the one going out of the staff needs this room on each side. */
 const STEM_LENGTH = 3.5 * GAP;
 const STEM_MARGIN = 38;
+/** Pixels shown past the top and the bottom edge: the antialiasing of a note that ends right there. */
+const EDGE_PX = 1;
 /** Text size in units on a card 1.8× as big as the drawing, and the smallest size on screen, in px. */
 const TEXT_SIZE = 9;
 const MIN_TEXT_PX = 16;
@@ -371,4 +373,7 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
   svg.style.width = '100%';
   svg.style.height = 'auto';
   svg.style.display = 'block';
+  // the highest note ends right on the edge of the drawing: its antialiasing needs the next pixel
+  svg.style.overflow = 'visible';
+  svg.style.clipPath = `inset(-${EDGE_PX}px 0)`;
 }

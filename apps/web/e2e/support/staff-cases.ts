@@ -1,0 +1,74 @@
+import type { StaffCase } from './staff-page';
+
+/** Places a note can be in: up to 2 ledger lines below and above, and the space after them. */
+export const LOWEST = -5;
+export const HIGHEST = 13;
+const every = Array.from({ length: HIGHEST - LOWEST + 1 }, (_, i) => [LOWEST + i]);
+const above = every.filter(([step]) => step! >= 0);
+const below = every.filter(([step]) => step! <= 8);
+/** Monte a sequência: 4 notes over, under and across the staff; the 1st is the one found cut (Dó, Lá, Si, Ré). */
+const sequences = [
+  [10, 8, 9, 11],
+  [13, 12, 11, 10],
+  [-5, -4, -3, -2],
+  [LOWEST, 4, 6, HIGHEST],
+];
+/** "pedida" and "tocada": the lowest and the highest, each next to one on the staff. */
+const pairs = [
+  [LOWEST, 4],
+  [4, HIGHEST],
+  [LOWEST, HIGHEST],
+];
+/** Hastes: Dó3 to Lá4 on the treble clef; a stem going the wrong way is only drawn on the notes inside the staff. */
+const stemUp = every.filter(([step]) => step! >= -2 && step! <= 8);
+const stemDown = every.filter(([step]) => step! >= 0 && step! <= 10);
+/** T10: two notes of one attack, at most an octave apart: at the ends, in the middle, and a 2nd side by side. */
+const chords = [
+  [LOWEST, LOWEST + 7],
+  [HIGHEST - 7, HIGHEST],
+  [2, 3],
+  [LOWEST, LOWEST + 1],
+];
+/** T9: the two sharps and the two flats taught, and signs on the outer spaces (the builder moves them from -1 to 9). */
+const sharps = [
+  { sign: 'sharp', step: 8 },
+  { sign: 'sharp', step: 5 },
+] as const;
+const flats = [
+  { sign: 'flat', step: 4 },
+  { sign: 'flat', step: 7 },
+] as const;
+const outer = [
+  { sign: 'flat', step: 9 },
+  { sign: 'sharp', step: -1 },
+  { sign: 'sharp', step: 9 },
+] as const;
+export const STAFF_CASES: StaffCase[] = [
+  { name: 'card', width: 328, staves: [...every, ...sequences] },
+  { name: 'card with words', width: 328, labels: true, staves: pairs },
+  { name: 'card always tall', width: 328, tall: true, staves: every },
+  { name: 'card with room below', width: 328, tall: 'below', staves: below },
+  { name: 'card on a computer', width: 480, staves: [[LOWEST], [HIGHEST], ...sequences] },
+  { name: 'answer', width: 160, option: true, staves: every },
+  { name: 'small answer', width: 130, option: true, oneNote: true, staves: every },
+  { name: 'small answer always tall', width: 130, option: true, oneNote: true, tall: true, staves: every },
+  { name: 'small answer with room above', width: 130, option: true, oneNote: true, tall: 'above', staves: above },
+  { name: 'small answer with room below', width: 130, option: true, oneNote: true, tall: 'below', staves: below },
+  { name: 'card, stem up', width: 328, stem: 'up', staves: stemUp },
+  { name: 'card, stem down', width: 328, stem: 'down', staves: stemDown },
+  { name: 'small answer, stem up', width: 130, option: true, oneNote: true, stem: 'up', staves: stemUp },
+  { name: 'small answer, stem down', width: 130, option: true, oneNote: true, stem: 'down', staves: stemDown },
+  { name: 'card with two sharps', width: 328, keySigns: [...sharps], staves: [[], ...pairs, ...sequences] },
+  { name: 'card with two flats', width: 328, keySigns: [...flats], staves: [[], ...pairs] },
+  { name: 'card with signs out of the staff', width: 328, keySigns: [...outer], staves: [[], [4]] },
+  { name: 'card with notes together', width: 328, together: true, staves: chords },
+  { name: 'answer with notes together', width: 160, option: true, together: true, staves: chords },
+  { name: 'key signature only', width: 220, compact: true, keySigns: [...outer], staves: [[]] },
+  {
+    name: 'answer with a key signature',
+    width: 160,
+    option: true,
+    keySigns: [...sharps],
+    staves: [[], [LOWEST], [HIGHEST]],
+  },
+];

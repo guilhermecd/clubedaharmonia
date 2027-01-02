@@ -6,12 +6,13 @@ import { Alert, Heading, LoadingText } from '../components/atoms';
 import { DayDots, PathCard, SoundCredits } from '../components/molecules';
 import { ChallengeHomeCard, TrailHomeCard } from '../components/organisms';
 import { StudentTemplate } from '../components/templates';
+import { LAB_ENABLED, LAB_PATH } from '../lab/enabled';
 import { weekText } from '../game-text/week-text';
 
 /**
  * Student's start screen ("Início"): the greeting and the days of this week, then the trail as
  * the main action, then the other paths (Desafio do dia, Treino livre and Revisão dos erros),
- * all leading to the same kind of round. If the trail fails to load, the other paths still work.
+ * all leading to the same kind of round, and the Laboratório, which has none. If the trail fails to load, the other paths still work.
  */
 export function StudentHomePage() {
   const { t } = useTranslation();
@@ -57,6 +58,7 @@ export function StudentHomePage() {
         title={t('modes.home.reviewTitle')}
         line={reviewCount > 0 ? t('modes.home.reviewLine', { count: reviewCount }) : t('modes.home.reviewEmpty')}
       />
+      {LAB_ENABLED && <PathCard to={LAB_PATH} icon="lab" title={t('lab.title')} line={t('lab.cardLine')} />}
       <SoundCredits className="mt-2 text-center" />
     </StudentTemplate>
   );

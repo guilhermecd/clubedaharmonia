@@ -3,7 +3,7 @@ import { type Locator, expect, test } from '@playwright/test';
 import { E2E_API_URL } from '../playwright.config';
 
 const M = ptBR.teacherMenu;
-const NAMES = [M.home, M.classrooms, M.assignments, M.trails, M.reports];
+const NAMES = [M.home, M.classrooms, M.assignments, M.trails, M.reports, M.lab];
 
 async function expectTapTargets(targets: Locator) {
   for (const target of await targets.all()) {

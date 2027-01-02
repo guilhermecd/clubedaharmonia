@@ -1,5 +1,6 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import { RequireAuth } from './auth/RequireAuth';
+import { LAB_ENABLED } from './lab/enabled';
 import { AssignmentsPage } from './pages/AssignmentsPage';
 import { ChallengePage } from './pages/ChallengePage';
 import { ChallengeRoundPage } from './pages/ChallengeRoundPage';
@@ -8,6 +9,7 @@ import { ClassroomPage } from './pages/ClassroomPage';
 import { ClassroomsPage } from './pages/ClassroomsPage';
 import { CreditsPage } from './pages/CreditsPage';
 import { HomePage } from './pages/HomePage';
+import { LabPage } from './pages/LabPage';
 import { NewAssignmentPage } from './pages/NewAssignmentPage';
 import { NewClassroomPage } from './pages/NewClassroomPage';
 import { PartCardPage } from './pages/PartCardPage';
@@ -262,6 +264,19 @@ export const routes: RouteObject[] = [
       </RequireAuth>
     ),
   },
+  // without the build variable there is no such address: it falls on the one below, like any unknown one
+  ...(LAB_ENABLED
+    ? [
+        {
+          path: '/lab/:tab?',
+          element: (
+            <RequireAuth kind={['student', 'teacher']}>
+              <LabPage />
+            </RequireAuth>
+          ),
+        },
+      ]
+    : []),
   { path: '*', element: <HomePage /> },
 ];
 

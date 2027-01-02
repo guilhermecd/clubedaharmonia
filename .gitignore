@@ -4,6 +4,8 @@ coverage/
 .env
 .env.*
 !.env.example
+# só o que liga o Laboratório no desenvolvimento, sem segredo
+!apps/web/.env.development
 *.log
 .DS_Store
 

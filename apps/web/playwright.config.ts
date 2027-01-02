@@ -31,8 +31,9 @@ export default defineConfig({
     {
       command: 'pnpm build && pnpm preview --port 4173 --strictPort',
       url: 'http://localhost:4173',
+      // with the Laboratório, like homologação;
       // only this build lets the tests shorten the waits of the sounds (src/audio/sound-clock.ts)
-      env: { VITE_API_URL: E2E_API_URL, VITE_TEST_SOUND_CLOCK: 'true' },
+      env: { VITE_API_URL: E2E_API_URL, VITE_TEST_SOUND_CLOCK: 'true', VITE_LAB_ENABLED: 'true' },
       reuseExistingServer: false,
       timeout: 180_000,
     },

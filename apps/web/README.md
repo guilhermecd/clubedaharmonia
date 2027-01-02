@@ -42,6 +42,7 @@ src/
   games/          a rodada: TrailRound (conduz a rodada) e uma tela por tipo de pergunta
                   (question-views.tsx), cada uma preenchendo o RoundTemplate; partes de uma tela
                   numa subpasta (listen/)
+  lab/            Laboratório musical: a moldura comum, uma tela por aba e a trava (enabled.ts)
   game-text/      frases dos jogos montadas com os textos do i18n ("Sol fica na 2ª linha...")
   audio/          som de piano (Tone.js + gravações do Salamander em public/audio/piano)
   auth/           sessão (token no aparelho), AuthProvider/useAuth, RequireAuth

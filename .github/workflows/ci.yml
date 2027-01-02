@@ -168,6 +168,10 @@ jobs:
       - name: No test shortcut in the app
         run: '! grep -rl __clubeSoundTime apps/web/dist/assets'
 
+      # built without VITE_LAB_ENABLED, as production will be: the screen is not in the files
+      - name: No Laboratório without its variable
+        run: '! grep -rlE "data-lab-frame|/lab/" apps/web/dist/assets'
+
       - name: Lint
         run: pnpm lint
 

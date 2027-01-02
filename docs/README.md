@@ -4,7 +4,7 @@
 
 ## Pedagogia
 
-- [Laboratório de Escalas — conceito aprovado](metodologia/LABORATORIO-DE-ESCALAS.md)
+- [Laboratório musical — especificação](laboratorio/ESPECIFICACAO.md) (fonte oficial), sobre o [conceito de 18/12/2026](metodologia/LABORATORIO-DE-ESCALAS.md)
 
 - [Trilha 1 — fichas por etapa](trilha/README.md)
 - [Referencial metodológico](metodologia/METODOLOGIA-CLUBE-DA-HARMONIA-v3.4.md)

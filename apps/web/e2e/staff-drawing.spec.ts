@@ -65,11 +65,20 @@ const airAroundHeads = (svg: Locator) =>
     return Math.min(...heads.flatMap((h) => [h.top - box.top + past, box.bottom + past - h.bottom]));
   });
 
-for (const [name, clef, cases] of [
-  ['treble', 'treble', STAFF_CASES],
-  ['bass', 'bass', STAFF_CASES],
-  ['the Laboratório', 'treble', LAB_CASES],
-] as const) {
+/** Two photos of each staff take long: in parts, so none nears the time limit on a busy computer. */
+const PART = 7;
+const PARTS = (['treble', 'bass'] as const).flatMap((clef) =>
+  Array.from({ length: Math.ceil(STAFF_CASES.length / PART) }, (_, i) => ({
+    name: `${clef}, part ${i + 1}`,
+    clef,
+    cases: STAFF_CASES.slice(i * PART, (i + 1) * PART),
+  })),
+);
+
+for (const { name, clef, cases } of [
+  ...PARTS,
+  { name: 'the Laboratório', clef: 'treble' as const, cases: LAB_CASES },
+]) {
   test(`no staff cuts its clef or a note: ${name}`, async ({ page }, info) => {
     // the size of each staff is in the cases, not in the screen
     test.skip(info.project.name !== 'desktop');

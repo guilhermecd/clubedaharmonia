@@ -17,6 +17,12 @@ export interface KeyboardViewProps {
   lit: readonly number[];
 }
 
+/**
+ * What a key says inside, besides its name (the Laboratório): a dot (marked) or its degrees, two when
+ * two notes share the key (uníssono, 2ª diminuta), and an outline for the note that gives a mode its color.
+ */
+export type KeyInfo = { outlined?: boolean } & ({ kind: 'dot' } | { kind: 'degrees'; degrees: readonly string[] });
+
 /** Widest a white key gets, and the narrowest before the keyboard scrolls sideways (token tecla-piano). */
 const MAX_WHITE = 64;
 const MIN_WHITE = 44;
@@ -81,6 +87,9 @@ export function PianoKeyboard({
   mini = false,
   groupAreas = false,
   way,
+  keyInfo,
+  sounding,
+  keyName,
 }: {
   view: KeyboardViewProps;
   /** T7 (T6): an arrow under the keys, from the start of a way to its arrival, over the real keys. */
@@ -126,6 +135,12 @@ export function PianoKeyboard({
    * white key. Every group has one, so none tells the answer.
    */
   groupAreas?: boolean;
+  /** A dot or degrees inside these keys, by MIDI number. */
+  keyInfo?: Readonly<Record<number, KeyInfo>> | undefined;
+  /** Keys sounding now: lit over any mark, which comes back after the sound. */
+  sounding?: readonly number[] | undefined;
+  /** Name of any key for screen readers, black ones too, where naming a key gives no answer away. */
+  keyName?: ((midi: number) => string) | undefined;
 }) {
   const { t } = useTranslation();
   const keys = useMemo(() => keyboard(view.first, view.whiteKeys), [view.first, view.whiteKeys]);
@@ -195,7 +210,12 @@ export function PianoKeyboard({
   // the whole groups of black keys on the keyboard, from the left
   const groups = groupAreas ? wholeGroups(blacks) : [];
 
-  const face = (midi: number) => marks[midi] ?? (view.lit.includes(midi) ? 'lit' : 'plain');
+  const face = (midi: number) =>
+    sounding?.includes(midi) ? 'lit' : (marks[midi] ?? (view.lit.includes(midi) ? 'lit' : 'plain'));
+  // a black key with something written in it stays black in both themes: what it says marks it
+  const blackFace = (midi: number) =>
+    keyInfo?.[midi] && face(midi) === 'chosen' ? 'bg-tecla-preta' : KEY_FACE[face(midi)].black;
+  const outline = (midi: number) => (keyInfo?.[midi]?.outlined ? ['ring-4 ring-destaque ring-inset'] : []);
   const markIcon = (midi: number) => {
     const mark = marks[midi];
     return mark === 'correct' || mark === 'missed' ? 'check' : mark === 'wrong' ? 'cross' : undefined;
@@ -203,6 +223,7 @@ export function PianoKeyboard({
 
   const whiteName = (i: number) => {
     const note = whites[i]!.note!;
+    if (keyName) return keyName(whites[i]!.midi);
     return view.labels ? t('keyboard.namedKey', { note: noteName(note) }) : t('keyboard.whiteKey', { number: i + 1 });
   };
 
@@ -280,12 +301,14 @@ export function PianoKeyboard({
                     'flex h-full flex-1 flex-col items-center justify-end gap-1 rounded-b-xl border border-fora-borda pb-3 text-base font-bold transition-[background-color,transform]',
                     KEY_FACE[face(key.midi)].white,
                     interactive && !disabled ? 'active:scale-y-[0.98]' : '',
+                    ...outline(key.midi),
                   ].join(' ')}
                 >
                   {icon && <Icon name={icon} size={marks[key.midi] === 'missed' ? 16 : 22} />}
                   {((middleC && key.midi === MIDDLE_C) || key.midi === dot) && (
                     <span data-middle-c className="size-3 rounded-full bg-current" />
                   )}
+                  {keyInfo?.[key.midi] && <KeyText info={keyInfo[key.midi]!} />}
                   {view.labels && <span>{noteName(key.note!)}</span>}
                 </Key>
               );
@@ -297,17 +320,19 @@ export function PianoKeyboard({
                   key={key.midi}
                   data-midi={key.midi}
                   data-mark={marks[key.midi]}
-                  {...keyProps(key.midi, t('keyboard.blackKey', { number: i + 1 }))}
+                  {...keyProps(key.midi, keyName?.(key.midi) ?? t('keyboard.blackKey', { number: i + 1 }))}
                   className={[
                     // the outline in the white of the keys is the gap of a real piano: a black key never
                     // melts into a white one of the same color (two lit keys side by side, T7)
                     'absolute top-0 flex h-[58%] -translate-x-1/2 flex-col items-center justify-end rounded-b-lg border-t-0 border-tecla-branca pb-2 text-texto-sobre-primaria',
                     mini ? 'border' : 'border-2',
-                    KEY_FACE[face(key.midi)].black,
+                    blackFace(key.midi),
+                    ...outline(key.midi),
                   ].join(' ')}
                   style={{ left: `${((key.whiteIndex + 1) / n) * 100}%`, width: `${(0.58 / n) * 100}%` }}
                 >
                   {icon && <Icon name={icon} size={18} />}
+                  {keyInfo?.[key.midi] && <KeyText info={keyInfo[key.midi]!} black={face(key.midi) !== 'lit'} />}
                 </Key>
               );
             })}
@@ -345,6 +370,22 @@ export function PianoKeyboard({
         </p>
       )}
     </div>
+  );
+}
+
+/** The dot or the degrees inside a key; two degrees go one over the other, so they fit a black key. */
+function KeyText({ info, black = false }: { info: KeyInfo; black?: boolean }) {
+  const color = black ? 'text-tecla-branca' : '';
+  if (info.kind === 'dot') return <span data-key-dot className={`size-3 rounded-full bg-current ${color}`} />;
+  return (
+    <span
+      data-key-degrees
+      className={`flex flex-col items-center text-base leading-5 font-extrabold tracking-tighter ${color}`}
+    >
+      {info.degrees.map((degree, i) => (
+        <span key={i}>{degree}</span>
+      ))}
+    </span>
   );
 }
 

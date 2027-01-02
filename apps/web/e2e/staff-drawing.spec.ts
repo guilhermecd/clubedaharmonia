@@ -1,80 +1,9 @@
 import { fileURLToPath } from 'node:url';
-import { type Page, expect, test } from '@playwright/test';
+import { type Locator, type Page, expect, test } from '@playwright/test';
 import { build } from 'vite';
+import { LAB_CASES, STAFF_CASES } from './support/staff-cases';
 import type { StaffCase } from './support/staff-page';
-
-/** Places a note can be in: up to 2 ledger lines below and above, and the space after them. */
-const LOWEST = -5;
-const HIGHEST = 13;
-const every = Array.from({ length: HIGHEST - LOWEST + 1 }, (_, i) => [LOWEST + i]);
-const above = every.filter(([step]) => step! >= 0);
-const below = every.filter(([step]) => step! <= 8);
-/** Monte a sequência: 4 notes over, under and across the staff; the 1st is the one found cut (Dó, Lá, Si, Ré). */
-const sequences = [
-  [10, 8, 9, 11],
-  [13, 12, 11, 10],
-  [-5, -4, -3, -2],
-  [LOWEST, 4, 6, HIGHEST],
-];
-/** "pedida" and "tocada": the lowest and the highest, each next to one on the staff. */
-const pairs = [
-  [LOWEST, 4],
-  [4, HIGHEST],
-  [LOWEST, HIGHEST],
-];
-/** Hastes: Dó3 to Lá4 on the treble clef; a stem going the wrong way is only drawn on the notes inside the staff. */
-const stemUp = every.filter(([step]) => step! >= -2 && step! <= 8);
-const stemDown = every.filter(([step]) => step! >= 0 && step! <= 10);
-/** T10: two notes of one attack, at most an octave apart: at the ends, in the middle, and a 2nd side by side. */
-const chords = [
-  [LOWEST, LOWEST + 7],
-  [HIGHEST - 7, HIGHEST],
-  [2, 3],
-  [LOWEST, LOWEST + 1],
-];
-/** T9: the two sharps and the two flats taught, and signs on the outer spaces (the builder moves them from -1 to 9). */
-const sharps = [
-  { sign: 'sharp', step: 8 },
-  { sign: 'sharp', step: 5 },
-] as const;
-const flats = [
-  { sign: 'flat', step: 4 },
-  { sign: 'flat', step: 7 },
-] as const;
-const outer = [
-  { sign: 'flat', step: 9 },
-  { sign: 'sharp', step: -1 },
-  { sign: 'sharp', step: 9 },
-] as const;
-const CASES: StaffCase[] = [
-  { name: 'card', width: 328, staves: [...every, ...sequences] },
-  { name: 'card with words', width: 328, labels: true, staves: pairs },
-  { name: 'card always tall', width: 328, tall: true, staves: every },
-  { name: 'card with room below', width: 328, tall: 'below', staves: below },
-  { name: 'card on a computer', width: 480, staves: [[LOWEST], [HIGHEST], ...sequences] },
-  { name: 'answer', width: 160, option: true, staves: every },
-  { name: 'small answer', width: 130, option: true, oneNote: true, staves: every },
-  { name: 'small answer always tall', width: 130, option: true, oneNote: true, tall: true, staves: every },
-  { name: 'small answer with room above', width: 130, option: true, oneNote: true, tall: 'above', staves: above },
-  { name: 'small answer with room below', width: 130, option: true, oneNote: true, tall: 'below', staves: below },
-  { name: 'card, stem up', width: 328, stem: 'up', staves: stemUp },
-  { name: 'card, stem down', width: 328, stem: 'down', staves: stemDown },
-  { name: 'small answer, stem up', width: 130, option: true, oneNote: true, stem: 'up', staves: stemUp },
-  { name: 'small answer, stem down', width: 130, option: true, oneNote: true, stem: 'down', staves: stemDown },
-  { name: 'card with two sharps', width: 328, keySigns: [...sharps], staves: [[], ...pairs, ...sequences] },
-  { name: 'card with two flats', width: 328, keySigns: [...flats], staves: [[], ...pairs] },
-  { name: 'card with signs out of the staff', width: 328, keySigns: [...outer], staves: [[], [4]] },
-  { name: 'card with notes together', width: 328, together: true, staves: chords },
-  { name: 'answer with notes together', width: 160, option: true, together: true, staves: chords },
-  { name: 'key signature only', width: 220, compact: true, keySigns: [...outer], staves: [[]] },
-  {
-    name: 'answer with a key signature',
-    width: 160,
-    option: true,
-    keySigns: [...sharps],
-    staves: [[], [LOWEST], [HIGHEST]],
-  },
-];
+import reference from './support/staff-reference.json' with { type: 'json' };
 
 /** The real `Staff` of the app, alone on a page. */
 let script = '';
@@ -112,28 +41,63 @@ const changedPixels = (page: Page, photos: Buffer[]) =>
     photos.map((photo) => photo.toString('base64')),
   );
 
-for (const clef of ['treble', 'bass'] as const) {
-  test(`no staff cuts its clef or a note: ${clef}`, async ({ page }, info) => {
+const ready = async (page: Page) => {
+  await page.goto('/');
+  await page.addScriptTag({ content: script });
+};
+/** Draws a case and waits for every staff of it. */
+async function draw(page: Page, clef: 'treble' | 'bass', staffCase: StaffCase): Promise<Locator> {
+  await page.evaluate(([c, one]) => window.showStaves(c, one), [clef, staffCase] as const);
+  const staves = page.locator('[data-steps]');
+  await expect(staves.locator('svg')).toHaveCount(staffCase.staves.length);
+  return staves;
+}
+
+/**
+ * How far inside the part shown is the head nearest to its edge, in px, by the numbers of the drawing:
+ * the same on every system, while a photo depends on how each one smooths an edge.
+ */
+const airAroundHeads = (svg: Locator) =>
+  svg.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const past = Number(/inset\(-([\d.]+)px/.exec(getComputedStyle(el).clipPath)?.[1] ?? 0);
+    const heads = [...el.querySelectorAll('.vf-notehead rect')].map((head) => head.getBoundingClientRect());
+    return Math.min(...heads.flatMap((h) => [h.top - box.top + past, box.bottom + past - h.bottom]));
+  });
+
+/** Two photos of each staff take long: in parts, so none nears the time limit on a busy computer. */
+const PART = 7;
+const PARTS = (['treble', 'bass'] as const).flatMap((clef) =>
+  Array.from({ length: Math.ceil(STAFF_CASES.length / PART) }, (_, i) => ({
+    name: `${clef}, part ${i + 1}`,
+    clef,
+    cases: STAFF_CASES.slice(i * PART, (i + 1) * PART),
+  })),
+);
+
+for (const { name, clef, cases } of [
+  ...PARTS,
+  { name: 'the Laboratório', clef: 'treble' as const, cases: LAB_CASES },
+]) {
+  test(`no staff cuts its clef or a note: ${name}`, async ({ page }, info) => {
     // the size of each staff is in the cases, not in the screen
     test.skip(info.project.name !== 'desktop');
     test.slow();
-    await page.goto('/');
-    await page.addScriptTag({ content: script });
+    await ready(page);
     const cut: string[] = [];
-    for (const staffCase of CASES) {
-      await page.evaluate(([c, one]) => window.showStaves(c, one), [clef, staffCase] as const);
-      const staves = page.locator('[data-steps]');
-      await expect(staves.locator('svg')).toHaveCount(staffCase.staves.length);
-      for (const staff of await staves.all()) {
-        // as drawn, and then with whatever the edge of the drawing hides, above and below
+    for (const staffCase of cases) {
+      for (const staff of await (await draw(page, clef, staffCase)).all()) {
         const svg = staff.locator('svg');
+        const notes = `${staffCase.name}, notes ${await staff.getAttribute('data-steps')}`;
+        expect(await airAroundHeads(svg), notes).toBeGreaterThanOrEqual(0.5);
+        // as drawn, and then with whatever the edge of the drawing hides, above and below
         const box = (await staff.boundingBox())!;
         const clip = { x: box.x, y: box.y - 25, width: box.width, height: box.height + 50 };
         const shown = await page.screenshot({ clip, fullPage: true });
         await svg.evaluate((el) => (el.style.cssText += 'overflow:visible;clip-path:inset(-60px 0)'));
         const whole = await page.screenshot({ clip, fullPage: true });
         const pixels = await changedPixels(page, [shown, whole]);
-        if (pixels > 0) cut.push(`${staffCase.name}, notes ${await staff.getAttribute('data-steps')}: ${pixels}px`);
+        if (pixels > 0) cut.push(`${notes}: ${pixels}px`);
         // the box keeps the place of the whole drawing, so nothing on the screen goes over it
         const sizes = await svg.evaluate((el) => [el.getBoundingClientRect().height, el.parentElement!.clientHeight]);
         expect(Math.abs(sizes[0]! - sizes[1]!), staffCase.name).toBeLessThanOrEqual(1);
@@ -142,3 +106,71 @@ for (const clef of ['treble', 'bass'] as const) {
     expect(cut).toEqual([]);
   });
 }
+
+/**
+ * The staves of T1 to T12 stay as they were before the Laboratório: what is shown and where each clef,
+ * sign and head is, recorded from `main` at 90ad0ca (notes | view | places). VexFlow measures its font
+ * in the browser, so a place may differ by less than half a unit from one system to another.
+ */
+test('without the options of the Laboratório, every staff is the one recorded', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  test.slow();
+  await ready(page);
+  const numbers = (text: string) =>
+    text
+      .split(/[ ,|]+/)
+      .filter(Boolean)
+      .map(Number);
+  for (const clef of ['treble', 'bass'] as const) {
+    for (const staffCase of STAFF_CASES) {
+      const staves = await draw(page, clef, staffCase);
+      const drawn = await staves.evaluateAll((all) =>
+        all.map((staff) => {
+          const svg = staff.querySelector('svg')!;
+          const places = [...svg.querySelectorAll('text')].map((t) => `${t.getAttribute('x')},${t.getAttribute('y')}`);
+          return [staff.getAttribute('data-steps'), svg.getAttribute('viewBox'), places.join(' ')].join(' | ');
+        }),
+      );
+      const recorded = (reference as Record<string, string[]>)[`${clef}, ${staffCase.name}`]!;
+      expect(drawn).toHaveLength(recorded.length);
+      drawn.forEach((staff, i) => {
+        const [now, before] = [numbers(staff), numbers(recorded[i]!)];
+        expect(now.length, recorded[i]).toBe(before.length);
+        const moved = Math.max(...now.map((n, j) => Math.abs(n - before[j]!)));
+        expect(moved, `${clef}, ${staffCase.name}: ${recorded[i]}`).toBeLessThan(0.5);
+      });
+    }
+  }
+});
+
+test('the names and the degrees under a row of 8 notes: 16px or more, and none touches another', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await ready(page);
+  for (const staffCase of LAB_CASES.filter(({ row }) => row)) {
+    for (const svg of await (await draw(page, 'treble', staffCase)).locator('svg').all()) {
+      const words = await svg.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const scale = box.width / (el as SVGSVGElement).viewBox.baseVal.width;
+        return [...el.querySelectorAll('text[font-weight="700"]')].map((text) => {
+          const { left, right, bottom } = text.getBoundingClientRect();
+          const size = Number(text.getAttribute('font-size')) * scale;
+          return {
+            left: left - box.left,
+            right: box.right - right,
+            end: right - box.left,
+            size,
+            line: Math.round(bottom),
+          };
+        });
+      });
+      for (const word of words) {
+        expect(word.size).toBeGreaterThanOrEqual(15.99);
+        expect(Math.min(word.left, word.right), staffCase.name).toBeGreaterThanOrEqual(0);
+        const after = words.filter((w) => w.line === word.line && w.left > word.left);
+        for (const next of after) expect(next.left - word.end, staffCase.name).toBeGreaterThan(0);
+      }
+    }
+  }
+});

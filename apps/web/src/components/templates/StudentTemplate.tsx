@@ -14,18 +14,23 @@ export function StudentTemplate({
   back,
   crumb,
   badge,
+  wide = false,
   children,
 }: {
   back?: { to: string; label: string };
   crumb?: string;
   /** Small tag at the right of the top bar ("Tarefa"). */
   badge?: ReactNode;
+  /** Room for two columns on a computer (the Laboratório). */
+  wide?: boolean;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
   const { signOut } = useAuth();
   return (
-    <div className="mx-auto flex min-h-full w-full max-w-xl flex-col gap-5 px-5 pt-4 pb-8 sm:pt-8">
+    <div
+      className={`mx-auto flex min-h-full w-full ${wide ? 'max-w-6xl' : 'max-w-xl'} flex-col gap-5 px-5 pt-4 pb-8 sm:pt-8`}
+    >
       <div className="-mx-2 flex min-h-12 items-center gap-2">
         {back ? (
           <>

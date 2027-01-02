@@ -38,7 +38,15 @@ Depois disso, **não cole o `app.yaml` inteiro de novo**: os textos de exemplo a
 **Etapas abertas por ambiente** (a API decide; o site só mostra o que ela diz): no componente **api**, a variável `STAGE_AVAILABILITY`, em Run time.
 - **Homologação:** `implemented`. Toda etapa construída (hoje T1 a T12) funciona como as outras em todos os fluxos: trilha, liberação, tarefas, Treino livre, Desafio do dia, Revisão e relatórios.
 - **Produção (quando existir):** `authorized`, que também é o valor quando a variável falta. Com `implemented` num site que não é o da homologação, a API se recusa a subir e a versão anterior continua no ar. Só abrem as etapas autorizadas pelo dono, listadas em `AUTHORIZED_STAGES` (`packages/games/src/trail/stages.ts`), hoje nenhuma.
-- O componente **web** não tem variável para isso. Se existirem `PREVIEW_PARTS` (api) ou `VITE_PREVIEW_PARTS` (web), de uma versão anterior, apague as duas.
+- O componente **web** não tem variável para as etapas. Se existirem `PREVIEW_PARTS` (api) ou `VITE_PREVIEW_PARTS` (web), de uma versão anterior, apague as duas.
+
+**Laboratório musical** (o site decide, na hora do build): no componente **web**, a variável `VITE_LAB_ENABLED`.
+1. No painel, abra o app e clique no componente **web**.
+2. Em **Settings › Environment Variables › Edit**, crie `VITE_LAB_ENABLED` com o valor `true`, tudo em minúsculas.
+3. Em **Scope**, escolha **Build time**. Não precisa marcar **Encrypt**: não é segredo.
+4. Salve. Como o valor entra no build, ele só vale depois de uma nova publicação do **web** (**Actions › Force rebuild and deploy**, se ela não começar sozinha).
+
+Para desligar, apague a variável e publique de novo. **Em produção, não crie.**
 
 ## 4. Conferir
 

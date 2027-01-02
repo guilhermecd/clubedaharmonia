@@ -4,7 +4,7 @@ import { TEACHER_HOME_PATH } from '../../pages/teacher-paths';
 import { Icon, Logo } from '../atoms';
 import { activeNav, teacherNav } from './teacher-nav';
 
-/** The five links, shared by the side menu and the drawer. `labelClass` hides the names when closed. */
+/** The links, shared by the side menu and the drawer. `labelClass` hides the names when closed. */
 export function TeacherNavLinks({
   classroomId,
   labelClass = '',

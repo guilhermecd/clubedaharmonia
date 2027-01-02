@@ -60,6 +60,10 @@ static_sites:
       - key: VITE_API_URL
         value: /api
         scope: BUILD_TIME
+      # homologação: the site has the Laboratório (production: not set, and it does not)
+      - key: VITE_LAB_ENABLED
+        value: 'true'
+        scope: BUILD_TIME
 
 ingress:
   rules:

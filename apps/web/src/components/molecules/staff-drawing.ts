@@ -37,6 +37,8 @@ export interface DrawnNote {
   barAfter?: boolean | undefined;
   /** An outline around the head: the note a question is about, told without another color or size. */
   outlined?: boolean | undefined;
+  /** A second line of text, above the label (the degree of a note, over its name). Only with `room`. */
+  upperLabel?: string | undefined;
 }
 
 /** VexFlow's code of each printed sign (none: no glyph). */
@@ -58,6 +60,17 @@ export const FIGURE_CODE: Readonly<Record<Figure, string>> = {
  */
 const nativeStem = ({ figure, stem }: DrawnNote): Stem | undefined =>
   figure !== undefined && isBeamable(figure) && stem && stem.side === stemSide(stem.direction) ? stem : undefined;
+
+/**
+ * Room chosen by the screen, in place of what the notes ask for (`tall`): ledger lines over and
+ * under the staff, as many as its notes may need, and lines of text under it. It is the same with or
+ * without notes, so the staff never jumps while they change.
+ */
+export interface StaffRoom {
+  above: number;
+  below: number;
+  textLines: 0 | 1 | 2;
+}
 
 /** Which sides of the staff have room for 2 ledger lines. */
 export type TallStaff = boolean | 'above' | 'below';
@@ -92,6 +105,8 @@ export interface StaffDrawing {
   regions?: StaffRegions | undefined;
   /** The notes (without stems) drawn as one attack, one over the other: two of an interval, three of a chord. */
   together?: boolean | undefined;
+  /** Room chosen by the screen, in place of `tall`. */
+  room?: StaffRoom | undefined;
 }
 
 /** T9: the numbers under the parts of a staff (the clef, the key signature, the time signature, a local sign). */
@@ -119,6 +134,8 @@ const LOWEST_NOTE_END = 4;
 /** A stem is 3 and a half spaces long; the one going out of the staff needs this room on each side. */
 const STEM_LENGTH = 3.5 * GAP;
 const STEM_MARGIN = 38;
+/** Pixels shown past the top and the bottom edge: the antialiasing of a note that ends right there. */
+const EDGE_PX = 1;
 /** Text size in units on a card 1.8× as big as the drawing, and the smallest size on screen, in px. */
 const TEXT_SIZE = 9;
 const MIN_TEXT_PX = 16;
@@ -146,6 +163,20 @@ export function staffHeight(
   if (!withText && tall === 'below') return 84 + LOWEST_NOTE_END;
   if (!withText && tall === 'above') return 84 + (clef === 'treble' ? TREBLE_CLEF_END : 0);
   return (withText ? 100 : 84) + (tall === true ? VIEW_TOP - TALL_VIEW_TOP + TALL_EXTRA : 0);
+}
+
+/** From the last ledger line to the far side of a ♯, ♭ or ♮ before a note on the space past it, taller than its head. */
+const PAST_LEDGER = GAP / 2 + 18;
+/** With `room`: the height of a line of text, for letters of 16px on a 360px phone. */
+const TEXT_LINE = 20;
+
+/** The part of the drawing a staff with `room` shows, and where its lines of text go (the last one first). */
+export function roomView({ above, below, textLines }: StaffRoom): { top: number; height: number; textY: number[] } {
+  const top = Math.min(VIEW_TOP, TOP_LINE - above * GAP - PAST_LEDGER);
+  // the treble clef goes under the staff as far as the view of a plain staff
+  const end = Math.max(VIEW_TOP + 84, BOTTOM_LINE + below * GAP + PAST_LEDGER);
+  const textY = Array.from({ length: textLines }, (_, i) => end + (textLines - i) * TEXT_LINE - 5);
+  return { top, height: end + textLines * TEXT_LINE - top, textY };
 }
 
 /** A stem, from the middle of the head, over or under it. */
@@ -205,6 +236,7 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
 
   const { width, lineColor, numbers, tall = false, stems = false } = drawing;
   const withText = drawing.notes.some((n) => n.label) || Boolean(drawing.regions);
+  const room = drawing.room && roomView(drawing.room);
   container.replaceChildren();
   const renderer = new Renderer(container as HTMLDivElement, Renderer.Backends.SVG);
   renderer.resize(width, VIEW_TOP + staffHeight(withText, undefined, tall, stems, drawing.clef));
@@ -291,7 +323,7 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
   // not `getSVGElement()`: it only finds drawings already on the page
   const groups = [...svg.querySelectorAll<SVGGElement>('.vf-stavenote')];
   drawing.notes.forEach((drawn, i) => {
-    const { opacity, label, stem, oldStem, color } = drawn;
+    const { opacity, label, upperLabel, stem, oldStem, color } = drawn;
     // in a chord every note has the same attack, and its own head
     const staveNote = staveNotes[together ? 0 : i]!;
     const group = groups[together ? 0 : i];
@@ -325,7 +357,9 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
     if (opacity !== undefined && !together) group?.setAttribute('opacity', String(opacity));
     if (label) {
       const x = staveNote.getAbsoluteX() + staveNote.getGlyphWidth() / 2;
-      addText(svg, textSize, label, x, BOTTOM_LINE + (stems ? STEM_MARGIN + 6 : TEXT_BELOW[String(tall)]!), lineColor);
+      const y = room?.textY[0] ?? BOTTOM_LINE + (stems ? STEM_MARGIN + 6 : TEXT_BELOW[String(tall)]!);
+      addText(svg, textSize, label, x, y, lineColor);
+      if (upperLabel && room?.textY[1]) addText(svg, textSize, upperLabel, x, room.textY[1], lineColor);
     }
   });
   if (header && drawing.regions) {
@@ -364,11 +398,15 @@ export async function drawStaff(container: HTMLElement, drawing: StaffDrawing): 
   if (numbers) top = TOP_LINE - NUMBERED_MARGIN;
   else if (stems) top = TOP_LINE - STEM_MARGIN;
   else if (tall) top = tall === true ? TALL_VIEW_TOP : ONE_SIDE_TOP[tall];
-  svg.setAttribute('viewBox', `0 ${top} ${width} ${staffHeight(withText, numbers, tall, stems, drawing.clef)}`);
+  const height = room?.height ?? staffHeight(withText, numbers, tall, stems, drawing.clef);
+  svg.setAttribute('viewBox', `0 ${room?.top ?? top} ${width} ${height}`);
   svg.removeAttribute('width');
   svg.removeAttribute('height');
   svg.setAttribute('aria-hidden', 'true');
   svg.style.width = '100%';
   svg.style.height = 'auto';
   svg.style.display = 'block';
+  // the highest note ends right on the edge of the drawing: its antialiasing needs the next pixel
+  svg.style.overflow = 'visible';
+  svg.style.clipPath = `inset(-${EDGE_PX}px 0)`;
 }

@@ -19,3 +19,4 @@ export * from './Select';
 export * from './Stamp';
 export * from './TextInput';
 export * from './TextLink';
+export * from './OptionButton';

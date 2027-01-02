@@ -22,3 +22,5 @@ export * from './key-signature';
 export * from './written-interval';
 export * from './minor-scale';
 export * from './triads';
+export * from './spelled-above';
+export * from './wide-interval';

@@ -151,3 +151,17 @@ Precedentes: PRs #30/#31, docs/diferencas-T4-v2.md e docs/implementacao-v2/fase-
 P01–52 e P105–366 registrados como aprovados no histórico disponível; P53–104 definições de trabalho sem recuperação literal integral, não declarar aprovação individual. P343–P366 aprovadas explicitamente nas mensagens de aprovação correspondentes. Registro específico T9 é fonte de decisões locais; não criar D novo. D19 permanece aberta para T10–T12; D11/D17 vigentes, D05/CP/híbrido experimentais. Preservar pendências T4 14/15 e TRA O09 sem atribuir causa. Publicação documental autorizada; nenhuma ativação, migração ou alteração de código autorizada.
 
 [Documentação T9](../trilha/T9-armaduras-de-clave/README.md)
+
+
+### Laboratório musical — 01/01/2027
+
+Guilherme aprovou o protótipo e a [especificação do Laboratório musical](../laboratorio/ESPECIFICACAO.md), que é a fonte oficial, e autorizou implementar a entrega 1.
+
+- **Substituído em 01/01/2027:** catálogo por etapa, lista reduzida de tônicas e adiamento dos acidentes dobrados ([conceito de 18/12/2026](../metodologia/LABORATORIO-DE-ESCALAS.md)); e a liberação gradual do Laboratório prevista nas fichas da [T9](../trilha/T9-armaduras-de-clave/FICHA.md) e da [T12](../trilha/T12-triades-e-cifras/FICHA.md). Tudo fica aberto a todos os usuários, desde a T1. O conteúdo pedagógico das fichas não muda.
+- **Continua valendo:** opcional, sem nota, sem progresso e sem evidência de domínio.
+- **Exceções só do Laboratório:** cifra em letras e acidentes dobrados antes da etapa que os ensina; graus da escala em romano na pauta; C° para o acorde de quatro notas.
+- **Pendências para o César e o Renan:**
+  - "Dó diminuto" é o acorde de quatro notas no Laboratório e a tríade na T12;
+  - graus em romano sem ♭ (a 3ª nota da escala menor é III, não ♭III), antes da entrega 2B.
+
+Não é validação pedagógica nem autorização para produção.

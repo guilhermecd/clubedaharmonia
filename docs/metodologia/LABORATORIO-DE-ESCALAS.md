@@ -1,5 +1,10 @@
 # Laboratório de Escalas — decisão conceitual
 
+> **Especificação vigente (01/01/2027):** [Laboratório musical](../laboratorio/ESPECIFICACAO.md). Este documento fica como registro do conceito e das ideias das etapas. Três pontos dele foram substituídos em 01/01/2027:
+> - **catálogo por etapa** (seções 1, 3 e 4, e a liberação por parte da extensão T9): tudo fica aberto a todos os usuários, desde a T1;
+> - **lista reduzida de tônicas** (seção 4): valem as 21 combinações de nota e alteração;
+> - **adiamento dos acidentes dobrados** (seção 4): entram, como "grafia menos usual".
+
 18/12/2026 · Conceito aprovado pelo proprietário do projeto nesta data. Especificação detalhada, validação e implementação pendentes. Este documento registra a decisão transversal; não substitui fichas ou configurações vigentes.
 
 ## 1. Finalidade e decisão aprovada

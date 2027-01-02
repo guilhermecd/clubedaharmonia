@@ -1,0 +1,560 @@
+<!doctype html>
+<!-- Referencia visual e de regras do Laboratorio musical (prototipo aprovado em 01/01/2027). Nao e codigo para copiar. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Laboratório musical</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: {{rootW}}; min-height: {{rootH}}; box-sizing: border-box; padding: {{rootPad}}; display: flex; flex-direction: column; gap: 14px; background: #FFFFFF; color: #14213D; font-family: Manrope, system-ui, sans-serif; font-size: 16px; line-height: 24px">
+
+<div style="display: flex; align-items: center; gap: 4px; margin-left: -12px">
+<a href="Inicio.dc.html" aria-label="Voltar ao início" style="display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; color: #14213D"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<h1 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 800; letter-spacing: -0.02em">Laboratório musical</h1>
+</div>
+
+<div role="group" aria-label="O que explorar" style="display: flex; gap: 2px; padding: 4px; border-radius: 12px; background: #F6F7F8; max-width: 640px">
+<sc-for list="{{tabs}}" as="tab" hint-placeholder-count="4">
+<button type="button" aria-pressed="{{tab.on}}" onClick="{{tab.pick}}" style="flex: 1 1 auto; min-height: 48px; padding: 0 5px; border: 0; border-radius: 8px; font: inherit; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; background: {{tab.bg}}; color: {{tab.fg}}">
+<sc-if value="{{tab.locked}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Fechado"><path d="M7 11V8a5 5 0 0110 0v3"></path><path d="M5.5 11h13v9h-13z"></path></svg></sc-if>
+<span>{{tab.label}}</span>
+</button>
+</sc-for>
+</div>
+
+<sc-if value="{{closed}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 24px; border: 1px solid #E3E6EC; border-radius: 16px; background: #F6F7F8">
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11V8a5 5 0 0110 0v3"></path><path d="M5.5 11h13v9h-13z"></path></svg>
+<h2 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 800">{{closedTitle}}</h2>
+<p style="margin: 0; font-size: 18px; line-height: 27px; font-weight: 500; color: #4A5468">{{closedText}}</p>
+</div>
+</sc-if>
+
+<sc-if value="{{open}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: {{bodyDir}}; gap: {{bodyGap}}; align-items: stretch">
+
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<section aria-label="Resultado" style="border: 1px solid #E3E6EC; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 2px 12px">
+<div style="min-width: 0; flex: 1 1 170px">
+<h2 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 800; letter-spacing: -0.02em">{{title}}</h2>
+<div style="font-weight: 600; color: #4A5468">{{subtitle}}</div>
+</div>
+<div style="font-size: {{symbolSize}}; line-height: 32px; font-weight: 800; white-space: nowrap">{{symbol}}</div>
+</div>
+<sc-if value="{{isRow}}" hint-placeholder-val="{{false}}">
+<svg viewBox="{{rowBox}}" style="width: 100%; max-width: {{rowMax}}; display: block" role="img" aria-label="{{staffLabel}}">
+<path d="M0 36H318M0 46H318M0 56H318M0 66H318M0 76H318" stroke="#14213D" stroke-width="1.2" fill="none"></path>
+<path d="{{clef}}" transform="translate(6 66)" fill="#14213D"></path>
+<path d="{{ledgers}}" stroke="#14213D" stroke-width="1.4" fill="none"></path>
+<sc-for list="{{drawn}}" as="n" hint-placeholder-count="8">
+<path d="{{n.box}}" fill="none" stroke="#E07A1F" stroke-width="2"></path>
+<g fill="{{n.color}}"><path d="{{n.sign}}" transform="{{n.signAt}}"></path><path d="{{n.head}}" transform="{{n.at}}"></path><text x="{{n.tx}}" y="116" text-anchor="middle" font-size="16" font-weight="800">{{n.roman}}</text><text x="{{n.tx}}" y="{{nameY}}" text-anchor="middle" font-size="16" font-weight="700">{{n.name}}</text></g>
+</sc-for>
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="7">
+<text x="{{s.x}}" y="{{s.y}}" text-anchor="middle" font-size="16" font-weight="{{s.w}}" fill="{{s.color}}">{{s.label}}</text>
+</sc-for>
+</svg>
+</sc-if>
+<sc-if value="{{isStack}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; align-items: center; gap: 12px">
+<svg viewBox="{{stackBox}}" style="flex: 0 0 {{staffW}}; min-width: 0; display: block" role="img" aria-label="{{staffLabel}}">
+<path d="M0 36H138M0 46H138M0 56H138M0 66H138M0 76H138" stroke="#14213D" stroke-width="1.2" fill="none"></path>
+<path d="{{clef}}" transform="translate(4 66)" fill="#14213D"></path>
+<path d="{{ledgers}}" stroke="#14213D" stroke-width="1.4" fill="none"></path>
+<sc-for list="{{drawn}}" as="n" hint-placeholder-count="3">
+<g fill="{{n.color}}"><path d="{{n.sign}}" transform="{{n.signAt}}"></path><path d="{{n.head}}" transform="{{n.at}}"></path></g>
+</sc-for>
+</svg>
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{parts}}" as="p" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 8px; min-height: {{partH}}">
+<span style="flex: none; min-width: 28px; height: 28px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-weight: 800; background: {{p.bg}}; color: {{p.fg}}">{{p.number}}</span>
+<span style="font-size: 20px; font-weight: 800">{{p.name}}</span>
+<span style="color: #4A5468; font-weight: 600; white-space: nowrap">{{p.role}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</section>
+
+<div style="overflow-x: auto; overscroll-behavior-x: contain">
+<div role="group" aria-label="Teclado" style="position: relative; display: flex; height: {{keyH}}; min-width: {{keysW}}">
+<sc-for list="{{whites}}" as="k" hint-placeholder-count="8">
+<button type="button" aria-label="{{k.aria}}" onClick="{{k.tap}}" style="flex: 1 1 0; min-width: 0; padding: 0 0 10px; border: 1px solid #4A5468; border-radius: 0 0 12px 12px; font: inherit; font-weight: 800; line-height: 20px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; background: {{k.bg}}; color: {{k.fg}}; box-shadow: {{k.ring}}"><span style="font-size: 20px">{{k.mark}}</span><span>{{k.name}}</span></button>
+</sc-for>
+<sc-for list="{{blacks}}" as="k" hint-placeholder-count="5">
+<button type="button" aria-label="{{k.aria}}" onClick="{{k.tap}}" style="position: absolute; top: 0; height: 58%; padding: 0 0 8px; border: 2px solid #FFFFFF; border-top: 0; border-radius: 0 0 8px 8px; font: inherit; font-size: {{k.size}}; line-height: 20px; font-weight: 800; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; box-sizing: border-box; left: {{k.left}}; width: {{k.width}}; background: {{k.bg}}; color: {{k.fg}}; box-shadow: {{k.ring}}">{{k.mark}}</button>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{drag}}" hint-placeholder-val="{{false}}"><div style="margin-top: -6px; font-weight: 600; color: #4A5468">Arraste o teclado para o lado.</div></sc-if>
+
+<div style="display: flex; gap: 10px">
+<button type="button" onClick="{{playA}}" style="flex: 1 1 0; min-height: 52px; border: 0; border-radius: 12px; background: #E07A1F; color: #14213D; font: inherit; font-size: 18px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"></path><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"></path></svg>{{playALabel}}</button>
+<button type="button" onClick="{{playB}}" style="flex: 1 1 0; min-height: 52px; border: 2px solid #14213D; border-radius: 12px; background: #FFFFFF; color: #14213D; font: inherit; font-size: 18px; font-weight: 800; cursor: pointer">{{playBLabel}}</button>
+</div>
+</div>
+
+<div style="flex: {{sideFlex}}; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<sc-if value="{{g.hasLabel}}" hint-placeholder-val="{{true}}"><div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700; color: #4A5468"><span>{{g.label}}</span><sc-if value="{{g.first}}" hint-placeholder-val="{{false}}"><button type="button" aria-label="Limpar esta aba e começar de novo" disabled="{{clean}}" onClick="{{clear}}" style="flex: 0 0 auto; min-height: 48px; padding: 0 16px 0 12px; border: 2px solid {{clearLine}}; border-radius: 12px; background: #FFFFFF; color: {{clearFg}}; font: inherit; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 6px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"></path></svg>Limpar</button></sc-if></div></sc-if>
+<div role="group" aria-label="{{g.say}}" style="display: grid; grid-template-columns: {{g.cols}}; gap: 6px">
+<sc-for list="{{g.items}}" as="o" hint-placeholder-count="5">
+<button type="button" aria-label="{{o.aria}}" aria-pressed="{{o.on}}" disabled="{{o.off}}" onClick="{{o.pick}}" style="position: relative; min-height: 48px; padding: 0 4px; border: 2px solid {{o.line}}; border-radius: 12px; background: {{o.bg}}; color: {{o.fg}}; font: inherit; font-weight: 700; cursor: pointer"><span>{{o.label}}</span><sc-if value="{{o.sub}}" hint-placeholder-val="{{false}}"><span style="display: block; font-weight: 500; padding-bottom: 4px">{{o.sub}}</span></sc-if><sc-if value="{{o.count}}" hint-placeholder-val="{{false}}"><span style="position: absolute; top: -9px; right: -3px; min-width: 24px; height: 24px; box-sizing: border-box; border: 2px solid #FFFFFF; border-radius: 12px; background: #E07A1F; color: #14213D; font-size: 16px; line-height: 20px; font-weight: 800; text-align: center">{{o.count}}</span></sc-if></button>
+</sc-for>
+</div>
+<sc-if value="{{g.note}}" hint-placeholder-val="{{false}}">
+<div role="status" style="display: flex; flex-direction: column; gap: 10px; margin-top: 4px; padding: 12px 14px; border: 2px solid #E07A1F; border-radius: 12px; background: #FFFFFF"><span style="font-weight: 600">{{g.note}}</span><button type="button" onClick="{{g.go}}" style="align-self: flex-start; min-height: 48px; padding: 0 18px; border: 0; border-radius: 12px; background: #14213D; color: #FFFFFF; font: inherit; font-weight: 800; cursor: pointer">{{g.goLabel}}</button></div>
+</sc-if>
+</div>
+</sc-for>
+<sc-if value="{{hasHint}}" hint-placeholder-val="{{true}}">
+<p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #E7EDF9; font-weight: 600">{{hint}}</p>
+</sc-if>
+<sc-if value="{{hintGo}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{hintGo}}" style="align-self: flex-start; min-height: 48px; padding: 0 18px; border: 2px solid #14213D; border-radius: 12px; background: #FFFFFF; color: #14213D; font: inherit; font-weight: 800; cursor: pointer">{{hintGoLabel}}</button></sc-if>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 48px; font-weight: 700; cursor: pointer"><input type="checkbox" checked="{{names}}" onChange="{{toggleNames}}" style="width: 24px; height: 24px; margin: 0; accent-color: #14213D">Mostrar os nomes nas teclas</label>
+</div>
+
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"aba":{"editor":"enum","options":["teclado","escalas","intervalos","acordes"],"default":"acordes"},"etapa":{"editor":"enum","options":["Trilha completa","Aluno na T12","Aluno na T8"],"default":"Trilha completa"},"wide":{"editor":"boolean","default":false},"$preview":{"width":390,"height":1540}}'>
+const SEMI = [0, 2, 4, 5, 7, 9, 11];
+const PT = ['Dó', 'Ré', 'Mi', 'Fá', 'Sol', 'Lá', 'Si'];
+const ABC = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+const ACC = { '-2': '♭♭', '-1': '♭', 0: '', 1: '♯', 2: '×' }; // × is how the double sharp looks on the staff, and it fits under the notes
+const G = {
+  clef: 'M15 -16.6C15 -17.1 15 -17.1 15.3 -17.4C19.6 -21.4 22.9 -26.5 22.9 -32.6C22.9 -36.1 21.9 -39.5 20.3 -41.9C19.7 -42.8 18.6 -43.9 18.2 -43.9C17.6 -43.9 16.4 -42.9 15.6 -42C12.6 -38.7 11.7 -33.7 11.7 -29.6C11.7 -27.2 12 -24.6 12.2 -23C12.3 -22.5 12.4 -22.4 11.9 -22C6.1 -17.3 0 -11.6 0 -3.5C0 3.5 4.8 10.1 14.6 10.1C15.5 10.1 16.5 10 17.3 9.8C17.8 9.8 17.8 9.7 17.9 10.2C18.4 12.9 19 16.4 19 18.2C19 24.2 15 24.9 12.6 24.9C10.5 24.9 9.4 24.2 9.4 23.7C9.4 23.4 9.8 23.3 10.7 23C12 22.7 13.4 21.6 13.4 19.3C13.4 17.1 12 15.2 9.6 15.2C6.9 15.2 5.3 17.3 5.3 19.8C5.3 22.4 6.8 26.3 12.9 26.3C15.6 26.3 20.8 25.1 20.8 18.3C20.8 16 20 12.2 19.6 9.8C19.5 9.3 19.6 9.3 20.1 9.1C24.2 7.5 26.8 4.1 26.8 -0.4C26.8 -5.6 23.1 -10.1 17.2 -10.1C16.2 -10.1 16.2 -10.1 16 -10.8ZM18.8 -37.7C20.1 -37.7 21.2 -36.6 21.2 -34.4C21.2 -30 17.4 -26.4 14.2 -23.6C14 -23.4 13.8 -23.4 13.7 -24C13.6 -25 13.5 -26.4 13.5 -27.6C13.5 -33.9 16.4 -37.7 18.8 -37.7ZM14.4 -10.5C14.6 -9.7 14.6 -9.8 13.8 -9.5C10.3 -8.3 8 -5.2 8 -1.8C8 1.8 9.9 4.4 12.6 5.3C13 5.4 13.4 5.6 13.7 5.6C14 5.6 14.2 5.4 14.2 5.1C14.2 4.8 13.9 4.7 13.6 4.6C11.9 3.9 10.7 2.2 10.7 0.3C10.7 -2 12.3 -3.7 14.7 -4.4C15.4 -4.5 15.4 -4.5 15.5 -4L17.5 7.9C17.6 8.3 17.6 8.3 17 8.4C16.3 8.6 15.5 8.6 14.7 8.6C7.7 8.6 3.2 4.8 3.2 -0.8C3.2 -3.2 3.6 -6.3 6.9 -10.1C9.3 -12.8 11.2 -14.2 13 -15.8C13.4 -16.1 13.5 -16 13.6 -15.6ZM17.2 -4.1C17.1 -4.6 17.2 -4.7 17.6 -4.7C20.9 -4.4 23.6 -1.7 23.6 1.8C23.6 4.4 22 6.4 19.8 7.5C19.3 7.8 19.2 7.8 19.2 7.3Z',
+  head: 'M8.6 -5C3.3 -5 0 -2.8 0 -0.1C0 2.6 2.3 5 8.2 5C14.8 5 16.9 2.7 16.9 -0.1C16.9 -2.9 12.4 -5 8.6 -5ZM4.4 -2.5C4.9 -3.9 6.4 -4.1 7.6 -4.1C10.4 -4.1 12.6 -1.2 12.6 1.2C12.6 2.5 12 3.6 10.7 3.9C10.3 4 9.9 4.1 9.5 4.1C8 4.1 6.6 3.1 5.7 2C4.9 1.1 4.3 -0.3 4.3 -1.6C4.3 -1.9 4.4 -2.2 4.4 -2.5Z',
+  '-1': 'M0.5 6.8C0.6 7 0.7 7 0.8 7C1 7 1.1 6.9 1.1 6.9C2.3 6.2 3.2 5.2 4.2 4.5C7.8 2 9 -0.4 9 -2.3C9 -4.6 7.3 -6 5.4 -6.1C4.8 -6.1 3.8 -5.8 3.2 -5.4C3 -5.2 2.6 -4.9 2.4 -4.9C2.3 -4.9 2.2 -4.9 2.2 -4.9C1.9 -5 1.7 -5.3 1.7 -5.6C1.8 -6.5 2 -16.1 2 -16.9C2 -17.3 1.6 -17.6 1.2 -17.6C0.7 -17.6 0 -17.2 0 -16.4C0 -16.4 0.2 6.4 0.5 6.8ZM1.9 3.2C1.9 3.2 1.8 0.8 1.8 -0.8C1.8 -1.4 1.8 -1.9 1.8 -2C2.1 -2.8 3.7 -4 4.6 -4C5.8 -4 6.3 -2.7 6.3 -1.7C6.3 0.5 4.4 2.6 2.7 3.7C2.6 3.8 2.4 3.8 2.3 3.8C2 3.8 1.9 3.4 1.9 3.2Z',
+  1: 'M9.5 -4.7C9.8 -4.8 10 -5.2 10 -5.4V-8.2C10 -8.4 9.8 -8.6 9.7 -8.6C9.6 -8.6 9.6 -8.6 9.5 -8.5C9.5 -8.5 8.7 -8.2 8.5 -8.2C8.2 -8.2 7.9 -8.4 7.9 -8.7V-13.6C7.9 -13.8 7.7 -14 7.4 -14C7 -14 6.7 -13.8 6.7 -13.6V-8.4C6.7 -8 6.6 -7.4 6.2 -7.2C5.7 -6.9 4.4 -6.4 3.7 -6.2C3.3 -6.2 3.2 -6.7 3.2 -7V-11.8C3.2 -12 2.9 -12.2 2.6 -12.2C2.2 -12.2 2 -12 2 -11.8V-6.4C2 -5.8 1.8 -5.4 1.5 -5.3C1.3 -5.2 0.5 -4.9 0.5 -4.9C0.2 -4.8 0 -4.5 0 -4.2V-1.4C0 -1.2 0.1 -1 0.4 -1L0.4 -1.1C0.5 -1.1 1.1 -1.3 1.4 -1.5C1.8 -1.5 2 -1.1 2 -0.8V3.2C2 3.6 1.8 4 1.6 4.1C1.3 4.2 0.5 4.5 0.5 4.5C0.2 4.6 0 4.9 0 5.2V8C0 8.2 0.1 8.4 0.4 8.4L0.4 8.3C0.5 8.3 1 8.1 1.4 8C1.4 7.9 1.5 7.9 1.5 7.9C1.8 7.9 2 8.4 2 8.6V13.5C2 13.7 2.2 13.9 2.5 13.9C2.9 13.9 3.2 13.7 3.2 13.5V7.9C3.2 7.4 3.4 7.1 3.6 7L6 6L6.2 6C6.5 6 6.7 6.5 6.7 6.7V11.7C6.7 12 7 12.2 7.2 12.2C7.7 12.2 7.9 12 7.9 11.7V6C7.9 5.7 8.1 5.2 8.4 5.1C8.6 5 9.5 4.7 9.5 4.7C9.8 4.6 10 4.2 10 4V1.2C10 1 9.8 0.8 9.7 0.8C9.6 0.8 9.6 0.8 9.5 0.9L8.4 1.3C8.2 1.3 7.9 1 7.9 0.6V-3.2C7.9 -3.4 8.1 -4.2 8.4 -4.3ZM6.7 1.8C6.5 2.6 4.6 3.4 3.7 3.4C3.4 3.4 3.2 3.3 3.2 3.2C3.1 3 3.1 2.2 3.1 1.2C3.1 0 3.1 -1.4 3.2 -1.8C3.3 -2.4 5.1 -3.3 6.1 -3.3C6.4 -3.3 6.6 -3.2 6.7 -3C6.8 -2.8 6.9 -1.8 6.9 -0.8C6.9 0.3 6.8 1.4 6.7 1.8Z',
+  0: 'M0 0',
+  '-2': 'M12.6 -6C11.8 -6 11.3 -5.8 10.7 -5.4C10.4 -5.2 10.1 -4.9 9.7 -4.9C9.6 -4.9 9.6 -4.9 9.5 -4.9C9.2 -5 9.1 -5.3 9.1 -5.6C9.1 -6.4 9.4 -16.1 9.4 -16.8C9.4 -17.3 9 -17.5 8.6 -17.5C8.1 -17.5 7.4 -17.1 7.4 -16.4C7.4 -16.4 7.4 -11 7.5 -5.4C6.9 -5.8 6.2 -6 5.4 -6H5.2C4.4 -6 4 -5.8 3.3 -5.4C3 -5.2 2.7 -4.9 2.4 -4.9C2.3 -4.9 2.2 -4.9 2.2 -4.9C1.9 -5 1.7 -5.3 1.7 -5.6C1.7 -6.4 2 -16.1 2 -16.8C2 -17.3 1.6 -17.5 1.2 -17.5C0.7 -17.5 0 -17.1 0 -16.4C0 -16.4 0.2 6.4 0.5 6.8C0.6 7 0.7 7 0.8 7C1 7 1.1 6.9 1.1 6.9C2.3 6.3 3.3 5.2 4.2 4.5C5.7 3.4 6.8 2.4 7.6 1.4C7.7 4.4 7.8 6.7 7.9 6.8C8 7 8.1 7 8.2 7C8.3 7 8.4 6.9 8.4 6.9C9.7 6.3 10.6 5.2 11.6 4.5C15.2 2 16.4 -0.4 16.4 -2.3C16.4 -4.5 14.7 -6 12.8 -6ZM2.7 3.7C2.6 3.8 2.4 3.8 2.3 3.8C2 3.8 1.9 3.4 1.9 3.2C1.9 3.2 1.8 0.8 1.8 -0.7C1.8 -1.4 1.8 -1.8 1.8 -2C2.1 -2.8 3.7 -4 4.7 -4C5.9 -4 6.3 -2.6 6.3 -1.6C6.3 0.6 4.5 2.6 2.7 3.7ZM10 3.7C9.9 3.8 9.8 3.8 9.7 3.8C9.4 3.8 9.2 3.4 9.2 3.2C9.2 3.2 9.1 0.4 9.1 -1.1C9.1 -1.5 9.1 -1.9 9.2 -2C9.4 -2.8 11.1 -4 12 -4C12.4 -4 12.8 -3.9 13 -3.6C13.4 -3.1 13.6 -2.4 13.6 -1.6C13.6 0.6 11.8 2.6 10 3.7Z',
+  2: 'M7.6 1.3C7.2 1 5.7 0.2 5.7 -0C5.7 -0.6 7 -1.2 7.6 -1.4C7.6 -1.4 7.7 -1.4 7.7 -1.4L8 -1.4C8.4 -1.4 9.2 -1.4 9.6 -1.8C9.8 -2 9.9 -2.6 9.9 -3.2C9.9 -4.8 9.8 -5.1 8.1 -5.1C7.4 -5.1 6.7 -5 6.5 -4.8C6.3 -4.7 6.3 -4 6.3 -3.2C6.1 -2.8 5.4 -1.4 5 -1.4C4.4 -1.4 3.8 -2.7 3.6 -3.2C3.6 -3.9 3.5 -4.6 3.3 -4.8C3.1 -5 2.5 -5.1 1.8 -5.1C1.2 -5.1 0.4 -5 0.2 -4.8C0.1 -4.7 0 -4 0 -3.3C0 -2.6 0.1 -1.9 0.2 -1.8C0.5 -1.5 1.2 -1.4 1.9 -1.4C2 -1.4 2.2 -1.4 2.3 -1.4C2.7 -1.2 4.2 -0.4 4.2 -0.1C4.2 0.4 2.9 1.1 2.3 1.3H1.9C1.2 1.3 0.4 1.4 0.2 1.6C0.1 1.7 0 2.4 0 3.1C0 3.8 0.1 4.5 0.2 4.6C0.5 4.8 1.1 5 1.8 5C2.4 5 3 4.9 3.3 4.6C3.5 4.4 3.6 3.7 3.6 3.1C3.6 3 3.6 3 3.7 2.9C3.9 2.4 4.4 1.2 4.9 1.2C5.4 1.2 6.1 2.5 6.3 3.1C6.3 3.8 6.3 4.5 6.5 4.6C6.8 4.8 7.4 5 8.1 5C9.6 5 9.9 4.6 9.9 3.2C9.9 2.5 9.8 1.8 9.6 1.6C9.4 1.4 8.7 1.3 8 1.3Z'
+};
+const SIGNS = [[1, '♯ Sustenido'], [0, '♮ Bequadro'], [-1, '♭ Bemol']];
+/** Written with at most one sign in each note: a double sharp or flat is not taught yet. */
+const simple = (list) => list.every((n) => Math.abs(n.a) <= 1);
+const EARLY = ['0,0', '1,0', '2,0', '3,0', '4,0', '5,0', '2,-1', '6,-1'];
+/** Tone of a chord: [names counted, semitones, degree label, short name]. */
+const T = {
+  '1': [0, 0, '1', 'fundamental'], '2': [1, 2, '2', '2ª maior'], 'm3': [2, 3, '♭3', '3ª menor'], '3': [2, 4, '3', '3ª maior'], '4': [3, 5, '4', '4ª justa'],
+  '♭5': [4, 6, '♭5', '5ª dim.'], '5': [4, 7, '5', '5ª justa'], '♯5': [4, 8, '♯5', '5ª aum.'],
+  '6': [5, 9, '6', '6ª maior'], '°7': [6, 9, '♭♭7', '7ª dim.'], '7': [6, 10, '♭7', '7ª menor'], '7M': [6, 11, '7', '7ª maior'],
+  '♭9': [8, 13, '♭9', '9ª menor'], '9': [8, 14, '9', '9ª maior'], '♯9': [8, 15, '♯9', '9ª aum.'], '11': [10, 17, '11', '11ª justa'], '♯11': [10, 18, '♯11', '11ª aum.'],
+  '♭13': [12, 20, '♭13', '13ª menor'], '13': [12, 21, '13', '13ª maior']
+};
+const BASES = {
+  'Maior': { tones: ['1', '3', '5'], say: 'maior' },
+  'Menor': { tones: ['1', 'm3', '5'], say: 'menor' },
+  'Diminuta': { tones: ['1', 'm3', '♭5'], say: 'menor' },
+  'Aumentada': { tones: ['1', '3', '♯5'], say: 'maior' },
+  '4ª suspensa': { tones: ['1', '4', '5'], say: '4' },
+  '2ª suspensa': { tones: ['1', '2', '5'], say: '2' }
+};
+/** The °7 is not here: it is a whole chord (the diminished one), in Prontos. */
+const SEVENTHS = ['6', '7', '7M'];
+const TENSIONS = ['♭9', '9', '♯9', '11', '♯11', '♭13', '13'];
+const LONG = { '6': '6ª', '7': '7ª', '7M': '7ª maior', '°7': '7ª diminuta', '♭9': '9ª menor', '9': '9ª', '♯9': '9ª aumentada', '11': '11ª', '♯11': '11ª aumentada', '♭13': '13ª menor', '13': '13ª' };
+/** A seventh or a tension that would repeat a tone the chord already has stays out. */
+const fits = (x, c) => {
+  const b = c.base, low = b === 'Menor' || b === 'Diminuta';
+  if (x === '°7') return b === 'Diminuta';
+  if (x === '6') return b !== 'Diminuta';
+  if (x === '9') return b !== '2ª suspensa';
+  if (x === '♯9') return !low;
+  if (x === '11') return b !== '4ª suspensa';
+  if (x === '♯11') return b !== 'Diminuta';
+  if (x === '♭13') return b !== 'Aumentada';
+  if (x === '13') return c.seventh !== '6' && c.seventh !== '°7';
+  return true;
+};
+/** The chord with only what fits together, in order. */
+const tidy = (c) => {
+  const seventh = c.seventh && fits(c.seventh, c) ? c.seventh : null;
+  return { base: c.base, seventh, tensions: TENSIONS.filter((t) => c.tensions.includes(t) && fits(t, { base: c.base, seventh })) };
+};
+/** Tapping a tension: a natural one and its altered ones replace each other. */
+const toggleTension = (list, t) => {
+  if (list.includes(t)) return list.filter((x) => x !== t);
+  const num = (x) => x.replace(/[♭♯]/, '');
+  return list.filter((x) => num(x) !== num(t) || (num(t) === '9' && t !== '9' && x !== '9')).concat(t);
+};
+const tonesOf = (c) => [...BASES[c.base].tones, ...(c.seventh ? [c.seventh] : []), ...c.tensions];
+/** What goes after the letter: 7M, m7(♭5), °, 7(4), 7(♭9,13), (add9)... */
+const markOf = (c) => {
+  const { base, seventh, tensions } = c, add = [];
+  if (seventh === '°7') return '°' + (tensions.length ? `(${tensions.join(',')})` : '');
+  const minor = base === 'Menor' || base === 'Diminuta';
+  let m = minor ? 'm' : '';
+  if (seventh === '7M' && minor) add.push('7M'); else if (seventh) m += seventh;
+  if (base === '4ª suspensa') { if (seventh) add.push('4'); else m += '4'; }
+  if (base === '2ª suspensa') { if (seventh) add.push('2'); else m += '2'; }
+  if (base === 'Diminuta') add.push('♭5');
+  if (base === 'Aumentada') add.push('♯5');
+  tensions.forEach((t, i) => add.push((!seventh && i === 0 ? 'add' : '') + t));
+  return m + (add.length ? `(${add.join(',')})` : '');
+};
+const join = (list) => list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' e ' + list[list.length - 1];
+/** The name reads the symbol: Cm(♭5) is "menor com 5ª diminuta"; "diminuto" alone is the chord of four notes, °7. */
+const nameOf = (c) => {
+  const more = c.tensions.map((t) => LONG[t]), plus = (list) => list.length ? ' com ' + join(list) : '';
+  if (c.seventh === '°7') return 'diminuto' + plus(more);
+  if (c.base === 'Diminuta' && c.seventh === '7') return 'meio-diminuto' + plus(more);
+  const own = { 'Diminuta': ['5ª diminuta'], 'Aumentada': ['5ª aumentada'], '4ª suspensa': ['4ª'], '2ª suspensa': ['2ª'] }[c.base] || [];
+  const extra = [...own, ...(c.seventh ? [LONG[c.seventh]] : []), ...more];
+  const first = c.base === 'Menor' || c.base === 'Diminuta' ? 'menor' : extra.length ? '' : 'maior';
+  return (first + plus(extra)).trim();
+};
+const BASE_LABEL = { 'Diminuta': 'Tríade diminuta', 'Aumentada': 'Tríade aumentada' };
+/** The choices of the full builder: the diminished triad and the two chords of four notes built on it, each on its own. */
+const CHOICES = [
+  ['Maior', { base: 'Maior' }], ['Menor', { base: 'Menor' }],
+  ['Tríade diminuta', { base: 'Diminuta', seventh: null }], ['Aumentado', { base: 'Aumentada' }],
+  ['Diminuto', { base: 'Diminuta', seventh: '°7' }], ['Meio-diminuto', { base: 'Diminuta', seventh: '7' }],
+  ['4ª suspensa', { base: '4ª suspensa' }], ['2ª suspensa', { base: '2ª suspensa' }]
+];
+const TRIAD_NAME = { 'Maior': 'Tríade maior', 'Menor': 'Tríade menor', ...BASE_LABEL };
+const hintOf = (c, r) => {
+  const R = letter(r), { base, seventh: v, tensions } = c, six = letter(above(r, 5, 9));
+  if (tensions.length) return 'As tensões passam da oitava: a 9ª é a 2ª uma oitava acima, a 11ª é a 4ª e a 13ª é a 6ª.';
+  if (v === '°7') return `É o acorde diminuto, de quatro notas. Você também pode encontrar ${R}°7 ou ${R}dim7.`;
+  if (v === '6') return base === 'Maior' ? `${R}6 tem as mesmas notas de ${six}m7. O que muda é qual delas é a fundamental.` : base === 'Menor' ? `${R}m6 tem as mesmas notas de ${six}m7(♭5). O que muda é qual delas é a fundamental.` : 'A 6ª entra junto com as outras notas, sem tirar nenhuma.';
+  if (base === '4ª suspensa') return `A 4ª entra no lugar da terça. Você também pode encontrar ${R}${v || ''}sus4.`;
+  if (base === '2ª suspensa') return `A 2ª entra no lugar da terça. Você também pode encontrar ${R}${v || ''}sus2.`;
+  if (v === '7' && base === 'Diminuta') return `É o acorde meio-diminuto. Você também pode encontrar ${R}ø ou ${R}m7♭5.`;
+  if (v === '7') return 'Na cifra, o 7 sozinho é sempre a 7ª menor. A 7ª maior se escreve 7M.';
+  if (v === '7M') return base === 'Maior' ? `Você também pode encontrar ${R}maj7, ${R}M7 ou ${R}Δ7. É o mesmo acorde.` : 'O 7M é a 7ª maior: fica meio tom abaixo da oitava.';
+  return { 'Maior': `Você também pode encontrar ${R}maj ou ${R}M. É o mesmo acorde.`, 'Menor': `Você também pode encontrar ${R}min ou ${R}−. É o mesmo acorde.`, 'Diminuta': `Não é o mesmo que ${R}°, o diminuto de quatro notas. Mas alguns materiais escrevem ${R}° ou ${R}dim também para esta tríade.`, 'Aumentada': `Você também pode encontrar ${R}aug, ${R}aum ou ${R}+. É o mesmo acorde.` }[base];
+};
+const chordOf = (base, seventh = null, tensions = []) => ({ base, seventh, tensions });
+const READY = [chordOf('Maior', '7M'), chordOf('Maior', '7'), chordOf('Menor', '7'), chordOf('Diminuta', '7'), chordOf('Diminuta', '°7'), chordOf('Maior', '6'), chordOf('4ª suspensa', '7'), chordOf('Maior', '7M', ['9']), chordOf('Maior', '7', ['♭9', '♭13'])];
+/** The bass and the notes over it, from the lowest: the first octave turns, the tensions stay on top. */
+const voice = (r, c, bass) => {
+  const all = tonesOf(c).map((id) => ({ ...above(r, T[id][0], T[id][1]), id }));
+  const up = (n, k) => ({ ...n, o: n.o + k, midi: n.midi + 12 * k });
+  const b = all.find((n) => n.id === bass), tension = T[bass][1] > 12;
+  const list = tension ? [up(b, -Math.ceil((T[bass][1] + 1) / 12)), ...all.filter((n) => n !== b)] : all.map((n) => T[n.id][1] < T[bass][1] ? up(n, 1) : n);
+  list.sort((x, y) => x.midi - y.midi || x.l - y.l);
+  // the octave that needs the fewest extra lines on the staff
+  const pos = (n) => n.l + 7 * (n.o - 4) - 2;
+  const out = (k) => Math.max(0, pos(list[list.length - 1]) + 7 * k - 9) + Math.max(0, -2 - pos(list[0]) - 7 * k);
+  const k = [0, -1, 1].sort((x, y) => out(x) - out(y) || Math.abs(x) - Math.abs(y))[0];
+  return list.map((n) => up(n, k));
+};
+const SCALES = {
+  'Maior': { st: [0, 2, 4, 5, 7, 9, 11, 12], say: 'maior', hint: 'Toda escala maior segue o mesmo desenho: T–T–ST–T–T–T–ST. Mude a tônica e compare.' },
+  'Menor natural': { st: [0, 2, 3, 5, 7, 8, 10, 12], say: 'menor natural', hint: 'O 3º, o 6º e o 7º graus ficam meio tom abaixo dos da escala maior.' },
+  'Menor harmônica': { st: [0, 2, 3, 5, 7, 8, 11, 12], say: 'menor harmônica', hint: 'Compare com a natural: só o 7º grau sobe meio tom. Ouça a distância entre o 6º e o 7º.' },
+  'Menor melódica': { st: [0, 2, 3, 5, 7, 9, 11, 12], say: 'menor melódica', hint: 'Subindo, o 6º e o 7º graus sobem meio tom. Descendo, ela volta a ser a natural.' },
+  'Jônio': { st: [0, 2, 4, 5, 7, 9, 11, 12], say: 'jônio', mode: 0, own: [] },
+  'Dórico': { st: [0, 2, 3, 5, 7, 9, 10, 12], say: 'dórico', mode: 1, own: [6], like: 'a menor natural com a 6ª maior' },
+  'Frígio': { st: [0, 1, 3, 5, 7, 8, 10, 12], say: 'frígio', mode: 2, own: [2], like: 'a menor natural com a 2ª menor' },
+  'Lídio': { st: [0, 2, 4, 6, 7, 9, 11, 12], say: 'lídio', mode: 3, own: [4], like: 'a escala maior com a 4ª aumentada' },
+  'Mixolídio': { st: [0, 2, 4, 5, 7, 9, 10, 12], say: 'mixolídio', mode: 4, own: [7], like: 'a escala maior com a 7ª menor' },
+  'Eólio': { st: [0, 2, 3, 5, 7, 8, 10, 12], say: 'eólio', mode: 5, own: [] },
+  'Lócrio': { st: [0, 1, 3, 5, 6, 8, 10, 12], say: 'lócrio', mode: 6, own: [2, 5], like: 'a menor natural com a 2ª menor e a 5ª diminuta' }
+};
+const isMode = (m) => SCALES[m].mode !== undefined;
+/** What a Greek mode is, and the major scale with the same notes. `own` holds its characteristic degrees. */
+const modeInfo = (l, a, m) => {
+  const { mode, own, like } = SCALES[m], r = pitch(l, a, 4), n = SCALES[m].st.map((st, i) => above(r, i, st));
+  const from = mode === 0 ? r : above(r, 7 - mode, 12 - SCALES['Maior'].st[mode]), major = `${say(from)} maior`;
+  const what = mode === 0 ? `É a própria escala de ${major}, com outro nome.` : mode === 5 ? `É a própria ${say(r)} menor natural, com outro nome.` : `É ${like}: ${join(own.map((d) => say(n[d - 1])))}, no contorno laranja.`;
+  return { to: [from.l, from.a], label: `Comparar com ${major}`, text: what + (mode === 0 ? '' : ` Usa as mesmas notas de ${major}, começando no ${say(r)}.`) };
+};
+const INTERVALS = [['2m', 1, 1, '2ª menor'], ['2M', 1, 2, '2ª maior'], ['3m', 2, 3, '3ª menor'], ['3M', 2, 4, '3ª maior'], ['4J', 3, 5, '4ª justa'], ['4A', 3, 6, '4ª aumentada'], ['5d', 4, 6, '5ª diminuta'], ['5J', 4, 7, '5ª justa'], ['6m', 5, 8, '6ª menor'], ['6M', 5, 9, '6ª maior'], ['7m', 6, 10, '7ª menor'], ['7M', 6, 11, '7ª maior'], ['8J', 7, 12, '8ª justa'],
+  ['1J', 0, 0, 'Uníssono justo'], ['1A', 0, 1, 'Uníssono aumentado'], ['2d', 1, 0, '2ª diminuta'], ['2A', 1, 3, '2ª aumentada'], ['3d', 2, 2, '3ª diminuta'], ['3A', 2, 5, '3ª aumentada'], ['4d', 3, 4, '4ª diminuta'],
+  ['5A', 4, 8, '5ª aumentada'], ['6d', 5, 7, '6ª diminuta'], ['6A', 5, 10, '6ª aumentada'], ['7d', 6, 9, '7ª diminuta'], ['7A', 6, 12, '7ª aumentada'], ['8d', 7, 11, '8ª diminuta'], ['8A', 7, 13, '8ª aumentada'],
+  ['9m', 8, 13, '9ª menor'], ['9M', 8, 14, '9ª maior'], ['9A', 8, 15, '9ª aumentada'], ['10m', 9, 15, '10ª menor'], ['10M', 9, 16, '10ª maior'], ['11J', 10, 17, '11ª justa'], ['11A', 10, 18, '11ª aumentada'],
+  ['12d', 11, 18, '12ª diminuta'], ['12J', 11, 19, '12ª justa'], ['12A', 11, 20, '12ª aumentada'], ['13m', 12, 20, '13ª menor'], ['13M', 12, 21, '13ª maior'], ['14m', 13, 22, '14ª menor'], ['14M', 13, 23, '14ª maior'], ['15J', 14, 24, '15ª justa']];
+/** The three sets of intervals. The 4A and the 5d are in two: they are the altered ones that come up the most. */
+const IV_SETS = [
+  ['Principais', ['1J', '2m', '2M', '3m', '3M', '4J', '4A', '5d', '5J', '6m', '6M', '7m', '7M', '8J']],
+  ['Aum. e dim.', ['1A', '2d', '2A', '3d', '3A', '4d', '4A', '5d', '5A', '6d', '6A', '7d', '7A', '8d', '8A'], 'Aumentados e diminutos'],
+  ['Compostos', INTERVALS.filter((v) => v[1] > 7).map((v) => v[0]), 'Compostos, maiores que a oitava']
+];
+const ivOf = (code) => INTERVALS.findIndex((v) => v[0] === code);
+const ivHint = (iv, r, t) => {
+  const [code, count, st, name] = iv, plain = IV_SETS[0][1].filter((c) => !/[Ad]$/.test(c)).concat('9m').map((c) => INTERVALS[ivOf(c)]);
+  if (count > 7) return `É a ${INTERVALS.find((v) => v[1] === count - 7 && v[2] === st - 12)[3]} uma oitava acima.`;
+  if (code === '1J') return 'É a mesma nota, na mesma altura.';
+  if (st === 6) return 'A 4A e a 5d usam as mesmas teclas. O nome muda porque muda a quantidade de notas contadas.';
+  if (/[Ad]$/.test(code)) {
+    const same = plain.find((v) => v[2] === st), whole = /[1458]/.test(code), many = `${count + 1} ${count ? 'nomes' : 'nome'}`;
+    const from = code.endsWith('A') ? `um semitom a mais que ${count ? (whole ? 'a justa' : 'a maior') : 'o justo'}` : `um semitom a menos que ${whole ? 'a justa' : 'a menor'}`;
+    return `Tem ${from}. Soa como ${same[0] === '1J' ? 'o uníssono' : `a ${same[3]}`}, mas de ${say(r)} até ${say(t)} contamos ${many}.`;
+  }
+  return `Conte os nomes, de ${say(r)} até ${say(t)}: são ${count + 1}. Por isso é uma ${count + 1}ª.`;
+};
+const natural = (l, o) => 12 * (o + 1) + SEMI[l];
+const pitch = (l, a, o) => ({ l, a, o, midi: natural(l, o) + a });
+const above = (r, steps, st) => { const k = r.l + steps, l = k % 7, o = r.o + Math.floor(k / 7); return pitch(l, r.midi + st - natural(l, o), o); };
+/** A scale is open when it has no doubled sign. A harmonic or melodic minor follows its natural one: only the raised 6th and 7th may be doubled, as in Sol♯ menor. */
+const open = (l, a, m) => [m, m === 'Menor harmônica' || m === 'Menor melódica' ? 'Menor natural' : m].some((k) => simple(SCALES[k].st.map((st, i) => above(pitch(l, a, 4), i, st))));
+/** Why a scale stays closed, and the one with the same keys that is used instead. */
+const closedScale = (l, a, m) => {
+  const r = pitch(l, a, 4), twice = SCALES[m].st.slice(0, 7).map((st, i) => above(r, i, st)).filter((n) => Math.abs(n.a) > 1);
+  const to = [0, 1, -1].flatMap((y) => PT.map((_, x) => [x, y])).find(([x, y]) => (pitch(x, y, 4).midi - r.midi) % 12 === 0 && open(x, y, m));
+  const many = twice.length > 1, sign = twice[0].a > 0 ? (many ? 'dobrados sustenidos' : 'dobrado sustenido') : (many ? 'dobrados bemóis' : 'dobrado bemol');
+  const other = `${say(pitch(...to, 4))} ${SCALES[m].say}`;
+  return { to, label: `Ver ${other}`, text: `${say(r)} ${SCALES[m].say} teria ${['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete'][twice.length]} ${sign}: ${join(twice.map(say))}. Na prática, usamos ${other}, que tem as mesmas teclas.` };
+};
+const say = (n) => PT[n.l] + ACC[n.a];
+const letter = (n) => ABC[n.l] + ACC[n.a];
+const KEYNAME = ['Dó', 'Dó♯ ou Ré♭', 'Ré', 'Ré♯ ou Mi♭', 'Mi', 'Fá', 'Fá♯ ou Sol♭', 'Sol', 'Sol♯ ou Lá♭', 'Lá', 'Lá♯ ou Si♭', 'Si'];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+const isWhite = (m) => SEMI.includes(m % 12);
+
+class Component extends DCLogic {
+  state = { tab: null, root: [0, 0], chord: { base: 'Maior', seventh: '7M', tensions: [] }, step: 'tensoes', bass: '1', sTonic: [1, 0], mode: 'Maior', start: [0, 0], size: 3, free: [60, 64, 67], spell: 1, lit: null, down: false, names: true, why: null, family: null, back: null, ivSet: null };
+
+  componentWillUnmount() { this.stop(); }
+
+  stop() {
+    (this.timers || []).forEach(clearTimeout);
+    this.timers = [];
+    if (this.out && this.ctx) { this.out.gain.setTargetAtTime(0, this.ctx.currentTime, 0.02); this.out = null; }
+  }
+
+  /** Each item: one midi or a list sounding together. `show` lights the keys. */
+  play(items, gap, after) {
+    this.stop();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    this.ctx = this.ctx || new AC();
+    const ctx = this.ctx;
+    if (ctx.resume) ctx.resume();
+    const out = ctx.createGain();
+    out.gain.value = 0.22;
+    out.connect(ctx.destination);
+    this.out = out;
+    const t0 = ctx.currentTime + 0.05;
+    items.forEach((item, i) => {
+      const group = [].concat(item), t = t0 + i * gap, len = items.length === 1 ? 2 : Math.max(0.9, gap * 1.6);
+      group.forEach((m) => [[1, 1], [2, 0.35], [3, 0.12]].forEach(([h, v]) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = 440 * Math.pow(2, (m - 69) / 12) * h;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(v / Math.sqrt(group.length), t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.001, t + len / h);
+        o.connect(g); g.connect(out); o.start(t); o.stop(t + len);
+      }));
+      this.timers.push(setTimeout(() => this.setState({ lit: group }), 50 + i * gap * 1000));
+    });
+    this.timers.push(setTimeout(() => this.setState({ lit: null, ...(after || {}) }), 50 + (items.length === 1 ? 1200 : items.length * gap * 1000)));
+  }
+
+  change(patch) { this.stop(); this.setState({ lit: null, down: false, why: null, back: null, ...patch }); }
+
+  renderVals() {
+    const s = this.state, wide = this.props.wide === true, early = this.props.etapa === 'Aluno na T8';
+    const tab = s.tab || this.props.aba || 'acordes';
+    const chip = (label, on, pick, off, sub = '') => ({ label, sub, count: '', aria: sub ? `${label}, ${sub}` : label, on, pick, off: !!off, bg: on ? '#E7EDF9' : off ? '#F6F7F8' : '#FFFFFF', fg: off ? '#818895' : '#14213D', line: on ? '#14213D' : '#E3E6EC' });
+    const grid = (n) => `repeat(${n}, minmax(0, 1fr))`;
+    const lockedTab = { intervalos: early, acordes: early };
+    const tabs = [['teclado', 'Teclado'], ['escalas', 'Escalas'], ['intervalos', 'Intervalos'], ['acordes', 'Acordes']].map(([id, label]) => ({
+      label, on: id === tab, locked: !!lockedTab[id], bg: id === tab ? '#14213D' : 'transparent', fg: id === tab ? '#FFFFFF' : '#4A5468', pick: () => this.change({ tab: id })
+    }));
+    const closed = !!lockedTab[tab];
+    /** The 7 names and the 3 signs. A name keeps the sign when it can, or takes the first that fits. */
+    const notePicker = (label, now, field, ok) => [
+      { label, cols: grid(7), items: PT.map((k, l) => chip(k, l === now[0], () => this.change({ [field]: [l, [now[1], 0, -1, 1].find((a) => ok(l, a)) ?? 0] }))) },
+      { label: '', say: 'Sinal da nota', cols: grid(3), items: SIGNS.map(([a, k]) => chip(k, a === now[1], () => this.change({ [field]: [now[0], a] }), !ok(now[0], a))) }
+    ];
+
+    let notes = [], marks = [], parts = [], steps = [], groups = [], title = '', subtitle = '', symbol = '', hint = '', row = false;
+    let own = [], hintGo = null, hintGoLabel = '';
+    let playA, playB, playALabel = 'Ouvir juntas', playBLabel = 'Uma a uma';
+
+    if (tab === 'acordes') {
+      const only = this.props.etapa === 'Aluno na T12', c = only ? chordOf(BASES[s.chord.base].say.length > 1 ? s.chord.base : 'Maior') : s.chord, [l, a] = s.root, r = pitch(l, a, 4), R = letter(r);
+      // up to a double sharp or flat: a triple one is never written
+      const has = (x, y, ch) => tonesOf(ch).every((id) => Math.abs(above(pitch(x, y, 4), T[id][0], T[id][1]).a) <= 2);
+      const ids = tonesOf(c), bass = ids.includes(s.bass) ? s.bass : '1';
+      notes = voice(r, c, bass);
+      marks = notes.map((n) => T[n.id][2]);
+      parts = notes.map((n) => ({ midi: n.midi, number: T[n.id][2], name: say(n), role: T[n.id][3] })).reverse();
+      title = `${say(r)} ${nameOf(c)}`;
+      const low = notes[0], close = ids.filter((id) => T[id][1] < 12);
+      // the 9th in the bass is the 4th inversion only when the chord has its seventh
+      const turnOf = (id) => T[id][0] === 8 && /7/.test(c.seventh || '') ? 4 : close.indexOf(id), turn = turnOf(bass);
+      const turnName = (id) => id === '1' ? 'fundamental' : turnOf(id) > 0 ? `${turnOf(id)}ª inversão` : `${T[id][0] + 1}ª no baixo`;
+      const kind = ids.length === 3 && TRIAD_NAME[c.base] || `${ids.length} notas`;
+      subtitle = kind + (bass === '1' ? '' : turn > 0 ? `, ${turn}ª inversão` : `, baixo em ${say(low)}`);
+      symbol = R + markOf(c) + (bass === '1' ? '' : '/' + letter(low));
+      hint = hintOf(c, r);
+      const put = (next) => this.change({ chord: tidy({ ...c, ...next }) });
+      const stepList = [['base', 'Base'], ['tensoes', 'Tensões'], ['baixo', 'Baixo'], ['prontos', 'Prontos']].filter(([id]) => !only || id === 'base' || id === 'baixo');
+      const step = stepList.some(([id]) => id === s.step) ? s.step : 'base';
+      // "Tirar" goes back to the base: for the diminished chord, the seventh is part of it
+      const whole = c.seventh === '°7' ? '°7' : null;
+      const panel = {
+        base: { label: '', say: 'Base do acorde', cols: grid(2), items: only
+          ? Object.keys(BASES).slice(0, 4).map((k) => chip(BASE_LABEL[k] || k, k === c.base, () => put({ base: k }), !has(l, a, chordOf(k))))
+          : CHOICES.map(([k, to]) => chip(k, to.base === c.base && (to.base !== 'Diminuta' || to.seventh === c.seventh), () => put(to), !has(l, a, tidy({ ...c, ...to })))) },
+        tensoes: { label: '', say: 'Sexta, sétima e tensões', cols: grid(4), items: [
+          ...SEVENTHS.map((id) => chip(id, id === c.seventh, () => put({ seventh: id === c.seventh ? null : id }), !fits(id, c) || !has(l, a, { ...c, seventh: id }))),
+          ...TENSIONS.map((t) => chip(t, c.tensions.includes(t), () => put({ tensions: toggleTension(c.tensions, t) }), !fits(t, c) || !has(l, a, { ...c, tensions: [t] }))),
+          chip('Tirar', false, () => put({ seventh: whole, tensions: [] }), c.seventh === whole && !c.tensions.length)
+        ] },
+        baixo: { label: '', say: 'Nota mais grave', cols: grid(ids.length === 4 ? 2 : 3), items: ids.map((id) => chip(say(above(r, T[id][0], T[id][1])), id === bass, () => this.change({ bass: id }), false, turnName(id))) },
+        prontos: { label: '', say: 'Acordes prontos', cols: grid(3), items: READY.map((ch) => chip(R + markOf(ch), markOf(ch) === markOf(c), () => this.change({ chord: ch, bass: '1' }), !has(l, a, ch))) }
+      };
+      // how many choices each step holds; the root in the bass is the chord as it comes, so it does not count
+      const marked = (id) => panel[id].items.filter((x) => x.on).length;
+      const counts = { base: marked('base'), tensoes: marked('tensoes'), baixo: bass === '1' ? 0 : 1, prontos: 0 };
+      groups = [
+        ...notePicker('Fundamental', s.root, 'root', (x, y) => has(x, y, c)),
+        { label: 'Montar o acorde', bar: true, cols: stepList.length > 2 ? grid(4) : grid(2), items: stepList.map(([id, k]) => ({ label: k, sub: '', count: counts[id] ? String(counts[id]) : '', aria: counts[id] ? `${k}, ${counts[id]} ${counts[id] > 1 ? 'selecionados' : 'selecionado'}` : k, on: id === step, pick: () => this.setState({ step: id }), off: false, bg: id === step ? '#14213D' : '#F6F7F8', fg: id === step ? '#FFFFFF' : '#4A5468', line: id === step ? '#14213D' : '#F6F7F8' })) },
+        panel[step]
+      ];
+    } else if (tab === 'escalas') {
+      const has = (x, y, m) => (!early || EARLY.includes(`${x},${y}`)) && open(x, y, m);
+      const sc = SCALES[s.mode === 'Menor melódica' && s.down ? 'Menor natural' : s.mode], [l, a] = s.sTonic, r = pitch(l, a, 4);
+      row = true;
+      notes = sc.st.map((st, i) => above(r, i, st));
+      marks = notes.map((n, i) => String(i + 1));
+      steps = sc.st.slice(1).map((st, i) => st - sc.st[i]).map((d) => ({ label: d === 1 ? 'ST' : d === 2 ? 'T' : 'T+ST', w: d === 2 ? 600 : 800, color: d === 2 ? '#4A5468' : '#A65605' }));
+      title = `${say(r)} ${SCALES[s.mode].say}`;
+      subtitle = 'T = tom · ST = semitom';
+      hint = SCALES[s.mode].hint;
+      if (isMode(s.mode)) {
+        const info = modeInfo(l, a, s.mode);
+        own = SCALES[s.mode].own; hint = info.text; hintGoLabel = info.label;
+        hintGo = () => this.change({ sTonic: info.to, mode: 'Maior', family: null, back: { sTonic: s.sTonic, mode: s.mode } });
+      } else if (s.back) {
+        // came from a mode to compare: one tap goes back, to hear one right after the other
+        hintGoLabel = `Voltar para ${say(pitch(...s.back.sTonic, 4))} ${SCALES[s.back.mode].say}`;
+        hintGo = () => this.change({ ...s.back, family: null });
+      }
+      const greek = !early && (s.family ? s.family === 'modos' : isMode(s.mode));
+      const family = (id, label) => { const on = (id === 'modos') === greek; return { label, sub: '', count: '', aria: label, on, off: false, pick: () => this.change({ family: id }), bg: on ? '#14213D' : '#F6F7F8', fg: on ? '#FFFFFF' : '#4A5468', line: on ? '#14213D' : '#F6F7F8' }; };
+      // a closed scale is not silent: tapping it says why and where to go
+      const ask = (item, where, x, y, m) => early || has(x, y, m) ? item : { ...item, off: false, aria: `${say(pitch(x, y, 4))} ${SCALES[m].say}, por que não usamos`, pick: () => this.change({ why: { where, x, y, m } }) };
+      const why = s.why && !early ? closedScale(s.why.x, s.why.y, s.why.m) : null;
+      const note = (where) => why && s.why.where === where ? { note: why.text, goLabel: why.label, go: () => this.change({ sTonic: why.to, mode: s.why.m, family: null }) } : {};
+      const [names, signs] = notePicker('Tônica', s.sTonic, 'sTonic', (x, y) => has(x, y, s.mode));
+      groups = [
+        names,
+        { ...signs, items: signs.items.map((it, i) => ask(it, 'sinal', l, SIGNS[i][0], s.mode)), ...note('sinal') },
+        ...(early ? [] : [{ label: 'Tipo de escala', cols: grid(2), items: [family('basicas', 'Maior e menores'), family('modos', 'Modos gregos')] }]),
+        { label: early ? 'Tipo de escala' : '', say: 'Escalas', cols: grid(greek ? 3 : 2), items: Object.keys(SCALES).filter((k) => isMode(k) === greek).map((k) => ask(chip(k, k === s.mode, () => this.change({ mode: k, family: null }), (early && k !== 'Maior') || !has(l, a, k)), 'tipo', l, a, k)), ...note('tipo') }
+      ];
+      playALabel = 'Subir'; playBLabel = 'Descer';
+      playA = () => { this.setState({ down: false }); this.play(SCALES[s.mode].st.map((st) => r.midi + st), 0.42); };
+      playB = () => { this.setState({ down: true }); this.play(SCALES[s.mode === 'Menor melódica' ? 'Menor natural' : s.mode].st.map((st) => r.midi + st).reverse(), 0.42, { down: false }); };
+    } else if (tab === 'intervalos') {
+      const has = (x, y, v) => Math.abs(above(pitch(x, y, 4), v[1], v[2]).a) <= 2;
+      const iv = INTERVALS[s.size], [l, a] = s.start, r = pitch(l, a, 4), t = above(r, iv[1], iv[2]);
+      notes = [r, t];
+      marks = ['1', String(iv[1] + 1)];
+      parts = [{ midi: t.midi, number: String(iv[1] + 1), name: say(t), role: 'chegada' }, { midi: r.midi, number: '1', name: say(r), role: 'partida' }];
+      title = iv[3];
+      subtitle = `${say(r)} até ${say(t)}: ${iv[2]} ${iv[2] === 1 ? 'semitom' : 'semitons'}`;
+      symbol = iv[0];
+      hint = ivHint(iv, r, t);
+      const set = s.ivSet ?? IV_SETS.findIndex(([, codes]) => codes.includes(iv[0]));
+      groups = [
+        ...notePicker('Nota de partida', s.start, 'start', (x, y) => has(x, y, iv)),
+        { label: 'Intervalo', cols: grid(3), items: IV_SETS.map(([label, , long], i) => ({ label, sub: '', count: '', aria: long || label, on: i === set, off: false, pick: () => this.change({ ivSet: i }), bg: i === set ? '#14213D' : '#F6F7F8', fg: i === set ? '#FFFFFF' : '#4A5468', line: i === set ? '#14213D' : '#F6F7F8' })) },
+        { label: '', say: IV_SETS[set][2] || IV_SETS[set][0], cols: grid(5), items: IV_SETS[set][1].map((code) => { const n = ivOf(code), v = INTERVALS[n]; const off = !has(l, a, v), end = off ? '–' : say(above(r, v[1], v[2])); return { ...chip(code, n === s.size, () => this.change({ size: n, ivSet: set }), off, end), aria: off ? v[3] : `${v[3]}, ${end}` }; }) }
+      ];
+    } else {
+      row = true;
+      notes = s.free.map((m) => { const k = isWhite(m) ? 0 : s.spell, b = m - k; return pitch(SEMI.indexOf(b % 12), k, Math.floor(b / 12) - 1); });
+      marks = notes.map(() => '●');
+      title = 'Teclado livre';
+      subtitle = s.free.length ? `${s.free.length} de 6 notas marcadas` : 'Toque nas teclas para marcar notas';
+      hint = 'Marque até seis teclas e ouça. Aqui não existe combinação errada.';
+      groups = [{ label: 'Teclas pretas com', cols: grid(2), items: SIGNS.filter(([a]) => a).map(([a, k]) => chip(k, a === s.spell, () => this.change({ spell: a }))) }, { label: 'Comece de um jeito', cols: grid(3), items: [['Juntinhas', [60, 62, 64]], ['Um acorde', [60, 64, 67]], ['Espalhadas', [60, 67, 72]]].map(([k, v]) => chip(k, v.join() === s.free.join(), () => this.change({ free: v }))) }];
+    }
+    // "Limpar" takes the open tab back to its simplest start, and leaves the other tabs alone
+    const blank = {
+      teclado: { free: [], spell: 1 }, escalas: { sTonic: [0, 0], mode: 'Maior' }, intervalos: { start: [0, 0], size: 3 },
+      acordes: { root: [0, 0], chord: { base: 'Maior', seventh: null, tensions: [] }, bass: '1' }
+    }[tab];
+    const clean = Object.keys(blank).every((k) => JSON.stringify(blank[k]) === JSON.stringify(s[k]));
+    const midis = notes.map((n) => n.midi);
+    playA = playA || (() => midis.length && this.play([midis], 1.2));
+    playB = playB || (() => midis.length && this.play(midis, 0.6));
+
+    const lit = s.lit || [], BLUE = '#14213D', ORANGE = '#E07A1F';
+    const y = (n) => 76 - 5 * (n.l + 7 * (n.o - 4) - 2);
+    const gapX = 264 / Math.max(notes.length, 5), two = tab === 'intervalos';
+    let ledgers = '';
+    const columns = [], stacked = tab === 'acordes';
+    let prev = null;
+    const drawn = notes.map((n, i) => {
+      const yy = y(n);
+      let x = row ? 50 + gapX * i + (gapX - 17) / 2 + 3 : two ? 62 + i * 48 : 96;
+      if (stacked) {
+        const side = prev && prev.yy - yy <= 5 && !prev.side;
+        if (side) x += prev.yy === yy ? 20 : 16;
+        prev = { yy, side };
+      }
+      let col = 0;
+      if (stacked && n.a) { while (columns[col] !== undefined && columns[col] - yy < 27) col++; columns[col] = yy; }
+      const wide2 = Math.abs(n.a) === 2 ? 5 : 0;
+      const sx = stacked ? 96 - 13 - wide2 - 12 * col : x - 12 - wide2;
+      for (let k = 86; k <= yy; k += 10) ledgers += `M${x - 4} ${k}H${x + 21}`;
+      for (let k = 26; k >= yy; k -= 10) ledgers += `M${x - 4} ${k}H${x + 21}`;
+      return { color: lit.includes(n.midi) ? '#A65605' : BLUE, head: G.head, at: `translate(${x} ${yy})`, sign: G[n.a] || G[0], signAt: `translate(${sx} ${yy})`, tx: x + 8, name: say(n), roman: tab === 'escalas' ? ROMAN[i] : '', box: own.includes(i + 1) ? `M${x + 8 - gapX / 2 + 5} 99h${gapX - 10}a5 5 0 015 5v36a5 5 0 01-5 5h${10 - gapX}a5 5 0 01-5-5v-36a5 5 0 015-5z` : 'M0 0' };
+    });
+    const ys = notes.map(y), top = Math.min(14, ...ys.map((v) => v - 18)), foot = Math.max(98, ...ys.map((v) => v + 16));
+    steps = steps.map((d, i) => ({ ...d, x: (drawn[i].tx + drawn[i + 1].tx) / 2, y: d.label === 'T+ST' ? 180 : 162 }));
+
+    const free = tab === 'teclado', low = free ? 60 : Math.min(...midis), high = free ? 72 : Math.max(...midis);
+    const from = isWhite(low) ? low : low - 1, ws = [];
+    for (let m = from; ws.length < 8 || ws[ws.length - 1] < high; m++) if (isWhite(m)) ws.push(m);
+    const key = (m) => {
+      const at = midis.indexOf(m), on = at >= 0, now = lit.includes(m), w = isWhite(m);
+      const mine = on && own.includes(at + 1);
+      return {
+        aria: KEYNAME[m % 12] + (on ? ', marcada' : '') + (mine ? ', nota característica' : ''), ring: mine ? 'inset 0 0 0 4px #E07A1F' : 'none', mark: on ? marks[at] : '', size: on && marks[at].length > 2 ? '14px' : '18px', name: s.names && w ? (on ? say(notes[at]) : KEYNAME[m % 12]) : '',
+        bg: now ? '#415785' : on ? (marks[at] === '1' || marks[at] === '8' && row ? ORANGE : w ? '#CED9EF' : '#8BA2CE') : w ? '#FFFFFF' : BLUE, fg: now ? '#FFFFFF' : on || w ? BLUE : '#FFFFFF',
+        tap: () => {
+          if (!free) return this.play([m], 1);
+          const has = s.free.includes(m);
+          if (!has && s.free.length >= 6) return this.play([m], 1);
+          this.play([m], 1);
+          this.setState({ free: has ? s.free.filter((v) => v !== m) : s.free.concat(m).sort((p, q) => p - q) });
+        }
+      };
+    };
+    const n = ws.length, long = n > 9 && !wide;
+    const blacks = ws.slice(0, -1).map((m, i) => [m + 1, i]).filter(([m]) => !isWhite(m)).map(([m, i]) => ({ ...key(m), left: `${((i + 1 - 0.3) / n) * 100}%`, width: `${(0.6 / n) * 100}%` }));
+
+    return {
+      rootW: wide ? '1280px' : '390px', rootH: wide ? '920px' : this.props.etapa === 'Aluno na T8' ? '1200px' : '1540px', rootPad: wide ? '24px 48px 32px' : '12px 20px 24px',
+      bodyDir: wide ? 'row' : 'column', bodyGap: wide ? '40px' : '14px', sideFlex: wide ? '0 0 400px' : '0 0 auto', rowMax: wide ? '580px' : 'none', keysW: long ? `${n * 44}px` : '0px', drag: long, keyH: wide ? '220px' : '150px',
+      tabs, closed, open: !closed,
+      closedTitle: tab === 'acordes' ? 'Acordes abre na T12' : 'Intervalos abre na T10',
+      closedText: 'Quando você chegar lá na trilha, esta parte do laboratório abre sozinha.',
+      title, subtitle, symbol, symbolSize: symbol.length > 9 ? '24px' : symbol.length > 4 ? '22px' : '36px', hint, hasHint: !!hint, hintGo, hintGoLabel, isRow: row, isStack: !row,
+      rowBox: tab === 'escalas' ? (s.mode === 'Menor harmônica' ? '0 0 318 188' : '0 0 318 170') : '0 0 318 126',
+      nameY: tab === 'escalas' ? 138 : 118,
+      staffLabel: 'Pauta com clave de sol: ' + (notes.map(say).join(', ') || 'vazia'),
+      stackBox: `0 ${top} 138 ${foot - top}`, staffW: wide ? '240px' : '38%', clef: G.clef, ledgers: ledgers || 'M0 0', drawn, steps,
+      partH: parts.length > 4 ? '28px' : '32px', parts: parts.map((p) => ({ ...p, bg: lit.includes(p.midi) ? '#415785' : p.number === '1' ? ORANGE : '#CED9EF', fg: lit.includes(p.midi) ? '#FFFFFF' : BLUE })),
+      whites: ws.map(key), blacks, clean, clear: () => this.change({ ...blank, family: null, ivSet: null, ...(tab === 'acordes' ? { step: 'base' } : {}) }), clearLine: clean ? '#E3E6EC' : '#14213D', clearFg: clean ? '#818895' : '#14213D',
+      groups: groups.map((g, i) => ({ ...g, first: i === 0, hasLabel: !!g.label, note: g.note || '', say: g.say || g.label })), playA, playB, playALabel, playBLabel,
+      names: s.names, toggleNames: () => this.setState({ names: !s.names })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@ import { type Page, expect, test } from '@playwright/test';
 import { E2E_API_URL } from '../playwright.config';
 
 /** Photos for the PR, out of git (docs/telas/ is ignored): `LAB_PHOTOS=1 pnpm exec playwright test lab`. */
-const PHOTOS = process.env.LAB_PHOTOS ? '../../docs/telas/laboratorio-2a' : undefined;
+const PHOTOS = process.env.LAB_PHOTOS ? '../../docs/telas/laboratorio-2b' : undefined;
 
 /** A teacher and a student of theirs, and the page opened as one of them. */
 async function enter(page: Page, kind: 'student' | 'teacher') {
@@ -108,6 +108,291 @@ test.describe('the Laboratório', () => {
         await shoot('um-acorde');
       }
     }
+  });
+
+  const sizeOf = (project: string) =>
+    project === 'desktop'
+      ? { width: 1280, height: 800 }
+      : project === 'phone'
+        ? { width: 390, height: 844 }
+        : { width: 360, height: 800 };
+  /** The drawing of this staff is on the screen, not the one before. */
+  const drawn = (page: Page, notes: string) =>
+    expect(page.getByRole('img', { name: `Pauta com clave de sol: ${notes}` }).locator('svg')).toBeVisible();
+  const shoot = async (page: Page, name: string) => {
+    if (!PHOTOS) return;
+    mkdirSync(PHOTOS, { recursive: true });
+    await page.screenshot({ path: `${PHOTOS}/${name}.png`, fullPage: true, animations: 'disabled' });
+  };
+  /** What does not fit: a name or a degree past its key, a word of the staff on another, a small text or button. */
+  const problems = (page: Page) =>
+    page.evaluate(() => {
+      const found: string[] = [];
+      const html = document.documentElement;
+      if (html.scrollWidth > html.clientWidth) found.push('the page scrolls sideways');
+      const frame = document.querySelector('[data-lab-frame]')!;
+      for (const key of frame.querySelectorAll<HTMLElement>('[data-midi]')) {
+        const box = key.getBoundingClientRect();
+        for (const text of key.querySelectorAll('span')) {
+          const range = document.createRange();
+          range.selectNodeContents(text);
+          const { left, right, width } = range.getBoundingClientRect();
+          // the line between two keys is 1px
+          if (width > 0 && (left < box.left + 1 || right > box.right - 1))
+            found.push(`${text.textContent} in a key of ${box.width.toFixed(1)}px takes ${width.toFixed(1)}px`);
+        }
+      }
+      for (const svg of frame.querySelectorAll('[role=img] svg')) {
+        const all = svg.getBoundingClientRect();
+        const words = [...svg.querySelectorAll('text[font-weight="700"]')].map((el) => ({
+          text: el.textContent,
+          box: el.getBoundingClientRect(),
+          size: (Number(el.getAttribute('font-size')) * all.width) / (svg as SVGSVGElement).viewBox.baseVal.width,
+        }));
+        for (const word of words) {
+          if (word.size < 15.99) found.push(`${word.text} has ${word.size.toFixed(1)}px`);
+          if (word.box.left < all.left || word.box.right > all.right) found.push(`${word.text} is cut`);
+          for (const other of words) {
+            const sameLine = Math.abs(other.box.bottom - word.box.bottom) < 2;
+            if (sameLine && other.box.left > word.box.left && other.box.left <= word.box.right)
+              found.push(`${word.text} touches ${other.text}`);
+          }
+        }
+      }
+      for (const button of document.querySelectorAll<HTMLElement>(
+        'main button, [data-lab-frame] button, [role=radio]',
+      )) {
+        if (button.dataset.midi) continue;
+        if (button.getBoundingClientRect().height < 48) found.push(`${button.innerText} is under 48px`);
+        if (button.scrollWidth > button.clientWidth) found.push(`${button.innerText} does not fit its button`);
+      }
+      for (const el of document.querySelectorAll<HTMLElement>('[data-lab-frame] *')) {
+        const text = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
+        if (
+          text &&
+          !el.closest('svg') &&
+          !el.classList.contains('sr-only') &&
+          parseFloat(getComputedStyle(el).fontSize) < 16
+        )
+          found.push(`${el.innerText} under 16px`);
+      }
+      return [...new Set(found)];
+    });
+  const press = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click();
+  const choose = (page: Page, name: string) => page.getByRole('radio', { name, exact: true }).click();
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`Escalas fits the screen, ${colorScheme}`, async ({ page }, info) => {
+      await enter(page, 'student');
+      const size = sizeOf(info.project.name);
+      const at = `${size.width}-${colorScheme}`;
+      await page.setViewportSize(size);
+      await page.emulateMedia({ colorScheme });
+      await page.goto('/lab/scales');
+      await drawn(page, 'Dó, Ré, Mi, Fá, Sol, Lá, Si, Dó');
+      expect(await problems(page)).toEqual([]);
+      await shoot(page, `${at}-escalas-do-maior`);
+      // the fullest keys: nine white ones, a degree and a name with a sign on each
+      await press(page, 'Fá');
+      await press(page, '♯ Sustenido');
+      await drawn(page, 'Fá♯, Sol♯, Lá♯, Si, Dó♯, Ré♯, Mi♯, Fá♯');
+      expect(await problems(page)).toEqual([]);
+      await shoot(page, `${at}-escalas-fa-sustenido-maior`);
+      await press(page, 'Lá');
+      await press(page, 'Menor natural');
+      await press(page, '♯ Sustenido');
+      await press(page, 'Menor harmônica');
+      await drawn(page, 'Lá♯, Si♯, Dó♯, Ré♯, Mi♯, Fá♯, Sol dobrado sustenido, Lá♯');
+      expect(await problems(page)).toEqual([]);
+      await shoot(page, `${at}-escalas-pior-caso`);
+      await press(page, 'Ré');
+      await press(page, '♮ Bequadro');
+      await choose(page, 'Modos gregos');
+      await press(page, 'Dórico');
+      await drawn(page, 'Ré, Mi, Fá, Sol, Lá, Si, Dó, Ré');
+      await shoot(page, `${at}-escalas-re-dorico`);
+      await press(page, 'Lócrio');
+      await page.getByRole('button', { name: 'Ré♭ lócrio, grafia menos usual' }).click();
+      await expect(page.getByText(/^Ré♭ lócrio teria/)).toBeVisible();
+      expect(await problems(page)).toEqual([]);
+      await shoot(page, `${at}-escalas-menos-usual`);
+    });
+
+    test(`Intervalos fits the screen, ${colorScheme}`, async ({ page }, info) => {
+      await enter(page, 'student');
+      const size = sizeOf(info.project.name);
+      const at = `${size.width}-${colorScheme}`;
+      await page.setViewportSize(size);
+      await page.emulateMedia({ colorScheme });
+      await page.goto('/lab/intervals');
+      await drawn(page, 'Dó, Mi');
+      expect(await problems(page)).toEqual([]);
+      await shoot(page, `${at}-intervalos-3M`);
+      await choose(page, 'Aum. e dim.');
+      await press(page, '2ª diminuta, Ré dobrado bemol');
+      await drawn(page, 'Dó, Ré dobrado bemol');
+      await expect(page.locator('[data-midi="60"] [data-key-degrees] span')).toHaveText(['1', '2']);
+      expect(await problems(page)).toEqual([]);
+      await shoot(page, `${at}-intervalos-2d`);
+
+      // Ré♭ and Ré share their place: the second one needs its bequadro (Bravura, U+E261)
+      await page.getByRole('button', { name: /^Uníssono aumentado/ }).click();
+      await press(page, 'Ré');
+      await press(page, '♭ Bemol');
+      await drawn(page, 'Ré♭, Ré');
+      await expect(page.locator('[data-lab-frame] svg text', { hasText: '\uE261' })).toHaveCount(1);
+      await shoot(page, `${at}-intervalos-1A`);
+      await press(page, '♮ Bequadro');
+      await choose(page, 'Compostos');
+      await press(page, 'Si');
+      await press(page, '15ª justa, Si');
+      await drawn(page, 'Si, Si');
+      expect(await problems(page)).toEqual([]);
+      await shoot(page, `${at}-intervalos-15J`);
+    });
+  }
+
+  test('every scale fits its keys and its staff', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone-360', 'the narrowest screen');
+    test.setTimeout(120_000);
+    await enter(page, 'student');
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto('/lab/scales');
+    const found: string[] = [];
+    const NAMES = ['Dó', 'Ré', 'Mi', 'Fá', 'Sol', 'Lá', 'Si'];
+    const SIGNS = ['♯ Sustenido', '♮ Bequadro', '♭ Bemol'];
+    let scales = 0;
+    for (const [family, types] of Object.entries({
+      'Maior e menores': ['Maior', 'Menor natural', 'Menor harmônica', 'Menor melódica'],
+      'Modos gregos': ['Jônio', 'Dórico', 'Frígio', 'Lídio', 'Mixolídio', 'Eólio', 'Lócrio'],
+    })) {
+      await choose(page, family);
+      for (const type of types) {
+        await press(page, 'Lá');
+        await press(page, '♮ Bequadro');
+        await press(page, type);
+        for (const name of NAMES) {
+          await press(page, name);
+          for (const sign of SIGNS) {
+            const button = page.getByRole('button', { name: sign, exact: true });
+            if ((await button.count()) === 0) continue;
+            await button.click();
+            // the staff is drawn a moment after the tap
+            await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 0))));
+            scales++;
+            for (const problem of await problems(page)) found.push(`${name} ${sign} ${type}: ${problem}`);
+          }
+        }
+      }
+    }
+    expect(found).toEqual([]);
+    expect(scales).toBe(165);
+  });
+
+  test('every interval fits its keys and its list, from every note', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone-360', 'the narrowest screen');
+    test.setTimeout(120_000);
+    await enter(page, 'student');
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto('/lab/intervals');
+    await drawn(page, 'Dó, Mi');
+    const { found, seen } = await page.evaluate(async () => {
+      const found = new Set<string>();
+      let seen = 0;
+      const buttons = () => [
+        ...document.querySelectorAll<HTMLButtonElement>('[data-lab-frame] button:not([data-midi])'),
+      ];
+      const tap = async (button: HTMLButtonElement | undefined) => {
+        button?.click();
+        await new Promise((done) => setTimeout(done, 0));
+      };
+      const named = (text: string) => buttons().find((b) => b.textContent === text);
+      const check = (title: string) => {
+        seen++;
+        for (const box of document.querySelectorAll('[data-lab-frame] [data-midi], [data-lab-frame] section')) {
+          const { left, right } = box.getBoundingClientRect();
+          for (const text of box.querySelectorAll('span, h2, p')) {
+            const range = document.createRange();
+            range.selectNodeContents(text);
+            const at = range.getBoundingClientRect();
+            if (text.className !== 'sr-only' && at.width > 0 && (at.left < left + 1 || at.right > right - 1))
+              found.add(`${title}: ${text.textContent} (${at.width.toFixed(1)}px of ${(right - left).toFixed(1)}px)`);
+          }
+        }
+      };
+      for (const list of ['Principais', 'Aum. e dim.', 'Compostos']) {
+        await tap(named(list));
+        const count = buttons().filter((b) => b.textContent && /^\d+[JMmAd]/.test(b.textContent)).length;
+        for (let i = 0; i < count; i++) {
+          const option = () => buttons().filter((b) => /^\d+[JMmAd]/.test(b.textContent ?? ''))[i]!;
+          // from a note every interval of the list can be written from
+          for (const name of ['Sol', '♮ Bequadro']) await tap(named(name));
+          await tap(option());
+          for (const letter of ['Dó', 'Ré', 'Mi', 'Fá', 'Sol', 'Lá', 'Si']) {
+            await tap(named(letter));
+            for (const sign of ['♯ Sustenido', '♮ Bequadro', '♭ Bemol']) {
+              const button = named(sign);
+              if (!button || button.disabled) continue;
+              await tap(button);
+              check(`${letter} ${sign} ${option().textContent}`);
+            }
+          }
+        }
+      }
+      return { found: [...found], seen };
+    });
+    expect(found).toEqual([]);
+    // 44 buttons (two intervals are in two lists), 21 notes, less the ones that need three signs
+    expect(seen).toBeGreaterThan(44 * 21 - 60);
+  });
+
+  test('four tabs fit a phone: the one of the chords comes in delivery 3', async ({ page }, info) => {
+    test.skip(info.project.name !== 'phone-360');
+    await enter(page, 'student');
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto('/lab/scales');
+    const tabs = page.getByRole('radiogroup', { name: 'Partes do laboratório' });
+    const fits = await tabs.evaluate((group) => {
+      const last = group.lastElementChild as HTMLElement;
+      const chords = last.cloneNode(true) as HTMLElement;
+      chords.textContent = 'Acordes';
+      group.append(chords);
+      return (
+        group.scrollWidth <= group.clientWidth &&
+        [...group.children].every(
+          (tab) => tab.scrollWidth <= tab.clientWidth && getComputedStyle(tab).fontSize === '16px',
+        )
+      );
+    });
+    expect(fits).toBe(true);
+  });
+
+  test('past the octave the keyboard is dragged, and goes by itself to the note sounding', async ({ page }, info) => {
+    await enter(page, 'student');
+    await page.setViewportSize(sizeOf(info.project.name));
+    await page.goto('/lab/intervals');
+    await choose(page, 'Compostos');
+    await press(page, '15ª justa, Dó');
+    const keyboard = page.getByRole('group', { name: /^Teclado/ }).first();
+    const inView = (midi: number) =>
+      keyboard.evaluate((box, key) => {
+        const at = box.querySelector(`[data-midi="${key}"]`)!.getBoundingClientRect();
+        const shown = box.getBoundingClientRect();
+        return at.left >= shown.left - 1 && at.right <= shown.right + 1;
+      }, midi);
+    expect(await inView(60)).toBe(true);
+    if (info.project.name === 'desktop') {
+      // all of it in view: nothing to drag
+      expect(await inView(84)).toBe(true);
+      return;
+    }
+    expect((await page.locator('[data-midi="60"]').boundingBox())!.width).toBeCloseTo(44, 0);
+    expect(await inView(84)).toBe(false);
+    await expect(page.getByText(/arraste o teclado/)).toBeVisible();
+    await page.getByRole('button', { name: 'Uma a uma' }).click();
+    await expect.poll(() => inView(84)).toBe(true);
+    await page.getByRole('button', { name: 'Uma a uma' }).click();
+    await expect.poll(() => inView(60)).toBe(true);
   });
 
   test('the teacher comes from the menu', async ({ page }, info) => {

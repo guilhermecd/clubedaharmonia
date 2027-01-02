@@ -5,5 +5,10 @@
  */
 export const LAB_ENABLED = import.meta.env.VITE_LAB_ENABLED === 'true';
 
+/** The tabs, in the order they are shown. */
+export const LAB_TABS = ['keyboard', 'scales', 'intervals'] as const;
+export type LabTab = (typeof LAB_TABS)[number];
+export const labTabPath = (tab: LabTab) => `/lab/${tab}`;
+
 /** Where the card and the menu lead: the first tab. */
-export const LAB_PATH = '/lab/keyboard';
+export const LAB_PATH = labTabPath('keyboard');

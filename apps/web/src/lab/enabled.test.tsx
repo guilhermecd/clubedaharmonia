@@ -14,7 +14,7 @@ async function openApp(variable: string | undefined, path: string, kind: 'studen
   return renderAt(path);
 }
 const LAB = 'Laboratório musical';
-const labRoutes = ['/lab', '/lab/keyboard', '/lab/scales'];
+const labRoutes = ['/lab', '/lab/keyboard', '/lab/scales', '/lab/intervals'];
 
 // each test loads the whole app again
 describe('the variable of the Laboratório', { timeout: 30_000 }, () => {
@@ -46,11 +46,17 @@ describe('the variable of the Laboratório', { timeout: 30_000 }, () => {
     });
   });
 
-  it.each(labRoutes)('on: %s opens the Teclado', async (path) => {
+  it.each([
+    ['/lab', '/lab/keyboard', 'Teclado livre'],
+    ['/lab/keyboard', '/lab/keyboard', 'Teclado livre'],
+    ['/lab/scales', '/lab/scales', 'Dó maior'],
+    ['/lab/intervals', '/lab/intervals', '3ª maior'],
+    ['/lab/other', '/lab/keyboard', 'Teclado livre'],
+  ])('on: %s opens %s', async (path, opened, title) => {
     const router = await openApp('true', path, 'student');
     expect(await screen.findByRole('heading', { name: LAB, level: 1 })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Teclado livre' })).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe('/lab/keyboard');
+    expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe(opened);
   });
 
   it('on: the card of the student and the item of the teacher lead there', async () => {

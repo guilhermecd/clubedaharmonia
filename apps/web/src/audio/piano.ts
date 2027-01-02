@@ -1,5 +1,5 @@
 import { type PitchedNote, toScientificPitch, whiteKeyNote } from '@clube/theory';
-import { isSoundOn, loadInstrument, playTap } from './sounds';
+import { type SoundOptions, isSoundOn, loadInstrument, playTap } from './sounds';
 
 /** Starts downloading the piano before the first answer, so the first note is not late. */
 export function preloadPiano(): void {
@@ -7,9 +7,9 @@ export function preloadPiano(): void {
 }
 
 /** Plays one note. Must follow a tap or a key press (browsers block sound before that). */
-export async function playNote(p: PitchedNote): Promise<void> {
+export async function playNote(p: PitchedNote, options?: SoundOptions): Promise<void> {
   try {
-    await playTap(toScientificPitch(p), 1.5);
+    await playTap(toScientificPitch(p), 1.5, options);
   } catch (error) {
     console.warn('Piano sound failed', error);
   }
@@ -27,6 +27,6 @@ export function keySound(midi: number): PitchedNote {
 }
 
 /** Plays the key with this MIDI number. */
-export function playKey(midi: number): Promise<void> {
-  return playNote(keySound(midi));
+export function playKey(midi: number, options?: SoundOptions): Promise<void> {
+  return playNote(keySound(midi), options);
 }

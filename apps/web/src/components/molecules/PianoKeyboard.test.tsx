@@ -7,6 +7,9 @@ import { PianoKeyboard } from './PianoKeyboard';
 
 const view = { first: parsePitchedNote('E4'), whiteKeys: 8, labels: false, lit: [] };
 
+/** The same object in every render: another one is another keyboard, back at its start. */
+const FOLLOWED = parsePitchedNote('C4');
+
 describe('PianoKeyboard: what the Laboratório adds', () => {
   const lab = { view: { ...view, first: parsePitchedNote('C4') }, noteName: () => '', onTap: () => undefined };
   const key = (midi: number) => document.querySelector(`button[data-midi="${midi}"]`)!;
@@ -68,5 +71,47 @@ describe('PianoKeyboard: the bigger area of each group of black keys (T2 v2.0)',
   it('after the answer, the areas cannot be tapped', () => {
     render(<PianoKeyboard view={view} onTap={vi.fn()} noteName={() => ''} groupAreas disabled />);
     for (const area of screen.getAllByRole('button', { name: /^Grupo de pretas/ })) expect(area).toBeDisabled();
+  });
+
+  it('a key of a scale: its degree, the name it has there, and no state of a button chosen', () => {
+    render(
+      <PianoKeyboard
+        view={{ first: parsePitchedNote('C4'), whiteKeys: 8, labels: true, lit: [] }}
+        marks={{ 65: 'inside' }}
+        keyInfo={{ 65: { kind: 'degrees', degrees: ['7'], name: 'Mi♯' } }}
+        onTap={() => {}}
+        noteName={(p) => p.note.letter}
+        keyName={(midi) => `key ${midi}`}
+      />,
+    );
+    const inside = screen.getByRole('button', { name: 'key 65' });
+    expect(inside).toHaveTextContent('7Mi♯');
+    expect(inside).not.toHaveAttribute('aria-pressed');
+    expect(screen.getByRole('button', { name: 'key 67' })).toHaveTextContent('G');
+  });
+
+  it('goes to the one key sounding when it is out of view, and only when asked', () => {
+    const shown = (follow: boolean, sounding: number[]) => (
+      <PianoKeyboard
+        view={{ first: FOLLOWED, whiteKeys: 15, labels: false, lit: [] }}
+        follow={follow}
+        sounding={sounding}
+        noteName={(p) => p.note.letter}
+      />
+    );
+    for (const follow of [true, false]) {
+      const { container, rerender, unmount } = render(shown(follow, []));
+      const box = container.querySelector<HTMLElement>('.overflow-x-auto')!;
+      // jsdom has no layout: a screen of 320px, and the last key at 616px
+      Object.defineProperty(box, 'clientWidth', { value: 320 });
+      const last = container.querySelector<HTMLElement>('[data-midi="84"]')!;
+      Object.defineProperty(last, 'offsetLeft', { value: 616 });
+      Object.defineProperty(last, 'offsetWidth', { value: 44 });
+      rerender(shown(follow, [60, 84]));
+      expect(box.scrollLeft).toBe(0);
+      rerender(shown(follow, [84]));
+      expect(box.scrollLeft).toBe(follow ? 478 : 0);
+      unmount();
+    }
   });
 });

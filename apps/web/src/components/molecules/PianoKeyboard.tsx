@@ -4,9 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from '../../hooks';
 import { Icon } from '../atoms';
 
-/** How a key shows after a tap or an answer. */
-/** `missed`: a right key the student did not tap ("faltou um Dó"): green outline and a small ✓. */
-export type KeyMark = 'chosen' | 'correct' | 'wrong' | 'missed';
+/**
+ * How a key shows after a tap or an answer. `missed`: a right key the student did not tap ("faltou um
+ * Dó"): green outline and a small ✓. `inside`: a key of what is on the screen (a scale), not one chosen.
+ */
+export type KeyMark = 'chosen' | 'inside' | 'correct' | 'wrong' | 'missed';
 
 export interface KeyboardViewProps {
   first: PitchedNote;
@@ -21,7 +23,11 @@ export interface KeyboardViewProps {
  * What a key says inside, besides its name (the Laboratório): a dot (marked) or its degrees, two when
  * two notes share the key (uníssono, 2ª diminuta), and an outline for the note that gives a mode its color.
  */
-export type KeyInfo = { outlined?: boolean } & ({ kind: 'dot' } | { kind: 'degrees'; degrees: readonly string[] });
+export type KeyInfo = {
+  outlined?: boolean;
+  /** Its name here, in place of the one of the white key: Mi♯ on the key of Fá. */
+  name?: string;
+} & ({ kind: 'dot' } | { kind: 'degrees'; degrees: readonly string[] });
 
 /** Widest a white key gets, and the narrowest before the keyboard scrolls sideways (token tecla-piano). */
 const MAX_WHITE = 64;
@@ -52,6 +58,7 @@ const KEY_FACE: Record<KeyMark | 'lit' | 'plain', { white: string; black: string
   lit: { white: 'bg-destaque text-texto-sobre-destaque', black: 'bg-destaque' },
   // a tap not yet graded: the blue of a chosen place (as in Monte a sequência), never a result color
   chosen: { white: 'bg-item-ativo text-texto ring-4 ring-primaria ring-inset', black: 'bg-primaria-hover' },
+  inside: { white: 'bg-item-ativo text-texto', black: 'bg-primaria-hover' },
   correct: { white: 'bg-acerto text-texto-sobre-acerto', black: 'bg-acerto text-texto-sobre-acerto' },
   wrong: { white: 'bg-erro text-texto-sobre-erro', black: 'bg-erro text-texto-sobre-erro' },
   missed: {
@@ -90,6 +97,8 @@ export function PianoKeyboard({
   keyInfo,
   sounding,
   keyName,
+  narrowestKey = MIN_WHITE,
+  follow = false,
 }: {
   view: KeyboardViewProps;
   /** T7 (T6): an arrow under the keys, from the start of a way to its arrival, over the real keys. */
@@ -141,6 +150,10 @@ export function PianoKeyboard({
   sounding?: readonly number[] | undefined;
   /** Name of any key for screen readers, black ones too, where naming a key gives no answer away. */
   keyName?: ((midi: number) => string) | undefined;
+  /** How narrow a white key gets, in px, before the keyboard scrolls sideways. */
+  narrowestKey?: number;
+  /** While it scrolls, the keyboard goes by itself to the key sounding. */
+  follow?: boolean;
 }) {
   const { t } = useTranslation();
   const keys = useMemo(() => keyboard(view.first, view.whiteKeys), [view.first, view.whiteKeys]);
@@ -194,6 +207,16 @@ export function PianoKeyboard({
     window.addEventListener('resize', check);
     return () => window.removeEventListener('resize', check);
   }, [litKey, lastLit, reveal, view.first, view.whiteKeys, fit]);
+  // one key at a time: with two at once there is no single place to go to
+  const followed = follow && sounding?.length === 1 ? sounding[0] : undefined;
+  useEffect(() => {
+    const box = scroller.current;
+    const key = followed === undefined ? null : box?.querySelector<HTMLElement>(`[data-midi="${followed}"]`);
+    if (!box || !key) return;
+    const inView =
+      key.offsetLeft >= box.scrollLeft && key.offsetLeft + key.offsetWidth <= box.scrollLeft + box.clientWidth;
+    if (!inView) box.scrollLeft = key.offsetLeft + key.offsetWidth / 2 - box.clientWidth / 2;
+  }, [followed]);
   // after the effect above, which moves the keyboard; each only sets what changed
   useEffect(() => {
     const look = () => {
@@ -214,7 +237,9 @@ export function PianoKeyboard({
     sounding?.includes(midi) ? 'lit' : (marks[midi] ?? (view.lit.includes(midi) ? 'lit' : 'plain'));
   // a black key with something written in it stays black in both themes: what it says marks it
   const blackFace = (midi: number) =>
-    keyInfo?.[midi] && face(midi) === 'chosen' ? 'bg-tecla-preta' : KEY_FACE[face(midi)].black;
+    keyInfo?.[midi] && (face(midi) === 'chosen' || face(midi) === 'inside')
+      ? 'bg-tecla-preta'
+      : KEY_FACE[face(midi)].black;
   const outline = (midi: number) => (keyInfo?.[midi]?.outlined ? ['ring-4 ring-destaque ring-inset'] : []);
   const markIcon = (midi: number) => {
     const mark = marks[midi];
@@ -262,7 +287,7 @@ export function PianoKeyboard({
           {groups.length > 0 && (
             <div
               className="relative mx-auto h-12"
-              style={{ minWidth: fit ? 0 : n * MIN_WHITE, maxWidth: n * MAX_WHITE }}
+              style={{ minWidth: fit ? 0 : n * narrowestKey, maxWidth: n * MAX_WHITE }}
             >
               {groups.map((group, i) => {
                 const first = group[0]!;
@@ -287,7 +312,7 @@ export function PianoKeyboard({
           )}
           <div
             className={`relative mx-auto flex ${mini ? 'h-[64px] md:h-[96px]' : `${short ? 'h-[160px]' : 'h-[196px]'} deitado:h-[128px] md:h-[220px]`}`}
-            style={{ minWidth: fit ? 0 : n * MIN_WHITE, maxWidth: n * MAX_WHITE }}
+            style={{ minWidth: fit ? 0 : n * narrowestKey, maxWidth: n * MAX_WHITE }}
           >
             {whites.map((key, i) => {
               const icon = markIcon(key.midi);
@@ -309,7 +334,7 @@ export function PianoKeyboard({
                     <span data-middle-c className="size-3 rounded-full bg-current" />
                   )}
                   {keyInfo?.[key.midi] && <KeyText info={keyInfo[key.midi]!} />}
-                  {view.labels && <span>{noteName(key.note!)}</span>}
+                  {view.labels && <span>{keyInfo?.[key.midi]?.name ?? noteName(key.note!)}</span>}
                 </Key>
               );
             })}
@@ -341,7 +366,7 @@ export function PianoKeyboard({
           {numbers && (
             <div
               className={`mx-auto flex font-extrabold ${mini ? 'text-xl leading-6' : 'pt-1 text-2xl leading-7 text-texto'}`}
-              style={{ minWidth: fit ? 0 : n * MIN_WHITE, maxWidth: n * MAX_WHITE }}
+              style={{ minWidth: fit ? 0 : n * narrowestKey, maxWidth: n * MAX_WHITE }}
               aria-hidden="true"
             >
               {whites.map((key) => (

@@ -3,10 +3,20 @@
 @import '../../../identidade-visual/tokens/cores.css';
 @import '../../../identidade-visual/tokens/tamanhos.css';
 
+@font-face {
+  font-family: 'Music Signs';
+  src: url('./assets/fonts/music-signs.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+266D-266F;
+}
+
 /* Tailwind colors point to the role-based colors of the visual identity.
    Use the classes (bg-fundo, text-texto, bg-destaque...), never raw color codes. */
 @theme inline {
   --font-sans: 'Manrope Variable', system-ui, 'Segoe UI', Roboto, Helvetica, sans-serif;
+  /* ♯, ♭ and ♮ as wide on every device, where the names of notes stand close together */
+  --font-note-names: 'Music Signs', 'Manrope Variable', system-ui, 'Segoe UI', Roboto, Helvetica, sans-serif;
 
   --color-fundo: var(--cor-fundo);
   --color-superficie: var(--cor-superficie);

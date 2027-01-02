@@ -33,7 +33,7 @@ identidade-visual/   marca, cores e tamanhos (tokens)
 - **Voz:** [vocobox human-voice-dataset](https://github.com/vocobox/human-voice-dataset), licença MIT (aviso em `apps/web/public/audio/CREDITS.md`).
 - **Barulhos (palmas, reco-reco, chocalho, mar, catraca, tambor e bumbo):** [VCSL](https://github.com/sgossner/VCSL), CC0.
 - Os créditos também aparecem no próprio app (início e fim de rodada).
-- **Pauta:** desenhada com [VexFlow](https://www.vexflow.com/) (licença MIT) e a fonte musical Bravura (SIL OFL 1.1), que vem junto do pacote.
+- **Pauta:** desenhada com [VexFlow](https://www.vexflow.com/) (licença MIT) e a fonte musical Bravura (SIL OFL 1.1), que vem junto do pacote. Os sinais ♯, ♭ e ♮ dos nomes das notas no Laboratório são dela, num arquivo à parte (`apps/web/src/assets/fonts`).
 - **Fonte:** Manrope (SIL OFL 1.1).
 
 ## Como rodar

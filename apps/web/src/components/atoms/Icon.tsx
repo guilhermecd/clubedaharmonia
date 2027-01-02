@@ -42,6 +42,7 @@ const PATHS = {
   // a phone turning to lie down
   rotate: ['M4 7.5h9.5v13H4z', 'M13 3.5a6.5 6.5 0 016.5 6.5', 'M17.5 8.5l2 1.5 1.5-2'],
   clock: ['M12 3a9 9 0 110 18 9 9 0 010-18z', 'M12 7.5V12l3 2'],
+  trash: ['M4 7h16', 'M9 7V4h6v3', 'M6 7l1 13h10l1-13', 'M10 11v5M14 11v5'],
   // a laboratory flask
   lab: ['M9 3.5h6', 'M10 3.5v6L4.8 18a1.7 1.7 0 001.5 2.5h11.4a1.7 1.7 0 001.5-2.5L14 9.5v-6', 'M7.5 15h9'],
   // instruments of Ouça e responda (figure next to the name)

@@ -120,6 +120,7 @@ export function IntervalsTab({ state, onState, names, onNames }: LabTabProps<Int
           follow
           {...(wideScreen ? { narrowestKey: NARROW_KEY } : {})}
           short
+          lowOnWide
           marks={marks}
           keyInfo={keyInfo}
           sounding={sounding.map((i) => midis[i]!)}

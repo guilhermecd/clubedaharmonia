@@ -346,6 +346,88 @@ test.describe('the Laboratório', () => {
     expect(seen).toBeGreaterThan(44 * 21 - 60);
   });
 
+  for (const who of ['student', 'teacher'] as const) {
+    test(`on a computer, what a class looks at needs no scrolling: ${who}`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'desktop');
+      await enter(page, who);
+      await page.setViewportSize({ width: 1280, height: 800 });
+      /** Title, tabs, what was built, its staff, every key and the two ways to listen, whole on the screen. */
+      const allInView = async (notes: string, ...more: string[]) => {
+        await drawn(page, notes);
+        expect.soft(await problems(page), notes).toEqual([]);
+        const out = await page.evaluate((names) => {
+          const buttons = [...document.querySelectorAll('button')];
+          const named = (name: string) => buttons.find((b) => b.textContent === name);
+          const parts: [string, Element | null | undefined][] = [
+            ['title', document.querySelector('h1')],
+            ['tabs', document.querySelector('[role=radiogroup]')],
+            ['result', document.querySelector('[data-lab-frame] section')],
+            ['staff', document.querySelector('[data-lab-frame] [role=img] svg')],
+            ...[...document.querySelectorAll('[data-midi]')].map((k): [string, Element] => ['key', k]),
+            ...names.map((name): [string, Element | undefined] => [name, named(name)]),
+          ];
+          return parts.flatMap(([name, part]) => {
+            const box = part?.getBoundingClientRect();
+            return box && box.height > 0 && box.top >= 0 && box.bottom <= innerHeight && scrollY === 0
+              ? []
+              : [`${name}: ${box ? `${Math.round(box.top)} to ${Math.round(box.bottom)}` : 'missing'}`];
+          });
+        }, more);
+        expect.soft(out, notes).toEqual([]);
+      };
+
+      await page.goto('/lab/keyboard');
+      await press(page, 'Um acorde');
+      await allInView('Dó, Mi, Sol', 'Ouvir juntas', 'Uma a uma');
+
+      await choose(page, 'Escalas');
+      await press(page, 'Lá');
+      await press(page, 'Menor harmônica');
+      await press(page, '♯ Sustenido');
+      await allInView('Lá♯, Si♯, Dó♯, Ré♯, Mi♯, Fá♯, Sol dobrado sustenido, Lá♯', 'Subir', 'Descer');
+      await press(page, '♮ Bequadro');
+      await press(page, 'Ré');
+      await choose(page, 'Modos gregos');
+      await press(page, 'Dórico');
+      await allInView('Ré, Mi, Fá, Sol, Lá, Si, Dó, Ré', 'Subir', 'Descer', 'Comparar com Dó maior');
+      await press(page, 'Lócrio');
+      await allInView('Ré, Mi♭, Fá, Sol, Lá♭, Si♭, Dó, Ré', 'Subir', 'Descer');
+
+      await choose(page, 'Intervalos');
+      await choose(page, 'Compostos');
+      await press(page, 'Si');
+      await press(page, '15ª justa, Si');
+      await allInView('Si, Si', 'Ouvir juntas', 'Uma a uma');
+    });
+  }
+
+  test('the Tab key goes through the screen in the order of the eyes', async ({ page }, info) => {
+    await enter(page, 'student');
+    await page.goto('/lab/scales');
+    await drawn(page, 'Dó, Ré, Mi, Fá, Sol, Lá, Si, Dó');
+    const next = async () => {
+      await page.keyboard.press('Tab');
+      return page.evaluate(() => {
+        const at = document.activeElement!;
+        return at.getAttribute('aria-label') ?? at.textContent;
+      });
+    };
+    await page.getByRole('radio', { name: 'Intervalos' }).focus();
+    const seen: (string | null)[] = [];
+    for (let i = 0; i < 20 && seen.at(-1) !== 'Limpar e começar de novo' && !seen.includes('Ré'); i++)
+      seen.push(await next());
+    const first = (name: RegExp) => seen.findIndex((text) => name.test(text ?? ''));
+    const order =
+      info.project.name === 'desktop'
+        ? [/^Subir$/, /^Descer$/, /^Tecla |grau/]
+        : [/^Tecla |grau/, /^Subir$/, /^Descer$/];
+    const places = order.map(first);
+    expect(places[0]).toBe(0);
+    expect(places).toEqual([...places].sort((a, b) => a - b));
+    // the choices come last, in both
+    expect(seen.length - 1).toBeGreaterThan(places.at(-1)!);
+  });
+
   test('four tabs fit a phone: the one of the chords comes in delivery 3', async ({ page }, info) => {
     test.skip(info.project.name !== 'phone-360');
     await enter(page, 'student');

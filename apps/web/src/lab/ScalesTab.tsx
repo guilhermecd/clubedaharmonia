@@ -123,7 +123,7 @@ export function ScalesTab({ state, onState, names, onNames }: LabTabProps<Scales
       status={t('lab.scales.steps')}
       result={
         // almost from side to side of the card on a phone: eight names of 16px need it
-        <div className="-mx-3 flex flex-1 justify-center sm:mx-0">
+        <div className="-mx-3 flex flex-1 justify-center sm:mx-0 lg:max-w-[460px]">
           <Staff
             bare
             row
@@ -148,6 +148,7 @@ export function ScalesTab({ state, onState, names, onNames }: LabTabProps<Scales
           view={{ first, whiteKeys, labels: names, lit: [] }}
           fit
           short
+          lowOnWide
           marks={marks}
           keyInfo={keyInfo}
           sounding={sounding.map((i) => midis[i]!)}
@@ -204,7 +205,7 @@ export function ScalesTab({ state, onState, names, onNames }: LabTabProps<Scales
               <div
                 role="group"
                 aria-label={t(`lab.scales.family.${state.family}`)}
-                className={`grid gap-1.5 ${state.family === 'modes' ? 'grid-cols-3' : 'grid-cols-2'}`}
+                className={`grid gap-1.5 ${state.family === 'modes' ? 'grid-cols-3 lg:grid-cols-4' : 'grid-cols-2'}`}
               >
                 {SCALE_FAMILIES[state.family].map((option: ScaleType) => {
                   const scale = { tonic, type: option };

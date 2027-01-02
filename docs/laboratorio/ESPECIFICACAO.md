@@ -70,6 +70,15 @@ Antes de começar, leia `CLAUDE.md`, `docs/arquitetura.md` e `docs/metodologia/L
 - **T+ST fica uma linha abaixo de T e ST**, porque não cabe entre dois nomes em 360px. O espaço dessa linha fica sempre reservado, para a tela não pular.
 - **Os sete botões de nome têm uns 40px de largura em 360px** (48px de altura): sete botões de 48px não cabem na linha.
 
+### Computador em 1280×800 (02/01/2027)
+
+Vale a partir de 1024px de largura; celular e tablet em pé não mudam.
+
+- **Os botões de ouvir ficam na linha das abas**, à direita, sobre a coluna das opções, com aparência de botão. As abas ficam sobre a coluna do resultado.
+- **Em 1280×800, título, abas, resultado, pauta, teclado e botões de ouvir aparecem sem rolar**, nas abas que já existem, para aluno e professor. Um teste confere, inclusive na 15ª e nos modos.
+- **Para caber:** teclado com 160px de altura e pauta das escalas com até 460px de largura. Os modos ficam em 4 colunas, e a explicação, com "Comparar com Dó maior", vem antes de "Mostrar os nomes nas teclas".
+- **A ordem de foco segue a da tela:** no computador, abas, ouvir, teclado e opções; no celular, abas, teclado, ouvir e opções.
+
 ### Decisões da avaliação (01/01/2027)
 
 O que foi acrescentado ou corrigido nesta especificação antes da entrega 1:

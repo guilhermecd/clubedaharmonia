@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Heading, Icon } from '../components/atoms';
 import { CheckboxField } from '../components/molecules';
+import { useMediaQuery } from '../hooks';
 import { useListen } from '../settings/sound-notice';
 
 /** A group of choices, with its name. */
@@ -19,8 +20,10 @@ export interface LabListen {
 
 /**
  * The same places in every tab of the Laboratório: what was built, the keyboard, the two ways to
- * listen and the choices, with "Limpar" always at the top right of them. One column on a phone; on a
- * computer the choices go to the right.
+ * listen and the choices, with "Limpar" always at the top right of them. One column on a phone. On a
+ * computer the choices go to the right, and the two ways to listen over them, on the line of the tabs,
+ * so a class sees them without scrolling (the places are in the grid of `LabPage`). They are written in
+ * the page where they are seen, so the keyboard goes through the screen in the order of the eyes.
  */
 export function LabFrame({
   title,
@@ -59,8 +62,24 @@ export function LabFrame({
 }) {
   const { t } = useTranslation();
   const withSound = useListen();
+  const wide = useMediaQuery('(min-width: 1024px)');
+  const listenButtons = (
+    <div className="grid grid-cols-2 gap-3">
+      <Button variant="accent" disabled={!canListen} onClick={() => withSound(first.onClick)} className="px-2">
+        <span className="flex items-center justify-center gap-2 text-base whitespace-nowrap sm:text-lg">
+          <Icon name="speaker" size={22} />
+          {first.label}
+        </span>
+      </Button>
+      <Button variant="secondary" disabled={!canListen} onClick={() => withSound(second.onClick)} className="px-2">
+        <span className="text-base sm:text-lg">{second.label}</span>
+      </Button>
+    </div>
+  );
+  const showNames = <CheckboxField label={t('lab.showNames')} checked={names} onChange={() => onNames(!names)} />;
   return (
-    <div data-lab-frame className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10">
+    <div data-lab-frame className="flex flex-col gap-4 lg:contents">
+      {wide && listenButtons}
       <div className="flex min-w-0 flex-col gap-4">
         <section aria-label={t('lab.result')} className="flex flex-col gap-2 rounded-2xl border border-borda px-4 py-3">
           <div className="flex items-start justify-between gap-3">
@@ -79,17 +98,7 @@ export function LabFrame({
           <div className="flex justify-center">{result}</div>
         </section>
         {keyboard}
-        <div className="grid grid-cols-2 gap-3">
-          <Button variant="accent" disabled={!canListen} onClick={() => withSound(first.onClick)} className="px-2">
-            <span className="flex items-center justify-center gap-2 text-base whitespace-nowrap sm:text-lg">
-              <Icon name="speaker" size={22} />
-              {first.label}
-            </span>
-          </Button>
-          <Button variant="secondary" disabled={!canListen} onClick={() => withSound(second.onClick)} className="px-2">
-            <span className="text-base sm:text-lg">{second.label}</span>
-          </Button>
-        </div>
+        {!wide && listenButtons}
       </div>
       <div className="flex min-w-0 flex-col gap-4">
         {options.map(({ label, content }, i) => (
@@ -116,13 +125,15 @@ export function LabFrame({
             {content}
           </div>
         ))}
-        <CheckboxField label={t('lab.showNames')} checked={names} onChange={() => onNames(!names)} />
+        {!wide && showNames}
         <p className="rounded-xl bg-item-ativo px-4 py-3 text-base leading-6 font-semibold text-texto">{hint}</p>
         {hintAction && (
           <Button variant="secondary" onClick={hintAction.onClick} className="self-start px-4">
             <span className="text-base">{hintAction.label}</span>
           </Button>
         )}
+        {/* after the comparison of a mode, which has to be at hand in a class */}
+        {wide && showNames}
       </div>
     </div>
   );

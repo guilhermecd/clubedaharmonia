@@ -1,5 +1,15 @@
-import { type Clef, type KeySignSymbol, type Stem, formatNote, noteAtStep } from '@clube/theory';
+import type { MeterScore } from '@clube/games';
+import {
+  type Clef,
+  type KeySignSymbol,
+  type PrintedSign,
+  type Stem,
+  accidentalOfSign,
+  formatNote,
+  noteAtStep,
+} from '@clube/theory';
 import { createRoot } from 'react-dom/client';
+import { MeterScoreView } from '../../src/components/molecules/MeterScoreView';
 import { Staff } from '../../src/components/molecules/Staff';
 import type { StaffRoom, TallStaff } from '../../src/components/molecules/staff-drawing';
 
@@ -26,42 +36,29 @@ export interface StaffCase {
   room?: StaffRoom;
   row?: boolean;
   bare?: boolean;
-  /** Every note with a ♯: the longest names. */
-  sharps?: boolean;
+  /** Every note with this sign before it. */
+  sign?: PrintedSign;
   /** Notes by place: steps above the bottom line. One staff for each list. */
   staves: number[][];
 }
 
+/** The note of a place, with a sign. */
+const signed = (step: number, clef: Clef, sign: PrintedSign = 'none') => {
+  const natural = noteAtStep(step, clef);
+  return { ...natural, note: { ...natural.note, accidental: accidentalOfSign(sign) ?? 0 } };
+};
+
 /** Draws every staff of a case, one under the other, far enough apart to see what goes out of each one. */
 function show(
   clef: Clef,
-  {
-    width,
-    option,
-    oneNote,
-    tall,
-    labels,
-    stem,
-    keySigns,
-    compact,
-    together,
-    room,
-    row,
-    bare,
-    sharps,
-    staves,
-  }: StaffCase,
+  { width, option, oneNote, tall, labels, stem, keySigns, compact, together, room, row, bare, sign, staves }: StaffCase,
 ) {
   const written = (step: number, i: number) => {
-    const natural = noteAtStep(step, clef);
-    const note = sharps ? { ...natural, note: { ...natural.note, accidental: 1 as const } } : natural;
+    const note = signed(step, clef, sign);
     const name = formatNote(note.note, { naming: 'solfege' });
-    return { note, ...(room?.textLines ? { label: name, upperLabel: ROMAN[i % 8]! } : {}) };
+    return { note, ...(sign ? { sign } : {}), ...(room?.textLines ? { label: name, upperLabel: ROMAN[i % 8]! } : {}) };
   };
-  const root = document.createElement('div');
-  root.style.cssText = 'display:flex;flex-wrap:wrap;gap:60px;padding:60px;background:#fff;color:#14213d';
-  document.body.replaceChildren(root);
-  createRoot(root).render(
+  newPage().render(
     staves.map((steps) => (
       <div key={steps.join()} data-steps={steps.join(' ')} style={{ width }}>
         <Staff
@@ -87,9 +84,45 @@ function show(
   );
 }
 
+/** Draws one bar for each list of places: a note with its sign, or a chord when there are more. */
+function showBars(clef: Clef, sign: PrintedSign, staves: number[][]) {
+  const score = ([first, ...above]: number[]): MeterScore => ({
+    clef,
+    time: { beats: 4, unit: 4 },
+    notes: [
+      {
+        figure: 'whole',
+        rest: false,
+        pitch: signed(first!, clef, sign),
+        sign,
+        ...(above.length > 0 ? { above: above.map((step) => signed(step, clef, sign)) } : {}),
+      },
+    ],
+    bars: [],
+    end: 'final',
+  });
+  newPage().render(
+    staves.map((steps) => (
+      <div key={steps.join()} data-steps={steps.join(' ')}>
+        <MeterScoreView option size="card" score={score(steps)} label="" />
+      </div>
+    )),
+  );
+}
+
+/** An empty page, with its drawings far enough apart to see what goes out of each one. */
+function newPage() {
+  const root = document.createElement('div');
+  root.style.cssText = 'display:flex;flex-wrap:wrap;gap:60px;padding:60px;background:#fff;color:#14213d';
+  document.body.replaceChildren(root);
+  return createRoot(root);
+}
+
 declare global {
   interface Window {
     showStaves: typeof show;
+    showBars: typeof showBars;
   }
 }
 window.showStaves = show;
+window.showBars = showBars;

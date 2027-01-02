@@ -7,7 +7,10 @@ import { session } from '../auth/session';
 import { fakeApiRoutes, renderAt } from '../testing/render';
 
 vi.mock('../audio/piano', () => ({ playNote: vi.fn(async () => {}), preloadPiano: vi.fn() }));
-vi.mock('../components/molecules/staff-drawing', () => ({ drawStaff: vi.fn(async () => {}), staffHeight: () => 84 }));
+vi.mock('../components/molecules/staff-drawing', async (original) => ({
+  ...(await original<object>()),
+  drawStaff: vi.fn(async () => {}),
+}));
 
 const student = { id: 's1', kind: 'student', name: null, nickname: 'Lia', email: null };
 

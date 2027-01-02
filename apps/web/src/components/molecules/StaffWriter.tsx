@@ -193,6 +193,7 @@ export function useStaffWriter({
         notes={notes}
         clef={clef}
         tall={minStep < -2 || maxStep > 10}
+        signsBetween={signs ? { minStep, maxStep } : undefined}
         keySigns={keySigns}
         label={t('staff.write.staffLabel', { clef: clefName(t, clef) })}
       />

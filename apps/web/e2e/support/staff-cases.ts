@@ -1,3 +1,4 @@
+import type { PrintedSign } from '@clube/theory';
 import type { StaffCase } from './staff-page';
 
 /** Places a note can be in: up to 2 ledger lines below and above, and the space after them. */
@@ -73,6 +74,30 @@ export const STAFF_CASES: StaffCase[] = [
   },
 ];
 
+export const SIGNS = ['sharp', 'flat', 'natural'] as const satisfies readonly PrintedSign[];
+/** Where a sign may go past the staff: under it and over it, as far as 2 ledger lines. */
+export const OUTER = every.filter(([step]) => step! < 0 || step! > 8);
+/** Three notes of one chord, at each end. */
+export const OUTER_CHORDS = [
+  [-4, -2, 0],
+  [8, 10, 12],
+];
+/** A ♯, ♭ or ♮ is taller than a head: the staff shows all of it, in every size and with every room. */
+export const SIGN_CASES: StaffCase[] = SIGNS.flatMap((sign) => [
+  { name: `card, ${sign}`, width: 328, sign, staves: OUTER },
+  { name: `card with words, ${sign}`, width: 328, labels: true, sign, staves: OUTER },
+  { name: `card always tall, ${sign}`, width: 328, tall: true, sign, staves: OUTER },
+  { name: `card, chord, ${sign}`, width: 328, together: true, sign, staves: OUTER_CHORDS },
+  { name: `answer, ${sign}`, width: 160, option: true, sign, staves: OUTER },
+  { name: `answer, chord, ${sign}`, width: 160, option: true, together: true, sign, staves: OUTER_CHORDS },
+]);
+/** A few of them on photos too: the numbers above say the same, and take far less time. */
+export const SIGN_PHOTOS: StaffCase[] = SIGNS.flatMap((sign) => [
+  { name: `card, ${sign}`, width: 328, sign, staves: [[-4], [9], [12]] },
+  { name: `card always tall, chord, ${sign}`, width: 328, tall: true, together: true, sign, staves: OUTER_CHORDS },
+  { name: `answer, ${sign}`, width: 160, option: true, sign, staves: [[-4], [10]] },
+]);
+
 /** From one step to another, both ends in. */
 const steps = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 /** On the treble clef: Si2, the lowest bass of the Laboratório, and Dó7, its highest note: 5 ledger lines each. */
@@ -101,7 +126,7 @@ export const LAB_CASES: StaffCase[] = [
     width: 286,
     row: true,
     bare: true,
-    sharps: true,
+    sign: 'sharp',
     room: { above: 2, below: 1, textLines: 2 },
     staves: [steps(-2, 5), steps(6, 13)],
   },
@@ -110,7 +135,7 @@ export const LAB_CASES: StaffCase[] = [
     width: 580,
     row: true,
     bare: true,
-    sharps: true,
+    sign: 'sharp',
     room: { above: 5, below: 1, textLines: 2 },
     staves: [steps(-2, 5)],
   },

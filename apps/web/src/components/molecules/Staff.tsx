@@ -4,6 +4,7 @@ import {
   type KeySignSymbol,
   type TimeSignature,
   type PitchedNote,
+  PRINTED_SIGNS,
   type PrintedSign,
   type Stem,
   staffPosition,
@@ -13,13 +14,14 @@ import { useEffect, useRef } from 'react';
 import { useIsDark } from '../../settings/useSettings';
 import { headerWidth } from './key-drawing';
 import {
+  type PlacedSign,
   type StaffNumbers,
   type StaffRegions,
   type StaffRoom,
   type TallStaff,
   drawStaff,
   roomView,
-  staffHeight,
+  staffView,
 } from './staff-drawing';
 
 /**
@@ -87,6 +89,26 @@ function roomFor(notes: readonly StaffNote[], clef: Clef | null, keySigns: reado
   return above && below ? true : above ? 'above' : below ? 'below' : false;
 }
 
+/** The sign an accidental draws, for its height: a 𝄫 is as tall as a ♭, and a double sharp no taller than a head. */
+const signReaching = (accidental: number): PrintedSign =>
+  accidental < 0 ? 'flat' : accidental === 1 ? 'sharp' : 'none';
+
+/** The signs drawn, and every sign at both ends of where the student may put one. */
+function placedSigns(
+  notes: readonly StaffNote[],
+  clef: Clef | null,
+  between: { minStep: number; maxStep: number } | undefined,
+): PlacedSign[] {
+  const drawn = notes.map(({ note, sign }) => ({
+    step: staffPosition(note, clef ?? 'treble').step,
+    sign: sign ?? signReaching(note.note.accidental),
+  }));
+  const possible = between
+    ? PRINTED_SIGNS.flatMap((sign) => [between.minStep, between.maxStep].map((step) => ({ step, sign })))
+    : [];
+  return [...drawn, ...possible];
+}
+
 function cssColor(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || 'currentColor';
 }
@@ -107,6 +129,7 @@ export function Staff({
   clefOnly = false,
   oneNote = false,
   tall: alwaysTall = false,
+  signsBetween,
   keySigns,
   time,
   regions,
@@ -133,6 +156,11 @@ export function Staff({
   oneNote?: boolean;
   /** Room for 2 ledger lines, on both sides or on one, even when this note has none: the screen does not jump. */
   tall?: TallStaff;
+  /**
+   * Places where the student may write a sign (Ponha na pauta): room for any of them from the start,
+   * so the staff does not jump while the note moves.
+   */
+  signsBetween?: { minStep: number; maxStep: number } | undefined;
   /** T9: the key signature after the clef (empty: none drawn, but the header is the T9 one). */
   keySigns?: readonly StaffKeySign[] | undefined;
   /** T9 (AC01): the time signature after the key signature. */
@@ -175,6 +203,9 @@ export function Staff({
   const withText = notes.some((n) => n.label) || Boolean(regions);
   // with stems, the same height in every question
   const stems = notes.some((n) => n.stem !== undefined);
+  const view = room
+    ? roomView(room)
+    : staffView({ withText, numbers, tall, stems, clef, signs: placedSigns(notes, clef, signsBetween) });
   const key = JSON.stringify([
     notes.map((n) => [
       toScientificPitch(n.note),
@@ -203,6 +234,8 @@ export function Staff({
     together,
     room,
     row,
+    view.top,
+    view.height,
   ]);
 
   useEffect(() => {
@@ -230,6 +263,7 @@ export function Staff({
       lineColor: option ? 'currentColor' : cssColor('--cor-pauta'),
       outlineColor: option ? 'currentColor' : cssColor('--cor-destaque'),
       width,
+      view,
       screenWidth: container.clientWidth,
       numbers,
       tall,
@@ -256,13 +290,12 @@ export function Staff({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  const height = room ? roomView(room).height : staffHeight(withText, numbers, tall, stems, clef);
   const drawing = (
     <div
       ref={ref}
       role="img"
       aria-label={label}
-      style={{ aspectRatio: `${width} / ${height}` }}
+      style={{ aspectRatio: `${width} / ${view.height}` }}
       className={
         clefOnly
           ? 'w-[84px]'
